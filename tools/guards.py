@@ -3665,10 +3665,12 @@ def side_bar_line_under_dashboard_never_blinks_off(page):
 DIED = re.compile(r'^(\w+\.\w+: )?((Page|Target) crashed|Navigation failed because page crashed!)$')
 
 
-@guard('ipad-portrait')
+@guard('ipad-portrait iphone')
 def recruit_travel_lines_stay_with_their_rows(page):
     """Fast Recruit Travel, upright: the list's divider lines ran through the paragraph and under the boarding pass (nightly design sweep 2026-12-24)"""
     page.goto(sweep.BASE + 'recruit/index.html?art#travel', timeout=60000); page.wait_for_timeout(6000)
+    if page.evaluate("() => document.documentElement.classList.contains('pph')"):   # iPhones: the phone layout has no divider lines
+        return 'divider lines on the iPhone page' if page.evaluate("""() => [...document.querySelectorAll('#sec-travel [data-name="Travel row"]')].some(x => getComputedStyle(x, '::before').content !== 'none')""") else None
     return page.evaluate(r"""() => { const v = [...document.querySelectorAll('#sec-travel [data-name="Hairline"]')].filter(e => e.getBoundingClientRect().width), r = [...document.querySelectorAll('#sec-travel [data-name="Travel row"]')];
       const stray = v.filter(e => { const y = e.getBoundingClientRect().top; return !r.some(x => { const d = x.getBoundingClientRect().top - y; return d > 0 && d < 30; }); }).length;
       if (stray) return stray + ' divider lines away from their rows';
