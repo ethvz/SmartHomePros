@@ -3519,6 +3519,16 @@ def preview_opens_after_the_graphics_chip_drops_out(page):
     return 'script error: ' + errs[0] if errs else None
 
 
+@guard('ipad duo iphone')
+def pale_product_photos_have_a_top_shade(page):
+    """Fast Pitch Chime Extender and Thermostat overviews: Tiles | 3D Home | PreView was white on a cream photo (nightly design sweep 2026-12-27)"""
+    for p, box in (('prod', '#prScroll'), ('therm', '#thScroll')):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + p, timeout=60000); page.wait_for_timeout(4500)
+        bg = page.evaluate("b => getComputedStyle(document.querySelector(b + ' .lhero .lh-scrim')).backgroundImage", box)
+        a = re.search(r'linear-gradient\((?:180deg, )?rgba\(0, 0, 0, ([.\d]+)\) 0', bg)
+        if not a or float(a.group(1)) < .4: return f'{p}: no shade behind the top row ({bg[:70]})'
+
+
 @guard('ipad-portrait')
 def compat_cards_have_no_black_corner_specks(page):
     """Fast Pitch Compatibility, upright iPad: the cut-out pictures brought black corner specks into the white cards (nightly design sweep 2026-12-27)"""
