@@ -3519,6 +3519,14 @@ def preview_opens_after_the_graphics_chip_drops_out(page):
     return 'script error: ' + errs[0] if errs else None
 
 
+@guard('iphone-landscape')
+def product_video_card_sits_above_the_bar(page):
+    """Fast Pitch product Videos on a sideways iPhone: the video's title and Tap for sound faded out under the footer (nightly design sweep 2026-12-27)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=therm/videos', timeout=60000); page.wait_for_timeout(5500)
+    g = page.evaluate("() => { const s = document.querySelector('#thScroll .xvid').getBoundingClientRect(), c = document.querySelector('#thScroll .xv-card').getBoundingClientRect(), h = document.querySelector('#thScroll .xvid .xh').getBoundingClientRect(); return [(c.bottom - s.top) / s.height, c.left > h.left + 100]; }")
+    return None if g[0] < .84 and g[1] else f'the video card ends at {g[0]:.0%} of the section'
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
