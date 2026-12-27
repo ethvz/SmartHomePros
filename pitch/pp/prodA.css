@@ -21,6 +21,7 @@ html.pp :is(#prScroll,#thScroll) .lh-media{background:#000}
 html.pp #prScroll .lhero .lh-txt :is(h1,p){color:#fff!important;text-shadow:0 2px 24px rgba(0,0,0,.45)!important}
 html.pp #prScroll .lhero .lh-txt p{color:rgba(255,255,255,.86)!important}
 html.pp #prScroll .lhero .nxa{filter:none!important}
+html.pp :is(#prScroll .lhero:has(img[src*="chime3"]),#thScroll .lhero) .lh-scrim{background:linear-gradient(180deg,rgba(0,0,0,.52) 0,rgba(0,0,0,.36) 7%,rgba(0,0,0,0) 18%,rgba(0,0,0,0) 54%,rgba(0,0,0,.2) 72%,rgba(0,0,0,.5) 100%)!important}   /* (pale photos: the menu row reads) */
 html.pp #prScroll .lhero:has(img[src*="chime3"]) .lh-txt{top:auto!important;bottom:190px!important;left:36px!important;width:auto!important}
 html.pp :is(#prScroll,#thScroll) .lhero .lh-txt{left:36px!important;right:36px!important;top:auto!important;bottom:190px!important;width:auto!important}
 html.pp :is(#prScroll,#thScroll) .lhero .lh-txt h1{font-size:64px!important;letter-spacing:-1.8px;line-height:1}
