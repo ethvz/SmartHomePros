@@ -904,7 +904,7 @@ html.shpn-rlist .shpn-rscr > * { flex: none; }
 .shpn-rapps::after { content: ''; order: 1; flex: none; width: 32px; height: 1px; margin: 0 0 2px; border-radius: 1px; background: rgba(255, 255, 255, .2); }
 .shpn-rapps > .shpn-rhome { order: 0; margin-bottom: 2px; }
 .shpn-rapps > .shpn-rscr, .shpn-rscr > * { order: 2; }
-.shpn-rapps:not(:has(> .shpn-rhome))::after { display: none; }
+.shpn-rapps.shpn-rnohm::after { display: none; }   /* (no Dashboard for this person: the class comes with the bar, nav/shpnav.js. Never a :has() here: WebKit now and then read it wrong for a moment, the line blinked off and every button moved 5px) */
 /* More: always last, under the list (never moves, never comes off) */
 .shpn-rapps > .shpn-rmore { order: 3; }
 html.shpn-rlist .shpn-rapps > .shpn-rmore { margin-top: 4px; }   /* (a little air between the half button peeking out of the list and More) */
