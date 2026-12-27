@@ -73,9 +73,9 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="favicon-32.png?v=4">
-<link rel="stylesheet" href="connect/contacts.css?v=11">
-<link rel="stylesheet" href="connect/resources.css?v=4">
-<link rel="stylesheet" href="connect/forum.css?v=9">
+<link rel="stylesheet" href="connect/contacts.css?v=12">
+<link rel="stylesheet" href="connect/resources.css?v=5">
+<link rel="stylesheet" href="connect/forum.css?v=10">
 <link rel="stylesheet" href="connect/doors.css?v=12">
 <script>
 /* launch: the SHP page unless Settings says otherwise; "?pick" (the in-app Switch app button) shows the picker */
@@ -808,6 +808,7 @@ body.wedit .wg > .wx { pointer-events: none; }
 .cc .cbs { margin-top: 6px; } .cc .cb { width: clamp(40px, 15.5cqmin, 44px); height: clamp(40px, 15.5cqmin, 44px); }
 /* short tiles (iPad portrait, phone): the names get the room; the enlarge button still opens every contact */
 @container (max-height: 220px) { #secCalls .cg ~ .wmore { display: none; } .cc small { display: none; } .cc { padding: 6px; } .cc .cbs { margin-top: 4px; } }   /* two-line names fit above the 40px buttons */
+@container (max-height: 172px) { #secCalls .cc b { font-size: 13px; line-height: 1; margin: 0 !important; } #secCalls .cc span { font-size: 10.5px; line-height: 1.05; margin-bottom: 0; } #secCalls .cc .cbs { margin-top: auto; } }   /* (upright iPad: "Account Creation" was sliced through its second line) */
 .cll { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: clamp(6px, 2.4cqmin, 10px); margin-top: 8px; }
 .crw { min-height: 0; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 clamp(10px, 3cqmin, 16px); border-radius: clamp(14px, 4cqmin, 20px); background: rgba(255,255,255,.05); }
 .ct { flex: 1; min-width: 0; display: flex; flex-direction: column; }
