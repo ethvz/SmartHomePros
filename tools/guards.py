@@ -3873,7 +3873,7 @@ def pitch_rebuilt_pages_stay_live_pieces(page):
           return null; }""", [pr, t, n])
         if r: return r
     pitch(page, 'military', 2500)
-    return page.evaluate("() => { const p = document.getElementById('p-military'); return p.querySelector('img.full') ? 'Military is a full-page picture again' : p.querySelectorAll('.mlt').length !== 13 ? 'Military policy or questions are missing' : null; }")
+    return page.evaluate("() => { const p = document.getElementById('p-military'); return p.querySelector('img.full') ? 'Military is a full-page picture again' : p.querySelectorAll('.mlt').length !== 14 ? 'Military policy or questions are missing' : null; }")
 
 
 def main():
