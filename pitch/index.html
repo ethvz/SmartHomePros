@@ -5460,8 +5460,8 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
     s_iqglass:['g','IQ Glass','Qolsys','tr',G],s_iqglasss:['g','IQ Glass S','Qolsys','tr','GE translator (RE224GT). It drops to its plain signal.'],s_covegb:['g','Glass break','Cove','no','It only works with a Cove panel.'],
     s_adtpgb:['g','Glass break','ADT+','no',AP],s_gb1e:['g','GB1e','2GIG eSeries','no',E],s_sixgb:['g','SiXGB','Honeywell / ADT','no',E],s_prosixgb:['g','ProSiXGB','Honeywell Home','no',E],s_pg9922:['g','PG9922','DSC PowerG','no',E],
     s_ringgb:['g','Glass break','Ring','no','It only works with a Ring base station.'],s_ssgb:['g','Glass break','SimpliSafe','no','SimpliSafe says it cannot be used with other systems.'] };
-  const WHY={ok:'Same 345 MHz signal as our Smart Hubs.',tr:'Usually works through the ',hw:'Usually works with the takeover module. Not guaranteed.',no:''};
-  const NOTE='Smart Hub Pro 2 uses the same sensor signal. Test each sensor before you promise it.';
+  const WHY={ok:'Same 345 MHz signal as our Smart Hubs.',tr:'Usually works through the ',hw:'Usually works with the takeover module.',no:''};
+  const NOTE='Compatibility is not guaranteed. Some providers encrypt their sensors, and some sensors may not pair even when they should.';
   const say=k=>{ const [,,,st,w]=S[k]; return st==='ok'?(w||WHY.ok):st==='tr'?WHY.tr+w:st==='hw'?WHY.hw:w; };
   const V='vdw vmo vgb', G2='s_dw10 s_dw20r s_pir1 s_gb1', G2E=G2+' s_dw10e s_pir1e s_gb1e', HWH='s_hwdw s_hwmo s_hwgb', HWD='s_hwdw s_hwmo2 s_hwgb2', H58='s_5816 s_5811 s_5800mini s_5800pir s_5898 s_5853',
     D4='s_ws4945 s_dw4975 s_dw4917 s_ws4904p s_wls914 s_wls912l', PG='s_pg9303 s_pg9945 s_pg9914 s_pg9922', SX='s_sixct s_sixpir s_sixgb', IQ='s_iqmini s_iqmotion s_iqglass', IQS='s_iqdws s_iqglasss', GE='s_60362 s_txe201 s_60807 s_60511 s_60873';
@@ -5497,7 +5497,7 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
   const detail=k=>{ const bk=hist.length>1?'<button class="cmp-bk" data-cm="back" aria-label="Back">'+svg('<path d="M15 5l-7 7 7 7"/>',2.4)+'</button>':'';
     if(P[k]){ const p=P[k]; card.innerHTML=`${X}${bk}<div class="cmp-top">${pic(k)}<div><small>${p.b}</small><h2>${p.n}</h2><p>Sensors you will usually find with it</p></div></div><div class="cmp-body">`+
         TY.map(([t,n])=>{ const l=p.x.filter(x=>S[x][0]===t).sort((a,b)=>KS.indexOf(S[a][3])-KS.indexOf(S[b][3])); return l.length?`<div class="cmp-r"><h4>${n}</h4><div>${l.map(x=>tile(x)).join('')}</div></div>`:''; }).join('')+
-        (p.b==='Vivint'||p.x.every(x=>S[x][3]==='no')?'':`<p class="cmp-f">Typical, not guaranteed. ${NOTE}</p>`)+'</div>'; }
+        (p.b==='Vivint'||p.x.every(x=>S[x][3]==='no')?'':`<p class="cmp-f">${NOTE}</p>`)+'</div>'; }
     else { const s=S[k], l=Object.keys(P).filter(x=>P[x].x.includes(k)); card.innerHTML=`${X}${bk}<div class="cmp-top" data-c="${s[3]}">${pic(k)}<div><small>${s[2]}</small><h2>${s[1]}</h2><em>${dot}${ST[s[3]]}</em><p>${say(k)}</p>${s[2]==='Vivint'||s[3]==='no'?'':`<p class="cmp-nt">${NOTE}</p>`}</div></div><div class="cmp-body">`+
         (l.length?`<h4>Usually found with</h4><div class="cmp-w">${l.map(x=>`<button class="cmp-t" data-cm="${x}">${pic(x)}<b>${P[x].n}</b><small>${P[x].b}</small></button>`).join('')}</div>`:'<h4>Usually found with</h4><p class="cmp-f" style="margin-top:0">Honeywell Home ProSeries panels</p>')+'</div>'; } };
   window.cmpOpen=k=>{ const m=$('#m-compat');
