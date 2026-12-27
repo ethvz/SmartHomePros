@@ -2366,6 +2366,9 @@ def comparison_and_agreement_end_above_the_footer_row(page):
         _pitch_via_home(page, 'comparisons')
         r = page.evaluate("""() => { const t = document.getElementById('cmpT'), p = document.getElementById('prodBtn'), l = document.getElementById('barlogo');
             if (!t || !p) return 'no comparison table or All Products'; const b = t.getBoundingClientRect().bottom;
+            const h = [...document.querySelectorAll('#p-comparisons h1, #p-comparisons h2, #p-comparisons .h')].find(e => e.getBoundingClientRect().width && !t.contains(e));   /* (2026-12-27: a style name shared with the new Compatibility page would have pulled the table over its heading) */
+            if (getComputedStyle(t).display !== 'table') return 'the comparison table is not laid out as a table (' + getComputedStyle(t).display + ')';
+            if (h && t.getBoundingClientRect().top < h.getBoundingClientRect().bottom - 2) return 'the comparison table runs over its heading';
             const tops = [p, l].filter(e => e && e.getBoundingClientRect().width > 0).map(e => e.getBoundingClientRect().top);
             if (b > Math.min(...tops) - 2) return 'the comparison table ends at ' + Math.round(b) + ' px, under the footer row (' + Math.round(Math.min(...tops)) + ' px)';
             return null; }""")
@@ -3620,6 +3623,8 @@ def compat_answers_hold_together(page):
       for (const k of P) { cm(k); if (!card.querySelectorAll('.cmp-t').length) return k + ' lists no sensors'; closeModals(); }
       const ok = S.filter(k => st[k] === 'ok').sort().join(), want = 's_5816,s_5853,s_dw10,s_dw20r,s_gb1,s_pir1,vdw,vgb,vmo'; if (ok !== want) return 'Compatible list changed: ' + ok;
       for (const k of S) if (/^s_(pg|six|prosix|ring|ss|xf|ab)|e$/.test(k) && st[k] !== 'no') return k + ' should be Not compatible';
+      for (const k of S) if (!/^v/.test(k) && st[k] !== 'no') { cm(k); if (!/not confirmed for Smart Hub Pro 2/i.test(card.textContent)) return k + ' does not say it is unconfirmed for Smart Hub Pro 2'; closeModals(); }
+      if (!/not confirmed for Smart Hub Pro 2/i.test(document.querySelector('#cmp .cmp-key').textContent)) return 'the page no longer says Smart Hub Pro 2 is unconfirmed';
       cm('s_hwdw'); const t = card.textContent; closeModals(); return /not guaranteed/i.test(t) ? null : 'wired sensors no longer say not guaranteed'; }""")
 
 

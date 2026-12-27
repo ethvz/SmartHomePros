@@ -1820,15 +1820,16 @@ body.pkon #bar{z-index:61!important}
 #p-packages.on .pk2-r{animation:rise .8s var(--ease) both}
 /* ===== Compatibility: live gray tiles (the Packages tile), By panel | By sensor; the detail card is #m-compat ===== */
 #p-compat{background:#000!important}
-.cmp{position:absolute;left:40px;right:40px;top:26px;height:918px;display:flex;flex-direction:column}
+.cpx{position:absolute;left:60px;right:60px;top:26px;height:918px;display:flex;flex-direction:column}
 .cmp-h{flex:none;display:flex;align-items:center;gap:24px;height:76px}
 .cmp-h h2{margin:0;font-size:54px;font-weight:600;letter-spacing:-1.4px;line-height:1;white-space:nowrap}
 .cmp-key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-left:auto;font-size:15px;letter-spacing:-.2px;color:#c7c7cc}
 .cmp-key span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.cmp-key .cmp-nt{flex-basis:100%;white-space:normal;color:#a1a1a6}.cmp-top p.cmp-nt{color:#a1a1a6;margin-top:4px}
 .cmp-d{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
-.cmp [data-c],.cmp-card [data-c],.cmp-key [data-c]{--c:#8e8e93}
-:is(.cmp,.cmp-card) [data-c=ok]{--c:rgb(5,229,175)}:is(.cmp,.cmp-card) [data-c=tr]{--c:rgb(223,255,26)}:is(.cmp,.cmp-card) [data-c=hw]{--c:#ff9f43}:is(.cmp,.cmp-card) [data-c=no]{--c:#ff5a5f}
-.cmp .pk-tog{position:relative;left:auto;bottom:auto;transform:none;flex:none;width:280px;box-shadow:none!important;z-index:1}
+.cpx [data-c],.cmp-card [data-c],.cmp-key [data-c]{--c:#8e8e93}
+:is(.cpx,.cmp-card) [data-c=ok]{--c:rgb(5,229,175)}:is(.cpx,.cmp-card) [data-c=tr]{--c:rgb(223,255,26)}:is(.cpx,.cmp-card) [data-c=hw]{--c:#ff9f43}:is(.cpx,.cmp-card) [data-c=no]{--c:#ff5a5f}
+.cpx .pk-tog{position:relative;left:auto;bottom:auto;transform:none;flex:none;width:280px;box-shadow:none!important;z-index:1}
 .cmp-s{flex:1;min-height:0;margin-top:14px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-y;padding-bottom:20px;box-sizing:border-box}
 .cmp-s::-webkit-scrollbar{display:none}
 .cmp-s.scr{-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),transparent);mask-image:linear-gradient(#000 calc(100% - 44px),transparent);padding-bottom:52px}
@@ -1836,7 +1837,7 @@ body.pkon #bar{z-index:61!important}
 .cmp-b{grid-column:span var(--n);display:flex;flex-direction:column;border-radius:28px;background:linear-gradient(180deg,#17171a,#0d0d0f);padding:14px 10px 10px;box-sizing:border-box;min-width:0}
 .cmp-b h3{margin:0 0 2px 10px;font-size:17px;font-weight:600;letter-spacing:-.2px;color:#a1a1a6;white-space:nowrap}
 .cmp-b>div{flex:1;display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr))}
-.cmp button,.cmp-card button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;-webkit-tap-highlight-color:transparent;cursor:pointer;touch-action:manipulation}
+.cpx button,.cmp-card button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;-webkit-tap-highlight-color:transparent;cursor:pointer;touch-action:manipulation}
 .cmp-c{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-width:0;border-radius:20px;padding:8px 6px!important;transition:transform .15s cubic-bezier(.2,.8,.2,1),background-color .2s}
 .cmp-c:active,.cmp-t:active{transform:scale(.97)}
 .cmp-i{flex:1;min-height:0;width:100%;position:relative;display:block}
@@ -1849,7 +1850,7 @@ body.pkon #bar{z-index:61!important}
 .cmp-g h3 svg{width:26px;height:26px;color:var(--vg)}
 .cmp-g section>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .cmp-t{display:flex;flex-direction:column;align-items:center;height:204px;min-width:0;border-radius:24px;padding:16px 10px 14px!important;box-sizing:border-box;transition:transform .15s cubic-bezier(.2,.8,.2,1),background-color .2s}
-.cmp button.cmp-t{background:linear-gradient(180deg,#17171a,#0d0d0f)}
+.cpx button.cmp-t{background:linear-gradient(180deg,#17171a,#0d0d0f)}
 .cmp-t b{margin-top:10px;font-size:17px;font-weight:600;letter-spacing:-.3px;line-height:1.15;max-width:100%;text-align:center}
 .cmp-t small{font-size:14px;color:#a1a1a6;margin-top:2px;white-space:nowrap}
 .cmp-t em{display:flex;align-items:center;gap:6px;margin-top:7px;font-style:normal;font-size:14px;font-weight:500;color:var(--c);white-space:nowrap}
@@ -1880,14 +1881,14 @@ body.pkon #bar{z-index:61!important}
 .cmp-body h4{margin:6px 0 12px;font-size:20px;font-weight:600;letter-spacing:-.3px}.cmp-r h4{margin:0}
 .cmp-w .cmp-t{height:160px}
 .cmp-f{margin:18px 0 0;font-size:15px;line-height:1.4;color:#a1a1a6}
-#stage.phl .cmp{height:calc(var(--H,660px) - 98px)}   /* (sideways iPhone: one screen tall with its own list, lp/lp.css; it ends above the corner menu) */
+#stage.phl .cpx{height:calc(var(--H,660px) - 98px)}   /* (sideways iPhone: one screen tall with its own list, lp/lp.css; it ends above the corner menu) */
 #stage.phl .cmp-s.scr{padding-bottom:110px}
 #stage.phl .cmp-key{font-size:19px;gap:4px 16px}#stage.phl .cmp-c b{font-size:19px;min-height:44px}#stage.phl .cmp-b h3{font-size:20px}#stage.phl .cmp-t{height:226px}
 #stage.phl .cmp-t b{font-size:20px}#stage.phl :is(.cmp-t small,.cmp-t em,.cmp-f){font-size:19px;letter-spacing:-.3px}#stage.phl .cmp-card{max-height:calc(100% - 100px);top:calc(50% - 12px)}#stage.phl .cmp-card button.cmp-t{height:206px}
-#stage.phl .cmp-top{padding:20px 100px 14px 34px}#stage.phl .cmp-top .cmp-i{height:112px}#stage.phl .cmp .pk-tog button{font-size:19px}
-html.shpn-hasrail:not(.shpn-railon):not(.pp):not(.ipp) .cmp{top:40px;height:904px}   /* (side bar hidden: clear of the Back button) */
+#stage.phl :is(.cmp-x,.cmp-bk){width:72px;height:72px;top:18px}#stage.phl .cmp-bk{right:106px}#stage.phl .cmp-top{padding:20px 200px 14px 34px}#stage.phl .cmp-top .cmp-i{height:112px}#stage.phl .cpx .pk-tog button{font-size:19px}
+html.shpn-hasrail:not(.shpn-railon):not(.pp):not(.ipp) .cpx{top:40px;height:904px}   /* (side bar hidden: clear of the Back button) */
 /* upright iPad */
-html.ipp #p-compat .cmp{left:40px;right:40px;top:calc(var(--ippT,96px) - 14px);height:calc(var(--H,1485px) - var(--ippT,96px) - var(--ippFoot,84px) + 4px)}
+html.ipp #p-compat .cpx{left:40px;right:40px;top:calc(var(--ippT,96px) - 14px);height:calc(var(--H,1485px) - var(--ippT,96px) - var(--ippFoot,84px) + 4px)}
 html.ipp .cmp-h{flex-wrap:wrap;height:auto;gap:14px 24px}
 html.ipp .cmp-h .pk-tog{margin-left:auto}
 html.ipp .cmp-key{order:3;width:100%;margin:0;font-size:17px;gap:6px 24px}
@@ -1897,10 +1898,10 @@ html.ipp .cmp-g{grid-template-columns:minmax(0,1fr)}html.ipp .cmp-g section>div{
 html.ipp .cmp-r>div{grid-template-columns:repeat(4,minmax(0,1fr))}html.ipp .cmp-w{grid-template-columns:repeat(5,minmax(0,1fr))}
 /* upright iPhone */
 html.pp #p-compat{left:calc(-1*var(--gx,0px))!important;right:auto!important;width:600px!important}
-html.pp #p-compat .cmp{left:16px;right:16px;top:calc(var(--ppNavT,84px) + 8px);height:calc(var(--H,1298px) - var(--ppNavT,84px) - var(--ppFoot,92px) - 14px)}
+html.pp #p-compat .cpx{left:16px;right:16px;top:calc(var(--ppNavT,84px) + 8px);height:calc(var(--H,1298px) - var(--ppNavT,84px) - var(--ppFoot,92px) - 14px)}
 html.pp .cmp-h{flex-wrap:wrap;height:auto;gap:14px}
 html.pp .cmp-h h2{font-size:46px;margin-left:8px}
-html.pp .cmp .pk-tog{width:100%;height:60px}html.pp .cmp .pk-tog button{font-size:20px}
+html.pp .cpx .pk-tog{width:100%;height:60px}html.pp .cpx .pk-tog button{font-size:20px}
 html.pp .cmp-key{order:3;margin:0 0 0 8px;font-size:18px;gap:5px 18px}
 html.pp .cmp-p{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:auto}
 html.pp .cmp-b{grid-column:span var(--m);border-radius:26px}html.pp .cmp-b>div{grid-template-columns:repeat(var(--j),minmax(0,1fr))}
@@ -2695,7 +2696,7 @@ body.hd3 #gTitle{opacity:0!important}
     </div></section>
 
     <!-- COMPATIBILITY -->
-    <section class="page" id="p-compat"><div class="cmp" id="cmp"></div></section>
+    <section class="page" id="p-compat"><div class="cpx" id="cmp"></div></section>
 
     <!-- BUYOUTS -->
     <section class="page" id="p-buyouts">
@@ -3259,16 +3260,16 @@ function show(p){ document.body.classList.toggle('ishome',p==='home'); try{ if(p
   $$('.scroll',el).forEach(s=>s.scrollTop=0);
   clearTimeout(show.__un); show.__un=setTimeout(()=>{ $$('.page:not(.on) video[src]').forEach(v=>{ if(v.closest('.page.on')) return; v.pause(); v.dataset.lsrc=v.getAttribute('src'); v.removeAttribute('src'); try{ v.load(); }catch(e){} }); },1500);   // videos on pages you left let go of their memory (iPads closed the app after a few product pages); they load again when their page opens
 }
-function go(p){ if(window.__fpOff&&__fpOff[p]) return; closeMenu(); closeModals(); if(p==='monitoring'){ monTab=0; const m=$('#monScroll'); if(m) m.scrollTop=0; } if(p==='hub'){Object.assign(HB,{m:HBO[0],tab:'hero',noted:false,x:0}); if($('#hbX')) hb3Set(0,false); $('#hbScroll').scrollTop=0;} if(p==='dbcp'){Object.assign(DB,{f:0,p:0,c:null,tab:'hero',noted:false,hcmp:0}); dbHist(); $('#dbScroll').scrollTop=0;} if(p==='ocp'){Object.assign(OC,{mode:'p3',tab:'hero',spot:false,light:false,deter:false,feat:0,tip:false,phone:0,spec:'f',specSpot:false,hist:null,hcmp:0,arlo:false}); $('#ocScroll').scrollTop=0; ocRender();} if(p===cur) return; if(/^(ocp|dbcp|hub|therm|monitoring|prod)$/.test(p)) window.__fresh=p; stack.push(p); show(p); }
+function go(p){ if(window.__fpOff&&__fpOff[p]) return; closeMenu(); closeModals(); if(p==='compat'){ const l=$('#cmp .cmp-s'); if(l) l.scrollTop=0; } if(p==='monitoring'){ monTab=0; const m=$('#monScroll'); if(m) m.scrollTop=0; } if(p==='hub'){Object.assign(HB,{m:HBO[0],tab:'hero',noted:false,x:0}); if($('#hbX')) hb3Set(0,false); $('#hbScroll').scrollTop=0;} if(p==='dbcp'){Object.assign(DB,{f:0,p:0,c:null,tab:'hero',noted:false,hcmp:0}); dbHist(); $('#dbScroll').scrollTop=0;} if(p==='ocp'){Object.assign(OC,{mode:'p3',tab:'hero',spot:false,light:false,deter:false,feat:0,tip:false,phone:0,spec:'f',specSpot:false,hist:null,hcmp:0,arlo:false}); $('#ocScroll').scrollTop=0; ocRender();} if(p===cur) return; if(/^(ocp|dbcp|hub|therm|monitoring|prod)$/.test(p)) window.__fresh=p; stack.push(p); show(p); }
 /* deep links from What's New (Settings): #go=<page>[/<tab>] opens that page (and tab); #go=3d the 3D Home */
 function deepGo(){ const m=/^#go=([\w-]+)(?:\/([\w-]+))?$/.exec(location.hash); if(!m) return; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
   closeMenu(); closeModals();
   const tabGo=()=>{ const f=()=>{ const b=[...document.querySelectorAll('#barRight button')].find(b=>Object.keys(b.dataset).some(k=>/tab$/i.test(k)&&b.dataset[k]===m[2])); if(b) b.click(); }; if(document.documentElement.classList.contains('booting')) f(); else setTimeout(f,650); };   /* (at launch, still hidden: at once) */
   if(m[1]==='home'||m[1]==='3d'){ if(cur!=='home'){ stack.length=0; stack.push('home'); show('home'); } if(window.HOMEVIEW) HOMEVIEW(m[1]==='3d'?'3d':'grid'); return; }
   { const pi=document.querySelector('#psheet .pi[data-pk="'+m[1]+'"]'); if(pi&&!document.getElementById('p-'+m[1])){ pi.click(); if(m[2]) tabGo(); return; } }   /* a product (Smart Lock, Keypad...): as if picked in All Products */
-  go(m[1]); if(m[2]) tabGo(); }
+  go(m[1]); if(m[1]==='compat'){ setTimeout(()=>cm(m[2]==='s'?'s':'p'),0); return; } if(m[2]) tabGo(); }
 addEventListener('hashchange',deepGo); addEventListener('load',()=>setTimeout(deepGo,350)); addEventListener('DOMContentLoaded',()=>{ if(/^#go=/.test(location.hash)) deepGo(); });   /* (opened with a deep link: its page is opened while the app is still hidden at launch, not ~half a second after Home shows) */
-function back(){ if($('.modal.on')){closeModals();return;} if(cur==='protection'&&$('#covTbl').style.display!=='none'){cov(false);return;}
+function back(){ if($('#m-compat.on .cmp-bk')){cmpOpen('back');return;} if($('.modal.on')){closeModals();return;} if(cur==='protection'&&$('#covTbl').style.display!=='none'){cov(false);return;}
   if(stack.length>1){stack.pop(); show(stack[stack.length-1]);} }
 function openMenu(){document.body.classList.add('menu')} function closeMenu(){document.body.classList.remove('menu')}
 function closeModals(){$$('.modal').forEach(m=>m.classList.remove('on'))}
@@ -5425,7 +5426,8 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
 /* ===== Compatibility: By panel | By sensor (Ethan 2026-12-27). Is a customer's old sensor usable with our panel?
    st: ok = same 345 MHz signal, tr = through a translator, hw = wired, through the takeover module, un = nobody confirms it, no = not compatible.
    Sources: Vivint's Smart Hub installer guide (V-SH1, its sensor list: 2GIG 345 MHz, GE translator RE224GT, DSC translator RE224DT,
-   takeover module), support.vivint.com's Smart Hub page ("select Honeywell") and 2GIG's own 345 MHz list (5816, 5853); "no" from the makers' own pages (encrypted or another signal). When a source is missing it
+   takeover module), support.vivint.com's Smart Hub page ("select Honeywell") and 2GIG's own 345 MHz list (5816, 5853); "no" from the makers' own pages (encrypted or another signal). All of them are about earlier Smart Hubs, none names Smart Hub Pro 2, so the page says so
+   (NOTE; every non-Vivint answer that may work repeats it). When a source is missing it
    stays "un": never turn an un into an ok without one. ===== */
 { const ST={ok:'Compatible',tr:'Translator',hw:'Takeover module',un:'Unconfirmed',no:'Not compatible'};
   const TY=[['d','Door and window','<path d="M6 21V4.5A1.5 1.5 0 0 1 7.500 3h9A1.500 1.500 0 0 1 18 4.500V21M3 21h18M14.500 12v.6"/>'],['m','Motion','<circle cx="13" cy="4.500" r="1.800"/><path d="M8 21l3-6-2.500-3 1-5 4 1.500 2 3 3 .5M13 15l2.500 6M7 12l1-3.500 1.500-1.500"/>'],['g','Glass break','<rect x="3.500" y="3.500" width="17" height="17" rx="2.500"/><path d="M12 12l-3-8.500M12 12l8.500-3M12 12l4 8.500M12 12l-8.500 3"/>']];
@@ -5455,8 +5457,9 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
     s_iqglass:['g','IQ Glass','Qolsys','un','Same signal as GE sensors, so the GE translator may work.'],s_iqglasss:['g','IQ Glass S','Qolsys','un','Encrypted version. May not work with a translator.'],s_covegb:['g','Glass break','Cove','un','Sources disagree on this one.'],
     s_gb1e:['g','GB1e','2GIG eSeries','no',E],s_sixgb:['g','SiXGB','Honeywell / ADT','no',E],s_prosixgb:['g','ProSiXGB','Honeywell Home','no',E],s_pg9922:['g','PG9922','DSC PowerG','no',E],
     s_ringgb:['g','Glass break','Ring','no','It only works with a Ring base station.'],s_ssgb:['g','Glass break','SimpliSafe','no','SimpliSafe says it cannot be used with other systems.'] };
-  const WHY={ok:'Same 345 MHz signal as our panel.',tr:'Usually works through the ',hw:'Usually works with the takeover module. Not guaranteed.',un:'',no:''};
-  const say=k=>{ const [,,,st,w]=S[k]; return st==='ok'?(w||WHY.ok):st==='tr'?WHY.tr+w:st==='hw'?WHY.hw:st==='un'?w+' Test it before you promise it.':w; };
+  const WHY={ok:'Same 345 MHz signal as earlier Smart Hubs.',tr:'Usually works through the ',hw:'Usually works with the takeover module. Not guaranteed.',un:'',no:''};
+  const NOTE='Based on earlier Smart Hubs. Not confirmed for Smart Hub Pro 2, so test it first.';
+  const say=k=>{ const [,,,st,w]=S[k]; return st==='ok'?(w||WHY.ok):st==='tr'?WHY.tr+w:st==='hw'?WHY.hw:st==='un'?w:w; };
   const V='vdw vmo vgb', G2='s_dw10 s_dw20r s_pir1 s_gb1', G2E=G2+' s_dw10e s_pir1e s_gb1e', HWH='s_hwdw s_hwmo s_hwgb', HWD='s_hwdw s_hwmo2 s_hwgb2', H58='s_5816 s_5811 s_5800mini s_5800pir s_5898 s_5853',
     D4='s_ws4945 s_dw4975 s_dw4917 s_ws4904p s_wls914 s_wls912l', PG='s_pg9303 s_pg9945 s_pg9914 s_pg9922', SX='s_sixct s_sixpir s_sixgb', IQ='s_iqmini s_iqmotion s_iqglass', IQS='s_iqdws s_iqglasss', GE='s_60362 s_txe201 s_60807 s_60511 s_60873';
   /* brand, columns it takes on an upright iPhone, panels per row there, panels: id, name, the sensors that usually come with it */
@@ -5476,22 +5479,22 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
   const pic=k=>`<span class="cmp-i">${k==='s_60873'?svg(TY[2][2],1.2):`<img src="assets/${PIC[k]||'cmp/'+k}.webp?v=1" alt="" draggable="false">`}</span>`, dot='<i class="cmp-d"></i>';
   const tile=(k,sub=1)=>{ const [,n,b,st]=S[k]; return `<button class="cmp-t" data-cm="${k}" data-c="${st}">${pic(k)}<b>${n}</b>${sub?`<small>${b}</small>`:''}<em>${dot}${ST[st]}</em></button>`; };
   const byP=()=>'<div class="cmp-p">'+[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>{ const [b,m,j,l]=B[i]; return `<div class="cmp-b" style="--n:${l.length};--k:${l.length};--m:${m};--j:${j};--i:${i}"><h3>${b}</h3><div>`+l.map(([k,n])=>
-      `<button class="cmp-c" data-cm="${k}">${pic(k)}<b>${n}</b><span class="cmp-dots">${KS.filter(s=>P[k].x.some(x=>S[x][3]===s)).map(s=>`<i class="cmp-d" data-c="${s}"></i>`).join('')}</span></button>`).join('')+'</div></div>'; }).join('')+'</div>';
+      `<button class="cmp-c" data-cm="${k}" aria-label="${n}: ${KS.filter(s=>P[k].x.some(x=>S[x][3]===s)).map(s=>ST[s]).join(', ')}">${pic(k)}<b>${n}</b><span class="cmp-dots">${KS.filter(s=>P[k].x.some(x=>S[x][3]===s)).map(s=>`<i class="cmp-d" data-c="${s}"></i>`).join('')}</span></button>`).join('')+'</div></div>'; }).join('')+'</div>';
   const byS=()=>'<div class="cmp-g">'+TY.map(([t,n,ic],i)=>`<section style="--i:${i}"><h3>${svg(ic)}${n}</h3><div>`+Object.keys(S).filter(k=>S[k][0]===t).sort((a,b)=>KS.indexOf(S[a][3])-KS.indexOf(S[b][3])).map(k=>tile(k)).join('')+'</div></section>').join('')+'</div>';
   const pg=$('#p-compat'), box=$('#cmp'), card=$('#cmCard'); let mode='p', hist=[];
   const fade=()=>[box.querySelector('.cmp-s'),card.querySelector('.cmp-body')].forEach(s=>{ if(!s) return; s.classList.remove('scr'); s.classList.toggle('scr',s.scrollHeight>s.clientHeight+4); });
   const paint=()=>{ const s=box.querySelector('.cmp-s'); s.classList.remove('scr'); s.innerHTML=mode==='p'?byP():byS(); s.scrollTop=0; fade(); };
-  const build=()=>{ if(box.firstChild) return; box.innerHTML=`<div class="cmp-h"><h2>Compatibility</h2><div class="cmp-key">${KS.map(s=>`<span data-c="${s}">${dot}${ST[s]}</span>`).join('')}</div>
-      <div class="pk-tog"><i></i><button class="on" data-cm="p">By panel</button><button data-cm="s">By sensor</button></div></div><div class="cmp-s"></div>`; paint(); };
+  const build=()=>{ if(box.firstChild) return; box.innerHTML=`<div class="cmp-h"><h2>Compatibility</h2><div class="cmp-key">${KS.map(s=>`<span data-c="${s}">${dot}${ST[s]}</span>`).join('')}<span class="cmp-nt">${NOTE}</span></div>
+      <div class="pk-tog"><i></i><button class="on" data-cm="p" aria-pressed="true">By panel</button><button data-cm="s" aria-pressed="false">By sensor</button></div></div><div class="cmp-s"></div>`; paint(); };
   const X='<button class="cmp-x" data-close="m-compat" aria-label="Close">'+svg('<path d="M5 5l14 14M19 5L5 19"/>',2.4)+'</button>';
   const detail=k=>{ const bk=hist.length>1?'<button class="cmp-bk" data-cm="back" aria-label="Back">'+svg('<path d="M15 5l-7 7 7 7"/>',2.4)+'</button>':'';
     if(P[k]){ const p=P[k]; card.innerHTML=`${X}${bk}<div class="cmp-top">${pic(k)}<div><small>${p.b}</small><h2>${p.n}</h2><p>Sensors you will usually find with it</p></div></div><div class="cmp-body">`+
         TY.map(([t,n])=>{ const l=p.x.filter(x=>S[x][0]===t).sort((a,b)=>KS.indexOf(S[a][3])-KS.indexOf(S[b][3])); return l.length?`<div class="cmp-r"><h4>${n}</h4><div>${l.map(x=>tile(x)).join('')}</div></div>`:''; }).join('')+
-        (p.b==='Vivint'?'':'<p class="cmp-f">Typical, not guaranteed. Test each sensor with the panel. Smoke and CO detectors do not carry over.</p>')+'</div>'; }
-    else { const s=S[k], l=Object.keys(P).filter(x=>P[x].x.includes(k)); card.innerHTML=`${X}${bk}<div class="cmp-top" data-c="${s[3]}">${pic(k)}<div><small>${s[2]}</small><h2>${s[1]}</h2><em>${dot}${ST[s[3]]}</em><p>${say(k)}</p></div></div><div class="cmp-body">`+
+        (p.b==='Vivint'?'':`<p class="cmp-f">Typical, not guaranteed. ${NOTE}</p>`)+'</div>'; }
+    else { const s=S[k], l=Object.keys(P).filter(x=>P[x].x.includes(k)); card.innerHTML=`${X}${bk}<div class="cmp-top" data-c="${s[3]}">${pic(k)}<div><small>${s[2]}</small><h2>${s[1]}</h2><em>${dot}${ST[s[3]]}</em><p>${say(k)}</p>${s[2]==='Vivint'||s[3]==='no'?'':`<p class="cmp-nt">${NOTE}</p>`}</div></div><div class="cmp-body">`+
         (l.length?`<h4>Usually found with</h4><div class="cmp-w">${l.map(x=>`<button class="cmp-t" data-cm="${x}">${pic(x)}<b>${P[x].n}</b><small>${P[x].b}</small></button>`).join('')}</div>`:'<h4>Usually found with</h4><p class="cmp-f" style="margin-top:0">Honeywell Home ProSeries panels</p>')+'</div>'; } };
   window.cmpOpen=k=>{ const m=$('#m-compat');
-    if(k==='p'||k==='s'){ if(k===mode) return; mode=k; const t=box.querySelector('.pk-tog'); t.querySelector('i').style.transform=`translateX(${k==='s'?100:0}%)`; t.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.cm===k)); return paint(); }
+    if(k==='p'||k==='s'){ if(k===mode) return; mode=k; const t=box.querySelector('.pk-tog'); t.querySelector('i').style.transform=`translateX(${k==='s'?100:0}%)`; t.querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',b.dataset.cm===k); b.setAttribute('aria-pressed',b.dataset.cm===k); }); return paint(); }
     if(k==='back'){ hist.pop(); k=hist[hist.length-1]; } else { if(!m.classList.contains('on')) hist=[]; hist.push(k); }
     if(!k) return; detail(k); m.classList.add('on'); fade(); };
   $('#m-compat').addEventListener('click',e=>{ if(e.target.id==='m-compat') closeModals(); });   /* (its own listener: Safari sends no page-wide click for a tap on plain background) */
@@ -6020,7 +6023,7 @@ document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="p
     if(cur==='home'){ if(B.contains('hd3')&&window.HOMEVIEW){ h3=false; HOMEVIEW('grid'); return true; } return false; }
     if(window.fpPinch) fpPinch.esc();
     return true; };
-  window.fpHere=()=>{ if(cur==='home') return document.body.classList.contains('hd3')?'3d':'home';
+  window.fpHere=()=>{ if(cur==='compat') return $('#cmp [data-cm=s].on')?'compat/s':'compat'; if(cur==='home') return document.body.classList.contains('hd3')?'3d':'home';
     const k=cur==='ocp'?(OC.spot?'ocspot':'ocp'):cur==='hub'?'shp2':cur==='prod'?PR.id:cur, on=document.querySelector('#barRight button.on'), tk=tabKey(on);
     return k+(tk?'/'+on.dataset[tk]:''); };
   /* iPads (the shared Back button is there): the pages' own back buttons go — the Back pill on pages opened from another page,
