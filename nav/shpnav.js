@@ -2132,7 +2132,7 @@
        button sits at the bottom, under Settings (.shpn-rmb); the upright iPhone's menu bar keeps its menu (X) at the top (.shpn-rmt) */
     rail.innerHTML = '<div class="shpn-rtop"><i class="shpn-rsp" aria-hidden="true"></i>' + btn('shpn-rmenu shpn-rmt', 'Menu', MN)
       + btn('shpn-rback', 'Back', RI.back) + (APP === 'pitch' || APP === 'recruit' || APP === 'home' ? btn('shpn-rdl', 'Download for offline use', '<svg class="shpn-rdr" viewBox="0 0 48 48" aria-hidden="true"><circle class="shpn-rdt" cx="24" cy="24" r="20"/><circle class="shpn-rdp" cx="24" cy="24" r="20"/></svg>' + RI.dl) : '') + '</div>'
-      + '<div class="shpn-rapps">' + (NODASH ? '' : fixBtn('shpn-rhome' + (APP === 'home' ? ' shpn-ron' : ''), 'Dashboard', 'Dashboard', RI.dash)) + '<div class="shpn-rscr">' + railVis().map(function (k) { return railItem(k, G); }).join('') + '</div>'
+      + '<div class="shpn-rapps' + (NODASH ? ' shpn-rnohm' : '') + '">' + (NODASH ? '' : fixBtn('shpn-rhome' + (APP === 'home' ? ' shpn-ron' : ''), 'Dashboard', 'Dashboard', RI.dash)) + '<div class="shpn-rscr">' + railVis().map(function (k) { return railItem(k, G); }).join('') + '</div>'
         + fixBtn('shpn-rmore', 'More', 'More', RI.more) + '</div>'
       + '<div class="shpn-rbot">' + '<button type="button" class="shpn-rb shpn-rcm" aria-label="Feedback"' + (cmOk() && cmOk().cm ? '' : ' hidden') + '>' + RI.cm + '<i class="shpn-rcmn" aria-hidden="true"></i></button>' + '<button type="button" class="shpn-rme" aria-label="Settings"></button>' + '<i class="shpn-rmsp" aria-hidden="true"></i></div>';   /* (Notifications live on the Dashboard only: its header's bell) */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
     document.body.appendChild(rail);
