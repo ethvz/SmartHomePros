@@ -250,6 +250,25 @@ def recruit_every_calculator_box_changes_a_number(page):
     return 'typing a number changes nothing in: ' + '; '.join(bad) if bad else None if n >= 14 else f'only {n} number boxes found'
 
 
+@guard('ipad')
+def recruit_income_pages_agree_with_each_other(page):
+    """2026-12-28: numbers and links that had drifted apart: 5 Streams > Recruiting Overrides opened the Commission Calculator, Averages'
+    "x the average summer job" came from an old average, the FAQ's rent bonus was last year's, and a manager's $250,000 stopped counting at $249,679."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#averages'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(4500)
+    m = page.evaluate("""async () => { const w = ms => new Promise(r => setTimeout(r, ms)), T = id => (document.getElementById(id) || {}).innerText || '', num = s => +s.replace(/[$,]/g, '');
+      const avg = 15764, a = T('sec-averages').replace(/\\s+/g, ' '), hit = [...a.matchAll(/\\$([\\d,]+) ([\\d.]+)×/g)]; if (hit.length !== 4) return 'Averages: 4 numbers not found';
+      if (!/\\$38,000 .*\\$74,000 .*\\$170,000 .*\\$250,000 /.test(a)) return 'Averages at rest does not show $38,000, $74,000, $170,000 and $250,000 (a count-up that stopped early?)';
+      for (const h of hit) if (Math.abs(num(h[1]) / avg - +h[2]) > .06) return 'Averages: $' + h[1] + ' is not ' + h[2] + 'x the average summer job';
+      location.hash = '#summer-job-comparison'; await w(3500); if (!/15,764/.test(T('sec-summer-jobs'))) return 'the average summer job is no longer $15,764: change it in this guard and on Averages';
+      if (!/12,056/.test(T('sec-summer-jobs'))) return 'Summer Job Comparison at rest: the last job does not reach $12,056 (its count-up stops early)';
+      location.hash = '#5-streams-of-income'; await w(3500); const S = document.getElementById('sec-six-streams'); [...S.querySelectorAll('button')].find(b => /^02/.test(b.textContent)).click(); await w(900);
+      const b = [...S.querySelectorAll('button')].find(b => /^Open /.test(b.textContent) && getComputedStyle(b).visibility !== 'hidden'); if (!b || !/Override/.test(b.textContent)) return 'Recruiting Overrides offers: ' + (b && b.textContent);
+      b.click(); let y = 1e4; for (let i = 0; i < 24 && Math.abs(y) > 6; i++) { await w(400); const o = document.getElementById('sec-override-calculator'); if (o) y = o.getBoundingClientRect().top; } return Math.abs(y) > 6 ? 'Open Override Calculator did not go there' : null; }""")
+    if m: return m
+    page.goto(sweep.BASE + 'recruit/index.html?art#faqs'); page.wait_for_timeout(4000); t = page.evaluate("() => document.getElementById('sec-faqs').textContent")
+    return None if '$3,750' in t and '$5,500' in t else "the FAQ's rent bonus is not $3,750 / $5,500"
+
+
 @guard('iphone-landscape')
 def recruit_half_photos_fade_in_on_sideways_iphones(page):
     """2026-12-17: Fast Recruit > Environment on an iPhone held sideways: the team photo on the right half began in a hard straight
