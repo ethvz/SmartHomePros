@@ -394,6 +394,193 @@ def opportunity_never_flashes_old_photos(page):
       if (!on) return 'no background showing after the swipe'; if (!on.querySelector('video.bgv')) return 'the landed section has no looping clip'; return null; }""")
 
 
+@guard('ipad')
+def recruit_every_calculator_box_changes_a_number(page):
+    """2026-12-28: Override Calculator > Area Director: Average PRMR and Rookies % took a number and changed nothing (their code had ended
+    up inside a comment). Every number box on Fast Recruit's calculators and the 3 Year Plan must change something on its page."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#commission-calculator'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'")
+    bad = []; n = 0
+    for h, sec in (('commission-calculator', 'pay-scales'), ('override-calculator', 'override-calculator'), ('retirement-calculator', 'wealth-multiplier'), ('3-year-plan', 'three-year-plan')):
+        page.evaluate("h => { location.hash = '#' + h; }", h); page.wait_for_timeout(2000)
+        page.wait_for_function("i => { const s = document.getElementById(i); return s && Math.abs(s.getBoundingClientRect().top) < 6 && s.querySelector('input'); }", arg='sec-' + sec)
+        for l in page.evaluate("""async id => { const w = ms => new Promise(r => setTimeout(r, ms)), out = [], S = () => document.getElementById(id), vis = e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';   // (the plan hides rows a position does not use)
+          const setv = (i, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })); };
+          const L = () => [...S().querySelectorAll('input')].filter(e => vis(e) && !e.readOnly), T = () => S().innerText.replace(/\\s+/g, ' ') + L().map(i => i.placeholder).join();
+          const tabs = [...S().querySelectorAll('button')].map(b => b.textContent.trim()).filter(t => /^(Sales Rep|Leader|MGMT Group|Area Director)$/.test(t));
+          for (const t of tabs.length ? tabs : ['']) { if (t) { [...S().querySelectorAll('button')].find(b => b.textContent.trim() === t).click(); await w(350); }
+            for (let k = 0; k < L().length; k++) { const o = L()[k].value, n = t + ' ' + (L()[k].getAttribute('aria-label') || 'box ' + k), a = T(); let ok = false;
+              for (const v of ['37', '900', '6000']) { setv(L()[k], v); for (let j = 0; j < 8 && !ok; j++) { await w(100); ok = T() !== a; } if (ok) break; }
+              out.push([n, ok]); setv(L()[k], o); await w(150); } }
+          return out; }""", 'sec-' + sec):
+            n += 1
+            if not l[1]: bad.append(h + ' ' + l[0])
+    return 'typing a number changes nothing in: ' + '; '.join(bad) if bad else None if n >= 14 else f'only {n} number boxes found'
+
+
+@guard('ipad')
+def recruit_income_pages_agree_with_each_other(page):
+    """2026-12-28: numbers and links that had drifted apart: 5 Streams > Recruiting Overrides opened the Commission Calculator, Averages'
+    "x the average summer job" came from an old average, the FAQ's rent bonus was last year's, and a manager's $250,000 stopped counting at $249,679."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#averages'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(4500)
+    m = page.evaluate("""async () => { const w = ms => new Promise(r => setTimeout(r, ms)), T = id => (document.getElementById(id) || {}).innerText || '', num = s => +s.replace(/[$,]/g, '');
+      const avg = 15764, a = T('sec-averages').replace(/\\s+/g, ' '), hit = [...a.matchAll(/\\$([\\d,]+) ([\\d.]+)×/g)]; if (hit.length !== 4) return 'Averages: 4 numbers not found';
+      if (!/\\$38,000 .*\\$74,000 .*\\$170,000 .*\\$250,000 /.test(a)) return 'Averages at rest does not show $38,000, $74,000, $170,000 and $250,000 (a count-up that stopped early?)';
+      for (const h of hit) if (Math.abs(num(h[1]) / avg - +h[2]) > .06) return 'Averages: $' + h[1] + ' is not ' + h[2] + 'x the average summer job';
+      location.hash = '#summer-job-comparison'; await w(3500); if (!/15,764/.test(T('sec-summer-jobs'))) return 'the average summer job is no longer $15,764: change it in this guard and on Averages';
+      if (!/12,056/.test(T('sec-summer-jobs'))) return 'Summer Job Comparison at rest: the last job does not reach $12,056 (its count-up stops early)';
+      location.hash = '#5-streams-of-income'; await w(3500); const S = document.getElementById('sec-six-streams'); [...S.querySelectorAll('button')].find(b => /^02/.test(b.textContent)).click(); await w(900);
+      const b = [...S.querySelectorAll('button')].find(b => /^Open /.test(b.textContent) && getComputedStyle(b).visibility !== 'hidden'); if (!b || !/Override/.test(b.textContent)) return 'Recruiting Overrides offers: ' + (b && b.textContent);
+      b.click(); let y = 1e4; for (let i = 0; i < 24 && Math.abs(y) > 6; i++) { await w(400); const o = document.getElementById('sec-override-calculator'); if (o) y = o.getBoundingClientRect().top; } return Math.abs(y) > 6 ? 'Open Override Calculator did not go there' : null; }""")
+    if m: return m
+    page.goto(sweep.BASE + 'recruit/index.html?art#faqs'); page.wait_for_timeout(4000); t = page.evaluate("() => document.getElementById('sec-faqs').textContent")
+    return None if '$3,750' in t and '$5,500' in t else "the FAQ's rent bonus is not $3,750 / $5,500"
+
+
+@guard('ipad')
+def recruit_calculator_boxes_show_the_number_they_use(page):
+    """2026-12-28: an age box left empty (or 70) and an emptied Total downline kept showing that while the result used another number.
+    Leaving the box must show the number the page works with."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#retirement-calculator'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(4000)
+    BOX = "async ([l, v]) => { const i = document.querySelector('input[aria-label=\"' + l + '\"]'); if (!i) return 'no box ' + l; i.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(r => setTimeout(r, 400)); i.blur(); await new Promise(r => setTimeout(r, 200)); return i.value; }"
+    for v, want in (('30', '30'), ('', '30'), ('70', '64')):
+        g = page.evaluate(BOX, ['Your age', v])
+        if g != want: return f'age: typed "{v}", the box shows "{g}", not {want}'
+    page.evaluate("() => { location.hash = '#3-year-plan'; }"); page.wait_for_timeout(4000)
+    for v, want in (('500', '500'), ('', '300')):
+        g = page.evaluate(BOX, ['Year 2 total downline', v])
+        if g != want: return f'Year 2 total downline: typed "{v}", the box shows "{g}", not {want}'
+
+
+@guard('iphone iphone-landscape')
+def recruit_product_popup_reads_on_phones(page):
+    """2026-12-28: Products pop-up on an iPhone: Smart Lock's and Vivint App's Highlights shrank to a strip with 3pt labels (upright), and
+    Smart Hub's headline was drawn over the hub's screen (sideways)."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#products'); page.wait_for_function("() => window.FRPD && window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(1500)
+    if page.viewport_size['width'] > page.viewport_size['height']:
+        page.evaluate("() => FRPD.open('shp2')"); page.wait_for_timeout(1800)
+        return page.evaluate("""() => { const v = document.querySelector('#frpd .ov-m').getBoundingClientRect(), h = document.querySelector('#frpd .ov-t h1'), r = document.createRange(); r.selectNodeContents(h);
+          const s = Math.max(v.width / 1376, v.height / 1032), hub = v.left + (v.width - 1376 * s) / 2 + .27 * 1376 * s, t = Math.max(...[...r.getClientRects()].map(q => q.right));   // (the hub's left edge in the clip)
+          return t > hub ? 'the headline runs ' + Math.round(t - hub) + 'px over the hub' : null; }""")
+    for k in ('lock', 'app'):
+        page.evaluate("k => FRPD.open(k)", k); page.wait_for_timeout(1500)
+        m = page.evaluate("""async () => { const i = document.querySelector('#frpd .fd-in'), s = i.querySelector('.hl'), w = ms => new Promise(r => setTimeout(r, ms)); i.scrollTo(0, s.offsetTop); await w(500);
+          const b = [...s.querySelectorAll('.hl-b button')].filter(x => x.offsetWidth); if (b.length < 5) return 'no feature buttons'; const cd = document.querySelector('#frpd .fd-cd').getBoundingClientRect();
+          for (const x of b) { x.click(); await w(60); const im = s.querySelector('.st-w img.on').closest('.st-c').getBoundingClientRect(), q = b[0].getBoundingClientRect();
+            if (parseFloat(getComputedStyle(x).fontSize) < 10 || !x.textContent.trim()) return 'a feature name is too small';
+            if (im.width < 60 || (im.width < cd.width * .8 && im.height < cd.height * .25)) return 'the picture is only ' + Math.round(im.width) + 'x' + Math.round(im.height);
+            if (im.bottom > q.top + 1 || im.top < s.querySelector('.hl-h').getBoundingClientRect().bottom - 1) return x.textContent + ': the picture runs into the words or buttons'; }
+          return null; }""")
+        if m: return k + ': ' + m
+        page.evaluate("() => FRPD.close()"); page.wait_for_timeout(500)
+
+
+@guard('ipad-portrait iphone')
+def recruit_three_year_plan_is_big_enough_to_use(page):
+    """2026-12-28: on an upright iPad the 3 Year Plan's boxes were 18pt tall and touched each other with half the page empty; on an iPhone
+    the position "MGMT Group Leader" was cut off in its box."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#3-year-plan'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(4000)
+    return page.evaluate("""() => { const S = document.getElementById('sec-three-year-plan'), L = [...S.querySelectorAll('[data-name="Plan year"] :is(input, select)')].filter(e => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden'); if (L.length < 20) return 'plan boxes missing';
+      const k = document.createElement('canvas').getContext('2d');
+      for (const e of L) { const r = e.getBoundingClientRect(), n = e.getAttribute('aria-label'); if (r.height < 29) return n + ' is only ' + Math.round(r.height) + 'px tall';
+        if (e.tagName === 'SELECT') { const g = getComputedStyle(e); k.font = g.fontWeight + ' ' + g.fontSize + ' ' + g.fontFamily; const ls = parseFloat(g.letterSpacing) || 0;
+          for (const o of e.options) if (k.measureText(o.text).width + ls * o.text.length > e.clientWidth - parseFloat(g.paddingLeft) - parseFloat(g.paddingRight) + 1) return n + ': "' + o.text + '" does not fit'; } }
+      for (const q of S.querySelectorAll('[data-name="Row labels"] > div > div')) if (q.scrollHeight > q.parentElement.clientHeight + 4) return 'the row name ' + q.textContent + ' runs out of its row';
+      const c = S.querySelector('[data-name="Glass card"]').getBoundingClientRect(); return innerWidth > 600 && c.bottom > S.getBoundingClientRect().bottom - 60 ? 'the plan runs into the footer row' : null; }""")
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def recruit_choosing_an_option_never_moves_a_menu(page):
+    """2026-12-28 (Ethan): selecting an option never moves or resizes the buttons of its menu. Pro Spotlight's reps rose 6px, the Recruiting
+    Guide's steps got wider, and the section menu's current name grew from 16 to 20. Every choice in these menus is measured before and after."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#commission-calculator'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(3500)
+    MOVE = """async ([id, rx]) => { const w = ms => new Promise(r => setTimeout(r, ms)), S = document.getElementById(id), re = new RegExp(rx); if (!S) return 'section missing: ' + id;
+      const B = () => [...S.querySelectorAll('button')].filter(b => b.offsetWidth && re.test((b.getAttribute('aria-label') || b.textContent).trim()));
+      const snap = () => { const s = S.getBoundingClientRect(); return B().map(b => { const r = b.getBoundingClientRect(); return [r.left - s.left, r.top - s.top, r.width, r.height]; }); };
+      const n = B().length; if (n < 2) return 'menu missing in ' + id + ' (' + n + ')'; B()[0].click(); await w(700); const a = snap();
+      for (let i = 1; i < n; i++) { B()[i].click(); await w(600); const c = snap(); for (let k = 0; k < n; k++) for (let j = 0; j < 4; j++) if (Math.abs(a[k][j] - c[k][j]) > .5)
+        return id + ': choosing "' + B()[i].textContent.trim().slice(0, 20) + '" moved or resized option ' + (k + 1) + ' by ' + Math.abs(a[k][j] - c[k][j]).toFixed(1) + 'px'; }
+      return null; }"""
+    for h, sec, rx in (('commission-calculator', 'pay-scales', '^(Sales Rep|Leader)$'), ('override-calculator', 'override-calculator', '^(Recruiter|MGMT Group|Area Director)$'),
+                       ('5-streams-of-income', 'six-streams', '^0[1-5]'), ('path-to-progression', 'positions', '^LEVEL'), ('pro-spotlight', 'pro-highlights', '^Rep ')):
+        page.evaluate("h => { location.hash = '#' + h; }", h)
+        for _ in range(24):
+            page.wait_for_timeout(300)
+            if page.evaluate("i => { const s = document.getElementById(i); return !!s && Math.abs(s.getBoundingClientRect().top) < 8 && FR.snapshot().nav === 'idle' && !!s.querySelector('button'); }", 'sec-' + sec): break
+        page.wait_for_timeout(500); m = page.evaluate(MOVE, ['sec-' + sec, rx])
+        if m: return m
+    m = page.evaluate("""() => { const L = [...document.querySelectorAll('.layer')].pop(), s = [...L.querySelectorAll('.board nav a[href^="#sec-"] > span:last-child')].map(e => getComputedStyle(e)).map(c => c.fontSize + ' ' + c.fontWeight + ' ' + c.lineHeight);
+      const soon = new Set(s); return s.length < 5 ? 'no section menu' : soon.size > 1 ? 'the section menu draws the current name in another size: ' + [...soon].join(' | ') : null; }""")
+    if m: return m
+    page.evaluate("() => { location.hash = '#recruiting-guide'; }"); page.wait_for_selector('.pg-rail a'); page.wait_for_timeout(1500)
+    return page.evaluate("""async () => { const w = ms => new Promise(r => setTimeout(r, ms)), R = document.querySelector('.pg-rail'), as = [...R.querySelectorAll('a')];
+      const snap = () => { const o = R.getBoundingClientRect(); return as.map(a => { const r = a.getBoundingClientRect(); return [r.left - o.left + R.scrollLeft, r.top - o.top + R.scrollTop, r.width, r.height]; }); }, a = snap();
+      const ln = document.querySelector('.pg-ln').getBoundingClientRect(); if (Math.max(ln.width, ln.height) < 200) return "the guide's line is not drawn";
+      const g = getComputedStyle(as[5].querySelector('b')).backgroundColor.match(/[\\d.]+/g).map(Number); if (g[0] + g[1] + g[2] < 300) return "the guide's coming steps are dark dots on a dark card";
+      for (const i of [1, 4, 9]) { as[i].click(); await w(1500); const c = snap(); for (let k = 0; k < as.length; k++) for (let j = 0; j < 4; j++) if (Math.abs(a[k][j] - c[k][j]) > .5) return 'Recruiting Guide: choosing ' + as[i].textContent + ' moved ' + as[k].textContent + ' by ' + Math.abs(a[k][j] - c[k][j]).toFixed(1) + 'px'; }
+      return null; }""")
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def recruit_words_never_sit_on_a_bright_photo(page):
+    """2026-12-28: Keys to Success and Awards (iPad), Awards (iPhone) and Travel (sideways iPhone) had their small words on a bright photo with no
+    shade; Housing's city line sat on the brightest part of each card; Environment's paragraph ran over the faces on a sideways iPhone."""
+    w, h = page.viewport_size['width'], page.viewport_size['height']; land = w > h and h < 500; phone = min(w, h) < 500
+    SH = """([sid, lay]) => { const l = [...document.querySelectorAll('#sec-' + sid + ' > [data-name^="Background"] > [data-name="' + lay + '"]')]; if (!l.length) return sid + ': no shade layer';
+      const c = getComputedStyle(l[0]), t = c.backgroundColor + ' ' + c.backgroundImage, a = (t.match(/rgba\\(0, 0, 0, ([\\d.]+)\\)/g) || []).map(x => +x.match(/([\\d.]+)\\)$/)[1]), flat = /rgba\\(0, 0, 0, 0\\)/.test(c.backgroundColor) ? a[1] : a[0];
+      return c.display === 'none' || !(flat >= .4) ? sid + ': the shade over its bright photo is off (' + c.display + ', ' + flat + ')' : null; }"""
+    for hs, sid, lay, on in (('keys-to-success', 'matts-big-3', 'Scrim', not phone), ('awards', 'awards', 'Blend to black', not land), ('travel', 'travel', 'Blend to black', land or not phone)):
+        if not on: continue
+        page.goto(sweep.BASE + 'nav/ver.js'); page.goto(sweep.BASE + 'recruit/index.html?art#' + hs, timeout=60000); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(3500)
+        m = page.evaluate(SH, [sid, lay])
+        if m: return m
+    page.goto(sweep.BASE + 'nav/ver.js'); page.goto(sweep.BASE + 'recruit/index.html?art#housing', timeout=60000); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(3500)
+    m = page.evaluate("""() => { for (const c of document.querySelectorAll('#sec-housing [data-name="Housing card"]')) { const f = c.querySelector('[aria-hidden="true"][style*="linear-gradient"]'); if (!f) return 'housing: no fade on a card';
+        if (!/rgba\\(8, ?10, ?10, ?0?\\.62\\) 38%/.test(f.getAttribute('style'))) return "housing: the card's fade starts under the city line";
+        const n = c.querySelector('div[style*="top: 120px"]'); if (n && c.closest('html').classList.contains('pstack') && (n.getBoundingClientRect().right > c.getBoundingClientRect().right || n.scrollWidth > n.offsetWidth + 1)) return 'housing: a name is cut off at its card'; } return null; }""")
+    if m or not land: return m
+    page.evaluate("() => { location.hash = '#environment'; }"); page.wait_for_timeout(5000)
+    return page.evaluate("""() => { const p = document.querySelector('#sec-environment [data-name="Environment intro"]').getBoundingClientRect(); return p.right > innerWidth / 2 + 6 ? 'environment: the paragraph runs over the faces, ' + Math.round(p.right) + ' of ' + innerWidth : null; }""")
+
+
+@guard('ipad ipad-portrait iphone-landscape')
+def recruit_small_buttons_take_a_finger(page):
+    """2026-12-28: the star, Sales rules, Guide and Create custom flow took taps on 22 to 27 points only. Each answers to a finger-tall area (looks unchanged)."""
+    land = page.viewport_size['height'] < 500
+    page.goto(sweep.BASE + 'recruit/index.html?art#housing', timeout=60000); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(4000)
+    page.mouse.move(400, 200)
+    return page.evaluate("""land => { const L = [...document.querySelectorAll('.layer')].pop(), S = L.querySelector('section.frcur') || document.getElementById('sec-housing');
+      const B = [['star', S.querySelector('.favw .fstar')], ['Sales rules', S.querySelector('.favw .ffp')]]; if (land) B.push(['Guide', L.querySelector('.board [aria-label="Open the recruiting guide"]')], ['Create custom flow', L.querySelector('.board .pgflow')]);
+      for (const [n, e] of B) { if (!e || !e.offsetWidth) return n + ': not there'; const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, hit = d => { const t = document.elementFromPoint(x, y + d); return !!t && (t === e || e.contains(t)); };
+        let a = 0, b = 0; while (a < 40 && hit(-a - 1)) a++; while (b < 40 && y + b + 1 < innerHeight && hit(b + 1)) b++; const T = a + b + 1; if (T < 40) return n + ': takes taps on ' + T + ' points only'; }
+      return null; }""", land)
+
+
+@guard('ipad')
+def recruit_home_menu_opens_from_a_keyboard(page):
+    """2026-12-28: with a keyboard the home menu's four names (and the header's page names) could not be reached or opened"""
+    page.goto(sweep.BASE + 'recruit/index.html?art', timeout=60000); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(3000)
+    m = page.evaluate("""() => { const l = ['ph3', 'ph6', 'ph4', 'ph7'].map(i => document.getElementById(i)); const b = l.find(e => !e || e.tabIndex !== 0 || e.getAttribute('role') !== 'button'); if (b !== undefined) return (b ? b.dataset.name : 'a name') + ' is not reachable by keyboard'; l[2].focus(); return document.activeElement === l[2] ? null : 'it does not take the focus'; }""")
+    if m: return m
+    page.keyboard.press('Enter')
+    for _ in range(20):
+        page.wait_for_timeout(300)
+        if page.evaluate("() => !!document.getElementById('sec-opportunity') || !!document.getElementById('sec-pay-scales')"): return None
+    return 'Enter on Opportunity did not open it'
+
+
+@guard('iphone')
+def recruit_phone_arrow_and_message_stay_off_the_words(page):
+    """2026-12-28: the blinking down arrow rested on top of a line of text, and "Added to My flow" covered the tab bar's names"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#freedom', timeout=60000); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(4000)
+    for y in (0, 40, 80, 120, 160, 200):
+        page.evaluate("y => { const s = document.getElementById('sec-freedom').closest('.stk-sc') || document.querySelector('.stk-sc'); if (y) s.scrollTop += 40; }", y); page.wait_for_timeout(1100)
+        m = page.evaluate("""() => { const b = [...document.querySelectorAll('.secdn')].find(e => !e.classList.contains('gone')); if (!b || b.classList.contains('off')) return null; const l = b.offsetLeft + 8, t = b.offsetTop + 10, r = l + b.offsetWidth - 16, d = t + b.offsetHeight - 20, g = document.createRange();
+          const w = document.createTreeWalker(document.getElementById('sec-freedom'), NodeFilter.SHOW_TEXT); let x; while ((x = w.nextNode())) { if (!x.data.trim()) continue; g.selectNodeContents(x); for (const q of g.getClientRects()) if (q.right > l && q.left < r && q.bottom > t && q.top < d) return 'the arrow sits on "' + x.data.trim().slice(0, 30) + '"'; } return null; }""")
+        if m: return m
+    page.evaluate("() => document.querySelector('#phdr .ph-fav .fstar').click()"); page.wait_for_timeout(700)
+    return page.evaluate("""() => { const t = document.querySelector('.ftoast.on'), f = document.getElementById('pfoot'); if (!t) return 'no message after a star'; const gap = f.getBoundingClientRect().top - t.getBoundingClientRect().bottom; return gap < 2 ? 'the message covers the tab bar (' + gap.toFixed(0) + ')' : null; }""")
+
+
 @guard('iphone-landscape')
 def recruit_half_photos_fade_in_on_sideways_iphones(page):
     """2026-12-17: Fast Recruit > Environment on an iPhone held sideways: the team photo on the right half began in a hard straight
@@ -4015,20 +4202,26 @@ def recruit_phone_section_jumps_land_on_their_section(page):
 def recruit_phone_flick_stops_at_the_end_of_a_long_section(page):
     """2026-12-22: with text at a readable size, iPhone sections are taller than the screen. One flick inside Keys to success went
     straight to Growth, so its last card was never seen. A flick that starts inside a long section must stop at that section's end
-    (its bottom at the bottom of the screen); the next flick, from the end, must go on to the next section."""
-    page.set_viewport_size({'width': 390, 'height': 660})   # (an iPhone in Safari, its bars showing)
-    page.goto(sweep.BASE + 'recruit/index.html?art#keys-to-success'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(3500)
-    return page.evaluate("""async () => { const s = document.getElementById('sec-matts-big-3'); if (!s) return 'no Keys section';
+    (its bottom at the bottom of the screen); the next flick, from the end, must go on to the next section.
+    2026-12-28: still skipped where the section was only a few lines taller than the screen (390x844), and on a hard flick."""
+    for w, h in ((390, 660), (390, 844), (844, 390)):   # (the first: an iPhone in Safari, its bars showing)
+        page.set_viewport_size({'width': w, 'height': h})
+        for hard in (0, 300, 700):
+            if (w, h, hard) != (390, 660, 0): page.goto(sweep.BASE + 'nav/ver.js'); page.evaluate("() => sessionStorage.clear()")   # (or it reopens where the last flick ended)
+            page.goto(sweep.BASE + 'recruit/index.html?art#keys-to-success'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(3500)
+            m = page.evaluate("""async hard => { const s = document.getElementById('sec-matts-big-3'); if (!s) return 'no Keys section';
       let q = s.parentElement; while (q && !/auto|scroll/.test(getComputedStyle(q).overflowY)) q = q.parentElement; if (!q) return 'no scroller';
       const k = q.getBoundingClientRect().height / q.clientHeight, wait = ms => new Promise(r => setTimeout(r, ms));
       const touch = (t, y) => { const e = new Event(t, { bubbles: true, cancelable: true }); e.touches = t === 'touchend' ? [] : [{ clientX: 195, clientY: y }]; s.dispatchEvent(e); };
-      const flick = async px => { touch('touchstart', 600); const y0 = q.scrollTop; for (let i = 1; i <= 8; i++) { q.scrollTop = y0 + px / k * i / 8; await new Promise(r => requestAnimationFrame(r)); } touch('touchend', 0); await wait(1800); };
+      const flick = async (px, n) => { touch('touchstart', 600); const y0 = q.scrollTop; for (let i = 1; i <= n; i++) { q.scrollTop = y0 + px / k * i / n; await new Promise(r => requestAnimationFrame(r)); } touch('touchend', 0); await wait(1800); };
       const r0 = s.getBoundingClientRect(); if (Math.abs(r0.top) > 4) return 'did not open on Keys (' + Math.round(r0.top) + ')';
-      const H = r0.height - innerHeight; if (H < 120) return 'Keys to success is no longer taller than the screen: point this guard at a longer section'; await flick(H * 0.6);
+      const H = r0.height - innerHeight; if (H < 16) return 'Keys to success is no longer taller than the screen: point this guard at a longer section'; await flick(hard ? Math.min(hard, H + innerHeight - 40) : Math.max(H * 0.6, 60), 8);
       const r1 = s.getBoundingClientRect(); if (r1.bottom < innerHeight - 6) return 'one flick skipped the end of the section (its bottom ended ' + Math.round(innerHeight - r1.bottom) + 'px up the screen)';
-      if (r1.top > -20) return 'the flick sprang back to the top';
-      await flick(150); const n = document.getElementById('sec-growth').getBoundingClientRect();
-      return Math.abs(n.top) > 6 ? 'a flick from the end of the section did not go on to the next one (' + Math.round(n.top) + 'px)' : null; }""")
+      if (r1.top > -Math.min(20, H / 2)) return 'the flick sprang back to the top';
+      if (r1.bottom > innerHeight + 6) await flick(150, 4);   // (a slow machine: the short flick ended before the end)
+      await flick(150, 4); const n = document.getElementById('sec-growth').getBoundingClientRect();
+      return Math.abs(n.top) > 6 ? 'a flick from the end of the section did not go on to the next one (' + Math.round(n.top) + 'px)' : null; }""", hard)
+            if m: return f'{w}x{h}, ' + (f'{hard}px flick' if hard else 'short flick') + ': ' + m
 
 
 @guard('iphone')
