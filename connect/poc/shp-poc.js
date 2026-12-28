@@ -166,6 +166,7 @@
   window.shpcSheetAsk = { typing: typing, typed: typed, close: askClose };   /* (connect/resources.js's editor is a sheet of its own) */
   function closeSheet(s) { s.classList.remove('on'); try { window.SHPNav && SHPNav.sheet && SHPNav.sheet(false); } catch (e) {} setTimeout(function () { s.remove(); }, 420); }
   addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (window.shpcForum && shpcForum.isOpen()) return;   /* (a reported post open over the Admin page) */
+    var v = $('.soc-v.on'); if (v) { $('.x', v).click(); return; }   /* (an open post is over the library) */
     var s = $$('.pz-sh.on').pop(); if (s && !s.classList.contains('pz-must')) askClose(s); } });
 
   if (!ON) return;

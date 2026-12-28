@@ -2108,6 +2108,7 @@
      true); on the app's home screen it shrinks the app into the Dashboard (__shpEscHome, the pinch's own animation). A text field
      keeps its Escape. */
   addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && APP === 'home' && !e.defaultPrevented && H.classList.contains('shpn-open')) { close(); return; }   /* (the Dashboard's menu; its pop-ups close themselves) */
     if (e.key !== 'Escape' || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.repeat || APP === 'home' || EMBED || leaving) return;
     var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
     if (H.classList.contains('shpn-redit') || more) return;   /* (the side bar's edit mode / More list: their own Escape closes them) */

@@ -110,6 +110,11 @@
     mount(); on = !!v; H.classList.toggle('shpe-editing', on);
     if (!on) { closeCard(); hint(''); pinsEl.innerHTML = ''; } else { requestAnimationFrame(placeBar); pins(); if (window.SHPCm) SHPCm.refresh(); }
   }
+  /* Escape: the card first (never with words typed in it), then the same as Done; heard before the page's own Escape */
+  addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !on) return; e.preventDefault(); e.stopImmediatePropagation();
+    if (card.classList.contains('on')) { if (!(mode !== 'view' && ta && ta.value.trim())) closeCard(); } else setOn(false);
+  }, true);
   function hint(t, ms) { clearTimeout(tip._t); if (!t) { tip.classList.remove('on'); return; } tip.textContent = t;
     tip.style.top = Math.round((bar._b || (safeT + 50)) + 10) + 'px'; tip.classList.add('on');
     tip._t = setTimeout(function () { tip.classList.remove('on'); }, ms || 2600); }
