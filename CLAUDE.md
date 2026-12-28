@@ -144,6 +144,8 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   fallback when the file is missing): main pages 1-5 (the arrow opens an app's page list beside the bar), pinned Tools (`shpc_deskpin`), All tools, recents (`shpc_deskrec`, four fixed places), Settings; page
   pictures under the mouse; Command+K; `?`; right-click menus (`SHPDesk.menu`). It follows `shp_gate` like every menu. Control+B = words or icons. **Picking something never moves or resizes a
   menu's buttons** (Ethan, 2026-12-28): nothing opens inside the bar, Back keeps its space, icons and words share the same rows.
+  Menus over other content are frosted glass and a page picture is only the screen, its name top left over a fade (Ethan, 2026-12-28; Settings over an app gets
+  its glass from `glass()` in desk.js, under the frame). Playwright's WebKit draws no backdrop blur: look at glass in Chromium.
   `pages.json` is written by `tools/desk_pages.py` (every build), the pictures `pv_*.webp` by `tools/desk_previews.py [main|tool|pitch|recruit]`: run it when a
   page's look changes. `tools.js` / `tools.css` (`html.dkt`): Contacts as a list with the open team beside it (drag the edge, `shpc_deskcw`), large monitors.
   Not in any offline list yet. Fast Pitch's section rail has no pictures (Ethan, 2026-12-16). Guards: `desktop_*`, `control_b_*`.

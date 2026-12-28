@@ -1203,8 +1203,8 @@ html.shpn-home.shpn-float.shpn-desk .hero .brand { padding-left: 24px !important
 .shpd-sub.dn { -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent); mask-image: linear-gradient(#000 calc(100% - 40px), transparent); }
 .shpd-sub.up { -webkit-mask-image: linear-gradient(transparent, #000 28px); mask-image: linear-gradient(transparent, #000 28px); }
 .shpd-sub.up.dn { -webkit-mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 40px), transparent); }
-:is(.shpd, .shpd-pop) .shpd-p { display: block; width: 100%; height: 30px; padding: 0 10px 0 14px; border-radius: 8px; font-size: 13px; color: rgba(255, 255, 255, .62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.shpd-pop .shpd-p.hd { color: rgba(255, 255, 255, .9); }
+:is(.shpd, .shpd-pop) .shpd-p { display: block; width: 100%; height: 30px; padding: 0 10px 0 14px; border-radius: 8px; font-size: 13px; color: rgba(255, 255, 255, .8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shpd-pop .shpd-p.hd { color: #fff; font-weight: 700; }
 .shpd-pop .shpd-p.hd:not(:first-child) { margin-top: 10px; }
 .shpd-g { padding: 10px 14px 4px; font-size: 11px; color: var(--d-q); }
 .shpd-g:first-child { padding-top: 4px; }
@@ -1227,15 +1227,23 @@ html.shpn-deskmin .shpd .shpd-hd { padding-top: 0; }
   :is(.shpd-i, .shpd-b, .shpd-ch, .shpd-p):not(.shpd-on):hover { background-color: rgba(255, 255, 255, .1); color: #fff; }
   .shpd .shpd-sr:hover { background-color: rgba(255, 255, 255, .14); }
 }
-/* the small picture of a page beside the bar */
-.shpd-pv { position: fixed; z-index: 2147483000; width: 360px; padding: 8px; box-sizing: border-box; border-radius: 18px; background: #1b1c1e; box-shadow: 0 24px 60px rgba(0, 0, 0, .55); color: #fff; font: 500 14px/1.2 'SHP Bar', 'Vivint Sans', Helvetica, Arial, sans-serif; pointer-events: none; opacity: 0; transition: opacity .14s ease; }
+/* menus over other content are frosted glass; a page's picture is just its screen, the name over a fade at its top (Ethan, Dec 28 2026) */
+.shpd-pv { position: fixed; z-index: 2147483000; width: 360px; box-sizing: border-box; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, .55); color: #fff; font: 500 14px/1.2 'SHP Bar', 'Vivint Sans', Helvetica, Arial, sans-serif; pointer-events: none; opacity: 0; transition: opacity .14s ease; }
 .shpd-pv.on { opacity: 1; }
-.shpd-im { width: 100%; aspect-ratio: 16 / 10; border-radius: 11px; background-color: #000; background-repeat: no-repeat; }
-.shpd-pt { display: flex; align-items: center; gap: 10px; padding: 10px 6px 4px; }
-.shpd-pt b { font-weight: 700; } .shpd-pt small { font-size: 13px; font-weight: 400; color: rgba(255, 255, 255, .6); } .shpd-pt kbd { margin-left: auto; }
-.shpd-pv.tip { width: auto; padding: 0; border-radius: 10px; } .shpd-pv.tip .shpd-pt { padding: 8px 12px; } .shpd-pv.tip b { font-weight: 500; white-space: nowrap; }
+.shpd-im { position: relative; overflow: hidden; width: 100%; aspect-ratio: 16 / 10; border-radius: 16px; background-color: #000; background-repeat: no-repeat; }
+.shpd-im:not(.none)::before { content: ''; position: absolute; inset: 0 0 auto; height: 46%; background: linear-gradient(rgba(0, 0, 0, .88), rgba(0, 0, 0, .62) 38%, rgba(0, 0, 0, .22) 74%, transparent); }
+.shpd-im > b { position: absolute; left: 16px; right: 16px; top: 14px; margin: 0 !important; font-size: 16px; font-weight: 700; line-height: 1.2; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shpd-pt { display: flex; align-items: center; gap: 10px; }
+.shpd-pt b { font-weight: 700; } .shpd-pt kbd { margin-left: auto; }
+.shpd-pv.tip { width: auto; border-radius: 10px; background: rgba(24, 26, 29, .78); -webkit-backdrop-filter: blur(30px) saturate(1.7); backdrop-filter: blur(30px) saturate(1.7); } .shpd-pv.tip .shpd-pt { padding: 8px 12px; } .shpd-pv.tip b { font-weight: 500; white-space: nowrap; }
+/* the Full menu and the Settings menu, the same glass */
+html.shpn-desk body :is(.shpn-dw .shpn-card, #stage #drawer, .dw.shpn-dwc .dw-panel) { background: rgba(12, 13, 15, .8) !important; -webkit-backdrop-filter: blur(30px) saturate(1.7) !important; backdrop-filter: blur(30px) saturate(1.7) !important; }
+html.shpn-desk.lt body .shpn-dw .shpn-card { background: rgba(255, 255, 255, .8) !important; }
+html.shpn-desk body .gmenu, .shpd-gl { background: rgba(24, 26, 29, .78) !important; -webkit-backdrop-filter: blur(30px) saturate(1.7) !important; backdrop-filter: blur(30px) saturate(1.7) !important; }
+html.shpn-desk.lt body .gmenu { background: rgba(255, 255, 255, .8) !important; }
+.shpd-gl { position: fixed; z-index: 1; pointer-events: none; opacity: 0; }   /* (under the see-through frame Settings opens in over an app: glass inside a frame cannot see the app behind it, desk.js glass) */
 /* All tools, right-click menus */
-.shpd-pop { position: fixed; z-index: 2147483001; box-sizing: border-box; border-radius: 18px; background: #1b1c1e; box-shadow: 0 24px 60px rgba(0, 0, 0, .55); color: #fff; font: 500 14px/1.2 'SHP Bar', 'Vivint Sans', Helvetica, Arial, sans-serif; -webkit-user-select: none; user-select: none; }
+.shpd-pop { position: fixed; z-index: 2147483001; box-sizing: border-box; border-radius: 18px; background: rgba(24, 26, 29, .78); -webkit-backdrop-filter: blur(30px) saturate(1.7); backdrop-filter: blur(30px) saturate(1.7); box-shadow: 0 24px 60px rgba(0, 0, 0, .55); color: #fff; font: 500 14px/1.2 'SHP Bar', 'Vivint Sans', Helvetica, Arial, sans-serif; -webkit-user-select: none; user-select: none; }
 .shpd-all { width: 580px; padding: 18px; }
 :is(.shpd-all, .shpd-keys) h3 { margin: 0; font-size: 18px; font-weight: 700; }
 .shpd-all h3 { padding: 0 6px 12px; }
@@ -1250,9 +1258,11 @@ html.shpn-deskmin .shpd .shpd-hd { padding-top: 0; }
 .shpd-cm button { width: 100%; height: 34px; padding: 0 10px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 22px; white-space: nowrap; }
 @media (hover: hover) { .shpd-pop :is(.shpd-tb, .shpd-cm button):hover, .shpd-cm button:hover, .shpd-pn:hover { background-color: rgba(255, 255, 255, .1); } }
 /* Command K, the list of keys */
-.shpd-ov { position: fixed; inset: 0; z-index: 2147483100; padding: min(14vh, 130px) 20px 20px calc(var(--shpn-rx, 0px) + 20px); display: flex; align-items: flex-start; justify-content: center; box-sizing: border-box; background: rgba(0, 0, 0, .55); color: #fff; font: 500 14px/1.2 'SHP Bar', 'Vivint Sans', Helvetica, Arial, sans-serif; -webkit-user-select: none; user-select: none; animation: shpdIn .14s ease; }
+.shpd-ov { position: fixed; inset: 0; z-index: 2147483100; padding: min(14vh, 130px) 20px 20px calc(var(--shpn-rx, 0px) + 20px); display: flex; align-items: flex-start; justify-content: center; box-sizing: border-box; background: rgba(0, 0, 0, .4); color: #fff; font: 500 14px/1.2 'SHP Bar', 'Vivint Sans', Helvetica, Arial, sans-serif; -webkit-user-select: none; user-select: none; animation: shpdDim .14s ease; }
+.shpd-ov > div { animation: shpdIn .14s ease; }   /* (the card fades by itself: glass inside something that fades has nothing to blur) */
 @keyframes shpdIn { from { opacity: 0; } }
-.shpd-find { width: min(820px, 100%); border-radius: 20px; overflow: hidden; background: #1b1c1e; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+@keyframes shpdDim { from { background-color: transparent; } }
+.shpd-find { width: min(820px, 100%); border-radius: 20px; overflow: hidden; background: rgba(24, 26, 29, .78); -webkit-backdrop-filter: blur(30px) saturate(1.7); backdrop-filter: blur(30px) saturate(1.7); box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
 .shpd-fi { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 18px; box-shadow: 0 1px 0 rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .6); }
 .shpd-ov .shpd-fi input { flex: 1 1 auto; min-width: 0; height: 100%; font-size: 17px; font-weight: 400; color: #fff; outline: none; cursor: text; -webkit-user-select: text; user-select: text; }
 .shpd-fi input::placeholder { color: rgba(255, 255, 255, .5); }
@@ -1269,9 +1279,9 @@ html.shpn-deskmin .shpd .shpd-hd { padding-top: 0; }
 .shpd-fp b { display: block; margin: 14px 2px 4px; font-size: 16px; font-weight: 700; } .shpd-fp small { display: block; margin: 0 2px; font-size: 13px; font-weight: 400; line-height: 1.4; color: rgba(255, 255, 255, .6); }
 .shpd-im.none { display: grid; place-items: center; background: rgba(255, 255, 255, .05); color: rgb(5, 229, 175); } .shpd-ov .shpd-im.none svg { width: 44px; height: 44px; }
 .shpd-no { margin: 60px 0; text-align: center; color: rgba(255, 255, 255, .55); }
-.shpd-keys { width: min(780px, 100%); padding: 22px 26px 26px; box-sizing: border-box; border-radius: 20px; background: #1b1c1e; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+.shpd-keys { width: min(780px, 100%); padding: 22px 26px 26px; box-sizing: border-box; border-radius: 20px; background: rgba(24, 26, 29, .78); -webkit-backdrop-filter: blur(30px) saturate(1.7); backdrop-filter: blur(30px) saturate(1.7); box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
 .shpd-kh { display: flex; align-items: center; justify-content: space-between; }
 .shpd-kg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 34px; }
 .shpd-kg .shpd-l { padding-left: 0; }
 .shpd-kg p { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; min-height: 34px; }
-@media (prefers-reduced-motion: reduce) { .shpd-ov { animation: none; } .shpd-pv, .shpd-ch svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .shpd-ov, .shpd-ov > div { animation: none; } .shpd-pv, .shpd-ch svg { transition: none; } }

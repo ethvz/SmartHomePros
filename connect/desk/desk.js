@@ -145,7 +145,7 @@
       if (b.dataset.x) return pageList(b);
       if (a !== 'all') closeAll(); hidePv(true);
       if (a === 'tg') return K.toggle(); if (a === 'back') return K.back(); if (a === 'find') return find(); if (a === 'all') return allTools(b); if (a === 'menu') return K.menu();
-      if (a === 'fb') { K.embClose(); return N.feedback(); } if (a === 'me') return K.settings();
+      if (a === 'fb') { K.embClose(); return N.feedback(); } if (a === 'me') { K.settings(); return glass(); }
       act(b); });
     bar.addEventListener('contextmenu', function (e) { e.preventDefault(); e.stopPropagation(); var b = e.target.closest('button'), l = []; hidePv(true);
       if (b && (b.dataset.k || b.dataset.t || b.dataset.go)) { l.push(['Open', function () { act(b); }]);
@@ -167,13 +167,26 @@
     addEventListener('storage', function (e) { if (/^(shpc_(me|order|desk(pin|rec))|shp_gate)$/.test(e.key || '')) draw(); });
     setInterval(function () { if (!document.hidden) draw(); }, 5000);   /* (a photo, an order or a permission changed in this page) */
   }
+  /* Settings over an app opens in a see-through frame, and glass inside a frame has only the frame to blur: the glass is drawn out here, under the frame, following the menu */
+  var gl = null, glOn = false;
+  function glass() {
+    if (K.app === 'home' || glOn) return; glOn = true; var t0 = Date.now();
+    (function step() {
+      var f = document.querySelector('.shpn-emb'), m = null; try { m = f && f.contentDocument && f.contentDocument.querySelector('.gmenu'); } catch (e) {}
+      var o = m ? +f.contentWindow.getComputedStyle(m).opacity : 0, up = !!f && f.classList.contains('on') && !!m && m.classList.contains('on');
+      if (up) t0 = Date.now(); else if (Date.now() - t0 > (gl ? 500 : 9000)) { if (gl) { gl.remove(); gl = null; } if (m) { m.style.removeProperty('background'); m.style.removeProperty('backdrop-filter'); m.style.removeProperty('-webkit-backdrop-filter'); } glOn = false; return; }
+      if (up && !gl) { gl = document.createElement('div'); gl.className = 'shpd-gl'; f.parentNode.insertBefore(gl, f); gl.style.zIndex = getComputedStyle(f).zIndex; m.style.setProperty('background', 'none', 'important'); m.style.setProperty('backdrop-filter', 'none', 'important'); m.style.setProperty('-webkit-backdrop-filter', 'none', 'important'); }
+      if (gl && m) { var r = m.getBoundingClientRect(), q = f.getBoundingClientRect(), s = gl.style; s.left = q.left + r.left + 'px'; s.top = q.top + r.top + 'px'; s.width = r.width + 'px'; s.height = r.height + 'px'; s.borderRadius = f.contentWindow.getComputedStyle(m).borderRadius; s.opacity = f.classList.contains('on') ? o : 0; }
+      requestAnimationFrame(step);
+    })();
+  }
   function link(go) { var m = /^(pitch|recruit):(.+)$/.exec(go); return m ? K.home + m[1] + '/index.html#' + (m[1] === 'pitch' ? 'go=' : '') + m[2] : ''; }
   function CTL(k) { return MAC ? '\u2303' + k : 'Ctrl ' + k; }
 
   /* ---------- the small picture of a page ---------- */
   var pv = null, pvT = 0, pvOn = false, pvB = null;
-  function pvImg(k) { var c = PG.pv[k]; if (!c) return '';   /* (one sheet per app, two pictures across: connect/desk/pv_*.webp) */
-    return '<div class="shpd-im" style="background-image:url(' + K.home + 'connect/desk/' + c[0] + V + ');background-size:200% auto;background-position:' + (c[1] % 2 ? 100 : 0) + '% ' + (c[2] > 1 ? Math.floor(c[1] / 2) / (c[2] - 1) * 100 : 0) + '%"></div>'; }
+  function pvImg(k, n) { var c = PG.pv[k]; if (!c) return '';   /* (one sheet per app, two pictures across: connect/desk/pv_*.webp) */
+    return '<div class="shpd-im" style="background-image:url(' + K.home + 'connect/desk/' + c[0] + V + ');background-size:200% auto;background-position:' + (c[1] % 2 ? 100 : 0) + '% ' + (c[2] > 1 ? Math.floor(c[1] / 2) / (c[2] - 1) * 100 : 0) + '%"><b>' + esc(n) + '</b></div>'; }
   function pvFor(b) { var d = b.dataset, i;
     if (d.k) { i = mains().indexOf(d.k) + 1; var a = mainInfo(d.k); return { n: a.n, k: 'main:' + d.k, h: String(i), s: a.ext ? 'Opens in a new window' : '' }; }
     if (d.t) { var t = tool(d.t); return { n: t.n, k: 'tool:' + t.k, s: t.x }; }
@@ -184,8 +197,8 @@
     var o = pvFor(b); if (!o) { hidePv(); pvB = b; return; }
     pvT = setTimeout(function () { if (!b.isConnected) return;
       if (!pv) { pv = document.createElement('div'); pv.className = 'shpd-pv'; pv.setAttribute('aria-hidden', 'true'); document.body.appendChild(pv); }
-      var im = o.tip ? '' : pvImg(o.k); if (!im && !K.min() && !o.tip) { pv.classList.remove('on'); pvOn = false; return; }   /* (nothing to add to a name you can already read) */
-      pv.classList.toggle('tip', !im); pv.innerHTML = im + '<div class="shpd-pt"><b>' + esc(o.n) + '</b>' + (im && o.s ? '<small>' + esc(o.s) + '</small>' : '') + (o.h ? key(o.h) : '') + '</div>';
+      var im = o.tip ? '' : pvImg(o.k, o.n); if (!im && !K.min() && !o.tip) { pv.classList.remove('on'); pvOn = false; return; }   /* (nothing to add to a name you can already read) */
+      pv.classList.toggle('tip', !im); pv.innerHTML = im || '<div class="shpd-pt"><b>' + esc(o.n) + '</b>' + (o.h ? key(o.h) : '') + '</div>';
       var r = b.getBoundingClientRect(), h = pv.offsetHeight; pv.style.left = (pop && pop.contains(b) ? pop : bar).getBoundingClientRect().right + 10 + 'px'; pv.style.top = Math.round(Math.max(12, Math.min(innerHeight - h - 12, r.top + r.height / 2 - Math.min(h / 2, 90)))) + 'px';
       pv.classList.add('on'); pvOn = true; }, pvOn ? 40 : 380); }
   function hidePv(now) { pvB = null; clearTimeout(pvT); var f = function () { pvOn = false; if (pv) pv.classList.remove('on'); }; if (now) f(); else pvT = setTimeout(f, 90); }
@@ -256,7 +269,7 @@
       return '<button type="button" class="shpd-fr" role="option" id="shpdO' + n + '" data-n="' + n + '" tabindex="-1"><i>' + ic + '</i><span><b>' + esc(i.t) + '</b>' + (i.s ? '<small>' + esc(i.s) + '</small>' : '') + '</span>' + (i.key ? key(i.key) : '') + '</button>'; }).join('') || '<p class="shpd-no">Nothing found</p>';
     L.scrollTop = 0; pick(0); }
   function pick(n) { sel = Math.max(0, Math.min(res.length - 1, n)); [].forEach.call(pal.querySelectorAll('.shpd-fr'), function (b) { var on = +b.dataset.n === sel; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); if (on) b.scrollIntoView({ block: 'nearest' }); });
-    pal.querySelector('input').setAttribute('aria-activedescendant', 'shpdO' + sel); var i = res[sel], P = pal.querySelector('.shpd-fp'), im = i ? pvImg(pvKey(i)) : ''; P.innerHTML = i ? (im || '<div class="shpd-im none">' + (i.svg || (i.con ? K.ic.con : mainInfo(/^recruit/.test(i.go) ? 'recruit' : 'pitch').ic)) + '</div>') + '<b>' + esc(i.t) + '</b><small>' + esc(i.s || '') + '</small>' : ''; }
+    pal.querySelector('input').setAttribute('aria-activedescendant', 'shpdO' + sel); var i = res[sel], P = pal.querySelector('.shpd-fp'), im = i ? pvImg(pvKey(i), i.t) : ''; P.innerHTML = i ? (im || '<div class="shpd-im none">' + (i.svg || (i.con ? K.ic.con : mainInfo(/^recruit/.test(i.go) ? 'recruit' : 'pitch').ic)) + '</div><b>' + esc(i.t) + '</b>') + '<small>' + esc(i.s || '') + '</small>' : ''; }
   function run(i) { if (!i) return; closeFind(); if (i.main) return openMain(i.main); if (i.tool) return openTool(i.tool); if (i.fn) return i.fn(); openGo(i.go); }
   function find() {
     if (pal) return closeFind(); closePop(); closeKeys(); hidePv(true); K.close(); K.embClose(); back = document.activeElement;

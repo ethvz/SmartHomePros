@@ -1278,6 +1278,30 @@ def desktop_contacts_is_a_list_with_the_team_beside_it(page):
     return None
 
 
+@guard('desktop')
+def desktop_menus_are_frosted_glass_and_previews_only_the_screen(page):
+    """Dec 28 2026 (Ethan): on a computer every menu that opens over other content is frosted glass, and a page's picture is just its
+    screen: no tile round it, rounded corners, its name top left over a fade."""
+    G = "q => { const e = document.querySelector(q); if (!e) return 'is missing'; const c = getComputedStyle(e), a = (c.backgroundColor.match(/[\\d.]+/g) || [])[3]; return !/blur/.test(c.backdropFilter || c.webkitBackdropFilter || '') ? 'has no blur' : a === undefined || +a > .9 ? 'is solid' : ''; }"
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4000)
+    page.click('.shpd [data-x="recruit"]'); page.wait_for_timeout(300); r = page.evaluate(G, '.shpd-pl')
+    if r: return 'the page list ' + r
+    page.hover('.shpd-pl [data-go^="recruit:"]'); page.wait_for_timeout(900)
+    r = page.evaluate("""() => { const v = document.querySelector('.shpd-pv.on'), i = v && v.querySelector('.shpd-im'), b = i && i.querySelector('b'); if (!b) return 'has no name on it';
+      const V = v.getBoundingClientRect(), I = i.getBoundingClientRect(), B = b.getBoundingClientRect();
+      return Math.abs(V.width - I.width) > 1 || Math.abs(V.height - I.height) > 1 ? 'has a tile round it' : B.top - I.top > 30 || B.left - I.left > 30 ? 'does not have its name top left' : parseFloat(getComputedStyle(i).borderTopLeftRadius) < 8 ? 'has square corners' : ''; }""")
+    if r: return "a page's picture " + r
+    page.keyboard.press('Escape'); page.click('.shpd [data-a="all"]'); page.wait_for_timeout(300); r = page.evaluate(G, '.shpd-all')
+    if r: return 'All tools ' + r
+    page.keyboard.press('Escape'); page.click('.shpd [data-k="pitch"]', button='right'); page.wait_for_timeout(300); r = page.evaluate(G, '.shpd-cm')
+    if r: return 'the right-click menu ' + r
+    page.keyboard.press('Escape'); page.click('.shpd [data-a="find"]'); page.wait_for_timeout(500); r = page.evaluate(G, '.shpd-find')
+    if r: return 'Search ' + r
+    page.keyboard.press('Escape'); page.wait_for_timeout(300); page.click('.shpd [data-a="me"]'); page.wait_for_timeout(700); r = page.evaluate(G, '.gmenu')
+    if r: return 'the Settings menu ' + r
+    return None
+
+
 @guard('desktop desktop-big')
 def desktop_bar_has_words_and_stays_put(page):
     """Ethan, Dec 28 2026: a computer gets the side bar with words. The same box and the same button spots in all three apps, nothing cut
