@@ -152,11 +152,21 @@
     var t = $('.toast.on'); if (t) t.classList.remove('on');   /* a sheet replaces whatever the toast was saying */
     body.appendChild(s); requestAnimationFrame(function () { s.classList.add('on'); });
     try { window.SHPNav && SHPNav.sheet && SHPNav.sheet(true); } catch (e) {}
-    s.addEventListener('click', function (e) { if (s.classList.contains('pz-must')) return; if (e.target.closest('.x') || e.target.classList.contains('scrim')) closeSheet(s); });
-    return s;
+    s.addEventListener('click', function (e) { if (s.classList.contains('pz-must')) return; if (e.target.closest('.x')) askClose(s); else if (e.target.classList.contains('scrim') && !typed(s)) closeSheet(s); });
+    typing(s); return s;
   }
+  /* a form with something typed in it is never thrown away by one tap: a tap outside does nothing, and the X or Escape asks once in the title */
+  function typing(s) { var on = function (e) { if (e.target.closest('form')) s._typed = 1; }; s.addEventListener('input', on); s.addEventListener('change', on); s.addEventListener('submit', function () { s._typed = 0; }); }
+  function typed(s) { return !!s._typed || $$('form .pz-err.on', s).some(function (x) { return x.offsetWidth; }); }   /* (sent but refused: still not saved) */
+  function askClose(s) {
+    if (!typed(s) || s._ask) return closeSheet(s);
+    var h = $('.hd h2', s), t = h.textContent; h.textContent = 'Tap again to discard'; h.classList.add('ask'); h.setAttribute('role', 'alert');
+    s._ask = setTimeout(function () { s._ask = 0; h.textContent = t; h.classList.remove('ask'); h.removeAttribute('role'); }, 3000);
+  }
+  window.shpcSheetAsk = { typing: typing, typed: typed, close: askClose };   /* (connect/resources.js's editor is a sheet of its own) */
   function closeSheet(s) { s.classList.remove('on'); try { window.SHPNav && SHPNav.sheet && SHPNav.sheet(false); } catch (e) {} setTimeout(function () { s.remove(); }, 420); }
-  addEventListener('keydown', function (e) { if (e.key === 'Escape') { var s = $$('.pz-sh.on').pop(); if (s && !s.classList.contains('pz-must')) closeSheet(s); } });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (window.shpcForum && shpcForum.isOpen()) return;   /* (a reported post open over the Admin page) */
+    var s = $$('.pz-sh.on').pop(); if (s && !s.classList.contains('pz-must')) askClose(s); } });
 
   if (!ON) return;
   body.classList.add('pz');

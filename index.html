@@ -2489,7 +2489,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   function close() { sh.classList.remove('on'); document.querySelector('.gear').focus(); }
   window.shpcSettings = function () { open(); refreshDl(); };
   sh.querySelector('.x').addEventListener('click', close); sh.querySelector('.scrim').addEventListener('click', close);
-  addEventListener('keydown', function (e) { if (e.key === 'Escape' && sh.classList.contains('on')) { close(); } });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && sh.classList.contains('on') && !document.querySelector('.pz-sh.on')) { close(); } });
   sh.querySelectorAll('.opt[data-v]').forEach(function (o) { o.addEventListener('click', function () { try { localStorage.setItem('shpc_launch', o.dataset.v); } catch (e) {} paint(); }); });
   /* Appearance: Dark (default) / Match system (follows the iPhone / iPad setting) / Light, applied at once (the <head> script shpTheme) */
   function paintTh() { var t = window.shpcTheme ? shpcTheme() : 'dark'; sh.querySelectorAll('.opt[data-th]').forEach(function (o) { o.setAttribute('aria-checked', String(o.dataset.th === t)); }); }
@@ -3086,7 +3086,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', function () { if (!sT) return; sT = 0; held = false; hold(); stage.style.transition = ''; stage.style.transform = ''; });
   addEventListener('keydown', function (e) {
     if (st.classList.contains('on')) { if (e.key === 'Escape') { if (zoomed) unzoom(); else closeStory(); } else if (e.key === 'ArrowRight') next(); else if (e.key === 'ArrowLeft') prev(); return; }
-    if (ax.classList.contains('on') && e.key === 'Escape') closeGrid();
+    if (ax.classList.contains('on') && e.key === 'Escape' && !document.querySelector('.pz-sh.on')) closeGrid();
   });
 
   $$('[data-soon-link]').forEach(function (b) { b.addEventListener('click', function () { soon(b.dataset.soonLink); }); });
@@ -3629,7 +3629,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   }
   $('.x', wov).addEventListener('click', function () { closeOv(); });
   $('.scrim', wov).addEventListener('click', function () { closeOv(); });
-  addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if (M) { closeSize(); return; } if (cur && !document.querySelector('.drawer.on, .evp.on, .story.on, .mc.on')) closeOv(); else if (edit) done(); });
+  addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if (M) { closeSize(); return; } if (cur && !document.querySelector('.drawer.on, .evp.on, .story.on, .mc.on, .pz-sh.on')) closeOv(); else if (edit) done(); });
   grid.addEventListener('click', function (e) { var b = e.target.closest('.wbig'); if (b && !edit) { e.stopPropagation(); openOv(b.parentNode.dataset.k); } });
   window.shpcWidget = { open: openOv, close: closeOv, edit: enter, done: done };
   /* full pages: from the menu, the search and What's New (shp:cal / calls / doors / videos) */

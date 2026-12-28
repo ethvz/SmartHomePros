@@ -297,12 +297,15 @@
       '<div class="rs-act">' + (isNew ? '' : '<button type="button" class="rs-mv" data-mv="-1" aria-label="Move up">' + svg(IC.up) + '</button><button type="button" class="rs-mv" data-mv="1" aria-label="Move down">' + svg(IC.dn) + '</button><button type="button" class="rs-del">' + svg(IC.trash) + '<span>Remove</span></button>') +
       '<button type="button" class="pz-go2 rs-save">' + (isNew ? 'Add' : 'Save') + '</button></div></div></div>';
     document.body.appendChild(s);
-    var f = $('.rs-f', s), paint = function () { f.innerHTML = form(kind, old); };
+    var f = $('.rs-f', s), kept = {}, paint = function () { f.innerHTML = form(kind, old); Object.keys(kept).forEach(function (n) { var i = $('[name="' + n + '"]', f); if (i) i.value = kept[n]; }); };   /* (kept: words typed before the kind was changed) */
+    f.addEventListener('input', function (e) { if (e.target.name && e.target.type !== 'file') kept[e.target.name] = e.target.value; });
+    var ASK = window.shpcSheetAsk; if (ASK) ASK.typing(s);
     paint(); requestAnimationFrame(function () { s.classList.add('on'); });
     var shut = function () { s.classList.remove('on'); setTimeout(function () { s.remove(); }, 420); };
     var errm = function (t) { $('.rs-err', s).textContent = t || ''; };
     s.addEventListener('click', function (e) {
-      if (e.target.closest('.x') || e.target.classList.contains('scrim')) return shut();
+      if (e.target.closest('.x')) return ASK ? ASK.close(s) : shut();
+      if (e.target.classList.contains('scrim')) return ASK && ASK.typed(s) ? 0 : shut();
       var kb = e.target.closest('[data-kind]'); if (kb) { kind = kb.dataset.kind; $$('[data-kind]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b === kb)); }); files = {}; paint(); errm(); return; }
       var rm = e.target.closest('.rs-pic .rm'); if (rm) { var p = rm.closest('.rs-pic'), k = p.dataset.f; files[k] = null; old = Object.assign({}, old); delete old[k];
         p.outerHTML = k === 'f' ? fileF('') : pic(k, $('b', p).textContent, '', p.classList.contains('rd')); return; }
