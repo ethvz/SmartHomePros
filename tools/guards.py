@@ -37,6 +37,24 @@ def pitch(page, where, wait=2500):
 
 # ---- guards -------------------------------------------------------------------------------------------------------------------
 
+@guard('ipad iphone')
+def pitch_back_returns_to_the_product_you_left(page):
+    """2026-12-28: Fast Pitch, Smart Lock > All Products > Motion Sensor: the first Back did nothing and the lock never came back (the
+    back list only said "a product page", not which one). Back must return to the first product, then Home; opening the product you
+    are already on adds no step."""
+    pitch(page, 'lock', 3500)
+    at = lambda: page.evaluate("() => cur === 'prod' ? PR.id + ' / ' + document.getElementById('prScroll').dataset.id : cur")
+    go = lambda k: (page.evaluate("k => document.querySelector('#psheet .pi[data-pk=' + k + ']').click()", k), page.wait_for_timeout(900))
+    if at() != 'lock / lock': return 'could not open the Smart Lock: ' + at()
+    go('motion'); go('motion'); go('water')
+    for want in ('motion / motion', 'lock / lock', 'home'):
+        page.evaluate("() => fpBack()"); page.wait_for_timeout(900)
+        if at() != want: return f'Back went to "{at()}" instead of "{want}"'
+    return None
+
+
+# ---- (end of the 2026-12-28 Fast Pitch guards) ----
+
 @guard('ipad ipad-portrait iphone')
 def about_nrg_tile_opens_the_nrg_page(page):
     """2026-12-16: Fast Pitch > About's NRG tile ("Backed by NRG") did nothing when tapped: it had no link and ignored taps, so the

@@ -3292,6 +3292,7 @@ $('#mitems').innerHTML=MENU.map(([id,l,x,y])=>(id==='preview'||id==='birdseye')
 
 /* ---------- navigation ---------- */
 let stack=['home'], cur='home';
+const prAt=[];   /* which product each "prod" step of the back list was (they all share one page): show, openPr and the product swipe note it, back() restores it */
 const HOME_RIGHT=`<div class="hbtns"><button class="gbtn" data-go="about" aria-label="About Vivint"><span style="font-size:10.5px;font-weight:600;letter-spacing:-.2px">vivint</span></button><button class="gbtn" data-go="videos" aria-label="Videos"><svg width="16" height="18" viewBox="0 0 16 18"><path d="M2 1.5l13 7.5-13 7.5z" fill="#fff"/></svg></button></div>`;
 const HISTICO='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></svg>';
 const DBICO='<svg width="18" height="30" viewBox="0 0 18 30" fill="none" stroke="#fff" stroke-width="1.8"><rect x="2" y="1.5" width="14" height="27" rx="6"/><circle cx="9" cy="8" r="2.2"/><circle cx="9" cy="21" r="3.4"/></svg>';
@@ -3333,7 +3334,7 @@ function show(p){ document.body.classList.toggle('ishome',p==='home'); try{ if(p
   if(p!=='ocp') ocStop(); else ocRender();
   if(p==='dbcp'){ dbRender(); dbSpy(); const hv=$('#dbHv'); if(hv&&DB.tab==='hero'){ hv.muted=true; hv.play().catch(()=>{}); } } else $$('#p-dbcp video').forEach(v=>v.pause());
   if(p==='hub'){ hbRender(); hbSpy(); if(window.hbMid){ requestAnimationFrame(hbMid); setTimeout(hbMid,800); } const hv=$('#hbHv'); if(hv&&HB.tab==='hero'){ hv.muted=true; hv.play().catch(()=>{}); } } else $$('#p-hub video').forEach(v=>v.pause());
-  if(p==='prod'){ if(!$('#prScroll').children.length||$('#prScroll').dataset.id!==PR.id){$('#prScroll').dataset.id=PR.id;prBuild();} else prSpy(); } else $$('#prScroll video').forEach(v=>v.pause());
+  if(p==='prod'){ prAt[stack.length-1]=PR.id; if(!$('#prScroll').children.length||$('#prScroll').dataset.id!==PR.id){$('#prScroll').dataset.id=PR.id;prBuild();} else prSpy(); } else $$('#prScroll video').forEach(v=>v.pause());
   if(p==='ocp') setTimeout(ocSpy,0);
   $$('.scroll',el).forEach(s=>s.scrollTop=0);
   clearTimeout(show.__un); show.__un=setTimeout(()=>{ $$('.page:not(.on) video[src]').forEach(v=>{ if(v.closest('.page.on')) return; v.pause(); v.dataset.lsrc=v.getAttribute('src'); v.removeAttribute('src'); try{ v.load(); }catch(e){} }); },1500);   // videos on pages you left let go of their memory (iPads closed the app after a few product pages); they load again when their page opens
@@ -3348,7 +3349,7 @@ function deepGo(){ const m=/^#go=([\w-]+)(?:\/([\w-]+))?$/.exec(location.hash); 
   go(m[1]); if(m[1]==='compat'){ setTimeout(()=>{ cm(m[2]==='s'?'s':'p'); if(m[2]&&m[2]!=='s') cpGo(m[2]); },0); return; } if(m[2]) tabGo(); }
 addEventListener('hashchange',deepGo); addEventListener('load',()=>setTimeout(deepGo,350)); addEventListener('DOMContentLoaded',()=>{ if(/^#go=/.test(location.hash)) deepGo(); });   /* (opened with a deep link: its page is opened while the app is still hidden at launch, not ~half a second after Home shows) */
 function back(){ if($('#m-compat.on .cmp-bk')){cmpOpen('back');return;} if($('.modal.on')){closeModals();return;} if(cur==='protection'&&$('#covTbl').style.display!=='none'){cov(false);return;}
-  if(stack.length>1){stack.pop(); show(stack[stack.length-1]);} }
+  if(stack.length>1){stack.pop(); const n=stack.length-1; if(stack[n]==='prod'&&prAt[n]&&prAt[n]!==PR.id) Object.assign(PR,{id:prAt[n],tab:'hero',door:0}); show(stack[n]);} }
 function openMenu(){document.body.classList.add('menu')} function closeMenu(){document.body.classList.remove('menu')}
 function closeModals(){$$('.modal').forEach(m=>m.classList.remove('on'))}
 let tt; function toast(t,full){const e=$('#toast');e.textContent=full?t:t+' is coming soon';e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2200)}
@@ -3904,7 +3905,7 @@ function prRender(only){ const box=$('#prScroll');
   prSpy(); }
 const prSpy=spy($('#prScroll'),t=>{ PR.tab=t; $('#p-prod .ptitle').classList.toggle('dk',PR.id==='icp'&&t==='hero'); if(cur==='prod') $$('#barRight [data-prtab]').forEach(b=>b.classList.toggle('on',b.dataset.prtab===t||(b.dataset.prtab==='play'&&t==='videos'))); });
 function openPr(id){ if(!SENS.includes(id)&&!PRB[id]){ const g={shp2:'hub',hub:'hub',therm:'therm',ocp:'ocp',dbcp:'dbcp'}[id]; if(g) go(g); return; }   /* only products with their own page data; the others have their own pages */
-  Object.assign(PR,{id,tab:'hero',door:0}); if(cur==='prod'){stack.push('prod');prBuild();barFor('prod');} else {go('prod');} }
+  const was=PR.id; Object.assign(PR,{id,tab:'hero',door:0}); if(cur==='prod'){if(was!==id)stack.push('prod');prAt[stack.length-1]=id;prBuild();barFor('prod');} else {go('prod');} }
 
 /* ---------- home category filter ---------- */
 const TILE={"ocspot": [631, 562], "ocp": [632, 525], "dbcp": [304, 383], "icp": [307, 383], "shp2": [631, 429], "motion": [197, 257], "glass": [198, 257], "window": [198, 257], "lock": [305, 377], "garage": [306, 377], "water": [197, 257], "smokeco": [198, 257], "fire": [198, 257], "keypad": [304, 340], "app": [304, 340], "therm": [305, 377], "plug": [306, 377], "pendant": [197, 257], "fob": [198, 257], "chime": [198, 257]};
@@ -5199,7 +5200,7 @@ $('#back').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-
   /* open product k in place of this one (Back still goes where it went before). body.pxnav keeps the page's own entrance
      animation from starting underneath ours. */
   const nav=k=>{ const L=stack.length; document.body.classList.add('pxnav'); document.body.insertAdjacentHTML('beforeend',`<button hidden ${XGO(k)}></button>`); const b=document.body.lastElementChild; inNav=true; try{ b.click(); } finally{ inNav=false; } b.remove();
-    if(stack.length>=L) stack.splice(L-1,stack.length-L+1,cur); };
+    if(stack.length>=L) stack.splice(L-1,stack.length-L+1,cur); if(cur==='prod') prAt[stack.length-1]=PR.id; };
   /* wait (briefly) until the first pictures of the new page are decoded, so it never slides in half-painted */
   const ready=el=>{ const ims=[...el.querySelectorAll('img')].filter(i=>i.src&&i.loading!=='lazy').slice(0,6);
     const ps=ims.map(i=>(i.complete?(i.decode?i.decode():Promise.resolve()):new Promise(r=>{ i.addEventListener('load',r,{once:true}); i.addEventListener('error',r,{once:true}); })).catch(()=>{}));
