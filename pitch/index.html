@@ -3351,7 +3351,7 @@ function back(){ if($('#m-compat.on .cmp-bk')){cmpOpen('back');return;} if($('.m
   if(stack.length>1){stack.pop(); show(stack[stack.length-1]);} }
 function openMenu(){document.body.classList.add('menu')} function closeMenu(){document.body.classList.remove('menu')}
 function closeModals(){$$('.modal').forEach(m=>m.classList.remove('on'))}
-let tt; function toast(t){const e=$('#toast');e.textContent=t+' is coming soon';e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2200)}
+let tt; function toast(t,full){const e=$('#toast');e.textContent=full?t:t+' is coming soon';e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2200)}
 
 /* ---------- playback ---------- */
 function pb(s){$('#p-playback').className='page on'+(s?' '+s:'')}
@@ -7818,7 +7818,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
     const v=o.querySelector('video'), close=()=>{ o.style.cssText=''; v.style.cssText=''; o.classList.remove('on'); v.pause(); const src=o.__from; o.__from=null;
       if(src){ const pv=src.querySelector('video'); if(pv&&src.closest('[data-vis="1"]')&&src.closest('.page.on')) pv.play().catch(()=>{}); } };
     o.__close=close; o.querySelector('.x').addEventListener('click',close); v.addEventListener('ended',close);
-    v.addEventListener('error',()=>{ if(!o.classList.contains('on')) return; close(); if(typeof toast==='function') toast('This video plays in the Smart Home Pros app'); });
+    v.addEventListener('error',()=>{ if(!o.classList.contains('on')) return; close(); if(typeof toast==='function') toast('This video needs internet',1); });
     addEventListener('keydown',k=>{ if(k.key==='Escape'&&o.classList.contains('on')) close(); }); }
   const v=o.querySelector('video'); if(v.getAttribute('src')!==t.dataset.vid) v.src=t.dataset.vid; { const pi=t.querySelector('img'), pvv=t.querySelector('video'); v.poster=(pi&&pi.src)||(pvv&&pvv.poster)||''; } v.currentTime=0; v.muted=false;
   const pv=t.querySelector('video'); if(pv) pv.pause(); o.__from=t;
