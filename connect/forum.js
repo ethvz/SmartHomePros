@@ -50,6 +50,7 @@
       '<button type="button" class="fm-re" data-id="' + (c.parent || c.id) + '" data-n="' + esc(c.by.n) + '">' + ic('reply') + '<span>Reply</span></button>' + tools('comment', c) + '</div></div>';
   }
   function skel(n) { var h = ''; for (var i = 0; i < n; i++) h += '<div class="fm-c fm-sk"><i style="width:38%"></i><i style="width:82%;height:20px"></i><i style="width:64%"></i><i style="width:30%;height:30px;border-radius:15px"></i></div>'; return h; }
+  function failed(t) { return '<div class="fm-no">' + ic('chat') + '<b>' + t + '</b><small>Check your connection.</small><button type="button" class="fm-go fm-again">Try again</button></div>'; }
   function empty(t, sub, btn) { return '<div class="fm-no">' + ic('chat') + '<b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + (btn ? '<button type="button" class="fm-go fm-first">' + ic('plus') + btn + '</button>' : '') + '</div>'; }
 
   /* ---------- build (first open) ---------- */
@@ -117,7 +118,7 @@
   }
   function load() {
     return D.forum().then(function (l) { S.posts = l; S.err = null; if (window.shpcForumChanged) try { window.shpcForumChanged(l); } catch (e) {} if (root) drawFeed(); return l; },
-      function (e) { if (root && !S.posts) $('.fm-feed .fm-col', root).innerHTML = '<div class="fm-no">' + ic('chat') + '<b>The forum isn’t available yet</b><small>' + esc(e.message || '') + '</small></div>'; throw e; });
+      function (e) { if (root && !S.posts) $('.fm-feed .fm-col', root).innerHTML = failed('Couldn’t load the forum'); throw e; });
   }
 
   /* ---------- a post and its comments ---------- */
@@ -174,7 +175,7 @@
         '<div class="fm-st"><span><b>' + num(f.karma) + '</b><small>Karma</small></span><span><b>' + f.nPosts + '</b><small>Posts</small></span><span><b>' + f.nComments + '</b><small>Comments</small></span></div>' +
         (p.created ? '<small class="fm-jn">Joined ' + new Date(p.created).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) + '</small>' : '') + '</div>' +
         '<div class="fm-lb">Posts</div>' + (f.posts.length ? f.posts.map(function (x) { return card(x); }).join('') : empty(self ? 'You haven’t posted yet' : 'No posts yet', '', self ? 'Ask a question' : ''));
-    }, function (e) { if (q === S.pq) toast(e.message || 'Could not open that profile'); });
+    }, function () { if (q !== S.pq || S.pf) return; col.innerHTML = failed('Couldn’t load this profile'); $('.fm-again', col).dataset.u = uid; });
   }
 
   /* ---------- votes, delete, report ---------- */
@@ -234,6 +235,7 @@
     if ((b = t.closest('[data-sort]'))) { S.sort = b.dataset.sort; $$('[data-sort]', root).forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); }); thumb(); drawFeed(); $('.fm-feed .fm-ls', root).scrollTop = 0; return; }
     if ((b = t.closest('.fm-feed [data-topic]'))) { S.topic = b.dataset.topic; $$('.fm-feed [data-topic]', root).forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); drawFeed(); $('.fm-feed .fm-ls', root).scrollTop = 0; return; }
     if ((b = t.closest('[data-wtopic]'))) { $$('[data-wtopic]', root).forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); return; }
+    if ((b = t.closest('.fm-again'))) { if (b.dataset.u) profile(b.dataset.u); else { $('.fm-feed .fm-col', root).innerHTML = skel(4); load().then(null, function () {}); } return; }
     if (t.closest('.fm-pub')) return publish();
     if (t.closest('.fm-new, .fm-first')) return write();
     if (t.closest('.fm-me')) { if (me()) profile(me().id); return; }
