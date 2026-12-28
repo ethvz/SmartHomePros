@@ -10,6 +10,7 @@
    since they decide who gets each entry on the lock screen.
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). div (optional): only that division sees it (e.g. 'evolution'; admins and up see all). */
 window.SHP_WN = [
+  { d: '2026-12-28', t: 'Compatibility, every brand', s: 'Google Home, Philips Hue, Z-Wave, Google Nest, solar, Reliant and myQ join the sensors: what each one does with our system, its limits, and why Alexa ended.', go: 'pitch:compat/google' },
   { d: '2026-12-27', t: 'Every product, then and now', s: 'Fast Pitch > History now scrolls: under the timeline, every generation of our cameras, doorbells and Smart Hub is compared side by side, with footage. The timeline also has six new product milestones.', go: 'pitch:history' },
   { d: '2026-12-27', t: 'Fast Pitch pages, rebuilt', s: 'AI Technologies, Gives Back, Military, Social, Smart Lock, myQ Garage and Vivint App Highlights have a new look: a moving AI wheel, phones that open our social pages, and a Smart Lock that really locks.', go: 'pitch:ai' },
   { d: '2026-12-27', t: 'Compatibility, rebuilt', s: 'Check if a customer’s old sensors work with our panel. Look it up By panel or By sensor: more brands, clear pictures and a plain answer for each one.', go: 'pitch:compat' },
