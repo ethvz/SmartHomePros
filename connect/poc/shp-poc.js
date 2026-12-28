@@ -603,10 +603,10 @@
   function when(t, long) {
     if (!t) return 'Never';
     var d = new Date(t), n = new Date(), day = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
-    var dd = Math.round((day(n) - day(d)) / 864e5), tm = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    var dd = Math.round((day(n) - day(d)) / 864e5), tm = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     if (dd === 0) return 'Today ' + tm; if (dd === 1) return 'Yesterday ' + tm;
-    if (dd < 7 && dd > 0) return d.toLocaleDateString([], { weekday: long ? 'long' : 'short' }) + ' ' + tm;
-    return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: d.getFullYear() === n.getFullYear() ? undefined : 'numeric' }) + ', ' + tm;
+    if (dd < 7 && dd > 0) return d.toLocaleDateString('en-US', { weekday: long ? 'long' : 'short' }) + ' ' + tm;
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: d.getFullYear() === n.getFullYear() ? undefined : 'numeric' }) + ', ' + tm;
   }
   function locName(l) { return [l.city, l.state].filter(Boolean).join(', '); }
   function dayNumOf(t) { return D.TODAY - Math.round((new Date(new Date().toDateString()) - new Date(new Date(t).toDateString())) / 864e5); }
@@ -791,7 +791,7 @@
       return Object.keys(tm).map(function (k) { return tm[k]; }); }
     function tlab(r) { return r.k === 'cal:*' ? 'Add to my calendar' : tapName(r.k); }
     function dts(t) { var d = new Date(t); try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); } catch (e) { return d.toISOString().slice(0, 10); } }
-    function md(s) { return new Date(String(s).slice(0, 10) + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
+    function md(s) { return new Date(String(s).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
     function ago(t) { var m = Math.round((Date.now() - Date.parse(t)) / 60e3); return m < 2 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : md(t); }
     /* the Door counter (Ethan, Dec 11 2026): what reps logged (each person's own counter, D.doorStats -> shp_doors_insights) and
        how the counter itself is used (nav/shpnav.js SHPTrack.door: 'dc:' taps, and opening it as the Dashboard place 'Door counter').
@@ -900,8 +900,8 @@
       var kp = '<div class="pz-its">' + T.map(function (k, i) { return '<div class="pz-it ' + (k.cls || '') + '" style="--i:' + i + '"><span class="ico">' + ic(k.ic) + '</span>' +
         '<b><span data-cu="' + (+k.v || 0) + '" data-fmt="' + k.f + '">' + fmtv(k.v, k.f) + '</span>' + (k.sub ? ' <i>' + k.sub + '</i>' : '') + '</b><small>' + k.lab + '</small>' + (k.x || '') + '</div>'; }).join('') + '</div>';
       var daily = '<div class="pz-idc" role="img" aria-label="Active people per day, last 30 days">' + dl.map(function (d, i) { var dt = new Date(d.d + 'T12:00:00');
-        return '<button type="button" class="' + (i >= 30 - days ? 'in' : '') + '" style="--d:' + i + '" data-tip="' + esc(dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + pl(d.u, 'person', 'people') + ' · ' + dur(d.ms)) + '"><i style="--v:' + (d.u / mx).toFixed(3) + '"></i></button>'; }).join('') +
-        '</div><div class="pz-idx"><span>' + new Date(dl[0].d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + '</span><b class="pz-itip">Tap a day</b><span>Today</span></div>';
+        return '<button type="button" class="' + (i >= 30 - days ? 'in' : '') + '" style="--d:' + i + '" data-tip="' + esc(dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + pl(d.u, 'person', 'people') + ' · ' + dur(d.ms)) + '"><i style="--v:' + (d.u / mx).toFixed(3) + '"></i></button>'; }).join('') +
+        '</div><div class="pz-idx"><span>' + new Date(dl[0].d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</span><b class="pz-itip">Tap a day</b><span>Today</span></div>';
       var apps = INSAPP.map(function (a) { var r = (x.apps || []).filter(function (y) { return y.a === a[0]; })[0] || {}; return { n: a[1], ms: +r.ms || 0, o: +r.opens || 0, u: +r.users || 0 }; });
       var hrs = []; for (var h = 0; h < 24; h++) hrs.push(0); (x.hours || []).forEach(function (r) { hrs[+r.k] = +r.ms || 0; });
       var hm = Math.max.apply(null, hrs.concat([1])), devT = (x.devs || []).reduce(function (a, r) { return a + (+r.n || 0); }, 0);
@@ -1378,7 +1378,7 @@
         (r.loc ? '<span class="pz-aloc">' + ic('pin') + 'Near ' + esc(locName(r.loc)) + (r.loc.at ? '<small>' + esc(when(r.loc.at)) + '</small>' : '') + '</span>' : '') +
         (r.tm || !st.noTime ? '<div class="pz-a3t">' + [['Today', r.tm ? r.tm.today : 0], ['This week', r.tm ? r.tm.week : 0], ['Since Dec 2', r.tm ? r.tm.total : 0]].map(function (t) { return '<span><b>' + dur(t[1]) + '</b><small>' + t[0] + '</small></span>'; }).join('') +
           (r.tm && r.tm.total ? '<span class="ap">' + INSAPP.map(function (a) { var v = +r.tm.apps[a[0]] || 0; return v ? '<em>' + a[1] + ' <b>' + dur(v) + '</b></em>' : ''; }).join('') + '<em>' + r.tm.days30 + ' active days · ' + r.tm.sess30 + ' sessions in 30 days</em></span>' : '') + '</div>' : '') +
-        (p.created ? '<span>Joined ' + new Date(p.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + '</span>' : '') + '<span>Last on ' + esc(p.lastSeen ? when(p.lastSeen, true) : 'never') + '</span><span>' + r.week + ' opens this week · most used ' + esc(APPN[r.top] || '–') + '</span>' + spark(r.spark) + '</div>' +
+        (p.created ? '<span>Joined ' + new Date(p.created).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + '</span>' : '') + '<span>Last on ' + esc(p.lastSeen ? when(p.lastSeen, true) : 'never') + '</span><span>' + r.week + ' opens this week · most used ' + esc(APPN[r.top] || '–') + '</span>' + spark(r.spark) + '</div>' +
         /* leaders (their organization) and admins (anyone below admin): apps and Tools only; role, Reports to and Remove access stay with owners */
         (!OWN ? (CAN(p) ? swAT + '<p class="pz-note pz-rn">' + (lv() >= 2 ? 'Role and access are changed by an owner.' : 'You can turn apps and tools on or off for anyone in your organization. Role and access are changed by an owner.') + '</p>' : '') : own ? '<p class="pz-note">' + (p.id === ME.id ? 'This is you. Another owner can change your access. You can set your own rank and who you report to.' : 'This is the founding owner. It always has every app and the Admin page.') + '</p>' + rankSeg + (window.SHPBackend ? '' : bossPick(p)) :
         /* Rank (the sales ladder) and App power (Admin, Owner) are set apart: an owner can also be an Area Director (Ethan, 2026-12-12) */

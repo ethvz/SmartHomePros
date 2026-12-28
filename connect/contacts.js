@@ -302,7 +302,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   function smsHref(c) { var to = telOf(c.phone), b = fill(tplOf(c.kind), c); return 'sms:' + to + (b ? (IOS ? '&' : '?') + 'body=' + encodeURIComponent(b) : ''); }
   function mapHref(a) { return (IOS ? 'https://maps.apple.com/?q=' : 'https://www.google.com/maps/search/?api=1&query=') + encodeURIComponent(a); }
   function initials(n) { var p = String(n || '').trim().split(/\s+/).filter(Boolean); return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); }
-  function day(iso) { try { return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: new Date(iso).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }); } catch (e) { return ''; } }
+  function day(iso) { try { return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: new Date(iso).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }); } catch (e) { return ''; } }
 
   /* ---- the header and list pieces (Corporate keeps everything it had) ---- */
   var sec = 'corp';

@@ -20,7 +20,7 @@
   function hue(s) { s = String(s || ''); var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
   function av(p, cls) { var ph = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.av || '');
     return '<span class="pz-av' + (cls ? ' ' + cls : '') + (ph ? ' ph' : '') + '" style="--h:' + hue(p.id) + '">' + (ph ? '<img src="' + p.av + '" alt="" draggable="false">' : esc(String(p.n || '?').split(' ').map(function (w) { return w[0]; }).slice(0, 2).join(''))) + '</span>'; }
-  function ago(t) { var m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'now' : m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : m < 43200 ? Math.round(m / 1440) + 'd' : new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
+  function ago(t) { var m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'now' : m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : m < 43200 ? Math.round(m / 1440) + 'd' : new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
   function num(n) { return Math.abs(n) >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n); }
   var TOPN = {}; D.FORUM_TOPICS.forEach(function (t) { TOPN[t[0]] = t[1]; });
   var RSN = {}; D.FORUM_REASONS.forEach(function (r) { RSN[r[0]] = r[1]; });
@@ -173,7 +173,7 @@
     D.forumProfile(uid).then(function (f) { if (q !== S.pq) return; S.pf = f; var p = f.p, self = me() && p.id === me().id;
       col.innerHTML = '<div class="fm-ph">' + av(p, 'big') + '<h3>' + esc(p.n) + (self ? ' <em class="fm-rl">You</em>' : '') + '</h3><small>' + esc([p.roleName, p.teamName].filter(Boolean).join(' · ')) + '</small>' +
         '<div class="fm-st"><span><b>' + num(f.karma) + '</b><small>Karma</small></span><span><b>' + f.nPosts + '</b><small>Posts</small></span><span><b>' + f.nComments + '</b><small>Comments</small></span></div>' +
-        (p.created ? '<small class="fm-jn">Joined ' + new Date(p.created).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) + '</small>' : '') + '</div>' +
+        (p.created ? '<small class="fm-jn">Joined ' + new Date(p.created).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) + '</small>' : '') + '</div>' +
         '<div class="fm-lb">Posts</div>' + (f.posts.length ? f.posts.map(function (x) { return card(x); }).join('') : empty(self ? 'You haven’t posted yet' : 'No posts yet', '', self ? 'Ask a question' : ''));
     }, function () { if (q !== S.pq || S.pf) return; col.innerHTML = failed('Couldn’t load this profile'); $('.fm-again', col).dataset.u = uid; });
   }
