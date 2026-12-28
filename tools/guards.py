@@ -3627,9 +3627,10 @@ def compat_covers_every_brand(page):
           if (!bar.querySelector('[data-cptab="' + k + '"]').classList.contains('on')) return 'the menu does not light its section';
           for (const e of n.querySelectorAll('h2, em, .cpb-p, .cpt > div, .cpw li, .cmp-b')) { const r = B(e); if (r.width && (r.left < -1 || r.right > innerWidth + 1)) return 'runs off the screen: ' + e.textContent.trim().slice(0, 30);
             const b = B(bar); if (innerWidth > 600 && r.width && r.left < b.right - 1 && r.right > b.left && r.top < b.bottom && r.bottom > b.top) return 'the menu sits on: ' + e.textContent.trim().slice(0, 30); }
+          if (/apple home|homekit|\bsiri\b/i.test(S.textContent)) return 'names Apple Home (Ethan: leave it off)';
           if (k === 'sensors') return /old panel itself is never compatible/i.test(n.textContent) ? null : 'lost the line that the old panel is never compatible';
           const im = [...n.querySelectorAll('.cpt img')]; if (im.length < 2) return 'has no product pictures'; const bad = im.filter(i => !i.naturalWidth); if (bad.length) return 'missing picture ' + bad[0].getAttribute('src');
-          const must = { google: /cannot disarm/i, hue: /Bridge Pro does not connect/i, zwave: /not every Z-Wave device is guaranteed/i, solar: /SolarEdge is confirmed only/i, myq: /integration fee/i, alexa: /No longer compatible[^]*November 4, 2025/i }[k]; if (must && !must.test(n.textContent)) return 'lost a limit reps must know';
+          const must = { google: /cannot disarm/i, hue: /Bridge Pro does not connect/i, zwave: /not every Z-Wave device is guaranteed/i, solar: /SolarEdge is confirmed only/i, myq: /one-time \$50 integration fee/i, alexa: /No longer compatible[^]*November 4, 2025/i }[k]; if (must && !must.test(n.textContent)) return 'lost a limit reps must know';
           return k === 'alexa' && +getComputedStyle(im[0]).opacity > .6 ? 'the Alexa pictures are not faded' : null; }""", k)
         if r: return k + ': ' + r
     return None
