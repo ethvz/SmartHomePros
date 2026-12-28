@@ -29,7 +29,7 @@
 @media (min-width: 700px) and (min-height: 560px) { .mc-grab { top: 8px; } }
 .mc-top { display: flex; align-items: center; gap: 10px; }
 .mc-top h2 { margin: 0 auto 0 0; min-width: 0; font-size: clamp(26px, 4vmin, 36px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; white-space: nowrap; }
-.mc-top h2 small { margin-left: 10px; font-size: 14px; font-weight: 400; letter-spacing: 0; color: rgba(255,255,255,.45); }
+.mc-top h2 small { margin-left: 10px; font-size: 14px; font-weight: 400; letter-spacing: 0; color: rgba(255,255,255,.5); }
 @media (max-width: 440px) { .mc-top h2 small { display: none; } }   /* (a phone's card: the count would run under Save all) */
 .mc-all { flex: none; height: 44px; padding: 0 16px 0 13px; border-radius: 22px; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #000; text-decoration: none; background: rgb(var(--g)); box-shadow: 0 6px 18px -6px rgba(var(--g), .6); transition: transform .15s cubic-bezier(.2,.8,.2,1), background .2s; }
 .mc-all svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -44,7 +44,7 @@
 .mc-q:focus-within { background: rgba(255,255,255,.15); box-shadow: none; }   /* (focus = a lighter fill, never a fill plus a ring) */
 .mc-q > svg { position: absolute; left: 13px; width: 19px; height: 19px; fill: none; stroke: rgba(255,255,255,.5); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
 .mc-q input { flex: 1; min-width: 0; height: 100%; padding: 0 44px 0 42px; border: 0; outline: 0; background: none; color: #fff; font: inherit; font-size: 17px; -webkit-appearance: none; appearance: none; }
-.mc-q input::placeholder { color: rgba(255,255,255,.4); }
+.mc-q input::placeholder { color: rgba(255,255,255,.5); }
 .mc-q input::-webkit-search-cancel-button { display: none; }
 .mc-clr { position: absolute; right: 4px; width: 38px; height: 38px; border: 0; padding: 0; border-radius: 50%; background: none; display: grid; place-items: center; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .2s; }
 .mc-clr::after { content: ''; position: absolute; inset: -3px; }
@@ -123,7 +123,7 @@
 .mc-a.k-t small::after { content: ' only'; }
 .mc-a b { font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mc-no { margin: 40px 0; text-align: center; font-size: 17px; color: rgba(255,255,255,.5); }
-.mc-ft { margin: 18px 4px 0; text-align: center; font-size: 13px; color: rgba(255,255,255,.38); }
+.mc-ft { margin: 18px 4px 0; text-align: center; font-size: 13px; color: rgba(255,255,255,.5); }
 
 @media (prefers-reduced-motion: reduce) {
   .mc-pn, .mc.on .mc-pn { transform: none !important; transition: opacity .2s !important; }
@@ -136,7 +136,7 @@
 /* ==== Customers / Prospects / Recruits (connect/contacts.js, the rep's own contacts) ==== */
 /* the section switch under the title: Corporate | Customers | Prospects | Recruits (the same look as the Call / Text / Email filter) */
 .pc-sec { position: relative; margin-top: 14px; display: flex; padding: 3px; border-radius: 13px; background: rgba(255,255,255,.07); }
-.pc-sec button { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; height: 40px; border: 0; padding: 0 2px; border-radius: 10px; background: none; font: inherit; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.7); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .25s; }
+.pc-sec button { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; height: 40px; border: 0; padding: 0 2px; border-radius: 10px; background: none; font: inherit; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.7); cursor: pointer; white-space: nowrap; transition: color .25s; }
 .pc-sec button[aria-selected="true"] { color: #000; }
 .pc-sec button::after { content: ''; position: absolute; inset: -4px 0; }
 .pc-sec button:active { opacity: .6; }
@@ -226,12 +226,12 @@
 .pc-fl textarea { min-height: 56px; padding: 14px 16px; line-height: 1.4; resize: none; }
 .pc-fl textarea[name="notes"], .pc-tp textarea { min-height: 128px; }
 .pc-fl :is(input, textarea):focus { background: rgba(255,255,255,.15); }
-.pc-fl :is(input, textarea)::placeholder { color: rgba(255,255,255,.3); }
-.pc-attr { margin-block: -6px 0; padding-left: 4px; font-size: 12.5px; color: rgba(255,255,255,.42); }
+.pc-fl :is(input, textarea)::placeholder { color: rgba(255,255,255,.5); }
+.pc-attr { margin-block: -6px 0; padding-left: 4px; font-size: 12.5px; color: rgba(255,255,255,.5); }
 .pc-attr a { color: inherit; }
 .pc-err { margin-block: 0; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.35; color: rgb(255,190,180); background: rgba(255,80,60,.14); }
 .pc-err[hidden] { display: none; }
-.pc-meta { margin-block: 0; text-align: center; font-size: 13px; color: rgba(255,255,255,.4); }
+.pc-meta { margin-block: 0; text-align: center; font-size: 13px; color: rgba(255,255,255,.5); }
 .pc-meta:empty { display: none; }
 .pc-del { align-self: center; width: auto !important; height: 46px; padding: 0 18px; border: 0; border-radius: 23px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 15.5px; font-weight: 600; color: rgb(255,110,95); background: none; cursor: pointer; transition: background .2s, color .2s; }
 .pc-del[hidden] { display: none; }
@@ -258,20 +258,20 @@
 /* Light look (Settings > Dashboard look) */
 html.lt .pc-sec { background: rgba(14,18,22,.049); }
 html.lt .pc-sec button { color: rgba(14,18,22,.7); } html.lt .pc-sec button[aria-selected="true"] { color: #000; }
-html.lt .pc-fill, html.lt .pc-loc { color: rgb(0,150,118); }
+html.lt .pc-fill, html.lt .pc-loc { color: rgb(var(--gd)); }
 html.lt .pc-tb, html.lt .pc-alt { color: rgb(14,18,22); background: rgba(14,18,22,.07); }
 html.lt .pc-c { background: rgba(14,18,22,.04); } html.lt .pc-c:active:not(:has(a:active)) { background: rgba(14,18,22,.07); }
-html.lt .pc-h { color: rgb(14,18,22); } html.lt .pc-nm small, html.lt .pc-nt, html.lt .pc-emp p, html.lt .pc-tip { color: rgba(14,18,22,.58); }
+html.lt .pc-h { color: rgb(14,18,22); } html.lt .pc-nm small, html.lt .pc-nt, html.lt .pc-emp p, html.lt .pc-tip { color: rgba(14,18,22,.6); }
 html.lt .pc-h > svg { stroke: rgba(14,18,22,.4); }
 html.lt .pc-c.k-recruit .pc-av { background: rgba(14,18,22,.12); }
 html.lt .pc-ei.k-recruit { background: rgba(14,18,22,.07); } html.lt .pc-ei.k-recruit svg { stroke: rgb(14,18,22); }
 html.lt .pc-lay { color: rgb(14,18,22); background: rgb(248,249,251); }
-html.lt .pc-bk, html.lt .pc-rst, html.lt .pc-chips button b { color: rgb(0,150,118); }
+html.lt .pc-bk, html.lt .pc-rst, html.lt .pc-chips button b { color: rgb(var(--gd)); }
 html.lt .pc-kind button { color: rgba(14,18,22,.75); background: rgba(14,18,22,.07); } html.lt .pc-kind button[aria-checked="true"] { color: #000; background: rgb(var(--g)); }
 html.lt .pc-fl > span, html.lt .pc-fl > label, html.lt .pc-pv small { color: rgba(14,18,22,.6); }
 html.lt .pc-fl :is(input, textarea) { color: rgb(14,18,22); background: rgba(14,18,22,.06); } html.lt .pc-fl :is(input, textarea):focus { background: rgba(14,18,22,.1); }
-html.lt .pc-fl :is(input, textarea)::placeholder { color: rgba(14,18,22,.35); }
-html.lt .pc-attr, html.lt .pc-meta { color: rgba(14,18,22,.45); }
+html.lt .pc-fl :is(input, textarea)::placeholder { color: rgba(14,18,22,.6); }
+html.lt .pc-attr, html.lt .pc-meta { color: rgba(14,18,22,.6); }
 html.lt .pc-chips button { color: rgba(14,18,22,.7); background: rgba(14,18,22,.07); }
 html.lt .pc-err { color: rgb(170,40,25); background: rgba(225,60,45,.1); }
 html.lt .pc-del { color: rgb(200,45,30); } html.lt .pc-del.arm { color: #fff; background: rgb(225,60,45); }
@@ -321,7 +321,7 @@ html.lt .pc-del { color: rgb(200,45,30); } html.lt .pc-del.arm { color: #fff; ba
 .cc-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px 8px; align-items: center; }
 .cc-row input { width: 100%; height: 52px; box-sizing: border-box; padding: 0 16px; border: 0; outline: 0; margin: 0; border-radius: 16px; font: inherit; font-size: 17px; color: #fff; background: rgba(255,255,255,.08); -webkit-appearance: none; appearance: none; -webkit-user-select: text; user-select: text; transition: background .2s; }
 .cc-row input:focus { background: rgba(255,255,255,.15); }
-.cc-row input::placeholder { color: rgba(255,255,255,.3); }
+.cc-row input::placeholder { color: rgba(255,255,255,.5); }
 .cc-num .cc-ty { grid-column: 1; grid-row: 2; }
 .cc-num .cc-rm { grid-column: 2; grid-row: 1; }
 @media (min-width: 560px) { .cc-num { grid-template-columns: minmax(0, 1fr) 236px 44px; } .cc-num .cc-ty { grid-column: 2; grid-row: 1; } .cc-num .cc-rm { grid-column: 3; } }
@@ -341,17 +341,17 @@ html.lt .pc-del { color: rgb(200,45,30); } html.lt .pc-del.arm { color: #fff; ba
 @media (prefers-reduced-motion: reduce) { .mc-fav.pop svg { animation: none; } }
 /* Light look */
 html.lt .mc-fav { color: rgba(14,18,22,.35); } html.lt .mc-fav[aria-pressed="true"] { color: rgb(150,170,0); }
-html.lt .mc-gh { color: rgba(14,18,22,.5); } html.lt .mc-gh svg { fill: rgb(150,170,0); }
+html.lt .mc-gh { color: rgba(14,18,22,.6); } html.lt .mc-gh svg { fill: rgb(150,170,0); }
 html.lt .mc-ed { color: rgb(14,18,22); background: rgba(14,18,22,.07); } html.lt .mc.cce .mc-ed { color: #000; background: rgb(var(--g)); }
-html.lt .mc-eh { color: rgba(14,18,22,.6); } html.lt .mc-eh i { color: rgb(0,150,118); }
-html.lt .mc-grip { color: rgba(14,18,22,.45); }
+html.lt .mc-eh { color: rgba(14,18,22,.6); } html.lt .mc-eh i { color: rgb(var(--gd)); }
+html.lt .mc-grip { color: rgba(14,18,22,.6); }
 html.lt .mc-c.drag { background: #fff; box-shadow: 0 22px 44px -14px rgba(16,24,32,.3); }
-html.lt .mc-addt { border-color: rgba(14,18,22,.2); color: rgb(0,150,118); }
+html.lt .mc-addt { border-color: rgba(14,18,22,.2); color: rgb(var(--gd)); }
 html.lt .cc-row input { color: rgb(14,18,22); background: rgba(14,18,22,.06); } html.lt .cc-row input:focus { background: rgba(14,18,22,.1); }
-html.lt .cc-row input::placeholder { color: rgba(14,18,22,.35); }
+html.lt .cc-row input::placeholder { color: rgba(14,18,22,.6); }
 html.lt .cc-ty button, html.lt .cc-rm { color: rgba(14,18,22,.7); background: rgba(14,18,22,.07); }
 html.lt .cc-ty button[data-t="c"][aria-checked="true"] { color: #000; background: rgb(var(--g)); } html.lt .cc-ty button[data-t="t"][aria-checked="true"] { color: #000; background: rgb(var(--y)); }
-html.lt .cc-addl { color: rgb(0,150,118); }
+html.lt .cc-addl { color: rgb(var(--gd)); }
 /* hide from everyone else (admins, Edit): the eye beside the grip; a hidden team is dimmed with a Hidden tag; the form's switch */
 .mc-eye { display: none; position: absolute; top: 4px; right: 52px; width: 48px; height: 52px; padding: 0; border: 0; background: none; place-items: center; color: rgba(255,255,255,.6); cursor: pointer; transition: transform .15s cubic-bezier(.2,.8,.2,1), color .2s; }
 .mc-eye svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -367,8 +367,8 @@ html.lt .cc-addl { color: rgb(0,150,118); }
 .cc-vis i { position: relative; flex: none; width: 51px; height: 31px; border-radius: 16px; background: rgba(255,255,255,.2); transition: background .25s; }
 .cc-vis i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
 .cc-vis[aria-checked="true"] i { background: rgb(var(--g)); } .cc-vis[aria-checked="true"] i::after { transform: translateX(20px); }
-html.lt .mc-eye { color: rgba(14,18,22,.55); } html.lt .mc-c.off .mc-eye { color: rgb(210,70,50); }
-html.lt .cc-vis { color: rgb(14,18,22); background: rgba(14,18,22,.06); } html.lt .cc-vis small { color: rgba(14,18,22,.5); } html.lt .cc-vis i { background: rgba(14,18,22,.18); }
+html.lt .mc-eye { color: rgba(14,18,22,.6); } html.lt .mc-c.off .mc-eye { color: rgb(210,70,50); }
+html.lt .cc-vis { color: rgb(14,18,22); background: rgba(14,18,22,.06); } html.lt .cc-vis small { color: rgba(14,18,22,.6); } html.lt .cc-vis i { background: rgba(14,18,22,.18); }
 /* Recently deleted (admins, Edit): a row under Add a team opens the list; each deleted team has its days left and Restore */
 .mc-trb { grid-column: 1 / -1; min-height: 56px; padding: 0 16px; border: 0; border-radius: 18px; display: flex; align-items: center; gap: 10px; font: inherit; font-size: 16px; font-weight: 600; color: rgba(255,255,255,.82); background: rgba(255,255,255,.06); cursor: pointer; transition: transform .15s cubic-bezier(.2,.8,.2,1), background .2s; }
 .mc-trb svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -393,10 +393,11 @@ html.lt .cc-vis { color: rgb(14,18,22); background: rgba(14,18,22,.06); } html.l
 @media (prefers-reduced-motion: reduce) { .mc-tri { animation: none; } }
 html.lt .mc-trb { color: rgba(14,18,22,.85); background: rgba(14,18,22,.05); } html.lt .mc-trb em { color: rgba(14,18,22,.7); background: rgba(14,18,22,.08); }
 html.lt .mc-trb svg:last-child { color: rgba(14,18,22,.4); }
-html.lt .mc-trn, html.lt .mc-trt small, html.lt .mc-tre { color: rgba(14,18,22,.55); }
-html.lt .mc-tri { background: rgba(14,18,22,.05); } html.lt .mc-tric { color: rgba(14,18,22,.5); background: rgba(14,18,22,.06); }
+html.lt .mc-trn, html.lt .mc-trt small, html.lt .mc-tre { color: rgba(14,18,22,.6); }
+html.lt .mc-tri { background: rgba(14,18,22,.05); } html.lt .mc-tric { color: rgba(14,18,22,.6); background: rgba(14,18,22,.06); }
 html.lt .mc-trr { color: rgb(0,130,100); }
 
 /* desktop hover (nav/shpnav.js, mouse only): the card grows as one piece and its header row stays still inside it; each button grows on its own (Ethan 2026-12-16) */
 .mc-c, .pc-c { --shp-hover: grow; }
 .mc-h, .pc-h { --shp-hover: none; }
+.pc-lh h2.ask { color: #ff453a; } html.lt .pc-lh h2.ask { color: #c83228; }   /* Tap again to discard */

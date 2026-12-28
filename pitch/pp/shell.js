@@ -100,12 +100,16 @@
     const sc = rail.classList.contains('pph') && rail.classList.contains('ico');
     if (!sc) { if (rail.style.getPropertyValue('--ppBP')) rail.style.removeProperty('--ppBP'); return; }
     const its = [...rail.children].filter(e => e.matches('.bbtn') && e.offsetWidth); if (its.length < 2) return;
-    const p0 = parseFloat(getComputedStyle(its[0]).paddingLeft) || 0, gap = parseFloat(getComputedStyle(rail).columnGap) || 0;
-    const w = its.map(b => Math.max(b.offsetWidth - 2 * p0, 34)), W = rail.clientWidth - 14;   /* (cut a little inside the round end, where the tab still reads) */
-    let p = 11, used = 0;
+    /* measured from each tab's words and icon, never from the tab itself: its width already holds the last padding (and the 64px minimum), so
+       every tap flipped the row between two spacings and all the tabs jumped */
+    const gap = parseFloat(getComputedStyle(rail).columnGap) || 0, mn = parseFloat(getComputedStyle(its[0]).minWidth) || 0;
+    const w = its.map(b => Math.max(...[...b.children].map(c => c.offsetWidth || 28))), W = rail.clientWidth - 14;   /* (cut a little inside the round end, where the tab still reads) */
+    const wide = (k, q) => Math.max(w[k] + 2 * q, mn);
+    let p = 11;
     for (let k = 1; k < its.length; k++) {
-      used += w[k - 1] + gap; const q = (W - used - w[k] / 2) / (2 * k + 1);
-      if (q < 6) break; if (q <= 22) p = q;
+      const end = q => { let s = wide(k, q) / 2; for (let n = 0; n < k; n++) s += wide(n, q) + gap; return s; };
+      if (end(6) > W) break; if (end(22) < W) continue;
+      let a = 6, b = 22; for (let n = 0; n < 12; n++) { const m = (a + b) / 2; if (end(m) > W) b = m; else a = m; } p = a;
     }
     const v = p.toFixed(1) + 'px'; if (rail.style.getPropertyValue('--ppBP') !== v) rail.style.setProperty('--ppBP', v);
   }

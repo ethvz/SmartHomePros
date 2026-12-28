@@ -40,7 +40,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
 
   /* ---- sheet ---- */
   function act(k, href, lab, val, aria) {
-    return '<a class="mc-a k-' + k + '" href="' + href + '"' + (k === 'w' ? ' target="_blank" rel="noopener"' : '') + ' aria-label=""' + esc(aria) + '"><i>' + svg(k === 'c' ? 'phone' : k === 't' ? 'text' : k === 'w' ? 'web' : 'mail') + '</i><span><small>' + lab + '</small><b>' + esc(val) + '</b></span></a>';
+    return '<a class="mc-a k-' + k + '" href="' + href + '"' + (k === 'w' ? ' target="_blank" rel="noopener"' : '') + ' aria-label="' + esc(aria) + '"><i>' + svg(k === 'c' ? 'phone' : k === 't' ? 'text' : k === 'w' ? 'web' : 'mail') + '</i><span><small>' + lab + '</small><b>' + esc(val) + '</b></span></a>';
   }
   /* collapsed: name + one row of equal buttons (Call / Text / Email / Save, only the ones it has); tap the card to
      expand the full list (every number and email on its own line). Two of a kind (Friends & Family's emails): the
@@ -84,7 +84,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
       '<div class="mc-f" role="tablist" aria-label="Show"><i class="mc-th"></i>' +
         [['', 'All'], ['c', 'Call'], ['t', 'Text'], ['e', 'Email']].map(function (f) { return '<button type="button" role="tab" data-f="' + f[0] + '" aria-selected="' + (f[0] ? 'false' : 'true') + '">' + f[1] + '</button>'; }).join('') +
       '</div></div>' +
-    '<div class="mc-ls"><div class="mc-gr">' + DEPTS.map(cardHtml).join('') + '</div><p class="mc-no" hidden>No match</p>' +
+    '<div class="mc-ls"><div class="mc-gr">' + DEPTS.map(cardHtml).join('') + '</div><p class="mc-no" hidden>No matches</p>' +
     '<p class="mc-ft">Call numbers are call only. Text numbers are text only.</p></div></div>';
   document.body.appendChild(el);
   var $ = function (s) { return el.querySelector(s); };
@@ -149,8 +149,11 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     el.classList.remove('on'); if (window.SHPNav && SHPNav.sheet) SHPNav.sheet(false); else document.documentElement.classList.remove('shp-sheet'); el.setAttribute('aria-hidden', 'true'); pn.style.transform = ''; pn.style.transition = ''; $('.mc-scrim').style.opacity = '';
     if (opener) opener.focus({ preventScroll: true });
   }
-  window.shpcContacts = { open: open, close: close };
-  $('.mc-x').addEventListener('click', close); $('.mc-scrim').addEventListener('click', close);
+  /* list: the teams as they are now (the admins' changes on top); find: open Corporate with one team searched (search, connect/search.js) */
+  window.shpcContacts = { open: open, close: close, list: function () { return DEPTS; },
+    find: function (n) { open(document.activeElement); if (!el.classList.contains('on')) return; window.shpcContacts.section('corp'); inp.value = n; apply(); } };
+  function leave() { if (ceKeep()) return false; close(); return true; }   /* (X, a tap outside, a swipe down: a half-edited team asks first) */
+  $('.mc-x').addEventListener('click', leave); $('.mc-scrim').addEventListener('click', leave);
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && el.classList.contains('on')) { if (pcBack()) return; close(); } });
   addEventListener('resize', function () { if (el.classList.contains('on')) thumb(); });
   document.querySelectorAll('[data-more-contacts]').forEach(function (b) { b.addEventListener('click', function () { open(b); }); });
@@ -175,7 +178,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     if (mode !== 1) { mode = -1; return; } mode = -1;
     var v = dy / Math.max(1, Date.now() - t0);
     pn.style.transition = ''; $('.mc-scrim').style.opacity = '';
-    if (dy > Math.min(140, pn.offsetHeight * .22) || (v > .55 && dy > 30)) close(); else pn.style.transform = '';
+    if (dy > Math.min(140, pn.offsetHeight * .22) || (v > .55 && dy > 30)) { if (!leave()) pn.style.transform = ''; } else pn.style.transform = '';
   }
   pn.addEventListener('touchend', end); pn.addEventListener('touchcancel', end);
 
@@ -299,7 +302,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   function smsHref(c) { var to = telOf(c.phone), b = fill(tplOf(c.kind), c); return 'sms:' + to + (b ? (IOS ? '&' : '?') + 'body=' + encodeURIComponent(b) : ''); }
   function mapHref(a) { return (IOS ? 'https://maps.apple.com/?q=' : 'https://www.google.com/maps/search/?api=1&query=') + encodeURIComponent(a); }
   function initials(n) { var p = String(n || '').trim().split(/\s+/).filter(Boolean); return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); }
-  function day(iso) { try { return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: new Date(iso).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }); } catch (e) { return ''; } }
+  function day(iso) { try { return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: new Date(iso).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }); } catch (e) { return ''; } }
 
   /* ---- the header and list pieces (Corporate keeps everything it had) ---- */
   var sec = 'corp';
@@ -377,11 +380,16 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   var layOn = null;
   function pcLay(d, quiet) {
     if (layOn === d) return; var old = layOn; layOn = d;
-    if (old) { if (quiet && (old === ed || (old === im && im._ret === ed))) edSave(true); old.classList.remove('on'); setTimeout(function () { if (layOn !== old) old.hidden = true; }, quiet ? 0 : 380); }
+    if (old) { if (quiet && (old === ed || (old === im && im._ret === ed))) edSave(true); if (quiet && old === tp) tpSave(true); old.classList.remove('on'); setTimeout(function () { if (layOn !== old) old.hidden = true; }, quiet ? 0 : 380); }
     if (d) { d.hidden = false; d.scrollTop = 0; var b = d.querySelector('.pc-lb'); if (b) b.scrollTop = 0; void d.offsetWidth; d.classList.add('on'); setTimeout(function () { var f = d.querySelector('.pc-bk'); if (f) f.focus({ preventScroll: true }); }, 60); }
     el.classList.toggle('pc-layon', !!d);
   }
-  function pcBack() { if (!layOn) return false; pcLay(null); return true; }
+  /* Escape: one step back, and what was typed is saved (the Cancel button is the way to drop it) */
+  function pcBack() {
+    if (!layOn) return false; if (ceKeep()) return true;
+    if (layOn === im && im._ret) { var r = im._ret; im._ret = null; pcLay(r); return true; }
+    if (layOn === ed) edSave(true); else if (layOn === tp) tpSave(true); pcLay(null); return true;
+  }
 
   /* the contact form */
   var KINDS = SEC.slice(1);
@@ -416,7 +424,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   }
   function edSave(auto) {
     var v = edVals(); if (edSig() === edBase) { if (!auto) pcLay(null); return true; }
-    if (!v.name && !v.phone && !v.email) { if (auto) return false; err('Add a name, phone or email.'); F.name.focus(); return false; }
+    if (!v.name && !v.phone && !v.email && !(auto && (v.address || v.notes))) { if (auto) return false; err('Add a name, phone or email.'); F.name.focus(); return false; }
     if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) { if (!auto) { err('That email doesn’t look right.'); F.email.focus(); return false; } }
     var s = S(), t = now(), c = edId ? s.rows.filter(function (r) { return r.id === edId; })[0] : null;
     if (!c) { c = { id: newId(), source: 'manual', created_at: t }; s.rows.push(c); }
@@ -479,10 +487,12 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     if (s0 > 0 && !/\s/.test(v[s0 - 1])) ins = ' ' + ins; if (s1 < v.length && !/\s/.test(v[s1])) ins += ' ';
     tpT.value = v.slice(0, s0) + ins + v.slice(s1); tpT.focus(); tpT.setSelectionRange(s0 + ins.length, s0 + ins.length); tpPrev(); });
   tp.querySelector('.pc-rst').addEventListener('click', function () { tpT.value = TPL0[tpKind]; tpPrev(); });
-  tp.querySelector('.pc-save').addEventListener('click', function () {
+  tp.querySelector('.pc-save').addEventListener('click', function () { tpSave(); });
+  function tpSave(auto) {
+    if (auto && !KINDS.some(function (x) { return tpDraft[x[0]] !== tplOf(x[0]); })) return;
     var t = tpls(); KINDS.forEach(function (x) { t[x[0]] = String(tpDraft[x[0]] || '').slice(0, 600); }); t.t = Date.now();
-    lput('shpc_pct_' + uid(), t); if (window.SHPPrefs) SHPPrefs.set('pc_tpl', t); pcRender(); pcLay(null); toast('Message saved');
-  });
+    lput('shpc_pct_' + uid(), t); if (window.SHPPrefs) SHPPrefs.set('pc_tpl', t); pcRender(); if (!auto) pcLay(null); toast('Message saved');
+  }
   function tplPull() { if (!window.SHPPrefs || !SHPPrefs.get) return;
     SHPPrefs.get('pc_tpl').then(function (r) { var v = r && (r.v || r); if (!v || typeof v !== 'object' || !(+v.t > (+tpls().t || 0))) return; lput('shpc_pct_' + uid(), v); pcRender(); }, function () {}); }
 
@@ -648,6 +658,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     var bb = {}; BASE.forEach(function (b) { bb[b.f] = b; });
     TRASH = ROWS.filter(function (r) { return r && r.del && r.del > Date.now() - 30 * 864e5; }).map(function (r) {
       var d = norm(r.data); if (!d.n && bb[r.id]) d = norm(bb[r.id]); d.f = r.id; d.o = +r.ord || 0; d.at = r.del; return d; }).sort(function (a, b) { return b.at - a.at; });
+    try { dispatchEvent(new CustomEvent('shpc:contacts', { detail: { list: DEPTS, cust: CUST } })); } catch (e) {}   /* (the Who to call widget in index.html and search read the list from here) */
   }
   function dataOf(d) { var n = norm(d); return { n: n.n, d: n.d, p: n.p, w: n.w, c: n.c, t: n.t, e: n.e, s: n.s, x: n.x }; }
   function rowsPut(rows) { var by = {}; ROWS.forEach(function (r) { by[r.id] = r; }); rows.forEach(function (r) { by[r.id] = { id: r.id, data: r.data, ord: r.ord, hidden: !!r.hidden, del: r.del != null ? r.del : by[r.id] ? by[r.id].del || 0 : 0 }; });
@@ -778,7 +789,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     rowsPut(rows); build();
     if (!D || !D.ccSave) { toast('Sign in to save the order'); return; }
     D.ccSave(rows).then(function () { toast('New order saved for everyone'); }, function (e) {
-      ROWS = old; build(); corpRender(true); toast((e && e.message) || 'Couldn’t save the order. Try again.'); });
+      ROWS = old; build(); corpRender(true); toast(D.say(e, 'Couldn’t save the order')); });
   }
 
   /* hide / show a team for everyone else (the eye on each card in Edit) */
@@ -786,7 +797,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     var D = window.SHPData, d = ALLD.filter(function (x) { return x.f === f; })[0]; if (!d || !D || !D.ccSave) return;
     var data = dataOf(d); data.x = d.x ? 0 : 1; var row = { id: f, data: data, ord: d.o, hidden: false }, old = ROWS.slice();
     rowsPut([row]); build(); corpRender(false); toast(data.x ? 'Hidden from everyone else' : 'Showing to everyone');
-    D.ccSave([row]).then(null, function (e) { ROWS = old; build(); corpRender(false); toast((e && e.message) || 'Couldn’t save. Try again.'); });
+    D.ccSave([row]).then(null, function (e) { ROWS = old; build(); corpRender(false); toast(D.say(e, 'Couldn’t save')); });
   }
 
   /* ---- the team form (Edit > tap a team, or Add a team) ---- */
@@ -798,7 +809,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     '<div class="pc-fl"><span>Emails</span><div class="cc-ls cc-mails"></div><button class="cc-addl" type="button" data-add="mail">' + svg('plus') + '<span>Add an email</span></button></div>' +
     '<label class="pc-fl"><span>Website</span><input name="w" type="url" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="300" placeholder="Optional"></label>' +
     '<button class="cc-vis" type="button" role="switch" aria-checked="true"><span><b>Show to everyone</b><small>Off: only admins see this team, in Edit</small></span><i></i></button>' +
-    '<p class="pc-err" role="alert" hidden></p><button class="pc-del" type="button">' + svg('trash') + '<span>Remove team</span></button>',
+    '<p class="pc-err" role="alert" hidden></p><button class="pc-del" type="button">' + svg('trash') + '<span>Delete team</span></button>',
     '<button class="pc-save" type="button">Save</button>');
   var CE = {}; ['n', 'd', 'p', 'w'].forEach(function (k) { CE[k] = ce.querySelector('[name="' + k + '"]'); });
   var nums = ce.querySelector('.cc-nums'), mails = ce.querySelector('.cc-mails'), ceSaveB = ce.querySelector('.pc-save'), ceDel = ce.querySelector('.pc-del');
@@ -831,8 +842,16 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     if (d) { d.c.forEach(function (p) { addNum(showPh(p), 'c'); }); d.t.forEach(function (p) { addNum(showPh(p), 't'); }); d.e.forEach(function (m) { addMail(m); }); }
     if (!nums.children.length) addNum('', 'c'); if (!mails.children.length) addMail(''); visSet(d ? d.x : 0);
     var ttl = d ? d.n : 'New team'; ce.querySelector('h2').textContent = ttl; ce.setAttribute('aria-label', ttl);
-    ceDel.hidden = !d; ceArm = 0; ceDel.classList.remove('arm'); ceDel.querySelector('span').textContent = 'Remove team'; ceErr('');
-    pcLay(ce);
+    ceDel.hidden = !d; ceArm = 0; ceDel.classList.remove('arm'); ceDel.querySelector('span').textContent = 'Delete team'; ceErr('');
+    ceBase = ceRaw(); ceAsk = 0; pcLay(ce);
+  }
+  /* a team with changes not saved yet: leaving asks once, in the title (true = stay) */
+  var ceBase = '', ceAsk = 0;
+  function ceRaw() { return JSON.stringify([ceX, [].map.call(ce.querySelectorAll('input, textarea'), function (i) { return i.value; }), [].map.call(nums.children, function (r) { return r.dataset.t; })]); }
+  function ceKeep() {
+    if (layOn !== ce || ceAsk || ceRaw() === ceBase) return false;
+    var h = ce.querySelector('h2'), t = h.textContent; h.textContent = 'Tap again to discard'; h.classList.add('ask');
+    ceAsk = setTimeout(function () { ceAsk = 0; h.textContent = t; h.classList.remove('ask'); }, 3000); return true;
   }
   function ceVals() {
     var v = { n: CE.n.value.trim().replace(/\s+/g, ' '), d: CE.d.value.trim(), p: CE.p.value.trim(), w: CE.w.value.trim(), c: [], t: [], e: [], s: 0 }, bad = null, badM = null;
@@ -858,18 +877,18 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     D.ccSave([row]).then(function () {
       rowsPut([row]); build(); corpRender(true); pcLay(null); toast(old ? 'Saved for everyone' : 'Team added for everyone');
       if (!old) setTimeout(function () { var c = gEl.querySelector('.mc-c[data-f="' + cssq(row.id) + '"]'); if (c) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 420);
-    }, function (e) { ceErr((e && e.message) || 'Couldn’t save. Check your connection and try again.'); }).then(function () { ceBusySet(0); });
+    }, function (e) { ceErr(D.say(e, 'Couldn’t save')); }).then(function () { ceBusySet(0); });
   });
   ceDel.addEventListener('click', function () {
     if (!ceF || ceBusy) return; var b = ceDel, D = window.SHPData;
-    if (!ceArm) { ceArm = 1; b.classList.add('arm'); b.querySelector('span').textContent = 'Tap again to delete it for everyone'; clearTimeout(b._t);
-      b._t = setTimeout(function () { ceArm = 0; b.classList.remove('arm'); b.querySelector('span').textContent = 'Remove team'; }, 3000); return; }
+    if (!ceArm) { ceArm = 1; b.classList.add('arm'); b.querySelector('span').textContent = 'Tap again to delete'; clearTimeout(b._t);
+      b._t = setTimeout(function () { ceArm = 0; b.classList.remove('arm'); b.querySelector('span').textContent = 'Delete team'; }, 3000); return; }
     var old = ALLD.filter(function (x) { return x.f === ceF; })[0]; if (!old || !D || !D.ccTrash) return;
     var row = { id: old.f, data: dataOf(old), ord: old.o, hidden: false, del: Date.now() };
     ceBusySet(1); clearTimeout(b._t);
     /* to Recently deleted: restorable for 30 days, then erased (the nightly clean-up, supabase/recently-deleted.sql) */
     D.ccTrash(row, true).then(function () { rowsPut([row]); build(); corpRender(true); pcLay(null); toast('Deleted · in Recently deleted for 30 days'); },
-      function (e) { ceErr((e && e.message) || 'Couldn’t remove it. Try again.'); }).then(function () { ceBusySet(0); ceArm = 0; b.classList.remove('arm'); b.querySelector('span').textContent = 'Remove team'; });
+      function (e) { ceErr(D.say(e, 'Couldn’t delete it')); }).then(function () { ceBusySet(0); ceArm = 0; b.classList.remove('arm'); b.querySelector('span').textContent = 'Delete team'; });
   });
   ce.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); var all = [].slice.call(ce.querySelectorAll('input, textarea')), i = all.indexOf(e.target); if (all[i + 1]) all[i + 1].focus(); else e.target.blur(); } });
 
@@ -891,7 +910,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     D.ccTrash({ id: f, data: dataOf(d), ord: d.o }, false).then(function () {
       ROWS.forEach(function (r) { if (r.id === f) { r.del = 0; r.hidden = false; } }); build(); corpRender(false); trPaint(); toast('Restored for everyone');
       if (!TRASH.length) setTimeout(function () { if (layOn === tr) pcLay(null); }, 500); },
-      function (x) { b.disabled = false; b.querySelector('span').textContent = 'Restore'; toast((x && x.message) || 'Couldn’t restore it. Try again.'); });
+      function (x) { b.disabled = false; b.querySelector('span').textContent = 'Restore'; toast(D.say(x, 'Couldn’t restore it')); });
   });
 
   /* each time the sheet opens: who may edit, this person's favorites, then the latest list from the server */
@@ -899,11 +918,14 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     openAt = Date.now(); el.classList.remove('mc-rest');
     var was = Object.keys(FAV).sort().join('|'), wasCce = cce; favLoad(); cce = false; el.classList.remove('cce'); edB.querySelector('span').textContent = 'Edit'; edB.setAttribute('aria-pressed', 'false'); edB.querySelector('svg').outerHTML = svg('pen');
     edOk(); if (wasCce || Object.keys(FAV).sort().join('|') !== was) corpRender(false);
-    favPull();
+    favPull(); corpPull();
+  }
+  function corpPull() {
     var D = window.SHPData; if (!D || !D.corpContacts) return;
     D.corpContacts().then(function (l) { if (!l || JSON.stringify(l) === JSON.stringify(ROWS)) return; ROWS = l; build(); if (!drag && layOn !== ce) corpRender(true); if (layOn === tr) trPaint(); }, function () {});
   }
   corpRender(false);
+  setTimeout(corpPull, 5000);   /* (search and the Who to call widget follow a change without Contacts being opened) */
 
   setSec(localStorage.getItem('shpc_pcsec') || 'corp', true);
   window.shpcContacts.section = function (k) { setSec(k); };

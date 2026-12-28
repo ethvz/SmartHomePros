@@ -37,6 +37,173 @@ def pitch(page, where, wait=2500):
 
 # ---- guards -------------------------------------------------------------------------------------------------------------------
 
+@guard('ipad iphone')
+def pitch_back_returns_to_the_product_you_left(page):
+    """2026-12-28: Fast Pitch, Smart Lock > All Products > Motion Sensor: the first Back did nothing and the lock never came back (the
+    back list only said "a product page", not which one). Back must return to the first product, then Home; opening the product you
+    are already on adds no step."""
+    pitch(page, 'lock', 3500)
+    at = lambda: page.evaluate("() => cur === 'prod' ? PR.id + ' / ' + document.getElementById('prScroll').dataset.id : cur")
+    go = lambda k: (page.evaluate("k => document.querySelector('#psheet .pi[data-pk=' + k + ']').click()", k), page.wait_for_timeout(900))
+    if at() != 'lock / lock': return 'could not open the Smart Lock: ' + at()
+    go('motion'); go('motion'); go('water')
+    for want in ('motion / motion', 'lock / lock', 'home'):
+        page.evaluate("() => fpBack()"); page.wait_for_timeout(900)
+        if at() != want: return f'Back went to "{at()}" instead of "{want}"'
+    return None
+
+
+@guard('iphone-landscape')
+def pitch_home_tiles_clear_the_notch_sideways(page):
+    """2026-12-28: on an iPhone held sideways Fast Pitch's home tiles ran 12px from the edge, under the camera cutout. Every tile of the
+    All grid and of the three category pages must start and end inside the safe margin, with its name inside the tile."""
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3000)
+    for c in ('all', 'sensors', 'smart', 'cams'):
+        page.evaluate("c => { if (c !== 'all') flipTo(c); }", c); page.wait_for_timeout(1000)
+        bad = page.evaluate("""c => { const box = c === 'all' ? document.getElementById('allTiles') : document.querySelector('#homeTrack .hcat[data-c=' + c + ']');
+          const ts = [...box.querySelectorAll('.ht[data-k]')].filter(t => t.offsetWidth); if (ts.length < 4) return 'no tiles'; const L = 50, R = innerWidth - 50;
+          for (const t of ts) { const r = t.getBoundingClientRect(); if (r.left < L || r.right > R) return t.dataset.k + ' runs from ' + Math.round(r.left) + ' to ' + Math.round(r.right);
+            const n = t.querySelector('.cl'); if (n && n.offsetWidth) { const g = document.createRange(); g.selectNodeContents(n); const q = g.getBoundingClientRect(); if (q.width && (q.left < r.left + 1 || q.right > r.right - 1)) return 'the name of ' + t.dataset.k + ' leaves its tile'; } } }""", c)
+        if bad: return f'{c}: {bad}'
+    return None
+
+
+@guard('iphone-landscape')
+def pitch_full_screen_photos_reach_both_edges_sideways(page):
+    """2026-12-28: on an iPhone held sideways the full-screen photos (Professional Installation, NRG, Monitoring, Military) stopped 15px
+    short of both edges in black strips: the scroller was narrower than the phone and cut them. It must span the phone, with the page
+    label still in line with the page."""
+    for pg in ('install', 'nrg', 'monitoring'):
+        pitch(page, pg, 2500)
+        bad = page.evaluate("""pg => { const s = document.getElementById('screen').getBoundingClientRect(), p = document.getElementById('p-' + pg).getBoundingClientRect(), g = document.querySelector('#gTitle span').getBoundingClientRect();
+          if (s.left > 1 || s.right < innerWidth - 1) return 'the photo is cut at ' + Math.round(s.left) + ' and ' + Math.round(s.right) + ' of ' + innerWidth;
+          if (Math.abs(p.left + p.right - innerWidth) > 2) return 'the page is off centre'; if (g.width && g.left < p.left + 30) return 'the page label left the page margin'; }""", pg)
+        if bad: return f'{pg}: {bad}'
+    return None
+
+
+@guard('ipad-portrait')
+def smart_hub_history_pill_clears_the_list_upright(page):
+    """2026-12-28: upright iPad with the side bar hidden, Smart Hub > History: the Historical / What's New / Internet Outage pill covered
+    the list's last two rows. With the bar open or hidden the pill must sit under the last row and above the footer."""
+    for rail in ('off', 'on'):
+        page.add_init_script("try{localStorage.setItem('shpc_rail','%s')}catch(e){}" % rail)
+        page.goto('about:blank'); pitch(page, 'hub/hist', 4500)
+        bad = page.evaluate("""() => { const p = document.querySelector('#hbScroll .hb3pill').getBoundingClientRect();
+          const e = Math.max(...[...document.querySelectorAll('#hbHist .hbt > *')].filter(x => x.offsetWidth).map(x => x.getBoundingClientRect().bottom));
+          if (p.top < e + 4) return 'the pill starts at ' + Math.round(p.top) + ', the list ends at ' + Math.round(e); if (p.bottom > innerHeight - 70) return 'the pill runs into the footer'; }""")
+        if bad: return f'side bar {rail}: {bad}'
+    return None
+
+
+@guard('ipad ipad-portrait iphone')
+def pitch_small_buttons_have_finger_sized_tap_areas(page):
+    """2026-12-28: Fast Pitch's Tiles | 3D Home | PreView, home category row, Compare pills and two-way switches are drawn 24 to 40px tall and
+    took taps only there. Each takes taps over at least 43px of height (an unseen area above and below; nothing looks different)."""
+    for where in ('home', 'ocp/hist', 'ocp/specs', 'hub/hist'):
+        pitch(page, where, 4000)
+        bad = page.evaluate("""() => { let n = 0; const out = []; document.querySelectorAll('#hmode button,#tourBack button,#bar.home #barRight .bbtn,.cpill,.htog button,.fsp button,.hb3pill button,#prodBtn,#xBtn').forEach(b => {
+          const r = b.getBoundingClientRect(); if (!r.width || r.top < 8 || r.bottom > innerHeight - 8 || r.left < 0 || r.right > innerWidth) return; const x = r.left + r.width / 2, y = r.top + r.height / 2, hit = Y => { const e = document.elementFromPoint(x, Y); return e && b.contains(e); };
+          if (!hit(y)) return; n++; let u = 0, d = 0; while (u < 60 && hit(y - u - .5)) u += .5; while (d < 60 && hit(y + d + .5)) d += .5; if (u + d < 43) out.push((b.textContent.trim() || b.className) + ' ' + Math.round(u + d)); });
+          return !n ? 'found no buttons to measure' : out.length ? 'too short to tap: ' + out.join(', ') : ''; }""")
+        if bad: return f'{where}: {bad}'
+    return None
+
+
+@guard('ipad')
+def pitch_reduce_motion_holds_still(page):
+    """2026-12-28: with Reduce Motion on, Fast Pitch ran every looping animation at a hundredth of a second instead of stopping it: the
+    patents rows jumped about 700px every frame. Nothing may loop, and the rows stay put."""
+    page.emulate_media(reduced_motion='reduce')
+    for where in ('patents', 'ai', 'lock'):
+        pitch(page, where, 3000)
+        bad = page.evaluate("""async () => { const x = () => { const r = document.querySelector('.page.on .prow'); return r ? r.getBoundingClientRect().left : 0; }, seen = new Set();
+          for (let i = 0; i < 20; i++) { seen.add(Math.round(x())); await new Promise(r => requestAnimationFrame(r)); }
+          if (seen.size > 1) return 'the patents rows jump between ' + [...seen].join(', ');
+          const l = document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations === Infinity && a.playState === 'running' && a.effect.target && a.effect.target.closest('.page.on')); return l.length ? l.length + ' animations still loop: ' + [...new Set(l.map(a => a.animationName || a.id))].join(', ') : ''; }""")
+        if bad: return f'{where}: {bad}'
+    return None
+
+
+@guard('desktop')
+def pitch_opens_products_from_a_keyboard(page):
+    """2026-12-28: with a keyboard no Fast Pitch product could be opened (tiles, About, questions and videos were plain boxes: no Tab, no
+    name, no Enter) and the selected tab showed no focus ring. A tile takes Tab, says its name and opens on Enter; a question opens on
+    Space; the selected tab shows a ring."""
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3500)
+    bad = page.evaluate("""() => { const t = [...document.querySelectorAll('#allTiles .ht[data-k]')]; const b = t.filter(e => e.getAttribute('role') !== 'button' || e.tabIndex !== 0 || !e.getAttribute('aria-label'));
+      if (t.length < 15 || b.length) return b.length + ' of ' + t.length + ' product tiles are not buttons'; const off = [...document.querySelectorAll('#homeTrack .hcat .ht')].filter(e => e.tabIndex === 0); if (off.length) return 'tiles off screen take Tab';
+      document.querySelector('#allTiles .ht[data-k=lock]').focus(); }""")
+    if bad: return bad
+    page.keyboard.press('Enter'); page.wait_for_timeout(1500)
+    if page.evaluate("() => cur + PR.id") != 'prodlock': return 'Enter on the Smart Lock tile opened ' + page.evaluate("() => cur")
+    page.keyboard.press('Tab')
+    ring = page.evaluate("""() => { const b = document.querySelector('#barRight .bbtn.on'); b.focus({ focusVisible: true }); const c = getComputedStyle(b); return c.outlineStyle + ' ' + c.outlineWidth; }""")
+    if ring != 'solid 2px': return 'no focus ring on the selected tab: ' + ring
+    was = page.evaluate("() => { const q = document.querySelectorAll('#prScroll .xf-q')[1]; q.focus(); return q.getAttribute('aria-expanded'); }")
+    page.keyboard.press('Space'); page.wait_for_timeout(700)
+    if was != 'false' or page.evaluate("() => document.querySelectorAll('#prScroll .xf-q')[1].getAttribute('aria-expanded')") != 'true': return 'Space did not open a question'
+    return None
+
+
+@guard('iphone iphone-landscape ipad-portrait')
+def pitch_nothing_overlaps_on_small_screens(page):
+    """2026-12-28: iPhone upright: the round map button covered the last Compare pill of the Outdoor Camera's History, and the price pills
+    of Moving Options touched the text. Sideways: the page name sat on the edge of the Reviews photo and the map lost the top of the
+    country. Upright iPad: two prices on the Pricing cards stood 11px apart and read as one number."""
+    P, B = "const R = q => document.querySelector(q).getBoundingClientRect(); ", page.evaluate("() => innerWidth")
+    if B < 500:
+        T = [('ocp/hist', "const a = [...document.querySelectorAll('#ocHist .cpill')].pop().getBoundingClientRect(), b = R('#fpTools button'); if (b.width && a.right > b.left + 1 && a.bottom > b.top + 1) return 'the map button covers the last Compare pill'"),
+             ('moves', "for (const c of document.querySelectorAll('#p-moves .mcard')) if (c.querySelector('p').getBoundingClientRect().top - c.querySelector('.price').getBoundingClientRect().bottom < 3) return 'a price pill touches the text'")]
+    elif B < 1000 and page.evaluate("() => innerHeight < innerWidth"):
+        T = [('reviews', "if (R('#gTitle span').bottom > R('#p-reviews .rv2-hero').top) return 'the page name sits on the photo'"),
+             ('map', "const m = R('#usmC'); if (m.top < 0 || m.bottom > innerHeight) return 'the map runs from ' + Math.round(m.top) + ' to ' + Math.round(m.bottom) + ' of ' + innerHeight")]
+    else:
+        T = [('pricing', "for (const k of document.querySelectorAll('#p-pricing .kit')) { const v = [...k.querySelectorAll('.kc .v')].map(e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }).filter(r => r.width); for (const a of v) for (const b of v) if (b.left > a.left + 60 && Math.abs(a.top - b.top) < 5 && b.left - a.right < 16) return 'two prices are ' + Math.round(b.left - a.right) + 'px apart'; }")]
+    for pg, js in T:
+        pitch(page, pg, 4500); bad = page.evaluate('() => { ' + P + js + ' }')
+        if bad: return f'{pg}: {bad}'
+    return None
+
+
+@guard('ipad iphone')
+def pitch_choosing_an_option_never_moves_a_menu(page):
+    """2026-12-28 (Ethan): choosing an option never moves or resizes the menu's own buttons. On an iPhone every tap on the section menu
+    re-spaced all its tabs; Outdoor Camera History's Features | Footage switch changed size with the page; in the 3D Home the arrows and
+    the X slid sideways with each product (and the X left the iPhone's screen)."""
+    MENU = """q => { const m = document.querySelector(q), s = m.getBoundingClientRect(), k = s.width / m.offsetWidth; const b = [...m.querySelectorAll('button,.bbtn')].filter(e => e.offsetWidth);
+      return [[s.left, s.top, s.width, s.height], ...b.map(e => { const r = e.getBoundingClientRect(); return [r.left - s.left + m.scrollLeft * k, r.top - s.top, r.width, r.height]; })]; }"""
+    CARD = """() => { const w = document.querySelector('#tour3d iframe').contentWindow, r = i => { const b = w.document.getElementById(i).getBoundingClientRect(); return [b.left, b.width]; }; return [r('prev'), r('next'), r('cX'), [w.innerWidth, 0]]; }"""
+    off = lambda a, b: len(a) != len(b) or max(abs(x - y) for p, q in zip(a, b) for x, y in zip(p, q)) > .5
+    for pg, q in (('dbcp', '#barRight'), ('compat', '#barRight'), ('ocp/hist', '#ocHist .htog'), ('pricing', '#p-pricing :is(.p4-tog,.pp-p4)'), ('home', '#barRight')):
+        pitch(page, pg, 4500); a = page.evaluate(MENU, q)
+        for i in range(len(a) - 1):
+            page.evaluate("([q, i]) => [...document.querySelector(q).querySelectorAll('button,.bbtn')].filter(e => e.offsetWidth)[i].click()", [q, i]); page.wait_for_timeout(900)
+            b = page.evaluate(MENU, q)
+            if off(a, b): return f'{pg}: choosing option {i + 1} of {q} moved the menu'
+    pitch(page, '3d', 3000)
+    page.wait_for_function("() => { const f = document.querySelector('#tour3d iframe'), w = f && f.contentWindow; return !!(w && w.__tour && w.document.querySelector('#loading.done')); }", timeout=120000)
+    a = None
+    for k in ('icp', 'ocspot', 'plug'):
+        page.evaluate("k => document.querySelector('#tour3d iframe').contentWindow.__tour.focus(k)", k); page.wait_for_timeout(7000)
+        b = page.evaluate(CARD)
+        if b[2][0] + b[2][1] > b[3][0]: return f'3D Home, {k}: the X is off the screen'
+        if a and off(a, b): return f'3D Home, {k}: the arrows moved'
+        a = b
+    return None
+
+
+@guard('iphone')
+def pitch_section_jump_always_lands(page):
+    """2026-12-28: a jump to a far section (a menu tab, a What's New link) could stop half way on a page that re-laid itself during the
+    scroll. It must end on the section."""
+    pitch(page, 'ocp/hist', 5000)
+    d = page.evaluate("() => { const b = document.getElementById('ocScroll'), x = b.querySelector(':scope > [data-t=hist]'); return Math.round(x.getBoundingClientRect().top - b.getBoundingClientRect().top); }")
+    return None if abs(d) < 60 else f'the jump to History ended {d}px away'
+
+
+# ---- (end of the 2026-12-28 Fast Pitch guards) ----
+
 @guard('ipad ipad-portrait iphone')
 def about_nrg_tile_opens_the_nrg_page(page):
     """2026-12-16: Fast Pitch > About's NRG tile ("Backed by NRG") did nothing when tapped: it had no link and ignored taps, so the
@@ -225,6 +392,189 @@ def opportunity_never_flashes_old_photos(page):
     page.wait_for_timeout(1500)
     return page.evaluate("""() => { const on = document.querySelector('.layer[data-fn="Opportunity.dc.html"] .pinbg .pbsec.on');
       if (!on) return 'no background showing after the swipe'; if (!on.querySelector('video.bgv')) return 'the landed section has no looping clip'; return null; }""")
+
+
+@guard('ipad')
+def recruit_every_calculator_box_changes_a_number(page):
+    """2026-12-28: Override Calculator > Area Director: Average PRMR and Rookies % took a number and changed nothing (their code had ended
+    up inside a comment). Every number box on Fast Recruit's calculators and the 3 Year Plan must change something on its page."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#commission-calculator'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'")
+    bad = []; n = 0
+    for h, sec in (('commission-calculator', 'pay-scales'), ('override-calculator', 'override-calculator'), ('retirement-calculator', 'wealth-multiplier'), ('3-year-plan', 'three-year-plan')):
+        page.evaluate("h => { location.hash = '#' + h; }", h); page.wait_for_timeout(2000)
+        page.wait_for_function("i => { const s = document.getElementById(i); return s && Math.abs(s.getBoundingClientRect().top) < 6 && s.querySelector('input'); }", arg='sec-' + sec)
+        for l in page.evaluate("""async id => { const w = ms => new Promise(r => setTimeout(r, ms)), out = [], S = () => document.getElementById(id), vis = e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';   // (the plan hides rows a position does not use)
+          const setv = (i, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })); };
+          const L = () => [...S().querySelectorAll('input')].filter(e => vis(e) && !e.readOnly), T = () => S().innerText.replace(/\\s+/g, ' ') + L().map(i => i.placeholder).join();
+          const tabs = [...S().querySelectorAll('button')].map(b => b.textContent.trim()).filter(t => /^(Sales Rep|Leader|MGMT Group|Area Director)$/.test(t));
+          for (const t of tabs.length ? tabs : ['']) { if (t) { [...S().querySelectorAll('button')].find(b => b.textContent.trim() === t).click(); await w(350); }
+            for (let k = 0; k < L().length; k++) { const o = L()[k].value, n = t + ' ' + (L()[k].getAttribute('aria-label') || 'box ' + k), a = T(); let ok = false;
+              for (const v of ['37', '900', '6000']) { setv(L()[k], v); for (let j = 0; j < 8 && !ok; j++) { await w(100); ok = T() !== a; } if (ok) break; }
+              out.push([n, ok]); setv(L()[k], o); await w(150); } }
+          return out; }""", 'sec-' + sec):
+            n += 1
+            if not l[1]: bad.append(h + ' ' + l[0])
+    return 'typing a number changes nothing in: ' + '; '.join(bad) if bad else None if n >= 14 else f'only {n} number boxes found'
+
+
+@guard('ipad')
+def recruit_income_pages_agree_with_each_other(page):
+    """2026-12-28: numbers and links that had drifted apart: 5 Streams > Recruiting Overrides opened the Commission Calculator, and a manager's $250,000 stopped counting at $249,679."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#averages'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(4500)
+    m = page.evaluate("""async () => { const w = ms => new Promise(r => setTimeout(r, ms)), T = id => (document.getElementById(id) || {}).innerText || '';
+      const a = T('sec-averages').replace(/\\s+/g, ' '), hit = [...a.matchAll(/\\$([\\d,]+) ([\\d.]+)×/g)]; if (hit.length !== 4) return 'Averages: 4 numbers not found';
+      if (!/\\$38,000 .*\\$74,000 .*\\$170,000 .*\\$250,000 /.test(a)) return 'Averages at rest does not show $38,000, $74,000, $170,000 and $250,000 (a count-up that stopped early?)';
+      location.hash = '#summer-job-comparison'; await w(3500);
+      if (!/12,056/.test(T('sec-summer-jobs'))) return 'Summer Job Comparison at rest: the last job does not reach $12,056 (its count-up stops early)';
+      location.hash = '#5-streams-of-income'; await w(3500); const S = document.getElementById('sec-six-streams'); [...S.querySelectorAll('button')].find(b => /^02/.test(b.textContent)).click(); await w(900);
+      const b = [...S.querySelectorAll('button')].find(b => /^Open /.test(b.textContent) && getComputedStyle(b).visibility !== 'hidden'); if (!b || !/Override/.test(b.textContent)) return 'Recruiting Overrides offers: ' + (b && b.textContent);
+      b.click(); let y = 1e4; for (let i = 0; i < 24 && Math.abs(y) > 6; i++) { await w(400); const o = document.getElementById('sec-override-calculator'); if (o) y = o.getBoundingClientRect().top; } return Math.abs(y) > 6 ? 'Open Override Calculator did not go there' : null; }""")
+    if m: return m
+
+
+@guard('ipad')
+def recruit_calculator_boxes_show_the_number_they_use(page):
+    """2026-12-28: an age box left empty (or 70) and an emptied Total downline kept showing that while the result used another number.
+    Leaving the box must show the number the page works with."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#retirement-calculator'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(4000)
+    BOX = "async ([l, v]) => { const i = document.querySelector('input[aria-label=\"' + l + '\"]'); if (!i) return 'no box ' + l; i.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(r => setTimeout(r, 400)); i.blur(); await new Promise(r => setTimeout(r, 200)); return i.value; }"
+    for v, want in (('30', '30'), ('', '30'), ('70', '64')):
+        g = page.evaluate(BOX, ['Your age', v])
+        if g != want: return f'age: typed "{v}", the box shows "{g}", not {want}'
+    page.evaluate("() => { location.hash = '#3-year-plan'; }"); page.wait_for_timeout(4000)
+    for v, want in (('500', '500'), ('', '300')):
+        g = page.evaluate(BOX, ['Year 2 total downline', v])
+        if g != want: return f'Year 2 total downline: typed "{v}", the box shows "{g}", not {want}'
+
+
+@guard('iphone iphone-landscape')
+def recruit_product_popup_reads_on_phones(page):
+    """2026-12-28: Products pop-up on an iPhone: Smart Lock's and Vivint App's Highlights shrank to a strip with 3pt labels (upright), and
+    Smart Hub's headline was drawn over the hub's screen (sideways)."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#products'); page.wait_for_function("() => window.FRPD && window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(1500)
+    if page.viewport_size['width'] > page.viewport_size['height']:
+        page.evaluate("() => FRPD.open('shp2')"); page.wait_for_timeout(1800)
+        return page.evaluate("""() => { const v = document.querySelector('#frpd .ov-m').getBoundingClientRect(), h = document.querySelector('#frpd .ov-t h1'), r = document.createRange(); r.selectNodeContents(h);
+          const s = Math.max(v.width / 1376, v.height / 1032), hub = v.left + (v.width - 1376 * s) / 2 + .27 * 1376 * s, t = Math.max(...[...r.getClientRects()].map(q => q.right));   // (the hub's left edge in the clip)
+          return t > hub ? 'the headline runs ' + Math.round(t - hub) + 'px over the hub' : null; }""")
+    for k in ('lock', 'app'):
+        page.evaluate("k => FRPD.open(k)", k); page.wait_for_timeout(1500)
+        m = page.evaluate("""async () => { const i = document.querySelector('#frpd .fd-in'), s = i.querySelector('.hl'), w = ms => new Promise(r => setTimeout(r, ms)); i.scrollTo(0, s.offsetTop); await w(500);
+          const b = [...s.querySelectorAll('.hl-b button')].filter(x => x.offsetWidth); if (b.length < 5) return 'no feature buttons'; const cd = document.querySelector('#frpd .fd-cd').getBoundingClientRect();
+          for (const x of b) { x.click(); await w(60); const im = s.querySelector('.st-w img.on').closest('.st-c').getBoundingClientRect(), q = b[0].getBoundingClientRect();
+            if (parseFloat(getComputedStyle(x).fontSize) < 10 || !x.textContent.trim()) return 'a feature name is too small';
+            if (im.width < 60 || (im.width < cd.width * .8 && im.height < cd.height * .25)) return 'the picture is only ' + Math.round(im.width) + 'x' + Math.round(im.height);
+            if (im.bottom > q.top + 1 || im.top < s.querySelector('.hl-h').getBoundingClientRect().bottom - 1) return x.textContent + ': the picture runs into the words or buttons'; }
+          return null; }""")
+        if m: return k + ': ' + m
+        page.evaluate("() => FRPD.close()"); page.wait_for_timeout(500)
+
+
+@guard('ipad-portrait iphone')
+def recruit_three_year_plan_is_big_enough_to_use(page):
+    """2026-12-28: on an upright iPad the 3 Year Plan's boxes were 18pt tall and touched each other with half the page empty; on an iPhone
+    the position "MGMT Group Leader" was cut off in its box."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#3-year-plan'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(4000)
+    return page.evaluate("""() => { const S = document.getElementById('sec-three-year-plan'), L = [...S.querySelectorAll('[data-name="Plan year"] :is(input, select)')].filter(e => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden'); if (L.length < 20) return 'plan boxes missing';
+      const k = document.createElement('canvas').getContext('2d');
+      for (const e of L) { const r = e.getBoundingClientRect(), n = e.getAttribute('aria-label'); if (r.height < 29) return n + ' is only ' + Math.round(r.height) + 'px tall';
+        if (e.tagName === 'SELECT') { const g = getComputedStyle(e); k.font = g.fontWeight + ' ' + g.fontSize + ' ' + g.fontFamily; const ls = parseFloat(g.letterSpacing) || 0;
+          for (const o of e.options) if (k.measureText(o.text).width + ls * o.text.length > e.clientWidth - parseFloat(g.paddingLeft) - parseFloat(g.paddingRight) + 1) return n + ': "' + o.text + '" does not fit'; } }
+      for (const q of S.querySelectorAll('[data-name="Row labels"] > div > div')) if (q.scrollHeight > q.parentElement.clientHeight + 4) return 'the row name ' + q.textContent + ' runs out of its row';
+      const c = S.querySelector('[data-name="Glass card"]').getBoundingClientRect(); return innerWidth > 600 && c.bottom > S.getBoundingClientRect().bottom - 60 ? 'the plan runs into the footer row' : null; }""")
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def recruit_choosing_an_option_never_moves_a_menu(page):
+    """2026-12-28 (Ethan): selecting an option never moves or resizes the buttons of its menu. Pro Spotlight's reps rose 6px, the Recruiting
+    Guide's steps got wider, and the section menu's current name grew from 16 to 20. Every choice in these menus is measured before and after."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#commission-calculator'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(3500)
+    MOVE = """async ([id, rx]) => { const w = ms => new Promise(r => setTimeout(r, ms)), S = document.getElementById(id), re = new RegExp(rx); if (!S) return 'section missing: ' + id;
+      const B = () => [...S.querySelectorAll('button')].filter(b => b.offsetWidth && re.test((b.getAttribute('aria-label') || b.textContent).trim()));
+      const snap = () => { const s = S.getBoundingClientRect(); return B().map(b => { const r = b.getBoundingClientRect(); return [r.left - s.left, r.top - s.top, r.width, r.height]; }); };
+      const n = B().length; if (n < 2) return 'menu missing in ' + id + ' (' + n + ')'; B()[0].click(); await w(700); const a = snap();
+      for (let i = 1; i < n; i++) { B()[i].click(); await w(600); const c = snap(); for (let k = 0; k < n; k++) for (let j = 0; j < 4; j++) if (Math.abs(a[k][j] - c[k][j]) > .5)
+        return id + ': choosing "' + B()[i].textContent.trim().slice(0, 20) + '" moved or resized option ' + (k + 1) + ' by ' + Math.abs(a[k][j] - c[k][j]).toFixed(1) + 'px'; }
+      return null; }"""
+    for h, sec, rx in (('commission-calculator', 'pay-scales', '^(Sales Rep|Leader)$'), ('override-calculator', 'override-calculator', '^(Recruiter|MGMT Group|Area Director)$'),
+                       ('5-streams-of-income', 'six-streams', '^0[1-5]'), ('path-to-progression', 'positions', '^LEVEL'), ('pro-spotlight', 'pro-highlights', '^Rep ')):
+        page.evaluate("h => { location.hash = '#' + h; }", h)
+        for _ in range(24):
+            page.wait_for_timeout(300)
+            if page.evaluate("i => { const s = document.getElementById(i); return !!s && Math.abs(s.getBoundingClientRect().top) < 8 && FR.snapshot().nav === 'idle' && !!s.querySelector('button'); }", 'sec-' + sec): break
+        page.wait_for_timeout(500); m = page.evaluate(MOVE, ['sec-' + sec, rx])
+        if m: return m
+    m = page.evaluate("""() => { const L = [...document.querySelectorAll('.layer')].pop(), s = [...L.querySelectorAll('.board nav a[href^="#sec-"] > span:last-child')].map(e => getComputedStyle(e)).map(c => c.fontSize + ' ' + c.fontWeight + ' ' + c.lineHeight);
+      const soon = new Set(s); return s.length < 5 ? 'no section menu' : soon.size > 1 ? 'the section menu draws the current name in another size: ' + [...soon].join(' | ') : null; }""")
+    if m: return m
+    page.evaluate("() => { location.hash = '#recruiting-guide'; }"); page.wait_for_selector('.pg-rail a'); page.wait_for_timeout(1500)
+    return page.evaluate("""async () => { const w = ms => new Promise(r => setTimeout(r, ms)), R = document.querySelector('.pg-rail'), as = [...R.querySelectorAll('a')];
+      const snap = () => { const o = R.getBoundingClientRect(); return as.map(a => { const r = a.getBoundingClientRect(); return [r.left - o.left + R.scrollLeft, r.top - o.top + R.scrollTop, r.width, r.height]; }); }, a = snap();
+      const ln = document.querySelector('.pg-ln').getBoundingClientRect(); if (Math.max(ln.width, ln.height) < 200) return "the guide's line is not drawn";
+      const g = getComputedStyle(as[5].querySelector('b')).backgroundColor.match(/[\\d.]+/g).map(Number); if (g[0] + g[1] + g[2] < 300) return "the guide's coming steps are dark dots on a dark card";
+      for (const i of [1, 4, 9]) { as[i].click(); await w(1500); const c = snap(); for (let k = 0; k < as.length; k++) for (let j = 0; j < 4; j++) if (Math.abs(a[k][j] - c[k][j]) > .5) return 'Recruiting Guide: choosing ' + as[i].textContent + ' moved ' + as[k].textContent + ' by ' + Math.abs(a[k][j] - c[k][j]).toFixed(1) + 'px'; }
+      return null; }""")
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def recruit_words_never_sit_on_a_bright_photo(page):
+    """2026-12-28: Keys to Success and Awards (iPad), Awards (iPhone) and Travel (sideways iPhone) had their small words on a bright photo with no
+    shade; Housing's city line sat on the brightest part of each card; Environment's paragraph ran over the faces on a sideways iPhone."""
+    w, h = page.viewport_size['width'], page.viewport_size['height']; land = w > h and h < 500; phone = min(w, h) < 500
+    SH = """([sid, lay]) => { const l = [...document.querySelectorAll('#sec-' + sid + ' > [data-name^="Background"] > [data-name="' + lay + '"]')]; if (!l.length) return sid + ': no shade layer';
+      const c = getComputedStyle(l[0]), t = c.backgroundColor + ' ' + c.backgroundImage, a = (t.match(/rgba\\(0, 0, 0, ([\\d.]+)\\)/g) || []).map(x => +x.match(/([\\d.]+)\\)$/)[1]), flat = /rgba\\(0, 0, 0, 0\\)/.test(c.backgroundColor) ? a[1] : a[0];
+      return c.display === 'none' || !(flat >= .4) ? sid + ': the shade over its bright photo is off (' + c.display + ', ' + flat + ')' : null; }"""
+    for hs, sid, lay, on in (('keys-to-success', 'matts-big-3', 'Scrim', not phone), ('awards', 'awards', 'Blend to black', not land), ('travel', 'travel', 'Blend to black', land or not phone)):
+        if not on: continue
+        page.goto(sweep.BASE + 'nav/ver.js'); page.goto(sweep.BASE + 'recruit/index.html?art#' + hs, timeout=60000); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(3500)
+        m = page.evaluate(SH, [sid, lay])
+        if m: return m
+    page.goto(sweep.BASE + 'nav/ver.js'); page.goto(sweep.BASE + 'recruit/index.html?art#housing', timeout=60000); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(3500)
+    m = page.evaluate("""() => { for (const c of document.querySelectorAll('#sec-housing [data-name="Housing card"]')) { const f = c.querySelector('[aria-hidden="true"][style*="linear-gradient"]'); if (!f) return 'housing: no fade on a card';
+        if (!/rgba\\(8, ?10, ?10, ?0?\\.62\\) 38%/.test(f.getAttribute('style'))) return "housing: the card's fade starts under the city line";
+        const n = c.querySelector('div[style*="top: 120px"]'); if (n && c.closest('html').classList.contains('pstack') && (n.getBoundingClientRect().right > c.getBoundingClientRect().right || n.scrollWidth > n.offsetWidth + 1)) return 'housing: a name is cut off at its card'; } return null; }""")
+    if m or not land: return m
+    page.evaluate("() => { location.hash = '#environment'; }"); page.wait_for_timeout(5000)
+    return page.evaluate("""() => { const p = document.querySelector('#sec-environment [data-name="Environment intro"]').getBoundingClientRect(); return p.right > innerWidth / 2 + 6 ? 'environment: the paragraph runs over the faces, ' + Math.round(p.right) + ' of ' + innerWidth : null; }""")
+
+
+@guard('ipad ipad-portrait iphone-landscape')
+def recruit_small_buttons_take_a_finger(page):
+    """2026-12-28: the star, Sales rules, Guide and Create custom flow took taps on 22 to 27 points only. Each answers to a finger-tall area (looks unchanged)."""
+    land = page.viewport_size['height'] < 500
+    page.goto(sweep.BASE + 'recruit/index.html?art#housing', timeout=60000); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(4000)
+    page.mouse.move(400, 200)
+    return page.evaluate("""land => { const L = [...document.querySelectorAll('.layer')].pop(), S = L.querySelector('section.frcur') || document.getElementById('sec-housing');
+      const B = [['star', S.querySelector('.favw .fstar')], ['Sales rules', S.querySelector('.favw .ffp')]]; if (land) B.push(['Guide', L.querySelector('.board [aria-label="Open the recruiting guide"]')], ['Create custom flow', L.querySelector('.board .pgflow')]);
+      for (const [n, e] of B) { if (!e || !e.offsetWidth) return n + ': not there'; const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, hit = d => { const t = document.elementFromPoint(x, y + d); return !!t && (t === e || e.contains(t)); };
+        let a = 0, b = 0; while (a < 40 && hit(-a - 1)) a++; while (b < 40 && y + b + 1 < innerHeight && hit(b + 1)) b++; const T = a + b + 1; if (T < 40) return n + ': takes taps on ' + T + ' points only'; }
+      return null; }""", land)
+
+
+@guard('ipad')
+def recruit_home_menu_opens_from_a_keyboard(page):
+    """2026-12-28: with a keyboard the home menu's four names (and the header's page names) could not be reached or opened"""
+    page.goto(sweep.BASE + 'recruit/index.html?art', timeout=60000); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(3000)
+    m = page.evaluate("""() => { const l = ['ph3', 'ph6', 'ph4', 'ph7'].map(i => document.getElementById(i)); const b = l.find(e => !e || e.tabIndex !== 0 || e.getAttribute('role') !== 'button'); if (b !== undefined) return (b ? b.dataset.name : 'a name') + ' is not reachable by keyboard'; l[2].focus(); return document.activeElement === l[2] ? null : 'it does not take the focus'; }""")
+    if m: return m
+    page.keyboard.press('Enter')
+    for _ in range(20):
+        page.wait_for_timeout(300)
+        if page.evaluate("() => !!document.getElementById('sec-opportunity') || !!document.getElementById('sec-pay-scales')"): return None
+    return 'Enter on Opportunity did not open it'
+
+
+@guard('iphone')
+def recruit_phone_arrow_and_message_stay_off_the_words(page):
+    """2026-12-28: the blinking down arrow rested on top of a line of text, and "Added to My flow" covered the tab bar's names"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#freedom', timeout=60000); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(4000)
+    for y in (0, 40, 80, 120, 160, 200):
+        page.evaluate("y => { const s = document.getElementById('sec-freedom').closest('.stk-sc') || document.querySelector('.stk-sc'); if (y) s.scrollTop += 40; }", y); page.wait_for_timeout(1100)
+        m = page.evaluate("""() => { const b = [...document.querySelectorAll('.secdn')].find(e => !e.classList.contains('gone')); if (!b || b.classList.contains('off')) return null; const l = b.offsetLeft + 8, t = b.offsetTop + 10, r = l + b.offsetWidth - 16, d = t + b.offsetHeight - 20, g = document.createRange();
+          const w = document.createTreeWalker(document.getElementById('sec-freedom'), NodeFilter.SHOW_TEXT); let x; while ((x = w.nextNode())) { if (!x.data.trim()) continue; g.selectNodeContents(x); for (const q of g.getClientRects()) if (q.right > l && q.left < r && q.bottom > t && q.top < d) return 'the arrow sits on "' + x.data.trim().slice(0, 30) + '"'; } return null; }""")
+        if m: return m
+    page.evaluate("() => document.querySelector('#phdr .ph-fav .fstar').click()"); page.wait_for_timeout(700)
+    return page.evaluate("""() => { const t = document.querySelector('.ftoast.on'), f = document.getElementById('pfoot'); if (!t) return 'no message after a star'; const gap = f.getBoundingClientRect().top - t.getBoundingClientRect().bottom; return gap < 2 ? 'the message covers the tab bar (' + gap.toFixed(0) + ')' : null; }""")
 
 
 @guard('iphone-landscape')
@@ -3899,20 +4249,26 @@ def recruit_phone_section_jumps_land_on_their_section(page):
 def recruit_phone_flick_stops_at_the_end_of_a_long_section(page):
     """2026-12-22: with text at a readable size, iPhone sections are taller than the screen. One flick inside Keys to success went
     straight to Growth, so its last card was never seen. A flick that starts inside a long section must stop at that section's end
-    (its bottom at the bottom of the screen); the next flick, from the end, must go on to the next section."""
-    page.set_viewport_size({'width': 390, 'height': 660})   # (an iPhone in Safari, its bars showing)
-    page.goto(sweep.BASE + 'recruit/index.html?art#keys-to-success'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(3500)
-    return page.evaluate("""async () => { const s = document.getElementById('sec-matts-big-3'); if (!s) return 'no Keys section';
+    (its bottom at the bottom of the screen); the next flick, from the end, must go on to the next section.
+    2026-12-28: still skipped where the section was only a few lines taller than the screen (390x844), and on a hard flick."""
+    for w, h in ((390, 660), (390, 844), (844, 390)):   # (the first: an iPhone in Safari, its bars showing)
+        page.set_viewport_size({'width': w, 'height': h})
+        for hard in (0, 300, 700):
+            if (w, h, hard) != (390, 660, 0): page.goto(sweep.BASE + 'nav/ver.js'); page.evaluate("() => sessionStorage.clear()")   # (or it reopens where the last flick ended)
+            page.goto(sweep.BASE + 'recruit/index.html?art#keys-to-success'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(3500)
+            m = page.evaluate("""async hard => { const s = document.getElementById('sec-matts-big-3'); if (!s) return 'no Keys section';
       let q = s.parentElement; while (q && !/auto|scroll/.test(getComputedStyle(q).overflowY)) q = q.parentElement; if (!q) return 'no scroller';
       const k = q.getBoundingClientRect().height / q.clientHeight, wait = ms => new Promise(r => setTimeout(r, ms));
       const touch = (t, y) => { const e = new Event(t, { bubbles: true, cancelable: true }); e.touches = t === 'touchend' ? [] : [{ clientX: 195, clientY: y }]; s.dispatchEvent(e); };
-      const flick = async px => { touch('touchstart', 600); const y0 = q.scrollTop; for (let i = 1; i <= 8; i++) { q.scrollTop = y0 + px / k * i / 8; await new Promise(r => requestAnimationFrame(r)); } touch('touchend', 0); await wait(1800); };
+      const flick = async (px, n) => { touch('touchstart', 600); const y0 = q.scrollTop; for (let i = 1; i <= n; i++) { q.scrollTop = y0 + px / k * i / n; await new Promise(r => requestAnimationFrame(r)); } touch('touchend', 0); await wait(1800); };
       const r0 = s.getBoundingClientRect(); if (Math.abs(r0.top) > 4) return 'did not open on Keys (' + Math.round(r0.top) + ')';
-      const H = r0.height - innerHeight; if (H < 120) return 'Keys to success is no longer taller than the screen: point this guard at a longer section'; await flick(H * 0.6);
+      const H = r0.height - innerHeight; if (H < 16) return 'Keys to success is no longer taller than the screen: point this guard at a longer section'; await flick(hard ? Math.min(hard, H + innerHeight - 40) : Math.max(H * 0.6, 60), 8);
       const r1 = s.getBoundingClientRect(); if (r1.bottom < innerHeight - 6) return 'one flick skipped the end of the section (its bottom ended ' + Math.round(innerHeight - r1.bottom) + 'px up the screen)';
-      if (r1.top > -20) return 'the flick sprang back to the top';
-      await flick(150); const n = document.getElementById('sec-growth').getBoundingClientRect();
-      return Math.abs(n.top) > 6 ? 'a flick from the end of the section did not go on to the next one (' + Math.round(n.top) + 'px)' : null; }""")
+      if (r1.top > -Math.min(20, H / 2)) return 'the flick sprang back to the top';
+      if (r1.bottom > innerHeight + 6) await flick(150, 4);   // (a slow machine: the short flick ended before the end)
+      await flick(150, 4); const n = document.getElementById('sec-growth').getBoundingClientRect();
+      return Math.abs(n.top) > 6 ? 'a flick from the end of the section did not go on to the next one (' + Math.round(n.top) + 'px)' : null; }""", hard)
+            if m: return f'{w}x{h}, ' + (f'{hard}px flick' if hard else 'short flick') + ': ' + m
 
 
 @guard('iphone')
@@ -4319,6 +4675,218 @@ def compat_sections_settle_and_fade_under_the_logo(page):
       S.scrollTop = 0; l.scrollTop = l.scrollHeight; await W(400); if (Math.abs(await flick(120) - top('google')) > 2) return 'a flick at the end of the sensor list does not open Google';
       S.scrollTop = 0; l.scrollTop = l.scrollHeight; await W(400); l.dispatchEvent(new WheelEvent('wheel', { deltaY: 200, bubbles: true })); await W(1700); return Math.abs(S.scrollTop - top('google')) > 2 ? 'the mouse wheel does not leave the end of the sensor list' : null; }""")
     return m
+
+
+# --- The Dashboard and Tools, signed in with made-up people and posts (nothing here reaches the server) ---
+MINE = r"""(function () { var K = window.SHPBackend, now = Date.now(), iso = function (h) { return new Date(now - h * 36e5).toISOString(); }, day = function (d) { return new Date(now + d * 864e5).toISOString().slice(0, 10); };
+  try { localStorage.setItem('shpc_a2hs', '1'); localStorage.setItem('shpc_betaok', 'u-owner'); } catch (e) {}
+  window.__fail = {}; window.__slow = {};
+  var P = function (k, v) { return new Promise(function (r, j) { setTimeout(function () { __fail[k] ? j(new Error('Load failed')) : r(JSON.parse(JSON.stringify(v === undefined ? null : v))); }, __slow[k] || 5); }); };
+  var who = ['Test One', 'Test Two', 'Test Three'].map(function (n, i) { return { id: 'u' + i, email: 't' + i + '@example.com', name: n, phone: '(555) 010-0100', badge: 'T' + i, division: ['evolution', 'puma', 'coalition'][i], role: ['rep', 'manager', 'rep'][i], promoted: false, apps: { pitch: true, recruit: true, pulse: true, book: true }, disabled: false, watch: [], avatar: '', created_at: iso(900), last_seen: iso(30 * i) }; });
+  var rst = K.restore; K.rows = function () { return rst().then(function (m) { return P('rows', [m].concat(who)); }); };
+  var F = { n: 10, p: [{ id: 1, author: 'u0', topic: 'general', title: 'Post A', body: 'What time?', score: 4, comments: 1, created_at: iso(3) }, { id: 2, author: 'u1', topic: 'sales', title: 'Post B', body: 'Share yours.', score: 9, comments: 1, created_at: iso(8) }],
+    c: [{ id: 1, post: 1, parent: null, author: 'u1', body: 'Nine.', score: 1, created_at: iso(2) }, { id: 2, post: 2, parent: null, author: 'u2', body: 'Ask.', score: 3, created_at: iso(6) }] };
+  K.fmList = function () { return P('fmList', { posts: F.p, votes: [] }); };
+  K.fmThread = function (id) { return P('th' + id, { post: F.p.filter(function (x) { return x.id === id; })[0] || null, comments: F.c.filter(function (x) { return x.post === id; }), votes: [] }); };
+  K.fmReports = function () { return P('rep', [{ id: 1, kind: 'post', target: 1, post: 1, reason: 'inappropriate', note: '', reporter: 'u1', author: 'u0', snip: 'What time?', status: 'open', created_at: iso(4) }]); };
+  K.anns = function () { return P('anns', window.__anns || []); };
+  var days = []; for (var i = 29; i >= 0; i--) days.push({ d: day(-i), ms: 36e5 * (1 + i % 5), users: 3 });
+  K.usageRows = function () { return P('ins', []); };
+  K.insights = function () { return P('ins', { users: who.map(function (p, i) { return { u: p.id, today: 6e5 * i, week: 3e6, total: 9e7, rng: 2e7, rdays: 9, first: day(-60), days30: 12, sess30: 30, apps: { home: 4e6 }, last: iso(i * 9) }; }), apps: [{ a: 'pitch', ms: 9e7, opens: 80, users: 3 }],
+    secs: [], flow: [], taps: [], devs: [], hours: [{ k: '9', ms: 9e5 }], daily: days, errs: [], sess: 88, scr: [], crash: [], cscr: [], dmix: [], ver: [], cver: [], fbc: [], fbs: [], today: day(0) }); };
+})();"""
+
+
+def mine(page, light=False, js='', wait=3500):
+    """The Dashboard signed in as an owner with made-up people, forum posts and usage (tools/pulse_check.py's stand-in server + MINE)."""
+    import re
+    stub = re.search(r'STUB = r"""(.*?)"""', (Path(__file__).resolve().parent / 'pulse_check.py').read_text(), re.S).group(1)
+    page.context.route(re.compile('supabase'), lambda r: r.abort())
+    page.add_init_script("try { localStorage.setItem('shpc_theme', '%s'); } catch (e) {}" % ('light' if light else 'dark') + stub + MINE + js)
+    page.goto(sweep.BASE + 'index.html?pick'); page.wait_for_timeout(wait)
+
+
+def tool(page, place, wait=1400):
+    page.evaluate("p => shpcGo('shp:' + p)", place); page.wait_for_timeout(wait)
+
+
+FAINT = r"""q => { const P = s => { const a = (/rgba?\(([^)]+)\)/.exec(s) || [0, '0,0,0,0'])[1].split(/[ ,\/]+/).map(Number); return [a[0], a[1], a[2], a[3] == null ? 1 : a[3]]; },
+    L = c => { const f = c.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; }, over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1), out = [];
+  document.querySelectorAll(q).forEach(e => { if (!e.getClientRects().length || getComputedStyle(e).visibility === 'hidden' || ![...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim())) return;
+    const st = []; let op = 1; for (let x = e; x; x = x.parentElement) { const s = getComputedStyle(x); op *= +s.opacity; if (s.backgroundImage !== 'none') return; const b = P(s.backgroundColor); if (b[3]) { st.push(b); if (b[3] > .95) break; } }
+    let bg = [242, 244, 247, 1]; st.reverse().forEach(b => bg = over(b, bg)); let c = P(getComputedStyle(e).color); c[3] *= op; c = over(c, bg); const a = L(c), b = L(bg), r = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    if (r < 3) out.push(e.textContent.trim().slice(0, 24) + ' ' + r.toFixed(1)); }); return out; }"""
+
+
+@guard('ipad iphone')
+def light_look_words_are_never_white_on_white(page):
+    """2026-12-28: in the Light look the side bar's names and the Permissions tab's rows were drawn in the dark
+    look's near-white on white. Every word there needs at least 3 to 1 against what is behind it."""
+    mine(page, light=True)
+    if page.evaluate("() => !!document.querySelector('.shpn-rail')"):
+        m = page.evaluate(FAINT, '.shpn-rail button *, .shpn-rail a *')
+        if m: return 'side bar names too faint in the Light look: ' + ', '.join(m[:4])
+    tool(page, 'admin', 2000); page.evaluate("() => document.querySelector('[data-atab=perm]').click()"); page.wait_for_timeout(1200)
+    page.evaluate("() => { const d = document.querySelector('.pz-pdd'); if (d) d.click(); }"); page.wait_for_timeout(600)
+    m = page.evaluate(FAINT, '.pz-aperm *')
+    return 'Permissions too faint in the Light look: ' + ', '.join(m[:4]) if m else None
+
+
+@guard('iphone')
+def forum_shows_the_post_you_tapped_and_keeps_your_words_with_it(page):
+    """2026-12-28: a slow post opened over the one tapped after it, a comment typed under one post was waiting under the next one, a post
+    being written was gone after a tap outside, and a list that could not load had no way to try again."""
+    mine(page); tool(page, 'forum')
+    op = "id => document.querySelector('.fm-feed .fm-c[data-id=\"' + id + '\"]').click()"; back = "() => document.querySelector('.fm-thread .fm-bk').click()"
+    title = "() => document.querySelector('.fm-thread h3').textContent"; box = "() => document.querySelector('.fm-cmp textarea').value"
+    page.evaluate("() => { __slow.th1 = 1500; }"); page.evaluate(op, 1); page.wait_for_timeout(300); page.evaluate(back); page.wait_for_timeout(300); page.evaluate(op, 2); page.wait_for_timeout(2200)
+    if page.evaluate(title) != 'Post B': return 'a slow post replaced the one tapped after it'
+    page.evaluate("() => { __slow.th1 = 0; }"); page.evaluate(back); page.wait_for_timeout(300); page.evaluate(op, 1); page.wait_for_timeout(600)
+    page.fill('.fm-cmp textarea', 'for A'); page.evaluate(back); page.wait_for_timeout(300); page.evaluate(op, 2); page.wait_for_timeout(600)
+    if page.evaluate(box): return 'a comment typed under one post shows under another'
+    page.evaluate(back); page.wait_for_timeout(300); page.evaluate(op, 1); page.wait_for_timeout(600)
+    if page.evaluate(box) != 'for A': return 'a half-written comment is gone when its post opens again'
+    page.evaluate(back); page.wait_for_timeout(300); page.evaluate("() => document.querySelector('.fm-new').click()"); page.wait_for_timeout(500); page.fill('.fm-ti', 'Half a post')
+    page.evaluate("() => document.querySelector('.fm-scrim').click()"); page.wait_for_timeout(600); tool(page, 'forum', 900); page.evaluate("() => document.querySelector('.fm-new').click()"); page.wait_for_timeout(500)
+    if page.evaluate("() => document.querySelector('.fm-ti').value") != 'Half a post': return 'a half-written post is gone after a tap outside'
+    mine(page, js='window.__fail.fmList = 1;'); tool(page, 'forum')
+    if not page.evaluate("() => { __fail.fmList = 0; const b = document.querySelector('.fm-again'); if (b) b.click(); return !!b; }"): return 'a Forum that could not load has no Try again'
+    page.wait_for_timeout(800)
+    return None if page.evaluate("() => !!document.querySelector('.fm-feed .fm-c')") else 'Try again does not load the Forum'
+
+
+@guard('iphone')
+def a_tap_outside_never_throws_typed_words_away(page):
+    """2026-12-28: a tap just outside a form (new announcement, feedback) closed it and everything typed was lost. The first tap outside
+    now keeps it open; an empty form still closes at once."""
+    top = "() => { const s = [...document.querySelectorAll('.pz-sh.on')].pop(); return s ? s.querySelector('.hd h2').textContent : ''; }"
+    out = "() => { const s = [...document.querySelectorAll('.pz-sh.on')].pop(); s.querySelector('.scrim').click(); }"
+    mine(page)
+    for name, go, field in (('New announcement', "() => shpcGo('shp:newann')", 'input[name=title]'), ('Feedback', "() => { SHPNav.feedback(); }", 'textarea')):
+        page.evaluate(go); page.wait_for_timeout(1000); page.evaluate(out); page.wait_for_timeout(500)
+        if page.evaluate(top): return name + ': an empty form does not close with a tap outside'
+        page.evaluate(go); page.wait_for_timeout(1000); page.fill('.pz-sh.on ' + field, 'Something typed'); page.evaluate(out); page.wait_for_timeout(500)
+        if not page.evaluate(top): return name + ': one tap outside threw away what was typed'
+        page.evaluate("() => { const s = [...document.querySelectorAll('.pz-sh.on')].pop(); s.querySelector('.hd .x').click(); }"); page.wait_for_timeout(500)
+        if page.evaluate(top): page.evaluate("() => { const s = [...document.querySelectorAll('.pz-sh.on')].pop(); s.querySelector('.hd .x').click(); }"); page.wait_for_timeout(500)
+    return None
+
+
+@guard('ipad')
+def the_dashboard_moves_on_to_the_new_day(page):
+    """2026-12-28: an iPad left open overnight kept yesterday as today (the Calendar's marked day, "Tomorrow" on the tile) until the app was
+    started again. Coming back to it after midnight must show the new day."""
+    page.add_init_script("""(function () { var R = Date, off = 0, base = new R(2026, 11, 28, 23, 0, 0).getTime() - R.now(); window.__jump = function (h) { off = h * 36e5; };
+      function F(a, b, c, d, e, f, g) { if (!(this instanceof F)) return new R(R.now() + base + off).toString(); var n = arguments.length; return n === 0 ? new R(R.now() + base + off) : n === 1 ? new R(a) : new R(a, b, c || 1, d || 0, e || 0, f || 0, g || 0); }
+      F.prototype = R.prototype; F.now = function () { return R.now() + base + off; }; F.UTC = R.UTC; F.parse = R.parse; window.Date = F; })();""")
+    mine(page); page.evaluate("() => { __jump(10); document.dispatchEvent(new Event('visibilitychange')); }"); page.wait_for_timeout(900)
+    d = page.evaluate("() => (Date.UTC(2026, 11, 29) / 864e5) - SHPData.TODAY")
+    if d: return 'after midnight the app is still %s day(s) behind' % d
+    tool(page, 'cal'); t = page.evaluate("() => { const e = [...document.querySelectorAll('.wov .td, .wov .today')].filter(e => e.getClientRects().length)[0]; return e ? e.innerText.trim().split(/\\s/)[0] : ''; }")
+    return None if t == '29' else 'the Calendar marks ' + t + ' as today on the 29th'
+
+
+@guard('iphone')
+def a_long_announcement_waits_for_the_reader(page):
+    """2026-12-28: an announcement moved on after 7 seconds however long it was. One that needs scrolling now stays until the reader goes on."""
+    mine(page, js="window.__anns = ['Long', 'Short'].map(function (t, i) { return { id: 'a' + i, author: 'u-owner', aud: 'all', division: null, title: t, body: i ? 'Hello all.' : Array(120).join('A long line of words to read slowly. '), urgent: false, created_at: new Date(Date.now() - 9e5 * (i + 1)).toISOString(), files: [] }; });")
+    now = "() => document.querySelector('.story').classList.contains('on') && document.querySelector('.story .who b').textContent"
+    page.evaluate("() => document.querySelector('.news .sc').click()"); page.wait_for_timeout(1200)
+    if page.evaluate(now) != 'Long': return 'the long announcement did not open: ' + str(page.evaluate(now))
+    page.wait_for_timeout(9500)
+    return None if page.evaluate(now) == 'Long' else 'a long announcement moves on by itself before it can be read'
+
+
+@guard('iphone')
+def admin_without_signal_says_so_and_tries_again(page):
+    """2026-12-28: with no signal Admin > People spun for ever and Insights stayed empty. Both say it could not load, with Try again."""
+    mine(page, js="try { localStorage.setItem('shpc_atab', 'people'); } catch (e) {}"); page.evaluate('() => { __fail.ins = 1; }'); tool(page, 'admin', 2500)
+    if page.evaluate("() => !document.querySelector('.pz-alist .pz-again')"): return 'People has no Try again without signal' + (' (still spinning)' if page.evaluate("() => !!document.querySelector('.pz-alist .pz-load')") else '')
+    page.evaluate("() => document.querySelector('[data-atab=ins]').click()"); page.wait_for_timeout(1300)
+    if page.evaluate("() => !document.querySelector('.pz-ibody .pz-again')"): return 'Insights has no Try again without signal'
+    page.evaluate("() => { __fail.ins = 0; document.querySelectorAll('.pz-again').forEach(b => b.click()); }"); page.wait_for_timeout(1600)
+    return None if page.evaluate("() => document.querySelectorAll('.pz-ac').length > 2 && document.querySelectorAll('.pz-icd').length > 0") else 'Try again does not bring People and Insights back'
+
+
+@guard('ipad')
+def search_finds_the_tools_and_the_contacts_as_edited(page):
+    """2026-12-28: Search did not know the Forum, Resources or the Video library, and Search and the Who to call tile kept a team's old
+    number after an admin changed it in Contacts."""
+    mine(page, js="SHPBackend.ccList = function () { return Promise.resolve([{ id: '1stop', data: { n: '1Stop', d: 'New words', p: '9, 9', c: ['8005550123'], t: [], e: [], w: '', s: 0 }, ord: 1, hidden: false }]); };", wait=8000)
+    page.evaluate('() => shpcSearch.open()'); page.wait_for_timeout(1500)
+    for q in ('Forum', 'Resources', 'Video library'):
+        page.evaluate("q => { const i = document.querySelector('.srch input'); i.value = q; i.dispatchEvent(new Event('input')); }", q); page.wait_for_timeout(350)
+        t = page.evaluate("() => { const e = document.querySelector('.sr-r'); return e ? e.innerText.replace(/\\s+/g, ' ') : ''; }")
+        if q.lower() not in t.lower(): return 'Search does not find ' + q + ' (first: ' + (t[:40] or 'nothing') + ')'
+    page.keyboard.press('Escape'); page.wait_for_timeout(400)
+    if '8005550123' not in page.evaluate("() => [...document.querySelectorAll('#secCalls a')].map(a => a.getAttribute('href')).join(' ').replace(/\\D/g, '')"): return "the Who to call tile keeps a team's old number after an admin's change"
+    return None
+
+
+@guard('ipad')
+def pop_ups_take_the_keyboard_and_escape_closes_the_top_one(page):
+    """2026-12-28: with a keyboard, a pop-up opened but the keys stayed on the page behind it, Escape on an open post closed the whole
+    Shareable content page (or did nothing in the Dashboard menu), and the Insights bars had no names for a screen reader."""
+    mine(page); inside = "q => { const d = document.querySelector(q); return !!d && d.contains(document.activeElement); }"
+    for p, q in (('account', '.pz-sh.on'), ('forum', '.fm.on')):
+        page.evaluate("() => document.querySelector('.annb').focus()"); tool(page, p)
+        if not page.evaluate(inside, q): return p + ': the keyboard stays on the page behind'
+        for _ in range(4):
+            page.keyboard.press('Alt+Tab'); page.wait_for_timeout(60)
+            if not page.evaluate(inside, q): return p + ': Tab walks out of the pop-up'
+        page.keyboard.press('Escape'); page.wait_for_timeout(700)
+        if page.evaluate("q => !!document.querySelector(q)", q): return p + ': Escape does not close it'
+        if not page.evaluate("() => document.activeElement.classList.contains('annb')"): return p + ': the keyboard does not go back to the button that opened it'
+    tool(page, 'social'); page.evaluate("() => document.querySelector('.soc-i').click()"); page.wait_for_timeout(700); page.keyboard.press('Escape'); page.wait_for_timeout(700)
+    if page.evaluate("() => [!!document.querySelector('.soc-v'), !!document.querySelector('.pz-sh.on')]") != [False, True]: return 'Escape on an open post does not go back to Shareable content'
+    page.keyboard.press('Escape'); page.wait_for_timeout(700)
+    page.evaluate("() => document.querySelector('.shpn-rmn').click()"); page.wait_for_timeout(800); page.keyboard.press('Escape'); page.wait_for_timeout(700)
+    if page.evaluate("() => document.documentElement.classList.contains('shpn-open')"): return 'Escape does not close the Dashboard menu'
+    tool(page, 'admin', 1800); page.evaluate("() => document.querySelector('[data-atab=ins]').click()"); page.wait_for_timeout(1500)
+    n = page.evaluate("() => [...document.querySelectorAll('.pz-idc button, .pz-ihr button')].filter(e => !e.getAttribute('aria-label')).length")
+    return '%d Insights bars have no name' % n if n else None
+
+
+@guard('ipad iphone iphone-landscape')
+def small_controls_take_a_whole_fingertip(page):
+    """2026-12-28: tab rows, topics and the Door counter's buttons were 28 to 34 px tall to a finger, and the Door counter tile cut its second
+    row in half. What a finger can hit is measured from each button's centre. The first fix pushed the Reports count off its word."""
+    hit = r"""q => { const out = []; document.querySelectorAll(q).forEach(b => { const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, on = y => { const e = document.elementFromPoint(x, y); return e && (e === b || b.contains(e)); };
+      if (!r.width || !on(y)) return; let u = 0, d = 0; while (u < 60 && on(y - u - 1)) u++; while (d < 60 && on(y + d + 1)) d++; if (u + d + 1 < 40) out.push((b.getAttribute('aria-label') || b.innerText).trim().slice(0, 18) + ' ' + (u + d + 1)); }); return out; }"""
+    mine(page)
+    page.evaluate("() => document.querySelector('#secDoors').scrollIntoView({ block: 'center' })"); page.wait_for_timeout(600)
+    c = page.evaluate("() => { const l = document.querySelector('#secDoors .dt-cl'); if (!l) return ''; const L = l.getBoundingClientRect(); return [...l.children].filter(e => { const r = e.getBoundingClientRect(); return r.top < L.bottom - 1 && r.bottom > L.bottom + 1; }).map(e => e.innerText.trim().slice(0, 20)).join(', '); }")
+    if c: return 'the Door counter tile cuts a row in half: ' + c
+    for p, q in (('doors', '.wov.on button:not([aria-label^=Move])'), ('forum', '.fm-seg button, .fm-tp button'), ('calls', '.pc-sec button'), ('social', '.soc-tabs button')):
+        tool(page, p); m = page.evaluate(hit, q)
+        if m: return p + ': under 40 px to a finger: ' + ', '.join(m[:5])
+        for _ in range(2): page.keyboard.press('Escape'); page.wait_for_timeout(400)
+    tool(page, 'admin', 1900)
+    b = page.evaluate("() => { const t = document.querySelector('[data-atab=rep]'); if (!t) return 'no Reports tab'; const s = getComputedStyle(t, '::after'); return s.content !== 'none' && s.position === 'absolute' && parseFloat(s.width) > 30 ? 'the Reports count is stretched over its tab' : ''; }")
+    return b or None
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape duo-up')
+def choosing_in_a_menu_never_moves_its_buttons(page):
+    """Ethan 2026-12-28: "selecting different options on a menu does not shift the size or position of the buttons on the menu". Each choice of
+    the Dashboard's and the Tools' menus is tapped in turn; no button of that menu may move or change size by more than half a pixel. (Broken
+    then: Calendar's Day / Week / Month on a phone held sideways, 27 to 90 px, and the row beside Admin's sort button.)"""
+    mine(page, js="try { localStorage.setItem('shpc_atab', 'people'); } catch (e) {}")
+    run = r"""async ([where, items, menu, wait]) => { const box = () => [...document.querySelectorAll(menu)].filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); let s = 0; for (let p = e.parentElement; p; p = p.parentElement) s += p.scrollLeft; return [r.x + s, r.y, r.width, r.height]; }), W = ms => new Promise(r => setTimeout(r, ms));
+      const list = () => [...document.querySelectorAll(items)].filter(e => items.includes('data-sort') || e.getClientRects().length), n = list().length; if (n < 2) return where + ': menu not found'; let a = null;
+      for (let i = 0; i < n; i++) { const e = list()[i]; if (!e) return where + ': the menu lost a button'; const name = e.innerText.trim(); e.click(); await W(wait); const b = box(); if (!a) { a = b; continue; }
+        if (a.length !== b.length) return where + ': ' + a.length + ' buttons became ' + b.length + ' on ' + name; let m = 0; b.forEach((r, j) => r.forEach((v, k) => { m = Math.max(m, Math.abs(v - a[j][k])); })); if (m > .5) return where + ': ' + name + ' moves the buttons by ' + m.toFixed(1) + ' px'; }
+      return ''; }"""
+    for p, menus in (('cal', [('Calendar', '.wov.on .seg button', '.wov.on .seg button')]), ('calls', [('Contacts', '.pc-sec button', '.pc-sec button')]),
+                     ('forum', [('Forum sort', '.fm-feed .fm-seg button', '.fm-feed .fm-seg button'), ('Forum topics', '.fm-feed .fm-tp button', '.fm-feed .fm-tp button')]),
+                     ('ann', [('Notifications', '.annx [role=tab]', '.annx [role=tab]')]), ('social', [('Shareable content', '.soc-tabs button', '.soc-tabs button')]),
+                     ('admin', [('Admin sort', '.pz-sortm [data-sort]', '.pz-srch, .pz-sortb, .pz-adiv button'), ('Admin', '.pz-sh.on [data-atab]', '.pz-sh.on [data-atab]')])):
+        tool(page, p, 1900 if p == 'admin' else 1300)
+        for name, items, menu in menus:
+            m = page.evaluate(run, [name, items, menu, 650])
+            if m: return m
+        for _ in range(3): page.keyboard.press('Escape'); page.wait_for_timeout(350)
+    return None
 
 
 def main():
