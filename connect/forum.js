@@ -57,7 +57,7 @@
   function build() {
     root = document.createElement('div'); root.className = 'fm'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Forum'); root.setAttribute('aria-hidden', 'true');
     var X = '<button type="button" class="fm-rb fm-x" aria-label="Close">' + ic('x') + '</button>', BK = '<button type="button" class="fm-rb fm-bk" aria-label="Back">' + ic('back') + '</button>';
-    root.innerHTML = '<div class="fm-scrim"></div><div class="fm-pn">' +   /* (a Tool: a card over the open app; a tap on the scrim around it closes it) */
+    root.innerHTML = '<div class="fm-scrim"></div><div class="fm-pn" tabindex="-1">' +   /* (a Tool: a card over the open app; a tap on the scrim around it closes it) */
       '<section class="fm-v fm-feed on" data-v="feed"><header class="fm-hd"><h2>Forum</h2><button type="button" class="fm-me" aria-label="My profile"></button><button type="button" class="fm-go fm-new">' + ic('plus') + '<span>Ask</span></button>' + X + '</header>' +
         '<div class="fm-bar"><div class="fm-seg" role="tablist" aria-label="Sort"><i class="fm-th"></i>' + [['hot', 'Hot'], ['new', 'New'], ['top', 'Top']].map(function (s) { return '<button type="button" role="tab" data-sort="' + s[0] + '" aria-selected="' + (s[0] === S.sort) + '">' + s[1] + '</button>'; }).join('') + '</div>' +
         '<div class="fm-tp" role="radiogroup" aria-label="Topic"><button type="button" role="radio" data-topic="" aria-checked="true">All</button>' + D.FORUM_TOPICS.map(function (t) { return '<button type="button" role="radio" data-topic="' + t[0] + '" aria-checked="false">' + t[1] + '</button>'; }).join('') + '</div></div>' +
@@ -258,7 +258,7 @@
     root.classList.toggle('fm-nopost', !!(D.forumCanPost && !D.forumCanPost()));   /* (Permissions > Forum > Post and comment off: no way to write, nothing hints at it) */
     $('.fm-me', root).innerHTML = av(me());
     if (!isOpen()) {
-      root.classList.add('on'); root.setAttribute('aria-hidden', 'false'); sheet(true); S.stack = ['feed']; S.th = S.pf = null; show('feed'); drawFeed(); D.track('forum');
+      S.from = document.activeElement; root.classList.add('on'); root.setAttribute('aria-hidden', 'false'); $('.fm-pn', root).focus({ preventScroll: true }); sheet(true); S.stack = ['feed']; S.th = S.pf = null; show('feed'); drawFeed(); D.track('forum');
       clearInterval(S.timer); S.timer = setInterval(function () { if (!document.hidden && isOpen() && S.stack.length === 1 && !$('.fm-dl.sure', root)) load().then(null, function () {}); }, 45e3);
     }
     load().then(null, function () {});
@@ -266,7 +266,7 @@
   }
   function close() {
     if (!isOpen()) return; if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    asClose(); root.classList.remove('on'); root.setAttribute('aria-hidden', 'true'); sheet(false); clearInterval(S.timer); S.timer = 0;
+    asClose(); root.classList.remove('on'); root.setAttribute('aria-hidden', 'true'); sheet(false); clearInterval(S.timer); S.timer = 0; if (S.from && S.from.isConnected && S.from !== document.body) S.from.focus({ preventScroll: true }); S.from = null;
   }
 
   /* ---------- Admin dashboard > Reports (managers and up): what people flagged. Open the post, delete it, or dismiss the report ---------- */

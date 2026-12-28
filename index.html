@@ -3324,6 +3324,16 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   function closeEv(quiet) { evp.classList.remove('on'); if (!quiet && evpOpener && evpOpener.isConnected) evpOpener.focus({ preventScroll: true }); }
   $('.scrim', evp).addEventListener('click', function () { closeEv(); });
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && evp.classList.contains('on')) closeEv(); });
+  /* Tab stays in the pop-up on top instead of walking the page behind it */
+  addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab' || e.defaultPrevented) return;
+    var z = function (d) { return +getComputedStyle(d).zIndex || 0; }, d = $$('[role="dialog"].on').filter(function (x) { return x.getClientRects().length; }).sort(function (a, b) { return z(a) - z(b); }).pop(); if (!d) return;
+    var l = $$('a[href], button, input, select, textarea, [tabindex="0"]', d).filter(function (x) { return !x.disabled && x.type !== 'hidden' && x.tabIndex >= 0 && x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden'; });
+    if (!l.length) return;
+    var a = document.activeElement, i = l.indexOf(a), last = l.length - 1, to = -1;
+    if (!d.contains(a) || a.matches('.pn, .fm-pn')) to = e.shiftKey ? last : 0; else if (e.shiftKey && i === 0) to = last; else if (!e.shiftKey && i === last) to = 0;
+    if (to >= 0) { e.preventDefault(); l[to].focus(); }
+  });
   calRender(0);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(thumb);
 

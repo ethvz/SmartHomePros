@@ -5,6 +5,7 @@
 .wt .pz-dm { margin-right: 2px; }
 h2 .pz-dm { margin-left: 0; align-self: center; }
 .pz-note { margin: 14px 4px 0; font-size: 13px; line-height: 1.4; color: rgba(255,255,255,.5); }
+.pz-sh > .pn:focus { outline: none; }   /* (the panel holds the keyboard's start, it is not a button) */
 .pz-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: rgba(255,255,255,.5); font-size: clamp(12px, 5cqmin, 15px); text-align: center; }
 .pz-empty svg { width: 26px; height: 26px; fill: none; stroke: rgb(var(--g)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pz-empty.big { padding: 40px 0; font-size: 15px; }
