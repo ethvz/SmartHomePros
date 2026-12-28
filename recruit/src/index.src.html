@@ -1608,10 +1608,10 @@
   .pg-rail .pg-ln, .pg-rail .pg-fl { position: absolute; left: 13px; width: 2px; border-radius: 1px; background: rgba(255,255,255,.18); }
   .pg-rail .pg-fl { background: #05E5AF; box-shadow: 0 0 10px rgba(5,229,175,.65); height: 0; transition: height .12s linear; }
   .pg-rail a { position: relative; display: flex; align-items: center; gap: 12px; min-height: 40px; color: #fff; text-decoration: none; font: 400 13px/1.2 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
-  .pg-rail a b { flex: none; width: 14px; height: 14px; margin-left: 7px; box-sizing: border-box; border-radius: 50%; background: rgba(11,15,14,.95); border: 2px solid transparent; transition: background .35s ease, border-color .35s ease, box-shadow .35s ease, transform .35s ease; }
+  .pg-rail a b { flex: none; width: 14px; height: 14px; margin-left: 7px; box-sizing: border-box; border-radius: 50%; background: #CDD2D0; border: 0; transform: scale(.75); transition: background .35s ease, border-color .35s ease, box-shadow .35s ease, transform .35s ease; }
   .pg-rail a span { opacity: .75; transition: opacity .3s ease; }
-  .pg-rail a.done b { background: #05E5AF; border-color: #05E5AF; }
-  .pg-rail a.on b { background: #05E5AF; border-color: #05E5AF; box-shadow: 0 0 0 5px rgba(5,229,175,.18), 0 0 18px rgba(5,229,175,.6); transform: scale(1.15); }
+  .pg-rail a.done b { background: #05E5AF; }
+  .pg-rail a.on b { background: #05E5AF; box-shadow: 0 0 0 5px rgba(5,229,175,.18), 0 0 18px rgba(5,229,175,.6); transform: scale(1.15); }
   .pg-rail a.on span { opacity: 1; font-weight: 600; font-size: 15px; }
   .pguide .pg-main .pg-body { position: relative; margin: 0; padding: 0 4px 0 0; }
   .pg-main .pg-step { padding-bottom: 34px; margin-bottom: 30px; border-bottom: 1px solid rgba(255,255,255,.1); animation: none; }
@@ -4707,18 +4707,19 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       T.forEach((t, k) => { if (t - T[0] <= y) i = k; });
       if (maxY > 0 && body.scrollTop >= maxY - 2) { i = els.length - 1; f = 1; }
       else { const a0 = T[i] - T[0], a1 = T[i + 1] != null ? T[i + 1] - T[0] : a0 + els[i].getBoundingClientRect().height; f = Math.max(0, Math.min(1, (y - a0) / Math.max(1, a1 - a0))); }
-      const hz = getComputedStyle(rail).flexDirection === 'row';   // (iPhone upright: the steps run across the top)
+      const hz = getComputedStyle(rail).display === 'flex';   // (iPhone upright: the steps run across the top)
       const mid = a => hz ? a.offsetLeft + 7 : a.offsetTop + a.offsetHeight / 2;
       const d0 = mid(as[0]), di = mid(as[i]), dn = as[i + 1] ? mid(as[i + 1]) : di, len = Math.max(0, di + (dn - di) * f - d0);
       if (hz) { fl.style.height = ''; fl.style.width = len + 'px'; fl.style.left = ln.style.left = d0 + 'px'; ln.style.width = (mid(as[as.length - 1]) - d0) + 'px'; }
       else fl.style.height = len + 'px';
       if (i === cur) return; cur = i;
       if (hz) rail.scrollTo({ left: Math.max(0, rail.scrollLeft + as[i].getBoundingClientRect().left - rail.getBoundingClientRect().left - 26), behavior: 'smooth' });
+      else if (rail.scrollHeight > rail.clientHeight + 2) rail.scrollTo({ top: Math.max(0, as[i].offsetTop + as[i].offsetHeight / 2 - rail.clientHeight / 2), behavior: 'smooth' });   // (sideways iPhone: keep the current step in view)
       as.forEach((a, k) => { a.classList.toggle('on', k === i); a.classList.toggle('done', k < i); });
       prev.disabled = i === 0; next.disabled = i === els.length - 1;
       next.innerHTML = i < els.length - 1 ? 'Next: ' + esc(labs[i + 1]) : 'Last step'; };
     const go = i => { i = Math.max(0, Math.min(els.length - 1, i)); const T = tops(); body.scrollTo({ top: T[i] - T[0], behavior: 'smooth' }); };
-    { const d0 = as[0], dl = as[as.length - 1]; requestAnimationFrame(() => { if (getComputedStyle(rail).flexDirection !== 'row') { const t = d0.offsetTop + d0.offsetHeight / 2, b = dl.offsetTop + dl.offsetHeight / 2; [ln, fl].forEach(x => x.style.top = t + 'px'); ln.style.height = (b - t) + 'px'; } upd(); }); }
+    { const d0 = as[0], dl = as[as.length - 1]; requestAnimationFrame(() => { if (getComputedStyle(rail).display !== 'flex') { const t = d0.offsetTop + d0.offsetHeight / 2, b = dl.offsetTop + dl.offsetHeight / 2; [ln, fl].forEach(x => x.style.top = t + 'px'); ln.style.height = (b - t) + 'px'; } upd(); }); }
     body.addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true });
     g.addEventListener('click', e => { e.stopPropagation(); const t = e.target.closest('a[data-i], button, .pg-scrim'); if (!t) return; if (t.tagName === 'A') e.preventDefault();
       if (t.dataset.i != null) go(+t.dataset.i); else if (t === prev) go(cur - 1); else if (t === next) go(cur + 1); else if (t.classList.contains('nm-x') || t.classList.contains('pg-scrim')) closeOverlay(); });
