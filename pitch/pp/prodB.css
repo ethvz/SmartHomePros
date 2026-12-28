@@ -1,25 +1,7 @@
 /* iPhone portrait (html.pp) layout: prodB group. Every rule is scoped to html.pp. */
-#cmPP{display:none}
 
-/* ---------- Compatibility (#p-compat): brand cards cut from the grid artwork and stacked ---------- */
-html.pp #p-compat>img.full,html.pp #p-compat>.hot{display:none}
-html.pp #p-compat{background:#000}
-html.pp #cmPP{display:block;position:absolute;left:calc(-1*var(--gx,0px));top:0;width:600px}
-html.pp #cmPP h2{position:absolute;left:30px;top:36px;font-size:56px;font-weight:600;letter-spacing:-1.4px;color:#fff;line-height:1}
-html.pp #cmPP .cmR{position:absolute;display:flex}
-html.pp #cmPP .cmC{flex:none;background-repeat:no-repeat;position:relative;transition:transform .15s cubic-bezier(.2,.8,.2,1)}
-html.pp #cmPP .cmC.hot{cursor:pointer;-webkit-tap-highlight-color:transparent}
-html.pp #cmPP .cmC.hot{background:#fff;overflow:hidden}
-html.pp #cmPP .cmC i{position:absolute;background-repeat:no-repeat;pointer-events:none}
-html.pp #cmPP .cmC.hot:active{transform:scale(.97);filter:brightness(.92)}
-html.pp #p-compat.on #cmPP .cmR{animation:ppUp .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*55ms + .05s)}
-html.pp #p-compat.on #cmPP h2{animation:ppUp .6s cubic-bezier(.2,.8,.2,1) backwards}
 @keyframes ppUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 
-/* compatibility detail modal: the wide picture fills the width, centred above the footer */
-html.pp #m-compat{bottom:var(--ppFoot,76px)}
-html.pp #cmImg{left:0!important;width:600px!important;height:auto!important;top:50%!important;transform:translateY(-50%);border-radius:0}
-html.pp #m-compat .mclose{left:520px!important;top:28px!important}
 
 /* ---------- What's New (#p-whatsnew): months stack, text wraps to the upright width ---------- */
 html.pp #p-whatsnew h2{left:calc(32px - var(--gx,0px));top:40px;font-size:56px;letter-spacing:-1.4px}
