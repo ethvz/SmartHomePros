@@ -21,15 +21,8 @@
      several crops = cut the artwork into parts: 'stack' piles them up (w: relative scale), 'grid' makes a 2x2 with live labels.
      Parts after the first show a clone of the picture (and of its video, kept in sync). Default: the whole picture. */
   const LAY={
-    'lock:lock':{mode:'stack',crops:[[70,200,820,590],[930,190,420,610]],w:[1,.78]},
     /* tiles 3-4 show other artwork: Remote Control = phone + lock side by side, SmartActions = the phone alone */
-    'lock:lock:2':{crops:[[176,104,930,700]]},
-    'lock:lock:3':{crops:[[462,8,496,776]]},
-    'lock:colors':{mode:'grid',crops:[[66,222,296,428],[362,222,296,428],[660,222,296,428],[1004,222,296,428]],fade:['r','r','r','l'],labels:['Bronze','Nickel','Brass','Matte Black']},
-    'garage:garage':{mode:'stack',crops:[[80,130,500,320],[592,190,696,710]],w:[.85,1]},
-    'garage:gphone':{crops:[[224,36,448,900]]},
-    'app:hero':{mode:'stack',crops:[[40,96,690,210],[60,390,640,320],[716,0,660,964]],w:[1,1,.8],fade:['','','rb']},
-    'app:phone':{crops:[[90,60,700,840]]}};
+    'app:hero':{mode:'stack',crops:[[40,96,690,210],[60,390,640,320],[716,0,660,964]],w:[1,1,.8],fade:['','','rb']}};
   const ART='img.full,video.ovid,.hl,.tip,.xf-ghost';
   const footH=()=>parseFloat(getComputedStyle($('#stage')).getPropertyValue('--ppFoot'))||86;
   function artSecs(){ const b=$('#prScroll'); return b?[...b.children].filter(s=>s.classList.contains('psec')&&(s.querySelector(':scope>img.full')||s.querySelector(':scope>.ppart>img.full'))):[]; }

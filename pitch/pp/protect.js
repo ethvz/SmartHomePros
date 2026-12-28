@@ -44,9 +44,7 @@
     mon_water: [[[110, 270, 540, 320, 600]], [[700, 160, 676, 440, 340, , , 'bl', { r: .2, g: 2.6 }]], S3],
     mon_medical: [[[110, 270, 540, 330, 600]], [[640, 200, 736, 300, 600, 0, 762, , { g: 1.8, f: .56 }]], S3],
     mon_duress: [[[110, 260, 540, 400, 600]], [[660, 100, 716, 360, 600, 0, 762, , { g: 1.8, f: .57 }]], S3],
-    mon_trusted: [[[80, 180, 900, 190, 600]], [[95, 415, 285, 385, 290], [408, 415, 285, 385, 290]], [[722, 415, 285, 385, 290], [1035, 415, 285, 385, 290]]],
-    military_hero: { at: 'bottom', fade: 1, rows: [[[700, 275, 676, 689, 720]]],
-      html: '<div class="ppmil"><h2>We’re proud to protect those who sacrifice to protect us.</h2><ul><li>Special offers for deployed family members</li><li>24/7 monitoring and support</li><li>$4 million in charitable donations to military families</li></ul></div>' }
+    mon_trusted: [[[80, 180, 900, 190, 600]], [[95, 415, 285, 385, 290], [408, 415, 285, 385, 290]], [[722, 415, 285, 385, 290], [1035, 415, 285, 385, 290]]]
   };
   const GAP = 18;
   /* top: clear the section title and the status bar (brand.js publishes --brsat, the top safe area in stage px); bottom: the footer */
@@ -120,7 +118,7 @@
     layout(host);
   }
 
-  const hosts = () => [...qa('#p-monitoring .mtab'), q('#p-military')].filter(Boolean);
+  const hosts = () => qa('#p-monitoring .mtab');
   /* Protection: the "more protection" card starts just under the warranty list (CSS reads --ptT) */
   const fitProt = () => { const pg = q('#p-protection'), l = pg && q('.wlist', pg); if (!l || !isPP()) return;
     const v = Math.round(l.offsetTop + l.offsetHeight + 28) + 'px'; if (l.offsetHeight && pg.style.getPropertyValue('--ptT') !== v) pg.style.setProperty('--ptT', v); };

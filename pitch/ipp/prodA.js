@@ -80,14 +80,7 @@
      2x2 grid); tiles that pick what it shows (.lvt / .lvl) are lifted into .ipctl under it at full size, except in 'keep'
      layouts where the landscape arrangement already fits the upright width and the tiles stay beside the picture. ---- */
   const LAY={
-    'lock:lock':{mode:'stack',crops:[[70,200,820,590],[930,190,420,610]],w:[1,.8]},
-    'lock:lock:2':{crops:[[176,150,930,654]]},
-    'lock:lock:3':{crops:[[462,8,496,776]]},
-    'lock:colors':{mode:'grid',crops:[[66,222,296,420],[368,222,288,420],[661,222,295,420],[960,222,344,420]],labels:['Bronze','Nickel','Brass','Matte Black']},
-    'garage:garage':{mode:'stack',crops:[[80,130,500,720],[576,226,714,664]],w:[.8,1],tipAt:[270,732]},
-    'garage:gphone':{keep:1,crops:[[200,30,900,900]]},
-    'app:hero':{mode:'stack',crops:[[40,96,690,210],[60,390,640,320],[716,0,660,964]],w:[1,1,.86],fade:['','','lrb']},
-    'app:phone':{crops:[[90,60,700,840]]}};
+    'app:hero':{mode:'stack',crops:[[40,96,690,210],[60,390,640,320],[716,0,660,964]],w:[1,1,.86],fade:['','','lrb']}};
   const ART='img.full,video.ovid,.hl,.xf-ghost', CAPK=1.65;
   function artSecs(){ const b=$('#prScroll'); return b?[...b.children].filter(s=>s.classList.contains('psec')&&(s.querySelector(':scope>img.full')||s.querySelector(':scope>.ipart>img.full'))):[]; }
   function ghost(sec,w,i){ let g=sec.querySelector(':scope>.ipart.ipx[data-i="'+i+'"]');

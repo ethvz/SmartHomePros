@@ -2,7 +2,7 @@
 /* --salesH = window.SH as a plain number (set by pp/sales.js) so sizes can scale with the screen's height. */
 
 /* each section is a 600-wide upright page, centred whether #screen is 1376 or 600 wide */
-html.pp #p-packages,html.pp #p-comparisons,html.pp #p-buyouts,html.pp #p-reviews,html.pp #p-patents,html.pp #p-moves,html.pp #p-social{
+html.pp #p-packages,html.pp #p-comparisons,html.pp #p-buyouts,html.pp #p-reviews,html.pp #p-patents,html.pp #p-moves{
   left:50%!important;right:auto!important;width:600px!important;margin-left:-300px;
   --sF:calc(var(--ppFoot,76px) + 12px);--sT:max(84px,calc(var(--brsat,0px) + 40px))}
 /* the floating page name (#gTitle) repeats these sections' own headings: hide it there */
@@ -114,23 +114,7 @@ html.pp #p-moves .mcard small{grid-column:1/-1;margin:4px 12px 0;font-size:14px}
 /* short phones: two lines of copy, no footnote, so the photo keeps its size */
 @media (min-aspect-ratio:1/2){html.pp #p-moves .mcard p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}html.pp #p-moves .mcard small{display:none}}
 
-/* ===== Social: the four phones as a 2 x 2 grid of tappable tiles (crops of the same picture) ===== */
-html.pp #p-social>img{display:none}
-html.pp #p-social h2{display:block!important;left:28px;top:var(--sT);font-size:56px;font-weight:500;letter-spacing:-1.5px}
-html.pp #p-social{--cT:calc(var(--sT) + 112px);--chh:calc((var(--H) - var(--cT) - var(--sF) - 14px) / 2)}
-html.pp #p-social .hot{--cw:275px;
-  width:var(--cw)!important;height:var(--chh)!important;border-radius:30px!important;background-color:#111;background-image:var(--soc);background-repeat:no-repeat;background-origin:border-box;background-clip:content-box;
-  padding:0 calc((275px - var(--chh) * .4343) / 2);background-size:calc(var(--chh) * 1.9657) auto;box-shadow:none;transition:transform .15s cubic-bezier(.2,.8,.2,1)}
-html.pp #p-social .hot:active{transform:scale(.97)}
-html.pp #p-social .hot:nth-of-type(odd){left:18px!important}
-html.pp #p-social .hot:nth-of-type(even){left:307px!important}
-html.pp #p-social .hot:nth-of-type(-n+2){top:var(--cT)!important}
-html.pp #p-social .hot:nth-of-type(n+3){top:calc(var(--cT) + var(--chh) + 14px)!important}
-html.pp #p-social .hot:nth-of-type(1){background-position:calc(137.5px - var(--chh) * 0.3186) calc(var(--chh) * -0.1886)}
-html.pp #p-social .hot:nth-of-type(2){background-position:calc(137.5px - var(--chh) * 0.7729) calc(var(--chh) * -0.1886)}
-html.pp #p-social .hot:nth-of-type(3){background-position:calc(137.5px - var(--chh) * 1.2329) calc(var(--chh) * -0.1886)}
-html.pp #p-social .hot:nth-of-type(4){background-position:calc(137.5px - var(--chh) * 1.6929) calc(var(--chh) * -0.1886)}
-@media (prefers-reduced-motion:reduce){html.pp #p-social .hot:active,html.pp #p-reviews .rv2-sc .rc:active{transform:none}}
+@media (prefers-reduced-motion:reduce){html.pp #p-reviews .rv2-sc .rc:active{transform:none}}
 
 /* ===== Pricing Options (sub-page of Packages, menu "Pricing Options"): in-page PI4 switch, then the kit cards ===== */
 /* each card is a grid: name / rule / three price columns / "best option if" strip; leftover height is shared between the rows */
