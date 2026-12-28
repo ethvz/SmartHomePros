@@ -4027,6 +4027,14 @@ def pitch_rebuilt_pages_stay_live_pieces(page):
     return page.evaluate("() => { const p = document.getElementById('p-military'); return p.querySelector('img.full') ? 'Military is a full-page picture again' : p.querySelectorAll('.mlt').length !== 14 ? 'Military policy or questions are missing' : null; }")
 
 
+@guard('ipad ipad-portrait iphone')
+def award_arrows_stay_off_the_logos(page):
+    """Fast Pitch Awards: the round arrow sat on the award logos (nightly design sweep 2026-12-28)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=awards', timeout=60000); page.wait_for_timeout(5000)
+    return page.evaluate("""() => { const l = [...document.querySelectorAll('#p-awards .aw-c')]; if (!l.length) return 'no awards'; for (const c of l) { const m = c.querySelector('.aw-b img').getBoundingClientRect(), i = c.querySelector('.aw-b i').getBoundingClientRect(), k = c.getBoundingClientRect();
+      if (i.left < m.right && i.right > m.left && i.top < m.bottom && i.bottom > m.top) return 'an arrow covers a logo'; if (m.bottom > k.bottom || m.top < k.top || i.right > k.right) return 'a logo or arrow leaves its card'; } return null; }""")
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
