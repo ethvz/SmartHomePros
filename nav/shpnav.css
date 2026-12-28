@@ -64,7 +64,7 @@ html.shpn-open .shpn-corner { z-index: 99999; }
 :root { --mu: 1px; }
 .shpn-dw, #drawer, .dw.shpn-dwc {
   --m-bg: #151515; --m-line: rgba(255, 255, 255, .08); --m-tile: rgba(255, 255, 255, .06); --m-tilep: rgba(255, 255, 255, .12);
-  --m-chip: rgba(255, 255, 255, .08); --m-tx: #f5f5f7; --m-tx2: rgba(235, 235, 245, .78); --m-tx3: rgba(235, 235, 245, .46);
+  --m-chip: rgba(255, 255, 255, .08); --m-tx: #f5f5f7; --m-tx2: rgba(235, 235, 245, .78); --m-tx3: rgba(235, 235, 245, .52);
   --m-on: rgba(5, 229, 175, .13); --m-onl: rgba(5, 229, 175, .36); --m-onc: rgba(5, 229, 175, .2); --m-ont: rgb(5, 229, 175);
   --m-sh: 0 28px 70px rgba(0, 0, 0, .55); --m-scrim: rgba(0, 0, 0, .5); --m-ease: cubic-bezier(.2, .8, .2, 1);
   --m-f: 'Vivint Sans', Helvetica, Arial, sans-serif; }
@@ -309,7 +309,7 @@ html.lt .shpn-ap i { background: rgba(var(--ac), .2); }
 
 /* ---------- the app version (nav/ver.js): one small quiet line at the very bottom of every menu, under everything else ---------- */
 .shpn-ver { flex: none; display: block; margin: calc(10 * var(--mu, 1px)) 0 0; padding: 0 2px; font: 500 calc(11 * var(--mu, 1px))/1.2 var(--m-f, 'Vivint Sans', Helvetica, Arial, sans-serif);
-  letter-spacing: .02em; color: var(--m-tx3, rgba(235, 235, 245, .46)); opacity: .8; -webkit-user-select: none; user-select: none; }
+  letter-spacing: .02em; color: var(--m-tx3, rgba(235, 235, 245, .52)); -webkit-user-select: none; user-select: none; }
 .shpn-card > .shpn-ver { margin-top: auto; padding-top: 14px; }
 /* ---------- footer: quiet chips, then plain links ---------- */
 html.shpn-pitch body #drawer .m2-f, html.shpn-recruit body .dw.shpn-dwc .dw-foot {
@@ -931,7 +931,7 @@ html.shpn-redit .shpn-rdel { opacity: 1; transform: none; pointer-events: auto; 
 .shpn-rmp svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .shpn-rmp svg .f { fill: currentColor; stroke: none; }
 .shpn-mr { display: flex; align-items: center; gap: 4px; }
-.shpn-mlb { margin: 8px 12px 4px; color: rgba(255, 255, 255, .45); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.shpn-mlb { margin: 8px 12px 4px; color: rgba(255,255,255,.5); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .shpn-mlb:first-child { margin-top: 4px; }
 .shpn-mi { flex: 1; display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 10px; border-radius: 12px; background: none; font-size: 15px; font-weight: 600; transition: background-color .15s; }
 .shpn-mi .shpn-ri { width: 26px; display: grid; place-items: center; color: rgba(255, 255, 255, .8); }

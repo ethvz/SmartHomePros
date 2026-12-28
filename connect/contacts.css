@@ -29,7 +29,7 @@
 @media (min-width: 700px) and (min-height: 560px) { .mc-grab { top: 8px; } }
 .mc-top { display: flex; align-items: center; gap: 10px; }
 .mc-top h2 { margin: 0 auto 0 0; min-width: 0; font-size: clamp(26px, 4vmin, 36px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; white-space: nowrap; }
-.mc-top h2 small { margin-left: 10px; font-size: 14px; font-weight: 400; letter-spacing: 0; color: rgba(255,255,255,.45); }
+.mc-top h2 small { margin-left: 10px; font-size: 14px; font-weight: 400; letter-spacing: 0; color: rgba(255,255,255,.5); }
 @media (max-width: 440px) { .mc-top h2 small { display: none; } }   /* (a phone's card: the count would run under Save all) */
 .mc-all { flex: none; height: 44px; padding: 0 16px 0 13px; border-radius: 22px; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #000; text-decoration: none; background: rgb(var(--g)); box-shadow: 0 6px 18px -6px rgba(var(--g), .6); transition: transform .15s cubic-bezier(.2,.8,.2,1), background .2s; }
 .mc-all svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -44,7 +44,7 @@
 .mc-q:focus-within { background: rgba(255,255,255,.15); box-shadow: none; }   /* (focus = a lighter fill, never a fill plus a ring) */
 .mc-q > svg { position: absolute; left: 13px; width: 19px; height: 19px; fill: none; stroke: rgba(255,255,255,.5); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
 .mc-q input { flex: 1; min-width: 0; height: 100%; padding: 0 44px 0 42px; border: 0; outline: 0; background: none; color: #fff; font: inherit; font-size: 17px; -webkit-appearance: none; appearance: none; }
-.mc-q input::placeholder { color: rgba(255,255,255,.4); }
+.mc-q input::placeholder { color: rgba(255,255,255,.5); }
 .mc-q input::-webkit-search-cancel-button { display: none; }
 .mc-clr { position: absolute; right: 4px; width: 38px; height: 38px; border: 0; padding: 0; border-radius: 50%; background: none; display: grid; place-items: center; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .2s; }
 .mc-clr::after { content: ''; position: absolute; inset: -3px; }
@@ -123,7 +123,7 @@
 .mc-a.k-t small::after { content: ' only'; }
 .mc-a b { font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mc-no { margin: 40px 0; text-align: center; font-size: 17px; color: rgba(255,255,255,.5); }
-.mc-ft { margin: 18px 4px 0; text-align: center; font-size: 13px; color: rgba(255,255,255,.38); }
+.mc-ft { margin: 18px 4px 0; text-align: center; font-size: 13px; color: rgba(255,255,255,.5); }
 
 @media (prefers-reduced-motion: reduce) {
   .mc-pn, .mc.on .mc-pn { transform: none !important; transition: opacity .2s !important; }
@@ -226,12 +226,12 @@
 .pc-fl textarea { min-height: 56px; padding: 14px 16px; line-height: 1.4; resize: none; }
 .pc-fl textarea[name="notes"], .pc-tp textarea { min-height: 128px; }
 .pc-fl :is(input, textarea):focus { background: rgba(255,255,255,.15); }
-.pc-fl :is(input, textarea)::placeholder { color: rgba(255,255,255,.3); }
-.pc-attr { margin-block: -6px 0; padding-left: 4px; font-size: 12.5px; color: rgba(255,255,255,.42); }
+.pc-fl :is(input, textarea)::placeholder { color: rgba(255,255,255,.5); }
+.pc-attr { margin-block: -6px 0; padding-left: 4px; font-size: 12.5px; color: rgba(255,255,255,.5); }
 .pc-attr a { color: inherit; }
 .pc-err { margin-block: 0; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.35; color: rgb(255,190,180); background: rgba(255,80,60,.14); }
 .pc-err[hidden] { display: none; }
-.pc-meta { margin-block: 0; text-align: center; font-size: 13px; color: rgba(255,255,255,.4); }
+.pc-meta { margin-block: 0; text-align: center; font-size: 13px; color: rgba(255,255,255,.5); }
 .pc-meta:empty { display: none; }
 .pc-del { align-self: center; width: auto !important; height: 46px; padding: 0 18px; border: 0; border-radius: 23px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 15.5px; font-weight: 600; color: rgb(255,110,95); background: none; cursor: pointer; transition: background .2s, color .2s; }
 .pc-del[hidden] { display: none; }
@@ -321,7 +321,7 @@ html.lt .pc-del { color: rgb(200,45,30); } html.lt .pc-del.arm { color: #fff; ba
 .cc-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px 8px; align-items: center; }
 .cc-row input { width: 100%; height: 52px; box-sizing: border-box; padding: 0 16px; border: 0; outline: 0; margin: 0; border-radius: 16px; font: inherit; font-size: 17px; color: #fff; background: rgba(255,255,255,.08); -webkit-appearance: none; appearance: none; -webkit-user-select: text; user-select: text; transition: background .2s; }
 .cc-row input:focus { background: rgba(255,255,255,.15); }
-.cc-row input::placeholder { color: rgba(255,255,255,.3); }
+.cc-row input::placeholder { color: rgba(255,255,255,.5); }
 .cc-num .cc-ty { grid-column: 1; grid-row: 2; }
 .cc-num .cc-rm { grid-column: 2; grid-row: 1; }
 @media (min-width: 560px) { .cc-num { grid-template-columns: minmax(0, 1fr) 236px 44px; } .cc-num .cc-ty { grid-column: 2; grid-row: 1; } .cc-num .cc-rm { grid-column: 3; } }
