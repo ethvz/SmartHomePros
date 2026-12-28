@@ -141,8 +141,9 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   On phones (no side bar) the Dashboard's header is menu (hamburger), title, stories, Notifications, settings, your photo.
 - `connect/desk/` - the app on a computer (Ethan, 2026-12-28): a mouse, no touch, 1000+ px wide (`deskOn` in nav/shpnav.js, `html.shpn-desk`); phones, iPads
   and the Duo never load it. `desk.js` draws the side bar with words (`.shpd`, 232 px, 264 from 1680 px, 72 as icons: `shpc_deskmin`; the icon bar stays the
-  fallback when the file is missing): main pages 1-5 with their own page lists, pinned Tools (`shpc_deskpin`), All tools, recents (`shpc_deskrec`), Settings; page
-  pictures under the mouse; Command+K; `?`; right-click menus (`SHPDesk.menu`). It follows `shp_gate` like every menu. Control+B = words or icons.
+  fallback when the file is missing): main pages 1-5 (the arrow opens an app's page list beside the bar), pinned Tools (`shpc_deskpin`), All tools, recents (`shpc_deskrec`, four fixed places), Settings; page
+  pictures under the mouse; Command+K; `?`; right-click menus (`SHPDesk.menu`). It follows `shp_gate` like every menu. Control+B = words or icons. **Picking something never moves or resizes a
+  menu's buttons** (Ethan, 2026-12-28): nothing opens inside the bar, Back keeps its space, icons and words share the same rows.
   `pages.json` is written by `tools/desk_pages.py` (every build), the pictures `pv_*.webp` by `tools/desk_previews.py [main|tool|pitch|recruit]`: run it when a
   page's look changes. `tools.js` / `tools.css` (`html.dkt`): Contacts as a list with the open team beside it (drag the edge, `shpc_deskcw`), large monitors.
   Not in any offline list yet. Fast Pitch's section rail has no pictures (Ethan, 2026-12-16). Guards: `desktop_*`, `control_b_*`.

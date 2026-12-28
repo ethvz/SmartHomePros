@@ -1184,7 +1184,7 @@ html.shpn-desk.shpn-hold .shpd { display: none; }
 .shpd-top { flex: none; display: flex; align-items: center; gap: 4px; padding: 0 14px; }
 .shpd-b { width: 44px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: var(--d-t, rgba(255, 255, 255, .74)); }
 .shpd.noback .shpd-bk { visibility: hidden; }
-.shpd-hd { flex: none; padding: 26px 12px 10px; }
+.shpd-hd { flex: none; padding: 36px 12px 10px; }
 .shpd-mid { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 0 12px 12px; scrollbar-width: none; }
 .shpd-mid::-webkit-scrollbar, .shpd-sub::-webkit-scrollbar { display: none; }
 .shpd-mid.dn { -webkit-mask-image: linear-gradient(#000 calc(100% - 44px), transparent); mask-image: linear-gradient(#000 calc(100% - 44px), transparent); }
@@ -1198,20 +1198,18 @@ html.shpn-home.shpn-float.shpn-desk .hero .brand { padding-left: 24px !important
 .shpd-r.has .shpd-i { padding-right: 38px; }
 .shpd-ch { position: absolute; right: 3px; top: 3px; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: var(--d-q); }
 .shpd .shpd-ch svg { width: 15px; height: 15px; transition: transform .2s ease; }
-.shpd-r.open .shpd-ch svg { transform: rotate(90deg); }
-.shpd-sub { max-height: clamp(170px, calc(100vh - 690px), 420px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; margin: 2px 0 8px; padding-left: 32px; }
-.shpd-sub[hidden] { display: none; }
+.shpd-pl { width: 264px; padding: 10px; }
+.shpd-sub { max-height: min(640px, calc(100vh - 90px)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .shpd-sub.dn { -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent); mask-image: linear-gradient(#000 calc(100% - 40px), transparent); }
 .shpd-sub.up { -webkit-mask-image: linear-gradient(transparent, #000 28px); mask-image: linear-gradient(transparent, #000 28px); }
 .shpd-sub.up.dn { -webkit-mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 40px), transparent); }
-.shpd .shpd-p { display: block; width: 100%; height: 30px; padding: 0 10px 0 14px; border-radius: 8px; font-size: 13px; color: rgba(255, 255, 255, .62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.shpd .shpd-p.hd { color: rgba(255, 255, 255, .9); }
-.shpd .shpd-p.hd:not(:first-child) { margin-top: 10px; }
+:is(.shpd, .shpd-pop) .shpd-p { display: block; width: 100%; height: 30px; padding: 0 10px 0 14px; border-radius: 8px; font-size: 13px; color: rgba(255, 255, 255, .62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shpd-pop .shpd-p.hd { color: rgba(255, 255, 255, .9); }
+.shpd-pop .shpd-p.hd:not(:first-child) { margin-top: 10px; }
 .shpd-g { padding: 10px 14px 4px; font-size: 11px; color: var(--d-q); }
 .shpd-g:first-child { padding-top: 4px; }
-.shpd-l { padding: 18px 14px 6px; font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, .5); }
-.shpd .shpd-on { color: rgb(5, 229, 175); background-color: rgba(5, 229, 175, .14); }
-.shpd .shpd-in { color: #fff; }
+.shpd-l { height: 38px; box-sizing: border-box; padding: 18px 14px 0; font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, .5); }
+:is(.shpd, .shpd-pop) .shpd-on { color: rgb(5, 229, 175); background-color: rgba(5, 229, 175, .14); }
 .shpd .shpd-me { height: 50px; margin-top: 2px; }
 .shpd-me > i { width: 32px; height: 32px; margin: 0 -6px; border-radius: 50%; overflow: hidden; background: rgba(5, 229, 175, .16); color: rgb(5, 229, 175); }
 .shpd-me > i img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -1219,12 +1217,12 @@ html.shpn-home.shpn-float.shpn-desk .hero .brand { padding-left: 24px !important
 .shpd-me small { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; color: var(--d-q); }
 .shpd-v { padding: 6px 14px 0; font-size: 11px; font-weight: 400; color: rgba(255, 255, 255, .42); }
 /* closed to icons: the icons keep their exact places */
-html.shpn-deskmin .shpd :is(.shpd-i > span, kbd, .shpd-ch, .shpd-sub, .shpd-rc, .shpd-rl, .shpd-v) { display: none; }
+html.shpn-deskmin .shpd :is(.shpd-i > span, kbd, .shpd-ch, .shpd-rc, .shpd-rl) { display: none; }
+html.shpn-deskmin .shpd .shpd-v { visibility: hidden; white-space: nowrap; }
 html.shpn-deskmin .shpd .shpd-i { padding-right: 0; }
-html.shpn-deskmin .shpd-top { flex-direction: column; }
-html.shpn-deskmin .shpd .shpd-l { height: 1px; margin: 12px 14px; padding: 0; font-size: 0; background: rgba(255, 255, 255, .12); }
+html.shpn-deskmin .shpd-top { flex-direction: column; gap: 0; }   /* (Back keeps its place under the button: nothing below moves when it shows) */
+html.shpn-deskmin .shpd .shpd-l { padding: 0; font-size: 0; background: linear-gradient(rgba(255, 255, 255, .12), rgba(255, 255, 255, .12)) 14px 50% / calc(100% - 28px) 1px no-repeat; }
 html.shpn-deskmin .shpd .shpd-hd { padding-top: 0; }
-html.shpn-deskmin .shpd.noback .shpd-hd { margin-top: -14px; }
 @media (hover: hover) {
   :is(.shpd-i, .shpd-b, .shpd-ch, .shpd-p):not(.shpd-on):hover { background-color: rgba(255, 255, 255, .1); color: #fff; }
   .shpd .shpd-sr:hover { background-color: rgba(255, 255, 255, .14); }

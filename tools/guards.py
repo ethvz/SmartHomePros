@@ -1263,9 +1263,9 @@ def desktop_contacts_is_a_list_with_the_team_beside_it(page):
     """Dec 28 2026: on a computer Contacts is a list with the open team beside it: arrows move through it, a row's buttons show whole
     under the mouse, its edge drags wider. A phone or an iPad keeps the cards and never loads any of it."""
     page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4000)
-    touch = page.evaluate("() => navigator.maxTouchPoints > 0")
+    touch = page.evaluate("() => !document.documentElement.classList.contains('shpn-desk')")
     page.evaluate("() => window.shpcContacts.open()"); page.wait_for_timeout(1500)
-    if touch: return 'a touch device loaded the desktop files' if page.evaluate("() => !!document.querySelector('.dk-d, script[src*=\"connect/desk/\"], link[href*=\"connect/desk/\"]')") else None
+    if touch: return 'a touch device loaded the desktop files' if page.evaluate("() => !!document.querySelector('.dk-d, script[src*=\"connect/desk/\"], link[href*=\"connect/desk/\"]')") else ''
     N = "() => (document.querySelector('.dk-d h3') || {}).textContent || ''"; a = page.evaluate(N)
     if not a: return 'no team is open beside the list'
     page.keyboard.press('ArrowDown'); page.wait_for_timeout(400)
@@ -1304,6 +1304,23 @@ def desktop_bar_has_words_and_stays_put(page):
     f = page.evaluate("() => { const x = document.querySelector('.shpd-fr'); return x ? x.innerText : ''; }")
     if 'Thermostat' not in f: return 'Command+K did not find the Thermostat page (%r)' % f
     page.keyboard.press('Escape'); page.wait_for_timeout(400)
+    # a menu's buttons never move or change size when one is picked (Ethan, Dec 28 2026)
+    P = """() => JSON.stringify([...document.querySelectorAll('.shpd:not(.shpd-pre) button:not(.shpd-ch)')].filter(b => !b.closest('.shpd-rc')).map(b => { const r = b.getBoundingClientRect(); return [b.dataset.k || b.dataset.t || b.dataset.a, r.left, r.top, r.width, r.height].join(' '); }))"""
+    was = page.evaluate(P)
+    for q in ('[data-x="recruit"]', '[data-x="pitch"]', '[data-t="cal"]', '[data-t="calls"]', '[data-t="doors"]'):
+        page.click('.shpd ' + q); page.wait_for_timeout(700)
+        if page.evaluate(P) != was: return 'picking %s moved the side bar\'s buttons' % q
+    page.keyboard.press('Escape'); page.wait_for_timeout(500); page.click('.shpd [data-x="recruit"]'); page.wait_for_timeout(300)
+    Q = "() => JSON.stringify([...document.querySelectorAll('.shpd-pl button')].map(b => { const r = b.getBoundingClientRect(); return [b.dataset.go, r.left, r.top, r.width, r.height].join(' '); }))"
+    was2 = page.evaluate(Q)
+    for g in ('awards', 'nrg'):
+        page.click('.shpd-pl [data-go="recruit:%s"]' % g); page.wait_for_timeout(1500)
+        if page.evaluate(Q) != was2: return 'picking %s moved the page list' % g
+        if page.evaluate(P) != was: return 'picking the page %s moved the side bar\'s buttons' % g
+    page.keyboard.press('Escape'); T = "() => [...document.querySelectorAll('.shpd:not(.shpd-pre) .shpd-i')].filter(b => !b.closest('.shpd-rc')).map(b => Math.round(b.getBoundingClientRect().top)).join()"
+    was3 = page.evaluate(T); page.click('.shpd [data-a="tg"]'); page.wait_for_timeout(500)
+    if page.evaluate(T) != was3: return 'closing the side bar to icons moved them up or down'
+    page.click('.shpd [data-a="tg"]'); page.wait_for_timeout(500)
     page.evaluate("() => { const g = JSON.parse(localStorage.getItem('shp_gate')); g.role = 'rep'; localStorage.setItem('shp_gate', JSON.stringify(g)); }")
     page.click('.shpd [data-a="all"]'); page.wait_for_timeout(500)
     if page.evaluate("() => /Admin/.test((document.querySelector('.shpd-all') || document.body).innerText)"): return 'a rep sees Admin in All tools'
