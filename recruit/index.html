@@ -738,6 +738,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   #sec-products .pf .frpt[data-pk="shp2"] { order: 2; }
   #sec-products .pf .frpt .ph { display: block; }
   #sec-products .pf .frpt[data-pk="ocp"] .pl { top: 7%; bottom: auto; translate: none; }   /* (its bigger name ran over the camera's light mount: the room is above it) */
+  html.pland #sec-products .pf .frpt[data-pk="ocp"] .pl { top: auto; bottom: 8px; translate: 23% 0 !important; }   /* (sideways iPhone: the wide tile has room beside the mount; on top the name ran across the red ring. Nightly design sweep 2026-12-28) */
   #sec-products .pf .frpt:not([data-pk="ocp"], [data-pk="ocspot"], [data-pk="shp2"], [data-pk="dbcp"], [data-pk="icp"]) img.cp { top: 34%; height: 46%; }
   #sec-products .pf .frpt .pl { font-size: 12.5px; line-height: 14px; left: 2px; right: 2px; bottom: 8px; translate: none !important; color: rgba(255,255,255,.8); }
   /* Package costs: name and price over the equipment */
@@ -1998,7 +1999,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   @container (max-width: 150px) { .frpt img.cp { top: 39%; height: 50%; } .frpt .pl { font-size: 13px; bottom: 6%; } }
   .frpt[data-pk="ocp"] img.pk, .frpt[data-pk="keypad"] img.pk, .frpt[data-pk="app"] img.pk { object-position: 50% 100%; }
   .frpt[data-pk="ocp"] img.pk { translate: 1.4% 0; }
-  .frpt[data-pk="ocp"] .pl { translate: 13% 0; color: rgba(255,255,255,0.75); text-shadow: 0 1px 8px rgba(0,0,0,0.9); }
+  .frpt[data-pk="ocp"] .pl { translate: 22% 0; color: rgba(255,255,255,0.75); text-shadow: 0 1px 8px rgba(0,0,0,0.9); }
     .frpt[data-pk="ocspot"]{left:67.36%;top:0%;width:32.64%;height:40.02%}  .frpt[data-pk="ocp"]{left:0%;top:0%;width:32.64%;height:40.02%}  .frpt[data-pk="dbcp"]{left:33.68%;top:0%;width:15.8%;height:40.02%}  .frpt[data-pk="icp"]{left:50.52%;top:0%;width:15.8%;height:40.02%}  .frpt[data-pk="shp2"]{left:33.68%;top:41.62%;width:32.64%;height:31.7%}  .frpt[data-pk="motion"]{left:0%;top:41.62%;width:10.19%;height:18.39%}  .frpt[data-pk="glass"]{left:11.23%;top:41.62%;width:10.19%;height:18.39%}  .frpt[data-pk="window"]{left:22.45%;top:41.62%;width:10.19%;height:18.39%}  .frpt[data-pk="lock"]{left:67.36%;top:41.62%;width:15.8%;height:28.39%}  .frpt[data-pk="garage"]{left:84.2%;top:41.62%;width:15.8%;height:28.39%}  .frpt[data-pk="water"]{left:0%;top:61.61%;width:10.19%;height:18.39%}  .frpt[data-pk="smokeco"]{left:11.23%;top:61.61%;width:10.19%;height:18.39%}  .frpt[data-pk="fire"]{left:22.45%;top:61.61%;width:10.19%;height:18.39%}  .frpt[data-pk="keypad"]{left:33.68%;top:74.91%;width:15.8%;height:25.09%}  .frpt[data-pk="app"]{left:50.52%;top:74.91%;width:15.8%;height:25.09%}  .frpt[data-pk="therm"]{left:67.36%;top:71.61%;width:15.8%;height:28.39%}  .frpt[data-pk="plug"]{left:84.2%;top:71.61%;width:15.8%;height:28.39%}  .frpt[data-pk="pendant"]{left:0%;top:81.61%;width:10.19%;height:18.39%}  .frpt[data-pk="fob"]{left:11.23%;top:81.61%;width:10.19%;height:18.39%}  .frpt[data-pk="chime"]{left:22.45%;top:81.61%;width:10.19%;height:18.39%}
   /* upright screens: the grid's box is made upright before the portrait layout measures it, so it fills the room under the title */
   html.pstack .frpg { height: 1460px !important; }

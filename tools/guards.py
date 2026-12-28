@@ -4027,6 +4027,15 @@ def pitch_rebuilt_pages_stay_live_pieces(page):
     return page.evaluate("() => { const p = document.getElementById('p-military'); return p.querySelector('img.full') ? 'Military is a full-page picture again' : p.querySelectorAll('.mlt').length !== 14 ? 'Military policy or questions are missing' : null; }")
 
 
+@guard('iphone-landscape ipad duo')
+def outdoor_camera_name_clears_the_camera(page):
+    """Fast Recruit Products: "Outdoor Camera Pro 3" was printed across the camera's red ring (sideways iPhone) or its white mount (nightly design sweep 2026-12-28)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#products', timeout=60000); page.wait_for_timeout(6000)
+    return page.evaluate("""() => { const t = [...document.querySelectorAll('.frpt[data-pk="ocp"]')].find(e => e.offsetWidth), p = t && t.querySelector('.pl'); if (!p) return 'no camera tile';
+      const g = document.createRange(); g.selectNodeContents(p); const a = t.getBoundingClientRect(), b = g.getBoundingClientRect(), x = (b.left - a.left) / a.width, y = (b.top - a.top) / a.height;
+      return y < .5 ? 'the name is on top of the camera' : x < .5 ? 'the name starts on the white mount (' + x.toFixed(2) + ')' : b.right > a.right - 2 ? 'the name runs off the tile' : null; }""")
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
