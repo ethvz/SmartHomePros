@@ -228,6 +228,12 @@
    layout and #screen scrolls it; a spacer keeps the last content above the bar */
 #stage.lps #screen{overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain}
 #stage.lps #screen::-webkit-scrollbar{display:none}
+/* the scroller is as wide as the phone and the 1376 page sits centred in it: at 1376 wide it cut full-screen photos 15px short of both edges */
+#stage.lps #screen{left:0!important;width:var(--W)!important}
+#stage.lps #screen>.page:not(#p-verify){left:var(--gx)!important;right:auto!important;width:1376px!important}
+#stage.lps #screen>#p-verify{left:0!important}
+#stage.lps #screen>.page.on{overflow:visible!important}
+#stage.lps #screen>:is(#gTitle,#bkPill){margin-left:var(--gx)}
 #stage.lps .page.on{--H:1032px;bottom:auto!important;height:1032px!important}
 #stage.lps #screen::after{content:'';display:block!important;position:absolute;left:0;right:auto;bottom:auto;top:var(--lpH,1032px);width:1px;height:var(--lpS,84px);background:none;pointer-events:none}
 #stage.lps .page.on{height:var(--lpH,1032px)!important}

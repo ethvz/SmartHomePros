@@ -68,6 +68,20 @@ def pitch_home_tiles_clear_the_notch_sideways(page):
     return None
 
 
+@guard('iphone-landscape')
+def pitch_full_screen_photos_reach_both_edges_sideways(page):
+    """2026-12-28: on an iPhone held sideways the full-screen photos (Professional Installation, NRG, Monitoring, Military) stopped 15px
+    short of both edges in black strips: the scroller was narrower than the phone and cut them. It must span the phone, with the page
+    label still in line with the page."""
+    for pg in ('install', 'nrg', 'monitoring'):
+        pitch(page, pg, 2500)
+        bad = page.evaluate("""pg => { const s = document.getElementById('screen').getBoundingClientRect(), p = document.getElementById('p-' + pg).getBoundingClientRect(), g = document.querySelector('#gTitle span').getBoundingClientRect();
+          if (s.left > 1 || s.right < innerWidth - 1) return 'the photo is cut at ' + Math.round(s.left) + ' and ' + Math.round(s.right) + ' of ' + innerWidth;
+          if (Math.abs(p.left + p.right - innerWidth) > 2) return 'the page is off centre'; if (g.width && g.left < p.left + 30) return 'the page label left the page margin'; }""", pg)
+        if bad: return f'{pg}: {bad}'
+    return None
+
+
 @guard('ipad-portrait')
 def smart_hub_history_pill_clears_the_list_upright(page):
     """2026-12-28: upright iPad with the side bar hidden, Smart Hub > History: the Historical / What's New / Internet Outage pill covered
