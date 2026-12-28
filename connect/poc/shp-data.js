@@ -309,11 +309,13 @@
     socPost: function (a) { var l = get('soc', []); a.id = 's' + Date.now(); a.created_at = new Date().toISOString(); l.push(a); put('soc', l); return Promise.resolve(a); },
     socDel: function (id) { put('soc', get('soc', []).filter(function (x) { return x.id !== id; })); return Promise.resolve(); },
     socLay: function () { return Promise.resolve(get('soclay', {})); },
-    resList: function () { return Promise.resolve(get('resl', [])); },
-    resSave: function (a) { var l = get('resl', []), o = a.id ? l.filter(function (x) { return x.id === a.id; })[0] : null;
+    /* (the private claude.ai copy has no server: it reads the list tools/artifact-sync.sh puts beside it, connect/res/resources.json) */
+    resList: function () { var l = get('resl', null); if (l || !/(^|\.)claudeusercontent\.com$/.test(location.hostname)) return Promise.resolve(l || []);
+      return fetch('connect/res/resources.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }); },
+    resSave: function (a) { var l = get('resl', null) || get('res', []), o = a.id ? l.filter(function (x) { return x.id === a.id; })[0] : null;
       if (o) { o.data = a.data; o.ord = a.ord; o.updated_at = new Date().toISOString(); } else { o = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), sec: a.sec, kind: a.kind, data: a.data, ord: a.ord, updated_at: new Date().toISOString() }; l.push(o); }
       put('resl', l); return Promise.resolve(o); },
-    resDel: function (id) { put('resl', get('resl', []).filter(function (x) { return x.id !== id; })); return Promise.resolve(); },
+    resDel: function (id) { put('resl', (get('resl', null) || get('res', [])).filter(function (x) { return x.id !== id; })); return Promise.resolve(); },
     /* Contacts > Corporate edits (this device only without a server): [{ id, data, ord, hidden }] */
     ccList: function () { return Promise.resolve(get('ccl', [])); },
     ccSave: function (rows) { var l = get('ccl', []), by = {}; l.forEach(function (x) { by[x.id] = x; });
