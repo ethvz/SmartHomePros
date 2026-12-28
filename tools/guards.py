@@ -1258,6 +1258,26 @@ def control_b_hides_and_shows_the_side_bar(page):
     return None
 
 
+@guard('desktop ipad iphone')
+def desktop_contacts_is_a_list_with_the_team_beside_it(page):
+    """Dec 28 2026: on a computer Contacts is a list with the open team beside it: arrows move through it, a row's buttons show whole
+    under the mouse, its edge drags wider. A phone or an iPad keeps the cards and never loads any of it."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4000)
+    touch = page.evaluate("() => navigator.maxTouchPoints > 0")
+    page.evaluate("() => window.shpcContacts.open()"); page.wait_for_timeout(1500)
+    if touch: return 'a touch device loaded the desktop files' if page.evaluate("() => !!document.querySelector('.dk-d, script[src*=\"connect/desk/\"], link[href*=\"connect/desk/\"]')") else None
+    N = "() => (document.querySelector('.dk-d h3') || {}).textContent || ''"; a = page.evaluate(N)
+    if not a: return 'no team is open beside the list'
+    page.keyboard.press('ArrowDown'); page.wait_for_timeout(400)
+    if page.evaluate(N) in ('', a): return 'the down arrow did not move to the next team'
+    page.locator('.mc-c:not([hidden])').nth(4).hover(); page.wait_for_timeout(400)
+    if page.evaluate("""() => { const c = document.querySelectorAll('.mc-c:not([hidden])')[4], b = c.querySelector('.mc-bs').getBoundingClientRect(), x = [...c.querySelectorAll('.mc-b')].map(e => e.getBoundingClientRect());
+      return !x.length || x.some(r => r.width < 30 || r.right > b.right + 1 || r.left < b.left - 1); }"""): return "a row's buttons are cut off under the mouse"
+    b = page.locator('.dk-h').bounding_box(); page.mouse.move(b['x'] + 7, b['y'] + 150); page.mouse.down(); page.mouse.move(b['x'] + 87, b['y'] + 150, steps=4); page.mouse.up(); page.wait_for_timeout(200)
+    if page.locator('.dk-h').bounding_box()['x'] < b['x'] + 60: return 'dragging the edge did not make the list wider'
+    return None
+
+
 @guard('desktop desktop-big')
 def desktop_bar_has_words_and_stays_put(page):
     """Ethan, Dec 28 2026: a computer gets the side bar with words. The same box and the same button spots in all three apps, nothing cut

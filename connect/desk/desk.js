@@ -265,7 +265,7 @@
     if (ks) return closeKeys(); closeAll(); hidePv(true); K.embClose();
     var L = [['Go to', mains().map(function (k, i) { return [mainInfo(k).n, String(i + 1)]; })],
       ['Anywhere', [['Search', CMD + 'K'], ['Side bar: words or icons', CTL('B')], ['Dashboard', CTL('D')], ['Fast Pitch', CTL('P')], ['Fast Recruit', CTL('R')], ['Close or go back', 'esc'], ['This list', '?']].filter(function (r) { return !(r[0] === 'Dashboard' && K.nodash) && !(r[0] === 'Fast Pitch' && K.off('pitch')) && !(r[0] === 'Fast Recruit' && K.off('recruit')); })],
-      ['In a page', [['Next or previous section', '\u2191 \u2193'], ['Next or previous tab', '\u2190 \u2192']]]];
+      ['In a page', [['Next or previous section', '\u2191 \u2193'], ['Next or previous tab', '\u2190 \u2192'], ['Move through a list', '\u2191 \u2193'], ['Close a Tool', 'esc']]]];
     ks = document.createElement('div'); ks.className = 'shpd-ov'; ks.innerHTML = '<div class="shpd-keys" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts"><div class="shpd-kh"><h3>Keyboard shortcuts</h3><button type="button" class="shpd-b" aria-label="Close">' + IC.x + '</button></div><div class="shpd-kg">' + L.map(function (g) { return '<div><div class="shpd-l">' + g[0] + '</div>' + g[1].map(function (r) { return '<p><span>' + esc(r[0]) + '</span>' + key(r[1]) + '</p>'; }).join('') + '</div>'; }).join('') + '</div></div>';
     document.body.appendChild(ks); ks.addEventListener('click', function (e) { e.stopPropagation(); if (e.target === ks || e.target.closest('button')) closeKeys(); }); ks.querySelector('button').focus();
   }

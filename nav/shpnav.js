@@ -1231,6 +1231,10 @@
      iPhones never match: they all report touch points. deskW: its width, 72 when closed to icons (shpc_deskmin) */
   var deskBad = false;
   function deskOn() { return !deskBad && TOPWIN && !IPH && !navigator.maxTouchPoints && innerWidth >= 1000 && !!window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches; }
+  /* the Dashboard's Tools on a computer (Contacts as a list, right-click menus, large monitors), also inside the frame that shows a Tool over an app */
+  if (APP === 'home' && !IPH && !navigator.maxTouchPoints && innerWidth >= 900 && !/[?&]peek\b/.test(location.search) && window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) (function () {
+    var l = document.createElement('link'), t = document.createElement('script'); l.rel = 'stylesheet'; l.href = ROOT + 'connect/desk/tools.css' + cmVer(); t.src = ROOT + 'connect/desk/tools.js' + cmVer(); t.async = true;
+    l.onload = function () { document.head.appendChild(t); }; document.head.appendChild(l); })();
   function deskMin() { try { return localStorage.getItem('shpc_deskmin') === '1'; } catch (e) { return false; } }
   function deskW() { return deskMin() ? 72 : innerWidth >= 1680 ? 264 : 232; }
   function deskSync(on) {
