@@ -58,8 +58,12 @@ const THP = { duo: 'duo2', save: 'life_half', simple: 'l45', ciq: 'l45', sys: 's
 items.therm.hl = { t: 'list', f: THF.map(([i, t, h, p, k]) => [ic(IP, i), t, h, p, `${P}th/${THP[k]}.webp?v=211`, null]) };
 /* Smart Lock and Vivint App: Pitch's own section pictures (1376 x 964), the feature buttons at the same spots */
 items.lock.pos = '80% 50%'; items.lock.up = 1;   /* (upright cards crop the photo's sides: keep the lock, on its right, whole) */
-items.lock.hl = { t: 'stage', img: [0, 1, 2, 3, 4].map(i => `${P}p/l${i}.webp?v=176`), hot: [368, 528, 688, 848, 1006].map(x => [x - 70, 795, 140, 146]) };
-items.app.hl = { t: 'stage', img: APPF.map((_, i) => `${P}p/app_${i}.webp?v=176`), hot: APPF.map((_, i) => [860 + (i % 3) * 160 - 70, 258 + Math.floor(i / 3) * 163 - 70, 140, 140]), lab: APPF };
+items.lock.hl = { t: 'stage', img: [0, 1, 2, 3, 4].map(i => `${P}p/l${i}.webp?v=176`), hot: [368, 528, 688, 848, 1006].map(x => [x - 70, 795, 140, 146]),
+  lab: ['One Touch Lock and Arm', 'Unlock to Disarm', 'Remote Control', 'SmartActions', 'Colors'], ic: ['touch', 'lock', 'remote', 'calendar', 'palette'].map(k => ic(LI, k)),
+  crop: [[80, 190, 1260, 605], [80, 190, 1260, 605], [170, 110, 950, 685], [480, 55, 405, 735], [60, 215, 1255, 470]] };   /* crop: the part of each picture without its drawn buttons (upright phones show that part big, with real buttons under it) */
+items.app.hl = { t: 'stage', img: APPF.map((_, i) => `${P}p/app_${i}.webp?v=176`), hot: APPF.map((_, i) => [860 + (i % 3) * 160 - 70, 258 + Math.floor(i / 3) * 163 - 70, 140, 140]), lab: APPF,
+  ic: ['person', 'film', 'sparkle', 'moon', 'house', 'search', 'palette', 'energy', 'touch', 'shieldok', 'sliders', 'clips'].map(k => ic(LI, k)), crop: APPF.map(() => [196, 26, 474, 916]),
+  note: APPF.map((_, i) => i < 3 ? 'Requires Playback & Premium Video' : i === 5 ? 'Coming soon' : '') };
 /* Smart Hub: the What's New & Improved pictures (stills, no emulator) */
 const TH = [['wn0', 'Live Video & Two-Way Talk'], ['wn1', 'Weather Forecasts'], ['wn2', 'Customizable Always-on Touchscreen Display'], ['wn3', 'Photo Frame']];
 const FT = [['Always-Ready Command Center', 'Control, monitor, and get help from one place.'], ['Security Sensor Alerts', 'Audible notifications for opened doors and windows'], ['Install Anywhere', 'Wall or tabletop mount'], ['Most Powerful Security Panel', 'Up to a 4x faster CPU'], ['Always Connected', 'Cellular and battery backup'], ['Quick Emergency Assistance', 'Connect with 24/7 monitoring support.'], ['Future-Proof', 'Keeps getting new features through software updates']];

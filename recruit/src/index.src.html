@@ -7591,6 +7591,8 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   #frpd .st-w img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.3s ease; }
   #frpd .st-w img.on { opacity: 1; }
   #frpd .st-w button { position: absolute; padding: 0; border: 0; background: none; border-radius: 16px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  #frpd .st-c { display: contents; }
+  #frpd .sth .hl-l { display: none; }
   /* Highlights, grid (Smart Hub): the What's New pictures */
   #frpd .gd-h { position: absolute; left: 5cqw; top: 9cqh; margin: 0; font-size: clamp(26px, 3.8cqw, 48px); font-weight: 600; letter-spacing: -0.015em; color: #fff; }
   #frpd .gd { position: absolute; left: 5cqw; right: 5cqw; top: 24cqh; bottom: 6cqh; display: grid; grid-template-columns: 1fr 1fr; gap: 0 4cqw; }
@@ -7633,6 +7635,20 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   }
   @container (max-aspect-ratio: 3 / 4) and (max-height: 780px) { #frpd .hl-r { height: 33cqh; } }   /* (smaller upright cards, e.g. the opened iPhone Duo: clear of the buttons) */
   @container (max-aspect-ratio: 1 / 2) { #frpd .hl-r { top: 22cqh; height: 31cqh; } }   /* (phone upright: the feature buttons need the room) */
+  /* upright phones: the whole picture shrank to a strip nobody could read, so the product part fills the width and its features are real buttons */
+  @container (max-aspect-ratio: 3 / 4) and (max-width: 500px) {
+    #frpd .sth .hl-l { display: flex; }
+    #frpd .sth .hl-p { min-height: 0; }
+    #frpd .st-w { left: 5cqw; width: 90cqw; top: 21cqh; height: calc(73cqh - var(--stR) * 64px); aspect-ratio: auto; transform: none; }
+    #frpd .st-w button { display: none; }
+    #frpd .st-c { display: block; position: absolute; left: 50%; top: 50%; width: min(90cqw, calc((73cqh - var(--stR) * 64px) * var(--ar))); aspect-ratio: var(--ar); transform: translate(-50%, -50%); overflow: hidden; pointer-events: none; }
+    #frpd .st-c img { inset: auto; left: var(--ix); top: var(--iy); width: var(--iw); height: auto; }
+  }
+  /* sideways phones: the wide clip (Smart Hub) stands right of the headline instead of under it, fading into the card */
+  @container (min-aspect-ratio: 2 / 1) {
+    #frpd .ov.fw .ov-m { left: 32cqw; width: 68cqw; object-position: 50% 42%; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26%); mask-image: linear-gradient(90deg, transparent 0, #000 26%); }
+    #frpd .ov.fw .ov-t { width: 46cqw; }
+  }
   /* phones: nearly the whole screen, clear of the notch and the home bar */
   @media (max-width: 599px), (max-height: 499px) {
     /* (the card ends above Fast Recruit's tab bar / footer row, measured on open as --fdB, so their words never peek out under its edge) */
@@ -7676,7 +7692,9 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
         h.f.map((f, i) => `<button type="button" data-fdf="${i}">${ico(f[0])}<span>${f[1]}</span></button>`).join('') + `</div></div>` +
         `<div class="hl-r"><div class="hl-pa">${pics.map(u => `<img class="hl-pic" src="${u}" data-u="${u}" alt="" loading="lazy">`).join('')}</div><div class="hl-ph iph"><video muted playsinline loop preload="none"></video><i class="iph-b b1"></i><i class="iph-b b2"></i><i class="iph-b b3"></i><i class="iph-b b4"></i><i class="iph-b b5"></i><i class="iph-f"></i><i class="iph-di"></i></div></div></section>`;
     }
-    if (h.t === 'stage') return `<section class="hl"><div class="st-w">${h.img.map((u, i) => `<img src="${u}" alt=""${i ? ' loading="lazy"' : ' class="on"'}>`).join('')}` +
+    if (h.t === 'stage') return `<section class="hl sth" style="--stR:${Math.ceil(h.img.length / 3)}"><div class="hl-l"><div class="eb">Highlights</div><h2 class="hl-h"></h2><p class="hl-p"></p><div class="hl-b">` +
+        h.lab.map((t, i) => `<button type="button" data-fdf="${i}">${ico(h.ic[i])}<span>${t}</span></button>`).join('') + `</div></div>` +
+      `<div class="st-w">${h.img.map((u, i) => { const [x, y, w, ht] = h.crop[i]; return `<span class="st-c" style="--ar:${(w / ht).toFixed(4)};--iw:${(137600 / w).toFixed(2)}%;--ix:${(-100 * x / w).toFixed(2)}%;--iy:${(-100 * y / ht).toFixed(2)}%"><img src="${u}" alt=""${i ? ' loading="lazy"' : ' class="on"'}></span>`; }).join('')}` +
       h.hot.map(([x, y, w, ht], i) => `<button type="button" data-fds="${i}" aria-label="${h.lab ? esc(h.lab[i]) : 'Feature ' + (i + 1)}" style="left:${x / 13.76}%;top:${y / 9.64}%;width:${w / 13.76}%;height:${ht / 9.64}%"></button>`).join('') + `</div></section>`;
     return `<section class="hl gdw"><h2 class="gd-h">${h.h}</h2><div class="gd"><div class="gd-pics">${h.pics.map(([u, t]) => `<div><img src="${u}" alt="" loading="lazy">${t}</div>`).join('')}</div>` +
       `<div class="gd-pts">${h.pts.map(([u, t, d]) => `<div><img src="${u}" alt=""><span><b>${t}</b>${d}</span></div>`).join('')}</div></div></section>`;
@@ -7684,7 +7702,8 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   /* a feature button: its headline, its picture, its app clip */
   function pick(i, first) {
     const p = data.items[key], h = p.hl; if (!box) return;
-    if (h.t === 'stage') { box.querySelectorAll('.st-w img').forEach((im, j) => im.classList.toggle('on', j === i)); return; }
+    if (h.t === 'stage') { box.querySelectorAll('.st-w img').forEach((im, j) => im.classList.toggle('on', j === i)); box.querySelectorAll('.sth .hl-b button').forEach((b, j) => b.classList.toggle('on', j === i));
+      box.querySelector('.sth .hl-h').textContent = h.lab[i]; box.querySelector('.sth .hl-p').textContent = (h.note && h.note[i]) || ''; return; }
     if (h.t !== 'list') return; const f = h.f[i], sec = box.querySelector('.hl'); if (!f || !sec) return;
     sec.querySelectorAll('.hl-b button').forEach((b, j) => b.classList.toggle('on', j === i));
     const txt = () => { sec.querySelector('.hl-h').innerHTML = f[2]; sec.querySelector('.hl-p').innerHTML = f[3]; sec.classList.remove('sw'); };

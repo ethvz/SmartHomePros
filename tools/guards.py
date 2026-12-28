@@ -284,6 +284,29 @@ def recruit_calculator_boxes_show_the_number_they_use(page):
         if g != want: return f'Year 2 total downline: typed "{v}", the box shows "{g}", not {want}'
 
 
+@guard('iphone iphone-landscape')
+def recruit_product_popup_reads_on_phones(page):
+    """2026-12-28: Products pop-up on an iPhone: Smart Lock's and Vivint App's Highlights shrank to a strip with 3pt labels (upright), and
+    Smart Hub's headline was drawn over the hub's screen (sideways)."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#products'); page.wait_for_function("() => window.FRPD && window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(1500)
+    if page.viewport_size['width'] > page.viewport_size['height']:
+        page.evaluate("() => FRPD.open('shp2')"); page.wait_for_timeout(1800)
+        return page.evaluate("""() => { const v = document.querySelector('#frpd .ov-m').getBoundingClientRect(), h = document.querySelector('#frpd .ov-t h1'), r = document.createRange(); r.selectNodeContents(h);
+          const s = Math.max(v.width / 1376, v.height / 1032), hub = v.left + (v.width - 1376 * s) / 2 + .27 * 1376 * s, t = Math.max(...[...r.getClientRects()].map(q => q.right));   // (the hub's left edge in the clip)
+          return t > hub ? 'the headline runs ' + Math.round(t - hub) + 'px over the hub' : null; }""")
+    for k in ('lock', 'app'):
+        page.evaluate("k => FRPD.open(k)", k); page.wait_for_timeout(1500)
+        m = page.evaluate("""async () => { const i = document.querySelector('#frpd .fd-in'), s = i.querySelector('.hl'), w = ms => new Promise(r => setTimeout(r, ms)); i.scrollTo(0, s.offsetTop); await w(500);
+          const b = [...s.querySelectorAll('.hl-b button')].filter(x => x.offsetWidth); if (b.length < 5) return 'no feature buttons'; const cd = document.querySelector('#frpd .fd-cd').getBoundingClientRect();
+          for (const x of b) { x.click(); await w(60); const im = s.querySelector('.st-w img.on').closest('.st-c').getBoundingClientRect(), q = b[0].getBoundingClientRect();
+            if (parseFloat(getComputedStyle(x).fontSize) < 10 || !x.textContent.trim()) return 'a feature name is too small';
+            if (im.width < 60 || (im.width < cd.width * .8 && im.height < cd.height * .25)) return 'the picture is only ' + Math.round(im.width) + 'x' + Math.round(im.height);
+            if (im.bottom > q.top + 1 || im.top < s.querySelector('.hl-h').getBoundingClientRect().bottom - 1) return x.textContent + ': the picture runs into the words or buttons'; }
+          return null; }""")
+        if m: return k + ': ' + m
+        page.evaluate("() => FRPD.close()"); page.wait_for_timeout(500)
+
+
 @guard('iphone-landscape')
 def recruit_half_photos_fade_in_on_sideways_iphones(page):
     """2026-12-17: Fast Recruit > Environment on an iPhone held sideways: the team photo on the right half began in a hard straight
