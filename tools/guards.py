@@ -4123,17 +4123,18 @@ def pitch_rebuilt_pages_stay_live_pieces(page):
 
 
 @guard()
-def every_offline_file_exists_and_the_spotlight_clip_is_saved(page):
+def every_offline_file_exists_and_the_page_clips_are_saved(page):
     """2026-12-28: pitch/offline.json still named assets/ocm/spotv3.mp4 after the page moved to spotv4.mp4, so the Outdoor Camera Pro
-    spotlight clip was never saved and did not play without signal. Every file the offline download asks for must exist, and the clip the
-    page really plays must be on the list with its fingerprint."""
+    spotlight clip was never saved and did not play without signal; the Smart Hub's alarm sound was missing from the list too. Every file the
+    offline download asks for must exist, and every video or sound the page names must be on the list with its fingerprint."""
     r = page.request.get(sweep.BASE + 'pitch/offline.json').json(); root = sweep.ROOT / 'pitch'
     gone = [f for f in r['files'] if not (root / f.split('?')[0]).is_file()]
     if gone: return 'the offline download asks for files that do not exist: ' + ', '.join(gone[:4])
-    pitch(page, 'home', 2500)
-    clip = page.evaluate("() => { const v = document.querySelector('#ocmSv'); return v && (v.dataset.lsrc || v.getAttribute('src')); }")
-    if not clip: return 'the Outdoor Camera Pro spotlight clip was not found on the page'
-    if clip not in r['files'] or not r['h'].get(clip): return 'the spotlight clip the page plays (%s) is not in the offline download' % clip
+    text = page.request.get(sweep.BASE + 'pitch/index.html').text()
+    clips = sorted({m for m in re.findall(r'assets/[\w./-]+\.(?:mp4|m4a|mp3)', text)})
+    if not any('ocm/spotv' in c for c in clips): return 'the Outdoor Camera Pro spotlight clip was not found on the page'
+    left = [c for c in clips if c not in r['files'] or not r['h'].get(c)]
+    if left: return 'the page plays clips the offline download does not save: ' + ', '.join(left[:4])
     return None
 
 
