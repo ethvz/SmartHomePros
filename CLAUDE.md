@@ -262,16 +262,23 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   add in the app, minus ones removed there (rpc `shp_cal_feed`). After editing EVENTS in `index.html` run `python3 tools/ics.py`
   (writes cal-base.json and the old static `connect/shp.ics`).
 - `tools/hub.py` + `tools/hub/` - the private claude.ai artifact **"SHP Design Hub"** (was "Smart Home Pros";
-  https://claude.ai/artifact/Te4syByxZ1wBLsGHmGYf63): one page (`tools/hub/index.html`) with a Demo at every iPhone / Duo / iPad / computer size, Tasks,
-  Released and not, the next hand-over package, the design system, Plans and About (what is left out for space). The app sits in `app/` in three
-  versions: live (origin/main), not released (`*.next.*`: main + every open pull request that merges cleanly) and last package (`*.given.*`).
+  https://claude.ai/artifact/Te4syByxZ1wBLsGHmGYf63): one page (`tools/hub/index.html`): Demo, Tasks, Decisions, Not published, the hand-over page, Design
+  system, Plans, About. The app sits in `app/` in three versions, named in the demo **Given to <person>** (`*.given.*`, the last hand-over),
+  **GitHub link** (origin/main) and **Not published** (`*.next.*`: main + `BRANCHES` + every open pull request that merges cleanly, except `LEAVE_OUT` in hub.py).
+  Ethan (2026-12-28): unreleased pages taken off the GitHub link stay in Not published.
   `tools/art.py` packs each one (pictures in `packs/*.jpg`; caps 512 files / 256 MiB, the build stops above them). hub.py works in `~/.shp-hub/`.
-  What shipped, what is waiting, what changed since the package and what is missing are worked out at each build: never type them in.
-  **When Ethan says he shared new files:** add an entry at the top of `tools/hub/handoffs.json` (commit, version, date), build, publish.
-  `tools/hub/tasks.json`: a task is live by its `pr` / `v`, done only by Ethan's own check in the hub (kept in the artifact's db, collection `hub`).
-  New hub features go at the top of `tools/hub/log.json`.
-  Private text (who the package went to, plans, Resources) comes from `.git/shp-hub-private/` and `.git/shp-artifact-resources.json` on Ethan's Mac:
-  never in this public repo, and publish from the Mac so it stays in.
+  What shipped, what is waiting, what changed since the hand-over and what is missing are worked out at each build: never type them in.
+  - **What's new** is written by the build (`news.json`, never by hand; commit it with the manifest). New hub features go at the top of `tools/hub/log.json`;
+    the build stops if the hub's page changed and nothing was added (`HUB_NOTHING_NEW=1` for an invisible fix).
+  - **Tasks** (`tasks.json`): a commit body line `Hub-Task: <ids>` starts them, `Hub-Proof: <what was checked>` under it finishes them, `Hub-Go: <place>` is where a
+    tap on the change goes. Ethan's own checks, wish list and flagged screens live in the artifact's db, collection `hub`: read them before each update.
+    `decisions.json` holds the questions for him. Never ask there about earnings figures, stats or claims (he brings data up himself).
+  - **Hand-overs** (`handoffs.json`: commit, version, date, what was in it, prompts): new entry at the top the day Ethan asks for files; he sends them the same day.
+  - **Demo**: a canvas (`cam`: the wheel zooms, empty space drags; over a device both belong to the app). `SPEC` = each screen's size and safe areas, `BODY` = the device around it
+    (from Xcode's DeviceKit and simulator profiles), `ios()` = clock, signal, battery and home bar. Devices never come closer than `MARG`. `sync.js` keeps compared
+    screens on the same page, menu and scroll; `shot.js` draws a flagged screen's picture. Buttons never move when an option is picked.
+  - Private: `~/.shp-hub/owner/*.json` (plans, decisions, news) goes into the db as `owner/<name>` (owner only), not in a file; `.git/shp-hub-private/` (the person's name) and
+    `.git/shp-artifact-resources.json` on Ethan's Mac: never in this public repo, and publish from the Mac so it stays in.
   The owner wants every change mirrored there: `tools/artifact-sync.sh` (a Stop hook in `.claude/settings.json`) blocks the end of a turn while it is
   out of date. Then: `bash tools/artifact-sync.sh build` (about 40 s, lists changed files), publish those files, `bash tools/artifact-sync.sh mark`.
   Publish only changed files and never pass `capabilities`.
