@@ -6075,7 +6075,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
         const a = -K * x - C * v; v += a * dt; const x0 = x; x += v * dt;
         if (x0 !== 0 && Math.sign(x) !== Math.sign(x0)) { x = 0; v = 0; }   // (never past the section edge: a flick's carry-over used to swing the page past it and back)
         sc.scrollTop = to + x;
-        if (Math.abs(x) < Math.max(0.5, tol() * 0.4) && Math.abs(v) < 8) { sc.scrollTop = to; sc.style.overflowY = ''; sc.style.scrollBehavior = ''; springing = false; anim = 0; sc.__springTgt = null; sc.__retarget = null; landed = to; landT = performance.now(); return; }
+        if (Math.abs(x) < Math.max(0.5, tol() * 0.4) && Math.abs(v) < 8) { sc.scrollTop = to;
+          if (PHONE) { const px = 1 / (scale || 1), g = sc.scrollTop; if (to - g > 1.5 * px) { sc.scrollTop = to + .6 * px; if (Math.abs(sc.scrollTop - to) > to - g) sc.scrollTop = to; } }   // (Safari rounds a scaled page's scroll down, up to 5 screen pixels: a strip of the section above stayed in view)
+          sc.style.overflowY = ''; sc.style.scrollBehavior = ''; springing = false; anim = 0; sc.__springTgt = null; sc.__retarget = null; landed = to; landT = performance.now(); return; }
         anim = requestAnimationFrame(step);
       };
       // (scrolling stays locked until the spring lands, so leftover momentum can't push it past the section edge afterwards)
