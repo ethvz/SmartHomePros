@@ -68,6 +68,20 @@ def pitch_home_tiles_clear_the_notch_sideways(page):
     return None
 
 
+@guard('ipad-portrait')
+def smart_hub_history_pill_clears_the_list_upright(page):
+    """2026-12-28: upright iPad with the side bar hidden, Smart Hub > History: the Historical / What's New / Internet Outage pill covered
+    the list's last two rows. With the bar open or hidden the pill must sit under the last row and above the footer."""
+    for rail in ('off', 'on'):
+        page.add_init_script("try{localStorage.setItem('shpc_rail','%s')}catch(e){}" % rail)
+        page.goto('about:blank'); pitch(page, 'hub/hist', 4500)
+        bad = page.evaluate("""() => { const p = document.querySelector('#hbScroll .hb3pill').getBoundingClientRect();
+          const e = Math.max(...[...document.querySelectorAll('#hbHist .hbt > *')].filter(x => x.offsetWidth).map(x => x.getBoundingClientRect().bottom));
+          if (p.top < e + 4) return 'the pill starts at ' + Math.round(p.top) + ', the list ends at ' + Math.round(e); if (p.bottom > innerHeight - 70) return 'the pill runs into the footer'; }""")
+        if bad: return f'side bar {rail}: {bad}'
+    return None
+
+
 # ---- (end of the 2026-12-28 Fast Pitch guards) ----
 
 @guard('ipad ipad-portrait iphone')
