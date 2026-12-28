@@ -1821,11 +1821,12 @@ body.pkon #bar{z-index:61!important}
 /* ===== Compatibility: live gray tiles (the Packages tile), By panel | By sensor; the detail card is #m-compat ===== */
 #p-compat{background:#000!important}
 .cpx{position:absolute;left:60px;right:60px;top:26px;height:918px;display:flex;flex-direction:column}
-.cmp-h{flex:none;display:flex;align-items:center;gap:24px;height:76px}
+.cmp-h{flex:none;display:flex;align-items:center;gap:24px;height:92px}
 .cmp-h h2{margin:0;font-size:54px;font-weight:600;letter-spacing:-1.4px;line-height:1;white-space:nowrap}
 .cmp-key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-left:auto;font-size:15px;letter-spacing:-.2px;color:#c7c7cc}
 .cmp-key span{display:flex;align-items:center;gap:7px;white-space:nowrap}
 .cmp-key .cmp-nt{flex-basis:100%;white-space:normal;color:#a1a1a6}.cmp-top p.cmp-nt{color:#a1a1a6;margin-top:4px}
+.cmp-key .cmp-pn{color:#fff;font-weight:500}
 .cmp-d{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
 .cpx [data-c],.cmp-card [data-c],.cmp-key [data-c]{--c:#8e8e93}
 :is(.cpx,.cmp-card) [data-c=ok]{--c:rgb(5,229,175)}:is(.cpx,.cmp-card) [data-c=tr]{--c:rgb(223,255,26)}:is(.cpx,.cmp-card) [data-c=hw]{--c:#ff9f43}:is(.cpx,.cmp-card) [data-c=no]{--c:#ff5a5f}
@@ -1888,7 +1889,7 @@ body.pkon #bar{z-index:61!important}
 #stage.phl :is(.cmp-x,.cmp-bk){width:72px;height:72px;top:18px}#stage.phl .cmp-bk{right:106px}#stage.phl .cmp-top{padding:20px 200px 14px 34px}#stage.phl .cmp-top .cmp-i{height:112px}#stage.phl .cpx .pk-tog button{font-size:19px}
 html.shpn-hasrail:not(.shpn-railon):not(.pp):not(.ipp) .cpx{top:40px;height:904px}   /* (side bar hidden: clear of the Back button) */
 /* upright iPad */
-html.ipp #p-compat .cpx{left:40px;right:40px;top:calc(var(--ippT,96px) - 14px);height:calc(var(--H,1485px) - var(--ippT,96px) - var(--ippFoot,84px) + 4px)}
+html.ipp #p-compat .cpx{left:var(--cpl);right:40px;top:calc(var(--ippT,96px) - 14px);height:calc(var(--H,1485px) - var(--ippT,96px) - var(--ippFoot,84px) + 4px)}
 html.ipp .cmp-h{flex-wrap:wrap;height:auto;gap:14px 24px}
 html.ipp .cmp-h .pk-tog{margin-left:auto}
 html.ipp .cmp-key{order:3;width:100%;margin:0;font-size:17px;gap:6px 24px}
@@ -1915,6 +1916,56 @@ html.pp .cmp-x,html.pp .cmp-bk{width:64px;height:64px}html.pp .cmp-bk{right:98px
 html.pp .cmp-body{padding:0 20px 26px}html.pp .cmp-r{grid-template-columns:minmax(0,1fr)}html.pp .cmp-r h4,html.pp .cmp-body h4{margin:8px 8px 12px;font-size:23px}
 html.pp .cmp-r>div,html.pp .cmp-w{grid-template-columns:repeat(3,minmax(0,1fr))}
 html.pp .cmp-card button.cmp-t{height:214px}html.pp .cmp-f{font-size:18px;margin:16px 8px 0}
+/* Compatibility for every brand (Ethan 2026-12-27): one screen per section (.cpn) in one scroller (.cpS), the sensors first, then a section
+   per brand (.cpb): logo, answer, product pictures, what it does | good to know. The section pill is the product pages' own (#barRight) */
+.cpS{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-y}
+.cpS{scroll-snap-type:y mandatory}.cpn{scroll-snap-align:start}.cpS .cmp-s{overscroll-behavior:auto}   /* (the sensor list hands a swipe past its end to the sections) */
+.cpS::-webkit-scrollbar{display:none}
+#p-compat{--cpl:max(60px,calc(116px - var(--gx,0px)))}
+.cpn{position:relative;min-height:100%;box-sizing:border-box}.cpn[data-t=sensors]{height:100%}
+.cpS .cpx{left:var(--cpl)}
+.cpb{display:flex;flex-direction:column;padding:26px 60px 104px var(--cpl)}
+.cpb-h{flex:none;display:flex;align-items:center;gap:20px;min-height:76px}
+.cpb-l{flex:none;width:60px;height:60px;display:grid;place-items:center;color:#fff}.cpb-l svg{width:100%;height:100%}
+.cpb-h h2{margin:0;font-size:54px;font-weight:600;letter-spacing:-1.4px;line-height:1.02}
+.cpb-h em{display:flex;align-items:center;gap:10px;margin-left:auto;font-style:normal;font-size:22px;font-weight:600;letter-spacing:-.3px;color:var(--c);white-space:nowrap}
+.cpb-h em .cmp-d{width:13px;height:13px}
+:is(.cpb,.cpt) [data-c=ok],.cpb [data-c=ok]{--c:rgb(5,229,175)}.cpb [data-c=lim]{--c:rgb(223,255,26)}.cpb [data-c=no]{--c:#ff5a5f}
+.cpb-p{flex:none;margin:8px 0 0;max-width:1040px;font-size:23px;line-height:1.35;letter-spacing:-.3px;color:#c7c7cc}
+.cpt{flex:1;min-height:230px;max-height:460px;margin-top:22px;display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:12px}
+.cpt>div{display:flex;flex-direction:column;align-items:center;min-width:0;border-radius:28px;background:linear-gradient(180deg,#17171a,#0d0d0f);padding:24px 14px 18px;box-sizing:border-box}
+.cpt .cmp-i{min-height:120px}.cpt .cmp-i img{max-width:86%}
+.cpt b{margin-top:14px;font-size:20px;font-weight:600;letter-spacing:-.3px;line-height:1.15;text-align:center}
+.cpt small{margin-top:4px;font-size:16px;line-height:1.25;color:#a1a1a6;text-align:center;text-wrap:balance}
+.cpt small[data-c]{color:var(--c);font-weight:500}
+.cpt .cut img{-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.cpw{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;margin-top:26px;padding:0 10px}
+.cpw h4{margin:0 0 12px;font-size:20px;font-weight:600;letter-spacing:-.3px;color:#a1a1a6}
+.cpw ul{margin:0;padding:0;list-style:none;display:grid;gap:11px}
+.cpw li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;font-size:21px;line-height:1.32;letter-spacing:-.25px;color:#fff}
+.cpw li svg{width:22px;height:22px;margin-top:1px;color:var(--vg)}.cpw .nt li{color:#d1d1d6}.cpw .nt li svg{color:#8e8e93}
+.cpb.off .cpt img{filter:grayscale(1) brightness(1.9) contrast(.8);opacity:.42}.cpb.off .cpt b{color:#8e8e93}
+.cpb.off .cpb-h em{display:none}
+.cpb-no{flex:none;margin:20px 0 0;text-align:center;font-size:60px;font-weight:600;letter-spacing:-1.8px;line-height:1.05;color:#ff5a5f}
+.cpb-no small{display:block;margin-top:8px;font-size:22px;font-weight:500;letter-spacing:-.3px;color:#a1a1a6}
+#stage.phl .cpb{padding:20px 60px 118px var(--cpl)}#stage.phl .cpt{min-height:250px}
+#stage.phl .cpw li,#stage.phl .cpt b{font-size:22px}#stage.phl .cpt small{font-size:19px}#stage.phl .cpb-p{font-size:24px}
+#stage.phl #p-compat{--cpl:60px}
+html.shpn-hasrail:not(.shpn-railon):not(.pp):not(.ipp) .cpb{padding-top:40px}
+html.ipp #p-compat{--cpl:112px}
+html.ipp .cpb{padding:calc(var(--ippT,96px) - 14px) 40px calc(var(--ippFoot,84px) + 24px) 112px}
+html.ipp .cpt{grid-template-columns:repeat(var(--ki),minmax(0,1fr));flex:none;max-height:none;grid-auto-rows:300px}
+html.ipp .cpw{grid-template-columns:minmax(0,1fr);gap:30px;margin-top:34px}html.ipp .cpw li{font-size:22px}html.ipp .cpw h4{font-size:22px}
+html.ipp .cpb-h{flex-wrap:wrap}
+html.pp #p-compat{--cpl:16px}
+html.pp .cpb{padding:calc(var(--ppNavT,84px) + 8px) 16px calc(var(--ppFoot,92px) + 30px)}
+html.pp .cpb-h{flex-wrap:wrap;gap:8px 16px;margin:0 8px}html.pp .cpb-h h2{font-size:44px;flex:1;min-width:0}html.pp .cpb-l{width:52px;height:52px}
+html.pp .cpb-h em{margin:0;width:100%;font-size:23px}
+html.pp .cpb-p{margin:12px 8px 0;font-size:22px}
+html.pp .cpt{grid-template-columns:repeat(var(--kp),minmax(0,1fr));flex:none;max-height:none;grid-auto-rows:minmax(268px,auto)}
+html.pp .cpt .cmp-i{min-height:150px}html.pp .cpt b{font-size:22px}html.pp .cpt small{font-size:19px}
+html.pp .cpw{grid-template-columns:minmax(0,1fr);gap:28px;margin-top:30px}html.pp .cpw h4{font-size:24px}html.pp .cpw li{font-size:22px;grid-template-columns:28px minmax(0,1fr)}html.pp .cpw li svg{width:26px;height:26px}
+html.pp .cpb-no{font-size:48px}html.pp .cpb-no small{font-size:22px}
 @media (prefers-reduced-motion:reduce){#p-compat.on .cmp-b,#p-compat.on .cmp-g section,#m-compat.on .cmp-card{animation:none}}
 /* pricing kit visual */
 .kit .kv{position:absolute;left:44px;top:40px;width:340px;height:270px}
@@ -2696,7 +2747,7 @@ body.hd3 #gTitle{opacity:0!important}
     </div></section>
 
     <!-- COMPATIBILITY -->
-    <section class="page" id="p-compat"><div class="cpx" id="cmp"></div></section>
+    <section class="page" id="p-compat"><div class="cpS"><div class="cpn" data-t="sensors"><div class="cpx" id="cmp"></div></div></div></section>
 
     <!-- BUYOUTS -->
     <section class="page" id="p-buyouts">
@@ -3260,14 +3311,14 @@ function show(p){ document.body.classList.toggle('ishome',p==='home'); try{ if(p
   $$('.scroll',el).forEach(s=>s.scrollTop=0);
   clearTimeout(show.__un); show.__un=setTimeout(()=>{ $$('.page:not(.on) video[src]').forEach(v=>{ if(v.closest('.page.on')) return; v.pause(); v.dataset.lsrc=v.getAttribute('src'); v.removeAttribute('src'); try{ v.load(); }catch(e){} }); },1500);   // videos on pages you left let go of their memory (iPads closed the app after a few product pages); they load again when their page opens
 }
-function go(p){ if(window.__fpOff&&__fpOff[p]) return; closeMenu(); closeModals(); if(p==='compat'){ const l=$('#cmp .cmp-s'); if(l) l.scrollTop=0; } if(p==='monitoring'){ monTab=0; const m=$('#monScroll'); if(m) m.scrollTop=0; } if(p==='hub'){Object.assign(HB,{m:HBO[0],tab:'hero',noted:false,x:0}); if($('#hbX')) hb3Set(0,false); $('#hbScroll').scrollTop=0;} if(p==='dbcp'){Object.assign(DB,{f:0,p:0,c:null,tab:'hero',noted:false,hcmp:0}); dbHist(); $('#dbScroll').scrollTop=0;} if(p==='ocp'){Object.assign(OC,{mode:'p3',tab:'hero',spot:false,light:false,deter:false,feat:0,tip:false,phone:0,spec:'f',specSpot:false,hist:null,hcmp:0,arlo:false}); $('#ocScroll').scrollTop=0; ocRender();} if(p===cur) return; if(/^(ocp|dbcp|hub|therm|monitoring|prod)$/.test(p)) window.__fresh=p; stack.push(p); show(p); }
+function go(p){ if(window.__fpOff&&__fpOff[p]) return; closeMenu(); closeModals(); if(p==='compat'){ const l=$('#cmp .cmp-s'); if(l) l.scrollTop=0; $('.cpS').scrollTop=0; } if(p==='monitoring'){ monTab=0; const m=$('#monScroll'); if(m) m.scrollTop=0; } if(p==='hub'){Object.assign(HB,{m:HBO[0],tab:'hero',noted:false,x:0}); if($('#hbX')) hb3Set(0,false); $('#hbScroll').scrollTop=0;} if(p==='dbcp'){Object.assign(DB,{f:0,p:0,c:null,tab:'hero',noted:false,hcmp:0}); dbHist(); $('#dbScroll').scrollTop=0;} if(p==='ocp'){Object.assign(OC,{mode:'p3',tab:'hero',spot:false,light:false,deter:false,feat:0,tip:false,phone:0,spec:'f',specSpot:false,hist:null,hcmp:0,arlo:false}); $('#ocScroll').scrollTop=0; ocRender();} if(p===cur) return; if(/^(ocp|dbcp|hub|therm|monitoring|prod)$/.test(p)) window.__fresh=p; stack.push(p); show(p); }
 /* deep links from What's New (Settings): #go=<page>[/<tab>] opens that page (and tab); #go=3d the 3D Home */
 function deepGo(){ const m=/^#go=([\w-]+)(?:\/([\w-]+))?$/.exec(location.hash); if(!m) return; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
   closeMenu(); closeModals();
   const tabGo=()=>{ const f=()=>{ const b=[...document.querySelectorAll('#barRight button')].find(b=>Object.keys(b.dataset).some(k=>/tab$/i.test(k)&&b.dataset[k]===m[2])); if(b) b.click(); }; if(document.documentElement.classList.contains('booting')) f(); else setTimeout(f,650); };   /* (at launch, still hidden: at once) */
   if(m[1]==='home'||m[1]==='3d'){ if(cur!=='home'){ stack.length=0; stack.push('home'); show('home'); } if(window.HOMEVIEW) HOMEVIEW(m[1]==='3d'?'3d':'grid'); return; }
   { const pi=document.querySelector('#psheet .pi[data-pk="'+m[1]+'"]'); if(pi&&!document.getElementById('p-'+m[1])){ pi.click(); if(m[2]) tabGo(); return; } }   /* a product (Smart Lock, Keypad...): as if picked in All Products */
-  go(m[1]); if(m[1]==='compat'){ setTimeout(()=>cm(m[2]==='s'?'s':'p'),0); return; } if(m[2]) tabGo(); }
+  go(m[1]); if(m[1]==='compat'){ setTimeout(()=>{ cm(m[2]==='s'?'s':'p'); if(m[2]&&m[2]!=='s') cpGo(m[2]); },0); return; } if(m[2]) tabGo(); }
 addEventListener('hashchange',deepGo); addEventListener('load',()=>setTimeout(deepGo,350)); addEventListener('DOMContentLoaded',()=>{ if(/^#go=/.test(location.hash)) deepGo(); });   /* (opened with a deep link: its page is opened while the app is still hidden at launch, not ~half a second after Home shows) */
 function back(){ if($('#m-compat.on .cmp-bk')){cmpOpen('back');return;} if($('.modal.on')){closeModals();return;} if(cur==='protection'&&$('#covTbl').style.display!=='none'){cov(false);return;}
   if(stack.length>1){stack.pop(); show(stack[stack.length-1]);} }
@@ -5433,9 +5484,8 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
    Arlo, Wyze: Ethan 2026-12-27, from the field), nor the ADT+ Base's. Smart Hub Pro 2:
    the same 345 MHz radio plus 900 MHz Z-Wave Long Range (Ethan 2026-12-27; vivint.com lists 345). Translators only take plain signals: no encrypted
    sensor, no old DSC 900 MHz, no smoke or CO. The cards never name the translator, its signals or how many: the tech
-   handles that and customers are not charged for it (Ethan 2026-12-27). Our techs use the Alula RE524X
-   (Ethan's head tech, 2026-12-27; replaces both): GE / Qolsys 319.5 and DSC 433 to 345, up to 128 sensors, one sensor brand per box (a dial;
-   manual 47-0014-00). Qolsys S sensors pass through it unencrypted (Alarm Grid). More GE / Qolsys 319.5 MHz sensors from
+   handles that and customers are not charged for it (Ethan 2026-12-27). Our techs' translator
+   (Ethan's head tech, 2026-12-27) covers GE / Qolsys and DSC, one sensor brand per box. Qolsys S sensors pass through it unencrypted (Alarm Grid). More GE / Qolsys 319.5 MHz sensors from
    Alarm Grid's product pages (2026-12-27); the S / TX-E231 models share the case, so the picture, of the plain ones. Never mark a sensor ok without a source. ===== */
 { const ST={ok:'Compatible',tr:'Translator',hw:'Takeover module',no:'Not compatible'};
   const TY=[['d','Door and window','<path d="M6 21V4.5A1.5 1.5 0 0 1 7.500 3h9A1.500 1.500 0 0 1 18 4.500V21M3 21h18M14.500 12v.6"/>'],['m','Motion','<circle cx="13" cy="4.500" r="1.800"/><path d="M8 21l3-6-2.500-3 1-5 4 1.500 2 3 3 .5M13 15l2.500 6M7 12l1-3.500 1.500-1.500"/>'],['g','Glass break','<rect x="3.500" y="3.500" width="17" height="17" rx="2.500"/><path d="M12 12l-3-8.500M12 12l8.500-3M12 12l4 8.500M12 12l-8.500 3"/>']];
@@ -5467,6 +5517,7 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
     s_ringgb:['g','Glass break','Ring','no','It only works with a Ring base station.'],s_ssgb:['g','Glass break','SimpliSafe','no','SimpliSafe says it cannot be used with other systems.'] };
   const WHY={ok:'Same 345 MHz signal as our Smart Hubs.',tr:'Usually works with our translator.',hw:'Usually works with the takeover module.',no:''};
   const NOTE='Compatibility is not guaranteed. Some providers encrypt their sensors, and some sensors may not pair even when they should.';
+  const PNT='The old panel itself is never compatible. It only shows which sensors may be.';
   const say=k=>{ const [,,,st,w]=S[k]; return st==='ok'?(w||WHY.ok):WHY[st]||w; };
   const V='vdw vmo vgb', G2='s_dw10 s_dw20r s_pir1 s_gb1', G2E=G2+' s_dw10e s_pir1e s_gb1e', HWH='s_hwdw s_hwmo s_hwgb', HWD='s_hwdw s_hwmo2 s_hwgb2', H58='s_5816 s_5811 s_5800mini s_5800pir s_5898 s_5853',
     D4='s_ws4945 s_dw4975 s_dw4917 s_ws4904p s_wls914 s_wls912l', PG='s_pg9303 s_pg9945 s_pg9914 s_pg9922', SX='s_sixct s_sixpir s_sixgb', IQ='s_iqmini s_iqdwst s_iqmotion s_iqglass', IQS='s_iqminis s_iqdws s_iqrecs s_iqmotions s_iqglasss', GE='s_60362 s_txe201 s_txe231 s_nx458 s_60807 s_60511 s_txe721 s_tx2810 s_60873 s_nx488';
@@ -5496,11 +5547,11 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
   const pg=$('#p-compat'), box=$('#cmp'), card=$('#cmCard'); let mode='p', hist=[];
   const fade=()=>[box.querySelector('.cmp-s'),card.querySelector('.cmp-body')].forEach(s=>{ if(!s) return; s.classList.remove('scr'); s.classList.toggle('scr',s.scrollHeight>s.clientHeight+4); });
   const paint=()=>{ const s=box.querySelector('.cmp-s'); s.classList.remove('scr'); s.innerHTML=mode==='p'?byP():byS(); s.scrollTop=0; fade(); };
-  const build=()=>{ if(box.firstChild) return; box.innerHTML=`<div class="cmp-h"><h2>Compatibility</h2><div class="cmp-key">${KS.map(s=>`<span data-c="${s}">${dot}${ST[s]}</span>`).join('')}<span class="cmp-nt">${NOTE}</span></div>
+  const build=()=>{ if(box.firstChild) return; box.innerHTML=`<div class="cmp-h"><h2>Sensors</h2><div class="cmp-key">${KS.map(s=>`<span data-c="${s}">${dot}${ST[s]}</span>`).join('')}<span class="cmp-nt cmp-pn">${PNT}</span><span class="cmp-nt">${NOTE}</span></div>
       <div class="pk-tog"><i></i><button class="on" data-cm="p" aria-pressed="true">By panel</button><button data-cm="s" aria-pressed="false">By sensor</button></div></div><div class="cmp-s"></div>`; paint(); };
   const X='<button class="cmp-x" data-close="m-compat" aria-label="Close">'+svg('<path d="M5 5l14 14M19 5L5 19"/>',2.4)+'</button>';
   const detail=k=>{ const bk=hist.length>1?'<button class="cmp-bk" data-cm="back" aria-label="Back">'+svg('<path d="M15 5l-7 7 7 7"/>',2.4)+'</button>':'';
-    if(P[k]){ const p=P[k]; card.innerHTML=`${X}${bk}<div class="cmp-top">${pic(k)}<div><small>${p.b}</small><h2>${p.n}</h2><p>Sensors you will usually find with it</p></div></div><div class="cmp-body">`+
+    if(P[k]){ const p=P[k]; card.innerHTML=`${X}${bk}<div class="cmp-top">${pic(k)}<div><small>${p.b}</small><h2>${p.n}</h2><p>${p.b==='Vivint'?'':'The panel itself is not compatible. '}Sensors you will usually find with it</p></div></div><div class="cmp-body">`+
         TY.map(([t,n])=>{ const l=p.x.filter(x=>S[x][0]===t).sort((a,b)=>KS.indexOf(S[a][3])-KS.indexOf(S[b][3])); return l.length?`<div class="cmp-r"><h4>${n}</h4><div>${l.map(x=>tile(x)).join('')}</div></div>`:''; }).join('')+
         (p.b==='Vivint'||p.x.every(x=>S[x][3]==='no')?'':`<p class="cmp-f">${NOTE}</p>`)+'</div>'; }
     else { const s=S[k], l=Object.keys(P).filter(x=>P[x].x.includes(k)); card.innerHTML=`${X}${bk}<div class="cmp-top" data-c="${s[3]}">${pic(k)}<div><small>${s[2]}</small><h2>${s[1]}</h2><em>${dot}${ST[s[3]]}</em><p>${say(k)}</p>${s[2]==='Vivint'||s[3]==='no'?'':`<p class="cmp-nt">${NOTE}</p>`}</div></div><div class="cmp-body">`+
@@ -5512,6 +5563,72 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
   $('#m-compat').addEventListener('click',e=>{ if(e.target.id==='m-compat') closeModals(); });   /* (its own listener: Safari sends no page-wide click for a tap on plain background) */
   new MutationObserver(()=>{ if(pg.classList.contains('on')) build(); }).observe(pg,{attributes:true,attributeFilter:['class']}); if(pg.classList.contains('on')) build();
   addEventListener('resize',()=>setTimeout(fade,350)); }
+
+/* ===== Compatibility, the other brands (Ethan 2026-12-27: every third-party device, a left menu with logos, product pictures).
+   Sources, checked 2026-12-27. Alexa: support.vivint.com Amazon Echo FAQ (ended November 4, 2025; Alexa+ "increased data access requirements") and
+   Vivint's statement on Alexa+ (GearBrain, 2025-08-28: privacy). Google: support.vivint.com Google Home FAQ + Control Vivint (arms, never disarms or
+   unlocks); no control from the Google Home app and no cameras on Google screens: Ethan. Hue: support.vivint.com Philips Hue FAQ; the Bridge
+   Pro: Ethan. Z-Wave: Ethan (any lock, light switch or thermostat), Kwikset vivint.com, Yale + Schlage GearBrain's Vivint test home, GD00Z and
+   garage FAQ support.vivint.com. Nest: support.vivint.com Nest FAQ + vivint.com. Solar: Vivint's release of 2022-11-28 (tracking only; SolarEdge where
+   Freedom Forever installed it). Reliant: reliant.com + vivint.com/nrg/reliant. myQ: support.vivint.com + myq.com (an integration fee).
+   Only claim what a source says. Solar here is energy tracking: we do not sell it. */
+{ const FI=p=>`<svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="none">${p}</svg>`, LI=(p,w=1.75)=>`<svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const LOGO={ sensors:LI('<rect x="4" y="3" width="8" height="18" rx="2"/><rect x="15.500" y="7" width="4.500" height="10" rx="1.600"/><path d="M8 7v.01"/>'),
+    google:FI('<path d="M12 0a1.44 1.44 0 0 0-.947.399L.547 10.762a1.26 1.26 0 0 0-.342.808v11.138c0 .768.53 1.292 1.311 1.292h20.968c.78 0 1.311-.522 1.311-1.292V11.57a1.25 1.25 0 0 0-.34-.804L15.68 3.097h-.001L12.947.4A1.454 1.454 0 0 0 12 0Zm0 6.727 6.552 6.456v5.65H5.446v-5.65z"/>'), hue:FI('<path stroke="currentColor" stroke-width=".7" d="M20.672 9.6c-2.043 0-3.505 1.386-3.682 3.416h-.664c-.247 0-.395.144-.395.384 0 .24.148.384.395.384h.661c.152 2.09 1.652 3.423 3.915 3.423.944 0 1.685-.144 2.332-.453.158-.075.337-.217.292-.471a.334.334 0 0 0-.15-.242c-.104-.065-.25-.072-.422-.02a7.93 7.93 0 0 0-.352.12c-.414.146-.771.273-1.599.273-1.75 0-2.908-1.023-2.952-2.605v-.025h5.444c.313 0 .492-.164.505-.463v-.058C23.994 9.865 21.452 9.6 20.672 9.6zm2.376 3.416h-5l.004-.035c.121-1.58 1.161-2.601 2.649-2.601 1.134 0 2.347.685 2.347 2.606zM9.542 10.221c0-.335-.195-.534-.52-.534s-.52.2-.52.534v2.795h1.04zm4.29 3.817c0 1.324-.948 2.361-2.16 2.361-1.433 0-2.13-.763-2.13-2.333v-.282h-1.04v.34c0 2.046.965 3.083 2.868 3.083 1.12 0 1.943-.486 2.443-1.445l.02-.036v.861c0 .334.193.534.519.534.325 0 .52-.2.52-.534v-2.803h-1.04zm.52-4.351c-.326 0-.52.2-.52.534v2.795h1.04v-2.795c0-.335-.195-.534-.52-.534zM3.645 9.6c-1.66 0-2.31 1.072-2.471 1.4l-.135.278V7.355c0-.347-.199-.562-.52-.562-.32 0-.519.215-.519.562v5.661h1.039v-.015c0-1.249.72-2.592 2.304-2.592 1.29 0 2.001.828 2.001 2.332v.275h1.04v-.246c0-2.044-.973-3.17-2.739-3.17zM0 16.558c0 .347.199.563.52.563.32 0 .519-.216.519-.563v-2.774H0zm5.344 0c0 .347.2.563.52.563s.52-.216.52-.563v-2.774h-1.04z"/>'), zwave:FI('<path d="M17.156.014C7.69.014 0 7.704 0 17.17h2.3C2.33 8.956 8.973 2.316 17.157 2.316V.014zm0 4.574c-6.932 0-12.584 5.65-12.584 12.582h2.301c.03-5.68 4.633-10.281 10.283-10.281V4.588zm0 5.709a6.837 6.837 0 00-6.845 6.844 6.839 6.839 0 006.845 6.845A6.837 6.837 0 0024 17.141a6.835 6.835 0 00-6.844-6.844zm-2.273 3.174h5.738l-3.058 4.863h3.058l-1.398 2.156h-5.795l3.144-4.922h-3l1.31-2.097Z"/>'), nest:FI('<path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/>'),
+    solar:LI('<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.300M12 19.200v2.300M2.500 12h2.300M19.200 12h2.300M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M5.300 18.700l1.600-1.600M17.100 6.900l1.600-1.600"/>'),
+    reliant:FI('<g transform="translate(1 1) scale(.224)"><path d="M23 0h13v20h-13z"/><path d="M0 23h21v13h-21z"/><path d="M38 23h22v13h-22z"/><path d="M23 38h13v21h-13z"/><path d="M61 38h13v21h-13z"/><path d="M0 61h21v13h-21z"/><path d="M38 61h22v13h-22z"/><path d="M77 61h21v13h-21z"/><path d="M23 76h13v22h-13z"/><path d="M61 76h13v22h-13z"/></g>'), myq:FI('<path transform="translate(-23.500 .8) scale(.2015 .19)" d="M233.6,104.431,223.31,91.376a57.4,57.4,0,0,0,4.355-6.72,56.711,56.711,0,0,0,6.988-30.935C232.81,23.318,206.772-.63,176.193.012a57.318,57.318,0,0,0-56.1,61.159c2.183,31.056,30.609,54.853,61.816,52.989l1.73-.1a10.643,10.643,0,1,0-1.279-21.248l-2.111.126C160.86,94.095,143.5,80.1,141.514,60.86A36.029,36.029,0,1,1,211.827,67.6a35.6,35.6,0,0,1-2.488,6.05l-7.451-9.454A10.967,10.967,0,1,0,184.381,77.4l31.711,40.242A10.968,10.968,0,1,0,233.6,104.431"/>'), alexa:FI('<path d="M12 0C5.37 0 0 5.37 0 12C0 18.09 4.53 23.11 10.4 23.9V21.5A1.59 1.59 0 0 0 9.32 19.97A8.41 8.41 0 0 1 3.6 11.8A8.37 8.37 0 0 1 12.09 3.6A8.4 8.4 0 0 1 20.4 12.31L20.39 12.38A8.68 8.68 0 0 1 20.36 12.76C20.36 12.83 20.35 12.9 20.34 12.96C20.34 13.04 20.33 13.12 20.32 13.19L20.3 13.29C19.27 20.07 10.45 23.87 10.4 23.9C10.92 23.97 11.46 24 12 24C18.63 24 24 18.63 24 12S18.63 0 12 0Z"/>') };
+  const BIG={ nest:FI('<path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.57 5.57 0 0 1-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09A11.99 11.99 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.29a7.2 7.2 0 0 1 0-4.58V6.62H1.29a12 12 0 0 0 0 10.76z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42A11.97 11.97 0 0 0 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/>'), reliant:FI('<g transform="translate(1 1) scale(.224)"><path fill="#EC008C" d="M23 0h13v20h-13z"/><path fill="#EC008C" d="M0 23h21v13h-21z"/><path fill="#EC008C" d="M38 23h22v13h-22z"/><path fill="#6a5fd0" d="M23 38h13v21h-13z"/><path fill="#FFD200" d="M61 38h13v21h-13z"/><path fill="#00AEEF" d="M0 61h21v13h-21z"/><path fill="#4AA147" d="M38 61h22v13h-22z"/><path fill="#FFD200" d="M77 61h21v13h-21z"/><path fill="#00AEEF" d="M23 76h13v22h-13z"/><path fill="#FFD200" d="M61 76h13v22h-13z"/></g>') };
+  /* key, name in the menu, title, status, its words, the line under it, pictures [file, name, line, its own status], pictures per row (iPad upright, iPhone upright), what it does, good to know */
+  const A='cpt/', SEC=[
+    ['google','Google','Google Home','lim','Voice control only','Say “Hey Google” to control the home. Free to link.',
+      [[A+'g_speaker','Google Home Speaker'],[A+'g_audio','Nest Audio'],[A+'g_mini','Nest Mini'],[A+'g_hub','Nest Hub','Voice only, no cameras','lim']],2,2,
+      ['Arm the system, or ask if it is armed','Lock the doors','Turn lights on and off, or dim them','Set the thermostat','Turn smart plugs on and off'],
+      ['The Google Home app cannot control our system. It is voice only','Our cameras do not show on Nest Hubs or Google TV','It cannot disarm the system or unlock a door. That is for safety']],
+    ['hue','Hue','Philips Hue','lim','Compatible, with limits','Best for smart actions: lights that turn on and off by themselves when something else happens.',
+      [[A+'h_bridge','Hue Bridge','Required','ok'],[A+'h_bulb','White bulbs','On and off','ok'],[A+'h_color','Color bulbs','Colors in the Hue app','lim'],[A+'h_pro','Hue Bridge Pro','Not compatible','no']],2,2,
+      ['Turn lights on and off from the Vivint app','Smart actions: lights on when a motion sensor trips, all off when you arm','Up to 50 bulbs, grouped by room','No added cost'],
+      ['Colors cannot be changed in the Vivint app. Set them in the Hue app','Needs one Hue Bridge, on the same router as our panel. The new Bridge Pro does not connect','Most other Zigbee 3.0 bulbs work with Vivint Smart Lighting']],
+    ['zwave','Z-Wave','Z-Wave','ok','Compatible','Built to work with Z-Wave locks, light switches and thermostats, whatever the brand.',
+      [['cat/lock','Kwikset','Lock, the one we install'],[A+'z_yale','Yale','Z-Wave lock'],[A+'z_schl','Schlage','Z-Wave lock'],[A+'z_switch','Light switches','On, off and dim'],[A+'z_ct100','Thermostats','Z-Wave models'],[A+'z_garage','Linear Go!Control','Garage door module']],3,2,
+      ['Locks: lock and unlock from the app, with door codes','Lights and thermostats: control them from the app and use them in smart actions','Linear Go!Control: open and close the garage from the app, and get an alert if it is left open'],
+      ['Not every Z-Wave device is guaranteed to work with our system','Look for the Z-Wave logo. Many of these brands also sell Wi-Fi and Bluetooth versions, which are not the same','The garage module is for sectional doors, with an opener made in 1993 or later']],
+    ['nest','Nest','Google Nest thermostats','ok','Fully compatible','Keep the Nest already on the wall and run it from the Vivint app.',
+      [[A+'n_4','Nest Learning','4th gen'],[A+'n_3','Nest Learning','3rd gen'],[A+'n_t','Nest Thermostat']],3,3,
+      ['Change the temperature from the Vivint app, the panel or by voice','More than one Nest in the same home','Shuts off the airflow if there is a fire'],
+      ['Link it in the Vivint app: Works with Vivint, then Google Nest','Needs the home’s internet to be on']],
+    ['solar','Solar','Solar','ok','Compatible','Customers who already have solar can follow it in the Vivint app.',
+      [[A+'s_en','Enphase','Microinverters','ok'],[A+'s_gw','Enphase','Gateway','ok'],[A+'s_se','SolarEdge','Freedom Forever installs','lim']],3,3,
+      ['See how much energy the home is producing','Check that the system is performing','See potential savings and the environmental impact'],
+      ['SolarEdge is confirmed only for systems installed by Freedom Forever','This is energy tracking only']],
+    ['reliant','Reliant','Reliant Energy','ok','Sister company','Reliant and Vivint are both part of NRG, so home energy shows up right in the Vivint app.',
+      [[A+'r_app','Energy in the Vivint app','','','cut'],['cat/therm','Vivint Smart Thermostat','Works with the energy insights']],2,2,
+      ['Personal energy insights and tips in the Vivint app','Projected energy costs','See what heating and cooling use'],
+      ['For Reliant electricity customers in Texas','The Reliant bill and the Vivint bill stay separate']],
+    ['myq','myQ','myQ garage','ok','Compatible, with a fee','Open and close a Chamberlain or LiftMaster garage door from the Vivint app.',
+      [[A+'q_hub','myQ Smart Garage','Adds myQ to an older opener'],['cat/garage','Chamberlain and LiftMaster','Openers with myQ']],2,2,
+      ['Open, close and check the garage door in the Vivint app','Shows beside the door locks'],
+      ['An integration fee is required','Link it in the Vivint app: Works with Vivint, then myQ']],
+    ['alexa','Alexa','Amazon Alexa','no','No longer compatible','',
+      [[A+'a_show','Echo Show'],[A+'a_dot','Echo Dot'],[A+'a_pop','Echo Pop'],[A+'a_spot','Echo Spot']],2,2,
+      ['When Amazon rolled out Alexa+, it began requiring partners to give it more access to their customers’ system data','Vivint said no. We chose our customers’ privacy over the integration','Vivint puts customer privacy and security first in every partnership'],
+      ['Support for Echo speakers and Alexa skills ended on November 4, 2025','Alexa+ will not be supported either','Google Home still works for voice control. Apple Home and Siri do not'],['Why we ended it','Good to know']]];
+  const pg=$('#p-compat'), S0=$('.cpS',pg), CK=LI('<path d="M4.500 12.500l5 5L19.500 7"/>',2.4), NT=LI('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.01"/>',2);
+  S0.insertAdjacentHTML('beforeend',SEC.map(([k,,t,st,sw,p,im,ki,kp,w,n,hd])=>`<section class="cpn cpb${st==='no'?' off':''}" data-t="${k}"><div class="cpb-h"><span class="cpb-l">${BIG[k]||LOGO[k]}</span><h2>${t}</h2><em data-c="${st}"><i class="cmp-d"></i>${sw}</em></div>${p?`<p class="cpb-p">${p}</p>`:''}${st==='no'?`<div class="cpb-no">${sw}</div>`:''}<div class="cpt" style="--k:${im.length};--ki:${ki};--kp:${kp}">${
+    im.map(([f,b,s,c,x])=>`<div${x?` class="${x}"`:''}><span class="cmp-i"><img src="assets/${f}.webp" alt="" loading="lazy" draggable="false"></span><b>${b}</b>${s?`<small${c?` data-c="${c}"`:''}>${s}</small>`:''}</div>`).join('')}</div><div class="cpw"><div><h4>${hd?hd[0]:'What it does'}</h4><ul>${w.map(x=>`<li>${st==='no'?NT:CK}<span>${x}</span></li>`).join('')}</ul></div><div class="nt"><h4>${hd?hd[1]:'Good to know'}</h4><ul>${n.map(x=>`<li>${NT}<span>${x}</span></li>`).join('')}</ul></div></div></section>`).join(''));
+  /* the section pill, as on the product pages */
+  let tab='sensors'; const NAV=[['sensors','Sensors'],...SEC], lit=()=>$$('#barRight [data-cptab]').forEach(b=>b.classList.toggle('on',b.dataset.cptab===tab));
+  const _bf=barFor; barFor=function(q){ _bf.apply(this,arguments); if(q!=='compat') return; const r=$('#barRight'); r.classList.add('pnav');
+    r.innerHTML=NAV.map(([k,l])=>`<button class="bbtn" data-cptab="${k}">${LOGO[k]}<span>${l}</span></button>`).join(''); lit(); };
+  spy(S0,k=>{ tab=k; if(cur==='compat') lit(); });
+  $('#barRight').addEventListener('click',e=>{ const b=e.target.closest('[data-cptab]'); if(b){ tab=b.dataset.cptab; lit(); jump(S0,tab); } });
+  /* the sensor list has its own scroll: a swipe (or wheel) up when it is already at its end goes on to the next section */
+  { const next=()=>{ tab=SEC[0][0]; lit(); jump(S0,tab); }, end=()=>{ const l=$('#cmp .cmp-s'); return l&&S0.scrollTop<4&&l.scrollTop+l.clientHeight>=l.scrollHeight-3; }; let y=null, wT=0, t0=0;
+    const box=$('#cmp'); box.addEventListener('touchstart',e=>{ y=e.touches.length===1&&end()?e.touches[0].clientY:null; },{passive:true});
+    box.addEventListener('touchend',e=>{ if(y!=null&&!e.touches.length&&y-e.changedTouches[0].clientY>50&&S0.scrollTop<4) next(); y=null; },{passive:true});
+    box.addEventListener('wheel',e=>{ const n=performance.now(), fresh=n-t0>250; t0=n; if(e.deltaY>8&&fresh&&end()&&n-wT>900){ wT=n; next(); } },{passive:true}); }
+  /* which section is open, or open one (a link to it, Back) */
+  window.cpGo=k=>{ const x=k&&$(`.cpn[data-t="${k}"]`,S0); if(x){ tab=k; S0.scrollTop=x.offsetTop; lit(); } return tab; };
+  const _s=show; show=function(q){ _s(q); if(q==='compat'){ $$('img[loading]',S0).forEach(i=>i.loading='eager'); requestAnimationFrame(()=>S0.__spy()); } }; }
 
 /* ===== Built-in pinch zoom ===== */
 { const vm=document.querySelector('meta[name=viewport]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'viewport'}));
@@ -6035,7 +6152,7 @@ document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="p
     if(cur==='home'){ if(B.contains('hd3')&&window.HOMEVIEW){ h3=false; HOMEVIEW('grid'); return true; } return false; }
     if(window.fpPinch) fpPinch.esc();
     return true; };
-  window.fpHere=()=>{ if(cur==='compat') return $('#cmp [data-cm=s].on')?'compat/s':'compat'; if(cur==='home') return document.body.classList.contains('hd3')?'3d':'home';
+  window.fpHere=()=>{ if(cur==='compat'){ const t=cpGo(); return t!=='sensors'?'compat/'+t:$('#cmp [data-cm=s].on')?'compat/s':'compat'; } if(cur==='home') return document.body.classList.contains('hd3')?'3d':'home';
     const k=cur==='ocp'?(OC.spot?'ocspot':'ocp'):cur==='hub'?'shp2':cur==='prod'?PR.id:cur, on=document.querySelector('#barRight button.on'), tk=tabKey(on);
     return k+(tk?'/'+on.dataset[tk]:''); };
   /* iPads (the shared Back button is there): the pages' own back buttons go — the Back pill on pages opened from another page,
@@ -6762,7 +6879,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   if(window.MutationObserver) new MutationObserver(()=>{ if(!$('#stage.lps')) return; clearTimeout(D); D=setTimeout(lift,250); }).observe($('#screen'),{childList:true,subtree:true}); }
 
 /* product pages: section rail on the LEFT edge; page content shifts right just enough to clear it */
-{ const PRODP=['prod','ocp','dbcp','hub','therm','monitoring'], st=$('#stage');
+{ const PRODP=['prod','ocp','dbcp','hub','therm','monitoring','compat'], st=$('#stage');
   const setVars=()=>{ const gx=parseFloat(getComputedStyle(st).getPropertyValue('--gx'))||0, S=Math.max(0,96-gx); st.style.setProperty('--lns',S+'px'); st.style.setProperty('--gxl',(gx+S)+'px');
     };
   const apply=p=>{ st.classList.toggle('lnav',PRODP.includes(p)); setVars(); requestAnimationFrame(setVars); setTimeout(setVars,300); $$('.page.on .fsp-pane,.page.on .hbpane').forEach(x=>x.__fit=null); };

@@ -3611,6 +3611,30 @@ def compat_cards_have_no_black_corner_specks(page):
       return bad.length ? 'pictures with a box behind them: ' + bad.join(', ') : null; }""")
 
 
+@guard('iphone ipad ipad-portrait')
+def compat_covers_every_brand(page):
+    """2026-12-27 (Ethan: Compatibility covers every third-party device, with a left menu of logos and product pictures): each menu button
+    opens its own section with loaded pictures, the menu never sits on the page's words or tiles, Alexa reads No longer compatible with its
+    pictures faded, and the limits reps must know stay on the page."""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=compat', timeout=60000); page.wait_for_timeout(4500)
+    want = ['sensors', 'google', 'hue', 'zwave', 'nest', 'solar', 'reliant', 'myq', 'alexa']
+    got = page.evaluate("() => [...document.querySelectorAll('#barRight [data-cptab]')].map(b => b.dataset.cptab)")
+    if got != want: return 'the menu lists ' + ', '.join(got)
+    for k in want:
+        page.evaluate("k => document.querySelector('#barRight [data-cptab=\"' + k + '\"]').click()", k); page.wait_for_timeout(1300)
+        r = page.evaluate("""k => { const B = e => e.getBoundingClientRect(), n = document.querySelector('.cpn[data-t="' + k + '"]'), S = document.querySelector('.cpS'), bar = document.getElementById('barRight');
+          if (Math.abs(B(n).top - B(S).top) > 6) return 'the menu button does not open its section';
+          if (!bar.querySelector('[data-cptab="' + k + '"]').classList.contains('on')) return 'the menu does not light its section';
+          for (const e of n.querySelectorAll('h2, em, .cpb-p, .cpt > div, .cpw li, .cmp-b')) { const r = B(e); if (r.width && (r.left < -1 || r.right > innerWidth + 1)) return 'runs off the screen: ' + e.textContent.trim().slice(0, 30);
+            const b = B(bar); if (innerWidth > 600 && r.width && r.left < b.right - 1 && r.right > b.left && r.top < b.bottom && r.bottom > b.top) return 'the menu sits on: ' + e.textContent.trim().slice(0, 30); }
+          if (k === 'sensors') return /old panel itself is never compatible/i.test(n.textContent) ? null : 'lost the line that the old panel is never compatible';
+          const im = [...n.querySelectorAll('.cpt img')]; if (im.length < 2) return 'has no product pictures'; const bad = im.filter(i => !i.naturalWidth); if (bad.length) return 'missing picture ' + bad[0].getAttribute('src');
+          const must = { google: /cannot disarm/i, hue: /Bridge Pro does not connect/i, zwave: /not every Z-Wave device is guaranteed/i, solar: /SolarEdge is confirmed only/i, myq: /integration fee/i, alexa: /No longer compatible[^]*November 4, 2025/i }[k]; if (must && !must.test(n.textContent)) return 'lost a limit reps must know';
+          return k === 'alexa' && +getComputedStyle(im[0]).opacity > .6 ? 'the Alexa pictures are not faded' : null; }""", k)
+        if r: return k + ': ' + r
+    return None
+
+
 @guard('ipad')
 def compat_answers_hold_together(page):
     """2026-12-27 (Ethan: reps use this at the door to tell if a customer's sensors work with our panel): every panel must list sensors,

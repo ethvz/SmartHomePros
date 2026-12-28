@@ -10,6 +10,7 @@
    since they decide who gets each entry on the lock screen.
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). div (optional): only that division sees it (e.g. 'evolution'; admins and up see all). */
 window.SHP_WN = [
+  { d: '2026-12-28', t: 'Compatibility, every brand', s: 'Google Home, Philips Hue, Z-Wave, Google Nest, solar, Reliant and myQ join the sensors: what each one does with our system, its limits, and why Alexa ended.', go: 'pitch:compat/google' },
   { d: '2026-12-27', t: 'Compatibility, rebuilt', s: 'Check if a customer’s old sensors work with our panel. Look it up By panel or By sensor: more brands, clear pictures and a plain answer for each one.', go: 'pitch:compat' },
   { d: '2026-12-23', t: 'Fast Recruit, easier to read on iPhone', s: 'Text in every Fast Recruit section is bigger on iPhone, upright and sideways, so there is no need to zoom in. Longer sections scroll, and the menu row slides away while you read.', go: 'recruit:recruiting-home' },
   { d: '2026-12-18', t: 'Fast Recruit products, Fast Pitch style', s: 'Fast Recruit > Products is now one screen of product tiles, laid out like Fast Pitch. Tap a product to see its Fast Pitch Overview and Highlights in a pop-up.', go: 'recruit:products' },
