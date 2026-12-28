@@ -353,6 +353,19 @@ def recruit_choosing_an_option_never_moves_a_menu(page):
       return null; }""")
 
 
+@guard('ipad ipad-portrait iphone-landscape')
+def recruit_small_buttons_take_a_finger(page):
+    """2026-12-28: the star, Sales rules, Guide and Create custom flow took taps on 22 to 27 points only. Each answers to a finger-tall area (looks unchanged)."""
+    land = page.viewport_size['height'] < 500
+    page.goto(sweep.BASE + 'recruit/index.html?art#housing', timeout=60000); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(4000)
+    page.mouse.move(400, 200)
+    return page.evaluate("""land => { const L = [...document.querySelectorAll('.layer')].pop(), S = L.querySelector('section.frcur') || document.getElementById('sec-housing');
+      const B = [['star', S.querySelector('.favw .fstar')], ['Sales rules', S.querySelector('.favw .ffp')]]; if (land) B.push(['Guide', L.querySelector('.board [aria-label="Open the recruiting guide"]')], ['Create custom flow', L.querySelector('.board .pgflow')]);
+      for (const [n, e] of B) { if (!e || !e.offsetWidth) return n + ': not there'; const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, hit = d => { const t = document.elementFromPoint(x, y + d); return !!t && (t === e || e.contains(t)); };
+        let a = 0, b = 0; while (a < 40 && hit(-a - 1)) a++; while (b < 40 && y + b + 1 < innerHeight && hit(b + 1)) b++; const T = a + b + 1; if (T < 40) return n + ': takes taps on ' + T + ' points only'; }
+      return null; }""", land)
+
+
 @guard('iphone-landscape')
 def recruit_half_photos_fade_in_on_sideways_iphones(page):
     """2026-12-17: Fast Recruit > Environment on an iPhone held sideways: the team photo on the right half began in a hard straight

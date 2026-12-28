@@ -1749,7 +1749,14 @@
     border: 1.5px solid transparent; background: rgba(255,255,255,0.1); box-shadow: none; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
     transition: transform .18s ease, background .25s ease, border-color .25s ease; -webkit-tap-highlight-color: transparent; }
   /* bigger touch areas, same look: the small round buttons and the header pills take taps a little outside their edge (neighbours never overlap) */
-  .fav::after { content: ''; position: absolute; inset: -8px -4px; }
+  .fav::after { content: ''; position: absolute; inset: -12px -4px; } .fstar::after { right: -12px; }
+  /* sideways iPhone: these buttons are drawn at a little over half size, so their touch areas reach further to be a finger tall */
+  html.pland .fav::after { inset: -19px -4px; } html.pland .fstar::after { right: -4px; }
+  html.pland .board .pgflow::after { content: ''; position: absolute; inset: -20px 0; }
+  html.pland .board [aria-label="Open the recruiting guide"]::after { content: ''; position: absolute; inset: -19px -8px; }
+  html.pland .board button[aria-label$="section menu"]::after { content: ''; position: absolute; inset: -10px -10px 0; }
+  .board :is(#sec-pay-scales, #sec-override-calculator) button[style*="right: 121px"]::after { content: ''; position: absolute; inset: -7px 0; }   /* (How it's calculated) */
+  .pguide .nm-x, .dw-u { position: relative; } .pguide .nm-x::after { content: ''; position: absolute; inset: -3px; } .dw-u::after { content: ''; position: absolute; inset: -3px 0; }
   html:not(.pph):not(.pland) .board [aria-label="Open the recruiting guide"]::after { content: ''; position: absolute; inset: -22px -6px -14px -20px; }
   html:not(.pph):not(.pland) .board [aria-label="Open the onboarding tool"]::after { content: ''; position: absolute; inset: -22px -20px -14px -6px; }
   html:not(.pph):not(.pland) .board button[aria-label$="section menu"]::after { content: ''; position: absolute; inset: -10px; }
