@@ -1653,8 +1653,8 @@ def smart_hub_whats_new_screens_sit_in_the_panel(page):
       tab(0); await t(1500);
       const rows = [...document.querySelectorAll('#hbHist .hbt .rl')]; const pf = rows.find(r => r.textContent.trim() === 'Photo Frame');
       if (!pf) return 'Photo Frame row missing from Historical';
-      const cells = []; for (let c = pf.nextElementSibling; c && !c.classList.contains('rl'); c = c.nextElementSibling) cells.push(c.querySelector('svg path') ? (c.querySelector('svg path').getAttribute('d').includes('M4') ? 'yes' : 'no') : '?');
-      if (cells.join() !== 'yes,no,no') return 'Historical Photo Frame row should be yes / no / no, is ' + cells.join(' / ');
+      const cells = []; for (let c = pf.nextElementSibling; c && !c.classList.contains('rl'); c = c.nextElementSibling) cells.push(c.querySelector('svg path') ? (c.querySelector('svg path').getAttribute('d').includes('M4') ? 'yes' : 'no') : c.textContent.trim() === '–' ? 'dash' : '?');
+      if (cells.join() !== 'yes,no,no,dash') return 'Historical Photo Frame row should be yes / no / no / dash (Go!Control: nothing published), is ' + cells.join(' / ');
       const last = rows[rows.length - 1].getBoundingClientRect(); if (last.bottom > pill.top + 1) return 'the last Historical row runs under the tab pill';
       return null; }""")
 
@@ -3615,6 +3615,20 @@ def packages_note_clears_the_last_card(page):
     page.goto(sweep.BASE + 'pitch/index.html?art#go=packages', timeout=60000); page.wait_for_timeout(4500)
     g = page.evaluate("() => { const w = document.querySelector('#pk2'), c = w.lastElementChild, k = w.getBoundingClientRect().height / w.offsetHeight; return (w.getBoundingClientRect().bottom - c.getBoundingClientRect().bottom) / k - parseFloat(getComputedStyle(w, '::after').height); }")
     return None if g > 6 else f'only {g:.0f} px between the last card and the note'
+
+
+@guard('iphone')
+def packages_cards_keep_their_height_every_visit(page):
+    """Fast Pitch Packages, upright iPhone: with any transition on the page, each visit measured the cards' old height and they crept 1 to 2 px (2026-12-28)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art', timeout=60000); page.wait_for_timeout(4000)
+    page.add_style_tag(content='*,*::before,*::after{transition-duration:1ms!important;transition-delay:0s!important;animation-duration:1ms!important}')
+    seen = []
+    for _ in range(4):
+        page.evaluate("() => { location.hash = '#go=packages'; }"); page.wait_for_timeout(2200)
+        seen.append(page.evaluate("() => [...document.querySelectorAll('#p-packages.on .pk2-r')].map(e => e.offsetTop + '/' + e.offsetHeight).join(' ')"))
+        page.evaluate("() => { location.hash = '#go=home'; }"); page.wait_for_timeout(600)
+    if len(seen[0].split()) != 4: return f'Packages did not open with its four cards: {seen[0]!r}'
+    return None if len(set(seen)) == 1 else 'the cards moved between visits: ' + ' | '.join(seen)
 
 
 @guard('ipad')
