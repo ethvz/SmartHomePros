@@ -6295,6 +6295,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 
 /* light lock hero: dark text, no dark scrim */
 .lhero:has(img[src*="lock3"]) .lh-scrim{background:linear-gradient(180deg,rgba(0,0,0,.42) 0,rgba(0,0,0,.24) 9%,rgba(0,0,0,0) 22%),linear-gradient(90deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 45%)}
+html:not(.pp) .lhero:has(img:is([src*="garage2"],[src*="lock3"],[src*="therm2"])) .lh-scrim::after{content:"";position:absolute;right:0;top:0;width:700px;height:230px;background:radial-gradient(100% 100% at 88% 0,rgba(0,0,0,.6),rgba(0,0,0,.34) 45%,rgba(0,0,0,0) 100%)}   /* pale photos: Tiles | 3D Home | PreView reads on a soft shade in its corner */
 .lhero:has(img[src*="lock3"]) .lh-txt{bottom:190px}
 .lhero:has(img[src*="plug3"]) .lh-txt{bottom:96px}
 .lhero:has(img[src*="lock3"]) .lh-txt h1{color:#141414;text-shadow:none}
