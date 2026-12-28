@@ -150,8 +150,9 @@
   }
 
   /* ---------- new post ---------- */
-  function write() { var f = $('.fm-wf', root); f.reset(); $('.fm-pub', root).disabled = true; $('.fm-pub', root).classList.remove('busy');
-    var tp = S.topic || D.FORUM_TOPICS[0][0]; $$('[data-wtopic]', root).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.wtopic === tp)); });
+  function write() { var ti = $('.fm-ti', root).value.trim(), old = ti || $('.fm-tx', root).value.trim();   /* (a post left half typed is still there) */
+    $('.fm-pub', root).disabled = ti.length < 3;
+    var tp = S.topic || D.FORUM_TOPICS[0][0]; if (!old) $$('[data-wtopic]', root).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.wtopic === tp)); });
     push('write'); setTimeout(function () { $('.fm-ti', root).focus(); }, 320); }
   function publish() {
     var pub = $('.fm-pub', root); if (pub.disabled || pub.classList.contains('busy')) return; pub.classList.add('busy');
@@ -159,6 +160,7 @@
     D.forumPost({ title: $('.fm-ti', root).value, body: $('.fm-tx', root).value, topic: tp }).then(function () {
       if (S.topic && S.topic !== tp) { S.topic = tp; $$('.fm-feed [data-topic]', root).forEach(function (x) { x.setAttribute('aria-checked', String(x.dataset.topic === tp)); }); }   /* (the list shows the topic just posted in) */
       S.sort = 'new'; $$('[data-sort]', root).forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.sort === 'new')); });
+      $('.fm-wf', root).reset(); pub.disabled = true; pub.classList.remove('busy');
       S.stack = ['feed']; show('feed', true); $('.fm-feed .fm-ls', root).scrollTop = 0; toast('Posted'); return load();
     }, function (e) { pub.classList.remove('busy'); toast('Could not post: ' + (e.message || 'try again')); });
   }
