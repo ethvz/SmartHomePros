@@ -59,9 +59,12 @@
     [['Calendar', 'shp:cal', 'Calendar of events, trainings, competitions, blitzes and holidays. Coming up: ' + D.cal],
      ['Who to call', 'shp:calls', 'Phone numbers and texts for Vivint support teams.'],
      ['Door counter', 'shp:doors', 'Count doors knocked, installs and your own counters; goals and past days.'],
+     ['Forum', 'shp:forum', 'Ask the team, answer each other: posts, comments and votes.'],
+     ['Resources', 'shp:res', 'Links to the apps, documents and HR pages reps use.'],
+     ['Video library', 'shp:videos', 'Every video in Fast Pitch and Fast Recruit in one place.'],
      ['Notifications', 'shp:ann', 'Announcements, What\u2019s new and every post.'],
      ['Shareable content', 'shp:social', 'Social media posts to share: recruiting and selling photos and videos, with captions.'],
-     ['Account settings', 'shp:account', 'Your photo, email and password.'],
+     ['Account settings', 'shp:account', 'Your name, photo, email, phone and badge ID.'],
      ['Settings', 'shp:settings', 'Open on launch, offline downloads, What’s New, Add to Home Screen.'],
      ['Admin', 'shp:admin', 'People, roles, divisions and app usage.', 1],
      ['New announcement', 'shp:newann', 'Post an announcement with photos and an optional date.', 2]
@@ -153,7 +156,9 @@
   function where(it) { return it.g + (it.p ? ' › ' + it.p : ''); }
 
   /* ---------- drawing ---------- */
-  var SUG = ['Outdoor Camera Pro', 'Commission Calculator', 'Calendar', 'How much is the Smart Lock?', 'When is the next TNT?', 'What is the Military policy?'];
+  /* what to try: only things that lead somewhere (each question here is one the app answers; TNT only while one is coming up) */
+  var SUG = [['Outdoor Camera Pro', 'pitch:ocp'], ['Commission Calculator', 'recruit:commission-calculator'], ['Calendar', 'shp:cal'], ['How do I get paid?', 'recruit:5-streams-of-income'], ['When is the next TNT?', 'shp:cal'], ['What is the Military policy?', 'pitch:military']];
+  function sugs() { var c = window.__shpSearch ? __shpSearch().cal : ''; return SUG.filter(function (s) { return !(/TNT/.test(s[0]) && !/\bTNT\b/.test(c)) && !(window.SHPData && SHPData.goOff && SHPData.goOff(s[1])); }).map(function (s) { return s[0]; }); }
   var res = [];
   function row(it, i) {
     return '<button type="button" class="sr-r" data-i="' + i + '" style="--c:' + (COL[it.g] || '255,255,255') + '"><span class="sr-ic">' + (IC[it.g] || IC.find) + '</span><span class="sr-tx"><b>' + esc(it.t) + '</b><small>' + esc(where(it)) + '</small></span><i>' + IC.go + '</i></button>';
@@ -162,7 +167,7 @@
     var q = inp.value; ov.classList.toggle('has', !!q);
     if (!q.trim()) {
       res = [];
-      body.innerHTML = '<div class="sr-h">Try</div><div class="sr-sug">' + SUG.map(function (s) { return '<button type="button" data-q="' + esc(s) + '">' + (/\?$/.test(s) ? IC.spark : IC.find) + esc(s) + '</button>'; }).join('') + '</div>' +
+      body.innerHTML = '<div class="sr-h">Try</div><div class="sr-sug">' + sugs().map(function (s) { return '<button type="button" data-q="' + esc(s) + '">' + (/\?$/.test(s) ? IC.spark : IC.find) + esc(s) + '</button>'; }).join('') + '</div>' +
         '<p class="sr-note">' + IC.spark + 'Ask about anything in Fast Pitch, Fast Recruit or the Dashboard. Answers come from what’s in the app.</p>';
       return;
     }
@@ -188,7 +193,8 @@
   }
   var tmr = 0;
   inp.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(draw, 90); });
-  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (res[0]) openIt(res[0]); } else if (e.key === 'Escape') close(); });
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (res[0]) openIt(res[0]); } });
+  ov.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } });   /* (from a result or a button too, not only the field) */
   body.addEventListener('click', function (e) {
     var s = e.target.closest('[data-q]'); if (s) { inp.value = s.dataset.q; draw(); inp.focus(); return; }
     var b = e.target.closest('[data-i]'); if (b) openIt(res[+b.dataset.i]);
