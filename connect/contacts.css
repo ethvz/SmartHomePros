@@ -258,20 +258,20 @@
 /* Light look (Settings > Dashboard look) */
 html.lt .pc-sec { background: rgba(14,18,22,.049); }
 html.lt .pc-sec button { color: rgba(14,18,22,.7); } html.lt .pc-sec button[aria-selected="true"] { color: #000; }
-html.lt .pc-fill, html.lt .pc-loc { color: rgb(0,150,118); }
+html.lt .pc-fill, html.lt .pc-loc { color: rgb(var(--gd)); }
 html.lt .pc-tb, html.lt .pc-alt { color: rgb(14,18,22); background: rgba(14,18,22,.07); }
 html.lt .pc-c { background: rgba(14,18,22,.04); } html.lt .pc-c:active:not(:has(a:active)) { background: rgba(14,18,22,.07); }
-html.lt .pc-h { color: rgb(14,18,22); } html.lt .pc-nm small, html.lt .pc-nt, html.lt .pc-emp p, html.lt .pc-tip { color: rgba(14,18,22,.58); }
+html.lt .pc-h { color: rgb(14,18,22); } html.lt .pc-nm small, html.lt .pc-nt, html.lt .pc-emp p, html.lt .pc-tip { color: rgba(14,18,22,.6); }
 html.lt .pc-h > svg { stroke: rgba(14,18,22,.4); }
 html.lt .pc-c.k-recruit .pc-av { background: rgba(14,18,22,.12); }
 html.lt .pc-ei.k-recruit { background: rgba(14,18,22,.07); } html.lt .pc-ei.k-recruit svg { stroke: rgb(14,18,22); }
 html.lt .pc-lay { color: rgb(14,18,22); background: rgb(248,249,251); }
-html.lt .pc-bk, html.lt .pc-rst, html.lt .pc-chips button b { color: rgb(0,150,118); }
+html.lt .pc-bk, html.lt .pc-rst, html.lt .pc-chips button b { color: rgb(var(--gd)); }
 html.lt .pc-kind button { color: rgba(14,18,22,.75); background: rgba(14,18,22,.07); } html.lt .pc-kind button[aria-checked="true"] { color: #000; background: rgb(var(--g)); }
 html.lt .pc-fl > span, html.lt .pc-fl > label, html.lt .pc-pv small { color: rgba(14,18,22,.6); }
 html.lt .pc-fl :is(input, textarea) { color: rgb(14,18,22); background: rgba(14,18,22,.06); } html.lt .pc-fl :is(input, textarea):focus { background: rgba(14,18,22,.1); }
-html.lt .pc-fl :is(input, textarea)::placeholder { color: rgba(14,18,22,.35); }
-html.lt .pc-attr, html.lt .pc-meta { color: rgba(14,18,22,.45); }
+html.lt .pc-fl :is(input, textarea)::placeholder { color: rgba(14,18,22,.6); }
+html.lt .pc-attr, html.lt .pc-meta { color: rgba(14,18,22,.6); }
 html.lt .pc-chips button { color: rgba(14,18,22,.7); background: rgba(14,18,22,.07); }
 html.lt .pc-err { color: rgb(170,40,25); background: rgba(225,60,45,.1); }
 html.lt .pc-del { color: rgb(200,45,30); } html.lt .pc-del.arm { color: #fff; background: rgb(225,60,45); }
@@ -341,17 +341,17 @@ html.lt .pc-del { color: rgb(200,45,30); } html.lt .pc-del.arm { color: #fff; ba
 @media (prefers-reduced-motion: reduce) { .mc-fav.pop svg { animation: none; } }
 /* Light look */
 html.lt .mc-fav { color: rgba(14,18,22,.35); } html.lt .mc-fav[aria-pressed="true"] { color: rgb(150,170,0); }
-html.lt .mc-gh { color: rgba(14,18,22,.5); } html.lt .mc-gh svg { fill: rgb(150,170,0); }
+html.lt .mc-gh { color: rgba(14,18,22,.6); } html.lt .mc-gh svg { fill: rgb(150,170,0); }
 html.lt .mc-ed { color: rgb(14,18,22); background: rgba(14,18,22,.07); } html.lt .mc.cce .mc-ed { color: #000; background: rgb(var(--g)); }
-html.lt .mc-eh { color: rgba(14,18,22,.6); } html.lt .mc-eh i { color: rgb(0,150,118); }
-html.lt .mc-grip { color: rgba(14,18,22,.45); }
+html.lt .mc-eh { color: rgba(14,18,22,.6); } html.lt .mc-eh i { color: rgb(var(--gd)); }
+html.lt .mc-grip { color: rgba(14,18,22,.6); }
 html.lt .mc-c.drag { background: #fff; box-shadow: 0 22px 44px -14px rgba(16,24,32,.3); }
-html.lt .mc-addt { border-color: rgba(14,18,22,.2); color: rgb(0,150,118); }
+html.lt .mc-addt { border-color: rgba(14,18,22,.2); color: rgb(var(--gd)); }
 html.lt .cc-row input { color: rgb(14,18,22); background: rgba(14,18,22,.06); } html.lt .cc-row input:focus { background: rgba(14,18,22,.1); }
-html.lt .cc-row input::placeholder { color: rgba(14,18,22,.35); }
+html.lt .cc-row input::placeholder { color: rgba(14,18,22,.6); }
 html.lt .cc-ty button, html.lt .cc-rm { color: rgba(14,18,22,.7); background: rgba(14,18,22,.07); }
 html.lt .cc-ty button[data-t="c"][aria-checked="true"] { color: #000; background: rgb(var(--g)); } html.lt .cc-ty button[data-t="t"][aria-checked="true"] { color: #000; background: rgb(var(--y)); }
-html.lt .cc-addl { color: rgb(0,150,118); }
+html.lt .cc-addl { color: rgb(var(--gd)); }
 /* hide from everyone else (admins, Edit): the eye beside the grip; a hidden team is dimmed with a Hidden tag; the form's switch */
 .mc-eye { display: none; position: absolute; top: 4px; right: 52px; width: 48px; height: 52px; padding: 0; border: 0; background: none; place-items: center; color: rgba(255,255,255,.6); cursor: pointer; transition: transform .15s cubic-bezier(.2,.8,.2,1), color .2s; }
 .mc-eye svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -367,8 +367,8 @@ html.lt .cc-addl { color: rgb(0,150,118); }
 .cc-vis i { position: relative; flex: none; width: 51px; height: 31px; border-radius: 16px; background: rgba(255,255,255,.2); transition: background .25s; }
 .cc-vis i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
 .cc-vis[aria-checked="true"] i { background: rgb(var(--g)); } .cc-vis[aria-checked="true"] i::after { transform: translateX(20px); }
-html.lt .mc-eye { color: rgba(14,18,22,.55); } html.lt .mc-c.off .mc-eye { color: rgb(210,70,50); }
-html.lt .cc-vis { color: rgb(14,18,22); background: rgba(14,18,22,.06); } html.lt .cc-vis small { color: rgba(14,18,22,.5); } html.lt .cc-vis i { background: rgba(14,18,22,.18); }
+html.lt .mc-eye { color: rgba(14,18,22,.6); } html.lt .mc-c.off .mc-eye { color: rgb(210,70,50); }
+html.lt .cc-vis { color: rgb(14,18,22); background: rgba(14,18,22,.06); } html.lt .cc-vis small { color: rgba(14,18,22,.6); } html.lt .cc-vis i { background: rgba(14,18,22,.18); }
 /* Recently deleted (admins, Edit): a row under Add a team opens the list; each deleted team has its days left and Restore */
 .mc-trb { grid-column: 1 / -1; min-height: 56px; padding: 0 16px; border: 0; border-radius: 18px; display: flex; align-items: center; gap: 10px; font: inherit; font-size: 16px; font-weight: 600; color: rgba(255,255,255,.82); background: rgba(255,255,255,.06); cursor: pointer; transition: transform .15s cubic-bezier(.2,.8,.2,1), background .2s; }
 .mc-trb svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -393,8 +393,8 @@ html.lt .cc-vis { color: rgb(14,18,22); background: rgba(14,18,22,.06); } html.l
 @media (prefers-reduced-motion: reduce) { .mc-tri { animation: none; } }
 html.lt .mc-trb { color: rgba(14,18,22,.85); background: rgba(14,18,22,.05); } html.lt .mc-trb em { color: rgba(14,18,22,.7); background: rgba(14,18,22,.08); }
 html.lt .mc-trb svg:last-child { color: rgba(14,18,22,.4); }
-html.lt .mc-trn, html.lt .mc-trt small, html.lt .mc-tre { color: rgba(14,18,22,.55); }
-html.lt .mc-tri { background: rgba(14,18,22,.05); } html.lt .mc-tric { color: rgba(14,18,22,.5); background: rgba(14,18,22,.06); }
+html.lt .mc-trn, html.lt .mc-trt small, html.lt .mc-tre { color: rgba(14,18,22,.6); }
+html.lt .mc-tri { background: rgba(14,18,22,.05); } html.lt .mc-tric { color: rgba(14,18,22,.6); background: rgba(14,18,22,.06); }
 html.lt .mc-trr { color: rgb(0,130,100); }
 
 /* desktop hover (nav/shpnav.js, mouse only): the card grows as one piece and its header row stays still inside it; each button grows on its own (Ethan 2026-12-16) */

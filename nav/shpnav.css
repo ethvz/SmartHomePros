@@ -69,8 +69,8 @@ html.shpn-open .shpn-corner { z-index: 99999; }
   --m-sh: 0 28px 70px rgba(0, 0, 0, .55); --m-scrim: rgba(0, 0, 0, .5); --m-ease: cubic-bezier(.2, .8, .2, 1);
   --m-f: 'Vivint Sans', Helvetica, Arial, sans-serif; }
 html.lt .shpn-dw { --m-bg: #fff; --m-line: rgba(16, 24, 32, .08); --m-tile: rgba(14, 18, 22, .045); --m-tilep: rgba(14, 18, 22, .09);
-  --m-chip: rgba(14, 18, 22, .06); --m-tx: rgb(14, 18, 22); --m-tx2: rgba(14, 18, 22, .74); --m-tx3: rgba(14, 18, 22, .46);
-  --m-on: rgba(5, 229, 175, .15); --m-onl: rgba(0, 150, 118, .34); --m-onc: rgba(5, 229, 175, .26); --m-ont: rgb(0, 150, 118);
+  --m-chip: rgba(14, 18, 22, .06); --m-tx: rgb(14, 18, 22); --m-tx2: rgba(14, 18, 22, .74); --m-tx3: rgba(14, 18, 22, .6);
+  --m-on: rgba(5, 229, 175, .15); --m-onl: rgba(0, 150, 118, .34); --m-onc: rgba(5, 229, 175, .26); --m-ont: rgb(0, 118, 92);
   --m-sh: 0 28px 70px rgba(16, 24, 32, .16); --m-scrim: rgba(10, 14, 18, .32); }
 
 /* ---------- app selector ---------- */
@@ -157,7 +157,7 @@ html.shpn-hasrail:is(.shpn-open, :has(body.menu)) .shpn-rlg { transition: clip-p
   display: flex; align-items: center; gap: calc(10 * var(--mu)) !important; min-height: calc(36 * var(--mu)); margin: 0 0 calc(14 * var(--mu)) !important; padding: 0 !important; flex: none; flex-wrap: nowrap; }
 .shpn-h .shpn-word { font-size: calc(20 * var(--mu)); gap: calc(5 * var(--mu)); color: var(--m-tx); }
 .shpn-h .shpn-word svg { height: calc(18 * var(--mu)); }
-html.lt .shpn-h .shpn-word svg { fill: rgb(0, 150, 118); }
+html.lt .shpn-h .shpn-word svg { fill: rgb(var(--gd)); }
 html.shpn-pitch body #drawer .m2-h img { height: calc(19 * var(--mu)) !important; width: auto; filter: invert(1); flex: none; }
 html.shpn-recruit body .dw.shpn-dwc .shpn-dwb .lg { height: calc(19 * var(--mu)); width: auto; fill: #fff; flex: none; }
 .shpn-h .sub, html.shpn-pitch body #drawer .m2-h .sub, html.shpn-recruit body .dw.shpn-dwc .shpn-dwb > span {

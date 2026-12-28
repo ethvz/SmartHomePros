@@ -161,7 +161,7 @@
 /* Edit / Done: a quiet green word under the list */
 .dt-ed { align-self: center; height: 36px; padding: 0 18px; border: 0; border-radius: 18px; background: none; color: rgb(var(--g)); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .dt-ed:active { background: rgba(var(--g), .12); }
-html.lt .dt-ed { color: rgb(0,150,118); }
+html.lt .dt-ed { color: rgb(var(--gd)); }
 
 /* goal: stepper + presets */
 .dt-bk { gap: 10px !important; }
@@ -227,8 +227,8 @@ html.lt .dt-ed { color: rgb(0,150,118); }
 /* Light look: lime is hard to read on white, so Installs turn olive there */
 html.lt .dt-ring.y .pr { stroke: rgb(150,172,0); }
 html.lt .dt-days button i.y { background: rgb(150,172,0); }
-html.lt .dt-fly { text-shadow: none; color: rgb(0,150,118); }
-html.lt .dt-hd em { color: rgb(0,150,118); }
+html.lt .dt-fly { text-shadow: none; color: rgb(var(--gd)); }
+html.lt .dt-hd em { color: rgb(var(--gd)); }
 @media (prefers-reduced-motion: reduce) { .dt-fly, .dt-pop { animation-duration: .01s; } .dt-ring .pr { transition: none; } }
 
 /* iPad Safari did not centre the icons in these round buttons with grid alone: flex plus an auto margin on the icon does */

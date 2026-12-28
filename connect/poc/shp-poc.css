@@ -619,20 +619,20 @@ body.pz-pub { overflow: hidden; }
 .pz-dot { display: inline-block; width: 8px; height: 8px; margin: 0 4px 0 6px; border-radius: 50%; background: rgb(255,96,96); } .pz-dot.ok { background: rgb(var(--g)); }
 .pz-ivl { display: block; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: rgba(255,255,255,.45); }
 .pz-ivl { margin: 2px 0 4px; }
-html.lt .pz-ivl { color: rgba(14,18,22,.45); }
+html.lt .pz-ivl { color: rgba(14,18,22,.6); }
 .pz-kp.pz-iskp { margin: 0; }
 .pz-kp.pz-iskp div b { color: #fff; } .pz-kp.pz-iskp div.ok b { color: rgb(var(--g)); } .pz-kp.pz-iskp div.bad b { color: rgb(255,96,96); } .pz-kp.pz-iskp div.warn b { color: rgb(255,160,90); }
 .pz-iok { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,.7); } .pz-iok svg { width: 20px; height: 20px; fill: none; stroke: rgb(var(--g)); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 600px) { .pz-isec { font-size: 18px; margin-top: 12px; } }
-html.lt .pz-isec { color: rgb(14,18,22); } html.lt .pz-kp.pz-iskp div b { color: rgb(14,18,22); } html.lt .pz-kp.pz-iskp div.ok b { color: rgb(0,150,118); }
-html.lt .pz-ibl.low .pz-ibr .b i { background: rgba(14,18,22,.35); } html.lt .pz-ibl.bad .pz-ibr .b i { background: rgb(226,60,60); } html.lt .pz-ibr.zero .v b, html.lt .pz-iz { color: rgb(120,140,0); }
+html.lt .pz-isec { color: rgb(14,18,22); } html.lt .pz-kp.pz-iskp div b { color: rgb(14,18,22); } html.lt .pz-kp.pz-iskp div.ok b { color: rgb(var(--gd)); }
+html.lt .pz-ibl.low .pz-ibr .b i { background: rgba(14,18,22,.35); } html.lt .pz-ibl.bad .pz-ibr .b i { background: rgb(226,60,60); } html.lt .pz-ibr.zero .v b, html.lt .pz-iz { color: rgb(96,112,0); }
 html.lt .pz-iok { color: rgba(14,18,22,.7); }
 @media (prefers-reduced-motion: reduce) { .pz-ibr .b i, .pz-idc i, .pz-ihr i { animation: none; } }
 /* light Dashboard (html.lt) */
-html.lt .pz-atm small, html.lt .pz-a3t > span small, html.lt .pz-ibr .r, html.lt .pz-ibr .v small, html.lt .pz-idx, html.lt .pz-iq small, html.lt .pz-inone { color: rgba(14,18,22,.45); }
+html.lt .pz-atm small, html.lt .pz-a3t > span small, html.lt .pz-ibr .r, html.lt .pz-ibr .v small, html.lt .pz-idx, html.lt .pz-iq small, html.lt .pz-inone { color: rgba(14,18,22,.6); }
 html.lt .pz-a3t > span:not(.ap), html.lt .pz-icd { background: rgba(14,18,22,.035); box-shadow: none; }
-html.lt .pz-a3t > span b, html.lt .pz-a3t .ap b, html.lt .pz-idx .pz-itip { color: rgb(14,18,22); } html.lt .pz-a3t > span:first-child b { color: rgb(0,150,118); }
-html.lt .pz-ih, html.lt .pz-itip2 { color: rgba(14,18,22,.55); }
+html.lt .pz-a3t > span b, html.lt .pz-a3t .ap b, html.lt .pz-idx .pz-itip { color: rgb(14,18,22); } html.lt .pz-a3t > span:first-child b { color: rgb(var(--gd)); }
+html.lt .pz-ih, html.lt .pz-itip2 { color: rgba(14,18,22,.6); }
 html.lt .pz-ibr .b, html.lt .pz-iq > span { background: rgba(14,18,22,.06); }
 html.lt .pz-ibr .b i, html.lt .pz-idc .in i, html.lt .pz-ihr i { background: rgb(0,190,146); } html.lt .pz-idc i { background: rgba(0,190,146,.3); }
 html.lt .pz-idc button.on i, html.lt .pz-ihr button.on i { background: rgb(14,18,22); }
@@ -668,7 +668,7 @@ html.lt .pz-ier { border-top-color: rgba(14,18,22,.08); color: rgba(14,18,22,.7)
 .pz-fbdot { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: rgb(var(--g)); color: #000; font-style: normal; font-size: 12px; font-weight: 700; display: inline-grid; place-items: center; }
 @media (max-width: 600px) { .pz-fbb, .pz-fbd { padding-left: 14px; } .pz-fbt .pz-seg { display: flex; width: 100%; } .pz-fbt .pz-seg button { flex: 1; padding: 0 6px; } .pz-fbs { display: none; } .pz-fbc.on .pz-fbs { display: inline-block; } }
 html.lt .pz-fbl, html.lt .pz-fbb, html.lt .pz-fbm dd, html.lt .pz-fbtr, html.lt .pz-fbcl { color: rgba(14,18,22,.85); }
-html.lt .pz-fbn, html.lt .pz-fbm dt, html.lt .pz-fbh .nm small, html.lt .pz-fbtr i, html.lt .pz-fbcl small { color: rgba(14,18,22,.5); }
+html.lt .pz-fbn, html.lt .pz-fbm dt, html.lt .pz-fbh .nm small, html.lt .pz-fbtr i, html.lt .pz-fbcl small { color: rgba(14,18,22,.6); }
 html.lt .pz-fbm, html.lt .pz-fbc { background: rgba(14,18,22,.04); } html.lt .pz-fbc.on { background: rgba(14,18,22,.07); } html.lt .pz-fbs { background: rgba(14,18,22,.07); color: rgba(14,18,22,.7); }
 html.lt .pz-fbpre { background: rgba(14,18,22,.06); color: rgba(14,18,22,.8); } html.lt .pz-fbh > svg { stroke: rgba(14,18,22,.45); }
 
@@ -742,16 +742,16 @@ html.lt .pz-fbpre { background: rgba(14,18,22,.06); color: rgba(14,18,22,.8); } 
 .pz-ins2 > div { padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.04); line-height: 1; } .pz-ins2 b { display: block; font-size: 28px; font-weight: 700; letter-spacing: -.03em; }
 .pz-ins2 small { display: block; margin-top: 6px; font-size: 12.5px; color: rgba(255,255,255,.55); } .pz-ins2 .ok b { color: rgb(var(--g)); } .pz-ins2 .warn b { color: rgb(255,160,90); }
 /* the Door counter card: doors knocked, installs, upgrades and people counting in one row (two rows on a phone); installs lime as in the counter */
-.pz-idc4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pz-ins2 .y b { color: rgb(223,255,26); } html.lt .pz-ins2 .y b { color: rgb(110,130,0); }
+.pz-idc4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pz-ins2 .y b { color: rgb(223,255,26); } html.lt .pz-ins2 .y b { color: rgb(96,112,0); }
 @media (max-width: 560px) { .pz-idc4 { grid-template-columns: 1fr 1fr; } }
 .pz-ivg { margin: 14px 0 8px; } .pz-iq > span.more { padding: 5px 12px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.6); }
 .pz-iq > span { animation: pzFade .4s var(--ease) both; }
 @media (prefers-reduced-motion: reduce) { .pz-it::before, .pz-it.live::after, .pz-ibody.anim .pz-spk path, .pz-ibody.anim > .pz-icd, .pz-ibody.anim .pz-it, .pz-ibr, .pz-isr, .pz-isw, .pz-iq > span { animation: none !important; } }
-html.lt .pz-it { background: linear-gradient(155deg, rgba(var(--gc), .16), rgba(14,18,22,.035) 55%, rgba(14,18,22,.02)); } html.lt .pz-it b { color: rgb(14,18,22); } html.lt .pz-it.pz-itop b { color: rgb(0,150,118); }
-html.lt .pz-it.y { --gc: 150, 170, 0; } html.lt .pz-it.y b { color: rgb(110,130,0); } html.lt .pz-it small, html.lt .pz-it b i, html.lt .pz-isum, html.lt .pz-ish .tx > small, html.lt .pz-ish .mn, html.lt .pz-isw small, html.lt .pz-ins2 small { color: rgba(14,18,22,.55); }
-html.lt .pz-icd { background: linear-gradient(170deg, rgba(14,18,22,.05), rgba(14,18,22,.025)); } html.lt .pz-ih { color: rgb(14,18,22); } html.lt .pz-ihi, html.lt .pz-iord { background: rgba(0,190,146,.14); color: rgb(0,150,118); }
-html.lt .pz-iord.asc { background: rgba(150,170,0,.14); color: rgb(110,130,0); } html.lt .pz-imore, html.lt .pz-isr, html.lt .pz-ins2 > div { background: rgba(14,18,22,.04); } html.lt .pz-imore { color: rgba(14,18,22,.8); }
-html.lt .pz-isr.op { background: rgba(14,18,22,.07); } html.lt .pz-ish .sh b { color: rgb(110,130,0); } html.lt .pz-spk path { stroke: rgb(0,170,130); } html.lt .pz-isw > div > span:last-child { color: rgba(14,18,22,.8); }
+html.lt .pz-it { background: linear-gradient(155deg, rgba(var(--gc), .16), rgba(14,18,22,.035) 55%, rgba(14,18,22,.02)); } html.lt .pz-it b { color: rgb(14,18,22); } html.lt .pz-it.pz-itop b { color: rgb(var(--gd)); }
+html.lt .pz-it.y { --gc: 150, 170, 0; } html.lt .pz-it.y b { color: rgb(96,112,0); } html.lt .pz-it small, html.lt .pz-it b i, html.lt .pz-isum, html.lt .pz-ish .tx > small, html.lt .pz-ish .mn, html.lt .pz-isw small, html.lt .pz-ins2 small { color: rgba(14,18,22,.6); }
+html.lt .pz-icd { background: linear-gradient(170deg, rgba(14,18,22,.05), rgba(14,18,22,.025)); } html.lt .pz-ih { color: rgb(14,18,22); } html.lt .pz-ihi, html.lt .pz-iord { background: rgba(0,190,146,.14); color: rgb(var(--gd)); }
+html.lt .pz-iord.asc { background: rgba(150,170,0,.14); color: rgb(96,112,0); } html.lt .pz-imore, html.lt .pz-isr, html.lt .pz-ins2 > div { background: rgba(14,18,22,.04); } html.lt .pz-imore { color: rgba(14,18,22,.8); }
+html.lt .pz-isr.op { background: rgba(14,18,22,.07); } html.lt .pz-ish .sh b { color: rgb(96,112,0); } html.lt .pz-spk path { stroke: rgb(0,170,130); } html.lt .pz-isw > div > span:last-child { color: rgba(14,18,22,.8); }
 
 /* ===== never a fill and a border together (Ethan, Dec 2 2026): filled shapes lose their outline or ring; border-only shapes stay.
    Kept on purpose: the story rings (the ring marks unseen stories). ===== */
@@ -812,10 +812,10 @@ html body .soc-g .soc-add { background: transparent !important; }
 .pz-amap .pz-note { margin-top: 14px; }
 /* light Dashboard: the map itself stays dark; the list under it turns dark-on-light */
 html.lt .pz-mh b, html.lt .pz-mc, html.lt .pz-mp, html.lt .pz-mp .nm b { color: rgb(14,18,22); }
-html.lt .pz-mh small, html.lt .pz-mc b, html.lt .pz-mp .nm small { color: rgba(14,18,22,.5); }
+html.lt .pz-mh small, html.lt .pz-mc b, html.lt .pz-mp .nm small { color: rgba(14,18,22,.6); }
 html.lt .pz-mc, html.lt .pz-mx { background: rgba(14,18,22,.05); } html.lt .pz-mx { color: rgb(14,18,22); } html.lt .pz-mp:active { background: rgba(14,18,22,.05); }
 html.lt .pz-mp > svg { stroke: rgba(14,18,22,.4); }
-html.lt .pz-akp button.live b { color: rgb(0,118,92); } html.lt .pz-akp button.live.zero b { color: rgb(14,18,22); } html.lt .pz-akp .zero .pz-live { background: rgba(14,18,22,.25); }
+html.lt .pz-akp button.live b { color: rgb(var(--gd)); } html.lt .pz-akp button.live.zero b { color: rgb(14,18,22); } html.lt .pz-akp .zero .pz-live { background: rgba(14,18,22,.25); }
 
 /* Admin > Permissions (shp-poc.js permView, 2026-12-12): features down the side, roles or divisions across; a dot is on (filled green
    with a tick, no ring) or off (a ring only, no fill). The feature column stays put while a narrow screen scrolls sideways. */
@@ -920,8 +920,8 @@ html.shp-nocaladd .pz-sub-b { display: none !important; }
 .pz-trr svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .pz-trr:active { transform: scale(.95); background: rgba(var(--g), .26); } .pz-trr:disabled { opacity: .6; }
 @media (prefers-reduced-motion: reduce) { .pz-tri { animation: none; } }
-html.lt .pz-tri { background: rgba(14,18,22,.05); } html.lt .pz-tric { color: rgba(14,18,22,.5); background: rgba(14,18,22,.06); }
-html.lt .pz-trt small { color: rgba(14,18,22,.55); } html.lt .pz-trr { color: rgb(0,130,100); }
+html.lt .pz-tri { background: rgba(14,18,22,.05); } html.lt .pz-tric { color: rgba(14,18,22,.6); background: rgba(14,18,22,.06); }
+html.lt .pz-trt small { color: rgba(14,18,22,.6); } html.lt .pz-trr { color: rgb(0,130,100); }
 .pz-trb { display: none; margin-top: 14px; height: 44px; padding: 0 18px 0 14px; border: 0; border-radius: 22px; align-items: center; gap: 8px; font: inherit; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.8); background: rgba(255,255,255,.08); box-shadow: none; cursor: pointer; transition: transform .2s var(--ease); }
 html.shp-caltr .wov .pz-trb { display: inline-flex; }
 .pz-trb:active { transform: scale(.95); }
@@ -972,15 +972,15 @@ html.lt .pz-inv button { color: rgba(14,18,22,.7); background: rgba(14,18,22,.06
 html.lt .pz-inv button[aria-current="true"] { color: #000; background: rgb(0,210,160); }
 @media (hover: hover) { html.lt .pz-inv button:not([aria-current]):hover { background: rgba(14,18,22,.1); color: rgb(14,18,22); } }
 html.lt .pz-icd .g { --dc: rgb(0,190,146); } html.lt .pz-icd .y { --dc: rgb(190,215,0); } html.lt .pz-icd .w { --dc: rgba(14,18,22,.55); } html.lt .pz-icd .g2 { --dc: rgba(0,120,95,.75); } html.lt .pz-icd .w2 { --dc: rgba(14,18,22,.22); }
-html.lt .pz-dml span { color: rgba(14,18,22,.75); } html.lt .pz-dml b { color: rgb(14,18,22); } html.lt .pz-dml small { color: rgba(14,18,22,.5); } html.lt .pz-dml .zero b { color: rgba(14,18,22,.3); }
+html.lt .pz-dml span { color: rgba(14,18,22,.75); } html.lt .pz-dml b { color: rgb(14,18,22); } html.lt .pz-dml small { color: rgba(14,18,22,.6); } html.lt .pz-dml .zero b { color: rgba(14,18,22,.6); }
 html.lt .pz-dmg .pz-ivl { color: rgba(14,18,22,.7); }
 
 /* Admin > Permissions in the light look (html.lt) */
 html.lt .pz-pf { background: #fff; } html.lt .pz-pf b { color: rgb(14,18,22); } html.lt .pz-pf.pz-psub b { color: rgba(14,18,22,.8); }
 html.lt :is(.pz-ph, .pz-ph small, .pz-pg, .pz-psg, .pz-pkey, .pz-pmi span) { color: rgba(14,18,22,.6); } html.lt .pz-pf small { color: rgb(96,112,0); opacity: 1; }
-html.lt .pz-pwrap { background: #fff; } html.lt :is(.pz-pmi, .pz-poff) { background: rgba(14,18,22,.04); } html.lt .pz-poff span { color: rgba(14,18,22,.6); } html.lt .pz-poff > div + div { border-top-color: rgba(14,18,22,.08); } html.lt .pz-pmi small { color: rgb(0,118,92); }
+html.lt .pz-pwrap { background: #fff; } html.lt :is(.pz-pmi, .pz-poff) { background: rgba(14,18,22,.04); } html.lt .pz-poff span { color: rgba(14,18,22,.6); } html.lt .pz-poff > div + div { border-top-color: rgba(14,18,22,.08); } html.lt .pz-pmi small { color: rgb(var(--gd)); }
 html.lt .pz-ppw { border-left-color: rgba(14,18,22,.1); }
 html.lt .pz-pc:not(.on, .some) { box-shadow: inset 0 0 0 2px rgba(14,18,22,.28); } html.lt .pz-pc:is(:disabled:not(.on, .some), .gone) { box-shadow: inset 0 0 0 2px rgba(14,18,22,.2); }
-html.lt .pz-pc.some { box-shadow: inset 0 0 0 2px rgb(0,150,118); } html.lt .pz-pc.some::after { background: rgb(0,150,118); }
-html.lt .pz-pdd { color: rgb(14,18,22); background: rgba(14,18,22,.07); } html.lt .pz-pdd.on { color: rgb(0,118,92); background: rgba(var(--g, 5,229,175), .22); }
+html.lt .pz-pc.some { box-shadow: inset 0 0 0 2px rgb(var(--gd)); } html.lt .pz-pc.some::after { background: rgb(var(--gd)); }
+html.lt .pz-pdd { color: rgb(14,18,22); background: rgba(14,18,22,.07); } html.lt .pz-pdd.on { color: rgb(var(--gd)); background: rgba(var(--g, 5,229,175), .22); }
 html.lt .pz-psoon { color: rgb(14,18,22); background: rgb(var(--y, 223,255,26)); }

@@ -3,7 +3,7 @@
 .fm { --fb: #111; --fc: rgba(255,255,255,.062); --fc2: rgba(255,255,255,.1); --ft: #fff; --f2: rgba(255,255,255,.66); --f3: rgba(255,255,255,.44); --fl: rgba(255,255,255,.08);
   --up: rgb(var(--g, 5, 229, 175)); --dn: rgb(255, 112, 98); --gut: 16px;
   position: fixed; inset: 0; z-index: 45; visibility: hidden; pointer-events: none; transition: visibility 0s .42s; color: var(--ft); font-size: 16px; line-height: 1.4; }
-html.lt .fm { --fb: #f2f4f5; --fc: #fff; --fc2: rgba(14,18,22,.07); --ft: rgb(14,18,22); --f2: rgba(14,18,22,.66); --f3: rgba(14,18,22,.46); --fl: rgba(14,18,22,.08); --up: rgb(0, 150, 113); --dn: rgb(214, 66, 52); }
+html.lt .fm { --fb: #f2f4f5; --fc: #fff; --fc2: rgba(14,18,22,.07); --ft: rgb(14,18,22); --f2: rgba(14,18,22,.66); --f3: rgba(14,18,22,.6); --fl: rgba(14,18,22,.08); --up: rgb(var(--gd)); --dn: rgb(214, 66, 52); }
 html.shpn-railon:not(.shp-embed) .fm { left: var(--shpn-rx, 0px); }
 /* the side bar's hide / show bubble, Back pill and wordmark would sit on the page's title: away while the Forum is open */
 html:not(.shpn-railon):has(.fm.on) :is(.shpn-rtg, .shpn-rbk, .shpn-rlg), html:has(.fm.on) :is(.shpn-rbk, .shpn-rlg) { opacity: 0 !important; pointer-events: none !important; }
@@ -13,6 +13,7 @@ html:not(.shpn-railon):has(.fm.on) :is(.shpn-rtg, .shpn-rbk, .shpn-rlg), html:ha
 .fm-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.4); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); opacity: 0; transition: opacity .3s; touch-action: none; }
 .fm.on .fm-scrim { opacity: 1; }
 html.lt .fm-scrim { background: rgba(10,14,18,.35); }
+html.lt .fm-pl.red:not(.sure) { color: #b82e24; }
 html.lt .fm-go { color: #000; }   /* (html.lt button { color: inherit } turned it grey) */
 .fm-pn { position: absolute; overflow: hidden; background: var(--fb); transform: translate3d(0, 28px, 0); opacity: 0; transition: transform .42s cubic-bezier(.2,.8,.2,1), opacity .26s;
   inset: max(var(--tlm, 12px), calc(env(safe-area-inset-top) + 8px)) calc(env(safe-area-inset-right) + var(--tlm, 12px)) max(var(--tlm, 12px), calc(env(safe-area-inset-bottom) + 8px)) calc(env(safe-area-inset-left) + var(--tlm, 12px));
@@ -191,7 +192,8 @@ html.lt .fm-r { background: rgba(14,18,22,.05); --fc2: rgba(14,18,22,.08); --ft:
 .pz-fmr > span { min-width: 0; flex: 1; display: flex; flex-direction: column; }
 .pz-fmr span b { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pz-fmr span small { font-size: 12.5px; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html.lt .pz-fmr span small { color: rgba(14,18,22,.5); }
+html.lt .pz-fmr span small { color: rgba(14,18,22,.6); }
+html.lt .pz-fmr > b { color: rgb(var(--gd)); } html.lt .pz-fmr > b.neg { color: #b82e24; }
 
 @media (prefers-reduced-motion: reduce) { .fm-pn, .fm-v, .fm-asp, .fm-th { transition: opacity .15s !important; transform: none !important; } .fm-as.on .fm-asp { transform: none !important; } .fm-vt.bump b, .fm-sk i, .fm-k.new { animation: none; } }
 @media (prefers-reduced-motion: reduce) and (min-width: 700px) and (min-height: 560px) { .fm-asp, .fm-as.on .fm-asp { transform: translate3d(0, -50%, 0) !important; } }
@@ -221,7 +223,7 @@ html.lt .pz-fmr span small { color: rgba(14,18,22,.5); }
 .fm-push[aria-disabled="true"] .tg { opacity: .4; } .fm-push[aria-busy="true"] { cursor: progress; } .fm-pt:disabled { opacity: .5; }
 .fm-pt .ot b { color: rgb(var(--g)); }
 html.lt .fm-nl { background: rgba(0,0,0,.05); } html.lt .fm-n + .fm-n { box-shadow: inset 0 1px 0 rgba(0,0,0,.07); }
-html.lt .fm-n1 { color: rgba(14,18,22,.8); } html.lt .fm-n1 b { color: #0e1216; } html.lt .fm-n3, html.lt .fm-n time, html.lt .fm-ne small { color: rgba(14,18,22,.55); }
+html.lt .fm-n1 { color: rgba(14,18,22,.8); } html.lt .fm-n1 b { color: #0e1216; } html.lt .fm-n3, html.lt .fm-n time, html.lt .fm-ne small { color: rgba(14,18,22,.6); }
 
 /* who voted: the score is a button; the sheet lists Upvoted / Downvoted */
 .fm-vt button.fm-sc, .fm-k .fm-vt button.fm-sc { width: auto; min-width: 30px; padding: 0 4px; color: inherit; border-radius: 10px; }
