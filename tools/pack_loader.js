@@ -2,7 +2,8 @@
   const MAP = window.PK_MAP; if(!MAP) return;
   const URLS = {}, LOADING = {}, ORDER = Object.values(MAP).filter((v,i,a)=>a.indexOf(v)===i);
   const P = window.PK_PREFIX, PRE = new RegExp(P);
-  const RX_ATTR = new RegExp('\\b(src|poster)=(["\'])([^"\']*?(?:' + P + ')[^"\']*)\\2', 'g');
+  /* (never data-pk-src: markup copied from a <template> is already waiting for its bundle) */
+  const RX_ATTR = new RegExp('(^|[^\\w-])(src|poster)=(["\'])([^"\']*?(?:' + P + ')[^"\']*)\\3', 'g');
   const RX_URL = () => new RegExp('url\\((["\']?)([^)"\']*?(?:' + P + ')[^)"\']*)\\1\\)', 'g');
   const key = u => { if(typeof u!=='string') return null; let s = u.split('#')[0].split('?')[0];
     const m = PRE.exec(s); if(!m) return null; s = s.slice(m.index); return MAP[s] ? s : null; };
@@ -12,7 +13,7 @@
               poster:desc(HTMLVideoElement.prototype,'poster'), setAttr:Element.prototype.setAttribute, getAttr:Element.prototype.getAttribute,
               inner:desc(Element.prototype,'innerHTML'), outer:desc(Element.prototype,'outerHTML'), adj:Element.prototype.insertAdjacentHTML };
   const fixHTML = h => typeof h!=='string' || !PRE.test(h) ? h :
-    h.replace(RX_ATTR, (m,a,q,u) => { const r = res(u); return r===undefined ? m : r ? `${a}=${q}${r}${q} data-pk-o-${a}=${q}${u}${q}` : `data-pk-${a}=${q}${u}${q} data-pk-o-${a}=${q}${u}${q}`; })
+    h.replace(RX_ATTR, (m,b,a,q,u) => { const r = res(u); return r===undefined ? m : b + (r ? `${a}=${q}${r}${q} data-pk-o-${a}=${q}${u}${q}` : `data-pk-${a}=${q}${u}${q} data-pk-o-${a}=${q}${u}${q}`); })
      .replace(RX_URL(), (m,q,u) => { const r = res(u); return r ? `url(${q}${r}${q})` : m; });
   const fixCSS = s => typeof s!=='string' || !PRE.test(s) ? s : s.replace(RX_URL(), (m,q,u) => { const r = res(u); return r ? `url(${q}${r}${q})` : m; });
   function setURL(el, attr, u, orig){ const r = res(u);

@@ -2,12 +2,6 @@
 (function(){
   const root=document.documentElement, isPP=()=>root.classList.contains('pp');
 
-  /* Social: each tap tile shows its crop of the same picture (the img's own src, so packed/offline copies keep working) */
-  const soc=document.querySelector('#p-social>img');
-  const setSoc=()=>{ const u=soc&&(soc.currentSrc||soc.src); if(!u) return;
-    document.querySelectorAll('#p-social .hot').forEach(h=>h.style.setProperty('--soc',`url("${u}")`)); };
-  if(soc){ setSoc(); soc.addEventListener('load',setSoc); }
-
   /* Packages: one product scale for all four cards. The landscape rows use different sizes per kit (sc = 1.15 / 1.1 / .82 / .82,
      read back from the doorbell, which every kit has, base height 82); here a doorbell is the same size in every kit. The scale E is
      as large as the narrowest row and the total height allow, and each card is then given exactly the height its rows need

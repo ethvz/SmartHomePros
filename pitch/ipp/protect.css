@@ -67,18 +67,6 @@ html.ipp #monScroll>.otab>.nxa{top:auto!important;bottom:calc(var(--ipB) + 2px)!
 html.ipp #monScroll>.otab>.nxa i{top:10px!important}
 html.ipp #monScroll>.otab>.nxa.ov{display:block}
 
-/* ---------- Military: heading + bullets as live text, the hero photo below; the policy sheet still scrolls up over it ---------- */
-html.ipp #p-military>img.full{display:none!important}
-html.ipp .ipc.fade{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 30%);mask-image:linear-gradient(180deg,transparent 0,#000 30%)}
-html.ipp .ipmil{position:absolute;left:72px;right:72px;top:calc(var(--ipT) + 8px);color:#fff;z-index:1}
-html.ipp #p-military .ipmil h2{margin:0;font-size:64px;line-height:1.04;font-weight:600;letter-spacing:-1.6px}
-html.ipp #p-military .ipmil ul{list-style:none;margin:44px 0 0;padding:0;display:flex;flex-direction:column;gap:26px}
-html.ipp #p-military .ipmil li{position:relative;padding-left:58px;font-size:34px;line-height:1.2;color:rgba(255,255,255,.92)}
-html.ipp .ipmil li::before{content:"";position:absolute;left:0;top:6px;width:34px;height:34px;border-radius:50%;background:#d0021b}
-html.ipp #p-military.on .ipmil>*{animation:fadeUp .8s var(--ease) backwards}html.ipp #p-military.on .ipmil>ul{animation-delay:.1s}
-html.ipp #p-military .sheet{margin:var(--H) 40px 0!important;width:952px;box-sizing:border-box;padding:64px 80px 160px}
-html.ipp #p-military .blk{margin-left:24px}
-html.ipp #p-military::after{bottom:calc(var(--ipB) + 20px)}
 @media (prefers-reduced-motion:reduce){
   html.ipp .ipx>.ipg.in,html.ipp #p-monitoring.on .ipc.bl,html.ipp .ipg.in .ipc.bl{animation:none!important}
 }
@@ -149,7 +137,7 @@ html.ipp #p-nrg .ng-src{left:72px;width:888px;top:calc(var(--nS) + 14px)}
 /* review fixes: photo crops fade out at the bottom (hides the slides' ragged text mattes); military heading stays under the policy sheet */
 html.ipp .ipc.fb{-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent);mask-image:linear-gradient(180deg,#000 62%,transparent)}
 html.ipp .ipx{z-index:0}
-html.ipp .ipmil,html.ipp .ipmon{z-index:auto}
+html.ipp .ipmon{z-index:auto}
 html.ipp #vrBg .sc{background:linear-gradient(0deg,rgba(0,0,0,.84) 0%,rgba(0,0,0,.55) 24%,rgba(0,0,0,0) 48%),linear-gradient(180deg,rgba(0,0,0,.7) 0%,rgba(0,0,0,.45) 8%,rgba(0,0,0,0) 18%)}
 html.ipp .psa-doc{position:relative}
 /* soft dark vignette over the photo crops: tones down the source slides' leftover matte blotches at the edges */
