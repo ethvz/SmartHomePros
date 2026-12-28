@@ -171,9 +171,9 @@
 /* comparison tables (Hub History / Compare, Outdoor Camera History): taller than one screen here, so the section grows and scrolls
    instead of running under the bar; 11pt text */
 #stage.phl .lpage>.otab[data-t=hist]:has(#ocHist){height:1180px!important}
-#stage.phl .lpage>.otab[data-t=hist]:has(#hbX){height:1110px!important}
+#stage.phl .lpage>.otab[data-t=hist]:has(#hbX){height:1254px!important}
 #stage.phl .lpage>.otab[data-t=cmp]:has(#hbCmp){height:940px!important}
-#stage.phl #hb3{top:966px}
+#stage.phl #hb3{top:1110px}
 #stage.phl #ocHist .hgrid .hc{font-size:18px!important;line-height:1.3}
 #stage.phl #ocHist .hgrid .rl{font-size:20px}
 #stage.phl #ocHist .hgrid .hd{font-size:19px}
