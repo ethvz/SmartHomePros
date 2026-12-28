@@ -65,15 +65,21 @@
     const hx = Q(sel); if (!hx) return;
     if (!isPP()) { hx.style.removeProperty('transform'); return; }
     hx.style.transform = ''; const H = avail() - 10;
-    /* Features and Footage are two panes side by side (#ocHist .hxs): measure only the one showing */
-    const pn = hx.querySelectorAll('.hxs > .hxp'), pane = pn.length ? pn[hx.dataset.k && hx.dataset.k !== 'f' ? 1 : 0] : hx, last = hx.lastElementChild;
-    let h = last ? last.offsetTop + last.offsetHeight + 8 : 0;
-    /* the footage notes hang below their grid (absolute), so measure them too */
-    const fn = pane.querySelector('.fnote'), r0 = hx.getBoundingClientRect(), z = r0.width / (hx.offsetWidth || 1);
-    if (pn.length && z > 0) h = (pane.getBoundingClientRect().bottom - r0.top) / z + 8;
-    if (fn && fn.offsetParent && z > 0) h = Math.max(h, (fn.getBoundingClientRect().bottom - r0.top) / z + 8);
-    if (h > H && h > 0) { const k = H / h; hx.style.transformOrigin = sel === '#ocHist' && k > .8 ? '16% 0' : '50% 0';   /* (the Outdoor Camera's table leans left, onto the headline's edge: the round map button stands at its right end) */
-      hx.style.transform = `scale(${k.toFixed(4)})`; }
+    /* Features and Footage are two panes side by side (.hxs): each pane shrinks on its own under a headline and switch that never move
+       or change size (the whole box used to shrink by a different amount for each, so tapping the switch resized the switch itself).
+       The Outdoor Camera's table ends short of the round map button at its right */
+    const pn = hx.querySelectorAll('.hxs > .hxp');
+    if (pn.length) { const y0 = hx.querySelector('.hxs').offsetTop;
+      pn.forEach(p => { const ky = [H, y0, p.offsetWidth, document.fonts ? document.fonts.status : ''].join(); if (p.__fk === ky) return; p.__fk = ky;   /* (only when something changed: a new layout under way stops a jump to the section) */
+        p.style.transform = ''; const r = p.getBoundingClientRect(), z = r.width / (p.offsetWidth || 1); if (!(z > 0)) return;
+        let h = p.offsetHeight; const fn = p.querySelector('.fnote'); if (fn && fn.offsetParent) h = Math.max(h, (fn.getBoundingClientRect().bottom - r.top) / z);   /* (the footage notes hang below their grid) */
+        let k = (H - y0) / (h + 8); const tb = sel === '#ocHist' && p.querySelector('.hgrid'); if (tb) tb.style.width = '';
+        if (!(k > 0 && k < 1)) return;
+        if (tb) for (let n = 0; n < 4; n++) { tb.style.width = Math.round((p.offsetWidth - 62) / k) + 'px'; k = Math.min(1, (H - y0) / (p.offsetHeight + 8)); }   /* laid out wider as it shrinks, so it still fills the row up to the button */
+        p.style.transformOrigin = (tb ? '0' : '50%') + ' 0'; p.style.transform = `scale(${k.toFixed(4)})`; });
+      return; }
+    const last = hx.lastElementChild, h = last ? last.offsetTop + last.offsetHeight + 8 : 0;
+    if (h > H && h > 0) { const k = H / h; hx.style.transformOrigin = '50% 0'; hx.style.transform = `scale(${k.toFixed(4)})`; }
   }
   function histWatch() { ['#ocHist', '#dbHist', '#icHist'].forEach(sel => { const hx = Q(sel); if (!hx || hx.__ppw) return; hx.__ppw = 1; new MutationObserver(() => requestAnimationFrame(histFit)).observe(hx, { childList: true }); }); }
 

@@ -166,6 +166,42 @@ def pitch_nothing_overlaps_on_small_screens(page):
     return None
 
 
+@guard('ipad iphone')
+def pitch_choosing_an_option_never_moves_a_menu(page):
+    """2026-12-28 (Ethan): choosing an option never moves or resizes the menu's own buttons. On an iPhone every tap on the section menu
+    re-spaced all its tabs; Outdoor Camera History's Features | Footage switch changed size with the page; in the 3D Home the arrows and
+    the X slid sideways with each product (and the X left the iPhone's screen)."""
+    MENU = """q => { const m = document.querySelector(q), s = m.getBoundingClientRect(), k = s.width / m.offsetWidth; const b = [...m.querySelectorAll('button,.bbtn')].filter(e => e.offsetWidth);
+      return [[s.left, s.top, s.width, s.height], ...b.map(e => { const r = e.getBoundingClientRect(); return [r.left - s.left + m.scrollLeft * k, r.top - s.top, r.width, r.height]; })]; }"""
+    CARD = """() => { const w = document.querySelector('#tour3d iframe').contentWindow, r = i => { const b = w.document.getElementById(i).getBoundingClientRect(); return [b.left, b.width]; }; return [r('prev'), r('next'), r('cX'), [w.innerWidth, 0]]; }"""
+    off = lambda a, b: len(a) != len(b) or max(abs(x - y) for p, q in zip(a, b) for x, y in zip(p, q)) > .5
+    for pg, q in (('dbcp', '#barRight'), ('compat', '#barRight'), ('ocp/hist', '#ocHist .htog'), ('pricing', '#p-pricing :is(.p4-tog,.pp-p4)'), ('home', '#barRight')):
+        pitch(page, pg, 4500); a = page.evaluate(MENU, q)
+        for i in range(len(a) - 1):
+            page.evaluate("([q, i]) => [...document.querySelector(q).querySelectorAll('button,.bbtn')].filter(e => e.offsetWidth)[i].click()", [q, i]); page.wait_for_timeout(900)
+            b = page.evaluate(MENU, q)
+            if off(a, b): return f'{pg}: choosing option {i + 1} of {q} moved the menu'
+    pitch(page, '3d', 3000)
+    page.wait_for_function("() => { const f = document.querySelector('#tour3d iframe'), w = f && f.contentWindow; return !!(w && w.__tour && w.document.querySelector('#loading.done')); }", timeout=120000)
+    a = None
+    for k in ('icp', 'ocspot', 'plug'):
+        page.evaluate("k => document.querySelector('#tour3d iframe').contentWindow.__tour.focus(k)", k); page.wait_for_timeout(7000)
+        b = page.evaluate(CARD)
+        if b[2][0] + b[2][1] > b[3][0]: return f'3D Home, {k}: the X is off the screen'
+        if a and off(a, b): return f'3D Home, {k}: the arrows moved'
+        a = b
+    return None
+
+
+@guard('iphone')
+def pitch_section_jump_always_lands(page):
+    """2026-12-28: a jump to a far section (a menu tab, a What's New link) could stop half way on a page that re-laid itself during the
+    scroll. It must end on the section."""
+    pitch(page, 'ocp/hist', 5000)
+    d = page.evaluate("() => { const b = document.getElementById('ocScroll'), x = b.querySelector(':scope > [data-t=hist]'); return Math.round(x.getBoundingClientRect().top - b.getBoundingClientRect().top); }")
+    return None if abs(d) < 60 else f'the jump to History ended {d}px away'
+
+
 # ---- (end of the 2026-12-28 Fast Pitch guards) ----
 
 @guard('ipad ipad-portrait iphone')
