@@ -307,6 +307,20 @@ def recruit_product_popup_reads_on_phones(page):
         page.evaluate("() => FRPD.close()"); page.wait_for_timeout(500)
 
 
+@guard('ipad-portrait iphone')
+def recruit_three_year_plan_is_big_enough_to_use(page):
+    """2026-12-28: on an upright iPad the 3 Year Plan's boxes were 18pt tall and touched each other with half the page empty; on an iPhone
+    the position "MGMT Group Leader" was cut off in its box."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#3-year-plan'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(4000)
+    return page.evaluate("""() => { const S = document.getElementById('sec-three-year-plan'), L = [...S.querySelectorAll('[data-name="Plan year"] :is(input, select)')].filter(e => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden'); if (L.length < 20) return 'plan boxes missing';
+      const k = document.createElement('canvas').getContext('2d');
+      for (const e of L) { const r = e.getBoundingClientRect(), n = e.getAttribute('aria-label'); if (r.height < 29) return n + ' is only ' + Math.round(r.height) + 'px tall';
+        if (e.tagName === 'SELECT') { const g = getComputedStyle(e); k.font = g.fontWeight + ' ' + g.fontSize + ' ' + g.fontFamily; const ls = parseFloat(g.letterSpacing) || 0;
+          for (const o of e.options) if (k.measureText(o.text).width + ls * o.text.length > e.clientWidth - parseFloat(g.paddingLeft) - parseFloat(g.paddingRight) + 1) return n + ': "' + o.text + '" does not fit'; } }
+      for (const q of S.querySelectorAll('[data-name="Row labels"] > div > div')) if (q.scrollHeight > q.parentElement.clientHeight + 4) return 'the row name ' + q.textContent + ' runs out of its row';
+      const c = S.querySelector('[data-name="Glass card"]').getBoundingClientRect(); return innerWidth > 600 && c.bottom > S.getBoundingClientRect().bottom - 60 ? 'the plan runs into the footer row' : null; }""")
+
+
 @guard('iphone-landscape')
 def recruit_half_photos_fade_in_on_sideways_iphones(page):
     """2026-12-17: Fast Recruit > Environment on an iPhone held sideways: the team photo on the right half began in a hard straight
