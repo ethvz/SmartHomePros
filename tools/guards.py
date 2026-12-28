@@ -227,6 +227,29 @@ def opportunity_never_flashes_old_photos(page):
       if (!on) return 'no background showing after the swipe'; if (!on.querySelector('video.bgv')) return 'the landed section has no looping clip'; return null; }""")
 
 
+@guard('ipad')
+def recruit_every_calculator_box_changes_a_number(page):
+    """2026-12-28: Override Calculator > Area Director: Average PRMR and Rookies % took a number and changed nothing (their code had ended
+    up inside a comment). Every number box on Fast Recruit's calculators and the 3 Year Plan must change something on its page."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#commission-calculator'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'")
+    bad = []; n = 0
+    for h, sec in (('commission-calculator', 'pay-scales'), ('override-calculator', 'override-calculator'), ('retirement-calculator', 'wealth-multiplier'), ('3-year-plan', 'three-year-plan')):
+        page.evaluate("h => { location.hash = '#' + h; }", h); page.wait_for_timeout(2000)
+        page.wait_for_function("i => { const s = document.getElementById(i); return s && Math.abs(s.getBoundingClientRect().top) < 6 && s.querySelector('input'); }", arg='sec-' + sec)
+        for l in page.evaluate("""async id => { const w = ms => new Promise(r => setTimeout(r, ms)), out = [], S = () => document.getElementById(id), vis = e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';   // (the plan hides rows a position does not use)
+          const setv = (i, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })); };
+          const L = () => [...S().querySelectorAll('input')].filter(e => vis(e) && !e.readOnly), T = () => S().innerText.replace(/\\s+/g, ' ') + L().map(i => i.placeholder).join();
+          const tabs = [...S().querySelectorAll('button')].map(b => b.textContent.trim()).filter(t => /^(Sales Rep|Leader|MGMT Group|Area Director)$/.test(t));
+          for (const t of tabs.length ? tabs : ['']) { if (t) { [...S().querySelectorAll('button')].find(b => b.textContent.trim() === t).click(); await w(350); }
+            for (let k = 0; k < L().length; k++) { const o = L()[k].value, n = t + ' ' + (L()[k].getAttribute('aria-label') || 'box ' + k), a = T(); let ok = false;
+              for (const v of ['37', '900', '6000']) { setv(L()[k], v); for (let j = 0; j < 8 && !ok; j++) { await w(100); ok = T() !== a; } if (ok) break; }
+              out.push([n, ok]); setv(L()[k], o); await w(150); } }
+          return out; }""", 'sec-' + sec):
+            n += 1
+            if not l[1]: bad.append(h + ' ' + l[0])
+    return 'typing a number changes nothing in: ' + '; '.join(bad) if bad else None if n >= 14 else f'only {n} number boxes found'
+
+
 @guard('iphone-landscape')
 def recruit_half_photos_fade_in_on_sideways_iphones(page):
     """2026-12-17: Fast Recruit > Environment on an iPhone held sideways: the team photo on the right half began in a hard straight
