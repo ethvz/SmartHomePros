@@ -3730,6 +3730,34 @@ def compat_text_never_shows_behind_the_menu(page):
     return None
 
 
+@guard('iphone ipad')
+def compat_sections_settle_and_fade_under_the_logo(page):
+    """2026-12-28 (Ethan's recording, "This is bugging out"): on an upright iPhone / closed Duo, Compatibility's headings slid through the menu
+    button and logo, and it settled with browser snapping instead of the product pages' spring. Between sections nothing may show in the
+    header's row; let go a little short of a section and it settles on it; a flick inside the sensor list never leaves Sensors before its end."""
+    import io
+    from PIL import Image
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=compat', timeout=60000); page.wait_for_timeout(4500)
+    if page.evaluate("() => getComputedStyle(document.querySelector('.cpS')).scrollSnapType") != 'none': return 'browser snapping is back (it fights the spring)'
+    if page.evaluate("() => innerWidth < 500"):
+        top = page.evaluate("() => { const S = document.querySelector('.cpS'), n = document.querySelector('.cpn[data-t=hue]'); S.scrollTop = n.offsetTop; return n.querySelector('h2').getBoundingClientRect().top; }")
+        st = page.add_style_tag(content='body *{visibility:hidden!important}#p-compat .cpS,#p-compat .cpS *{visibility:visible!important}')
+        for d in (30, 50, 70, 90, 200):
+            page.evaluate("d => { const S = document.querySelector('.cpS'); S.scrollTop = document.querySelector('.cpn[data-t=hue]').offsetTop + d; }", d); page.wait_for_timeout(60)
+            im = Image.open(io.BytesIO(page.screenshot(clip={'x': 0, 'y': 0, 'width': 390, 'height': top - 24}))).convert('L')
+            if im.getextrema()[1] > 40: return 'words show through the menu button and logo, %dpx into a section' % d
+        st.evaluate('e => e.remove()')
+    m = page.evaluate("""async () => { const S = document.querySelector('.cpS'), W = ms => new Promise(r => setTimeout(r, ms)), top = k => document.querySelector('.cpn[data-t=' + k + ']').offsetTop;
+      await W(1500);   /* (the spring from the pictures above ends first) */
+      for (const [k, d] of [['nest', -90], ['solar', 70], ['reliant', -60]]) { S.scrollTop = top(k) + d; await W(1800); if (Math.abs(S.scrollTop - top(k)) > 2) return k + ' does not settle: ' + Math.round(S.scrollTop - top(k)); }
+      const l = document.querySelector('#cmp .cmp-s'), flick = async up => { const mk = (t, y) => { const e = new Event(t, { bubbles: true }), p = [{ clientX: 200, clientY: y, identifier: 1, target: l }]; Object.defineProperty(e, 'touches', { value: t === 'touchend' ? [] : p }); Object.defineProperty(e, 'changedTouches', { value: p }); l.dispatchEvent(e); };
+        mk('touchstart', 500); await W(16); mk('touchmove', 500 - up / 2); await W(16); mk('touchmove', 500 - up); mk('touchend', 500 - up); await W(1500); return S.scrollTop; };
+      S.scrollTop = 0; await W(400); l.scrollTop = 0; if (l.scrollHeight > l.clientHeight + 40 && await flick(120) > 2) return 'a flick in the middle of the sensor list leaves Sensors';
+      S.scrollTop = 0; l.scrollTop = l.scrollHeight; await W(400); if (Math.abs(await flick(120) - top('google')) > 2) return 'a flick at the end of the sensor list does not open Google';
+      S.scrollTop = 0; l.scrollTop = l.scrollHeight; await W(400); l.dispatchEvent(new WheelEvent('wheel', { deltaY: 200, bubbles: true })); await W(1700); return Math.abs(S.scrollTop - top('google')) > 2 ? 'the mouse wheel does not leave the end of the sensor list' : null; }""")
+    return m
+
+
 @guard('ipad')
 def compat_answers_hold_together(page):
     """2026-12-27 (Ethan: reps use this at the door to tell if a customer's sensors work with our panel): every panel must list sensors,

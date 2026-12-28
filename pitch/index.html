@@ -1884,7 +1884,7 @@ html.pp .cmp-card button.cmp-t{height:214px}html.pp .cmp-f{font-size:18px;margin
 /* Compatibility for every brand (Ethan 2026-12-27): one screen per section (.cpn) in one scroller (.cpS), the sensors first, then a section
    per brand (.cpb): logo, answer, product pictures, what it does | good to know. The section pill is the product pages' own (#barRight) */
 .cpS{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-y}
-.cpS{scroll-snap-type:y mandatory}.cpn{scroll-snap-align:start}.cpS .cmp-s{overscroll-behavior:auto}   /* (the sensor list hands a swipe past its end to the sections) */
+.cpS .cmp-s{overscroll-behavior:auto}   /* (sections settle with the product pages' spring, secSpring; the sensor list hands a swipe past its end to it) */
 .cpS::-webkit-scrollbar{display:none}
 #p-compat{--cpl:max(60px,calc(116px - var(--gx,0px)))}
 .cpn{position:relative;min-height:100%;box-sizing:border-box}.cpn[data-t=sensors]{height:100%}
@@ -1924,7 +1924,8 @@ html.ipp .cpt{grid-template-columns:repeat(var(--ki),minmax(0,1fr));flex:none;ma
 html.ipp .cpw{grid-template-columns:minmax(0,1fr);gap:30px;margin-top:34px}html.ipp .cpw li{font-size:22px}html.ipp .cpw h4{font-size:22px}
 html.ipp .cpb-h{flex-wrap:wrap}
 html.pp #p-compat{--cpl:16px}
-html.pp .cpS{-webkit-mask-image:linear-gradient(#000 calc(100% - var(--ppFoot,92px) - 40px),transparent calc(100% - var(--ppFoot,92px)));mask-image:linear-gradient(#000 calc(100% - var(--ppFoot,92px) - 40px),transparent calc(100% - var(--ppFoot,92px)))}   /* (long sections fade out above the menu, never behind it) */
+html.shpn-hasrail:not(.shpn-railon):not(.pp) .cpS{--m:linear-gradient(transparent 38px,#000 50px);-webkit-mask-image:var(--m);mask-image:var(--m)}   /* (side bar hidden: its button and Back float at the top) */
+html.pp .cpS{--m:linear-gradient(transparent calc(var(--ppNavT,84px) - 18px),#000 calc(var(--ppNavT,84px) + 4px),#000 calc(100% - var(--ppFoot,92px) - 40px),transparent calc(100% - var(--ppFoot,92px)));-webkit-mask-image:var(--m);mask-image:var(--m)}   /* (sections fade out under the menu button and logo and above the menu, never behind them) */
 html.pp .cpb{padding:calc(var(--ppNavT,84px) + 8px) 16px calc(var(--ppFoot,92px) + 60px)}
 html.pp .cpb-h{flex-wrap:wrap;gap:8px 16px;margin:0 8px}html.pp .cpb-h h2{font-size:44px;flex:1;min-width:0}html.pp .cpb-l{width:52px;height:52px}
 html.pp .cpb-h em{margin:0;width:100%;font-size:23px}
@@ -5646,8 +5647,9 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
     r.innerHTML=NAV.map(([k,l])=>`<button class="bbtn" data-cptab="${k}">${LOGO[k]}<span>${l}</span></button>`).join(''); lit(); };
   spy(S0,k=>{ tab=k; if(cur==='compat') lit(); });
   $('#barRight').addEventListener('click',e=>{ const b=e.target.closest('[data-cptab]'); if(b){ tab=b.dataset.cptab; lit(); jump(S0,tab); } });
-  /* the sensor list has its own scroll: a swipe (or wheel) up when it is already at its end goes on to the next section */
-  { const next=()=>{ tab=SEC[0][0]; lit(); jump(S0,tab); }, end=()=>{ const l=$('#cmp .cmp-s'); return l&&S0.scrollTop<4&&l.scrollTop+l.clientHeight>=l.scrollHeight-3; }; let y=null, wT=0, t0=0;
+  secSpring(S0);
+  /* the sensor list has its own scroll, and a swipe (or wheel) past its end stays with it: that one goes on to the next section */
+  { const next=()=>jump(S0,SEC[0][0]), end=()=>{ const l=$('#cmp .cmp-s'); return l&&S0.scrollTop<4&&l.scrollTop+l.clientHeight>=l.scrollHeight-3; }; let y=null, wT=0, t0=0;
     const box=$('#cmp'); box.addEventListener('touchstart',e=>{ y=e.touches.length===1&&end()?e.touches[0].clientY:null; },{passive:true});
     box.addEventListener('touchend',e=>{ if(y!=null&&!e.touches.length&&y-e.changedTouches[0].clientY>50&&S0.scrollTop<4) next(); y=null; },{passive:true});
     box.addEventListener('wheel',e=>{ const n=performance.now(), fresh=n-t0>250; t0=n; if(e.deltaY>8&&fresh&&end()&&n-wT>900){ wT=n; next(); } },{passive:true}); }
@@ -5964,6 +5966,7 @@ document.body.insertAdjacentHTML('afterbegin','<div id="vrBg"><img src="assets/p
 document.head.insertAdjacentHTML('beforeend','<style>.lpage{scroll-snap-type:none!important;scroll-behavior:auto!important}</style>');
 function secSpring(box){ let t=0, touching=false, lastY=box.scrollTop, dir=1, raf=0, T=null, vel=0, lastT=0;
   const unlock=()=>{ box.style.overflowY=''; };
+  const inList=e=>{ const l=e.target.closest&&e.target.closest('.cmp-s'); return l&&l.scrollTop+l.clientHeight<l.scrollHeight-3; };   /* Compatibility's sensor list scrolls by itself until its end */
   const stopAnim=()=>{ if(raf){ cancelAnimationFrame(raf); raf=0; unlock(); } };
   const spring=(to,v0=0)=>{ stopAnim(); let x=box.scrollTop, v=v0, prev=performance.now(); const K=200, D=2*Math.sqrt(K)*0.86; /* slightly under-damped: a touch of bounce */
     box.style.overflowY='hidden'; /* stops iOS momentum so it can't fight the spring */
@@ -5985,7 +5988,7 @@ function secSpring(box){ let t=0, touching=false, lastY=box.scrollTop, dir=1, ra
     let best=L.P[0], bd=1e9; L.P.forEach(v=>{ let d=Math.abs(v-y); if((v-y)*dir<0) d*=1.35; if(d<bd){ bd=d; best=v; } });
     if(Math.abs(best-y)>1) spring(best); };
   box.addEventListener('scroll',()=>{ const y=box.scrollTop; if(Math.abs(y-lastY)>1) dir=y>lastY?1:-1; lastY=y; if(raf) return; clearTimeout(t); t=setTimeout(settle,140); },{passive:true});
-  box.addEventListener('touchstart',e=>{ touching=true; stopAnim(); clearTimeout(t); if(e.touches.length>1||box.closest('.zm,.pcol')||(e.target.closest&&e.target.closest('.appemu,.dch'))){ T=null; return; } const p=e.touches[0]; T={x:p.clientX,y:p.clientY,y0:box.scrollTop,t:performance.now(),ly:p.clientY,lt:performance.now()}; vel=0; },{passive:true});
+  box.addEventListener('touchstart',e=>{ touching=true; stopAnim(); clearTimeout(t); if(e.touches.length>1||box.closest('.zm,.pcol')||(e.target.closest&&e.target.closest('.appemu,.dch'))||inList(e)){ T=null; return; } const p=e.touches[0]; T={x:p.clientX,y:p.clientY,y0:box.scrollTop,t:performance.now(),ly:p.clientY,lt:performance.now()}; vel=0; },{passive:true});
   box.addEventListener('touchmove',e=>{ if(!T) return; const p=e.touches[0], now=performance.now(), dt=now-T.lt; if(dt>0){ vel=.6*vel+.4*((p.clientY-T.ly)/dt); } T.ly=p.clientY; T.lt=now; T.lx=p.clientX; },{passive:true});
   const end=e=>{ touching=false; clearTimeout(t); const S=T; T=null;
     if(S&&e.type==='touchend'&&e.touches.length===0){ const ch=e.changedTouches[0], dy=ch.clientY-S.y, dx=ch.clientX-S.x, dt=performance.now()-S.t;
