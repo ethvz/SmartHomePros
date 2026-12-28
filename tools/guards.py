@@ -110,6 +110,21 @@ def pitch_small_buttons_have_finger_sized_tap_areas(page):
     return None
 
 
+@guard('ipad')
+def pitch_reduce_motion_holds_still(page):
+    """2026-12-28: with Reduce Motion on, Fast Pitch ran every looping animation at a hundredth of a second instead of stopping it: the
+    patents rows jumped about 700px every frame. Nothing may loop, and the rows stay put."""
+    page.emulate_media(reduced_motion='reduce')
+    for where in ('patents', 'ai', 'lock'):
+        pitch(page, where, 3000)
+        bad = page.evaluate("""async () => { const x = () => { const r = document.querySelector('.page.on .prow'); return r ? r.getBoundingClientRect().left : 0; }, seen = new Set();
+          for (let i = 0; i < 20; i++) { seen.add(Math.round(x())); await new Promise(r => requestAnimationFrame(r)); }
+          if (seen.size > 1) return 'the patents rows jump between ' + [...seen].join(', ');
+          const l = document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations === Infinity && a.playState === 'running' && a.effect.target && a.effect.target.closest('.page.on')); return l.length ? l.length + ' animations still loop: ' + [...new Set(l.map(a => a.animationName || a.id))].join(', ') : ''; }""")
+        if bad: return f'{where}: {bad}'
+    return None
+
+
 # ---- (end of the 2026-12-28 Fast Pitch guards) ----
 
 @guard('ipad ipad-portrait iphone')

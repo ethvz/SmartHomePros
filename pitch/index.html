@@ -1106,7 +1106,7 @@ body,button,input{font-family:"Vivint Sans",'Vivint Sans',Helvetica,Arial,sans-s
 .ht:nth-child(2){animation-delay:.05s}.ht:nth-child(3){animation-delay:.1s}.ht:nth-child(4){animation-delay:.15s}.ht:nth-child(5){animation-delay:.2s}
 .ht,.hot,#allTiles>*{transition:transform .25s var(--ease)}
 .ht:active,#allTiles>*:active{transform:scale(.975)}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}   /* (once: a loop at .01s flickers) */
 
 /* ===== live heroes ===== */
 .lhero{background:#000}
