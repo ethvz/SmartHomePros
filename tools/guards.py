@@ -2298,6 +2298,18 @@ def _pitch_via_home(page, where):
     page.evaluate("w => { location.hash = '#go=' + w; }", where); page.wait_for_timeout(3500)
 
 
+def _rb_fits(page, sel):
+    """the parts matching sel sit inside the screen (right of the side bar) and above the wordmark / All Products; None when they do"""
+    return page.evaluate(r"""sel => { const E = [...document.querySelectorAll(sel)].filter(e => e.offsetHeight); if (!E.length) return 'nothing on the page (' + sel + ')';
+      const V = e => e && e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden' ? e.getBoundingClientRect() : null;
+      const F = [document.getElementById('barlogo'), ...[...document.querySelectorAll('button, a, div')].filter(e => /^\s*All Products\s*$/.test(e.textContent) && e.offsetWidth < 400)].map(V).filter(r => r && r.top > innerHeight / 2);
+      const rail = V(document.querySelector('.shpn-rail')), x0 = rail && rail.right < innerWidth / 3 ? rail.right : 0;
+      for (const e of E) { const r = e.getBoundingClientRect(), n = (e.textContent || e.className).trim().slice(0, 24);
+        if (r.left < x0 - 1 || r.right > innerWidth + 1 || r.top < 0) return '"' + n + '" runs off the side or top of the page';
+        if (F.some(f => f.right > r.left && f.left < r.right && f.top < r.bottom - 1)) return '"' + n + '" runs under the wordmark or All Products'; }
+      return null; }""", sel)
+
+
 def _compat_check(page):
     _pitch_via_home(page, 'compat')
     page.evaluate("() => { try { window.__ptDone && __ptDone(); } catch (e) {} }"); page.wait_for_timeout(1200)
@@ -2336,21 +2348,19 @@ def _compat_check(page):
     return None
 
 
-@guard('ipad')
+@guard('ipad ipad-portrait iphone')
 def gives_back_picture_ends_above_the_vivint_wordmark(page):
-    """2026-12-17 (design sweep): Fast Pitch > Vivint Gives Back on a landscape iPad with the side bar hidden stretched its picture
-    (cream panel + white "at a glance" card) to the bottom edge, so the white Vivint wordmark sat on the cream panel against the card's
-    bottom edge, nearly invisible. The picture must keep its 1376x964 shape and end above the wordmark (side bar hidden)."""
-    page.evaluate("() => localStorage.setItem('shpc_rail', 'off')")
-    _pitch_via_home(page, 'gives')
-    page.evaluate("() => { try { window.__ptDone && __ptDone(); } catch (e) {} }"); page.wait_for_timeout(1200)
-    return page.evaluate(r"""() => { const pg = document.getElementById('p-gives'), im = pg && pg.querySelector('img.full'); if (!im) return 'no Gives Back picture';
-        const r = im.getBoundingClientRect();
-        if (Math.abs(r.width / r.height - 1376 / 964) > 0.02) return 'the Gives Back picture is stretched to ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' (cropped by cover)';
-        const lg = document.getElementById('barlogo'), lr = lg && lg.getBoundingClientRect();
-        if (!lr || !lr.width) return 'no Vivint wordmark beside the menu button';
-        if (lr.right > r.left && lr.left < r.right && lr.top < r.bottom - 1) return 'the Vivint wordmark sits on the Gives Back picture (wordmark top ' + Math.round(lr.top) + ', picture bottom ' + Math.round(r.bottom) + ')';
-        return null; }""")
+    """2026-12-17 (design sweep): Fast Pitch > Vivint Gives Back with the side bar hidden ran its picture and its white "at a glance" card
+    under the white Vivint wordmark. Rebuilt from live pieces 2026-12-27: the photo and the four number tiles must still end above the
+    wordmark and All Products, side bar shown and hidden, and the photo must fill its frame."""
+    for rail in ('off', 'on'):
+        page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
+        _pitch_via_home(page, 'gives')
+        page.evaluate("() => { try { window.__ptDone && __ptDone(); } catch (e) {} }"); page.wait_for_timeout(1200)
+        r = page.evaluate("() => { const pg = document.getElementById('p-gives'), im = pg.querySelector('.gvb-ph img'); if (!im || !im.naturalWidth) return 'no Gives Back photo';"
+            " if (pg.querySelectorAll('.gvb-g section').length !== 4) return 'the four numbers are not all there'; return null; }") or _rb_fits(page, '#p-gives .gvb-ph, #p-gives .gvb-g section')
+        if r: return r + ', side bar ' + rail
+    return None
 
 
 @guard('ipad ipad-portrait')
@@ -3066,27 +3076,36 @@ def duo_calendar_header_fits(page):
       return null; }""")
 
 
-@guard('ipad-portrait')
+@guard('ipad ipad-portrait duo iphone iphone-landscape')
 def ai_wheel_fits_the_upright_ipad(page):
-    """2026-12-15: on the upright iPad the Vivint AI Technologies wheel (#go=ai) was drawn far too big: bubbles cut at both side edges
-    ("Smok...", "Th..."), a big empty band on top, the bottom bubbles under All Products. The topband rules stretched its artwork to the
-    page height (1376x1637), so it no longer matched its own shape or its tap spots. It must keep 1376x964, sit inside the page and
-    above the footer, with the tap spots on it, side bar shown and hidden (pitch/ipp/prodB.css)."""
+    """2026-12-15: on the upright iPad the Vivint AI Technologies wheel (#go=ai) was drawn far too big: bubbles cut at both side edges, the
+    bottom ones under All Products. The wheel is twelve live tiles since 2026-12-27: all twelve must sit inside the page and above the
+    footer, side bar shown and hidden, no name cut off, and each must open its own pop-up, whole on the screen, that the X closes.
+    Since the same evening it is a wheel again (Ethan: "a wheel like it was before, but just rebuilt with a smooth AI looking animation in
+    the middle"), on every size: no bubble, group name or the light may touch another, and the light must really move."""
     for rail in ('on', 'off'):
         page.evaluate("(r) => localStorage.setItem('shpc_rail', r)", rail)
-        pitch(page, 'ai', 5000)
-        r = page.evaluate("""() => { const s = document.querySelector('#p-ai'), im = s && s.querySelector(':scope>img.full'), h = s && s.querySelector('#aiHot');
-          if (!im || !h) return null; const a = im.getBoundingClientRect(), b = h.getBoundingClientRect(), p = s.getBoundingClientRect();
-          const k = a.width / 1376, hb = Math.max(...[...h.querySelectorAll('.hot')].map(e => e.getBoundingClientRect().bottom), 0);
-          /* the wheel and its labels span x 208..1220 of the 1376-wide artwork (prodB.js aiFit); the rest is black margin */
-          return { ar: a.height / a.width, l: a.left + 208 * k - p.left, r: p.right - (a.left + 1220 * k), hb: hb, al: Math.abs(a.top - b.top) + Math.abs(a.height - b.height) }; }""")
-        if not r: return 'the AI wheel page has no artwork or tap spots'
-        if abs(r['ar'] - 964 / 1376) > .01: return 'the AI wheel artwork is stretched (height/width %.2f, should be 0.70), side bar %s' % (r['ar'], rail)
-        if r['al'] > 3: return 'the AI wheel tap spots do not sit on the artwork, side bar %s' % rail
-        if r['l'] < -2 or r['r'] < -2: return 'the AI wheel runs off the side of the page, side bar %s' % rail
-        if r['hb'] > page.viewport_size['height'] - 110: return 'the AI wheel bubbles run down under All Products, side bar %s' % rail
+        pitch(page, 'ai', 4000)
+        if page.locator('#p-ai [data-ai]').count() != 12: return 'the AI page does not show its twelve features'
+        r = _rb_fits(page, '#p-ai .aitl, #p-ai .aiw-g span') or page.evaluate(r"""async () => { const C = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2]; }, B = [...document.querySelectorAll('#p-ai .aitl')], b = B.map(C);
+          for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) if (Math.hypot(b[i][0] - b[j][0], b[i][1] - b[j][1]) < b[i][2] + b[j][2] + 2) return B[i].textContent + ' touches ' + B[j].textContent;
+          const G = [...document.querySelectorAll('#p-ai .aiw-g span')].map(e => [e.textContent, e.getBoundingClientRect()]);
+          for (const [n, g] of G) { const k = b.findIndex(([x, y, r]) => Math.hypot(Math.max(g.left - x, 0, x - g.right), Math.max(g.top - y, 0, y - g.bottom)) < r); if (k >= 0) return 'the name ' + n + ' touches ' + B[k].textContent; }
+          const t = document.querySelector('#p-ai .aiw-c h2').getBoundingClientRect(), h = b.findIndex(([x, y, r]) => Math.hypot(Math.max(t.left - x, 0, x - t.right), Math.max(t.top - y, 0, y - t.bottom)) < r); if (h >= 0) return 'the middle title touches ' + B[h].textContent;
+          const cv = document.querySelector('#p-ai canvas'), X = cv.getContext('2d'), S = () => X.getImageData(0, 0, cv.width, cv.height).data; const a = S(); let lit = 0; for (let i = 3; i < a.length; i += 40) lit += a[i] > 40; if (lit < 100) return 'the light in the middle is not drawn';
+          await new Promise(r => setTimeout(r, 900)); const c = S(); let d = 0; for (let i = 3; i < a.length; i += 40) d += Math.abs(a[i] - c[i]) > 6; return d < 100 ? 'the light in the middle does not move' : null; }""")
+        if r: return r + ', side bar ' + rail
+        cut = page.evaluate("() => [...document.querySelectorAll('#p-ai .aitl b')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent)")
+        if cut: return 'names cut off: ' + ', '.join(cut)
+    r = page.evaluate("""async () => { const W = ms => new Promise(r => setTimeout(r, ms)), m = document.getElementById('m-ai');
+      for (const t of document.querySelectorAll('#p-ai [data-ai]')) { const n = t.querySelector('b').textContent; t.click(); await W(420);
+        const c = m.querySelector('.aic'); if (!m.classList.contains('on') || !c) return n + ' opens nothing';
+        if (!c.querySelector('h2').textContent || c.querySelectorAll('h6').length !== 3 || !c.querySelector('.aic-p span')) return n + ': its pop-up is missing words or products';
+        const a = c.getBoundingClientRect(); if (a.left < -1 || a.top < -1 || a.right > innerWidth + 1 || a.bottom > innerHeight + 1) return n + ': its pop-up runs off the screen';
+        c.querySelector('.rb-x').click(); await W(60); if (m.classList.contains('on')) return n + ': the X does not close its pop-up'; }
+      return null; }""")
     page.evaluate("() => localStorage.setItem('shpc_rail', 'on')")
-    return None
+    return r
 
 
 @guard('ipad iphone')
@@ -3378,12 +3397,36 @@ def pitch_specs_copy_is_whole_on_iphone(page):
         if m: return pg + ': ' + m
 
 
-@guard('ipad iphone-landscape')
+@guard('ipad ipad-portrait iphone iphone-landscape')
 def pitch_social_title_is_real_text(page):
-    """Fast Pitch Social: its title was part of the picture, in another font and off the other pages' left edge (nightly design sweep 2026-12-23)"""
+    """Fast Pitch Social: its title was part of the picture, in another font and off the other pages' left edge (nightly design sweep
+    2026-12-23). The whole page is live since 2026-12-27: a real title and four network tiles, none cut off at the sides."""
     page.goto(sweep.BASE + 'pitch/index.html?art#go=social', timeout=60000); page.wait_for_timeout(4500)
-    return page.evaluate(r"""() => { const h = document.querySelector('#p-social>h2'), i = document.querySelector('#p-social>img'); if (!h.offsetHeight) return 'the real title is hidden';
-      const m = /inset\(([\d.]+)px/.exec(getComputedStyle(i).clipPath); return !m || +m[1] < 90 ? 'the title baked into the picture shows too' : null; }""")
+    return page.evaluate(r"""() => { const h = document.querySelector('#p-social h2'), t = [...document.querySelectorAll('#p-social .sot')]; if (!h || !h.offsetHeight) return 'the real title is hidden';
+      if (t.length !== 4) return 'the four networks are not all there'; const N = e => e.querySelector('b').textContent, b = t.find(e => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth; });
+      if (b) return N(b) + ' runs off the side of the screen';
+      for (const e of t) { if (!/^https:\/\/www\.(facebook\.com\/VivintHome|instagram\.com\/vivint|tiktok\.com\/@vivint|youtube\.com\/@vivint)\/?$/.test(e.href)) return N(e) + ' does not open the real page';
+        const f = e.querySelector('.iph').getBoundingClientRect(), i = e.querySelector('.so-s img'), r = i.getBoundingClientRect(); if (!i.naturalWidth) return N(e) + ': its page picture is missing';
+        if (Math.abs(f.height / f.width - 2.081) > .03) return N(e) + ': the phone is squashed'; if (r.bottom < f.bottom - f.width * .06) return N(e) + ': the page ends before the phone does'; }
+      return null; }""")
+
+
+@guard('ipad iphone')
+def pitch_specs_never_shows_the_other_side(page):
+    """2026-12-27 (Ethan): "On the specs section, when you're looking at hardware, you can see the edge of the device from the specs tab
+    overhanging" (myQ Garage and four more, side bar hidden). Hardware must show nothing of Specs and Specs nothing of Hardware, and no
+    callout may start left of the section, where it is cut."""
+    for rail in ('on', 'off'):
+        page.evaluate("(r) => localStorage.setItem('shpc_rail', r)", rail)
+        for k in ('garage', 'lock', 'plug', 'motion', 'smokeco'):
+            pitch(page, k + '/specs', 2600)
+            r = page.evaluate(r"""async () => { const s = document.querySelector('#prScroll [data-t=specs]'), P = [...s.querySelectorAll('.fsp-pane')]; if (P.length < 2) return null;
+              const E = p => { let a = 1e9, b = -1e9; p.querySelectorAll('img,video,.fst,.fsp-co').forEach(e => { const r = e.getBoundingClientRect(); if (r.width) { a = Math.min(a, r.left); b = Math.max(b, r.right); } }); return [a, b]; };
+              if (E(P[1])[0] < innerWidth - 1) return 'the Specs side shows on Hardware'; if (E(P[0])[0] < s.getBoundingClientRect().left - 1) return 'a Hardware callout is cut at the left';
+              const b = s.querySelector('[data-fs=s]'); if (!b) return null; b.click(); await new Promise(r => setTimeout(r, 900)); return E(P[0])[1] > 1 ? 'the Hardware side shows on Specs' : null; }""")
+            if r: page.evaluate("() => localStorage.setItem('shpc_rail', 'on')"); return k + ': ' + r + ', side bar ' + rail
+    page.evaluate("() => localStorage.setItem('shpc_rail', 'on')")
+    return None
 
 
 @guard('ipad ipad-portrait')
@@ -3672,7 +3715,13 @@ def compat_answers_hold_together(page):
       if (!/not guaranteed.*encrypt.*may not pair/i.test(document.querySelector('#cmp .cmp-key').textContent)) return 'the page has lost its disclaimer';
       for (const k of ['s_arlodw', 's_arlomo', 's_wyzedw', 's_wyzemo', 's_adtpdw', 's_adtpdwx', 's_adtpmo', 's_adtpgb']) if (!S.includes(k)) return k + ' is gone';
       for (const k of ['s_iqmini', 's_iqmotion', 's_iqglass', 's_iqdws', 's_iqglasss', 's_iqminis', 's_iqrecs', 's_iqmotions', 's_iqdwst', 's_txe231', 's_nx458', 's_txe721', 's_tx2810', 's_nx488']) if (st[k] !== 'tr') return k + ' should need the translator';
-      for (const k of S) if (st[k] === 'tr') { cm(k); const w = card.textContent; if (!/Usually works with our translator\./.test(w) || /alula|RE\d{3}|MHz/i.test(w)) return k + ' should only say it works with our translator (no name, model or signal): ' + card.querySelector('.cmp-top p').textContent; closeModals(); }
+      cm('s'); const tile = {}; for (const e of document.querySelectorAll('#cmp .cmp-s [data-cm]')) tile[e.dataset.cm] = [...e.querySelectorAll('b,small')].map(x => x.textContent.trim());
+      cm('p'); const pan = [...document.querySelectorAll('#cmp .cmp-s *')].filter(e => !e.children.length).map(e => e.textContent.trim()), note = 'Compatibility is not guaranteed. Some providers encrypt their sensors, and some sensors may not pair even when they should.';
+      /* the whole card may only hold the sensor's name and brand, "Translator", this one sentence, the disclaimer and its panels: anything else (whose translator, which signal, how many) fails */
+      for (const k of S) if (st[k] === 'tr') { cm(k); const say = card.querySelector('.cmp-top p').textContent, ok = new Set([...tile[k], ...pan, 'Translator', 'Usually works with our translator.', note, 'Usually found with']);
+        if (say !== 'Usually works with our translator.') return k + ' should say exactly "Usually works with our translator.": ' + say;
+        if (!['DSC', 'GE / Interlogix', 'Qolsys'].includes(tile[k][1])) return k + ' has a brand nobody checked with the translator: ' + tile[k][1];
+        const w = document.createTreeWalker(card, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const x = w.currentNode.data.trim(); if (x && (!ok.has(x) || /RE\d{3}|MHz/i.test(x))) return k + ' says more than it should: ' + x; } closeModals(); }
       cm('s_hwdw'); const t = card.textContent; closeModals(); return /not guaranteed/i.test(t) ? null : 'wired sensors no longer say not guaranteed'; }""")
 
 
@@ -3925,6 +3974,102 @@ def recruit_average_line_clear_of_the_numbers(page):
     return page.evaluate(r"""() => { const c = document.querySelector('#sec-summer-jobs [data-name="Summer chart"]'), l = c.querySelector(':scope > div[style*="2px dashed"]'), x = l.getBoundingClientRect().left;
       const n = [...c.querySelectorAll(':scope > div[style*="left: 214px"][style*="display: flex"] > div:last-child')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.left < x + 1 && r.right > x; }).length;
       return n ? 'the average line crosses ' + n + ' numbers' : null; }""")
+
+
+@guard('ipad')
+def preview_loader_leaves_waiting_pictures_alone(page):
+    """The packed preview (tools/pack_loader.js): markup copied out of a <template> already carries data-pk-src; the loader rewrote it again
+    and the timeline's product pictures never came (Ethan 2026-12-27)."""
+    js = (sweep.ROOT / 'tools/pack_loader.js').read_text()
+    page.goto(sweep.BASE + 'nav/ver.js'); page.evaluate("window.PK_MAP = {'assets/x/a.webp': 'x'}; window.PK_FIRST = []; window.PK_PREFIX = 'assets/'"); page.evaluate(js)
+    h = page.evaluate("""() => { const d = document.createElement('div'); d.innerHTML = '<img data-pk-src="assets/x/a.webp" data-pk-o-src="assets/x/a.webp"><img src="assets/x/a.webp">'; return [...d.children].map(x => x.outerHTML).join(''); }""")
+    return None if 'data-pk-data' not in h and h.count('data-pk-src="assets/x/a.webp"') == 2 else 'the loader spoils waiting pictures: ' + h[:200]
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape duo duo-up')
+def history_page_scrolls_to_every_product_comparison(page):
+    """Fast Pitch > History: under the timeline, every product's Historical Comparison on one scrolling page, Smart Hub first (Ethan 2026-12-27).
+    As on the product pages: the section pill (it jumps, and follows the scroll), the spring that settles on a section, footage behind Features |
+    Footage, the hub's Historical | What's New | Internet Outage. Every pane is whole, the last row clears the footer, the timeline still swipes."""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=history', timeout=60000); page.wait_for_timeout(4000)
+    m = page.evaluate(r"""() => { const P = [...document.querySelectorAll('#p-history .hyP')], k = P.map(x => x.dataset.hyp).join(' ');
+      if (k !== 'hub ocp dbcp icp') return 'the comparisons are ' + (k || 'missing');
+      const n = P.map(x => x.querySelector('.hxp').querySelectorAll('.rl').length), w = [HBHROWS, HROWS, DBHROWS, ICHROWS].map(x => x.length);
+      if (n + '' !== w + '') return 'rows on the page ' + n + ', on the product pages ' + w;
+      const N = [...document.querySelectorAll('#barRight.pnav [data-hytab]')].map(x => x.dataset.hytab).join(' '); return N === 'top ' + k ? null : 'the section pill has ' + (N || 'nothing'); }""")
+    if m: return m
+    box = page.locator('#p-history [data-hybox]').bounding_box(); x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] * .3; vh = page.viewport_size['height']; y = min(y, vh * .8)
+    w = page.evaluate("[...document.querySelectorAll('#p-history [data-hyw] img')].filter(i => !(i.complete && i.naturalWidth)).length + ' ' + ['hyy','hyl','hyd'].map(k => document.querySelectorAll('#p-history [data-' + k + ']').length).join(' ')")
+    if w != '0 16 16 16': return f'timeline: missing photos, or stops without a year, picture or line ({w}, want 0 16 16 16)'
+    turn = "document.querySelector('#p-history [data-hyw]').style.transform"; a = page.evaluate(turn)
+    page.mouse.move(x, y); page.mouse.down(); page.mouse.move(x - 60, y, steps=4); page.mouse.move(x - 120, y, steps=4); page.mouse.up(); page.wait_for_timeout(500)
+    if page.evaluate(turn) == a: return 'a sideways swipe no longer turns the timeline'
+    a = page.evaluate(turn)
+    page.evaluate("([x,y]) => { const b = document.querySelector('#p-history [data-hybox]'), o = { bubbles: true, pointerId: 9, isPrimary: true, clientX: x + 90, clientY: y }; b.dispatchEvent(new PointerEvent('pointerdown', o)); b.dispatchEvent(new PointerEvent('pointercancel', o)); }", [x, y])
+    if page.evaluate(turn) != a: return 'scrolling the page changes the year on the timeline'
+    page.locator('#p-history .hyGo').scroll_into_view_if_needed(); page.wait_for_timeout(1500)   # (iPhone sideways: it is further down, and the spring settles first)
+    page.locator('#p-history .hyGo').click(); page.wait_for_timeout(1800)
+    at = "t => { const s = document.querySelector('.hyP[data-t=' + t + ']').getBoundingClientRect(), b = document.querySelector('.hyS').getBoundingClientRect(), on = document.querySelector('#barRight .bbtn.on'); return Math.abs(s.top - b.top) > 3 ? t + ' does not settle at the top of the screen (' + Math.round(s.top - b.top) + ')' : on && on.dataset.hytab === t ? null : 'the section pill does not light ' + t; }"
+    m = page.evaluate(at, 'hub')
+    if m: return 'Compare products: ' + m
+    for t, k in (('hub', 3), ('ocp', 2), ('dbcp', 1), ('icp', 2)):
+        page.evaluate("t => document.querySelector('#barRight [data-hytab=' + t + ']').click()", t); page.wait_for_timeout(1500)
+        m = page.evaluate(at, t)
+        if m: return m
+        for i in range(k):
+            if i: page.locator(f'.hyP[data-t={t}] [data-hyi="{i}"]').click(); page.wait_for_timeout(800)
+            m = page.evaluate(r"""([t, i]) => { const S = document.querySelector('.hyP[data-t=' + t + ']'), c = S.getBoundingClientRect(), x = S.querySelectorAll('.hxp')[i], r0 = x.getBoundingClientRect();
+              if (r0.left < c.left - 1 || r0.right > c.right + 1) return 'the switch does not bring it in';
+              if (!x.children.length || r0.height < 60) return 'it is empty';
+              if (r0.bottom > c.bottom + 1) return 'it runs into the next section';
+              const cut = [...S.querySelectorAll('h2'), ...x.querySelectorAll('.hc,.rl,.hd,.hyn,.ft,.th,img')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < c.left - 1 || r.right > c.right + 1 || (e.tagName !== 'IMG' && e.scrollWidth > e.clientWidth + 1)); });
+              return cut.length ? cut.length + ' parts are cut off sideways, e.g. ' + cut[0].textContent.slice(0, 40) : null; }""", [t, i])
+            if m: return f'{t}, pane {i + 1}: {m}'
+    page.locator('#p-history [data-hyf=night]').evaluate("b => b.click()"); page.wait_for_timeout(500)
+    if not page.evaluate("/night0_a/.test(document.querySelector('.hyFt .big').src)"): return 'Night does not change the footage'
+    page.locator('.hyP[data-t=icp] [data-hyi="0"]').click(); page.wait_for_timeout(700)
+    page.evaluate("document.querySelector('.hyS').scrollTop = 1e6"); page.wait_for_timeout(1500)
+    m = page.evaluate(r"""() => { const l = [...document.querySelectorAll('.hyP[data-hyp=icp] .hc')].pop().getBoundingClientRect(), b = ['#prodBtn', '#barRight'].map(q => document.querySelector(q).getBoundingClientRect()).filter(r => r.width && r.top > innerHeight * .6 && r.left < l.right && r.right > l.left).map(r => r.top);
+      return b.some(y => l.bottom > y) ? 'the last row ends at ' + Math.round(l.bottom) + ', behind the footer (' + Math.round(Math.min(...b)) + ')' : null; }""")
+    if m: return m
+    # the spring: let go a little short of a section and it settles on it, as on the product pages
+    page.evaluate("t => document.querySelector('#barRight [data-hytab=' + t + ']').click()", 'dbcp'); page.wait_for_timeout(1500)
+    page.evaluate("document.querySelector('.hyS').scrollTop -= 60"); page.wait_for_timeout(1800)
+    m = page.evaluate(at, 'dbcp')
+    return m and 'the spring: ' + m
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def pitch_rebuilt_pages_stay_live_pieces(page):
+    """2026-12-27 (Ethan): "I want every page that's still a screenshot to be rebuilt with individual components". Smart Lock (Highlights,
+    Colors), myQ Garage (Highlights: one section since that evening) and Vivint App Highlights are built from live pieces (pitch/rb/): no full-page picture under them, every
+    tile switches the headline and the picture, tiles and headline never touch the picture, and the lock really locks. Military keeps its policy."""
+    want = {'lock': ('lock', 4), 'app': ('phone', 12), 'garage': ('garage', 4)}
+    for pr, (t, n) in want.items():
+        pitch(page, pr + '/' + t, 3200)
+        r = page.evaluate(r"""async ([pr, t, n]) => { const W = ms => new Promise(r => setTimeout(r, ms)), s = document.querySelector('#prScroll [data-t="' + t + '"]');
+          if (!s || !s.classList.contains('rb')) return pr + ' ' + t + ' is not the live section';
+          if (document.querySelector('#prScroll .rb img.full')) return pr + ' has a full-page picture again';
+          const B = [...s.querySelectorAll('.rb-list button')]; if (B.length !== n) return pr + ': ' + B.length + ' tiles, should be ' + n;
+          const seen = new Set(), R = e => e.getBoundingClientRect(), hit = (a, b) => a.right > b.left + 1 && b.right > a.left + 1 && a.bottom > b.top + 1 && b.bottom > a.top + 1;
+          for (let i = 0; i < n; i++) { B[i].click(); await W(420); const h = s.querySelector('.rb-h'); seen.add(h.textContent);
+            if (!B[i].classList.contains('on') || s.querySelectorAll('.rb-list .on').length !== 1) return pr + ': tile ' + (i + 1) + ' does not light';
+            const M = pr === 'lock' ? [...s.querySelectorAll(i === 3 ? '.lka' : '.lkd > *')].filter(e => e.offsetWidth) : [s.querySelector(s.classList.contains('dev') ? '.gaw-p' : '.rb-ph')];
+            for (const m of M) { const a = R(m); if (a.left < -1 || a.right > innerWidth + 1 || a.top < -1) return pr + ' ' + h.textContent + ': the picture runs off the screen';
+              if (hit(a, R(s.querySelector('.rb-list')))) return pr + ' ' + h.textContent + ': the picture runs into the tiles';
+              const g = document.createRange(); g.selectNodeContents(h); if (hit(a, g.getBoundingClientRect())) return pr + ' ' + h.textContent + ': the picture runs into the headline'; }
+            if (pr !== 'lock' && !s.classList.contains('dev')) { const o = s.querySelectorAll('.iph-st.on'); if (o.length !== 1 || +o[0].dataset.i !== i) return pr + ': tile ' + (i + 1) + ' shows the wrong screen'; } }
+          if (seen.size !== n) return pr + ': the headline does not follow the tiles';
+          if (pr === 'lock') { B[0].click(); const d = s.querySelector('.lkd'); let ok = 0; for (let k = 0; k < 60 && !ok; k++) { await W(100); ok = d.classList.contains('lkd-l') && !d.classList.contains('lkd-b'); } if (!ok) return 'One Touch Lock never locks';
+            /* (Ethan, 2026-12-27: "make the tiles 2 by 2 and bigger", "Use actual renders of the app") */
+            const X = new Set(B.map(b => Math.round(R(b).left))), Y = new Set(B.map(b => Math.round(R(b).top))); if (X.size !== 2 || Y.size !== 2) return 'the lock tiles are not two by two';
+            for (const i of [2, 3]) { B[i].click(); await W(900); const o = [...s.querySelectorAll(i === 3 ? '.lka img.on' : '.lkp > img.on')]; if (o.length !== 1 || !o[0].naturalWidth) return 'the lock phone does not show the real app (tile ' + (i + 1) + ')'; }
+            const T = [...document.querySelectorAll('#prScroll .psec')].map(e => e.dataset.t); if (T[T.indexOf('lock') + 1] !== 'colors') return 'Colors is not right below Highlights: ' + T;
+            for (const c of document.querySelectorAll('#prScroll .cot')) { const g = getComputedStyle(c); if (g.backgroundImage !== 'none' || g.backgroundColor !== 'rgba(0, 0, 0, 0)') return 'there is a tile behind a lock color again'; } }
+          return null; }""", [pr, t, n])
+        if r: return r
+    pitch(page, 'military', 2500)
+    return page.evaluate("() => { const p = document.getElementById('p-military'); return p.querySelector('img.full') ? 'Military is a full-page picture again' : p.querySelectorAll('.mlt').length !== 14 ? 'Military policy or questions are missing' : null; }")
 
 
 def main():
