@@ -804,6 +804,7 @@
   /* ---------- public API ---------- */
   var D = window.SHPData = {
     config: config, ROLES: ROLES, ROLE_ORDER: ROLE_ORDER, downline: under, canApps: canApps, APPS: APPS, TOOLS: TOOLS, CAPS: { post: 'Send announcements', usage: 'See app usage', perms: 'Admin page' }, AUD: AUD, DIVS: DIVS, TEAMS: TEAMS, TODAY: TODAY, fromDay: fromDay,
+    newDay: function () { TODAY = D.TODAY = dayNum(); WK0 = TODAY - (new Date().getDay() + 6) % 7; },   /* (index.html newDay: midnight passed while the app was open) */
     server: SERVER, art: ART,
     sso: !!(EXT && EXT.sso),                               /* the host signs people in (Pulse): no email, password or sign-out controls here */
     isDemo: function () { return true; },                  /* FP+ numbers are samples until Pulse is connected */

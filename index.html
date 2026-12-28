@@ -3142,6 +3142,14 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
     EV.sort(function (a, b) { var ta = a.tm || '~', tb = b.tm || '~'; return a.s - b.s || (b.e - b.s) - (a.e - a.s) || (ta < tb ? -1 : ta > tb ? 1 : 0); }).forEach(function (e, i) { e.i = i; });   /* same day: by time, untimed last */
   }
   buildEV();
+  /* a new day while the app stays open (the Home Screen app stays open for days): today, Tomorrow and the circles follow */
+  function newDay() {
+    var n = new Date(), t = Math.round(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5);
+    if (t === TODAY || document.hidden || document.querySelector('.story.on, body.wedit')) return;   /* (not in the middle of an announcement or of arranging widgets: the next minute does it) */
+    if (cd === TODAY) cd = t; TODAY = t; if (window.SHPData && SHPData.newDay) SHPData.newDay();
+    buildCircles(); buildGrid(); unread(); buildFeat(); calRender(0); $$(':scope > .wg', wgrid).forEach(SHPW.render);
+  }
+  document.addEventListener('visibilitychange', newDay); addEventListener('pageshow', newDay); addEventListener('focus', newDay); setInterval(newDay, 6e4);
   window.__calRe = function () { buildEV(); calRender(0); if (window.SHPW) SHPW.render($('#secCal')); };   /* (applyAnn: the announcements changed) */
   window.shpcCalData = function (d) { CALX = (d && d.events) || []; CALHIDE = {}; var ar = {}, rm = {};
     /* Recently deleted: the calendar's (its bin button shows while there is any) and the built-in announcements removed in the last 30 days */
