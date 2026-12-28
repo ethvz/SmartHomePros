@@ -3670,7 +3670,13 @@ def compat_answers_hold_together(page):
       if (!/not guaranteed.*encrypt.*may not pair/i.test(document.querySelector('#cmp .cmp-key').textContent)) return 'the page has lost its disclaimer';
       for (const k of ['s_arlodw', 's_arlomo', 's_wyzedw', 's_wyzemo', 's_adtpdw', 's_adtpdwx', 's_adtpmo', 's_adtpgb']) if (!S.includes(k)) return k + ' is gone';
       for (const k of ['s_iqmini', 's_iqmotion', 's_iqglass', 's_iqdws', 's_iqglasss', 's_iqminis', 's_iqrecs', 's_iqmotions', 's_iqdwst', 's_txe231', 's_nx458', 's_txe721', 's_tx2810', 's_nx488']) if (st[k] !== 'tr') return k + ' should need the translator';
-      for (const k of S) if (st[k] === 'tr') { cm(k); const w = card.textContent; if (!/Usually works with our translator\./.test(w) || /alula|RE\d{3}|MHz/i.test(w)) return k + ' should only say it works with our translator (no name, model or signal): ' + card.querySelector('.cmp-top p').textContent; closeModals(); }
+      cm('s'); const tile = {}; for (const e of document.querySelectorAll('#cmp .cmp-s [data-cm]')) tile[e.dataset.cm] = [...e.querySelectorAll('b,small')].map(x => x.textContent.trim());
+      cm('p'); const pan = [...document.querySelectorAll('#cmp .cmp-s *')].filter(e => !e.children.length).map(e => e.textContent.trim()), note = 'Compatibility is not guaranteed. Some providers encrypt their sensors, and some sensors may not pair even when they should.';
+      /* the whole card may only hold the sensor's name and brand, "Translator", this one sentence, the disclaimer and its panels: anything else (whose translator, which signal, how many) fails */
+      for (const k of S) if (st[k] === 'tr') { cm(k); const say = card.querySelector('.cmp-top p').textContent, ok = new Set([...tile[k], ...pan, 'Translator', 'Usually works with our translator.', note, 'Usually found with']);
+        if (say !== 'Usually works with our translator.') return k + ' should say exactly "Usually works with our translator.": ' + say;
+        if (!['DSC', 'GE / Interlogix', 'Qolsys'].includes(tile[k][1])) return k + ' has a brand nobody checked with the translator: ' + tile[k][1];
+        const w = document.createTreeWalker(card, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const x = w.currentNode.data.trim(); if (x && (!ok.has(x) || /RE\d{3}|MHz/i.test(x))) return k + ' says more than it should: ' + x; } closeModals(); }
       cm('s_hwdw'); const t = card.textContent; closeModals(); return /not guaranteed/i.test(t) ? null : 'wired sensors no longer say not guaranteed'; }""")
 
 
@@ -3923,6 +3929,69 @@ def recruit_average_line_clear_of_the_numbers(page):
     return page.evaluate(r"""() => { const c = document.querySelector('#sec-summer-jobs [data-name="Summer chart"]'), l = c.querySelector(':scope > div[style*="2px dashed"]'), x = l.getBoundingClientRect().left;
       const n = [...c.querySelectorAll(':scope > div[style*="left: 214px"][style*="display: flex"] > div:last-child')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.left < x + 1 && r.right > x; }).length;
       return n ? 'the average line crosses ' + n + ' numbers' : null; }""")
+
+
+@guard('ipad')
+def preview_loader_leaves_waiting_pictures_alone(page):
+    """The packed preview (tools/pack_loader.js): markup copied out of a <template> already carries data-pk-src; the loader rewrote it again
+    and the timeline's product pictures never came (Ethan 2026-12-27)."""
+    js = (sweep.ROOT / 'tools/pack_loader.js').read_text()
+    page.goto(sweep.BASE + 'nav/ver.js'); page.evaluate("window.PK_MAP = {'assets/x/a.webp': 'x'}; window.PK_FIRST = []; window.PK_PREFIX = 'assets/'"); page.evaluate(js)
+    h = page.evaluate("""() => { const d = document.createElement('div'); d.innerHTML = '<img data-pk-src="assets/x/a.webp" data-pk-o-src="assets/x/a.webp"><img src="assets/x/a.webp">'; return [...d.children].map(x => x.outerHTML).join(''); }""")
+    return None if 'data-pk-data' not in h and h.count('data-pk-src="assets/x/a.webp"') == 2 else 'the loader spoils waiting pictures: ' + h[:200]
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape duo duo-up')
+def history_page_scrolls_to_every_product_comparison(page):
+    """Fast Pitch > History: under the timeline, every product's Historical Comparison on one scrolling page, Smart Hub first (Ethan 2026-12-27).
+    As on the product pages: the section pill (it jumps, and follows the scroll), the spring that settles on a section, footage behind Features |
+    Footage, the hub's Historical | What's New | Internet Outage. Every pane is whole, the last row clears the footer, the timeline still swipes."""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=history', timeout=60000); page.wait_for_timeout(4000)
+    m = page.evaluate(r"""() => { const P = [...document.querySelectorAll('#p-history .hyP')], k = P.map(x => x.dataset.hyp).join(' ');
+      if (k !== 'hub ocp dbcp icp') return 'the comparisons are ' + (k || 'missing');
+      const n = P.map(x => x.querySelector('.hxp').querySelectorAll('.rl').length), w = [HBHROWS, HROWS, DBHROWS, ICHROWS].map(x => x.length);
+      if (n + '' !== w + '') return 'rows on the page ' + n + ', on the product pages ' + w;
+      const N = [...document.querySelectorAll('#barRight.pnav [data-hytab]')].map(x => x.dataset.hytab).join(' '); return N === 'top ' + k ? null : 'the section pill has ' + (N || 'nothing'); }""")
+    if m: return m
+    box = page.locator('#p-history [data-hybox]').bounding_box(); x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] * .3; vh = page.viewport_size['height']; y = min(y, vh * .8)
+    w = page.evaluate("[...document.querySelectorAll('#p-history [data-hyw] img')].filter(i => !(i.complete && i.naturalWidth)).length + ' ' + ['hyy','hyl','hyd'].map(k => document.querySelectorAll('#p-history [data-' + k + ']').length).join(' ')")
+    if w != '0 16 16 16': return f'timeline: missing photos, or stops without a year, picture or line ({w}, want 0 16 16 16)'
+    turn = "document.querySelector('#p-history [data-hyw]').style.transform"; a = page.evaluate(turn)
+    page.mouse.move(x, y); page.mouse.down(); page.mouse.move(x - 60, y, steps=4); page.mouse.move(x - 120, y, steps=4); page.mouse.up(); page.wait_for_timeout(500)
+    if page.evaluate(turn) == a: return 'a sideways swipe no longer turns the timeline'
+    a = page.evaluate(turn)
+    page.evaluate("([x,y]) => { const b = document.querySelector('#p-history [data-hybox]'), o = { bubbles: true, pointerId: 9, isPrimary: true, clientX: x + 90, clientY: y }; b.dispatchEvent(new PointerEvent('pointerdown', o)); b.dispatchEvent(new PointerEvent('pointercancel', o)); }", [x, y])
+    if page.evaluate(turn) != a: return 'scrolling the page changes the year on the timeline'
+    page.locator('#p-history .hyGo').scroll_into_view_if_needed(); page.wait_for_timeout(1500)   # (iPhone sideways: it is further down, and the spring settles first)
+    page.locator('#p-history .hyGo').click(); page.wait_for_timeout(1800)
+    at = "t => { const s = document.querySelector('.hyP[data-t=' + t + ']').getBoundingClientRect(), b = document.querySelector('.hyS').getBoundingClientRect(), on = document.querySelector('#barRight .bbtn.on'); return Math.abs(s.top - b.top) > 3 ? t + ' does not settle at the top of the screen (' + Math.round(s.top - b.top) + ')' : on && on.dataset.hytab === t ? null : 'the section pill does not light ' + t; }"
+    m = page.evaluate(at, 'hub')
+    if m: return 'Compare products: ' + m
+    for t, k in (('hub', 3), ('ocp', 2), ('dbcp', 1), ('icp', 2)):
+        page.evaluate("t => document.querySelector('#barRight [data-hytab=' + t + ']').click()", t); page.wait_for_timeout(1500)
+        m = page.evaluate(at, t)
+        if m: return m
+        for i in range(k):
+            if i: page.locator(f'.hyP[data-t={t}] [data-hyi="{i}"]').click(); page.wait_for_timeout(800)
+            m = page.evaluate(r"""([t, i]) => { const S = document.querySelector('.hyP[data-t=' + t + ']'), c = S.getBoundingClientRect(), x = S.querySelectorAll('.hxp')[i], r0 = x.getBoundingClientRect();
+              if (r0.left < c.left - 1 || r0.right > c.right + 1) return 'the switch does not bring it in';
+              if (!x.children.length || r0.height < 60) return 'it is empty';
+              if (r0.bottom > c.bottom + 1) return 'it runs into the next section';
+              const cut = [...S.querySelectorAll('h2'), ...x.querySelectorAll('.hc,.rl,.hd,.hyn,.ft,.th,img')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < c.left - 1 || r.right > c.right + 1 || (e.tagName !== 'IMG' && e.scrollWidth > e.clientWidth + 1)); });
+              return cut.length ? cut.length + ' parts are cut off sideways, e.g. ' + cut[0].textContent.slice(0, 40) : null; }""", [t, i])
+            if m: return f'{t}, pane {i + 1}: {m}'
+    page.locator('#p-history [data-hyf=night]').evaluate("b => b.click()"); page.wait_for_timeout(500)
+    if not page.evaluate("/night0_a/.test(document.querySelector('.hyFt .big').src)"): return 'Night does not change the footage'
+    page.locator('.hyP[data-t=icp] [data-hyi="0"]').click(); page.wait_for_timeout(700)
+    page.evaluate("document.querySelector('.hyS').scrollTop = 1e6"); page.wait_for_timeout(1500)
+    m = page.evaluate(r"""() => { const l = [...document.querySelectorAll('.hyP[data-hyp=icp] .hc')].pop().getBoundingClientRect(), b = ['#prodBtn', '#barRight'].map(q => document.querySelector(q).getBoundingClientRect()).filter(r => r.width && r.top > innerHeight * .6 && r.left < l.right && r.right > l.left).map(r => r.top);
+      return b.some(y => l.bottom > y) ? 'the last row ends at ' + Math.round(l.bottom) + ', behind the footer (' + Math.round(Math.min(...b)) + ')' : null; }""")
+    if m: return m
+    # the spring: let go a little short of a section and it settles on it, as on the product pages
+    page.evaluate("t => document.querySelector('#barRight [data-hytab=' + t + ']').click()", 'dbcp'); page.wait_for_timeout(1500)
+    page.evaluate("document.querySelector('.hyS').scrollTop -= 60"); page.wait_for_timeout(1800)
+    m = page.evaluate(at, 'dbcp')
+    return m and 'the spring: ' + m
 
 
 @guard('ipad ipad-portrait iphone iphone-landscape')

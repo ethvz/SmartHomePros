@@ -229,9 +229,9 @@
 #stage.lps .page.on{height:var(--lpH,1032px)!important}
 /* photo heroes, placeholders and pages that scroll inside themselves (Military, Awards, Yard sign, Videos): one screen, laid out at the
    screen's own height, so there is only one scroll; Verify a Rep a little taller */
-#stage.lps:is(:has(#p-install.on),:has(#p-map.on),:has(#p-monitoring.on),:has(#p-birdseye.on),:has(#p-preview.on),:has(#p-military.on),:has(#p-ai.on),:has(#p-awards.on),:has(#p-sign.on),:has(#p-videos.on),:has(#p-compat.on)){--lpH:var(--H)}
-#stage.lps :is(#p-install,#p-map,#p-monitoring,#p-birdseye,#p-preview,#p-military,#p-ai,#p-awards,#p-sign,#p-videos,#p-compat).on{--H:unset}
-#stage.lps:is(:has(#p-install.on),:has(#p-map.on),:has(#p-monitoring.on),:has(#p-birdseye.on),:has(#p-preview.on),:has(#p-military.on),:has(#p-ai.on),:has(#p-awards.on),:has(#p-sign.on),:has(#p-videos.on),:has(#p-compat.on)) #screen::after{display:none!important}
+#stage.lps:is(:has(#p-install.on),:has(#p-map.on),:has(#p-monitoring.on),:has(#p-history.on),:has(#p-birdseye.on),:has(#p-preview.on),:has(#p-military.on),:has(#p-ai.on),:has(#p-awards.on),:has(#p-sign.on),:has(#p-videos.on),:has(#p-compat.on)){--lpH:var(--H)}
+#stage.lps :is(#p-install,#p-map,#p-monitoring,#p-history,#p-birdseye,#p-preview,#p-military,#p-ai,#p-awards,#p-sign,#p-videos,#p-compat).on{--H:unset}
+#stage.lps:is(:has(#p-install.on),:has(#p-map.on),:has(#p-monitoring.on),:has(#p-history.on),:has(#p-birdseye.on),:has(#p-preview.on),:has(#p-military.on),:has(#p-ai.on),:has(#p-awards.on),:has(#p-sign.on),:has(#p-videos.on),:has(#p-compat.on)) #screen::after{display:none!important}
 #stage.lps:has(#p-verify.on){--lpV:max(820px,var(--H));--lpH:var(--lpV)}
 #stage.lps #p-verify.on{--H:var(--lpV)}
 
