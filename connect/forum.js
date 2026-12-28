@@ -25,7 +25,7 @@
   var TOPN = {}; D.FORUM_TOPICS.forEach(function (t) { TOPN[t[0]] = t[1]; });
   var RSN = {}; D.FORUM_REASONS.forEach(function (r) { RSN[r[0]] = r[1]; });
 
-  var root = null, S = { posts: null, sort: 'hot', topic: '', th: null, pf: null, stack: ['feed'], reply: null, timer: 0 };
+  var root = null, S = { posts: null, sort: 'hot', topic: '', th: null, pf: null, stack: ['feed'], reply: null, timer: 0, tq: 0, pq: 0 };   /* (tq / pq: the newest post / profile asked for; a slower, older answer is ignored) */
   function me() { return D.me(); }
 
   /* ---------- pieces ---------- */
@@ -128,16 +128,18 @@
       tops.map(function (c) { return comment(c) + t.comments.filter(function (r) { return r.parent === c.id; }).sort(function (a, b) { return a.t - b.t; }).map(function (r) { return comment(r, true); }).join(''); }).join('');
   }
   function thread(id, keep) {
+    if (keep && !(S.th && S.th.post.id === id)) return Promise.resolve(); var q = ++S.tq;
     if (!keep) { var p = (S.posts || []).concat(S.pf ? S.pf.posts : []).filter(function (x) { return x.id === id; })[0]; S.th = p ? { post: p, comments: [] } : null; setReply(null); drawThread(); push('thread'); $('.fm-thread .fm-ls', root).scrollTop = 0; }
-    return D.forumThread(id).then(function (t) { if (S.stack[S.stack.length - 1] !== 'thread') return; S.th = t; drawThread(); },
-      function (e) { toast(e.message || 'Could not open that post'); if (S.stack[S.stack.length - 1] === 'thread') back(); });
+    return D.forumThread(id).then(function (t) { if (q !== S.tq || S.stack[S.stack.length - 1] !== 'thread') return; S.th = t; drawThread(); },
+      function (e) { if (q !== S.tq) return; toast(e.message || 'Could not open that post'); if (S.stack[S.stack.length - 1] === 'thread') back(); });
   }
   function setReply(o) { S.reply = o; if (!root) return; var r = $('.fm-rto', root); r.hidden = !o; if (o) { $('span', r).innerHTML = 'Replying to <b>' + esc(o.n) + '</b>'; $('.fm-cmp textarea', root).focus(); } }
   function sendComment() {
     var ta = $('.fm-cmp textarea', root), snd = $('.fm-snd', root), v = ta.value.trim(); if (!v || !S.th || snd.classList.contains('busy')) return;
     snd.classList.add('busy'); snd.disabled = true; var pid = S.th.post.id;
     D.forumComment(pid, v, S.reply && S.reply.id).then(function (r) {
-      ta.value = ''; ta.style.height = ''; snd.classList.remove('busy'); setReply(null); ta.blur();
+      snd.classList.remove('busy'); if (!S.th || S.th.post.id !== pid) { snd.disabled = !ta.value.trim(); return; }   /* (another post is open by now) */
+      ta.value = ''; ta.style.height = ''; setReply(null); ta.blur();
       return thread(pid, true).then(function () { var el = r && $('.fm-k[data-id="' + r.id + '"]', root); if (el) { el.classList.add('new'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } });
     }, function (e) { snd.classList.remove('busy'); snd.disabled = false; toast('Could not send: ' + (e.message || 'try again')); });
   }
@@ -157,13 +159,14 @@
 
   /* ---------- profiles ---------- */
   function profile(uid, keep) {
+    var q = ++S.pq;
     var col = $('.fm-prof .fm-col', root); if (!keep) { S.pf = null; col.innerHTML = '<div class="fm-ph fm-sk"><i style="width:84px;height:84px;border-radius:50%"></i><i style="width:46%;height:24px"></i><i style="width:30%"></i></div>' + skel(2); push('prof'); $('.fm-prof .fm-ls', root).scrollTop = 0; }
-    D.forumProfile(uid).then(function (f) { S.pf = f; var p = f.p, self = me() && p.id === me().id;
+    D.forumProfile(uid).then(function (f) { if (q !== S.pq) return; S.pf = f; var p = f.p, self = me() && p.id === me().id;
       col.innerHTML = '<div class="fm-ph">' + av(p, 'big') + '<h3>' + esc(p.n) + (self ? ' <em class="fm-rl">You</em>' : '') + '</h3><small>' + esc([p.roleName, p.teamName].filter(Boolean).join(' · ')) + '</small>' +
         '<div class="fm-st"><span><b>' + num(f.karma) + '</b><small>Karma</small></span><span><b>' + f.nPosts + '</b><small>Posts</small></span><span><b>' + f.nComments + '</b><small>Comments</small></span></div>' +
         (p.created ? '<small class="fm-jn">Joined ' + new Date(p.created).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) + '</small>' : '') + '</div>' +
         '<div class="fm-lb">Posts</div>' + (f.posts.length ? f.posts.map(function (x) { return card(x); }).join('') : empty(self ? 'You haven’t posted yet' : 'No posts yet', '', self ? 'Ask a question' : ''));
-    }, function (e) { toast(e.message || 'Could not open that profile'); });
+    }, function (e) { if (q === S.pq) toast(e.message || 'Could not open that profile'); });
   }
 
   /* ---------- votes, delete, report ---------- */
