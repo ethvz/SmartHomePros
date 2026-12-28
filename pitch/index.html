@@ -5481,7 +5481,7 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
   /* With PI4 / Without PI4 toggle (pricing page only) */
   let p4=1;
   const _bf=barFor; barFor=function(p){ _bf(p); if(p==='pricing'){ const r=$('#barRight'); r.classList.remove('pnav');
-      r.innerHTML=`<div class="pk-tog p4-tog"><i style="transform:translateX(${p4?0:100}%)"></i><button data-p4="1" class="${p4?'on':''}">With PI4</button><button data-p4="0" class="${p4?'':'on'}">Without PI4</button></div>`; } };
+      r.innerHTML=`<div class="pk-tog p4-tog"><i style="transform:translateX(${p4?0:100}%)"></i><button data-p4="1" class="${p4?'on':''}">With Pay in Four</button><button data-p4="0" class="${p4?'':'on'}">Without</button></div>`; } };
   document.addEventListener('click',e=>{ const b=e.target.closest('[data-p4]'); if(!b) return; p4=+b.dataset.p4;
     const t=b.closest('.pk-tog'); t.querySelector('i').style.transform=`translateX(${p4?0:100}%)`; t.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
     $('#p-pricing').classList.toggle('no4',!p4); }); }
@@ -7975,7 +7975,7 @@ html.pp .cmx-pc b,#stage.phl .cmx-pc b{font-size:26px}html.pp .cmx-pc p,#stage.p
 <link rel="stylesheet" href="pp/shell.css?v=32"><script src="pp/shell.js?v=13" defer></script>
 <link rel="stylesheet" href="pp/prodA.css?v=12"><script src="pp/prodA.js?v=6" defer></script>
 <link rel="stylesheet" href="pp/prodB.css?v=30"><script src="pp/prodB.js?v=9" defer></script>
-<link rel="stylesheet" href="pp/sales.css?v=7"><script src="pp/sales.js?v=2" defer></script>
+<link rel="stylesheet" href="pp/sales.css?v=7"><script src="pp/sales.js?v=3" defer></script>
 <link rel="stylesheet" href="pp/protect.css?v=7"><script src="pp/protect.js?v=3" defer></script>
 <link rel="stylesheet" href="pp/brand.css?v=6"><script src="pp/brand.js?v=2" defer></script>
 <!-- iPhone portrait top bar (after the pp files so it wins): the page eyebrow sits in the top-RIGHT corner, centred on the Vivint
