@@ -32,9 +32,7 @@
     mon_water: [[[110, 270, 540, 320, 620, , , , { x: 46 }]], [[700, 160, 676, 440, 640, , , 'bl', { x: 250 }]], N3],
     mon_medical: [[[110, 270, 520, 330, 598, , , , { x: 46 }]], [[640, 250, 736, 420, W, 240, 760, 'fb']], N3],
     mon_duress: [[[110, 260, 540, 400, 620, , , , { x: 46 }]], [[660, 40, 716, 440, W, 0, 730, 'fb']], N3],
-    mon_trusted: [[[80, 180, 900, 190, 900]], [[95, 415, 285, 385, 340], [408, 415, 285, 385, 340]], [[722, 415, 285, 385, 340], [1035, 415, 285, 385, 340]]],
-    military_hero: { at: 'bottom', fade: 1, rows: [[[604, 272, 746, 692, W, 272, 964]]],
-      html: '<div class="ipmil"><h2>We’re proud to protect those who sacrifice to protect us.</h2><ul><li>Special offers for deployed family members</li><li>24/7 monitoring and support</li><li>$4 million in charitable donations to military families</li></ul></div>' }
+    mon_trusted: [[[80, 180, 900, 190, 900]], [[95, 415, 285, 385, 340], [408, 415, 285, 385, 340]], [[722, 415, 285, 385, 340], [1035, 415, 285, 385, 340]]]
   };
   const GAP = 24;
   const insets = () => { const cs = getComputedStyle(q('#stage') || document.documentElement);
@@ -69,7 +67,7 @@
       const tot = sum(), k = Math.min(1, avail / tot);
       const slot = Math.max(0, avail - tot * k) / (rows.length + 1);
       let y = sp.at === 'bottom' ? H - tot * k : top + slot;
-      [...g.children].forEach(c => { if (!c.matches('.ipmil,.ipmon')) c.remove(); });
+      [...g.children].forEach(c => { if (!c.matches('.ipmon')) c.remove(); });
       if (sp.bg && !g.querySelector('.ipbg')) g.insertAdjacentHTML('afterbegin', `<div class="ipbg" style="background-image:url('${g.dataset.src}')"></div>`);
       const place = (r, kk, y0) => {
         let x = (W - r.w * kk) / 2;
@@ -107,10 +105,10 @@
     const sc = host.querySelector(':scope>.scroll'); sc ? host.insertBefore(box, sc) : host.appendChild(box);
     measureHtml(host); layout(host);
   }
-  /* military: the heading block is live HTML; the photo goes under it */
-  const measureHtml = host => qa('.ipg', host).forEach(g => { const m = g.querySelector('.ipmil,.ipmon'); if (m && m.offsetHeight) g._htmlH = m.offsetHeight; });
+  /* a heading block that is live HTML; the photo goes under it */
+  const measureHtml = host => qa('.ipg', host).forEach(g => { const m = g.querySelector('.ipmon'); if (m && m.offsetHeight) g._htmlH = m.offsetHeight; });
 
-  const hosts = () => [...qa('#p-monitoring .mtab'), q('#p-military')].filter(Boolean);
+  const hosts = () => qa('#p-monitoring .mtab');
   /* Protection: the "more protection" card starts just under the warranty list (CSS reads --iptT) */
   const fitProt = () => { const pg = q('#p-protection'), l = pg && q('.wlist', pg); if (!l || !isIPP() || !l.offsetHeight) return;
     const v = Math.round(l.offsetTop + l.offsetHeight + 36) + 'px'; if (pg.style.getPropertyValue('--iptT') !== v) pg.style.setProperty('--iptT', v); };
@@ -124,7 +122,7 @@
   addEventListener('resize', () => setTimeout(apply, 60));
   addEventListener('orientationchange', () => setTimeout(apply, 400));
   { const pg = q('#p-protection'); if (pg) new MutationObserver(() => { if (pg.classList.contains('on')) requestAnimationFrame(fitProt); }).observe(pg, { attributes: true, attributeFilter: ['class'] });
-    ['#p-military', '#p-monitoring'].forEach(id => { const pg = q(id); if (pg) new MutationObserver(() => { if (!pg.classList.contains('on') || !isIPP()) return;
-      if (qa('.ipg', pg).some(g => g.querySelector('.ipmil,.ipmon') && !g._htmlH)) { lastSig = ''; requestAnimationFrame(apply); } }).observe(pg, { attributes: true, attributeFilter: ['class'] }); }); }
+    ['#p-monitoring'].forEach(id => { const pg = q(id); if (pg) new MutationObserver(() => { if (!pg.classList.contains('on') || !isIPP()) return;
+      if (qa('.ipg', pg).some(g => g.querySelector('.ipmon') && !g._htmlH)) { lastSig = ''; requestAnimationFrame(apply); } }).observe(pg, { attributes: true, attributeFilter: ['class'] }); }); }
   new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 })();

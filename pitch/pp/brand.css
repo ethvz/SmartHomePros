@@ -1,6 +1,5 @@
 /* iPhone portrait (html.pp) layout: brand group. Every rule is scoped to html.pp. */
-/* (.gvp is only ever shown in pp) */
-.gvp,.sgn-pp{display:none}
+.sgn-pp{display:none}
 
 /* ---- every brand section: sit on the 600-wide upright stage, not the 1376 landscape canvas ----
    --bt: where a section's own content starts: below the top corner band (burger + logo, --ppNavT) so no heading collides with it */
@@ -47,30 +46,6 @@ html.pp #p-about .ab:nth-child(8) .bx{right:calc(var(--r4)*.44 + 6px)}
 html.pp #p-about .ab:nth-child(8) h3{font-size:21px;letter-spacing:-.4px}
 /* truck tile: the whole Vivint logo and the installer in frame */
 html.pp #p-about .ab:nth-child(9)>img.bg{object-position:15% 50%!important}
-
-/* ================= GIVES BACK: photo + live stats instead of the landscape art ================= */
-html.pp #p-gives{background:#000}
-html.pp #p-gives>img.full{display:none!important}
-html.pp #p-gives .gvp{display:flex;flex-direction:column;position:absolute;left:0;top:0;width:100%;height:var(--U);color:#111;background:#edeae4}
-html.pp .gvp-ph{position:relative;flex:1 1 auto;min-height:200px;overflow:hidden;background:#3a4a55}
-html.pp .gvp-img{position:absolute;left:0;top:0;background:url(../assets/gives.webp?v=176) 0 0/100% 100% no-repeat;transform-origin:0 0}
-html.pp #p-gives.on .gvp-img{animation:gvpZ 9s cubic-bezier(.2,.6,.2,1) both}
-@keyframes gvpZ{from{scale:1.06}to{scale:1}}
-html.pp .gvp-ph::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.16),rgba(0,0,0,0) 20%,rgba(0,0,0,0) 78%,rgba(237,234,228,.85) 100%)}
-html.pp .gvp-hd{position:relative;flex:none;padding:18px 32px 0;margin-top:-6px}
-html.pp .gvp-eb{font-size:15px;font-weight:600;letter-spacing:2.6px;text-transform:uppercase;color:#1a1a1a}
-html.pp .gvp-hd h1{margin:10px 0 0;font-size:86px;line-height:.98;font-weight:600;letter-spacing:-3px;color:#111}
-html.pp .gvp-heart{position:absolute;right:34px;top:22px;width:150px;height:128px;
-  background:url(../assets/gives.webp?v=176) -466px -59px/1290px auto no-repeat}
-html.pp .gvp-cd{flex:none;margin:20px 20px 20px;padding:26px 22px 22px;border-radius:30px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.07)}
-html.pp .gvp-t{text-align:center;font-size:15px;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;color:#1a1a1a}
-html.pp .gvp-g{display:grid;grid-template-columns:1fr 1fr;gap:18px 10px;margin-top:20px}
-html.pp .gvp-g div{display:flex;flex-direction:column;align-items:center;text-align:center}
-html.pp .gvp-g svg{width:38px;height:38px;color:#e8793a}
-html.pp .gvp-g b{margin-top:6px;font-size:46px;line-height:1.05;font-weight:500;letter-spacing:-1.4px;font-variant-numeric:tabular-nums;color:#151515}
-html.pp .gvp-g span{margin-top:2px;font-size:18px;color:#222}
-html.pp #p-gives.on .gvp-hd,html.pp #p-gives.on .gvp-cd{animation:fadeUp .9s var(--ease,cubic-bezier(.22,1,.36,1)) backwards}
-html.pp #p-gives.on .gvp-cd{animation-delay:.12s}
 
 /* ================= AWARDS: one column, same scrolling list ================= */
 html.pp #p-awards .scroll{padding:0 24px 150px;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - var(--ppFoot,68px) - 70px),transparent calc(100% - var(--ppFoot,68px)));mask-image:linear-gradient(180deg,#000 calc(100% - var(--ppFoot,68px) - 70px),transparent calc(100% - var(--ppFoot,68px)))}
