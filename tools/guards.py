@@ -4027,6 +4027,15 @@ def pitch_rebuilt_pages_stay_live_pieces(page):
     return page.evaluate("() => { const p = document.getElementById('p-military'); return p.querySelector('img.full') ? 'Military is a full-page picture again' : p.querySelectorAll('.mlt').length !== 14 ? 'Military policy or questions are missing' : null; }")
 
 
+@guard('iphone-landscape')
+def smart_actions_rows_hold_their_text(page):
+    """Fast Pitch Smart Actions on a sideways iPhone: three-line rows touched the card's top and the lines between rows (nightly design sweep 2026-12-28)"""
+    for go, box in (('hub/act', '#hbScroll'), ('ocp/act', '#ocScroll'), ('therm/act', '#thScroll')):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(4500)
+        r = page.evaluate("""b => { const l = [...document.querySelectorAll(b + ' .xa')]; if (!l.length) return 'no rows'; for (const x of l) for (const c of x.querySelectorAll('.xa-col')) if (c.offsetHeight > x.offsetHeight - 16) return c.innerText.replace(/\\n/g, ' ') + ' (' + c.offsetHeight + ' of ' + x.offsetHeight + ')'; return null; }""", box)
+        if r: return f'{go}: {r}'
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
