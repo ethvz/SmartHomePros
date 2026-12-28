@@ -342,8 +342,8 @@ html.fl #cFeats{bottom:var(--featB)!important}
    catches the rim, a soft inner glow for thickness. Chromium also bends the scene at the edges (html.lgr: an SVG lens map in
    backdrop-filter); Safari has no SVG backdrop filters, so on iPad the rim highlights carry the lens look. Moving glass (rail tiles,
    orbiting benefit boxes, hotspot dots) stays without backdrop blur on iPad (Safari re-blurs every layer every frame). */
-:root{--lgTint:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 45%,rgba(255,255,255,0) 62%,rgba(255,255,255,.04));
-  --lgEdge:inset 0 0 0 .5px rgba(255,255,255,.26),inset 1px 1.2px .5px -.5px rgba(255,255,255,.55),inset -1px -1.2px .5px -.5px rgba(255,255,255,.2);
+:root{--lgTint:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.1) 45%,rgba(255,255,255,.08) 62%,rgba(255,255,255,.11));
+  --lgEdge:0 0 0 0 transparent;   /* (no lit rim: a fill never has a ring; the tint is a touch stronger instead) */
   --lgDrop:0 8px 22px -8px rgba(0,0,0,.28);
   --lgBlur:blur(2px) saturate(1.6) brightness(1.05)}
 html.lgr{--lgBlur:url(#lgLens) blur(.8px) saturate(1.6) brightness(1.05)}
