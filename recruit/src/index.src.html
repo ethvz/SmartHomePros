@@ -1612,7 +1612,8 @@
   .pg-rail a span { opacity: .75; transition: opacity .3s ease; }
   .pg-rail a.done b { background: #05E5AF; }
   .pg-rail a.on b { background: #05E5AF; box-shadow: 0 0 0 5px rgba(5,229,175,.18), 0 0 18px rgba(5,229,175,.6); transform: scale(1.15); }
-  .pg-rail a.on span { opacity: 1; font-weight: 600; font-size: 15px; }
+  .pg-rail a.on span { opacity: 1; font-weight: 600; }
+  .pg-rail a span::after { content: attr(data-l); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }   /* (keeps room for the bolder name, so choosing a step never moves the others) */
   .pguide .pg-main .pg-body { position: relative; margin: 0; padding: 0 4px 0 0; }
   .pg-main .pg-step { padding-bottom: 34px; margin-bottom: 30px; border-bottom: 1px solid rgba(255,255,255,.1); animation: none; }
   .pg-main .pg-step:last-child { border-bottom: 0; margin-bottom: 0; min-height: 100%; }
@@ -1622,7 +1623,6 @@
     .pg-rail { width: auto; display: flex; flex-direction: row; gap: 4px; overflow-x: auto; overflow-y: hidden; margin: 0 -18px; padding: 9px 18px 12px; flex: none; }   /* (room above the dots so the current one's glow isn't cut off) */
     .pg-rail a { flex: none; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 0; padding: 0 10px 0 0; font-size: 11px; white-space: nowrap; }
     .pg-rail a b { margin-left: 0; }
-    .pg-rail a.on span { font-size: 12px; }
     .pg-rail .pg-ln, .pg-rail .pg-fl { left: auto; top: 15px !important; height: 2px !important; width: 0; }
     .pg-rail .pg-fl { transition: width .12s linear; }
   }
@@ -4692,7 +4692,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const g = document.createElement('div'); g.className = 'pguide';
     g.innerHTML = '<div class="pg-scrim"></div><div class="pg-panel"><div class="nm-top"><div><div class="nm-eye">Recruiting guide</div><div class="nm-title">Run the meeting.</div></div>'
       + '<button type="button" class="nm-x" aria-label="Close recruiting guide"><svg width="16" height="16" viewBox="0 0 14 14" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>'
-      + '<div class="pg-main"><nav class="pg-rail" aria-label="Guide steps"><i class="pg-ln"></i><i class="pg-fl"></i>' + labs.map((l, i) => '<a href="#" data-i="' + i + '"><b></b><span>' + l.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span></a>').join('') + '</nav>'
+      + '<div class="pg-main"><nav class="pg-rail" aria-label="Guide steps"><i class="pg-ln"></i><i class="pg-fl"></i>' + labs.map((l, i) => '<a href="#" data-i="' + i + '"><b></b><span data-l="' + l.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">' + l.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span></a>').join('') + '</nav>'
       + '<div class="pg-body">' + html.map((h, i) => '<div class="pg-step" data-i="' + i + '">' + h + '</div>').join('') + '</div></div>'
       + '<div class="pg-nav"><button type="button" class="pg-prev" aria-label="Previous step"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M13 7H2M6 3L2 7l4 4"/></svg></button><button type="button" class="pg-next"></button></div></div>';
     // the steps run down one scrolling column; the rail on the left works like a page's section menu (line, green fill, dots)
