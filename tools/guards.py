@@ -3882,6 +3882,25 @@ def recruit_average_line_clear_of_the_numbers(page):
       return n ? 'the average line crosses ' + n + ' numbers' : null; }""")
 
 
+@guard('ipad ipad-portrait iphone iphone-landscape duo duo-up')
+def smart_hub_history_lists_all_four_hubs_above_its_pill(page):
+    """2026-12-27 (Ethan: add the Vivint / 2GIG Go!Control panel): with a fourth hub the iPhone's table, laid out for three, put every value
+    under the wrong heading, and the last rows ran under the Historical / What's New / Internet Outage pill. Every hub has its own column
+    under its own picture, each row starts at its label, the App row says the Go!Control needs Vivint Classic, and the table ends above the pill."""
+    pitch(page, 'hub/hist', 4000)
+    return page.evaluate("""() => { const T = document.querySelector('#hbHist .hbt'), x = e => Math.round(e.getBoundingClientRect().left), hd = [...T.querySelectorAll('.hd')], n = HBHCOLS.length;
+      if (n !== 4 || hd.length !== 4 || !/Go!Control/.test(hd[3].textContent)) return 'the Go!Control column is gone';
+      if (HBHROWS.some(r => r.length !== n + 1)) return 'a row has no value for some hub: ' + HBHROWS.find(r => r.length !== n + 1)[0];
+      if (!/Vivint Classic only.*Alarm\\.com/.test((HBHROWS.find(r => r[0] === 'App') || [])[4])) return 'the App row does not say the Go!Control needs Vivint Classic';
+      const im = hd[3].querySelector('img'); if (!im.complete || !im.naturalWidth) return 'the Go!Control picture is missing';
+      const C = [...T.querySelectorAll('.c')], L = [...T.querySelectorAll('.rl')];
+      for (let i = 0; i < C.length; i++) if (Math.abs(x(C[i]) - x(hd[i % n])) > 2) return 'values are not under their hub: ' + C[i].textContent;
+      if (L.some(l => x(l) >= x(hd[0]))) return 'a row label is in a hub column';
+      for (const e of [...C, ...L]) if (e.scrollWidth > e.clientWidth + 1) return 'cut off: ' + e.textContent;
+      const b = T.getBoundingClientRect().bottom, p = document.getElementById('hb3').getBoundingClientRect().top; if (b > p - 4) return 'the table runs under the pill by ' + Math.round(b - p) + 'px';
+      return ''; }""")
+
+
 @guard('ipad')
 def preview_loader_leaves_waiting_pictures_alone(page):
     """The packed preview (tools/pack_loader.js): markup copied out of a <template> already carries data-pk-src; the loader rewrote it again
