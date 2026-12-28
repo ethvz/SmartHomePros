@@ -1816,6 +1816,11 @@
   /* Sales rules: a round icon button right under the star (every size; the sideways phone keeps its one bottom row) */
   .favw { flex-direction: column; align-items: center; } .favw > .fstar { order: -1; }
   html.pland .favw { flex-direction: row; }
+  /* sideways iPhone: page text and prices scroll under the bottom row, so each part of it sits on its own dark pill, like Fast Pitch's menu + logo pill
+     (no fade, no outline; nightly design sweep 2026-12-28) */
+  html.pland.shpn-recruit:not(.shpn-open) .shpn-corner::before { left: -6px; right: -8px; top: 2px; bottom: 2px; width: auto; height: auto; border-radius: 22px; background: #1c1c1c; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+  html.pland .favw .fav { background: #1c1c1c; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html.pland .layer:not([data-fn="Main.dc.html"]) .board .pgflow { width: max-content !important; max-width: 340px; translate: calc(300px - 100%) 0; padding: 0 20px; border-radius: 25px; background: #1c1c1c; box-shadow: 0 8px 28px rgba(0,0,0,.35); }
   .fav.ffp { color: #fff; } .fav.ffp span { display: none; }
   .fav.ffp svg { width: 16px; height: 16px; }
   .fsheet.fp .fs-card { width: min(460px, calc(100vw - 32px)); }

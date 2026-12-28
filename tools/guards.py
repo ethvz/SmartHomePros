@@ -4027,6 +4027,16 @@ def pitch_rebuilt_pages_stay_live_pieces(page):
     return page.evaluate("() => { const p = document.getElementById('p-military'); return p.querySelector('img.full') ? 'Military is a full-page picture again' : p.querySelectorAll('.mlt').length !== 14 ? 'Military policy or questions are missing' : null; }")
 
 
+@guard('iphone-landscape')
+def recruit_sideways_footer_sits_on_pills(page):
+    """Fast Recruit on a sideways iPhone: prices ran straight through the menu, wordmark and Create custom flow (nightly design sweep 2026-12-28)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#package-costs', timeout=60000); page.wait_for_timeout(6000)
+    return page.evaluate(r"""() => { const solid = c => /^rgb\(/.test(c), pf = document.querySelector('.layer .board .pgflow'), c = document.querySelector('.shpn-corner'), f = document.querySelector('.favw .fav');
+      if (!pf || !c || !f) return 'footer parts missing'; if (!solid(getComputedStyle(c, '::before').backgroundColor)) return 'no pill behind the menu and wordmark';
+      if (!solid(getComputedStyle(pf).backgroundColor)) return 'no pill behind Create custom flow'; if (!solid(getComputedStyle(f).backgroundColor)) return 'the star is see-through';
+      const r = pf.getBoundingClientRect(); return r.left < innerWidth / 2 || r.right > innerWidth ? 'Create custom flow is out of place: ' + Math.round(r.left) + '-' + Math.round(r.right) : null; }""")
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
