@@ -38,6 +38,10 @@
 
   var el, L = [], edit = false, opener = null, spy = null;
   var on = function (k) { var d = D(); return !d || !d.can || d.can(k); };
+  /* what an empty section says (never "Coming soon", Ethan 2026-12-27): the list is still on its way, could not be reached and was never
+     read on this device, or really has nothing in it */
+  var tried = false;
+  var none = function () { var d = D(); return d && d.resCached && d.resCached() ? 'Nothing here yet' : tried ? 'Connect to the internet to see this' : 'Loading…'; };
   var secs = function () { return on('res') ? SECS.filter(function (s) { return on('res_' + s.k); }) : []; };
   var canEdit = function () { var d = D(); return !!(d && d.resEdit && d.resEdit()); };
 
@@ -95,7 +99,7 @@
     var cnt = function (s) { return L.filter(function (x) { return x.sec === s.k && x.kind !== 'note'; }).length; };
     return '<div class="rs-jump" role="list">' + list.map(function (s, i) { var n = cnt(s);
       return '<button type="button" role="listitem" class="rs-j" data-go="' + s.k + '" style="--c:' + s.c + ';--i:' + i + '"><span class="ic">' + svg(IC[s.k]) + '</span>' +
-        '<b>' + esc(s.n) + '</b><small>' + (n ? n + (n === 1 ? ' item' : ' items') : 'Coming soon') + '</small></button>'; }).join('') + '</div>';
+        '<b>' + esc(s.n) + '</b><small>' + (n ? n + (n === 1 ? ' item' : ' items') : none()) + '</small></button>'; }).join('') + '</div>';
   }
   function draw() {
     if (!el) return;
@@ -133,7 +137,7 @@
   /* an empty section: a faint outline of what will go there, never a blank */
   function empty(s) {
     var gh = s.k === 'apps' ? '<div class="g-apps">' + '<i></i><i></i><i></i><i></i></div>' : s.k === 'docs' ? '<div class="g-docs"><i></i><i></i><i></i><i></i></div>' : '<div class="g-blk"><i class="w"></i><i></i><i></i></div>';
-    return '<div class="rs-empty"><div class="gh" aria-hidden="true">' + gh + '</div><span>' + (edit ? 'Tap + below to add the first one' : canEdit() ? 'Tap Edit to add the first one' : 'Coming soon') + '</span></div>';
+    return '<div class="rs-empty"><div class="gh" aria-hidden="true">' + gh + '</div><span>' + (edit ? 'Tap + below to add the first one' : canEdit() ? 'Tap Edit to add the first one' : none()) + '</span></div>';
   }
   function att(x) { return ' data-id="' + esc(x.id) + '"'; }
   function appCard(x) { var d = x.data, h = href(d.u);
@@ -144,7 +148,7 @@
   function docRow(x) { var d = x.data, h = href(d.f || d.u), sv = !edit && d.f && h;
     var inner = '<span class="ty">' + esc(fileTag(d)) + '</span><span class="tx"><b>' + esc(d.t || 'Document') + '</b>' + (d.s ? '<small>' + esc(d.s) + '</small>' : '') + '</span><span class="go">' + svg(IC.dl) + '</span>';
     if (sv) return '<div class="rs-doc"' + att(x) + '><button type="button" class="in" data-dl="' + esc(x.id) + '" aria-label="Download ' + esc(d.t || 'document') + '">' + inner + '</button></div>';
-    return '<div class="rs-doc"' + att(x) + '>' + aOpen(edit ? '' : h, 'in', '<span class="ty">' + esc(fileTag(d)) + '</span><span class="tx"><b>' + esc(d.t || 'Document') + '</b>' + (d.s || !h ? '<small>' + esc(d.s || 'Coming soon') + '</small>' : '') + '</span>' +
+    return '<div class="rs-doc"' + att(x) + '>' + aOpen(edit ? '' : h, 'in', '<span class="ty">' + esc(fileTag(d)) + '</span><span class="tx"><b>' + esc(d.t || 'Document') + '</b>' + (d.s ? '<small>' + esc(d.s) + '</small>' : '') + '</span>' +
       (h ? '<span class="go">' + svg(IC.out) + '</span>' : ''), d.t) + '</div>'; }
   function note(x) { var d = x.data;
     return '<div class="rs-note"' + att(x) + '>' + svg(IC.info, 'ni') + '<p>' + esc(d.t || '') + '</p>' + (d.pop && d.pop.img && !edit ? '<button type="button" class="rs-chip" data-pop="' + esc(x.id) + '"><span>' + esc(d.bl || d.pop.t || 'Open') + '</span>' + svg(IC.out) + '</button>' : d.bl || d.bu ? chip({ l: d.bl, u: d.bu }) : '') + '</div>'; }
@@ -232,7 +236,7 @@
     if (!el) build();
     opener = document.activeElement;
     var d = D(); L = (d && d.resCached && d.resCached()) || L;
-    edit = false; draw(); $('.rs-sc', el).scrollTop = 0;
+    edit = false; tried = false; draw(); $('.rs-sc', el).scrollTop = 0;
     el.classList.add('on'); try { if (window.SHPNav && SHPNav.sheet) SHPNav.sheet(true); } catch (e) {}
     try { if (d && d.track) d.track('res-open'); } catch (e) {}
     if (k) setTimeout(function () { jump(k); }, 380);
@@ -240,7 +244,7 @@
     refresh();
   }
   function refresh() { var d = D(); if (!d || !d.resources) return Promise.resolve();
-    return d.resources().then(function (l) { var sc = $('.rs-sc', el), y = sc ? sc.scrollTop : 0; L = l || []; draw(); if (sc) sc.scrollTop = y; wPaint(); }, function () {}); }
+    return d.resources().then(function (l) { tried = true; var sc = $('.rs-sc', el), y = sc ? sc.scrollTop : 0; L = l || []; draw(); if (sc) sc.scrollTop = y; wPaint(); }, function () { tried = true; draw(); wPaint(); }); }
   function close() { if (!el) return; el.classList.remove('on'); edit = false; try { if (window.SHPNav && SHPNav.sheet) SHPNav.sheet(false); } catch (e) {} if (opener && opener.focus) try { opener.focus({ preventScroll: true }); } catch (e) {} }
 
   /* ---------- adding and editing (Edit, then + or tap an item) ---------- */
@@ -357,7 +361,7 @@
     return '<div class="rs-wf" data-sz="' + sz + '"><div class="wt"><svg viewBox="0 0 24 24">' + IC.docs + '</svg><span>Resources</span></div><div class="rs-wb">' +
       secs().map(function (s) { var n = cnt(s.k);
         return '<button type="button" class="rs-wj" data-rsw="' + s.k + '" style="--c:' + s.c + '" aria-label="' + esc(s.n) + '"><span class="ic">' + svg(IC[s.k]) + '</span><b>' + esc(sz === 'l' ? s.n : s.s) + '</b>' +
-          (sz === 'l' ? '<small>' + (n ? n + (n === 1 ? ' item' : ' items') : 'Coming soon') + '</small>' + svg(IC.dn, 'cv') : '') + '</button>'; }).join('') + '</div></div>';
+          (sz === 'l' ? '<small>' + (n ? n + (n === 1 ? ' item' : ' items') : none()) + '</small>' + svg(IC.dn, 'cv') : '') + '</button>'; }).join('') + '</div></div>';
   }
   function wPaint() { if (wEl && window.SHPW && SHPW.faces.res) SHPW.render(wEl); }
   if (wEl && window.SHPW) {
@@ -368,7 +372,7 @@
       e.preventDefault(); e.stopPropagation(); var b = e.target.closest('[data-rsw]'); open(b ? b.dataset.rsw : undefined);
     }, true);
     var d0 = D(); L = (d0 && d0.resCached && d0.resCached()) || L; wPaint();
-    setTimeout(function () { var d = D(); if (!d || !d.resources || (el && el.classList.contains('on'))) return; d.resources().then(function (l) { if (l) { L = l; wPaint(); } }, function () {}); }, 2500);
+    setTimeout(function () { var d = D(); if (!d || !d.resources || (el && el.classList.contains('on'))) return; d.resources().then(function (l) { tried = true; if (l) L = l; wPaint(); }, function () { tried = true; wPaint(); }); }, 2500);
   }
 
   window.shpcRes = { open: open, close: close, SECS: SECS };
