@@ -905,7 +905,7 @@ html.ipp .apph .p3{bottom:250px}html.ipp .apph .p2,html.ipp .apph .p4{bottom:cal
 .hb3pill button{position:relative;z-index:2;flex:1 1 0;min-width:0;border-radius:999px;font-size:17px;letter-spacing:-.37px;color:rgba(255,255,255,.62);transition:color .3s}
 .hb3pill button.on{color:#fff}
 #hbX .hbH{top:70px}
-#hbHist .hbt{top:166px!important;row-gap:4px}#hbHist .hbt .c{min-height:28px;padding:3px 10px;font-size:12.5px}#hbHist .hbt .rl{font-size:13.5px}#hbHist .hbt .hd img{height:56px;width:auto}#hbHist .hbt .hd{padding-bottom:2px}
+#hbHist .hbt{top:160px!important;row-gap:3px}#hbHist .hbt .c{min-height:26px;padding:2px 10px;font-size:12.5px}#hbHist .hbt .rl{font-size:13.5px}#hbHist .hbt .hd img{height:56px;width:auto}#hbHist .hbt .hd{padding-bottom:2px}
 #hbOut .hbt .hd img,#hbHist .hbt .hd img{filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
 
 .hbh-vid{position:absolute;left:0;top:0;width:1376px;height:1032px;object-fit:cover}
@@ -2310,7 +2310,7 @@ html.pp #stage.lnav #p-history .hyx,#stage.phl.lnav #p-history .hyx{-webkit-mask
 .hyP .hc{min-height:60px;padding:7px 14px;background:#262626!important;box-shadow:none!important;border:0!important;font-size:14px}
 .hyP .hc.p3{background:#3a3a3a!important}
 .hyP .hc:has(small){flex-direction:column;gap:4px}.hyP .hc small{font-size:13px;opacity:.7}
-.hyP .hgrid.many{row-gap:5px}.hyP .hgrid.many .hc{min-height:32px;padding:3px 12px;font-size:13px;line-height:1.25;border-radius:12px}.hyP .hgrid.many .rl{font-size:14.5px}.hyP .hgrid.many .hc svg{width:18px;height:18px}
+.hyP .hgrid.many{row-gap:4px}.hyP .hgrid.many .hc{min-height:29px;padding:2px 8px;font-size:13px;line-height:1.25;border-radius:12px}.hyP .hgrid.many .rl{font-size:14.5px}.hyP .hgrid.many .hc svg{width:18px;height:18px}
 .hyP .fgrid{margin-top:26px}
 .hyn{margin:0 0 10px;font-size:15px;font-weight:500;text-align:center}
 .hyP .fnote{background:#1c1c1e!important;border:0!important;font-size:15px;padding:18px 22px;margin-top:22px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:32px}
@@ -4209,12 +4209,17 @@ function hbTable(cols,rows,lw){ const n=cols.length;
   return `<div class="hbt" style="grid-template-columns:${lw}px repeat(${n},1fr)"><div></div>`+cols.map(c=>`<div class="hd">${c.img?`<div class="${c.well?'well':''}"><img src="assets/hb/${c.img}.webp${HBV}&r=70" alt=""></div>`:''}${c.n}${c.s?`<small>${c.s}</small>`:''}</div>`).join('')+
    rows.map(([l,...v])=>`<div class="rl">${l}</div>`+v.map((x,i)=>`<div class="c${i?'':' me'}">${hbCell(x,!i)}</div>`).join('')).join('')+`</div>`; }
 /* (shared with the History page's product comparisons) */
-const HBHCOLS=[{img:'h0',n:'Vivint Smart Hub Pro 2'},{img:'h1',n:'Vivint Smart Hub'},{img:'h2',n:'Vivint SkyControl'}];
+/* Go!Control (Ethan 2026-12-27). Sources: Vivint's support pages for the panel (screen 3.75 x 2.25 in, no WiFi, built-in cellular, 24 h
+   battery, two-way voice, Z-Wave, "uses alarm.com") and for the Vivint Classic app ("only if you have a Go!Control"); app dates from the
+   stores: iPhone 3.2.9 on Feb 10 2016, Android on Aug 29 2024. Cameras play in the app, not on its screen (Surety, a 2GIG dealer). Its
+   processor and camera limit are not published, so they stay a dash. */
+const HBHCOLS=[{img:'h0',n:'Vivint Smart Hub Pro 2'},{img:'h1',n:'Vivint Smart Hub'},{img:'h2',n:'Vivint SkyControl'},{img:'h3',n:'Vivint / 2GIG Go!Control'}];
 const HBHROWS=[
-   ['Screen Size &amp; Resolution','7-inch, 1024×600','7-inch, 1024×600','7-inch, 800×480'],['System Type','Professional Install','Professional Install','Professional Install'],['Camera Support*','Pro Cameras','Pro + Legacy Cameras','Legacy Cameras Only'],['Camera Limits','Up to 12','Up to 12','4'],
-   ['Processor','1.8GHz Quad-Core<br>Up to 4x faster than Smart Hub','1GHz Dual Core','720MHz Single Core'],['Connectivity','WiFi 6 (2.4 &amp; 5 GHz)<br>4x throughput, 75% less latency','WiFi 4 (2.4GHz) and WiFi (5 GHz)','802.11 b/g/n @2.4GHz'],
-   ['Wireless Radios','900MHz long range / 345MHz / Z-Wave','Z-Wave “Classic” / 345MHz','Z-Wave “Classic” / 345MHz'],['Battery Backup','24 hours','24 hours','24 hours'],
-   ['Cellular Backup',1,1,1],['Two-way Talk with Monitoring',1,1,1],['Smart Home Control from Hub',1,1,1],['Wall Mountable',1,1,1],['Table Mountable',1,0,0],['Home Dashboard',1,0,0],['Always-on Display',1,0,0],['Photo Frame',1,0,0],['Seasonal Holiday Backgrounds',1,0,0]];
+   ['Screen Size &amp; Resolution','7-inch, 1024×600','7-inch, 1024×600','7-inch, 800×480','4.4-inch'],['System Type','Professional Install','Professional Install','Professional Install','Professional Install'],
+   ['App','Vivint app','Vivint app','Vivint app','Vivint Classic only (Alarm.com)<br>Last updated: iPhone 2016, Android 2024'],['Camera Support*','Pro Cameras','Pro + Legacy Cameras','Legacy Cameras Only','In the app, not on the panel'],['Camera Limits','Up to 12','Up to 12','4','–'],
+   ['Processor','1.8GHz Quad-Core<br>Up to 4x faster than Smart Hub','1GHz Dual Core','720MHz Single Core','–'],['Connectivity','WiFi 6 (2.4 &amp; 5 GHz)<br>4x throughput, 75% less latency','WiFi 4 (2.4GHz) and WiFi (5 GHz)','802.11 b/g/n @2.4GHz','Cellular only, no WiFi'],
+   ['Wireless Radios','900MHz long range / 345MHz / Z-Wave','Z-Wave “Classic” / 345MHz','Z-Wave “Classic” / 345MHz','Z-Wave “Classic” / 345MHz'],['Battery Backup','24 hours','24 hours','24 hours','24 hours'],
+   ['Cellular Backup',1,1,1,1],['Two-way Talk with Monitoring',1,1,1,1],['Smart Home Control from Hub',1,1,1,1],['Wall Mountable',1,1,1,1],['Table Mountable',1,0,0,'Optional 2GIG stand'],['Home Dashboard',1,0,0,'–'],['Always-on Display',1,0,0,'–'],['Photo Frame',1,0,0,'–'],['Seasonal Holiday Backgrounds',1,0,0,'–']];
 const HBOCOLS=[{img:'h0',n:'Vivint Smart Hub Pro 2',s:'What still works'},{img:'h1',n:'Vivint Smart Hub',s:'What still works'}];
 const HBOROWS=[
    ['Live video from cameras',1,1],['Sensors',1,1],['Camera live video notifications',1,[0,'Feature not available']],['Previously captured clips',1,1],['Clips captured during outage',[1,'Viewable after connection returns'],[1,'Viewable after connection returns']],['Cell-only install capable*',1,1]];
@@ -7837,9 +7842,9 @@ html.pp .cmx-pc b,#stage.phl .cmx-pc b{font-size:26px}html.pp .cmx-pc p,#stage.p
   .cmx-win button.cmx-li:active,button.cmx-fb:active,.cmx-pg button:active{transform:none}.cmx-pc{transform:none}}
 </style>
 <link rel="stylesheet" href="pp/shell.css?v=32"><script src="pp/shell.js?v=13" defer></script>
-<link rel="stylesheet" href="pp/prodA.css?v=11"><script src="pp/prodA.js?v=6" defer></script>
+<link rel="stylesheet" href="pp/prodA.css?v=12"><script src="pp/prodA.js?v=6" defer></script>
 <link rel="stylesheet" href="pp/prodB.css?v=30"><script src="pp/prodB.js?v=9" defer></script>
-<link rel="stylesheet" href="pp/sales.css?v=6"><script src="pp/sales.js?v=2" defer></script>
+<link rel="stylesheet" href="pp/sales.css?v=7"><script src="pp/sales.js?v=2" defer></script>
 <link rel="stylesheet" href="pp/protect.css?v=6"><script src="pp/protect.js?v=3" defer></script>
 <link rel="stylesheet" href="pp/brand.css?v=6"><script src="pp/brand.js?v=2" defer></script>
 <!-- iPhone portrait top bar (after the pp files so it wins): the page eyebrow sits in the top-RIGHT corner, centred on the Vivint
@@ -8678,5 +8683,5 @@ new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var v=ms[i].tar
 })();
 </script>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
-<link rel="stylesheet" href="lp/lp.css?v=15">
+<link rel="stylesheet" href="lp/lp.css?v=16">
 <link rel="stylesheet" href="rb/rb.css?v=4">
