@@ -3996,6 +3996,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (b.__held) { b.__held = false; return; }   // (the end of a hold, which opened Edit: not a tap)
     haptic('select'); const m = b.dataset.m;
     if (m === 'create') newFlowSheet(); else if (m === 'home' && !e.target.closest('.pgf-dd')) { closeFlowMenu(); playFlow(SEL); } else flowMenu(b); }, true);
+  addEventListener('keydown', e => { const h = e.target; if (h.matches && h.matches('.board .hot[role="button"]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); h.click(); } }, true);
   addEventListener('keydown', e => { const b = e.target.closest && e.target.closest('.pgflow'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); (e.target.closest('.pgf-dd') || b).click(); } }, true);
   function updateFlowCount(root) {
     const n = validFavs().length; try { syncPgFlow(); } catch (e) {}
@@ -5291,6 +5292,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // unseen, so nothing is added, hidden or moved once it is on screen). Copy already on screen is marked shown at once.
   function prepScreen(layer, unseen) {
     if (!layer || layer.__prepped) return; layer.__prepped = true;
+    layer.querySelectorAll('.board .hot[data-name^="("]:not([role])').forEach(e => { e.setAttribute('role', 'button'); e.tabIndex = 0; });   // (home menu and header page names: Tab reaches them, Enter or Space opens them)
     try { landBg(layer); } catch (e) {} try { syncPgFlow(); } catch (e) {}
     if (layer.dataset && layer.dataset.fn === 'Main.dc.html') { try { homeFade(); phHome(); } catch (e) {} }
     setupReveal(layer);

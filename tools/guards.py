@@ -366,6 +366,19 @@ def recruit_small_buttons_take_a_finger(page):
       return null; }""", land)
 
 
+@guard('ipad')
+def recruit_home_menu_opens_from_a_keyboard(page):
+    """2026-12-28: with a keyboard the home menu's four names (and the header's page names) could not be reached or opened"""
+    page.goto(sweep.BASE + 'recruit/index.html?art', timeout=60000); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(3000)
+    m = page.evaluate("""() => { const l = ['ph3', 'ph6', 'ph4', 'ph7'].map(i => document.getElementById(i)); const b = l.find(e => !e || e.tabIndex !== 0 || e.getAttribute('role') !== 'button'); if (b !== undefined) return (b ? b.dataset.name : 'a name') + ' is not reachable by keyboard'; l[2].focus(); return document.activeElement === l[2] ? null : 'it does not take the focus'; }""")
+    if m: return m
+    page.keyboard.press('Enter')
+    for _ in range(20):
+        page.wait_for_timeout(300)
+        if page.evaluate("() => !!document.getElementById('sec-opportunity') || !!document.getElementById('sec-pay-scales')"): return None
+    return 'Enter on Opportunity did not open it'
+
+
 @guard('iphone-landscape')
 def recruit_half_photos_fade_in_on_sideways_iphones(page):
     """2026-12-17: Fast Recruit > Environment on an iPhone held sideways: the team photo on the right half began in a hard straight
