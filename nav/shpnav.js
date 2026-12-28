@@ -63,8 +63,9 @@
         if (Math.abs(a.left) < 0.5) { anim = null; return; } requestAnimationFrame(step);
       })();
     }
-    /* a pop-up that covers the page keeps it still: no layer like that may lie in front of the page (the pointer's own, or a dim edge) */
-    function blocked(list, n, s) { var fs = fixedOf(s); for (var j = 0; j < n; j++) { var f = fixedOf(list[j]); if (f && f !== fs && !f.contains(s) && covers(f)) return true; } return false; }
+    /* a pop-up that covers the page keeps it still: no layer like that may lie in front of the page (the pointer's own, or a dim edge).
+       What is inside the page itself is never one (a background a page pins while its words scroll over it) */
+    function blocked(list, n, s) { var fs = fixedOf(s); for (var j = 0; j < n; j++) { if (s.contains(list[j])) continue; var f = fixedOf(list[j]); if (f && f !== fs && !f.contains(s) && covers(f)) return true; } return false; }
     /* the first box in the pile at a point that can still scroll that way: null = none there, 0 = one, but a pop-up covers it */
     function find(all, t, F, dy) {
       for (var i = 0; i < all.length; i++) {
