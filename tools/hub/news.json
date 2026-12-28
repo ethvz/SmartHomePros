@@ -2,6 +2,76 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "403718fd10c9",
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "1 change done, not published",
+   "s": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)."
+  },
+  {
+   "k": "56c7bed94248",
+   "d": "2026-12-28",
+   "p": "design",
+   "t": "New rule: buttons stay still",
+   "s": "Picking something in a menu never moves or resizes its buttons. The hub follows it now too, and the turn and fold buttons have their own fixed spot."
+  },
+  {
+   "k": "e6e73a2862ad",
+   "d": "2026-12-28",
+   "p": "design",
+   "t": "The design system was updated",
+   "s": ""
+  },
+  {
+   "k": "a9a4738bd465",
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "2 changes done, not published",
+   "s": "Desktop side bar with words, page previews and Command K search (computers only); Guards for the desktop side bar; its button names its key."
+  },
+  {
+   "k": "d192892dffc6",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "2 changes added to Not published",
+   "s": "Desktop side bar with words, page previews and Command K search (computers only); Guards for the desktop side bar; its button names its key."
+  },
+  {
+   "k": "3e822ba56645",
+   "d": "2026-12-28",
+   "p": "package",
+   "t": "Handoff history",
+   "s": "Every handoff so far: what was in it, what was left out on purpose, its files and how we know it was sent."
+  },
+  {
+   "k": "35567015dfe1",
+   "d": "2026-12-28",
+   "p": "package",
+   "t": "A prompt for Snowflake’s AI",
+   "s": "Copy it together with the next files. It says what to add, replace and leave alone, and how to check the result."
+  },
+  {
+   "k": "48fe69aac0a5",
+   "d": "2026-12-28",
+   "p": "about",
+   "t": "What’s new opens and closes",
+   "s": "On every page. Closed, it still shows how many are new."
+  },
+  {
+   "k": "cf509fc5c84a",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Two lists beside the demo",
+   "s": "What is not on GitHub yet, and what has not been handed over yet. Tap a line to open that page, or the icon beside it for before and after."
+  },
+  {
+   "k": "596087b32394",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "The last package, exactly as sent",
+   "s": "The version that was handed over no longer shows what was left out of its files: offline downloads, the app’s own sign-in, and Add to my calendar."
+  },
+  {
    "k": "8029b25d7c46",
    "d": "2026-12-28",
    "p": "tasks",
@@ -115,15 +185,22 @@
   }
  ],
  "state": {
+  "sent": 6,
   "live": "12.28.4",
   "given": "95299c31",
-  "shown": {},
+  "shown": {
+   "b1f332f8": "Desktop side bar with words, page previews and Command K search (computers only)",
+   "a1f0e999": "Guards for the desktop side bar; its button names its key"
+  },
   "waiting": {
+   "b1f332f8": "Desktop side bar with words, page previews and Command K search (computers only)",
+   "a1f0e999": "Guards for the desktop side bar; its button names its key",
    "154": "Screenshot tool: side bar on/off, Duo, layout check",
    "266": "Design system: DESIGN.md",
    "296": "Side bar: half of the next button peeks out when the app list scrolls",
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
-   "480": "SHP Design Hub: build tools and artifact sync"
+   "480": "SHP Design Hub: build tools and artifact sync",
+   "483": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)"
   },
   "since": [
    "a565e76a",
@@ -311,7 +388,7 @@
    "you-photo": false,
    "you-hr": false
   },
-  "design": "67e80eedf838",
+  "design": "172306093a71",
   "plans": {
    "role-tiers": "bf1353493ee1"
   },
@@ -329,8 +406,14 @@
    "Contact cards",
    "Page feedback"
   ],
-  "page": "f65e97d04d71",
+  "page": "973de49f7e91",
   "log": [
+   "56c7bed94248",
+   "3e822ba56645",
+   "35567015dfe1",
+   "48fe69aac0a5",
+   "cf509fc5c84a",
+   "596087b32394",
    "8029b25d7c46",
    "3e8868492342",
    "b202e4f066ae",

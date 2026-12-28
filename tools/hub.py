@@ -35,8 +35,10 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / '_artifact'
 SRC = ROOT / 'tools' / 'hub'
 WORK = Path(os.environ.get('SHPC_HUB_WORK') or Path.home() / '.shp-hub')   # the versions' files, kept between builds
+OWNER = WORK / 'owner'   # plans, decisions and their news: never a file of the artifact. They go in its database under owner/ (only Ethan reads it)
+OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
-BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/desktop-version', 'Desktop version'))   # shown in the demo before they are live
+BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-suzapb', 'Desktop version'))   # shown in the demo before they are live
 LIVE_URL = 'https://ethvz.github.io/SmartHomePros/'
 TEXT = ('.html', '.js', '.css', '.json', '.webmanifest')
 PAGES = ('index.html', 'pitch/index.html', 'recruit/index.html')
@@ -128,7 +130,7 @@ def history(base, head):
         else:
             m = re.search(r'\(#(\d+)\)\s*$', s); n = m and int(m.group(1))
         fs = real_files(h + '^1', h); ar = areas(fs)
-        out.append({'t': tidy(s), 'd': day, 'pr': n, 'v': ver(h), 'a': ar, 'c': h[:8]})
+        out.append(place({'t': tidy(s), 'd': day, 'pr': n, 'v': ver(h), 'a': ar, 'c': h[:8]}, body))
     return out
 
 
@@ -141,6 +143,32 @@ def what_changed(body):
     t = ' '.join(re.sub(r'^\s*[-*] *', '', l) for l in t.splitlines()).strip()
     if len(t) > 420: t = t[:420].rsplit('. ', 1)[0].rstrip('.') + '.'
     return t
+
+
+# ---- where to look: the page of the demo that shows a change -------------------------------------------------------------------------
+# A commit or pull request can say it itself with a line "Hub-Go: pitch:compat". Otherwise the first line here that fits its title wins.
+PLACES = tuple((re.compile(a, re.I), g) for a, g in (
+    (r'^(tell dark-mode|remove the last ties|people list sync|download only what changed|auto-update|fix two dashboard crash|send to claude: start)|third-party email|about half the memory|allow a few outside emails', '-'),
+    (r'^guards? ', '-'), (r'desktop side bar', 'shp:'),
+    (r'compatib', 'pitch:compat'), (r'go!control', 'pitch:hub/cmp'), (r'doorbell history|packages and doorbell', 'pitch:dbcp/hist'), (r'^history:', 'pitch:history'), (r'old screenshot pages', 'pitch:ai'),
+    (r'smart hub compare', 'pitch:hub/cmp'), (r'smart hub, upright|smart hub on a', 'pitch:hub'), (r'patents', 'pitch:patents'), (r'product videos', 'pitch:ocp'), (r'camera specs|pitch specs', 'pitch:ocp/specs'), (r'pale product photos', 'pitch:therm'),
+    (r'monitoring', 'pitch:monitoring'), (r'protection', 'pitch:protection'), (r'pitch comparison', 'pitch:comparisons'), (r'works with', 'pitch:ocp/with'), (r'section menu.s end', 'pitch:ocp'), (r'\breviews', 'pitch:reviews'), (r'pricing', 'pitch:pricing'),
+    (r'doorbell highlights', 'pitch:dbcp/feat'), (r'pitch nrg', 'pitch:nrg'), (r'pitch about', 'pitch:about'), (r'3d home', 'pitch:3d'), (r'gives back', 'pitch:gives'), (r'buyouts', 'pitch:buyouts'), (r'smart thermostat', 'pitch:therm'), (r'ocp highlights', 'pitch:ocp/feat'),
+    (r'arrows switch fast pitch', 'pitch:ocp'), (r'recruit products|products pop-up', 'recruit:products'), (r'summer job', 'recruit:summer-job-comparison'), (r'recruit nrg', 'recruit:nrg'), (r'job description', 'recruit:job-description'), (r'recruit travel', 'recruit:travel'),
+    (r'environment', 'recruit:environment'), (r'3 year plan', 'recruit:3-year-plan'), (r'calculators', 'recruit:override-calculator'), (r'five freedoms', 'recruit:freedom'), (r'recruit awards', 'recruit:awards'), (r'sales tools', 'recruit:sales-tools'), (r'faqs', 'recruit:faqs'),
+    (r'half-screen photos|long section|empty section|header|panels|real phone size|section menu no|wheel over the section|section previews', 'recruit:why-vivint'), (r'recruit menu|recruit hover', 'recruit:recruiting-home'),
+    (r'recently deleted|calendar', 'shp:cal'), (r'contacts', 'shp:calls'), (r'counter', 'shp:doors'), (r'insights', 'shp:insights'), (r'admin >|permissions|view as', 'shp:admin'), (r'^push the owner|gear icon', 'shp:settings'),
+    (r'sign-in|sign in with|first and last name', 'shp:account'), (r'feedback|edit mode', 'shp:sendfb')))
+HOME = {'Fast Pitch': 'pitch:home', 'Fast Recruit': 'recruit:recruiting-home', 'Dashboard': 'shp:', 'Side bar and menus': 'shp:'}
+SEEN_ON = tuple((re.compile(a, re.I), e) for a, e in ((r'sideways[^.]*ipad', 'pad side'), (r'upright[^.]*ipad|upright ipad', 'pad up'), (r'sideways[^.]*iphone|iphone[^.]*sideways', 'ip side'), (r'iphone', 'ip up'), (r'desktop|computer|command k|mouse|wheel|control\+|on a mac|escape|hover', 'mac'), (r'upright', 'pad up')))
+
+
+def place(x, body=''):
+    """Adds go (the page to open; '-' = nothing to see), and on (the device it shows on) to one change."""
+    m = re.search(r'^Hub-Go: *(\S+)', body or '', re.M | re.I); t = x['t']
+    x['go'] = m.group(1) if m else next((g for rx, g in PLACES if rx.search(t)), None) or next((HOME[a] for a in x['a'] if a in HOME), '-')
+    if x['go'] != '-': x.update({'on': e for rx, e in SEEN_ON[::-1] if rx.search(t)})
+    return x
 
 
 # ---- the not-released version ------------------------------------------------------------------------------------------------------
@@ -174,13 +202,13 @@ def build_next(live, warn):
         for rec in git('log', '--reverse', '--no-merges', '--first-parent', '--format=%H%x1f%cs%x1f%s%x1f%b%x1e', '%s..%s' % (live, ref)).split('\x1e'):
             if not rec.strip(): continue
             h, day, t, body = rec.strip('\n').split('\x1f'); ar = areas(real_files(h + '^', h))
-            if ar: out.append({'c': h[:8], 'b': name, 't': tidy(t), 's': what_changed(re.sub(r'^[A-Z][\w-]+: .*$', '', body, flags=re.M)), 'd': day, 'a': ar, 'shown': not why, **({'why': why} if why else {})})
+            if ar: out.append(place({'c': h[:8], 'b': name, 't': tidy(t), 's': what_changed(re.sub(r'^[A-Z][\w-]+: .*$', '', body, flags=re.M)), 'd': day, 'a': ar, 'shown': not why, **({'why': why} if why else {})}, body))
     for p in sorted(prs, key=lambda p: p['number']):
         if p['head']['ref'] in dict(BRANCHES): continue
         ref = 'origin/' + p['head']['ref']
         git('fetch', '-q', 'origin', '+refs/heads/%s:refs/remotes/%s' % (p['head']['ref'], ref))
         base = git('merge-base', live, ref); fs = real_files(base, ref); ar = areas(fs)
-        item = {'pr': p['number'], 't': tidy(p['title']), 's': what_changed(p.get('body')), 'd': p['updated_at'][:10], 'a': ar, 'draft': p['draft'], 'shown': False}
+        item = {'pr': p['number'], 't': tidy(p['title']), 's': what_changed(p.get('body')), 'd': p['updated_at'][:10], 'a': ar, 'draft': p['draft'], 'shown': False}; place(item, p.get('body'))
         out.append(item)
         if not ar:
             off = {f for f in fs if SERVED.search(f)} & {'pitch/offline.json', 'sw.js', 'recruit/sw.js'}
@@ -230,8 +258,8 @@ def news(data):
     log = json.load(open(SRC / 'log.json'))['log']; un = {str(u.get('pr') or u['c']): u for u in data['unreleased']}; rel = {x['pr'] for x in data['since'] if x['pr']}
     built = lambda u: u and (u['shown'] or not u['why'].startswith('Not in the demo'))
     done = lambda t: '' if t.get('real') else 'live' if t.get('hub') or t.get('doc') or t.get('v') or t.get('pr') in rel or data['done'].get(t['id'], {}).get('v') else 'art' if t['id'] in data['done'] or t.get('pr') and built(un.get(str(t['pr']))) else ''
-    priv = OUT / 'hub' / 'private.json'; plans = {p['k']: h(p['md']) for p in json.load(open(priv))['plans']} if priv.exists() else None
-    now = {'live': data['live']['v'], 'given': data['given']['c'], 'shown': {k: u['t'] for k, u in un.items() if u['shown']}, 'waiting': {k: u['t'] for k, u in un.items()},
+    priv = OWNER / 'plans.json'; plans = {p['k']: h(p['md']) for p in json.load(open(priv))['plans']} if (OUT / 'hub' / 'private.json').exists() else None
+    now = {'sent': len(data['given']['history']), 'live': data['live']['v'], 'given': data['given']['c'], 'shown': {k: u['t'] for k, u in un.items() if u['shown']}, 'waiting': {k: u['t'] for k, u in un.items()},
            'since': [x['c'] for x in data['since'] if x['a']], 'tasks': {t['id']: done(t) for t in T}, 'decide': {q['id']: bool(q.get('done')) for q in Q},
            'design': h((SRC / 'design.json').read_bytes()), 'plans': plans if plans is not None else (was or {}).get('plans', {}), 'missing': [m['t'] for m in data['missing']],
            'page': h((SRC / 'index.html').read_bytes() + (SRC / 'sync.js').read_bytes()), 'log': [h(json.dumps(x, sort_keys=True)) for x in log]}
@@ -241,6 +269,7 @@ def news(data):
     for x in reversed(fresh): add.append({'k': h(json.dumps(x, sort_keys=True)), 'd': x['d'], 'p': x['p'], 't': x['t'], 's': x['s']})
     if was:
         title = {t['id']: t['t'] for t in T}; new = lambda k: [i for i in now[k] if i not in was[k]]
+        if len(data['given']['history']) > was.get('sent', 0) and was.get('sent'): say('package', 'A handoff was added to the history', data['given']['history'][0]['t'] + '.')
         if now['given'] != was['given']: say('demo', 'A new package was handed over', 'The comparison now starts from v%s.' % data['given']['v']); say('package', 'A new package was handed over', 'This list starts again from v%s.' % data['given']['v'])
         if now['live'] != was['live']: say('demo', 'The GitHub link is now v' + now['live'], 'The version here moved with it.')
         a = [now['shown'][i] for i in new('shown')]
@@ -415,25 +444,49 @@ def missing(tree_, art_):
     return sorted(gone.values(), key=lambda e: -e['b'])
 
 
+# ---- the last package: without what was left out of it on purpose ---------------------------------------------------------------------
+def trim(d):
+    """The packages leave out offline downloads, the app's own sign-in, the public recruiting site and the calendar feed (their SPEC.md says
+    so; handoffs.json "left"). The first three are switched off here the way the package does it; the site is never in the demo."""
+    f = d / 'connect/poc/shp-data.js'; s = f.read_text(encoding='utf-8'); a = 'sso: !!(EXT && EXT.sso),'
+    if s.count(a) != 1: raise SystemExit('hub: the handed-over app has no sign-in switch to turn off (trim)')
+    f.write_text(s.replace(a, 'sso: true,'), encoding='utf-8')
+    f = d / 'recruit/index.html'; s = f.read_text(encoding='utf-8')   # (the package blanked the old feedback form's key and address too)
+    s, n = re.subn(r"KEY = '[0-9a-f-]{36}'[^\n]*", "KEY = '',", s); s = re.sub(r'[\w.+-]+@gmail\.com', '', s)
+    if n != 1: raise SystemExit('hub: the old form key was not found in the handed-over Fast Recruit (trim)')
+    f.write_text(s, encoding='utf-8')
+    f = d / 'nav/shpnav.css'; s = f.read_text(encoding='utf-8')
+    f.write_text(s + '\n.shpn-rdl,.pz-sub-b,.hubcut{display:none!important}\n', encoding='utf-8')
+    f = d / 'index.html'; s = f.read_text(encoding='utf-8')
+    rx = re.compile(r'<div class="lb">(Offline downloads</div>\s*)<div class="grp">(.*?)<p class="note" id="dlNote">', re.S)
+    if len(rx.findall(s)) != 1: raise SystemExit('hub: the handed-over Settings have no Offline downloads to hide (trim)')
+    f.write_text(rx.sub(lambda m: '<div class="lb hubcut">' + m.group(1) + '<div class="grp hubcut">' + m.group(2) + '<p class="note hubcut" id="dlNote">', s), encoding='utf-8')
+
+
 # ---- the hub's own page ------------------------------------------------------------------------------------------------------------
 def page():
     """tools/hub/ -> the artifact's root (index.html, hub/...)."""
     (OUT / 'hub').mkdir(parents=True, exist_ok=True)
     for f in files(SRC):
-        if f.endswith(('handoffs.json', 'log.json', 'news.json')): continue
+        if f.endswith(('handoffs.json', 'log.json', 'news.json', 'decisions.json')): continue
         t = OUT / ('index.html' if f == 'index.html' else 'hub/' + f); t.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(SRC / f, t)
     priv = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')) / 'shp-hub-private'
     if priv.is_dir():
         p = {'person': '', 'plans': []}
         if (priv / 'person.txt').exists(): p['person'] = (priv / 'person.txt').read_text().strip()
         for f in sorted(priv.glob('*.md')): p['plans'].append({'k': f.stem, 'md': f.read_text(encoding='utf-8')})
-        (OUT / 'hub' / 'private.json').write_text(json.dumps(p, ensure_ascii=False), encoding='utf-8')
+        (OUT / 'hub' / 'private.json').write_text(json.dumps({'person': p['person']}, ensure_ascii=False), encoding='utf-8')
+        OWNER.mkdir(parents=True, exist_ok=True); (OWNER / 'plans.json').write_text(json.dumps({'plans': p['plans']}, ensure_ascii=False), encoding='utf-8')
+    OWNER.mkdir(parents=True, exist_ok=True); (OWNER / 'decisions.json').write_text(json.dumps({'decisions': json.load(open(SRC / 'decisions.json'))['decisions']}, ensure_ascii=False), encoding='utf-8')
 
 
 def main():
     if '--quick' in sys.argv: page(); return
     git('fetch', '-q', 'origin', 'main'); live = git('rev-parse', 'origin/main')
-    hand = json.load(open(SRC / 'handoffs.json'))['handoffs']; given = git('rev-parse', hand[0]['commit'])
+    hand = json.load(open(SRC / 'handoffs.json'))['handoffs']; base = next(x for x in hand if x.get('base')); given = git('rev-parse', base['commit'])
+    for x in hand:
+        if x.get('prompt'): x['promptText'] = git('show', x.pop('prompt'))
+    left = [y for x in hand if x.get('commit') == base['commit'] for y in x.get('left', [])]
     warn = []
     try:
         on = re.search(r"SHP_VER = '([\d.]+)'", fetch(LIVE_URL + 'nav/ver.js')).group(1)
@@ -442,6 +495,7 @@ def main():
     tl = tree('live', live); tn, todo, refs = build_next(live, warn); tg = tree('given', given)
     al = art(tl, 'live')
     with ThreadPoolExecutor(2) as ex: an, ag = ex.map(lambda a: art(*a, al), ((tn, 'next'), (tg, 'given')))
+    trim(ag)
     if OUT.exists(): shutil.rmtree(OUT)
     app = OUT / 'app'; shutil.copytree(al, app)
     res = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')) / 'shp-artifact-resources.json'
@@ -457,7 +511,7 @@ def main():
     data = {
         'live': {'v': ver(live), 'c': live[:8], 'd': git('log', '-1', '--format=%cs', live), 'on': on},
         'next': {'n': sum(i['shown'] for i in todo), 'has': count['next'] > 0},
-        'given': {'v': ver(given), 'c': given[:8], 'd': hand[0]['date'], 'history': hand},
+        'given': {'v': ver(given), 'c': given[:8], 'd': base['made'], 'history': hand, 'left': left},
         'unreleased': todo,
         'since': history(given, live),
         'files': {k: [l.split('\t', 1)[1] for l in names if l[0] == c] for k, c in (('added', 'A'), ('changed', 'M'), ('deleted', 'D'))},
@@ -465,10 +519,12 @@ def main():
         'done': done, 'started': started,
         'built': sh('date', '+%Y-%m-%dT%H:%M:%S%z'),
     }
-    data['news'] = news(data)
+    every = news(data); data['news'] = [x for x in every if x['p'] not in OWNP]
+    (OWNER / 'news.json').write_text(json.dumps({'news': [x for x in every if x['p'] in OWNP]}, ensure_ascii=False), encoding='utf-8')
     (OUT / 'hub' / 'data.json').write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     fs = list(files(OUT)); size = sum(os.path.getsize(OUT / f) for f in fs)
     print('hub: live v%s, %d of %d not released shown, given v%s | %d files (next +%d, given +%d), %.1f MiB' % (ver(live), data['next']['n'], len(todo), ver(given), len(fs), count['next'], count['given'], size / MB))
+    print('owner only: copy %s into the database (owner/plans, owner/decisions, owner/news) if they changed' % OWNER)
     for w in warn: print('note:', w)
     if len(fs) > 512 or size > 256 * MB: raise SystemExit('hub: over the artifact cap (512 files, 256 MiB)')
 

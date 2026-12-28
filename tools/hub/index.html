@@ -18,7 +18,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-html{-webkit-text-size-adjust:none;text-size-adjust:none}
+html{-webkit-text-size-adjust:none;text-size-adjust:none;scrollbar-gutter:stable}   /* (Ethan 2026-12-28: picking something in a menu never moves or resizes the menu's buttons. A scroll bar that comes and goes would) */
 body{background:var(--bg);color:var(--ink);font:400 16px/1.5 'Vivint Sans',Helvetica,Arial,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
@@ -27,10 +27,10 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em;text-wrap:balance;margin:0}h1{fon
 p{margin:0}svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 /* the menu: one row that swipes sideways, with a pull bar */
 #nav{position:fixed;z-index:30;top:0;left:0;right:0;height:var(--nav);background:var(--card);transition:transform .35s var(--ease);padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
-#nav .row{display:flex;align-items:center;gap:4px;height:calc(var(--nav) - 14px);padding-top:4px;overflow-x:auto;scrollbar-width:none}#nav .row::-webkit-scrollbar{display:none}
+#nav .row{display:flex;align-items:center;gap:6px;height:calc(var(--nav) - 14px);padding-top:4px;overflow-x:auto;scrollbar-width:none}#nav .row::-webkit-scrollbar{display:none}
 #nav b{flex:none;display:flex;align-items:center;gap:9px;margin-right:12px;font-size:16px;letter-spacing:-.01em}#nav b img{width:28px;height:28px;border-radius:8px}
-#nav .row button{flex:none;height:44px;padding:0 15px;border-radius:22px;font-weight:500;font-size:15px;color:var(--dim);display:flex;align-items:center;gap:7px;white-space:nowrap}
-#nav .row button[aria-current]{background:var(--in);color:var(--ink)}.n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--new);color:#fff;font-size:13px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#nav .row button{position:relative;flex:none;height:44px;padding:0 15px;border-radius:22px;font-weight:500;font-size:15px;color:var(--dim);display:flex;align-items:center;gap:7px;white-space:nowrap}
+#nav .row button[aria-current]{background:var(--in);color:var(--ink)}.n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--new);color:#fff;font-size:13px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}#nav .n{position:absolute;right:-1px;top:-1px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;font-size:12px}
 #pull{position:absolute;left:50%;bottom:-8px;width:96px;height:26px;margin-left:-48px;display:grid;place-items:center}#pull::before{content:'';width:38px;height:5px;border-radius:3px;background:var(--in2)}
 .shut #nav{transform:translateY(calc(14px - var(--nav)))}.shut #nav .row{visibility:hidden}
 @media (hover:hover){#nav .row button:hover,.b:hover,.seg button:hover{color:var(--ink)}}
@@ -46,23 +46,30 @@ p{margin:0}svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-wid
 .tag svg{width:14px;height:14px}.b svg.i{width:18px;height:18px}h2 svg.i,h3 svg.i{vertical-align:-3px;margin-right:9px;color:var(--dim)}
 .key{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:14px;color:var(--dim)}.key>span{display:flex;align-items:center;gap:8px}
 details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}details>summary::-webkit-details-marker{display:none}details>summary::after{content:'';width:8px;height:8px;margin-left:auto;margin-right:4px;flex:none;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}details[open]>summary::after{transform:rotate(225deg)}
-.news{margin-top:22px;background:var(--card);border-radius:22px;padding:16px 20px 6px}.news h2{font-size:17px;margin-bottom:4px}.news ul,#pop .nl{margin:0;padding:0;list-style:none}.news li,#pop .nl li{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:0 10px;align-items:baseline}.news li:first-child{border:0}.nl time{color:var(--dim);font-size:14px}.nl p{grid-column:2;color:var(--dim);font-size:15px;margin:0!important}.nl b{font-weight:500}.news summary{font-size:15px;color:var(--dim)}
+.news{margin-top:22px;background:var(--card);border-radius:22px;padding:4px 20px}.nh{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;font-size:17px;font-weight:700;letter-spacing:-.01em}.nh .i{color:var(--dim)}.nh .i:last-child{margin-left:auto;width:17px;height:17px;transition:transform .2s}[aria-expanded=true]>.i:last-child{transform:rotate(180deg)}.news>div{padding-bottom:6px}
+#dnl{flex:none;max-height:38%;overflow:auto;overscroll-behavior:contain;margin:0 0 12px;padding:2px 20px;background:var(--card);border-radius:22px}#dnl[hidden]{display:none}#dnl ul{margin:0}.shut #dnl{display:none}.news ul,#dnl .nl{margin:0;padding:0;list-style:none}.news li,#dnl .nl li{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:0 10px;align-items:baseline}.news li:first-child,#dnl li:first-child{border:0}.nl time{color:var(--dim);font-size:14px}.nl p{grid-column:2;color:var(--dim);font-size:15px;margin:0!important}.nl b{font-weight:500}.news summary{font-size:15px;color:var(--dim)}
 /* demo */
 #demo{position:fixed;inset:var(--nav) 0 0;display:none;flex-direction:column;padding:0 max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));transition:top .35s var(--ease)}#demo.on{display:flex}.shut #demo{top:14px;padding-top:8px}
 #dnew{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 8px;font-size:15px;color:var(--dim);white-space:nowrap}#dnew b{color:var(--ink);font-weight:500}#dnew span.w{overflow:hidden;text-overflow:ellipsis}#dnew svg{width:17px;height:17px}#dnew svg:last-child{margin-left:auto}.shut #dnew{display:none}
 #tile{flex:1;min-height:0;display:flex;flex-direction:column;background:light-dark(#d2d3d8,#1a1a1c);border-radius:24px;overflow:hidden;--in:light-dark(#fff,#2b2b2e);--dim:light-dark(#4b545e,#b4b4ba)}
 #bar{flex:none;display:flex;align-items:center;gap:8px;padding:14px 16px 8px;overflow-x:auto;scrollbar-width:none}#bar::-webkit-scrollbar{display:none}#bar>*{flex:none}#bar .gap{flex:1;min-width:0}
 .seg{display:flex;padding:4px;border-radius:24px;background:var(--in)}.seg button{height:40px;padding:0 15px;border-radius:20px;color:var(--dim);font-weight:500;font-size:14px;line-height:1.12;white-space:nowrap;text-align:center}.seg button small{display:block;font-size:12px;font-weight:400}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.seg.many{gap:4px}.seg.many button[aria-pressed=true]{background:var(--in2);color:var(--ink)}
+.seg.many button[aria-pressed=true]{background:var(--in2);color:var(--ink)}
 .sel{position:relative;display:flex;align-items:center}.sel select{appearance:none;-webkit-appearance:none;height:48px;border:0;border-radius:24px;background:var(--in);padding:0 36px 0 18px;font-size:16px;font-weight:500}.sel::after,.dd::after{content:'';width:7px;height:7px;border:solid var(--dim);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);pointer-events:none}.sel::after{position:absolute;right:17px}
-.sel option{background:var(--card);color:var(--ink)}.dd{min-height:48px;border-radius:24px;gap:10px}.dd.go::after{border-color:#000}
+.sel:has(:disabled){opacity:.45}.sel option{background:var(--card);color:var(--ink)}.dd{min-height:48px;border-radius:24px;gap:10px}.b.dd{font-weight:500}.dd.go::after{border-color:#000}
 .ib{width:48px;height:48px;border-radius:50%;background:var(--in);display:grid;place-items:center}.ib[aria-pressed=true]{background:var(--go);color:#000}.ib:disabled{opacity:.35;cursor:default}
 #stage{flex:1;min-height:0;overflow:auto;display:flex;overscroll-behavior:none}#fit{position:relative;flex:none;margin:auto}
+#mid{flex:1;min-height:0;display:flex;position:relative}
+#lists{display:none;flex:none;width:330px;margin:4px 12px 12px 0;gap:10px;flex-direction:column}.lists #lists{display:flex}.lb2{background:var(--card);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;flex:0 0 auto;--in:light-dark(#eceff3,#232325)}.lb2.on{flex:0 1 auto;min-height:120px}.lb2.on:first-child{flex-shrink:0;max-height:50%}
+.lb2>button{flex:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 16px;font-weight:700;font-size:15px;line-height:1.2;width:100%}.lb2>button b{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--dim)}.lb2>button svg{width:16px;height:16px;transition:transform .2s;color:var(--dim)}.lb2.on>button svg{transform:rotate(180deg)}
+.lb2 .in{overflow:auto;overscroll-behavior:contain;padding:0 8px 10px}.lb2:not(.on) .in{display:none}.lb2 h4{margin:12px 8px 4px;font-size:13px;font-weight:500;color:var(--dim);display:flex;align-items:center;gap:7px}.lb2 h4 svg{width:15px;height:15px}.lb2 p{margin:4px 8px 8px;font-size:14px;color:var(--dim)}
+.go2{display:flex;align-items:center;border-radius:14px}.go2>button:first-child,.go2>div{flex:1;padding:9px 8px;min-height:44px;font-size:15px;line-height:1.3}.go2 small{display:block;color:var(--dim);font-size:13px;margin-top:2px}.go2.at{background:var(--in)}.go2>.pair{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--dim);border-radius:50%}.go2.at>.pair{color:var(--ink)}.pair svg{width:19px;height:19px}@media (hover:hover){.go2:has(>button:hover){background:var(--in)}}
+@media (max-width:1023px){#lists{position:absolute;z-index:5;right:0;top:0;bottom:0;box-shadow:0 0 40px rgba(0,0,0,.35);border-radius:20px}}@media (max-width:599px){#lists{left:12px;width:auto}.pair{display:none!important}}
 .fill #stage{overflow:hidden}.fill #fit{margin:0;width:100%;height:100%}
 .dev{position:absolute;text-align:center}.dev>p{font-size:13px;line-height:20px;height:24px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fill .dev{inset:0}.fill .dev>p{display:none}
 .bez{background:#1b1d1c;padding:9px;display:inline-block;vertical-align:top}.scr{position:relative;overflow:hidden;background:#000}.scr iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#000}
 .fill .bez{padding:0;background:none;display:block;height:100%}.fill .scr{width:100%!important;height:100%!important;border-radius:0!important}
-.dev>.turn{position:absolute;right:0;top:50%;transform:translateY(-50%);display:grid;gap:8px}.turn .ib{width:44px;height:44px}.fill .turn{display:none}
+#turns{flex:none;width:76px;display:flex;flex-direction:column;gap:18px;padding-top:40px!important;overflow:auto;scrollbar-width:none;padding:0 8px 8px 0}#turns:empty,.fill #turns{display:none}#turns::-webkit-scrollbar{display:none}#turns>div{display:grid;justify-items:center;gap:8px}#turns p{font-size:12px;line-height:1.2;color:var(--dim);text-align:center}#turns .ib{width:44px;height:44px}
 .rest{position:absolute;inset:0;width:100%;color:#fff;display:grid;place-content:center;text-align:center;font-size:15px;font-weight:500;padding:12px}
 .isl{position:absolute;z-index:2;background:#000;border-radius:99px;pointer-events:none}.hb{position:absolute;z-index:2;background:rgba(255,255,255,.75);border-radius:3px;pointer-events:none}.col{position:absolute;z-index:2;background:#000;pointer-events:none}
 /* side by side: what to compare */
@@ -85,7 +92,7 @@ details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;g
 .t textarea,.t input.own,.add input{width:100%;border:0;border-radius:16px;background:var(--in);padding:12px 14px;font-size:16px;color:var(--ink);resize:vertical}.add{display:flex;gap:8px;margin-top:22px}.add input{border-radius:22px;height:44px;background:var(--card)}
 /* lists */
 .ls{margin:0;padding:0;list-style:none;background:var(--card);border-radius:22px;overflow:hidden}.ls li{padding:13px 18px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:baseline}.ls li:first-child{border:0}.ls small{color:var(--dim);font-size:14px;grid-column:1}.ls h3{padding:0}.ls .v{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.fx{background:var(--card);border-radius:22px;padding:4px 20px;margin-top:10px}.fx pre{max-height:340px;overflow:auto;margin:0 0 10px;font:13px/1.6 ui-monospace,Menlo,monospace;color:var(--dim)}
+.fx{background:var(--card);border-radius:22px;padding:4px 20px;margin-top:10px}.fx pre,.t pre{max-height:340px;overflow:auto;margin:0 0 10px;font:13px/1.6 ui-monospace,Menlo,monospace;color:var(--dim)}pre.wrap{white-space:pre-wrap;overflow-wrap:anywhere}
 .facts{display:flex;flex-wrap:wrap;gap:8px 36px;margin-top:20px}.facts div{color:var(--dim);font-size:14px}.facts b{display:block;color:var(--ink);font-size:28px;line-height:1.15;letter-spacing:-.02em}
 .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 /* decisions */
@@ -101,7 +108,7 @@ details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;g
 <body>
 <nav id="nav" aria-label="Hub"><div class="row"><b><img src="app/icon-192.png" alt="">SHP Design Hub</b></div><button id="pull" aria-label="Hide or show the menu" aria-expanded="true"></button></nav>
 <section id="demo" aria-label="Demo">
-  <button id="dnew"></button>
+  <button id="dnew" aria-expanded="false"></button><div id="dnl" hidden></div>
   <div id="tile"><div id="bar">
     <div class="seg" id="ver" role="group" aria-label="Version"></div>
     <button class="b dd wide" id="cb" aria-haspopup="dialog" aria-expanded="false"></button>
@@ -110,10 +117,11 @@ details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;g
     <i class="gap"></i>
     <button class="ib wide" id="zo" aria-label="Zoom out" title="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
     <button class="ib wide" id="zi" aria-label="Zoom in" title="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+    <button class="ib" id="sl" aria-label="Lists of what is different" title="Lists of what is different" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6v.1M4 12v.1M4 18v.1"/></svg></button>
     <button class="ib wide" id="stat" aria-label="About this version" title="About this version"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/></svg></button>
     <button class="ib wide" id="full" aria-label="Full screen" title="Full screen"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg></button>
   </div>
-  <div id="stage"><div id="fit"></div></div></div>
+  <div id="mid"><div id="stage"><div id="fit"></div></div><div id="turns"></div><aside id="lists" aria-label="What is different"></aside></div></div>
 </section>
 <main>
   <section class="pg" id="tasks"></section><section class="pg" id="decide"></section><section class="pg" id="changes"></section><section class="pg" id="package"></section>
@@ -129,7 +137,7 @@ const ls = { g(k, d) { try { const v = JSON.parse(localStorage.getItem('shphub_'
 const day = d => { const [y, m, n] = d.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, n).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const many = (n, a, b) => n + ' ' + (n === 1 ? a : b || a + 's');
-let D = null, TK = null, Q = [], ready = false, P = { person: '', plans: [] }, DB = null, MINE = {}, cur = '';
+let D = null, TK = null, Q = [], ready = false, P = { person: '', plans: [] }, DB = null, MINE = {}, cur = '', OW = true, BASE = [];   /* OW: this viewer may read Ethan's own pages (the database decides) */
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); };
 async function copy(t) { try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } toast('Copied'); }
 
@@ -143,12 +151,12 @@ const st8 = (k, t) => `<span class="s ${k}" role="img" aria-label="${E(t || SN[k
 const AI = { 'Fast Pitch': 'bolt', 'Fast Recruit': 'people', Dashboard: 'grid', 'Side bar and menus': 'bar', Database: 'data', Apps: 'bolt', 'Design system': 'design', 'Every size': 'demo', 'First open': 'door', 'Release checks': 'shield', 'The hub': 'layers', 'Added by you': 'plus' };
 
 /* ---- menu ---- */
-const PAGES = () => [['demo', 'Demo'], ['tasks', 'Tasks'], ['decide', 'Decisions'], ['changes', 'Not published'], ['package', P.person ? 'For ' + P.person : 'Next package'], ['design', 'Design system'], ['plans', 'Plans'], ['about', 'About']];
+const PAGES = () => [['demo', 'Demo'], ['tasks', 'Tasks'], ['decide', 'Decisions'], ['changes', 'Not published'], ['package', P.person ? 'For ' + P.person : 'Next package'], ['design', 'Design system'], ['plans', 'Plans'], ['about', 'About']].filter(p => OW || !['decide', 'plans'].includes(p[0]));
 function menu() {
   $$('#nav .row button').forEach(b => b.remove());
   for (const [k, t] of PAGES()) { const b = document.createElement('button'); b.dataset.p = k; b.innerHTML = I(k) + E(t); if (k === cur) b.setAttribute('aria-current', 'page');
     const c = ready && k !== cur ? unread(k).length : 0; if (c) { b.insertAdjacentHTML('beforeend', '<span class="n">' + c + '</span>'); b.setAttribute('aria-label', t + ', ' + c + ' new'); }
-    b.onclick = () => open(k); $('#nav .row').append(b); }
+    b.onclick = () => open(k, false, true); $('#nav .row').append(b); }
 }
 /* ---- what's new: the build writes it (tools/hub.py news), opening a page marks it read, on every device ---- */
 const fresh = {}, CHK = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -158,18 +166,19 @@ function read(p) {
     if (DB) { MINE['read-' + p] = { k }; DB.doc('hub/read-' + p).set({ k }).catch(() => {}); } }
   paint(p);
 }
+const DOWN = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const nli = (p, l) => l.map(x => `<li><time>${day(x.d)}</time><b>${E(x.t)}</b>${fresh[p]?.has(x.k) ? '<span class="tag new">New</span>' : '<i></i>'}${x.s ? `<p>${E(x.s)}</p>` : ''}</li>`).join('');
 function paint(p) {
   const l = newsOf(p), n = fresh[p]?.size || 0;
-  if (p === 'demo') { $('#dnew').innerHTML = l.length ? `${I('news')}<b>What’s new</b><span class="w">${day(l[0].d)} · ${E(l[0].t)}</span>${n ? `<span class="tag new">${n} new</span>` : ''}<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>` : ''; return; }
+  if (p === 'demo') { $('#dnew').innerHTML = l.length ? `${I('news')}<b>What’s new</b>${n ? `<span class="tag new">${n} new</span>` : ''}<span class="w">${day(l[0].d)} · ${E(l[0].t)}</span>${DOWN}` : ''; const on = ls.g('nw_demo', false) && !!l.length; $('#dnew').setAttribute('aria-expanded', String(on)); $('#dnl').hidden = !on; $('#dnl').innerHTML = on ? `<ul class="nl">${nli('demo', l)}</ul>` : ''; return; }
   const e = $('#' + p + ' [data-news]'); if (!e || !l.length) return; const top = Math.min(6, Math.max(3, n)), op = $('details', e)?.open;
-  e.className = 'news'; e.innerHTML = `<h2>${I('news')}What’s new</h2><ul class="nl">${nli(p, l.slice(0, top))}</ul>${l.length > top ? `<details${op ? ' open' : ''}><summary>Earlier</summary><ul class="nl">${nli(p, l.slice(top))}</ul></details>` : ''}`;
+  const on = ls.g('nw_' + p, true); e.className = 'news'; e.innerHTML = `<button class="nh" aria-expanded="${on}">${I('news')}What’s new${n ? `<span class="tag new">${n} new</span>` : ''}${DOWN}</button>` + (!on ? '' : `<div><ul class="nl">${nli(p, l.slice(0, top))}</ul>${l.length > top ? `<details${op ? ' open' : ''}><summary>Earlier</summary><ul class="nl">${nli(p, l.slice(top))}</ul></details>` : ''}</div>`); $('.nh', e).onclick = () => { ls.s('nw_' + p, !on); paint(p); $('.nh', e).focus({ preventScroll: true }); };
 }
-$('#dnew').onclick = () => pop(`<h2>What’s new in the demo</h2><ul class="nl" style="margin-top:12px">${nli('demo', newsOf('demo'))}</ul>`);
-function open(k, keep) {
+$('#dnew').onclick = () => { ls.s('nw_demo', !ls.g('nw_demo', false)); paint('demo'); };
+function open(k, keep, tap) {
   if (!PAGES().some(p => p[0] === k)) k = 'demo';
   cur = k; ls.s('page', k); $$('.pg').forEach(p => p.classList.toggle('on', p.id === k)); $('#demo').classList.toggle('on', k === 'demo'); closePop(); read(k);
-  if (!keep) scrollTo(0, 0); menu(); const b = $('#nav [aria-current]'); if (b) b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  if (!keep) scrollTo(0, 0); const sx = $('#nav .row').scrollLeft; menu(); $('#nav .row').scrollLeft = sx; const b = $('#nav [aria-current]'); if (b && !tap) b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   if (k === 'demo') { if (!frames.length) build(); else size(); } if (k === 'design') design();
   if (location.hash.slice(1) !== k) try { history.replaceState(null, '', '#' + k); } catch (e) {}
 }
@@ -208,6 +217,36 @@ const cap = a => touch ? Math.min(RUN[a] || 2, ls.g('cap', 4)) : 4;
 const VERS = () => [['given', P.person ? 'Given to ' + P.person : 'Last package', 'v' + D.given.v], ['live', 'GitHub link', 'v' + D.live.v], ['next', 'Not published', D.next.n ? many(D.next.n, 'change') : 'Nothing new']];
 const vname = k => VERS().find(v => v[0] === k), cmp = () => narrow() ? '' : S.cmp;
 const ONE = () => narrow() ? fresh1('fill') : S.cmp === 'v' && S.e.k === 'fill' ? fresh1('pad') : S.e;
+/* the two lists beside the demo: what the GitHub link does not have yet, and what the last package does not have. The build works out both and which page shows each change */
+let sideOn = ls.g('side', innerWidth >= 1200), shutL = ls.g('shutL', []), pickd = '';
+const ONN = { 'ip up': 'iPhone', 'ip side': 'iPhone, sideways', 'pad up': 'iPad, upright', 'pad side': 'iPad, sideways', mac: 'a computer' };
+function lists() {
+  $('#tile').classList.toggle('lists', sideOn); $('#sl').setAttribute('aria-pressed', String(sideOn)); if (!sideOn) return;
+  const who = P.person || 'the company app', G = ['Fast Pitch', 'Fast Recruit', 'Dashboard', 'Side bar and menus'], box = $('#lists'), y = $$('.in', box).map(e => e.scrollTop), L = [];
+  const item = (x, k, nw, old) => { const id = k + (x.pr || '') + (x.c || '') + x.t, i = L.push([x, nw, old, id]) - 1; return `<div class="go2${pickd === id ? ' at' : ''}"><button data-i="${i}">${E(x.t)}<small>${E([x.d && day(x.d), x.v && 'v' + x.v, x.on && 'Opens on ' + ONN[x.on], !x.d && x.s].filter(Boolean).join(' · '))}</small></button><button class="pair" data-i="${i}" data-two aria-label="Before and after" title="Before and after">${I('side')}</button></div>`; };
+  const dead = (x, s) => `<div class="go2"><div>${E(x.t)}<small>${E(s)}</small></div></div>`, grp = (i, t, l) => l.length ? `<h4>${I(i)}${E(t)}</h4>${l.join('')}` : '';
+  const byApp = (l, f) => G.map(g => grp(AI[g], g, l.filter(x => (x.a[0] || '') === g).map(f))).join('');
+  const U = D.unreleased.slice().reverse(), up = U.filter(x => x.shown && x.go !== '-'), late = U.filter(x => /^Not in the demo/.test(x.why || '')), qU = U.filter(x => !up.includes(x) && !late.includes(x));
+  const N = D.since.filter(x => x.a.length), see = N.filter(x => x.go !== '-' && G.includes(x.a[0])), qN = N.filter(x => !see.includes(x)), left = D.given.left;
+  const one = (k, t, n, h) => `<section class="lb2${shutL.includes(k) ? '' : ' on'}"><button data-l="${k}" aria-expanded="${!shutL.includes(k)}">${E(t)}<b>${n}</b><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="in">${h}</div></section>`;
+  box.innerHTML = one('hub', 'Not on GitHub yet', up.length + late.length + qU.length, (up.length ? byApp(up, x => item(x, 'u', 'next', 'live')) : '<p>Nothing new to look at yet. Changes show here as soon as they are in the Not published version.</p>') + grp('changes', 'Not in the demo yet', late.map(x => dead(x, 'Has to be brought up to date first'))) + grp('tool', 'Nothing to see', qU.map(x => dead(x, x.why || 'Works in the background'))))
+    + one('pack', 'Not given to ' + who + ' yet', N.length + left.length, byApp(see, x => item(x, 's', 'live', 'given')) + grp('package', 'Left out of the files on purpose', left.map(x => x.go === '-' ? dead(x, x.s) : item(x, 'l', 'live', 'given'))) + grp('tool', 'Nothing to see', qN.map(x => dead(x, 'v' + x.v + ' · Works in the background'))));
+  $$('.in', box).forEach((e, i) => e.scrollTop = y[i] || 0);
+  $$('[data-l]', box).forEach(b => b.onclick = () => { const k = b.dataset.l; shutL = shutL.includes(k) ? shutL.filter(x => x !== k) : [...shutL, k]; ls.s('shutL', shutL); lists(); });
+  $$('[data-i]', box).forEach(b => b.onclick = () => { const [x, nw, old, id] = L[+b.dataset.i]; pickd = id; visit(x, nw, 'two' in b.dataset ? old : ''); });
+}
+$('#sl').onclick = () => { sideOn = !sideOn; ls.s('side', sideOn); lists(); size(); };
+/* open the page that shows a change, in the version that has it, on the kind of device it is about; with old, that version beside it */
+function visit(x, nw, old) {
+  const m = /^(pitch|recruit|shp):(.*)$/.exec(x.go); if (!m) return; const app = m[1] === 'shp' ? 'home' : m[1];
+  at = { app, go: app === 'home' ? '' : app === 'recruit' ? '#' + m[2] : m[2] }; tool = app === 'home' ? m[2] : ''; held = []; zoom = 1;
+  if (old) { S.cmp = 'v'; S.vs = VK.filter(v => v === old || v === nw); } else if (S.cmp === 'v') { if (!S.vs.includes(nw)) S.vs = VK.filter(v => v === nw || S.vs.includes(v)); } S.v = nw;
+  if (x.on && !lent) lent = S.e; if (!x.on && lent) { S.e = lent; lent = null; } if (x.on && S.cmp !== 's') { const [k, o] = x.on.split(' '); if (S.e.k !== k || S.e.o !== (o || '')) toast('Shown on ' + ONN[x.on] + ', where this changed'); S.e = fine({ k, o }); }
+  ls.s('ver', S.v); ls.s('cmp', S.cmp); ls.s('cmpv', S.vs); if (innerWidth < 1024) sideOn = false; lists(); bar(); build();
+}
+/* a panel of the Dashboard (Calendar, Settings...) opens once the page is ready, in every copy */
+function panel(f, el, k) { const t0 = Date.now(), go = () => { if (f.el !== el || Date.now() - t0 > 12000) return; try { const w = el.contentWindow; if (w.shpcGo && w.document.readyState === 'complete') { setTimeout(() => { try { w.shpcGo('shp:' + k); } catch (e) {} }, 900); return; } } catch (e) { return; } setTimeout(go, 250); }; go(); }
+let tool = '', lent = null;
 function url(v, p) { const q = p.app === 'home' ? '?pick' : ''; return 'app/' + FILE[p.app] + (v === 'live' ? '' : '.' + v) + '.html' + q + (p.go ? (p.app === 'pitch' ? '#go=' + p.go : p.go) : ''); }
 /* where a frame is, so another version opens on the same page */
 function where(f) { try { const w = f.contentWindow, p = w.location.pathname, a = /\/pitch\/index/.test(p) ? 'pitch' : /\/recruit\/index/.test(p) ? 'recruit' : /\/app\/index/.test(p) ? 'home' : ''; if (!a) return null;
@@ -217,11 +256,11 @@ function bar() {
   $('#ver').innerHTML = VERS().map(([k, t, s]) => `<button data-v="${k}" aria-pressed="${cmp() === 'v' ? S.vs.includes(k) : k === S.v}">${E(t)}<small>${E(s)}</small></button>`).join('');
   $$('#ver button').forEach(b => b.onclick = () => { const one = cmp() === 'v'; if (S.v === b.dataset.v && !one) return; keep(); S.v = b.dataset.v; ls.s('ver', S.v); if (one) { S.cmp = ''; ls.s('cmp', ''); } bar(); build(); });
   $('#size').innerHTML = DEV.filter(s => s.k !== 'fill' || !S.cmp).map(s => `<option value="${s.k}"${s.k === ONE().k ? ' selected' : ''}>${s.t}</option>`).join('');
-  $('#szl').style.display = cmp() === 's' ? 'none' : ''; $('#app').value = at.app; const c = $('#cb'); c.classList.toggle('go', !!S.cmp); c.innerHTML = I('side') + (S.cmp === 'v' ? 'Side by side: ' + S.vs.length + ' versions' : S.cmp === 's' ? 'Side by side: ' + S.zs.length + ' screens' : 'Side by side');
+  $('#size').disabled = cmp() === 's'; $('#app').value = at.app; const c = $('#cb'); c.classList.toggle('go', !!S.cmp); c.innerHTML = I('side') + 'Side by side';
 }
-const keep = () => { const f = frames.find(f => f === lead && f.el) || frames.find(f => f.el), p = f && where(f.el); if (p) { at = p; held = HubSync.snap(f); } };
-$('#size').onchange = e => { keep(); S.e = fresh1(e.target.value); ls.s('one', S.e); zoom = 1; build(); };
-$('#app').onchange = e => { at = { app: e.target.value, go: '' }; held = []; build(); };
+const keep = () => { const f = frames.find(f => f === lead && f.el) || frames.find(f => f.el), p = f && where(f.el); if (p) { at = p; tool = ''; held = HubSync.snap(f); } };
+$('#size').onchange = e => { keep(); lent = null; S.e = fresh1(e.target.value); ls.s('one', S.e); zoom = 1; build(); };
+$('#app').onchange = e => { at = { app: e.target.value, go: '' }; tool = ''; held = []; build(); };
 $('#full').onclick = () => $('#pull').click();
 $('#zi').onclick = () => { zoom = Math.min(4, zoom * 1.3); size(); }; $('#zo').onclick = () => { zoom = Math.max(1, zoom / 1.3); size(); };
 
@@ -244,19 +283,24 @@ function build() {
   const m = cmp(), L = m === 'v' ? S.vs.map(v => [v, ONE()]) : m === 's' ? S.zs.map(e => [S.v, e]) : [[S.v, ONE()]], fill = L.length === 1 && L[0][1].k === 'fill';
   $('#demo').classList.toggle('fill', fill); $('#fit').innerHTML = ''; frames = []; lead = null; HubSync.reset(); const me = ++seq;
   for (const [v, e] of L) {
-    const d = document.createElement('div'); d.className = 'dev'; d.innerHTML = '<p></p><div class="bez"><div class="scr"></div></div><div class="turn"></div>';
+    const d = document.createElement('div'); d.className = 'dev'; d.innerHTML = '<p></p><div class="bez"><div class="scr"></div></div>';
     const f = { v, e, z: spec(e), el: null, sc: $('.scr', d), d, was: '' }; frames.push(f); $('#fit').append(d); rest(f);
   }
-  frames.forEach(dress);
+  frames.forEach(dress); turns();
   size(); const go = i => { if (me !== seq || i >= Math.min(frames.length, cap(at.app))) return; let on = false; const nx = () => { if (!on) { on = true; go(i + 1); } }; run(frames[i]); frames[i].el.addEventListener('load', () => setTimeout(nx, 250), { once: true }); setTimeout(nx, 5000); }; go(0);
 }
 /* the words above a screen, its camera and home bar, and the buttons beside it */
 function dress(f) {
   const z = f.z, m = cmp(), sc = f.sc; $('p', f.d).textContent = z.w ? m === 'v' ? vname(f.v)[1] : (m === 's' ? z.t : vname(f.v)[1]) + (/\d/.test(z.t) && m === 's' && f.e.k !== 'pro' ? '' : ' · ' + z.w + ' × ' + z.h) : '';
   $$('.isl,.col,.hb', sc).forEach(x => x.remove()); if (z.isl) sc.insertAdjacentHTML('beforeend', '<div class="isl"></div>'); if (z.col) sc.insertAdjacentHTML('beforeend', '<div class="col"></div>'); if (z.s && z.s[2]) sc.insertAdjacentHTML('beforeend', '<div class="hb"></div>');
-  const t = $('.turn', f.d), one = m !== 'v' || f === frames[frames.length - 1]; t.innerHTML = '';   /* versions share one device, so one set of buttons */
+}
+/* the buttons that turn and fold the devices: a column that stays put while the screens change size (one group per device; versions share one) */
+function turns() {
+  const box = $('#turns'), y = box.scrollTop; box.innerHTML = ''; for (const f of cmp() === 's' ? frames : frames.slice(0, 1)) if (f.e.o) group(f, box); box.scrollTop = y;
+}
+function group(f, box) {
+  const t = document.createElement('div'); t.innerHTML = '<p>' + E(dev(f.e.k).t) + '</p>'; box.append(t);
   const add = (label, path, fn) => { const b = document.createElement('button'); b.className = 'ib'; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = '<svg class="i" viewBox="0 0 24 24">' + path + '</svg>'; b.onclick = fn; t.append(b); };
-  f.side = one && !!f.e.o; if (!f.side) return;
   add('Rotate', '<path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v4.6h-4.6"/>', () => turn(f, e => { e.o = e.o === 'side' ? 'up' : 'side'; }));
   if (f.e.k === 'duo') add(f.e.open ? 'Close the Duo' : 'Open the Duo', f.e.open ? '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M5.8 12h3M18.2 12h-3M7.4 10.4L9 12l-1.6 1.6M16.6 10.4L15 12l1.6 1.6"/>' : '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M9 12H6M15 12h3M7.4 10.4L5.8 12l1.6 1.6M16.6 10.4l1.6 1.6-1.6 1.6"/>', () => turn(f, e => { e.open = !e.open; }));
 }
@@ -268,13 +312,13 @@ function turn(f, change) {
   const again = []; for (const x of all) { x.e = e; const h = x.el ? HubSync.snap(x) : held; x.z = spec(e); dress(x); const p = x.el && where(x.el); if (!x.el) continue; if (was !== e.open || !p || p.app === 'recruit') { rest(x); again.push([x, h]); continue; }
     const tell = w => { w.name = nameOf(x.z); x.z.s.forEach((v, i) => w.document.documentElement.style.setProperty('--sim' + 'trbl'[i], v + 'px')); w.document.querySelectorAll('iframe').forEach(c => { try { tell(c.contentWindow); } catch (e) {} }); };
     try { tell(x.el.contentWindow); } catch (e) {} setTimeout(() => { try { x.el.contentWindow.dispatchEvent(new x.el.contentWindow.Event('orientationchange')); } catch (e) {} }, 60); for (const t of [350, 900]) setTimeout(() => HubSync.put(x, h), t); }
-  size(); again.forEach(([x, h]) => run(x, h));
+  turns(); size(); again.forEach(([x, h]) => run(x, h));
 }
 /* open the app in one screen / close it to free its memory */
 function run(f, h = held) {
   if (f.el) return; const z = f.z, fill = z.k === 'fill'; $('.rest', f.sc)?.remove(); const el = document.createElement('iframe'); el.title = vname(f.v)[1] + ' version, ' + z.t; el.allow = 'fullscreen; camera; gyroscope; accelerometer; autoplay; clipboard-write';
   if (!fill) el.name = nameOf(z); f.was = JSON.stringify(at); f.t = Date.now(); el.src = url(f.v, at); f.el = el; f.sc.prepend(el);
-  el.addEventListener('load', () => HubSync.tick()); if (h.length) el.addEventListener('load', () => { for (const t of [500, 1300, 2600]) setTimeout(() => { if (f.el === el && lead !== f) HubSync.put(f, h); }, t); }, { once: true });
+  el.addEventListener('load', () => HubSync.tick()); if (tool && at.app === 'home') panel(f, el, tool); if (h.length) el.addEventListener('load', () => { for (const t of [500, 1300, 2600]) setTimeout(() => { if (f.el === el && lead !== f) HubSync.put(f, h); }, t); }, { once: true });
   ls.s('busy', touch ? frames.filter(x => x.el).length : 0); size();
 }
 function rest(f) {
@@ -285,17 +329,17 @@ HubSync.start({ frames: () => frames, lead: f => { lead = f; f.t = Date.now(); }
 addEventListener('pagehide', () => ls.s('busy', 0)); document.addEventListener('visibilitychange', () => ls.s('busy', touch && !document.hidden ? frames.filter(f => f.el).length : 0));
 /* rows of screens, each row one height, whichever split shows them biggest */
 function rows(st) {
-  const A = frames.map(f => (f.z.w + (f.z.col || 0)) / f.z.h), n = A.length, W = st.clientWidth - 32, H = st.clientHeight - 16; let best = null; const gut = i => frames[i].side ? 104 : 0;   /* (the same on both sides, so the screen stays centred) */
+  const A = frames.map(f => (f.z.w + (f.z.col || 0)) / f.z.h), n = A.length, W = st.clientWidth - 32, H = st.clientHeight - 16; let best = null;
   for (let b = 0; b < 1 << (n - 1); b++) {
     const R = [[0]]; for (let i = 1; i < n; i++) b >> (i - 1) & 1 ? R.push([i]) : R[R.length - 1].push(i);
-    const hs = R.map(r => Math.max(40, Math.min((H - 12 * (R.length - 1)) / R.length - 42, (W - 18 * r.length - 24 * (r.length - 1) - r.reduce((a, i) => a + gut(i), 0)) / r.reduce((a, i) => a + A[i], 0)))), k = i => Math.min(1, hs[R.findIndex(r => r.includes(i))] / frames[i].z.h);
+    const hs = R.map(r => Math.max(40, Math.min((H - 12 * (R.length - 1)) / R.length - 42, (W - 18 * r.length - 24 * (r.length - 1)) / r.reduce((a, i) => a + A[i], 0)))), k = i => Math.min(1, hs[R.findIndex(r => r.includes(i))] / frames[i].z.h);
     const sc = frames.reduce((a, f, i) => a + Math.sqrt(k(i) * k(i) * A[i] * f.z.h * f.z.h), 0); if (!best || sc > best.sc) best = { sc, R, k: frames.map((f, i) => k(i)) };
   } return best;
 }
 function size() {
   if (cur !== 'demo' || !frames.length) return; const st = $('#stage'), fill = $('#demo').classList.contains('fill'), fit = $('#fit'); $('#zo').disabled = fill || zoom <= 1.001; $('#zi').disabled = fill || zoom > 3.9;
   if (fill) { fit.style.cssText = ''; frames.forEach(f => { f.d.style.cssText = ''; if (f.el) Object.assign(f.el.style, { width: '100%', height: '100%', transform: '' }); }); return; }
-  const B = rows(st), bw = i => (frames[i].z.w + (frames[i].z.col || 0)) * B.k[i] * zoom + 18 + (frames[i].side ? 104 : 0), bh = i => frames[i].z.h * B.k[i] * zoom + 42, rw = B.R.map(r => r.reduce((a, i) => a + bw(i), 24 * (r.length - 1))), tw = Math.max(...rw); let y = 0;
+  const B = rows(st), bw = i => (frames[i].z.w + (frames[i].z.col || 0)) * B.k[i] * zoom + 18, bh = i => frames[i].z.h * B.k[i] * zoom + 42, rw = B.R.map(r => r.reduce((a, i) => a + bw(i), 24 * (r.length - 1))), tw = Math.max(...rw); let y = 0;
   B.R.forEach((r, q) => { let x = (tw - rw[q]) / 2; const h = Math.max(...r.map(bh)); for (const i of r) { Object.assign(frames[i].d.style, { left: x + 'px', top: y + (h - bh(i)) / 2 + 'px', width: bw(i) + 'px' }); x += bw(i) + 24; } y += h + 12; });
   fit.style.width = tw + 'px'; fit.style.height = y - 12 + 'px';
   frames.forEach((f, n) => { const z = f.z, k = B.k[n] * zoom, W = z.w + (z.col || 0);
@@ -311,7 +355,7 @@ let nar = narrow(); addEventListener('resize', () => { if (narrow() !== nar) { n
 /* side by side, the other screen follows the one you touched; the app list follows too */
 setInterval(() => {
   if (cur !== 'demo' || !frames.length || document.hidden) return; const f = lead || frames.find(f => f.el); if (!f) return; const p = where(f.el); if (!p) return; if ($('#app').value !== p.app && document.activeElement !== $('#app')) $('#app').value = p.app;
-  HubSync.tick(); const j = JSON.stringify(p); if (j !== f.was) { f.was = j; f.at = Date.now(); at = p; held = [];
+  HubSync.tick(); const j = JSON.stringify(p); if (j !== f.was) { f.was = j; f.at = Date.now(); at = p; if (p.app !== 'home') tool = ''; held = [];
     const on = frames.filter(x => x.el && x !== f).sort((a, b) => a.t - b.t); while (on.length + 1 > cap(p.app)) rest(on.shift()); }   /* a heavier app opened: fewer at once */
   /* a copy that did not get there by itself (another layout, a slower page) is taken there, once per page */
   if (Date.now() - (f.at || 0) < 1500) return;
@@ -326,7 +370,7 @@ $('#stat').onclick = () => {
   const miss = `<p>${missLine()}, mostly long videos.</p><div class="bt"><button class="b" data-p="about">See what’s missing</button>`;
   if (S.v === 'live') pop(`<h2>GitHub link, v${E(D.live.v)}</h2><p>What reps get today. Published ${day(D.live.d)}.</p>${miss}<button class="b" data-p="changes">What was published</button></div>`);
   else if (S.v === 'next') pop(`<h2>Not published</h2><p>The GitHub link’s app plus everything that is done and not published.</p><ul>${D.unreleased.map(u => `<li>${E(u.t)}${u.shown ? '' : '<small>Not in this demo</small>'}</li>`).join('')}</ul>${miss}<button class="b" data-p="changes">Details</button></div>`);
-  else pop(`<h2>${E(vname('given')[1])}, v${E(D.given.v)}</h2><p>The app as it was when the files were handed over on ${day(D.given.d)}. It does not say what has been loaded since.</p>${miss}<button class="b" data-p="package">What changed since</button></div>`);
+  else pop(`<h2>${E(vname('given')[1])}, v${E(D.given.v)}</h2><p>Only what was in the files handed over on ${day(D.given.d)}. It does not say what has been loaded since. Left out on purpose:</p><ul>${(D.given.left).map(x => `<li>${E(x.t)}<small>${E(x.s)}</small></li>`).join('')}</ul>${miss}<button class="b" data-p="package">What changed since</button></div>`);
 };
 
 const strip = () => '<div data-news></div>';
@@ -386,14 +430,21 @@ function row(t) {
 function decide() {
   const box = $('#decide'), a = document.activeElement; if (a && box.contains(a) && a.matches('textarea')) return; const is = q => q.done || MINE[q.id]?.pick, wait = Q.filter(q => !is(q)), had = Q.filter(is);
   const card = q => { const m = MINE[q.id] || {}, o = q.opts || [{ t: 'I sent it to Claude' }]; return `<div class="q" data-q="${E(q.id)}"><h3>${I(q.opts ? 'decide' : 'send')}${E(q.t)}</h3>${q.s ? `<p>${E(q.s)}</p>` : ''}${q.done ? `<p><b>${E(q.done.a)}</b> · ${day(q.done.d)}</p>` : DB ? `<div class="opts">${o.map((x, i) => `<button class="op" data-o="${i}" aria-pressed="${m.pick === x.t}"><span class="o ${m.pick === x.t ? 'y' : ''}">${CHK}</span><span class="w">${E(x.t)}${x.s ? `<small>${E(x.s)}</small>` : ''}</span>${x.rec ? '<span class="tag">' + I('star') + 'Recommended</span>' : ''}</button>`).join('')}</div><textarea rows="1" placeholder="Note" aria-label="Note">${E(m.note)}</textarea>` : ''}</div>`; };
-  box.innerHTML = `<h1>${wait.length ? many(wait.length, 'decision') + ' for you' : 'Nothing to decide'}</h1><p class="lead">${DB ? 'Pick an answer here, or tell Claude in the project chat. Claude reads this page each time it updates the hub. Tap a picked answer again to take it back.' : 'Answers can’t be saved in this view. Tell Claude in the project chat.'}</p>${strip()}
+  box.innerHTML = `<h1>${!Q.length ? 'Decisions' : wait.length ? many(wait.length, 'decision') + ' for you' : 'Nothing to decide'}</h1><p class="lead">${DB ? 'Pick an answer here, or tell Claude in the project chat. Claude reads this page each time it updates the hub. Tap a picked answer again to take it back.' : 'Answers can’t be saved in this view. Tell Claude in the project chat.'}</p>${strip()}
   ${wait.length ? `<div class="sec">${wait.map(card).join('')}</div>` : ''}${had.length ? `<div class="sec"><h2>${I('tasks')}Answered</h2>${had.map(card).join('')}</div>` : ''}`;
   $$('.q', box).forEach(e => { const q = Q.find(x => x.id === e.dataset.q), m = MINE[q.id] || {}, o = q.opts || [{ t: 'I sent it to Claude' }]; $$('[data-o]', e).forEach(b => b.onclick = () => { const t = o[+b.dataset.o].t; save(q.id, m.pick === t ? { ...m, pick: '' } : { ...m, pick: t, d: today() }); }); const n = $('textarea', e); if (n) n.onchange = () => save(q.id, { ...(MINE[q.id] || {}), note: n.value.trim() }); });
   if (cur === 'decide') paint('decide');
 }
-const mine = () => { tasks(); decide(); about(); if (['tasks', 'decide', 'about'].includes(cur)) paint(cur); menu(); };
+let late = false, down = false; const typing = () => { const a = document.activeElement; return a && a.closest('#tasks,#decide') && a.matches('textarea,input'); }, soon = () => setTimeout(() => { if (late && !down && !typing()) mine(); }, 80);   /* never redraw under a tap or someone typing */
+addEventListener('pointerdown', () => down = true, true); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { down = false; soon(); }, true); addEventListener('focusout', soon);
+const mine = () => { if (down || typing()) { late = true; return; } late = false; tasks(); decide(); about(); if (['tasks', 'decide', 'about'].includes(cur)) paint(cur); menu(); };
 async function save(id, m) { if (!DB) return toast('Can’t save in this view'); const was = MINE[id]; MINE[id] = m; mine(); try { await DB.doc('hub/' + id).set(m); } catch (e) { if (was) MINE[id] = was; else delete MINE[id]; mine(); toast('Not saved. Try again.'); } }
-async function connect() { try { DB = window.claude && await claude.use('db'); } catch (e) { DB = null; } if (!DB) { ready = true; mine(); read(cur); return; } mine();
+function own(o) {
+  OW = !!(o && o.decisions); Q = o?.decisions?.decisions || []; P.plans = o?.plans?.plans || []; D.news = [...BASE, ...(o?.news?.news || [])]; plans(); decide();
+  if (!OW && ['decide', 'plans'].includes(cur)) open('demo'); else { menu(); if (['decide', 'plans'].includes(cur)) read(cur); }
+}
+async function connect() { try { DB = window.claude && await claude.use('db'); } catch (e) { DB = null; } if (!DB) { ready = true; own(null); mine(); read(cur); return; } mine();
+  DB.collection('owner').onSnapshot(s => own(Object.fromEntries(s.docs.map(d => [d.id, d.data()]))), () => own(null));
   DB.collection('hub').onSnapshot(s => { MINE = {}; s.docs.forEach(d => MINE[d.id] = d.data()); ready = true; read(cur); mine(); }, () => { ready = true; read(cur); mine(); toast('Your checks could not be loaded'); }); }
 
 /* ---- released and not, next package ---- */
@@ -407,16 +458,68 @@ function changes() {
   <div class="sec"><h2>${I('send')}Published since ${day(D.given.d)}</h2><ul class="ls">${vis.slice(0, more ? 999 : 25).map(li).join('')}</ul>${more || vis.length <= 25 ? '' : `<div class="bt"><button class="b" id="mo">Show all ${vis.length}</button></div>`}${quiet ? `<p class="lead">${many(quiet, 'more update')} changed only tests, notes or this hub.</p>` : ''}</div>`;
   const m = $('#mo'); if (m) m.onclick = () => { more = true; changes(); };
 }
+const HS = { sent: ['done', 'Sent', 'done'], likely: ['wait', 'Most likely sent', 'built'], replaced: ['todo', 'Replaced', 'todo'] };
+function hand(x, i) {
+  const s = HS[x.state], h = (k, n) => `<h4>${I(k)}${n}</h4>`, ul = l => `<ul class="need">${l.map(t => `<li>${E(t)}</li>`).join('')}</ul>`;
+  return `<details class="t"><summary>${st8(s[0], s[1])}<span class="w">${E(x.t)}<small>${day(x.made)}${x.time ? ', ' + E(x.time) : ''}${x.v ? ' · v' + E(x.v) : ''}</small></span>${x.commit === D.given.history.find(y => y.base).commit ? '<span class="tag">Compared with</span>' : ''}<span class="tag ${s[2]}">${s[1]}</span></summary><div class="in">
+  <div>${h('package', 'What was included')}${ul(x.what)}</div>${x.left || x.leftNote ? `<div>${h('flag', 'Left out or changed on purpose')}${ul([...(x.left || []).map(y => y.t + '. ' + y.s), ...(x.leftNote ? [x.leftNote] : [])])}</div>` : ''}
+  ${x.files.length ? `<div>${h('file', 'Files')}<p class="v">${x.files.map(E).join(', ')}</p></div>` : ''}<div>${h('shield', 'How we know')}<p class="v">${E(x.know)}</p></div>
+  ${x.promptText ? `<details><summary>${I('send')}The prompt that was in the package</summary><pre class="wrap">${E(x.promptText)}</pre></details><div class="acts"><button class="b" data-pr="${i}">${I('copy')}Copy the prompt</button></div>` : x.noPrompt ? `<p>${E(x.noPrompt)}</p>` : ''}</div></details>`;
+}
+/* the message that goes to Snowflake's AI with the next files: written from the real differences, so it can only name what changed */
+const SKIP = /^(connect\/site\/|connect\/shp\.ics|supabase|port\/|recruit\/src\/|(pitch\/|recruit\/)?sw\.js$|.*\.(md|sql)$)/;
+function nextPrompt(by) {
+  const F = Object.fromEntries(Object.entries(D.files).map(([k, l]) => [k, l.filter(f => !SKIP.test(f))])), sql = [...D.files.added, ...D.files.changed].filter(f => /^supabase/.test(f)), li = l => l.length ? l.map(f => '- ' + f).join('\n') : '- none';
+  return `You are updating the Smart Home Pros app in Snowflake from v${D.given.v} to v${D.live.v}. The new files come with this message. Read all of it first, then reply with your plan and any questions. Change nothing until I say go.
+
+WHAT THESE FILES ARE
+A finished web app in plain HTML, CSS and JavaScript: the Dashboard (index.html, connect/), Fast Pitch (pitch/), Fast Recruit (recruit/) and the shared menus (nav/). There is no build step and no framework. The paths below start at the folder the app is served from (the one that holds index.html).
+
+BEFORE YOU START
+1. Confirm which version is loaded now: it is in nav/ver.js. If it is not v${D.given.v}, stop and tell me, because this list starts from that version.
+2. Keep a copy of the current version so it can be put back.
+
+RULES
+1. Copy the files exactly as they are. Do not reformat, minify, rename, move, rewrite or "improve" any of them, and do not turn them into React, Streamlit or anything else.
+2. Keep shp-backend.js, the sign-in setup and the tables you already made. None of the new files replace them. If a new index.html needs the line that loads shp-backend.js put back, tell me and show me that one line.
+3. Do not add these. They are left out on purpose:
+${D.given.left.map(x => '- ' + x.t + '. ' + x.s).join('\n')}
+4. If a file below is not in what I gave you, or something would have to change for the app to work, stop and ask.
+5. Do not put passwords, keys or real rep data in any file.
+
+ADD THESE FILES (${F.added.length})
+${li(F.added)}
+
+REPLACE THESE FILES (${F.changed.length})
+${li(F.changed)}
+
+REMOVE THESE FILES (${F.deleted.length})
+${li(F.deleted)}
+${sql.length ? `
+DATA
+The beta's own database changed too, in: ${sql.map(f => f.replace(/^supabase\//, '')).join(', ')}. Those files are for a different database, so do not run them. Tell me which features below need a new table or column in Snowflake, and wait for my answer.
+` : ''}
+WHAT PEOPLE WILL SEE CHANGE
+${by.map(([g, l]) => g + '\n' + l.map(x => '- ' + x.t).join('\n')).join('\n\n')}
+
+HOW TO CHECK IT
+1. Compare the SHA-256 of every added and replaced file with the file I gave you. List any that differ.
+2. Open the app. The version at the bottom of the menu must say v${D.live.v}.
+3. Look at the Dashboard, Fast Pitch and Fast Recruit at 1180 x 820, 820 x 1180 and 390 x 844. They must look the same as the "GitHub link" version in the Design Hub at the same size.
+4. Report what you added, replaced and removed, the result of each check, and anything you could not do.`;
+}
 function pack() {
   const vis = D.since.filter(x => x.a.length), who = P.person, G = ['Fast Pitch', 'Fast Recruit', 'Dashboard', 'Side bar and menus', 'Database'], F = D.files, N = { added: 'Added', changed: 'Changed', deleted: 'Deleted' };
   const by = G.map(g => [g, vis.filter(x => x.a[0] === g)]).filter(g => g[1].length), text = by.map(([g, l]) => g + '\n' + l.map(x => '- ' + x.t + (x.a.length > 1 ? ' (also ' + x.a.slice(1).join(', ') + ')' : '') + ' [v' + x.v + ']').join('\n')).join('\n\n');
+  const next = nextPrompt(by);
   $('#package').innerHTML = `<h1>What to send ${who ? E(who) + ' ' : ''}next</h1><p class="lead">Everything published since the last package. This starts from what was handed over, not from what has been loaded.</p>${strip()}
   <div class="facts"><div><b>v${E(D.given.v)}</b>handed over ${day(D.given.d)}</div><div><b>v${E(D.live.v)}</b>on the GitHub link</div><div><b>${vis.length}</b>changes</div><div><b>${F.added.length + F.changed.length + F.deleted.length}</b>files</div></div>
-  <div class="bt"><button class="b go" id="ct">${I('copy')}Copy the list</button><button class="b" id="cf">${I('file')}Copy the file names</button></div>
+  <div class="bt"><button class="b go" id="cp">${I('copy')}Copy the prompt</button><button class="b" id="ct">${I('copy')}Copy the list</button><button class="b" id="cf">${I('file')}Copy the file names</button></div>
+  <details class="fx"><summary>${I('send')}Prompt for Snowflake’s AI, for the next handoff</summary><p class="lead" style="margin:0 0 10px">Paste it in together with the new files. It is written from what changed since v${E(D.given.v)}, and updates itself with the hub.</p><pre class="wrap">${E(next)}</pre></details>
+  <div class="sec"><h2>${I('package')}Handoff history <span class="tag">${D.given.history.length}</span></h2><p class="lead" style="margin:-6px 0 12px">Newest first. Times are when the files were made, in Denver time. When you share new files, tell Claude and it is added here.</p><div class="rows">${D.given.history.map(hand).join('')}</div></div>
   ${by.map(([g, l]) => `<div class="sec"><h2>${I(AI[g])}${g} <span class="tag">${l.length}</span></h2><ul class="ls">${l.map(li).join('')}</ul></div>`).join('')}
-  <div class="sec"><h2>${I('file')}Files</h2>${Object.keys(N).map(k => `<details class="fx"><summary>${N[k]} <span class="tag">${F[k].length}</span></summary><pre>${E(F[k].join('\n'))}</pre></details>`).join('')}</div>
-  <div class="sec"><h2>${I('package')}Packages so far</h2><ul class="ls">${D.given.history.map(h => `<li><span>${E(h.apps.join(', '))}</span><span class="v">v${E(h.v)}</span><small>${day(h.date)}</small></li>`).join('')}</ul><p class="lead">When you share new files, tell Claude. The comparison and this list then start from that package.</p></div>`;
-  $('#ct').onclick = () => copy('Changes from v' + D.given.v + ' to v' + D.live.v + '\n\n' + text); $('#cf').onclick = () => copy(Object.keys(N).map(k => N[k] + '\n' + F[k].join('\n')).join('\n\n'));
+  <div class="sec"><h2>${I('file')}Files</h2>${Object.keys(N).map(k => `<details class="fx"><summary>${N[k]} <span class="tag">${F[k].length}</span></summary><pre>${E(F[k].join('\n'))}</pre></details>`).join('')}</div>`;
+  $('#cp').onclick = () => copy(next); $$('[data-pr]').forEach(b => b.onclick = () => copy(D.given.history[+b.dataset.pr].promptText)); $('#ct').onclick = () => copy('Changes from v' + D.given.v + ' to v' + D.live.v + '\n\n' + text); $('#cf').onclick = () => copy(Object.keys(N).map(k => N[k] + '\n' + F[k].join('\n')).join('\n\n'));
 }
 
 /* ---- text with simple marks ---- */
@@ -442,7 +545,7 @@ async function design() {
   <div class="sec" id="rul"><h2>Rules</h2>${md(j.readme.replace(/^[\s\S]*?(?=## 1\.)/, ''))}</div><div class="sec" id="cle"><h2>Clean-ups</h2>${md(j.cleanups)}</div>`;
   nw(); $$('iframe[data-i]', box).forEach(f => f.srcdoc = doc(j.parts[+f.dataset.i])); $$('[data-j]', box).forEach(b => b.onclick = () => { const y = $('#' + b.dataset.j).getBoundingClientRect().top + scrollY - 80; scrollTo({ top: y, behavior: 'smooth' }); });
 }
-function plans() { $('#plans').innerHTML = `<h1>Plans</h1>${strip()}` + (P.plans.length ? P.plans.map(p => { const t = (/^# (.*)/m.exec(p.md) || [])[1] || p.k; return `<div class="sec"><h2>${E(t)}</h2>${md(p.md.replace(/^# .*\n/, ''))}</div>`; }).join('') : '<p class="lead">No plans in this copy.</p>'); }
+function plans() { $('#plans').innerHTML = `<h1>Plans</h1>${strip()}` + (P.plans.length ? P.plans.map(p => { const t = (/^# (.*)/m.exec(p.md) || [])[1] || p.k; return `<div class="sec"><h2>${E(t)}</h2>${md(p.md.replace(/^# .*\n/, ''))}</div>`; }).join('') : '<p class="lead">Loading…</p>'); }
 function about() {
   const mb = b => b > 1e6 ? Math.round(b / 1e6) + ' MB' : 'under 1 MB';
   $('#about').innerHTML = `<h1>What this demo leaves out</h1><p class="lead">A hub like this one holds 512 files and 256 MB, and the app is bigger than that. Everything below works on the GitHub link.</p>${strip()}
@@ -452,9 +555,10 @@ function about() {
 }
 (async () => {
   const get = async (f, d) => { try { const r = await fetch('hub/' + f); if (!r.ok) throw 0; return await r.json(); } catch (e) { if (d === undefined) throw e; return d; } };
-  try { [D, TK, Q, P] = await Promise.all([get('data.json'), get('tasks.json'), get('decisions.json').then(q => q.decisions), get('private.json', P)]); }
+  try { [D, TK, P] = await Promise.all([get('data.json'), get('tasks.json'), get('private.json', P)]); P.plans = []; BASE = D.news; }
   catch (e) { $('#about').classList.add('on'); $('#about').innerHTML = '<h1>The hub could not load</h1><p class="lead">Check your connection, then open it again.</p>'; return; }
-  document.body.classList.toggle('shut', byHand); tasks(); decide(); changes(); pack(); plans(); about(); bar(); open(location.hash.slice(1) || ls.g('page', 'demo')); connect();
+  document.body.classList.toggle('shut', byHand); try { localStorage.setItem('shpc_betaok', 'art-owner'); } catch (e) {}   /* (the practice account has seen the welcome card) */
+  tasks(); decide(); changes(); pack(); plans(); about(); lists(); bar(); open(location.hash.slice(1) || ls.g('page', 'demo')); connect();
 })();
 }
 </script>

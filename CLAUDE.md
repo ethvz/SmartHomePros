@@ -9,6 +9,8 @@ use graphics. It must behave like an app, not a website: no text selection, imag
 Vivint no longer sells solar: never show solar panels or solar products.
 Never a fill and a border together: a filled shape (button, pill, tile, card, label, menu) has no outline or thin ring; outline-only
 shapes are fine. Soft glow halos are fine.
+Buttons stay still (Ethan 2026-12-28, the app and the hub): picking an option in a menu, toggle, tab row or list never changes the size or
+position of its buttons. Mark the pick with colour only: no bolder text, no label that changes length, no check mark or badge that pushes.
 Mouse hover (desktop, Ethan 2026-12-17): text never grows or moves on a hover, except the names in Fast Recruit's home menu and section
 menu (`--shp-hover: title`; the section you are on gets none). Everywhere else a hover recolours: the tile behind the words turns lighter
 (lists, menus, pills, FAQ blades: `shade`), or the words / icon change colour when nothing is behind them (`tint`); outline-only buttons

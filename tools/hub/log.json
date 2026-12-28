@@ -3,6 +3,42 @@
  "log": [
   {
    "d": "2026-12-28",
+   "p": "design",
+   "t": "New rule: buttons stay still",
+   "s": "Picking something in a menu never moves or resizes its buttons. The hub follows it now too, and the turn and fold buttons have their own fixed spot."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "package",
+   "t": "Handoff history",
+   "s": "Every handoff so far: what was in it, what was left out on purpose, its files and how we know it was sent."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "package",
+   "t": "A prompt for Snowflake’s AI",
+   "s": "Copy it together with the next files. It says what to add, replace and leave alone, and how to check the result."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "about",
+   "t": "What’s new opens and closes",
+   "s": "On every page. Closed, it still shows how many are new."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Two lists beside the demo",
+   "s": "What is not on GitHub yet, and what has not been handed over yet. Tap a line to open that page, or the icon beside it for before and after."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "The last package, exactly as sent",
+   "s": "The version that was handed over no longer shows what was left out of its files: offline downloads, the app’s own sign-in, and Add to my calendar."
+  },
+  {
+   "d": "2026-12-28",
    "p": "tasks",
    "t": "Three lists",
    "s": "Needs your attention is what Claude finds. Recommended is what good apps have and this one does not. Wish list is yours to fill in. Finished work sits under Done."

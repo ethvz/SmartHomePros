@@ -1,679 +1,679 @@
 {
-"readme": "# Smart Home Pros design system\n\nThe look and rules of the Smart Home Pros app (Dashboard, Fast Pitch, Fast Recruit, the Tools and the iPad side bar),\nwritten down from what is already built in ethvz/SmartHomePros at d07f4c0 (v12.14.6, Dec 15 2026). The repository's\n`DESIGN.md` is the source of truth; this page mirrors it with live swatches and pieces.\n\n**How to use it:** start any design request with \"Follow DESIGN.md\". Take colours, text sizes, corners, shadows and\npieces from here; if something new is truly needed, add it here in the same change.\n\n\n\n## 1. The rules (Ethan's, never break)\n\n1. **App, not a website.** No text selection, image dragging, long-press callouts, browser zoom or rubber banding\n   (`overscroll-behavior: none` everywhere). Every page carries the shared `appLock` block.\n2. **Always dark.** `color-scheme: dark only` on every page; the iPhone/iPad light or dark setting never changes the\n   look. The Dashboard has its own Light look (Settings > Look), the only light surface in the app.\n3. **Never a fill and a border together.** A filled shape (button, pill, tile, card, label, menu) has no outline or\n   thin ring. Outline-only shapes are fine. Soft glow halos are fine. Allowed exceptions: story rings, drawn phone\n   bezels, table divider lines, rail dots whose dark fill only masks the line behind them.\n4. **Nothing overlaps.** If a new piece lands on an occupied spot, move the old piece to a clean spot.\n5. **Photos fade, never crop hard.** A photo ends in a gradient fade into the background, never a hard crop line.\n   (Fast Recruit has one more rule: no top or bottom fades over the whole screen; fix footer overlaps by layout.)\n6. **Same spot everywhere.** Headlines, titles and Highlights tiles sit in the same place on every product page, per\n   screen size. A piece that exists in two apps sits in the same place in both.\n7. **Few words, more graphics.** Short labels, plain words, no training needed. Premium feel, smooth motion.\n8. **Brand.** Vivint Sans only (plus Duster for Fast Recruit's home headline). Vivint green and lime. No solar\n   panels or solar products anywhere (the admin-only \"Vs Solar\" recruiting placeholder is the one exception).\n9. **Side bar is sacred.** It is pixel-identical in the Dashboard, Fast Pitch and Fast Recruit on every frame, in\n   both orientations, open and hidden. `tools/railcheck.py` blocks any push that breaks it.\n10. **Check every size.** iPad landscape 1180x820 and portrait 820x1180 (bar open and hidden), iPhone 390x844, and\n    the opened iPhone Duo (sideways 859x604, upright 604x859 with a ~62pt status bar: no taps in that band).\n11. **Hidden means gone.** Anything switched off for a person (Admin > Permissions) is not there at all: no lock,\n    grey, gap or hint. Admin-only features never show to reps and managers.\n12. **One exception to the brand colours:** the Bird's-eye view \"you are here\" dot is blue (`#1a8cff`, like Maps),\n    with a soft pulse and no ring.\n\n## 2. Colours\n\nAll colours are written as they are in the code. In CSS the brand colours live as RGB triplets so they can take any\nopacity: Dashboard `--g: 5, 229, 175` and `--y: 223, 255, 26`, used as `rgb(var(--g))` and `rgba(var(--g), .16)`.\n\n### Brand\n\n| Token | Value | Use it for |\n|---|---|---|\n| `green` | `#05e5af` / `rgb(5,229,175)` | Vivint green. The main action button, the selected item (side bar, tabs, today), links, Fast Pitch's accent (\"Sell\"). Text on it is black. |\n| `green-deep` | `#009676` / `rgb(0,150,118)` | Green text and icons on the Dashboard's Light look (plain green is too pale on white). |\n| `green-tint` | `rgba(5,229,175,.14)` | The soft green behind a selected side bar button or menu row (text on it is `green`). |\n| `lime` | `#dfff1a` / `rgb(223,255,26)` | Fast Recruit's accent (\"Recruit\"), the Beta pill, highlights. Text on it is black. |\n| `pink` | `#ff66cc` / `rgb(255,102,204)` | Pulse's accent (\"Track\"). |\n| `orange` | `#ff8736` / `rgb(255,135,54)` | Conveyour's accent (\"Train\"), announcement tags. Also the Smart Hub's \"armed\" colour in Fast Pitch. |\n| `here-blue` | `#1a8cff` | Bird's-eye view location dot only. Never anywhere else. |\n\nThe four app accents always pair with the same app: green = Fast Pitch, lime = Fast Recruit, pink = Pulse,\norange = Conveyour. They colour the small word above an app's name and the round arrow when pressed.\n\n### Surfaces and text (dark, the default)\n\n| Token | Value | Use it for |\n|---|---|---|\n| `bg` | `#000000` | Page background in every app; the side bar. |\n| `surface` | `#151515` | Menus and pop-up cards (`--m-bg`). |\n| `tile` | `#1c1c1c` | Fast Pitch tiles, floating pill bars, segmented control backs. |\n| `control` | `#262626` | Solid buttons in Fast Pitch (no glass). |\n| `selected` | `#3a3a3c` | The selected segment in Fast Pitch's grey controls. |\n| `fill-1` | `rgba(255,255,255,.06)` | Grouped rows and small tiles inside a card or menu. |\n| `fill-2` | `rgba(255,255,255,.12)` | Round icon buttons, secondary buttons, chips. Pressed: `.2`. |\n| `glass` | `rgba(255,255,255,.14)` + `blur(14px)` | Round buttons that sit over photos and video. |\n| `widget` | gradient `rgba(255,255,255,.09)` to `.035` at 160deg | Dashboard widget cards. |\n| `line` | `rgba(255,255,255,.08)` | Divider lines only (never a border around a filled shape). |\n| `text` | `#ffffff` | Titles and main text. |\n| `text-2` | `rgba(255,255,255,.72)` | Supporting lines (an app tile's one-liner). |\n| `text-3` | `rgba(255,255,255,.45)` | Small labels, hints, empty states. Fast Pitch uses `#8e8e93` for the same job. |\n| `scrim` | `rgba(0,0,0,.5)`, `.7` + `blur(8px)` behind sheets | The dim behind a pop-up. |\n| `danger` | `#ff453a` (dark), `#d64234` (light) | Delete, errors, \"remove\". |\n\n### Dashboard Light look\n\nLight is a Dashboard-only setting (`shpc_theme`, `html.lt`). Background `#f2f4f7`, cards `#ffffff`, text\n`rgb(14,18,22)` (`#0e1216`), text-2 `rgba(14,18,22,.66)`, text-3 `rgba(14,18,22,.46)`, fills\n`rgba(14,18,22,.04 / .07 / .1)`, green text `green-deep`. The side bar stays black.\n\n## 3. Type\n\n**Vivint Sans** everywhere (files in `pitch/assets/fonts/`: Light 300, Regular 400, Medium 500, Bold 700; Fast\nRecruit also bundles Thin, Air, Black and italics). Stack: `'Vivint Sans', Helvetica, Arial, sans-serif`.\n**Duster** is only for Fast Recruit's home headline (\"NOT LIKE US\", white, tight lines).\n\nUse weights **400, 500 and 700 only**. Weight 600 is used about 260 times today, but each app maps it to a\ndifferent font file (Medium in Fast Pitch and Fast Recruit, Bold on the Dashboard), so it looks different per app.\nSide bar text is always 700 for that reason.\n\n| Style | Size / line height | Weight | Where |\n|---|---|---|---|\n| `display` | 60-76px, uppercase, tight | 700 | Fast Recruit section headlines |\n| `title-1` | 30px (26-38px, grows with the screen) / 1.0, -0.02em | 700 | Dashboard \"Smart Home Pros\" title |\n| `title-2` | 27px (22-32px) / 1.02, -0.02em | 700 | App tile names, page titles |\n| `title-3` | 26px / 1.15 | 700 | Pop-up card titles (\"Welcome to the beta\") |\n| `number` | 32px, tabular numbers, -0.02em | 700 | Big counts (Door counter rings) |\n| `headline` | 17px / 1.3 | 700 | Row titles, card headings |\n| `button-lg` | 18px | 700 | Full-width buttons (56px tall) |\n| `body` | 15px / 1.35 | 400-500 | Main text, buttons, toasts |\n| `sub` | 14px / 1.3 | 500 | Supporting lines (`text-2`) |\n| `footnote` | 13px / 1.3 | 500 | Small notes, row details |\n| `caption` | 12px | 500 | Tags, pills, timestamps |\n| `eyebrow` | 12px, uppercase, 0.1em | 700 | Small section labels (`text-3`) |\n| `rail` | 10.5px / 1, -0.01em | 700 | Side bar button names |\n\nSizes in the Dashboard grow with the screen through `clamp()` (for example `clamp(22px, 3.1vmin, 32px)`); the\ntable gives the iPad value. Fast Pitch draws on a fixed design canvas that is scaled to fit the screen, so its\npixel values are canvas pixels (the canvas is shown at about 0.8x on a 1180-wide iPad).\n\n## 4. Spacing and sizes\n\nSpacing steps in use: **4, 6, 8, 10, 12, 14, 16, 24, 36 px**. Most gaps are 8, 10 or 12.\n\n- Page edge: `--pad: clamp(16px, 3vmin, 36px)`; grid gap `--gap: clamp(10px, 1.8vmin, 18px)`.\n- Tap targets are at least **44 x 44px**. Buttons: small 38-40px, standard 44px, big 50-56px.\n- Icons 24px, stroke 1.8, round caps and joins, no fill (the side bar's set).\n- Avatar 40px. Side bar 76px wide, its buttons 64px wide with 24px icons.\n- Always add the safe areas (`env(safe-area-inset-*)`) at the screen edges.\n\n## 5. Corners\n\n| Token | Value | Use it for |\n|---|---|---|\n| `radius-sm` | 10-11px | Small chips, inner segment thumb |\n| `radius-md` | 14-16px | Segmented control, toast, side bar buttons |\n| `radius-lg` | 18px | Grouped row blocks inside cards and menus |\n| `radius-xl` | 22px | App tiles and widgets on phones; Fast Pitch tiles (20.5 canvas px) |\n| `radius-2xl` | 30px | App tiles and widgets on iPads (`clamp(20-22px, ..., 30px)`), pop-up cards |\n| `radius-3xl` | 36px | Big sheets (`clamp(24px, 3.6vmin, 36px)`) |\n| `pill` | 999px or half the height | Buttons, pills, tags |\n| `round` | 50% | Icon buttons, avatars |\n\nButtons are always pills. Cards get rounder as the screen grows.\n\n## 6. Shadows, glass and glow\n\n| Token | Value | Use it for |\n|---|---|---|\n| `shadow-tile` | `0 14px 34px -16px rgba(0,0,0,.7)` | Dashboard widgets |\n| `shadow-card` | `0 30px 60px -28px rgba(0,0,0,.95)` | Dashboard app tiles |\n| `shadow-float` | `0 6px 20px rgba(0,0,0,.4)` | Fast Pitch floating pill bars |\n| `shadow-pop` | `0 28px 70px rgba(0,0,0,.55)` | Menus and pop-up cards |\n| `shadow-lift` | `0 12px 26px rgba(0,0,0,.55)` | A piece being dragged (edit mode) |\n| `glow-green` | `0 4px 14px rgba(5,229,175,.35)` | The green selected segment |\n\nGlass (blur behind): `blur(14px)` for round buttons over photos, `blur(18px)` for toasts and floating buttons,\n`blur(34px) saturate(1.4)` for big sheets. Fast Pitch is deliberately monochrome: no glass, no coloured glows.\n\n## 7. Motion\n\n- **Snappy** `cubic-bezier(.22,1,.36,1)`: side bar, Fast Pitch, anything that slides in.\n- **Soft** `cubic-bezier(.2,.8,.2,1)`: Dashboard, menus, cards (`--ease`, `--m-ease`).\n- Press: shrink to `scale(.9)` (icon buttons) or `.95` (big buttons) in 80-150ms, with the fill a step lighter.\n- Quick changes 0.15-0.25s; moves and opens 0.35-0.45s; the side bar menu unrolls in 0.36s (clip-path reveal).\n- Animate only `transform` and `opacity`. Respect \"reduce motion\" (animations drop to 0.01s).\n\n## 8. The pieces\n\nEach piece below exists in the app today. Reuse it before making a new one.\n\n- **Primary button.** Green pill, black text 15px 700 (or 18px 700 and 56px tall full width). Pressed:\n  `scale(.95)`, slightly darker. One per screen. (`.pz-go`, `.pz-go2`, \"Let's go\", \"+ Knock\".)\n- **Secondary button.** `fill-2` pill, white text. Over photos: `glass`. (`.pz-alt`, story footer buttons.)\n- **Text button.** Green text, no fill (\"Send feedback\").\n- **Outline button.** Thin white outline, no fill, uppercase spaced text. Fast Recruit only (\"GUIDE\").\n- **Icon button.** 44px circle, `fill-2` (or `glass` over photos), 24px line icon. Close (X) is always top right.\n- **Tag / pill.** 24-26px tall, `caption` text. Beta = lime with black text. Status pill = `fill-2` with a 6px\n  coloured dot. Announcement tag = orange with dark text, uppercase.\n- **Segmented control.** Dashboard: `fill-1` track, green thumb with `glow-green`, 44px tall. Fast Pitch: `tile`\n  track, `selected` thumb, white text.\n- **Tab bar (Fast Pitch).** Words in a row, the selected one green with a short green underline.\n- **App tile (Dashboard).** Photo or video that fills the tile, a dark gradient from the bottom (never a hard edge),\n  then the accent word (\"Sell\"), the name (`title-2`), one line (`text-2`) and a round `glass` arrow at the bottom\n  right that fills with the app's accent when pressed. `radius-2xl`, `shadow-card`.\n- **Widget (Dashboard).** `widget` gradient card, `radius-2xl`, `shadow-tile`. Header: 15px green line icon + name\n  (15px 500), round enlarge button top right. Contents use `fill-1` blocks.\n- **Pop-up card (Tools, Settings, Beta welcome).** `surface` card, `radius-2xl`, `shadow-pop`, over a `scrim`.\n  Smaller than the screen (`--tlm` margin), close X top right, a tap on the dim edge closes it. Rows inside are\n  `fill-1` blocks at `radius-lg`, each with a 44px icon square in `green-tint`. On an upright iPhone it becomes a\n  sheet from the bottom.\n- **Menu.** Square panel that unrolls out of the side bar (`surface`, full height), rows of icon + label; the menu\n  button's three lines turn into an X while it is open.\n- **Side bar (iPads).** Black, 76px, down the left edge. Top: hide/show, Back, download ring. Middle: page buttons\n  (24px icon over a 10.5px bold name, `text` at 66%); the current one is green on `green-tint`. Bottom: your photo\n  (Settings) and the menu button. Never restyle it without railcheck.\n- **Toast.** Bottom centre, `rgba(29,29,29,.86)` + `blur(18px)`, `radius-md`, 15px text, an optional green \"Undo\".\n- **List rows / grouped rows.** `fill-1` block at `radius-lg`, rows 44px+ tall, divider `line` between rows.\n- **Ring (Door counter).** Thick grey track, coloured progress, big `number` in the middle, `caption` under it.\n\n## 9. Photos and video\n\n- Photos fill their frame (`cover`) and fade into the background with a gradient; text over a photo sits on a\n  bottom gradient from transparent to `rgba(0,0,0,.8-.88)`.\n- Fast Recruit section photos fill the iPad screen with no black fades; the only shade is behind the open section\n  menu.\n- Product renders sit on `tile` grey with their name under them in `footnote` size.\n- Never show solar panels.\n\n## 10. For the Pulse port and the native app\n\n- Use the token names in this file. In CSS they become custom properties (`--green`, `--surface`, `--radius-xl`);\n  in Swift they become a `Color`/`Font` set with the same names.\n- Keep data behind `SHPData`; keep relative paths; keep offline working from bundled files.\n\n## Open items\n\n\n- **Division brands (Evolution etc.).** If a division has its own brand colours (for example a red, black, white\n  and greys look for Evolution), add them here as a separate palette used only on that division's pieces.\n",
-"cleanups": "# Clean-ups\n\nThese are real inconsistencies found while writing this down. None are bugs reps would notice today, but fixing\nthem makes new screens faster and the Pulse/native ports simpler.\n\n1. **Too many near-black greys.** Dark cards and panels use at least 12 greys between `#111111` and `#2c2c2e`\n   (`#111`, `#121212`, `#141414`, `#151515`, `#161616`, `#191919`, `#1c1c1c`, `#1c1c1e`, `#1d1d1f`, `#202020`, ...).\n   Suggest three: `surface #151515`, `tile #1c1c1c`, `control #262626`.\n2. **Two Vivint greens.** Fast Pitch also uses `#1bfba5` (\"mint\", 26 places) and `#1fae6b` beside `#05e5af`.\n   Suggest `#05e5af` everywhere.\n3. **Nine different reds** for errors and delete (`#ff453a`, `#ff3b30`, `#ff5a4f`, `#ff7062`, `#ff786e`, `#cd2828`, ...).\n   Suggest one `danger` per look.\n4. **Weight 600 looks different per app** (Medium in Fast Pitch/Recruit, Bold on the Dashboard). Suggest 500 or\n   700 only.\n5. **About 40 text sizes**, including half sizes (10.5, 11.5, 12.5, 13.5, 14.5, 15.5). Suggest the 13-step scale\n   in section 3.\n6. **Each app names its colours differently**: Dashboard `--g`/`--y`, Fast Pitch `--vg`/`--mint`, Fast Recruit\n   `--accent`/`--acr`, side bar `--shpn-g`, menus `--m-*`, Forum `--f*`, search `--s*`. Suggest one shared\n   `nav/tokens.css` that every page loads, with the names in this file.\n7. **Muted text has two looks**: `rgba(255,255,255,.45-.55)` on the Dashboard and Apple grey `#8e8e93` in Fast Pitch.\n8. **Light look card ring.** The Dashboard's Light cards (`--lt-card`) start with a 1px ring around a filled card,\n   which is a fill plus a thin ring (rule 3). Suggest a soft shadow only.\n9. **Contrast on the Light look.** Green text `#009676` on `#f2f4f7` is 3.4:1 and light `text-3` is 3.1:1; small\n   text needs 4.5:1. Suggest a darker green (about `#007a60`) for small green text in Light.\n10. **Two segmented control looks** (green thumb on the Dashboard, grey thumb in Fast Pitch). Fine if Fast Pitch's\n    monochrome look is on purpose; worth a decision.\n11. **About 30 corner sizes** (2, 3, 4, ... 40px). Suggest the 8 in section 5.\n12. **Many easing curves** (12+). Suggest Snappy and Soft only.\n\n",
-"tokens": {
-"name": "Smart Home Pros",
-"version": 1,
-"meta": {
-"source": "github",
-"repo": "ethvz/SmartHomePros",
-"ref": "main@d07f4c0",
-"paths": {
-"tokens": [
-"index.html",
-":root",
-"nav/shpnav.css",
-"pitch/index.html",
-"recruit/src/index.src.html",
-"connect/poc/shp-poc.css",
-"connect/forum.css"
-],
-"fonts": [
-"pitch/assets/fonts/"
-],
-"docs": [
-"DESIGN.md",
-"CLAUDE.md"
-]
-},
-"synced": "2026-12-15"
-},
-"color": {
-"themes": [
-{
-"id": "dark",
-"name": "Dark (default)"
-},
-{
-"id": "light",
-"name": "Dashboard Light"
-}
-],
-"tokens": [
-{
-"name": "green",
-"value": {
-"dark": "#05e5af",
-"light": "#05e5af"
-},
-"usage": "Vivint green. Main action button, selected item (side bar, tabs, today), links on dark, Fast Pitch accent. Text on it: on-accent (black). 12.8:1 on bg."
-},
-{
-"name": "green-deep",
-"value": {
-"dark": "#009676",
-"light": "#009676"
-},
-"usage": "Green text and icons on the Dashboard Light look. Only 3.4:1 on light bg: fine for icons and 24px+ text, too pale for small text (see Clean-ups)."
-},
-{
-"name": "green-tint",
-"value": {
-"dark": "rgba(5,229,175,.14)",
-"light": "rgba(5,229,175,.13)"
-},
-"usage": "Soft green behind a selected side bar button or menu row, and behind the icon squares in pop-up cards. Text on it: green."
-},
-{
-"name": "lime",
-"value": {
-"dark": "#dfff1a",
-"light": "#dfff1a"
-},
-"usage": "Fast Recruit accent, the Beta pill, highlights. Text on it: on-accent (black, 18:1)."
-},
-{
-"name": "pink",
-"value": {
-"dark": "#ff66cc",
-"light": "#ff66cc"
-},
-"usage": "Pulse accent (the word Track, the pressed arrow). 8:1 on bg."
-},
-{
-"name": "orange",
-"value": {
-"dark": "#ff8736",
-"light": "#ff8736"
-},
-"usage": "Conveyour accent (Train), announcement tags, Smart Hub armed colour in Fast Pitch. 8.8:1 on bg."
-},
-{
-"name": "here-blue",
-"value": {
-"dark": "#1a8cff",
-"light": "#1a8cff"
-},
-"usage": "Bird's-eye view 'you are here' dot only (Ethan's one exception to brand colours). Never anywhere else."
-},
-{
-"name": "danger",
-"value": {
-"dark": "#ff453a",
-"light": "#d64234"
-},
-"usage": "Delete, errors, remove. 6.2:1 on dark bg, 4.1:1 on light bg."
-},
-{
-"name": "on-accent",
-"value": {
-"dark": "#000000",
-"light": "#000000"
-},
-"usage": "Text and icons on green, lime and other bright fills."
-},
-{
-"name": "bg",
-"value": {
-"dark": "#000000",
-"light": "#f2f4f7"
-},
-"usage": "Page background in every app. Light is the Dashboard's own Light look only."
-},
-{
-"name": "rail",
-"value": {
-"dark": "#000000",
-"light": "#000000"
-},
-"usage": "The iPad side bar and its menus' edge. Black in both looks."
-},
-{
-"name": "surface",
-"value": {
-"dark": "#151515",
-"light": "#ffffff"
-},
-"usage": "Menus and pop-up cards (--m-bg)."
-},
-{
-"name": "tile",
-"value": {
-"dark": "#1c1c1c",
-"light": "#ffffff"
-},
-"usage": "Fast Pitch product tiles, floating pill bars, segmented control tracks."
-},
-{
-"name": "control",
-"value": {
-"dark": "#262626",
-"light": "rgba(14,18,22,.07)"
-},
-"usage": "Solid buttons in Fast Pitch (no glass)."
-},
-{
-"name": "selected",
-"value": {
-"dark": "#3a3a3c",
-"light": "rgba(14,18,22,.12)"
-},
-"usage": "Selected segment in Fast Pitch's grey controls."
-},
-{
-"name": "fill-1",
-"value": {
-"dark": "rgba(255,255,255,.06)",
-"light": "rgba(14,18,22,.04)"
-},
-"usage": "Grouped rows and small blocks inside a card, widget or menu."
-},
-{
-"name": "fill-2",
-"value": {
-"dark": "rgba(255,255,255,.12)",
-"light": "rgba(14,18,22,.08)"
-},
-"usage": "Round icon buttons, secondary buttons, chips."
-},
-{
-"name": "fill-press",
-"value": {
-"dark": "rgba(255,255,255,.2)",
-"light": "rgba(14,18,22,.12)"
-},
-"usage": "A pressed icon or secondary button."
-},
-{
-"name": "glass",
-"value": {
-"dark": "rgba(255,255,255,.14)",
-"light": "rgba(255,255,255,.14)"
-},
-"usage": "Round buttons over photos and video, always with backdrop blur(14px)."
-},
-{
-"name": "widget-top",
-"value": {
-"dark": "rgba(255,255,255,.09)",
-"light": "#ffffff"
-},
-"usage": "Dashboard widget card, top-left end of its 160deg gradient."
-},
-{
-"name": "widget-bottom",
-"value": {
-"dark": "rgba(255,255,255,.035)",
-"light": "#ffffff"
-},
-"usage": "Dashboard widget card, bottom-right end of its gradient."
-},
-{
-"name": "toast",
-"value": {
-"dark": "rgba(29,29,29,.86)",
-"light": "rgba(255,255,255,.94)"
-},
-"usage": "Toast background, with blur(18px)."
-},
-{
-"name": "line",
-"value": {
-"dark": "rgba(255,255,255,.08)",
-"light": "rgba(14,18,22,.08)"
-},
-"usage": "Divider lines between rows only. Never a border around a filled shape."
-},
-{
-"name": "text",
-"value": {
-"dark": "#ffffff",
-"light": "#0e1216"
-},
-"usage": "Titles and main text. 21:1 on bg."
-},
-{
-"name": "text-2",
-"value": {
-"dark": "rgba(255,255,255,.72)",
-"light": "rgba(14,18,22,.66)"
-},
-"usage": "Supporting lines, e.g. an app tile's one-liner. 9:1 on tile."
-},
-{
-"name": "text-3",
-"value": {
-"dark": "rgba(255,255,255,.45)",
-"light": "rgba(14,18,22,.46)"
-},
-"usage": "Small labels, hints, empty states. 4.4:1 on dark (borderline), 3.1:1 on light (fails for small text; see Clean-ups). Fast Pitch uses #8e8e93 for this job."
-},
-{
-"name": "scrim",
-"value": {
-"dark": "rgba(0,0,0,.5)",
-"light": "rgba(10,14,18,.35)"
-},
-"usage": "Dim behind a pop-up or sheet (the Dashboard uses .7 plus blur(8px))."
-}
-]
-},
-"type": {
-"fonts": [
-{
-"family": "Vivint Sans",
-"file": "fonts/VivintSans-Light.woff",
-"weight": "300",
-"style": "normal"
-},
-{
-"family": "Vivint Sans",
-"file": "fonts/VivintSans-Regular.woff",
-"weight": "400",
-"style": "normal"
-},
-{
-"family": "Vivint Sans",
-"file": "fonts/VivintSans-Medium.woff",
-"weight": "500",
-"style": "normal"
-},
-{
-"family": "Vivint Sans",
-"file": "fonts/VivintSans-Bold.woff",
-"weight": "700",
-"style": "normal"
-}
-],
-"families": {
-"sans": "\"Vivint Sans\", Helvetica, Arial, sans-serif"
-},
-"groups": [
-{
-"name": "Display",
-"family": "sans",
-"styles": [
-{
-"name": "display",
-"fontSize": "64px",
-"lineHeight": 0.95,
-"fontWeight": 700,
-"usage": "Fast Recruit section headlines, uppercase (60-76px).",
-"letterSpacing": "-0.01em",
-"sample": "WHY VIVINT"
-},
-{
-"name": "title-1",
-"fontSize": "30px",
-"lineHeight": 1.0,
-"fontWeight": 700,
-"usage": "Dashboard title 'Smart Home Pros' (26-38px, grows with the screen).",
-"letterSpacing": "-0.02em",
-"sample": "Smart Home Pros"
-},
-{
-"name": "title-2",
-"fontSize": "27px",
-"lineHeight": 1.02,
-"fontWeight": 700,
-"usage": "App tile names and page titles (22-32px).",
-"letterSpacing": "-0.02em",
-"sample": "Fast Pitch"
-},
-{
-"name": "title-3",
-"fontSize": "26px",
-"lineHeight": 1.15,
-"fontWeight": 700,
-"usage": "Pop-up card titles.",
-"sample": "Welcome to the beta"
-},
-{
-"name": "number",
-"fontSize": "32px",
-"lineHeight": 1.0,
-"fontWeight": 700,
-"usage": "Big counts, tabular numbers (Door counter rings).",
-"letterSpacing": "-0.02em",
-"sample": "60"
-}
-]
-},
-{
-"name": "Text",
-"family": "sans",
-"styles": [
-{
-"name": "headline",
-"fontSize": "17px",
-"lineHeight": "22px",
-"fontWeight": 700,
-"usage": "Row titles, card headings.",
-"sample": "Expect a few bugs"
-},
-{
-"name": "button-lg",
-"fontSize": "18px",
-"lineHeight": "22px",
-"fontWeight": 700,
-"usage": "Full-width buttons, 56px tall.",
-"sample": "Let's go"
-},
-{
-"name": "body",
-"fontSize": "15px",
-"lineHeight": "20px",
-"fontWeight": 500,
-"usage": "Main text, buttons, toasts.",
-"sample": "Win the door. Build the package."
-},
-{
-"name": "sub",
-"fontSize": "14px",
-"lineHeight": "18px",
-"fontWeight": 500,
-"usage": "Supporting lines in text-2.",
-"sample": "This is a test version, so some things may break."
-},
-{
-"name": "footnote",
-"fontSize": "13px",
-"lineHeight": "17px",
-"fontWeight": 500,
-"usage": "Small notes, product names under renders.",
-"sample": "Smart Hub Pro 2"
-},
-{
-"name": "caption",
-"fontSize": "12px",
-"lineHeight": "16px",
-"fontWeight": 500,
-"usage": "Tags, pills, timestamps.",
-"sample": "pulse.vivint.com"
-},
-{
-"name": "eyebrow",
-"fontSize": "12px",
-"lineHeight": "16px",
-"fontWeight": 700,
-"usage": "Small uppercase section labels in text-3.",
-"letterSpacing": "0.1em",
-"sample": "TODAY"
-},
-{
-"name": "rail",
-"fontSize": "10.5px",
-"lineHeight": "11px",
-"fontWeight": 700,
-"usage": "Side bar button names. Always 700.",
-"letterSpacing": "-0.01em",
-"sample": "Dashboard"
-}
-]
-}
-]
-},
-"spacing": {
-"tokens": [
-{
-"name": "space-4",
-"value": "4px",
-"usage": "Tight gaps inside a pill or between dot and label."
-},
-{
-"name": "space-6",
-"value": "6px",
-"usage": "Icon to label in small buttons; rail button gap."
-},
-{
-"name": "space-8",
-"value": "8px",
-"usage": "Default gap between pieces (the most used)."
-},
-{
-"name": "space-10",
-"value": "10px",
-"usage": "Gap in rows and grids; minimum grid gap."
-},
-{
-"name": "space-12",
-"value": "12px",
-"usage": "Padding inside grouped rows; card inner gaps."
-},
-{
-"name": "space-14",
-"value": "14px",
-"usage": "Card padding on phones; tag inset from a tile corner."
-},
-{
-"name": "space-16",
-"value": "16px",
-"usage": "Page edge on phones (--pad minimum); card padding."
-},
-{
-"name": "space-24",
-"value": "24px",
-"usage": "Pop-up card padding on iPads."
-},
-{
-"name": "space-36",
-"value": "36px",
-"usage": "Page edge on big iPads (--pad maximum)."
-}
-]
-},
-"radius": {
-"tokens": [
-{
-"name": "radius-sm",
-"value": "10px",
-"usage": "Small chips, the inner thumb of a segmented control (10-11px)."
-},
-{
-"name": "radius-md",
-"value": "15px",
-"usage": "Segmented control track, toast, side bar buttons (14-16px)."
-},
-{
-"name": "radius-lg",
-"value": "18px",
-"usage": "Grouped row blocks inside cards and menus."
-},
-{
-"name": "radius-xl",
-"value": "22px",
-"usage": "App tiles and widgets on phones; Fast Pitch tiles (20.5 canvas px)."
-},
-{
-"name": "radius-2xl",
-"value": "30px",
-"usage": "App tiles, widgets and pop-up cards on iPads (they grow from 20-22px with the screen)."
-},
-{
-"name": "radius-3xl",
-"value": "36px",
-"usage": "Big sheets (24-36px)."
-},
-{
-"name": "radius-pill",
-"value": "999px",
-"usage": "Every button, pill and tag."
-},
-{
-"name": "radius-round",
-"value": "50%",
-"usage": "Icon buttons, avatars, dots."
-}
-]
-},
-"shadow": {
-"tokens": [
-{
-"name": "shadow-tile",
-"value": "0 14px 34px -16px rgba(0,0,0,.7)",
-"usage": "Dashboard widgets."
-},
-{
-"name": "shadow-card",
-"value": "0 30px 60px -28px rgba(0,0,0,.95)",
-"usage": "Dashboard app tiles."
-},
-{
-"name": "shadow-float",
-"value": "0 6px 20px rgba(0,0,0,.4)",
-"usage": "Fast Pitch floating pill bars."
-},
-{
-"name": "shadow-pop",
-"value": "0 28px 70px rgba(0,0,0,.55)",
-"usage": "Menus and pop-up cards."
-},
-{
-"name": "shadow-lift",
-"value": "0 12px 26px rgba(0,0,0,.55)",
-"usage": "A piece being dragged in edit mode."
-},
-{
-"name": "glow-green",
-"value": "0 4px 14px rgba(5,229,175,.35)",
-"usage": "The green selected segment. Soft glows are fine; rings are not."
-}
-]
-},
-"size": {
-"tokens": [
-{
-"name": "hit",
-"value": "44px",
-"usage": "Minimum tap target; standard button and icon button."
-},
-{
-"name": "button-sm",
-"value": "38px",
-"usage": "Small buttons (38-40px)."
-},
-{
-"name": "button-lg",
-"value": "56px",
-"usage": "Full-width buttons (50-56px)."
-},
-{
-"name": "icon",
-"value": "24px",
-"usage": "Line icons, stroke 1.8, round caps, no fill."
-},
-{
-"name": "avatar",
-"value": "40px",
-"usage": "Profile photos in lists and the side bar."
-},
-{
-"name": "rail-width",
-"value": "76px",
-"usage": "iPad side bar width."
-},
-{
-"name": "rail-button",
-"value": "64px",
-"usage": "Width of a side bar page button."
-}
-]
-},
-"backdrop": {
-"tokens": [
-{
-"name": "blur-glass",
-"value": "blur(14px)",
-"usage": "Round glass buttons over photos."
-},
-{
-"name": "blur-float",
-"value": "blur(18px)",
-"usage": "Toasts and floating buttons."
-},
-{
-"name": "blur-sheet",
-"value": "blur(34px) saturate(1.4)",
-"usage": "Big sheets."
-}
-]
-},
-"easing": {
-"tokens": [
-{
-"name": "ease-snappy",
-"value": "cubic-bezier(.22,1,.36,1)",
-"usage": "Side bar, Fast Pitch, anything sliding in."
-},
-{
-"name": "ease-soft",
-"value": "cubic-bezier(.2,.8,.2,1)",
-"usage": "Dashboard, menus, cards."
-}
-]
-}
-},
-"css": "/* Smart Home Pros pieces, written from the app's own CSS (index.html, nav/shpnav.css, connect/poc/shp-poc.css, pitch/index.html).\n   Every value comes from tokens.json. No fill + border anywhere. */\nbody { margin: 0; font-family: var(--font-sans, \"Vivint Sans\", Helvetica, Arial, sans-serif); background: var(--bg, #000000); color: var(--text, #ffffff); -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none; }\n.shp-row { display: flex; flex-wrap: wrap; gap: var(--space-12, 12px); align-items: center; padding: var(--space-16, 16px); }\n.shp-col { display: flex; flex-direction: column; gap: var(--space-12, 12px); padding: var(--space-16, 16px); }\n.shp-note { font-size: 12px; color: var(--text-3, rgba(255,255,255,.45)); }\nsvg.ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }\n\n/* Buttons: always pills, never an outline on a fill */\n.shp-btn { font: inherit; border: 0; cursor: pointer; height: var(--hit, 44px); padding: 0 18px; border-radius: var(--radius-pill, 999px); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8, 8px); font-size: 15px; font-weight: 700; transition: transform .15s var(--ease-soft, cubic-bezier(.2,.8,.2,1)), filter .2s; }\n.shp-btn:active { transform: scale(.95); }\n.shp-btn-primary { background: var(--green, #05e5af); color: var(--on-accent, #000000); }\n.shp-btn-primary:active { filter: brightness(.9); }\n.shp-btn-secondary { background: var(--fill-2, rgba(255,255,255,.12)); color: var(--text, #ffffff); }\n.shp-btn-secondary:active { background: var(--fill-press, rgba(255,255,255,.2)); }\n.shp-btn-glass { background: var(--glass, rgba(255,255,255,.14)); color: var(--text, #ffffff); -webkit-backdrop-filter: var(--blur-glass, blur(14px)); backdrop-filter: var(--blur-glass, blur(14px)); }\n.shp-btn-text { background: none; color: var(--green, #05e5af); padding: 0 var(--space-8, 8px); }\n.shp-btn-lg { height: var(--button-lg, 56px); font-size: 18px; width: 100%; }\n.shp-btn-outline { background: none; color: var(--text, #ffffff); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.9); letter-spacing: .2em; text-transform: uppercase; font-size: 13px; height: 34px; }\n\n/* Icon buttons: 44px circles */\n.shp-ib { width: var(--hit, 44px); height: var(--hit, 44px); border: 0; border-radius: var(--radius-round, 50%); display: grid; place-items: center; cursor: pointer; background: var(--fill-2, rgba(255,255,255,.12)); color: var(--text, #ffffff); transition: transform .3s var(--ease-soft, cubic-bezier(.2,.8,.2,1)), background .2s; }\n.shp-ib:active { transform: scale(.9); background: var(--fill-press, rgba(255,255,255,.2)); }\n.shp-ib.glass { background: var(--glass, rgba(255,255,255,.14)); -webkit-backdrop-filter: var(--blur-glass, blur(14px)); backdrop-filter: var(--blur-glass, blur(14px)); }\n.shp-ib.green { background: var(--green, #05e5af); color: var(--on-accent, #000000); }\n.shp-ib svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }\n\n/* Tags and pills */\n.shp-tag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: var(--radius-pill, 999px); font-size: 12px; font-weight: 500; background: var(--fill-2, rgba(255,255,255,.12)); color: rgba(255,255,255,.9); }\n.shp-tag i { width: 6px; height: 6px; border-radius: 3px; background: var(--green, #05e5af); }\n.shp-tag.beta { height: 22px; padding: 0 8px; background: var(--lime, #dfff1a); color: var(--on-accent, #000000); font-weight: 700; letter-spacing: .06em; font-size: 11px; }\n.shp-tag.ann { height: 24px; background: var(--orange, #ff8736); color: #1a0a00; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }\n.shp-tag.role { height: 22px; background: var(--green-tint, rgba(5,229,175,.14)); color: var(--green, #05e5af); font-weight: 700; }\n\n/* Segmented control: Dashboard (green thumb) and Fast Pitch (grey thumb) */\n.shp-seg { position: relative; display: inline-flex; padding: 3px; border-radius: var(--radius-md, 15px); background: var(--fill-1, rgba(255,255,255,.06)); }\n.shp-seg button { position: relative; z-index: 1; height: var(--hit, 44px); min-width: 80px; padding: 0 12px; border: 0; border-radius: 11px; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--text-2, rgba(255,255,255,.72)); }\n.shp-seg button.on { background: var(--green, #05e5af); color: var(--on-accent, #000000); font-weight: 700; box-shadow: var(--glow-green, 0 4px 14px rgba(5,229,175,.35)); }\n.shp-seg.mono { background: var(--tile, #1c1c1c); box-shadow: var(--shadow-float, 0 6px 20px rgba(0,0,0,.4)); border-radius: var(--radius-pill, 999px); }\n.shp-seg.mono button { border-radius: var(--radius-pill, 999px); }\n.shp-seg.mono button.on { background: var(--selected, #3a3a3c); color: var(--text, #ffffff); box-shadow: none; }\n\n/* Fast Pitch tab bar */\n.shp-tabs { display: flex; gap: 28px; font-size: 15px; font-weight: 700; color: var(--text, #ffffff); }\n.shp-tabs span { position: relative; padding-bottom: 8px; }\n.shp-tabs span.on { color: var(--green, #05e5af); }\n.shp-tabs span.on::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 16px; height: 2px; margin-left: -8px; border-radius: 1px; background: var(--green, #05e5af); }\n\n/* App tile (Dashboard) */\n.shp-app { position: relative; overflow: hidden; width: 250px; height: 340px; border-radius: var(--radius-2xl, 30px); background: #161616; box-shadow: var(--shadow-card, 0 30px 60px -28px rgba(0,0,0,.95)); color: var(--text, #ffffff); }\n.shp-app .ph { position: absolute; inset: 0; background: center / cover no-repeat; }\n.shp-app .sh { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,.25) 58%, rgba(0,0,0,.8) 100%); }\n.shp-app .tx { position: absolute; left: 18px; right: 70px; bottom: 20px; }\n.shp-app .ey { display: block; font-size: 14px; font-weight: 700; }\n.shp-app .nm { display: block; font-size: 27px; font-weight: 700; letter-spacing: -.02em; line-height: 1.02; margin-top: 3px; }\n.shp-app .ln { display: block; font-size: 14px; line-height: 1.3; color: var(--text-2, rgba(255,255,255,.72)); margin-top: 6px; }\n.shp-app .go { position: absolute; right: 16px; bottom: 18px; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--glass, rgba(255,255,255,.14)); -webkit-backdrop-filter: var(--blur-glass, blur(14px)); backdrop-filter: var(--blur-glass, blur(14px)); }\n.shp-app .go svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }\n.shp-app .tag { position: absolute; top: 16px; right: 16px; }\n\n/* Widget (Dashboard) */\n.shp-widget { position: relative; width: 460px; padding: 20px; box-sizing: border-box; border-radius: var(--radius-2xl, 30px); background: linear-gradient(160deg, var(--widget-top, rgba(255,255,255,.09)), var(--widget-bottom, rgba(255,255,255,.035))); box-shadow: var(--shadow-tile, 0 14px 34px -16px rgba(0,0,0,.7)); }\n.shp-widget .wh { display: flex; align-items: center; gap: var(--space-8, 8px); height: 32px; font-size: 15px; font-weight: 500; }\n.shp-widget .wh svg { width: 15px; height: 15px; fill: none; stroke: var(--green, #05e5af); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }\n.shp-widget .wh .shp-ib { margin-left: auto; width: 32px; height: 32px; }\n.shp-widget .wh .shp-ib svg { stroke: var(--text, #ffffff); width: 15px; height: 15px; }\n.shp-widget .blocks { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8, 8px); margin-top: var(--space-12, 12px); }\n.shp-widget .blk { padding: var(--space-12, 12px); border-radius: 16px; background: var(--fill-1, rgba(255,255,255,.06)); }\n.shp-widget .blk small { display: block; font-size: 12px; color: var(--text-2, rgba(255,255,255,.72)); }\n.shp-widget .blk b { display: block; font-size: 18px; color: var(--green, #05e5af); margin-top: 2px; }\n\n/* Pop-up card */\n.shp-pop { width: 440px; padding: 24px; box-sizing: border-box; border-radius: var(--radius-2xl, 30px); background: var(--surface, #151515); box-shadow: var(--shadow-pop, 0 28px 70px rgba(0,0,0,.55)); }\n.shp-pop .ph { display: flex; align-items: center; gap: var(--space-12, 12px); }\n.shp-pop h3 { margin: 0; font-size: 26px; line-height: 1.15; font-weight: 700; }\n.shp-pop .ph .shp-ib { margin-left: auto; }\n.shp-pop p { margin: var(--space-12, 12px) 0 var(--space-16, 16px); font-size: 15px; line-height: 1.4; color: var(--text-2, rgba(255,255,255,.72)); }\n.shp-rows { display: flex; flex-direction: column; gap: var(--space-8, 8px); }\n.shp-rowi { display: flex; align-items: center; gap: var(--space-14, 14px); padding: var(--space-12, 12px); border-radius: 16px; background: var(--fill-1, rgba(255,255,255,.06)); }\n.shp-rowi .ii { width: 44px; height: 44px; flex: none; border-radius: 12px; display: grid; place-items: center; background: var(--green-tint, rgba(5,229,175,.14)); color: var(--green, #05e5af); }\n.shp-rowi b { display: block; font-size: 17px; font-weight: 700; }\n.shp-rowi small { display: block; font-size: 13px; color: var(--text-2, rgba(255,255,255,.72)); margin-top: 2px; }\n\n/* Grouped rows (settings / menus) */\n.shp-grp { width: 380px; border-radius: var(--radius-lg, 18px); background: var(--fill-1, rgba(255,255,255,.06)); overflow: hidden; }\n.shp-grp .r { display: flex; align-items: center; gap: var(--space-12, 12px); min-height: 52px; padding: 0 var(--space-16, 16px); font-size: 15px; font-weight: 500; }\n.shp-grp .r + .r { box-shadow: inset 0 1px 0 var(--line, rgba(255,255,255,.08)); }\n.shp-grp .r .v { margin-left: auto; color: var(--text-3, rgba(255,255,255,.45)); font-size: 14px; }\n.shp-sw { width: 51px; height: 31px; border-radius: 16px; background: var(--green, #05e5af); position: relative; margin-left: auto; }\n.shp-sw::after { content: ''; position: absolute; right: 2px; top: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); }\n.shp-sw.off { background: var(--fill-2, rgba(255,255,255,.12)); }\n.shp-sw.off::after { right: auto; left: 2px; }\n\n/* Side bar (iPads) */\n.shp-rail { width: var(--rail-width, 76px); height: 560px; background: var(--rail, #000000); display: flex; flex-direction: column; align-items: center; padding: 14px 0; box-sizing: border-box; }\n.shp-rail .rb { width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; color: rgba(255,255,255,.82); }\n.shp-rail .mid { margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }\n.shp-rail .ra { width: var(--rail-button, 64px); padding: 7px 0 6px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 5px; color: rgba(255,255,255,.66); }\n.shp-rail .ra span { font-size: 10.5px; font-weight: 700; line-height: 1; letter-spacing: -.01em; }\n.shp-rail .ra.on { color: var(--green, #05e5af); background: var(--green-tint, rgba(5,229,175,.14)); }\n.shp-rail .sep { width: 36px; height: 1px; background: rgba(255,255,255,.16); margin: 2px 0; }\n.shp-rail .me { width: 40px; height: 40px; border-radius: 50%; background: var(--green-tint, rgba(5,229,175,.14)); color: var(--green, #05e5af); display: grid; place-items: center; font-weight: 700; margin-bottom: 14px; }\n\n/* Toast */\n.shp-toast { display: inline-flex; align-items: center; gap: var(--space-12, 12px); padding: 10px 10px 10px 18px; border-radius: 16px; font-size: 15px; background: var(--toast, rgba(29,29,29,.86)); -webkit-backdrop-filter: var(--blur-float, blur(18px)); backdrop-filter: var(--blur-float, blur(18px)); }\n.shp-toast .tu { height: 38px; padding: 0 16px; border: 0; border-radius: 19px; font: inherit; font-size: 15px; font-weight: 700; color: var(--green, #05e5af); background: rgba(5,229,175,.16); }\n\n/* Ring (Door counter) */\n.shp-ring { position: relative; width: 88px; height: 88px; display: grid; place-items: center; }\n.shp-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }\n.shp-ring .v b { display: block; text-align: center; font-size: 28px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1; }\n.shp-ring .v small { display: block; text-align: center; font-size: 12px; color: var(--text-3, rgba(255,255,255,.45)); margin-top: 2px; }\n.shp-ringcap { text-align: center; font-size: 12px; font-weight: 500; color: var(--text-2, rgba(255,255,255,.72)); margin-top: 6px; }\n",
-"parts": [
-{
-"n": "Button",
-"md": "# Button\n\nButtons are always pills; the green primary button is the one thing the screen is for, used once per screen.\n\n- **Primary**: `green` fill, `on-accent` (black) text, 15px 700, 44px tall (`hit`). Full width: 56px (`button-lg`), 18px 700.\n- **Secondary**: `fill-2` fill, white text. Over a photo or video use `glass` with `blur-glass`.\n- **Text**: green words, no fill. For the quiet second choice under a big button (\"Send feedback\").\n- **Outline**: thin white outline, no fill, uppercase spaced text. Fast Recruit only (\"GUIDE\"). Outline-only is fine; never put an outline on a filled button.\n- Pressed: `scale(.95)` plus a slightly darker or lighter fill, 0.15s `ease-soft`.\n- Words: a short verb (\"Knock\", \"Let's go\"). No exclamation marks.\n\nFound in: `.pz-go`, `.pz-go2`, `.pz-alt` (connect/poc/shp-poc.css), story footer buttons (index.html), Fast Recruit header links.\n",
-"html": "<!-- @dsCard group=\"Actions\" height=150 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-col\">\n<div class=\"shp-row\" style=\"padding:0\"><button class=\"shp-btn shp-btn-primary\"><svg class=\"ic\" style=\"width:18px;height:18px\" viewBox=\"0 0 24 24\"><path d=\"M12 5v14M5 12h14\"/></svg> Knock</button><button class=\"shp-btn shp-btn-secondary\">Create an account</button><button class=\"shp-btn shp-btn-text\">Send feedback</button><button class=\"shp-btn shp-btn-outline\">Guide</button></div>\n<div style=\"width:420px\"><button class=\"shp-btn shp-btn-primary shp-btn-lg\">Let’s go</button></div>\n</div>\n</body>\n</html>\n"
-},
-{
-"n": "IconButton",
-"md": "# IconButton\n\nA 44px circle with one line icon: close, enlarge, call, go.\n\n- `fill-2` fill by default; `glass` (with `blur-glass`) when it sits over a photo or video; `green` with a black icon for the main action in a row (Who to call's phone).\n- Close (X) is always the top-right corner of a card.\n- Icons: 24px line icons (20px inside the button), stroke 1.8-2.2, round ends, no fill.\n- Pressed: `scale(.9)` and `fill-press`.\n\nFound in: `.sheet .x`, `.story .ib`, `.card .go` (index.html), `.fm-rb` (connect/forum.css).\n",
-"html": "<!-- @dsCard group=\"Actions\" height=90 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-row\"><button class=\"shp-ib\"><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button><button class=\"shp-ib\"><svg viewBox=\"0 0 24 24\"><path d=\"M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5\"/></svg></button><button class=\"shp-ib green\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2\"/></svg></button><div style=\"padding:6px;border-radius:20px;background:url(app/pitch/assets/home2.webp) center/cover\"><button class=\"shp-ib glass\"><svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\"/></svg></button></div></div>\n</body>\n</html>\n"
-},
-{
-"n": "SegmentedControl",
-"md": "# SegmentedControl\n\nTwo to four choices side by side; the chosen one slides under a thumb.\n\n- **Dashboard look**: `fill-1` track at `radius-md`, 44px buttons, the selected one `green` with black text and `glow-green`. The thumb slides in 0.45s `ease-soft`.\n- **Fast Pitch look** (monochrome on purpose): `tile` track, pill shape, `shadow-float`, the selected one `selected` grey with white text.\n- Labels are one or two words.\n\nTwo looks exist today; see Clean-ups if you want one.\n\nFound in: `.seg` (index.html), `#homeSeg`, `.hb3pill`, `#barRight.pnav` (pitch/index.html).\n",
-"html": "<!-- @dsCard group=\"Controls\" height=140 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-col\"><div class=\"shp-seg\"><button>Today</button><button class=\"on\">Week</button><button>Month</button></div>\n<div class=\"shp-seg mono\"><button class=\"on\">Tiles</button><button>3D Home</button><button>PreView</button></div></div>\n</body>\n</html>\n"
-},
-{
-"n": "TabBar",
-"md": "# TabBar\n\nA row of words that filters what is on screen; the chosen word turns green with a short green line under it.\n\n- 15px bold white words, 28px apart; the selected one `green` with a 16x2px `green` underline.\n- No fill and no box around the tabs.\n\nFound in: Fast Pitch's product filter (All / Sensors / Smart Home / Cameras).\n",
-"html": "<!-- @dsCard group=\"Controls\" height=70 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-row\"><div class=\"shp-tabs\"><span class=\"on\">All</span><span>Sensors</span><span>Smart Home</span><span>Cameras</span></div></div>\n</body>\n</html>\n"
-},
-{
-"n": "Tag",
-"md": "# Tag\n\nA small pill of one or two words that labels something; it is not a button.\n\n- 22-26px tall, `caption` text (12px), `radius-pill`, no outline.\n- **Beta**: `lime` fill, black bold text.\n- **Status**: `fill-2` fill with a 6px dot in the app's accent (\"Last used\").\n- **Announcement**: `orange` fill, dark text, uppercase.\n- **Role** (Forum \"Admin\"/\"Manager\"): `green-tint` fill, `green` text.\n\nFound in: `.card .last`, `.card .tag`, `.story .stxt .tg` (index.html), `.beta` in the Dashboard title.\n",
-"html": "<!-- @dsCard group=\"Status\" height=70 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-row\"><span class=\"shp-tag beta\">BETA</span><span class=\"shp-tag\"><i></i>Last used</span><span class=\"shp-tag\">pulse.vivint.com</span><span class=\"shp-tag ann\">New</span><span class=\"shp-tag role\">Admin</span></div>\n</body>\n</html>\n"
-},
-{
-"n": "AppTile",
-"md": "# AppTile\n\nThe Dashboard's big tile for one app: a photo or video, the app's accent word, its name and one line.\n\n- The photo fills the tile (`cover`) and fades to black from the bottom (`rgba(0,0,0,.8)`), never a hard edge.\n- Text bottom-left: accent word (14px 700, in the app's accent), name (`title-2`, 27px 700), one line (14px, `text-2`, up to 3 lines).\n- Round `glass` arrow bottom-right: a chevron for apps inside Smart Home Pros, a diagonal arrow for ones that open outside (Pulse, Conveyour). Pressed, it fills with the app's accent.\n- Optional tag top-right (\"Last used\", \"pulse.vivint.com\").\n- `radius-2xl` on iPads (22px on phones), `shadow-card`.\n- Accents never swap: green = Fast Pitch, lime = Fast Recruit, pink = Pulse, orange = Conveyour.\n\nWhat you provide: the photo or video, accent, eyebrow word, name, one line, inside or outside link.\nFound in: `.card` (index.html).\n",
-"html": "<!-- @dsCard group=\"Dashboard\" height=380 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-row\" style=\"flex-wrap:nowrap\"><div class=\"shp-app\"><div class=\"ph\" style=\"background-image:url(app/pitch/assets/home2.webp)\"></div><div class=\"sh\"></div><div class=\"tx\"><span class=\"ey\" style=\"color:var(--green, #05e5af)\">Sell</span><span class=\"nm\">Fast Pitch</span><span class=\"ln\">Win the door. Build the package.</span></div><div class=\"go\"><svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\"/></svg></div></div><div class=\"shp-app\"><div class=\"ph\" style=\"background-image:url(app/connect/recruit_ho.jpg)\"></div><div class=\"sh\"></div><div class=\"tx\"><span class=\"ey\" style=\"color:var(--lime, #dfff1a)\">Recruit</span><span class=\"nm\">Fast Recruit</span><span class=\"ln\">Show them the opportunity.</span></div><div class=\"go\"><svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\"/></svg></div></div><div class=\"shp-app\"><div class=\"ph\" style=\"background-image:url(app/connect/pulse_reps.jpg)\"></div><div class=\"sh\"></div><span class=\"shp-tag tag\">pulse.vivint.com</span><div class=\"tx\"><span class=\"ey\" style=\"color:var(--pink, #ff66cc)\">Track</span><span class=\"nm\">Pulse</span><span class=\"ln\">Your numbers, your team, the leaderboard.</span></div><div class=\"go\"><svg viewBox=\"0 0 24 24\"><path d=\"M7 17L17 7M9 7h8v8\"/></svg></div></div><div class=\"shp-app\"><div class=\"ph\" style=\"background-image:url(app/connect/conveyour.jpg)\"></div><div class=\"sh\"></div><span class=\"shp-tag tag\">Video library</span><div class=\"tx\"><span class=\"ey\" style=\"color:var(--orange, #ff8736)\">Train</span><span class=\"nm\">Conveyour</span><span class=\"ln\">Every training video, any time.</span></div><div class=\"go\"><svg viewBox=\"0 0 24 24\"><path d=\"M7 17L17 7M9 7h8v8\"/></svg></div></div></div>\n</body>\n</html>\n"
-},
-{
-"n": "Widget",
-"md": "# Widget\n\nA Dashboard card that shows one thing at a glance (Door counter, Calendar, Who to call, Resources, Forum).\n\n- Fill: a soft gradient from `widget-top` to `widget-bottom` at 160deg, `radius-2xl`, `shadow-tile`. No outline.\n- Header: a 15px green line icon, the name (15px 500), and a round enlarge button top-right.\n- Inside: `fill-1` blocks at 16px corners; numbers or names in `green`.\n- Widgets sit in a 2-column grid with `--gap` between them; edit mode (hold) lets people drag, resize and remove them.\n\nFound in: `.wg` (index.html), `connect/doors.css`.\n",
-"html": "<!-- @dsCard group=\"Dashboard\" height=230 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-row\"><div class=\"shp-widget\"><div class=\"wh\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2\"/></svg>Who to call<button class=\"shp-ib\"><svg viewBox=\"0 0 24 24\"><path d=\"M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5\"/></svg></button></div>\n<div class=\"blocks\"><div class=\"blk\"><small>Rep support</small><b>1Stop</b></div><div class=\"blk\"><small>In a home</small><b>Account Creation</b></div><div class=\"blk\"><small>Post sale</small><b>SOS</b></div></div></div></div>\n</body>\n</html>\n"
-},
-{
-"n": "Ring",
-"md": "# Ring\n\nA progress ring with a big number in the middle, for counts against a goal (Door counter).\n\n- Thick grey track, progress in an accent with round ends (green for doors, lime for installs, white for upgrades).\n- Number in the middle (`number` style, tabular figures), \"/ goal\" under it in `text-3`, the name under the ring.\n- Tap the ring to set its goal.\n\nFound in: `.dt-ring` (connect/doors.css).\n",
-"html": "<!-- @dsCard group=\"Dashboard\" height=150 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-row\" style=\"gap:24px\"><div><div class=\"shp-ring\"><svg viewBox=\"0 0 88 88\"><circle cx=\"44\" cy=\"44\" r=\"38\" fill=\"none\" stroke=\"#2a2a2a\" stroke-width=\"8\"/><circle cx=\"44\" cy=\"44\" r=\"38\" fill=\"none\" stroke=\"#05e5af\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-dasharray=\"167.1 238.8\"/></svg><div class=\"v\"><b>42</b><small>/ 60</small></div></div><div class=\"shp-ringcap\">Doors</div></div><div><div class=\"shp-ring\"><svg viewBox=\"0 0 88 88\"><circle cx=\"44\" cy=\"44\" r=\"38\" fill=\"none\" stroke=\"#2a2a2a\" stroke-width=\"8\"/><circle cx=\"44\" cy=\"44\" r=\"38\" fill=\"none\" stroke=\"#dfff1a\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-dasharray=\"179.1 238.8\"/></svg><div class=\"v\"><b>3</b><small>/ 4</small></div></div><div class=\"shp-ringcap\">Installs</div></div><div><div class=\"shp-ring\"><svg viewBox=\"0 0 88 88\"><circle cx=\"44\" cy=\"44\" r=\"38\" fill=\"none\" stroke=\"#2a2a2a\" stroke-width=\"8\"/><circle cx=\"44\" cy=\"44\" r=\"38\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-dasharray=\"119.4 238.8\"/></svg><div class=\"v\"><b>1</b><small>/ 2</small></div></div><div class=\"shp-ringcap\">Upgrades</div></div></div>\n</body>\n</html>\n"
-},
-{
-"n": "PopupCard",
-"md": "# PopupCard\n\nA card over whatever is open: the Tools (Calendar, Contacts, Forum, Door counter), Settings and one-time notices.\n\n- `surface` fill, `radius-2xl`, `shadow-pop`, over a `scrim` (the Dashboard uses `.7` black plus `blur(8px)`).\n- Smaller than the screen (`--tlm` margin), so the app shows around it. A tap on the dim edge, or the X top-right, closes it.\n- Title `title-3` (26px 700). Rows inside are `fill-1` blocks with a 44px `green-tint` icon square, a bold line and a `text-2` line.\n- At most one green primary button, full width, at the bottom.\n- On an upright iPhone it slides up from the bottom as a sheet.\n- Pinch in closes the Contacts / Calendar / Forum cards.\n\nFound in: beta welcome (connect/poc/shp-poc.js), `.wov.tool`, `.mc-pn`, `.fm-pn`, `.sheet .panel`.\n",
-"html": "<!-- @dsCard group=\"Overlays\" height=560 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-row\" style=\"background:rgba(0,0,0,.7);min-height:540px;justify-content:center\"><div class=\"shp-pop\"><div class=\"ph\"><h3>Welcome to the beta</h3><button class=\"shp-ib\"><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button></div>\n<p><span class=\"shp-tag beta\">BETA</span> Smart Home Pros is made by sales reps, for sales reps.</p><div class=\"shp-rows\"><div class=\"shp-rowi\"><div class=\"ii\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><path d=\"M8 9a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0zM12 9v9M4 13h4M16 13h4M5 7l3 2M19 7l-3 2M5 19l3-2M19 19l-3-2\"/></svg></div><div><b>Expect a few bugs</b><small>This is a test version, so some things may break.</small></div></div><div class=\"shp-rowi\"><div class=\"ii\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><path d=\"M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5\"/></svg></div><div><b>Things will change</b><small>Features may look or work differently by launch.</small></div></div><div class=\"shp-rowi\"><div class=\"ii\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><path d=\"M4 20l1.5-4A8 8 0 1 1 9 19.5z\"/></svg></div><div><b>Your feedback builds it</b><small>Found a bug or have an idea? Send it from Feedback in the menu.</small></div></div></div>\n<div style=\"margin-top:16px\"><button class=\"shp-btn shp-btn-primary shp-btn-lg\">Let’s go</button></div><div style=\"text-align:center;margin-top:8px\"><button class=\"shp-btn shp-btn-text\">Send feedback</button></div></div></div>\n</body>\n</html>\n"
-},
-{
-"n": "GroupedRows",
-"md": "# GroupedRows\n\nA rounded block of settings or list rows, like the iPhone Settings app.\n\n- `fill-1` block at `radius-lg`; rows at least 52px tall with 16px side padding, 15px 500 text.\n- Rows are split by a `line` divider (a divider line, not a border around the block).\n- Values on the right in `text-3`; switches are green when on, `fill-2` when off.\n\nFound in: `.sheet .grp` (index.html), Settings and menus.\n",
-"html": "<!-- @dsCard group=\"Lists\" height=190 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-row\"><div class=\"shp-grp\"><div class=\"r\">Look<span class=\"v\">Dark</span></div><div class=\"r\">Open on launch<span class=\"v\">Last used</span></div><div class=\"r\">Download updates automatically<span class=\"shp-sw\"></span></div><div class=\"r\">Morning summary<span class=\"shp-sw off\"></span></div></div></div>\n</body>\n</html>\n"
-},
-{
-"n": "SideBar",
-"md": "# SideBar\n\nThe black bar down the left edge on iPads that moves between the Dashboard, the apps and the Tools.\n\n- `rail` black, `rail-width` 76px. Top: hide/show, Back (only when there is somewhere to go back to), the download ring. Middle: page buttons. Bottom: your photo (Settings) and the menu button.\n- Page buttons: 64px wide, 24px line icon over a 10.5px **700** name, white at 66%. The current one is `green` on `green-tint`. A thin line sits under Dashboard.\n- Hold an icon 2s to edit (wiggle, drag, remove). More lists what was taken off.\n- It must be pixel-identical in every app, every frame, both orientations, open and hidden. Never restyle it without `tools/railcheck.py`.\n- Phones have no side bar; they keep the corner menu.\n\nFound in: `nav/shpnav.js`, `nav/shpnav.css` (`.shpn-rail`, `.shpn-ra`, `.shpn-rb`).\n",
-"html": "<!-- @dsCard group=\"Navigation\" height=580 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-row\" style=\"padding:10px\"><div class=\"shp-rail\"><div class=\"rb\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><rect x=\"3.5\" y=\"4.5\" width=\"17\" height=\"15\" rx=\"3\"/><path d=\"M9.5 4.5v15\"/></svg></div><div class=\"rb\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><path d=\"M15 6l-6 6 6 6\"/></svg></div>\n<div class=\"mid\"><div class=\"ra on\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"4\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"13\" y=\"4\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"4\" y=\"13\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"13\" y=\"13\" width=\"7\" height=\"7\" rx=\"2\"/></svg><span>Dashboard</span></div><div class=\"sep\"></div><div class=\"ra\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><path d=\"M13 3L5 14h6l-1 7 8-11h-6z\"/></svg><span>Pitch</span></div><div class=\"ra\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 7M21 20a6 6 0 0 0-4-5.6\"/></svg><span>Recruit</span></div><div class=\"ra\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><path d=\"M3 12h6M14 12h7M17.5 8.5v7\"/></svg><span>Counter</span></div><div class=\"ra\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><path d=\"M5 12h.01M12 12h.01M19 12h.01\" stroke-width=\"3\"/></svg><span>More</span></div></div>\n<div class=\"me\">O</div><div class=\"rb\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><path d=\"M4 7h16M4 12h16M4 17h16\"/></svg></div></div></div>\n</body>\n</html>\n"
-},
-{
-"n": "Toast",
-"md": "# Toast\n\nA short message at the bottom centre that goes away on its own, with an optional green Undo.\n\n- `toast` fill (`rgba(29,29,29,.86)`) with `blur-float`, 16px corners, 15px text.\n- Undo: green text on a light green pill.\n- Slides up 20px and fades in, 0.3-0.4s `ease-soft`.\n\nFound in: `.toast` (index.html), `.shpn-toast` (nav/shpnav.css).\n",
-"html": "<!-- @dsCard group=\"Overlays\" height=90 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-row\"><div class=\"shp-toast\">Entry deleted<button class=\"tu\">Undo</button></div></div>\n</body>\n</html>\n"
-}
-]
+ "readme": "# Smart Home Pros design system\n\nThe look and rules of the Smart Home Pros app (Dashboard, Fast Pitch, Fast Recruit, the Tools and the iPad side bar),\nwritten down from what is already built in ethvz/SmartHomePros at d07f4c0 (v12.14.6, Dec 15 2026). The repository's\n`DESIGN.md` is the source of truth; this page mirrors it with live swatches and pieces.\n\n**How to use it:** start any design request with \"Follow DESIGN.md\". Take colours, text sizes, corners, shadows and\npieces from here; if something new is truly needed, add it here in the same change.\n\n\n\n## 1. The rules (Ethan's, never break)\n\n1. **App, not a website.** No text selection, image dragging, long-press callouts, browser zoom or rubber banding\n   (`overscroll-behavior: none` everywhere). Every page carries the shared `appLock` block.\n2. **Always dark.** `color-scheme: dark only` on every page; the iPhone/iPad light or dark setting never changes the\n   look. The Dashboard has its own Light look (Settings > Look), the only light surface in the app.\n3. **Never a fill and a border together.** A filled shape (button, pill, tile, card, label, menu) has no outline or\n   thin ring. Outline-only shapes are fine. Soft glow halos are fine. Allowed exceptions: story rings, drawn phone\n   bezels, table divider lines, rail dots whose dark fill only masks the line behind them.\n4. **Nothing overlaps.** If a new piece lands on an occupied spot, move the old piece to a clean spot.\n5. **Photos fade, never crop hard.** A photo ends in a gradient fade into the background, never a hard crop line.\n   (Fast Recruit has one more rule: no top or bottom fades over the whole screen; fix footer overlaps by layout.)\n6. **Same spot everywhere.** Headlines, titles and Highlights tiles sit in the same place on every product page, per\n   screen size. A piece that exists in two apps sits in the same place in both.\n7. **Few words, more graphics.** Short labels, plain words, no training needed. Premium feel, smooth motion.\n8. **Brand.** Vivint Sans only (plus Duster for Fast Recruit's home headline). Vivint green and lime. No solar\n   panels or solar products anywhere (the admin-only \"Vs Solar\" recruiting placeholder is the one exception).\n9. **Side bar is sacred.** It is pixel-identical in the Dashboard, Fast Pitch and Fast Recruit on every frame, in\n   both orientations, open and hidden. `tools/railcheck.py` blocks any push that breaks it.\n10. **Check every size.** iPad landscape 1180x820 and portrait 820x1180 (bar open and hidden), iPhone 390x844, and\n    the opened iPhone Duo (sideways 859x604, upright 604x859 with a ~62pt status bar: no taps in that band).\n11. **Hidden means gone.** Anything switched off for a person (Admin > Permissions) is not there at all: no lock,\n    grey, gap or hint. Admin-only features never show to reps and managers.\n12. **One exception to the brand colours:** the Bird's-eye view \"you are here\" dot is blue (`#1a8cff`, like Maps),\n    with a soft pulse and no ring.\n13. **Buttons stay still.** Picking an option in a menu, toggle, tab row or list never changes the size or position of that menu's\n   buttons (Ethan, 2026-12-28). Mark the pick with colour only: no bolder text, no label that changes length, no check mark or badge\n   that pushes the words. Keep room for them from the start, and let a scroll bar never move the page.\n\n## 2. Colours\n\nAll colours are written as they are in the code. In CSS the brand colours live as RGB triplets so they can take any\nopacity: Dashboard `--g: 5, 229, 175` and `--y: 223, 255, 26`, used as `rgb(var(--g))` and `rgba(var(--g), .16)`.\n\n### Brand\n\n| Token | Value | Use it for |\n|---|---|---|\n| `green` | `#05e5af` / `rgb(5,229,175)` | Vivint green. The main action button, the selected item (side bar, tabs, today), links, Fast Pitch's accent (\"Sell\"). Text on it is black. |\n| `green-deep` | `#009676` / `rgb(0,150,118)` | Green text and icons on the Dashboard's Light look (plain green is too pale on white). |\n| `green-tint` | `rgba(5,229,175,.14)` | The soft green behind a selected side bar button or menu row (text on it is `green`). |\n| `lime` | `#dfff1a` / `rgb(223,255,26)` | Fast Recruit's accent (\"Recruit\"), the Beta pill, highlights. Text on it is black. |\n| `pink` | `#ff66cc` / `rgb(255,102,204)` | Pulse's accent (\"Track\"). |\n| `orange` | `#ff8736` / `rgb(255,135,54)` | Conveyour's accent (\"Train\"), announcement tags. Also the Smart Hub's \"armed\" colour in Fast Pitch. |\n| `here-blue` | `#1a8cff` | Bird's-eye view location dot only. Never anywhere else. |\n\nThe four app accents always pair with the same app: green = Fast Pitch, lime = Fast Recruit, pink = Pulse,\norange = Conveyour. They colour the small word above an app's name and the round arrow when pressed.\n\n### Surfaces and text (dark, the default)\n\n| Token | Value | Use it for |\n|---|---|---|\n| `bg` | `#000000` | Page background in every app; the side bar. |\n| `surface` | `#151515` | Menus and pop-up cards (`--m-bg`). |\n| `tile` | `#1c1c1c` | Fast Pitch tiles, floating pill bars, segmented control backs. |\n| `control` | `#262626` | Solid buttons in Fast Pitch (no glass). |\n| `selected` | `#3a3a3c` | The selected segment in Fast Pitch's grey controls. |\n| `fill-1` | `rgba(255,255,255,.06)` | Grouped rows and small tiles inside a card or menu. |\n| `fill-2` | `rgba(255,255,255,.12)` | Round icon buttons, secondary buttons, chips. Pressed: `.2`. |\n| `glass` | `rgba(255,255,255,.14)` + `blur(14px)` | Round buttons that sit over photos and video. |\n| `widget` | gradient `rgba(255,255,255,.09)` to `.035` at 160deg | Dashboard widget cards. |\n| `line` | `rgba(255,255,255,.08)` | Divider lines only (never a border around a filled shape). |\n| `text` | `#ffffff` | Titles and main text. |\n| `text-2` | `rgba(255,255,255,.72)` | Supporting lines (an app tile's one-liner). |\n| `text-3` | `rgba(255,255,255,.45)` | Small labels, hints, empty states. Fast Pitch uses `#8e8e93` for the same job. |\n| `scrim` | `rgba(0,0,0,.5)`, `.7` + `blur(8px)` behind sheets | The dim behind a pop-up. |\n| `danger` | `#ff453a` (dark), `#d64234` (light) | Delete, errors, \"remove\". |\n\n### Dashboard Light look\n\nLight is a Dashboard-only setting (`shpc_theme`, `html.lt`). Background `#f2f4f7`, cards `#ffffff`, text\n`rgb(14,18,22)` (`#0e1216`), text-2 `rgba(14,18,22,.66)`, text-3 `rgba(14,18,22,.46)`, fills\n`rgba(14,18,22,.04 / .07 / .1)`, green text `green-deep`. The side bar stays black.\n\n## 3. Type\n\n**Vivint Sans** everywhere (files in `pitch/assets/fonts/`: Light 300, Regular 400, Medium 500, Bold 700; Fast\nRecruit also bundles Thin, Air, Black and italics). Stack: `'Vivint Sans', Helvetica, Arial, sans-serif`.\n**Duster** is only for Fast Recruit's home headline (\"NOT LIKE US\", white, tight lines).\n\nUse weights **400, 500 and 700 only**. Weight 600 is used about 260 times today, but each app maps it to a\ndifferent font file (Medium in Fast Pitch and Fast Recruit, Bold on the Dashboard), so it looks different per app.\nSide bar text is always 700 for that reason.\n\n| Style | Size / line height | Weight | Where |\n|---|---|---|---|\n| `display` | 60-76px, uppercase, tight | 700 | Fast Recruit section headlines |\n| `title-1` | 30px (26-38px, grows with the screen) / 1.0, -0.02em | 700 | Dashboard \"Smart Home Pros\" title |\n| `title-2` | 27px (22-32px) / 1.02, -0.02em | 700 | App tile names, page titles |\n| `title-3` | 26px / 1.15 | 700 | Pop-up card titles (\"Welcome to the beta\") |\n| `number` | 32px, tabular numbers, -0.02em | 700 | Big counts (Door counter rings) |\n| `headline` | 17px / 1.3 | 700 | Row titles, card headings |\n| `button-lg` | 18px | 700 | Full-width buttons (56px tall) |\n| `body` | 15px / 1.35 | 400-500 | Main text, buttons, toasts |\n| `sub` | 14px / 1.3 | 500 | Supporting lines (`text-2`) |\n| `footnote` | 13px / 1.3 | 500 | Small notes, row details |\n| `caption` | 12px | 500 | Tags, pills, timestamps |\n| `eyebrow` | 12px, uppercase, 0.1em | 700 | Small section labels (`text-3`) |\n| `rail` | 10.5px / 1, -0.01em | 700 | Side bar button names |\n\nSizes in the Dashboard grow with the screen through `clamp()` (for example `clamp(22px, 3.1vmin, 32px)`); the\ntable gives the iPad value. Fast Pitch draws on a fixed design canvas that is scaled to fit the screen, so its\npixel values are canvas pixels (the canvas is shown at about 0.8x on a 1180-wide iPad).\n\n## 4. Spacing and sizes\n\nSpacing steps in use: **4, 6, 8, 10, 12, 14, 16, 24, 36 px**. Most gaps are 8, 10 or 12.\n\n- Page edge: `--pad: clamp(16px, 3vmin, 36px)`; grid gap `--gap: clamp(10px, 1.8vmin, 18px)`.\n- Tap targets are at least **44 x 44px**. Buttons: small 38-40px, standard 44px, big 50-56px.\n- Icons 24px, stroke 1.8, round caps and joins, no fill (the side bar's set).\n- Avatar 40px. Side bar 76px wide, its buttons 64px wide with 24px icons.\n- Always add the safe areas (`env(safe-area-inset-*)`) at the screen edges.\n\n## 5. Corners\n\n| Token | Value | Use it for |\n|---|---|---|\n| `radius-sm` | 10-11px | Small chips, inner segment thumb |\n| `radius-md` | 14-16px | Segmented control, toast, side bar buttons |\n| `radius-lg` | 18px | Grouped row blocks inside cards and menus |\n| `radius-xl` | 22px | App tiles and widgets on phones; Fast Pitch tiles (20.5 canvas px) |\n| `radius-2xl` | 30px | App tiles and widgets on iPads (`clamp(20-22px, ..., 30px)`), pop-up cards |\n| `radius-3xl` | 36px | Big sheets (`clamp(24px, 3.6vmin, 36px)`) |\n| `pill` | 999px or half the height | Buttons, pills, tags |\n| `round` | 50% | Icon buttons, avatars |\n\nButtons are always pills. Cards get rounder as the screen grows.\n\n## 6. Shadows, glass and glow\n\n| Token | Value | Use it for |\n|---|---|---|\n| `shadow-tile` | `0 14px 34px -16px rgba(0,0,0,.7)` | Dashboard widgets |\n| `shadow-card` | `0 30px 60px -28px rgba(0,0,0,.95)` | Dashboard app tiles |\n| `shadow-float` | `0 6px 20px rgba(0,0,0,.4)` | Fast Pitch floating pill bars |\n| `shadow-pop` | `0 28px 70px rgba(0,0,0,.55)` | Menus and pop-up cards |\n| `shadow-lift` | `0 12px 26px rgba(0,0,0,.55)` | A piece being dragged (edit mode) |\n| `glow-green` | `0 4px 14px rgba(5,229,175,.35)` | The green selected segment |\n\nGlass (blur behind): `blur(14px)` for round buttons over photos, `blur(18px)` for toasts and floating buttons,\n`blur(34px) saturate(1.4)` for big sheets. Fast Pitch is deliberately monochrome: no glass, no coloured glows.\n\n## 7. Motion\n\n- **Snappy** `cubic-bezier(.22,1,.36,1)`: side bar, Fast Pitch, anything that slides in.\n- **Soft** `cubic-bezier(.2,.8,.2,1)`: Dashboard, menus, cards (`--ease`, `--m-ease`).\n- Press: shrink to `scale(.9)` (icon buttons) or `.95` (big buttons) in 80-150ms, with the fill a step lighter.\n- Quick changes 0.15-0.25s; moves and opens 0.35-0.45s; the side bar menu unrolls in 0.36s (clip-path reveal).\n- Animate only `transform` and `opacity`. Respect \"reduce motion\" (animations drop to 0.01s).\n\n## 8. The pieces\n\nEach piece below exists in the app today. Reuse it before making a new one.\n\n- **Primary button.** Green pill, black text 15px 700 (or 18px 700 and 56px tall full width). Pressed:\n  `scale(.95)`, slightly darker. One per screen. (`.pz-go`, `.pz-go2`, \"Let's go\", \"+ Knock\".)\n- **Secondary button.** `fill-2` pill, white text. Over photos: `glass`. (`.pz-alt`, story footer buttons.)\n- **Text button.** Green text, no fill (\"Send feedback\").\n- **Outline button.** Thin white outline, no fill, uppercase spaced text. Fast Recruit only (\"GUIDE\").\n- **Icon button.** 44px circle, `fill-2` (or `glass` over photos), 24px line icon. Close (X) is always top right.\n- **Tag / pill.** 24-26px tall, `caption` text. Beta = lime with black text. Status pill = `fill-2` with a 6px\n  coloured dot. Announcement tag = orange with dark text, uppercase.\n- **Segmented control.** Dashboard: `fill-1` track, green thumb with `glow-green`, 44px tall. Fast Pitch: `tile`\n  track, `selected` thumb, white text.\n- **Tab bar (Fast Pitch).** Words in a row, the selected one green with a short green underline.\n- **App tile (Dashboard).** Photo or video that fills the tile, a dark gradient from the bottom (never a hard edge),\n  then the accent word (\"Sell\"), the name (`title-2`), one line (`text-2`) and a round `glass` arrow at the bottom\n  right that fills with the app's accent when pressed. `radius-2xl`, `shadow-card`.\n- **Widget (Dashboard).** `widget` gradient card, `radius-2xl`, `shadow-tile`. Header: 15px green line icon + name\n  (15px 500), round enlarge button top right. Contents use `fill-1` blocks.\n- **Pop-up card (Tools, Settings, Beta welcome).** `surface` card, `radius-2xl`, `shadow-pop`, over a `scrim`.\n  Smaller than the screen (`--tlm` margin), close X top right, a tap on the dim edge closes it. Rows inside are\n  `fill-1` blocks at `radius-lg`, each with a 44px icon square in `green-tint`. On an upright iPhone it becomes a\n  sheet from the bottom.\n- **Menu.** Square panel that unrolls out of the side bar (`surface`, full height), rows of icon + label; the menu\n  button's three lines turn into an X while it is open.\n- **Side bar (iPads).** Black, 76px, down the left edge. Top: hide/show, Back, download ring. Middle: page buttons\n  (24px icon over a 10.5px bold name, `text` at 66%); the current one is green on `green-tint`. Bottom: your photo\n  (Settings) and the menu button. Never restyle it without railcheck.\n- **Toast.** Bottom centre, `rgba(29,29,29,.86)` + `blur(18px)`, `radius-md`, 15px text, an optional green \"Undo\".\n- **List rows / grouped rows.** `fill-1` block at `radius-lg`, rows 44px+ tall, divider `line` between rows.\n- **Ring (Door counter).** Thick grey track, coloured progress, big `number` in the middle, `caption` under it.\n\n## 9. Photos and video\n\n- Photos fill their frame (`cover`) and fade into the background with a gradient; text over a photo sits on a\n  bottom gradient from transparent to `rgba(0,0,0,.8-.88)`.\n- Fast Recruit section photos fill the iPad screen with no black fades; the only shade is behind the open section\n  menu.\n- Product renders sit on `tile` grey with their name under them in `footnote` size.\n- Never show solar panels.\n\n## 10. For the Pulse port and the native app\n\n- Use the token names in this file. In CSS they become custom properties (`--green`, `--surface`, `--radius-xl`);\n  in Swift they become a `Color`/`Font` set with the same names.\n- Keep data behind `SHPData`; keep relative paths; keep offline working from bundled files.\n\n## Open items\n\n\n- **Division brands (Evolution etc.).** If a division has its own brand colours (for example a red, black, white\n  and greys look for Evolution), add them here as a separate palette used only on that division's pieces.\n",
+ "cleanups": "# Clean-ups\n\nThese are real inconsistencies found while writing this down. None are bugs reps would notice today, but fixing\nthem makes new screens faster and the Pulse/native ports simpler.\n\n1. **Too many near-black greys.** Dark cards and panels use at least 12 greys between `#111111` and `#2c2c2e`\n   (`#111`, `#121212`, `#141414`, `#151515`, `#161616`, `#191919`, `#1c1c1c`, `#1c1c1e`, `#1d1d1f`, `#202020`, ...).\n   Suggest three: `surface #151515`, `tile #1c1c1c`, `control #262626`.\n2. **Two Vivint greens.** Fast Pitch also uses `#1bfba5` (\"mint\", 26 places) and `#1fae6b` beside `#05e5af`.\n   Suggest `#05e5af` everywhere.\n3. **Nine different reds** for errors and delete (`#ff453a`, `#ff3b30`, `#ff5a4f`, `#ff7062`, `#ff786e`, `#cd2828`, ...).\n   Suggest one `danger` per look.\n4. **Weight 600 looks different per app** (Medium in Fast Pitch/Recruit, Bold on the Dashboard). Suggest 500 or\n   700 only.\n5. **About 40 text sizes**, including half sizes (10.5, 11.5, 12.5, 13.5, 14.5, 15.5). Suggest the 13-step scale\n   in section 3.\n6. **Each app names its colours differently**: Dashboard `--g`/`--y`, Fast Pitch `--vg`/`--mint`, Fast Recruit\n   `--accent`/`--acr`, side bar `--shpn-g`, menus `--m-*`, Forum `--f*`, search `--s*`. Suggest one shared\n   `nav/tokens.css` that every page loads, with the names in this file.\n7. **Muted text has two looks**: `rgba(255,255,255,.45-.55)` on the Dashboard and Apple grey `#8e8e93` in Fast Pitch.\n8. **Light look card ring.** The Dashboard's Light cards (`--lt-card`) start with a 1px ring around a filled card,\n   which is a fill plus a thin ring (rule 3). Suggest a soft shadow only.\n9. **Contrast on the Light look.** Green text `#009676` on `#f2f4f7` is 3.4:1 and light `text-3` is 3.1:1; small\n   text needs 4.5:1. Suggest a darker green (about `#007a60`) for small green text in Light.\n10. **Two segmented control looks** (green thumb on the Dashboard, grey thumb in Fast Pitch). Fine if Fast Pitch's\n    monochrome look is on purpose; worth a decision.\n11. **About 30 corner sizes** (2, 3, 4, ... 40px). Suggest the 8 in section 5.\n12. **Many easing curves** (12+). Suggest Snappy and Soft only.\n\n",
+ "tokens": {
+  "name": "Smart Home Pros",
+  "version": 1,
+  "meta": {
+   "source": "github",
+   "repo": "ethvz/SmartHomePros",
+   "ref": "main@d07f4c0",
+   "paths": {
+    "tokens": [
+     "index.html",
+     ":root",
+     "nav/shpnav.css",
+     "pitch/index.html",
+     "recruit/src/index.src.html",
+     "connect/poc/shp-poc.css",
+     "connect/forum.css"
+    ],
+    "fonts": [
+     "pitch/assets/fonts/"
+    ],
+    "docs": [
+     "DESIGN.md",
+     "CLAUDE.md"
+    ]
+   },
+   "synced": "2026-12-15"
+  },
+  "color": {
+   "themes": [
+    {
+     "id": "dark",
+     "name": "Dark (default)"
+    },
+    {
+     "id": "light",
+     "name": "Dashboard Light"
+    }
+   ],
+   "tokens": [
+    {
+     "name": "green",
+     "value": {
+      "dark": "#05e5af",
+      "light": "#05e5af"
+     },
+     "usage": "Vivint green. Main action button, selected item (side bar, tabs, today), links on dark, Fast Pitch accent. Text on it: on-accent (black). 12.8:1 on bg."
+    },
+    {
+     "name": "green-deep",
+     "value": {
+      "dark": "#009676",
+      "light": "#009676"
+     },
+     "usage": "Green text and icons on the Dashboard Light look. Only 3.4:1 on light bg: fine for icons and 24px+ text, too pale for small text (see Clean-ups)."
+    },
+    {
+     "name": "green-tint",
+     "value": {
+      "dark": "rgba(5,229,175,.14)",
+      "light": "rgba(5,229,175,.13)"
+     },
+     "usage": "Soft green behind a selected side bar button or menu row, and behind the icon squares in pop-up cards. Text on it: green."
+    },
+    {
+     "name": "lime",
+     "value": {
+      "dark": "#dfff1a",
+      "light": "#dfff1a"
+     },
+     "usage": "Fast Recruit accent, the Beta pill, highlights. Text on it: on-accent (black, 18:1)."
+    },
+    {
+     "name": "pink",
+     "value": {
+      "dark": "#ff66cc",
+      "light": "#ff66cc"
+     },
+     "usage": "Pulse accent (the word Track, the pressed arrow). 8:1 on bg."
+    },
+    {
+     "name": "orange",
+     "value": {
+      "dark": "#ff8736",
+      "light": "#ff8736"
+     },
+     "usage": "Conveyour accent (Train), announcement tags, Smart Hub armed colour in Fast Pitch. 8.8:1 on bg."
+    },
+    {
+     "name": "here-blue",
+     "value": {
+      "dark": "#1a8cff",
+      "light": "#1a8cff"
+     },
+     "usage": "Bird's-eye view 'you are here' dot only (Ethan's one exception to brand colours). Never anywhere else."
+    },
+    {
+     "name": "danger",
+     "value": {
+      "dark": "#ff453a",
+      "light": "#d64234"
+     },
+     "usage": "Delete, errors, remove. 6.2:1 on dark bg, 4.1:1 on light bg."
+    },
+    {
+     "name": "on-accent",
+     "value": {
+      "dark": "#000000",
+      "light": "#000000"
+     },
+     "usage": "Text and icons on green, lime and other bright fills."
+    },
+    {
+     "name": "bg",
+     "value": {
+      "dark": "#000000",
+      "light": "#f2f4f7"
+     },
+     "usage": "Page background in every app. Light is the Dashboard's own Light look only."
+    },
+    {
+     "name": "rail",
+     "value": {
+      "dark": "#000000",
+      "light": "#000000"
+     },
+     "usage": "The iPad side bar and its menus' edge. Black in both looks."
+    },
+    {
+     "name": "surface",
+     "value": {
+      "dark": "#151515",
+      "light": "#ffffff"
+     },
+     "usage": "Menus and pop-up cards (--m-bg)."
+    },
+    {
+     "name": "tile",
+     "value": {
+      "dark": "#1c1c1c",
+      "light": "#ffffff"
+     },
+     "usage": "Fast Pitch product tiles, floating pill bars, segmented control tracks."
+    },
+    {
+     "name": "control",
+     "value": {
+      "dark": "#262626",
+      "light": "rgba(14,18,22,.07)"
+     },
+     "usage": "Solid buttons in Fast Pitch (no glass)."
+    },
+    {
+     "name": "selected",
+     "value": {
+      "dark": "#3a3a3c",
+      "light": "rgba(14,18,22,.12)"
+     },
+     "usage": "Selected segment in Fast Pitch's grey controls."
+    },
+    {
+     "name": "fill-1",
+     "value": {
+      "dark": "rgba(255,255,255,.06)",
+      "light": "rgba(14,18,22,.04)"
+     },
+     "usage": "Grouped rows and small blocks inside a card, widget or menu."
+    },
+    {
+     "name": "fill-2",
+     "value": {
+      "dark": "rgba(255,255,255,.12)",
+      "light": "rgba(14,18,22,.08)"
+     },
+     "usage": "Round icon buttons, secondary buttons, chips."
+    },
+    {
+     "name": "fill-press",
+     "value": {
+      "dark": "rgba(255,255,255,.2)",
+      "light": "rgba(14,18,22,.12)"
+     },
+     "usage": "A pressed icon or secondary button."
+    },
+    {
+     "name": "glass",
+     "value": {
+      "dark": "rgba(255,255,255,.14)",
+      "light": "rgba(255,255,255,.14)"
+     },
+     "usage": "Round buttons over photos and video, always with backdrop blur(14px)."
+    },
+    {
+     "name": "widget-top",
+     "value": {
+      "dark": "rgba(255,255,255,.09)",
+      "light": "#ffffff"
+     },
+     "usage": "Dashboard widget card, top-left end of its 160deg gradient."
+    },
+    {
+     "name": "widget-bottom",
+     "value": {
+      "dark": "rgba(255,255,255,.035)",
+      "light": "#ffffff"
+     },
+     "usage": "Dashboard widget card, bottom-right end of its gradient."
+    },
+    {
+     "name": "toast",
+     "value": {
+      "dark": "rgba(29,29,29,.86)",
+      "light": "rgba(255,255,255,.94)"
+     },
+     "usage": "Toast background, with blur(18px)."
+    },
+    {
+     "name": "line",
+     "value": {
+      "dark": "rgba(255,255,255,.08)",
+      "light": "rgba(14,18,22,.08)"
+     },
+     "usage": "Divider lines between rows only. Never a border around a filled shape."
+    },
+    {
+     "name": "text",
+     "value": {
+      "dark": "#ffffff",
+      "light": "#0e1216"
+     },
+     "usage": "Titles and main text. 21:1 on bg."
+    },
+    {
+     "name": "text-2",
+     "value": {
+      "dark": "rgba(255,255,255,.72)",
+      "light": "rgba(14,18,22,.66)"
+     },
+     "usage": "Supporting lines, e.g. an app tile's one-liner. 9:1 on tile."
+    },
+    {
+     "name": "text-3",
+     "value": {
+      "dark": "rgba(255,255,255,.45)",
+      "light": "rgba(14,18,22,.46)"
+     },
+     "usage": "Small labels, hints, empty states. 4.4:1 on dark (borderline), 3.1:1 on light (fails for small text; see Clean-ups). Fast Pitch uses #8e8e93 for this job."
+    },
+    {
+     "name": "scrim",
+     "value": {
+      "dark": "rgba(0,0,0,.5)",
+      "light": "rgba(10,14,18,.35)"
+     },
+     "usage": "Dim behind a pop-up or sheet (the Dashboard uses .7 plus blur(8px))."
+    }
+   ]
+  },
+  "type": {
+   "fonts": [
+    {
+     "family": "Vivint Sans",
+     "file": "fonts/VivintSans-Light.woff",
+     "weight": "300",
+     "style": "normal"
+    },
+    {
+     "family": "Vivint Sans",
+     "file": "fonts/VivintSans-Regular.woff",
+     "weight": "400",
+     "style": "normal"
+    },
+    {
+     "family": "Vivint Sans",
+     "file": "fonts/VivintSans-Medium.woff",
+     "weight": "500",
+     "style": "normal"
+    },
+    {
+     "family": "Vivint Sans",
+     "file": "fonts/VivintSans-Bold.woff",
+     "weight": "700",
+     "style": "normal"
+    }
+   ],
+   "families": {
+    "sans": "\"Vivint Sans\", Helvetica, Arial, sans-serif"
+   },
+   "groups": [
+    {
+     "name": "Display",
+     "family": "sans",
+     "styles": [
+      {
+       "name": "display",
+       "fontSize": "64px",
+       "lineHeight": 0.95,
+       "fontWeight": 700,
+       "usage": "Fast Recruit section headlines, uppercase (60-76px).",
+       "letterSpacing": "-0.01em",
+       "sample": "WHY VIVINT"
+      },
+      {
+       "name": "title-1",
+       "fontSize": "30px",
+       "lineHeight": 1.0,
+       "fontWeight": 700,
+       "usage": "Dashboard title 'Smart Home Pros' (26-38px, grows with the screen).",
+       "letterSpacing": "-0.02em",
+       "sample": "Smart Home Pros"
+      },
+      {
+       "name": "title-2",
+       "fontSize": "27px",
+       "lineHeight": 1.02,
+       "fontWeight": 700,
+       "usage": "App tile names and page titles (22-32px).",
+       "letterSpacing": "-0.02em",
+       "sample": "Fast Pitch"
+      },
+      {
+       "name": "title-3",
+       "fontSize": "26px",
+       "lineHeight": 1.15,
+       "fontWeight": 700,
+       "usage": "Pop-up card titles.",
+       "sample": "Welcome to the beta"
+      },
+      {
+       "name": "number",
+       "fontSize": "32px",
+       "lineHeight": 1.0,
+       "fontWeight": 700,
+       "usage": "Big counts, tabular numbers (Door counter rings).",
+       "letterSpacing": "-0.02em",
+       "sample": "60"
+      }
+     ]
+    },
+    {
+     "name": "Text",
+     "family": "sans",
+     "styles": [
+      {
+       "name": "headline",
+       "fontSize": "17px",
+       "lineHeight": "22px",
+       "fontWeight": 700,
+       "usage": "Row titles, card headings.",
+       "sample": "Expect a few bugs"
+      },
+      {
+       "name": "button-lg",
+       "fontSize": "18px",
+       "lineHeight": "22px",
+       "fontWeight": 700,
+       "usage": "Full-width buttons, 56px tall.",
+       "sample": "Let's go"
+      },
+      {
+       "name": "body",
+       "fontSize": "15px",
+       "lineHeight": "20px",
+       "fontWeight": 500,
+       "usage": "Main text, buttons, toasts.",
+       "sample": "Win the door. Build the package."
+      },
+      {
+       "name": "sub",
+       "fontSize": "14px",
+       "lineHeight": "18px",
+       "fontWeight": 500,
+       "usage": "Supporting lines in text-2.",
+       "sample": "This is a test version, so some things may break."
+      },
+      {
+       "name": "footnote",
+       "fontSize": "13px",
+       "lineHeight": "17px",
+       "fontWeight": 500,
+       "usage": "Small notes, product names under renders.",
+       "sample": "Smart Hub Pro 2"
+      },
+      {
+       "name": "caption",
+       "fontSize": "12px",
+       "lineHeight": "16px",
+       "fontWeight": 500,
+       "usage": "Tags, pills, timestamps.",
+       "sample": "pulse.vivint.com"
+      },
+      {
+       "name": "eyebrow",
+       "fontSize": "12px",
+       "lineHeight": "16px",
+       "fontWeight": 700,
+       "usage": "Small uppercase section labels in text-3.",
+       "letterSpacing": "0.1em",
+       "sample": "TODAY"
+      },
+      {
+       "name": "rail",
+       "fontSize": "10.5px",
+       "lineHeight": "11px",
+       "fontWeight": 700,
+       "usage": "Side bar button names. Always 700.",
+       "letterSpacing": "-0.01em",
+       "sample": "Dashboard"
+      }
+     ]
+    }
+   ]
+  },
+  "spacing": {
+   "tokens": [
+    {
+     "name": "space-4",
+     "value": "4px",
+     "usage": "Tight gaps inside a pill or between dot and label."
+    },
+    {
+     "name": "space-6",
+     "value": "6px",
+     "usage": "Icon to label in small buttons; rail button gap."
+    },
+    {
+     "name": "space-8",
+     "value": "8px",
+     "usage": "Default gap between pieces (the most used)."
+    },
+    {
+     "name": "space-10",
+     "value": "10px",
+     "usage": "Gap in rows and grids; minimum grid gap."
+    },
+    {
+     "name": "space-12",
+     "value": "12px",
+     "usage": "Padding inside grouped rows; card inner gaps."
+    },
+    {
+     "name": "space-14",
+     "value": "14px",
+     "usage": "Card padding on phones; tag inset from a tile corner."
+    },
+    {
+     "name": "space-16",
+     "value": "16px",
+     "usage": "Page edge on phones (--pad minimum); card padding."
+    },
+    {
+     "name": "space-24",
+     "value": "24px",
+     "usage": "Pop-up card padding on iPads."
+    },
+    {
+     "name": "space-36",
+     "value": "36px",
+     "usage": "Page edge on big iPads (--pad maximum)."
+    }
+   ]
+  },
+  "radius": {
+   "tokens": [
+    {
+     "name": "radius-sm",
+     "value": "10px",
+     "usage": "Small chips, the inner thumb of a segmented control (10-11px)."
+    },
+    {
+     "name": "radius-md",
+     "value": "15px",
+     "usage": "Segmented control track, toast, side bar buttons (14-16px)."
+    },
+    {
+     "name": "radius-lg",
+     "value": "18px",
+     "usage": "Grouped row blocks inside cards and menus."
+    },
+    {
+     "name": "radius-xl",
+     "value": "22px",
+     "usage": "App tiles and widgets on phones; Fast Pitch tiles (20.5 canvas px)."
+    },
+    {
+     "name": "radius-2xl",
+     "value": "30px",
+     "usage": "App tiles, widgets and pop-up cards on iPads (they grow from 20-22px with the screen)."
+    },
+    {
+     "name": "radius-3xl",
+     "value": "36px",
+     "usage": "Big sheets (24-36px)."
+    },
+    {
+     "name": "radius-pill",
+     "value": "999px",
+     "usage": "Every button, pill and tag."
+    },
+    {
+     "name": "radius-round",
+     "value": "50%",
+     "usage": "Icon buttons, avatars, dots."
+    }
+   ]
+  },
+  "shadow": {
+   "tokens": [
+    {
+     "name": "shadow-tile",
+     "value": "0 14px 34px -16px rgba(0,0,0,.7)",
+     "usage": "Dashboard widgets."
+    },
+    {
+     "name": "shadow-card",
+     "value": "0 30px 60px -28px rgba(0,0,0,.95)",
+     "usage": "Dashboard app tiles."
+    },
+    {
+     "name": "shadow-float",
+     "value": "0 6px 20px rgba(0,0,0,.4)",
+     "usage": "Fast Pitch floating pill bars."
+    },
+    {
+     "name": "shadow-pop",
+     "value": "0 28px 70px rgba(0,0,0,.55)",
+     "usage": "Menus and pop-up cards."
+    },
+    {
+     "name": "shadow-lift",
+     "value": "0 12px 26px rgba(0,0,0,.55)",
+     "usage": "A piece being dragged in edit mode."
+    },
+    {
+     "name": "glow-green",
+     "value": "0 4px 14px rgba(5,229,175,.35)",
+     "usage": "The green selected segment. Soft glows are fine; rings are not."
+    }
+   ]
+  },
+  "size": {
+   "tokens": [
+    {
+     "name": "hit",
+     "value": "44px",
+     "usage": "Minimum tap target; standard button and icon button."
+    },
+    {
+     "name": "button-sm",
+     "value": "38px",
+     "usage": "Small buttons (38-40px)."
+    },
+    {
+     "name": "button-lg",
+     "value": "56px",
+     "usage": "Full-width buttons (50-56px)."
+    },
+    {
+     "name": "icon",
+     "value": "24px",
+     "usage": "Line icons, stroke 1.8, round caps, no fill."
+    },
+    {
+     "name": "avatar",
+     "value": "40px",
+     "usage": "Profile photos in lists and the side bar."
+    },
+    {
+     "name": "rail-width",
+     "value": "76px",
+     "usage": "iPad side bar width."
+    },
+    {
+     "name": "rail-button",
+     "value": "64px",
+     "usage": "Width of a side bar page button."
+    }
+   ]
+  },
+  "backdrop": {
+   "tokens": [
+    {
+     "name": "blur-glass",
+     "value": "blur(14px)",
+     "usage": "Round glass buttons over photos."
+    },
+    {
+     "name": "blur-float",
+     "value": "blur(18px)",
+     "usage": "Toasts and floating buttons."
+    },
+    {
+     "name": "blur-sheet",
+     "value": "blur(34px) saturate(1.4)",
+     "usage": "Big sheets."
+    }
+   ]
+  },
+  "easing": {
+   "tokens": [
+    {
+     "name": "ease-snappy",
+     "value": "cubic-bezier(.22,1,.36,1)",
+     "usage": "Side bar, Fast Pitch, anything sliding in."
+    },
+    {
+     "name": "ease-soft",
+     "value": "cubic-bezier(.2,.8,.2,1)",
+     "usage": "Dashboard, menus, cards."
+    }
+   ]
+  }
+ },
+ "css": "/* Smart Home Pros pieces, written from the app's own CSS (index.html, nav/shpnav.css, connect/poc/shp-poc.css, pitch/index.html).\n   Every value comes from tokens.json. No fill + border anywhere. */\nbody { margin: 0; font-family: var(--font-sans, \"Vivint Sans\", Helvetica, Arial, sans-serif); background: var(--bg, #000000); color: var(--text, #ffffff); -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none; }\n.shp-row { display: flex; flex-wrap: wrap; gap: var(--space-12, 12px); align-items: center; padding: var(--space-16, 16px); }\n.shp-col { display: flex; flex-direction: column; gap: var(--space-12, 12px); padding: var(--space-16, 16px); }\n.shp-note { font-size: 12px; color: var(--text-3, rgba(255,255,255,.45)); }\nsvg.ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }\n\n/* Buttons: always pills, never an outline on a fill */\n.shp-btn { font: inherit; border: 0; cursor: pointer; height: var(--hit, 44px); padding: 0 18px; border-radius: var(--radius-pill, 999px); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8, 8px); font-size: 15px; font-weight: 700; transition: transform .15s var(--ease-soft, cubic-bezier(.2,.8,.2,1)), filter .2s; }\n.shp-btn:active { transform: scale(.95); }\n.shp-btn-primary { background: var(--green, #05e5af); color: var(--on-accent, #000000); }\n.shp-btn-primary:active { filter: brightness(.9); }\n.shp-btn-secondary { background: var(--fill-2, rgba(255,255,255,.12)); color: var(--text, #ffffff); }\n.shp-btn-secondary:active { background: var(--fill-press, rgba(255,255,255,.2)); }\n.shp-btn-glass { background: var(--glass, rgba(255,255,255,.14)); color: var(--text, #ffffff); -webkit-backdrop-filter: var(--blur-glass, blur(14px)); backdrop-filter: var(--blur-glass, blur(14px)); }\n.shp-btn-text { background: none; color: var(--green, #05e5af); padding: 0 var(--space-8, 8px); }\n.shp-btn-lg { height: var(--button-lg, 56px); font-size: 18px; width: 100%; }\n.shp-btn-outline { background: none; color: var(--text, #ffffff); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.9); letter-spacing: .2em; text-transform: uppercase; font-size: 13px; height: 34px; }\n\n/* Icon buttons: 44px circles */\n.shp-ib { width: var(--hit, 44px); height: var(--hit, 44px); border: 0; border-radius: var(--radius-round, 50%); display: grid; place-items: center; cursor: pointer; background: var(--fill-2, rgba(255,255,255,.12)); color: var(--text, #ffffff); transition: transform .3s var(--ease-soft, cubic-bezier(.2,.8,.2,1)), background .2s; }\n.shp-ib:active { transform: scale(.9); background: var(--fill-press, rgba(255,255,255,.2)); }\n.shp-ib.glass { background: var(--glass, rgba(255,255,255,.14)); -webkit-backdrop-filter: var(--blur-glass, blur(14px)); backdrop-filter: var(--blur-glass, blur(14px)); }\n.shp-ib.green { background: var(--green, #05e5af); color: var(--on-accent, #000000); }\n.shp-ib svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }\n\n/* Tags and pills */\n.shp-tag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: var(--radius-pill, 999px); font-size: 12px; font-weight: 500; background: var(--fill-2, rgba(255,255,255,.12)); color: rgba(255,255,255,.9); }\n.shp-tag i { width: 6px; height: 6px; border-radius: 3px; background: var(--green, #05e5af); }\n.shp-tag.beta { height: 22px; padding: 0 8px; background: var(--lime, #dfff1a); color: var(--on-accent, #000000); font-weight: 700; letter-spacing: .06em; font-size: 11px; }\n.shp-tag.ann { height: 24px; background: var(--orange, #ff8736); color: #1a0a00; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }\n.shp-tag.role { height: 22px; background: var(--green-tint, rgba(5,229,175,.14)); color: var(--green, #05e5af); font-weight: 700; }\n\n/* Segmented control: Dashboard (green thumb) and Fast Pitch (grey thumb) */\n.shp-seg { position: relative; display: inline-flex; padding: 3px; border-radius: var(--radius-md, 15px); background: var(--fill-1, rgba(255,255,255,.06)); }\n.shp-seg button { position: relative; z-index: 1; height: var(--hit, 44px); min-width: 80px; padding: 0 12px; border: 0; border-radius: 11px; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--text-2, rgba(255,255,255,.72)); }\n.shp-seg button.on { background: var(--green, #05e5af); color: var(--on-accent, #000000); font-weight: 700; box-shadow: var(--glow-green, 0 4px 14px rgba(5,229,175,.35)); }\n.shp-seg.mono { background: var(--tile, #1c1c1c); box-shadow: var(--shadow-float, 0 6px 20px rgba(0,0,0,.4)); border-radius: var(--radius-pill, 999px); }\n.shp-seg.mono button { border-radius: var(--radius-pill, 999px); }\n.shp-seg.mono button.on { background: var(--selected, #3a3a3c); color: var(--text, #ffffff); box-shadow: none; }\n\n/* Fast Pitch tab bar */\n.shp-tabs { display: flex; gap: 28px; font-size: 15px; font-weight: 700; color: var(--text, #ffffff); }\n.shp-tabs span { position: relative; padding-bottom: 8px; }\n.shp-tabs span.on { color: var(--green, #05e5af); }\n.shp-tabs span.on::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 16px; height: 2px; margin-left: -8px; border-radius: 1px; background: var(--green, #05e5af); }\n\n/* App tile (Dashboard) */\n.shp-app { position: relative; overflow: hidden; width: 250px; height: 340px; border-radius: var(--radius-2xl, 30px); background: #161616; box-shadow: var(--shadow-card, 0 30px 60px -28px rgba(0,0,0,.95)); color: var(--text, #ffffff); }\n.shp-app .ph { position: absolute; inset: 0; background: center / cover no-repeat; }\n.shp-app .sh { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,.25) 58%, rgba(0,0,0,.8) 100%); }\n.shp-app .tx { position: absolute; left: 18px; right: 70px; bottom: 20px; }\n.shp-app .ey { display: block; font-size: 14px; font-weight: 700; }\n.shp-app .nm { display: block; font-size: 27px; font-weight: 700; letter-spacing: -.02em; line-height: 1.02; margin-top: 3px; }\n.shp-app .ln { display: block; font-size: 14px; line-height: 1.3; color: var(--text-2, rgba(255,255,255,.72)); margin-top: 6px; }\n.shp-app .go { position: absolute; right: 16px; bottom: 18px; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--glass, rgba(255,255,255,.14)); -webkit-backdrop-filter: var(--blur-glass, blur(14px)); backdrop-filter: var(--blur-glass, blur(14px)); }\n.shp-app .go svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }\n.shp-app .tag { position: absolute; top: 16px; right: 16px; }\n\n/* Widget (Dashboard) */\n.shp-widget { position: relative; width: 460px; padding: 20px; box-sizing: border-box; border-radius: var(--radius-2xl, 30px); background: linear-gradient(160deg, var(--widget-top, rgba(255,255,255,.09)), var(--widget-bottom, rgba(255,255,255,.035))); box-shadow: var(--shadow-tile, 0 14px 34px -16px rgba(0,0,0,.7)); }\n.shp-widget .wh { display: flex; align-items: center; gap: var(--space-8, 8px); height: 32px; font-size: 15px; font-weight: 500; }\n.shp-widget .wh svg { width: 15px; height: 15px; fill: none; stroke: var(--green, #05e5af); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }\n.shp-widget .wh .shp-ib { margin-left: auto; width: 32px; height: 32px; }\n.shp-widget .wh .shp-ib svg { stroke: var(--text, #ffffff); width: 15px; height: 15px; }\n.shp-widget .blocks { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8, 8px); margin-top: var(--space-12, 12px); }\n.shp-widget .blk { padding: var(--space-12, 12px); border-radius: 16px; background: var(--fill-1, rgba(255,255,255,.06)); }\n.shp-widget .blk small { display: block; font-size: 12px; color: var(--text-2, rgba(255,255,255,.72)); }\n.shp-widget .blk b { display: block; font-size: 18px; color: var(--green, #05e5af); margin-top: 2px; }\n\n/* Pop-up card */\n.shp-pop { width: 440px; padding: 24px; box-sizing: border-box; border-radius: var(--radius-2xl, 30px); background: var(--surface, #151515); box-shadow: var(--shadow-pop, 0 28px 70px rgba(0,0,0,.55)); }\n.shp-pop .ph { display: flex; align-items: center; gap: var(--space-12, 12px); }\n.shp-pop h3 { margin: 0; font-size: 26px; line-height: 1.15; font-weight: 700; }\n.shp-pop .ph .shp-ib { margin-left: auto; }\n.shp-pop p { margin: var(--space-12, 12px) 0 var(--space-16, 16px); font-size: 15px; line-height: 1.4; color: var(--text-2, rgba(255,255,255,.72)); }\n.shp-rows { display: flex; flex-direction: column; gap: var(--space-8, 8px); }\n.shp-rowi { display: flex; align-items: center; gap: var(--space-14, 14px); padding: var(--space-12, 12px); border-radius: 16px; background: var(--fill-1, rgba(255,255,255,.06)); }\n.shp-rowi .ii { width: 44px; height: 44px; flex: none; border-radius: 12px; display: grid; place-items: center; background: var(--green-tint, rgba(5,229,175,.14)); color: var(--green, #05e5af); }\n.shp-rowi b { display: block; font-size: 17px; font-weight: 700; }\n.shp-rowi small { display: block; font-size: 13px; color: var(--text-2, rgba(255,255,255,.72)); margin-top: 2px; }\n\n/* Grouped rows (settings / menus) */\n.shp-grp { width: 380px; border-radius: var(--radius-lg, 18px); background: var(--fill-1, rgba(255,255,255,.06)); overflow: hidden; }\n.shp-grp .r { display: flex; align-items: center; gap: var(--space-12, 12px); min-height: 52px; padding: 0 var(--space-16, 16px); font-size: 15px; font-weight: 500; }\n.shp-grp .r + .r { box-shadow: inset 0 1px 0 var(--line, rgba(255,255,255,.08)); }\n.shp-grp .r .v { margin-left: auto; color: var(--text-3, rgba(255,255,255,.45)); font-size: 14px; }\n.shp-sw { width: 51px; height: 31px; border-radius: 16px; background: var(--green, #05e5af); position: relative; margin-left: auto; }\n.shp-sw::after { content: ''; position: absolute; right: 2px; top: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); }\n.shp-sw.off { background: var(--fill-2, rgba(255,255,255,.12)); }\n.shp-sw.off::after { right: auto; left: 2px; }\n\n/* Side bar (iPads) */\n.shp-rail { width: var(--rail-width, 76px); height: 560px; background: var(--rail, #000000); display: flex; flex-direction: column; align-items: center; padding: 14px 0; box-sizing: border-box; }\n.shp-rail .rb { width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; color: rgba(255,255,255,.82); }\n.shp-rail .mid { margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }\n.shp-rail .ra { width: var(--rail-button, 64px); padding: 7px 0 6px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 5px; color: rgba(255,255,255,.66); }\n.shp-rail .ra span { font-size: 10.5px; font-weight: 700; line-height: 1; letter-spacing: -.01em; }\n.shp-rail .ra.on { color: var(--green, #05e5af); background: var(--green-tint, rgba(5,229,175,.14)); }\n.shp-rail .sep { width: 36px; height: 1px; background: rgba(255,255,255,.16); margin: 2px 0; }\n.shp-rail .me { width: 40px; height: 40px; border-radius: 50%; background: var(--green-tint, rgba(5,229,175,.14)); color: var(--green, #05e5af); display: grid; place-items: center; font-weight: 700; margin-bottom: 14px; }\n\n/* Toast */\n.shp-toast { display: inline-flex; align-items: center; gap: var(--space-12, 12px); padding: 10px 10px 10px 18px; border-radius: 16px; font-size: 15px; background: var(--toast, rgba(29,29,29,.86)); -webkit-backdrop-filter: var(--blur-float, blur(18px)); backdrop-filter: var(--blur-float, blur(18px)); }\n.shp-toast .tu { height: 38px; padding: 0 16px; border: 0; border-radius: 19px; font: inherit; font-size: 15px; font-weight: 700; color: var(--green, #05e5af); background: rgba(5,229,175,.16); }\n\n/* Ring (Door counter) */\n.shp-ring { position: relative; width: 88px; height: 88px; display: grid; place-items: center; }\n.shp-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }\n.shp-ring .v b { display: block; text-align: center; font-size: 28px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1; }\n.shp-ring .v small { display: block; text-align: center; font-size: 12px; color: var(--text-3, rgba(255,255,255,.45)); margin-top: 2px; }\n.shp-ringcap { text-align: center; font-size: 12px; font-weight: 500; color: var(--text-2, rgba(255,255,255,.72)); margin-top: 6px; }\n",
+ "parts": [
+  {
+   "n": "Button",
+   "md": "# Button\n\nButtons are always pills; the green primary button is the one thing the screen is for, used once per screen.\n\n- **Primary**: `green` fill, `on-accent` (black) text, 15px 700, 44px tall (`hit`). Full width: 56px (`button-lg`), 18px 700.\n- **Secondary**: `fill-2` fill, white text. Over a photo or video use `glass` with `blur-glass`.\n- **Text**: green words, no fill. For the quiet second choice under a big button (\"Send feedback\").\n- **Outline**: thin white outline, no fill, uppercase spaced text. Fast Recruit only (\"GUIDE\"). Outline-only is fine; never put an outline on a filled button.\n- Pressed: `scale(.95)` plus a slightly darker or lighter fill, 0.15s `ease-soft`.\n- Words: a short verb (\"Knock\", \"Let's go\"). No exclamation marks.\n\nFound in: `.pz-go`, `.pz-go2`, `.pz-alt` (connect/poc/shp-poc.css), story footer buttons (index.html), Fast Recruit header links.\n",
+   "html": "<!-- @dsCard group=\"Actions\" height=150 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-col\">\n<div class=\"shp-row\" style=\"padding:0\"><button class=\"shp-btn shp-btn-primary\"><svg class=\"ic\" style=\"width:18px;height:18px\" viewBox=\"0 0 24 24\"><path d=\"M12 5v14M5 12h14\"/></svg> Knock</button><button class=\"shp-btn shp-btn-secondary\">Create an account</button><button class=\"shp-btn shp-btn-text\">Send feedback</button><button class=\"shp-btn shp-btn-outline\">Guide</button></div>\n<div style=\"width:420px\"><button class=\"shp-btn shp-btn-primary shp-btn-lg\">Let’s go</button></div>\n</div>\n</body>\n</html>\n"
+  },
+  {
+   "n": "IconButton",
+   "md": "# IconButton\n\nA 44px circle with one line icon: close, enlarge, call, go.\n\n- `fill-2` fill by default; `glass` (with `blur-glass`) when it sits over a photo or video; `green` with a black icon for the main action in a row (Who to call's phone).\n- Close (X) is always the top-right corner of a card.\n- Icons: 24px line icons (20px inside the button), stroke 1.8-2.2, round ends, no fill.\n- Pressed: `scale(.9)` and `fill-press`.\n\nFound in: `.sheet .x`, `.story .ib`, `.card .go` (index.html), `.fm-rb` (connect/forum.css).\n",
+   "html": "<!-- @dsCard group=\"Actions\" height=90 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-row\"><button class=\"shp-ib\"><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button><button class=\"shp-ib\"><svg viewBox=\"0 0 24 24\"><path d=\"M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5\"/></svg></button><button class=\"shp-ib green\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2\"/></svg></button><div style=\"padding:6px;border-radius:20px;background:url(app/pitch/assets/home2.webp) center/cover\"><button class=\"shp-ib glass\"><svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\"/></svg></button></div></div>\n</body>\n</html>\n"
+  },
+  {
+   "n": "SegmentedControl",
+   "md": "# SegmentedControl\n\nTwo to four choices side by side; the chosen one slides under a thumb.\n\n- **Dashboard look**: `fill-1` track at `radius-md`, 44px buttons, the selected one `green` with black text and `glow-green`. The thumb slides in 0.45s `ease-soft`.\n- **Fast Pitch look** (monochrome on purpose): `tile` track, pill shape, `shadow-float`, the selected one `selected` grey with white text.\n- Labels are one or two words.\n\nTwo looks exist today; see Clean-ups if you want one.\n\nFound in: `.seg` (index.html), `#homeSeg`, `.hb3pill`, `#barRight.pnav` (pitch/index.html).\n",
+   "html": "<!-- @dsCard group=\"Controls\" height=140 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-col\"><div class=\"shp-seg\"><button>Today</button><button class=\"on\">Week</button><button>Month</button></div>\n<div class=\"shp-seg mono\"><button class=\"on\">Tiles</button><button>3D Home</button><button>PreView</button></div></div>\n</body>\n</html>\n"
+  },
+  {
+   "n": "TabBar",
+   "md": "# TabBar\n\nA row of words that filters what is on screen; the chosen word turns green with a short green line under it.\n\n- 15px bold white words, 28px apart; the selected one `green` with a 16x2px `green` underline.\n- No fill and no box around the tabs.\n\nFound in: Fast Pitch's product filter (All / Sensors / Smart Home / Cameras).\n",
+   "html": "<!-- @dsCard group=\"Controls\" height=70 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-row\"><div class=\"shp-tabs\"><span class=\"on\">All</span><span>Sensors</span><span>Smart Home</span><span>Cameras</span></div></div>\n</body>\n</html>\n"
+  },
+  {
+   "n": "Tag",
+   "md": "# Tag\n\nA small pill of one or two words that labels something; it is not a button.\n\n- 22-26px tall, `caption` text (12px), `radius-pill`, no outline.\n- **Beta**: `lime` fill, black bold text.\n- **Status**: `fill-2` fill with a 6px dot in the app's accent (\"Last used\").\n- **Announcement**: `orange` fill, dark text, uppercase.\n- **Role** (Forum \"Admin\"/\"Manager\"): `green-tint` fill, `green` text.\n\nFound in: `.card .last`, `.card .tag`, `.story .stxt .tg` (index.html), `.beta` in the Dashboard title.\n",
+   "html": "<!-- @dsCard group=\"Status\" height=70 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-row\"><span class=\"shp-tag beta\">BETA</span><span class=\"shp-tag\"><i></i>Last used</span><span class=\"shp-tag\">pulse.vivint.com</span><span class=\"shp-tag ann\">New</span><span class=\"shp-tag role\">Admin</span></div>\n</body>\n</html>\n"
+  },
+  {
+   "n": "AppTile",
+   "md": "# AppTile\n\nThe Dashboard's big tile for one app: a photo or video, the app's accent word, its name and one line.\n\n- The photo fills the tile (`cover`) and fades to black from the bottom (`rgba(0,0,0,.8)`), never a hard edge.\n- Text bottom-left: accent word (14px 700, in the app's accent), name (`title-2`, 27px 700), one line (14px, `text-2`, up to 3 lines).\n- Round `glass` arrow bottom-right: a chevron for apps inside Smart Home Pros, a diagonal arrow for ones that open outside (Pulse, Conveyour). Pressed, it fills with the app's accent.\n- Optional tag top-right (\"Last used\", \"pulse.vivint.com\").\n- `radius-2xl` on iPads (22px on phones), `shadow-card`.\n- Accents never swap: green = Fast Pitch, lime = Fast Recruit, pink = Pulse, orange = Conveyour.\n\nWhat you provide: the photo or video, accent, eyebrow word, name, one line, inside or outside link.\nFound in: `.card` (index.html).\n",
+   "html": "<!-- @dsCard group=\"Dashboard\" height=380 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-row\" style=\"flex-wrap:nowrap\"><div class=\"shp-app\"><div class=\"ph\" style=\"background-image:url(app/pitch/assets/home2.webp)\"></div><div class=\"sh\"></div><div class=\"tx\"><span class=\"ey\" style=\"color:var(--green, #05e5af)\">Sell</span><span class=\"nm\">Fast Pitch</span><span class=\"ln\">Win the door. Build the package.</span></div><div class=\"go\"><svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\"/></svg></div></div><div class=\"shp-app\"><div class=\"ph\" style=\"background-image:url(app/connect/recruit_ho.jpg)\"></div><div class=\"sh\"></div><div class=\"tx\"><span class=\"ey\" style=\"color:var(--lime, #dfff1a)\">Recruit</span><span class=\"nm\">Fast Recruit</span><span class=\"ln\">Show them the opportunity.</span></div><div class=\"go\"><svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\"/></svg></div></div><div class=\"shp-app\"><div class=\"ph\" style=\"background-image:url(app/connect/pulse_reps.jpg)\"></div><div class=\"sh\"></div><span class=\"shp-tag tag\">pulse.vivint.com</span><div class=\"tx\"><span class=\"ey\" style=\"color:var(--pink, #ff66cc)\">Track</span><span class=\"nm\">Pulse</span><span class=\"ln\">Your numbers, your team, the leaderboard.</span></div><div class=\"go\"><svg viewBox=\"0 0 24 24\"><path d=\"M7 17L17 7M9 7h8v8\"/></svg></div></div><div class=\"shp-app\"><div class=\"ph\" style=\"background-image:url(app/connect/conveyour.jpg)\"></div><div class=\"sh\"></div><span class=\"shp-tag tag\">Video library</span><div class=\"tx\"><span class=\"ey\" style=\"color:var(--orange, #ff8736)\">Train</span><span class=\"nm\">Conveyour</span><span class=\"ln\">Every training video, any time.</span></div><div class=\"go\"><svg viewBox=\"0 0 24 24\"><path d=\"M7 17L17 7M9 7h8v8\"/></svg></div></div></div>\n</body>\n</html>\n"
+  },
+  {
+   "n": "Widget",
+   "md": "# Widget\n\nA Dashboard card that shows one thing at a glance (Door counter, Calendar, Who to call, Resources, Forum).\n\n- Fill: a soft gradient from `widget-top` to `widget-bottom` at 160deg, `radius-2xl`, `shadow-tile`. No outline.\n- Header: a 15px green line icon, the name (15px 500), and a round enlarge button top-right.\n- Inside: `fill-1` blocks at 16px corners; numbers or names in `green`.\n- Widgets sit in a 2-column grid with `--gap` between them; edit mode (hold) lets people drag, resize and remove them.\n\nFound in: `.wg` (index.html), `connect/doors.css`.\n",
+   "html": "<!-- @dsCard group=\"Dashboard\" height=230 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-row\"><div class=\"shp-widget\"><div class=\"wh\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2\"/></svg>Who to call<button class=\"shp-ib\"><svg viewBox=\"0 0 24 24\"><path d=\"M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5\"/></svg></button></div>\n<div class=\"blocks\"><div class=\"blk\"><small>Rep support</small><b>1Stop</b></div><div class=\"blk\"><small>In a home</small><b>Account Creation</b></div><div class=\"blk\"><small>Post sale</small><b>SOS</b></div></div></div></div>\n</body>\n</html>\n"
+  },
+  {
+   "n": "Ring",
+   "md": "# Ring\n\nA progress ring with a big number in the middle, for counts against a goal (Door counter).\n\n- Thick grey track, progress in an accent with round ends (green for doors, lime for installs, white for upgrades).\n- Number in the middle (`number` style, tabular figures), \"/ goal\" under it in `text-3`, the name under the ring.\n- Tap the ring to set its goal.\n\nFound in: `.dt-ring` (connect/doors.css).\n",
+   "html": "<!-- @dsCard group=\"Dashboard\" height=150 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-row\" style=\"gap:24px\"><div><div class=\"shp-ring\"><svg viewBox=\"0 0 88 88\"><circle cx=\"44\" cy=\"44\" r=\"38\" fill=\"none\" stroke=\"#2a2a2a\" stroke-width=\"8\"/><circle cx=\"44\" cy=\"44\" r=\"38\" fill=\"none\" stroke=\"#05e5af\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-dasharray=\"167.1 238.8\"/></svg><div class=\"v\"><b>42</b><small>/ 60</small></div></div><div class=\"shp-ringcap\">Doors</div></div><div><div class=\"shp-ring\"><svg viewBox=\"0 0 88 88\"><circle cx=\"44\" cy=\"44\" r=\"38\" fill=\"none\" stroke=\"#2a2a2a\" stroke-width=\"8\"/><circle cx=\"44\" cy=\"44\" r=\"38\" fill=\"none\" stroke=\"#dfff1a\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-dasharray=\"179.1 238.8\"/></svg><div class=\"v\"><b>3</b><small>/ 4</small></div></div><div class=\"shp-ringcap\">Installs</div></div><div><div class=\"shp-ring\"><svg viewBox=\"0 0 88 88\"><circle cx=\"44\" cy=\"44\" r=\"38\" fill=\"none\" stroke=\"#2a2a2a\" stroke-width=\"8\"/><circle cx=\"44\" cy=\"44\" r=\"38\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-dasharray=\"119.4 238.8\"/></svg><div class=\"v\"><b>1</b><small>/ 2</small></div></div><div class=\"shp-ringcap\">Upgrades</div></div></div>\n</body>\n</html>\n"
+  },
+  {
+   "n": "PopupCard",
+   "md": "# PopupCard\n\nA card over whatever is open: the Tools (Calendar, Contacts, Forum, Door counter), Settings and one-time notices.\n\n- `surface` fill, `radius-2xl`, `shadow-pop`, over a `scrim` (the Dashboard uses `.7` black plus `blur(8px)`).\n- Smaller than the screen (`--tlm` margin), so the app shows around it. A tap on the dim edge, or the X top-right, closes it.\n- Title `title-3` (26px 700). Rows inside are `fill-1` blocks with a 44px `green-tint` icon square, a bold line and a `text-2` line.\n- At most one green primary button, full width, at the bottom.\n- On an upright iPhone it slides up from the bottom as a sheet.\n- Pinch in closes the Contacts / Calendar / Forum cards.\n\nFound in: beta welcome (connect/poc/shp-poc.js), `.wov.tool`, `.mc-pn`, `.fm-pn`, `.sheet .panel`.\n",
+   "html": "<!-- @dsCard group=\"Overlays\" height=560 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-row\" style=\"background:rgba(0,0,0,.7);min-height:540px;justify-content:center\"><div class=\"shp-pop\"><div class=\"ph\"><h3>Welcome to the beta</h3><button class=\"shp-ib\"><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button></div>\n<p><span class=\"shp-tag beta\">BETA</span> Smart Home Pros is made by sales reps, for sales reps.</p><div class=\"shp-rows\"><div class=\"shp-rowi\"><div class=\"ii\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><path d=\"M8 9a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0zM12 9v9M4 13h4M16 13h4M5 7l3 2M19 7l-3 2M5 19l3-2M19 19l-3-2\"/></svg></div><div><b>Expect a few bugs</b><small>This is a test version, so some things may break.</small></div></div><div class=\"shp-rowi\"><div class=\"ii\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><path d=\"M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5\"/></svg></div><div><b>Things will change</b><small>Features may look or work differently by launch.</small></div></div><div class=\"shp-rowi\"><div class=\"ii\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><path d=\"M4 20l1.5-4A8 8 0 1 1 9 19.5z\"/></svg></div><div><b>Your feedback builds it</b><small>Found a bug or have an idea? Send it from Feedback in the menu.</small></div></div></div>\n<div style=\"margin-top:16px\"><button class=\"shp-btn shp-btn-primary shp-btn-lg\">Let’s go</button></div><div style=\"text-align:center;margin-top:8px\"><button class=\"shp-btn shp-btn-text\">Send feedback</button></div></div></div>\n</body>\n</html>\n"
+  },
+  {
+   "n": "GroupedRows",
+   "md": "# GroupedRows\n\nA rounded block of settings or list rows, like the iPhone Settings app.\n\n- `fill-1` block at `radius-lg`; rows at least 52px tall with 16px side padding, 15px 500 text.\n- Rows are split by a `line` divider (a divider line, not a border around the block).\n- Values on the right in `text-3`; switches are green when on, `fill-2` when off.\n\nFound in: `.sheet .grp` (index.html), Settings and menus.\n",
+   "html": "<!-- @dsCard group=\"Lists\" height=190 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-row\"><div class=\"shp-grp\"><div class=\"r\">Look<span class=\"v\">Dark</span></div><div class=\"r\">Open on launch<span class=\"v\">Last used</span></div><div class=\"r\">Download updates automatically<span class=\"shp-sw\"></span></div><div class=\"r\">Morning summary<span class=\"shp-sw off\"></span></div></div></div>\n</body>\n</html>\n"
+  },
+  {
+   "n": "SideBar",
+   "md": "# SideBar\n\nThe black bar down the left edge on iPads that moves between the Dashboard, the apps and the Tools.\n\n- `rail` black, `rail-width` 76px. Top: hide/show, Back (only when there is somewhere to go back to), the download ring. Middle: page buttons. Bottom: your photo (Settings) and the menu button.\n- Page buttons: 64px wide, 24px line icon over a 10.5px **700** name, white at 66%. The current one is `green` on `green-tint`. A thin line sits under Dashboard.\n- Hold an icon 2s to edit (wiggle, drag, remove). More lists what was taken off.\n- It must be pixel-identical in every app, every frame, both orientations, open and hidden. Never restyle it without `tools/railcheck.py`.\n- Phones have no side bar; they keep the corner menu.\n\nFound in: `nav/shpnav.js`, `nav/shpnav.css` (`.shpn-rail`, `.shpn-ra`, `.shpn-rb`).\n",
+   "html": "<!-- @dsCard group=\"Navigation\" height=580 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-row\" style=\"padding:10px\"><div class=\"shp-rail\"><div class=\"rb\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><rect x=\"3.5\" y=\"4.5\" width=\"17\" height=\"15\" rx=\"3\"/><path d=\"M9.5 4.5v15\"/></svg></div><div class=\"rb\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><path d=\"M15 6l-6 6 6 6\"/></svg></div>\n<div class=\"mid\"><div class=\"ra on\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"4\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"13\" y=\"4\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"4\" y=\"13\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"13\" y=\"13\" width=\"7\" height=\"7\" rx=\"2\"/></svg><span>Dashboard</span></div><div class=\"sep\"></div><div class=\"ra\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><path d=\"M13 3L5 14h6l-1 7 8-11h-6z\"/></svg><span>Pitch</span></div><div class=\"ra\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 7M21 20a6 6 0 0 0-4-5.6\"/></svg><span>Recruit</span></div><div class=\"ra\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><path d=\"M3 12h6M14 12h7M17.5 8.5v7\"/></svg><span>Counter</span></div><div class=\"ra\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><path d=\"M5 12h.01M12 12h.01M19 12h.01\" stroke-width=\"3\"/></svg><span>More</span></div></div>\n<div class=\"me\">O</div><div class=\"rb\"><svg class=\"ic\" viewBox=\"0 0 24 24\"><path d=\"M4 7h16M4 12h16M4 17h16\"/></svg></div></div></div>\n</body>\n</html>\n"
+  },
+  {
+   "n": "Toast",
+   "md": "# Toast\n\nA short message at the bottom centre that goes away on its own, with an optional green Undo.\n\n- `toast` fill (`rgba(29,29,29,.86)`) with `blur-float`, 16px corners, 15px text.\n- Undo: green text on a light green pill.\n- Slides up 20px and fades in, 0.3-0.4s `ease-soft`.\n\nFound in: `.toast` (index.html), `.shpn-toast` (nav/shpnav.css).\n",
+   "html": "<!-- @dsCard group=\"Overlays\" height=90 -->\n<!doctype html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body>\n<div class=\"shp-row\"><div class=\"shp-toast\">Entry deleted<button class=\"tu\">Undo</button></div></div>\n</body>\n</html>\n"
+  }
+ ]
 }

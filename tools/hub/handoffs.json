@@ -1,6 +1,153 @@
 {
-  "about": "Packages handed over for the company app, newest first. The first one is the hub's \"given\" version. To move it: add a line on top with the date, the version and the commit that was live when the package was made, then build.",
-  "handoffs": [
-    { "date": "2026-12-15", "v": "12.15.6", "commit": "95299c3", "apps": ["Fast Pitch", "Fast Recruit", "Dashboard"] }
-  ]
+ "about": "Everything handed over for the company app, newest first (shown on the hub's \"For ...\" page). made/time = when the files were made, Denver time; state: sent (Ethan said so), likely (worked out), replaced. The one with \"base\" is the hub's \"given\" version: the demo, both lists and the next prompt compare with its commit. A new handoff: add it on top with what was in it, \"left\" (left out on purpose), its files and its prompt (\"commit:path\" of a file in this repo, or \"promptText\"), move \"base\" to it, then build. Names of people never go in here.",
+ "handoffs": [
+  {
+   "t": "Design system",
+   "made": "2026-12-15",
+   "time": "10:51 AM",
+   "v": "12.14.6",
+   "state": "likely",
+   "know": "Nobody wrote down that it was sent. Ethan says he sends files as soon as he asks for them.",
+   "what": [
+    "The look and rules of the app in one file: colors, type, spacing, the pieces and what never to do. Written from v12.14.6 so Snowflake’s AI follows the same design."
+   ],
+   "files": [
+    "DESIGN.md"
+   ]
+  },
+  {
+   "t": "Dashboard",
+   "made": "2026-12-15",
+   "time": "10:23 AM",
+   "v": "12.15.6",
+   "commit": "95299c3",
+   "state": "sent",
+   "know": "Ethan said he sent it.",
+   "what": [
+    "The whole Dashboard as it was that day, 256 files, each with a fingerprint in MANIFEST.json so any change shows.",
+    "Written guides: how to start, how the page must behave, what data it needs and how to check each step.",
+    "A prompt for Snowflake’s AI, one phase at a time."
+   ],
+   "left": [
+    {
+     "t": "Offline downloads",
+     "s": "The company app is always online, so the download ring, its settings and the offline helper stay out.",
+     "a": [
+      "Dashboard"
+     ],
+     "go": "shp:settings"
+    },
+    {
+     "t": "The app’s own sign-in, sign-up and sign-out",
+     "s": "People come in through Vivint’s own sign-in.",
+     "a": [
+      "Dashboard"
+     ],
+     "go": "shp:account"
+    },
+    {
+     "t": "The public recruiting website",
+     "s": "What people see before they sign in. It is not in this demo either.",
+     "a": [
+      "Dashboard"
+     ],
+     "go": "-"
+    },
+    {
+     "t": "Add to my calendar",
+     "s": "The live calendar feed runs on the beta’s own server.",
+     "a": [
+      "Dashboard"
+     ],
+     "go": "shp:cal"
+    }
+   ],
+   "files": [
+    "smart-home-pros-dashboard-v12.15.6.zip",
+    "START_HERE.md",
+    "COCO_PROMPT.md",
+    "SPEC.md",
+    "DATA_CONTRACT.md",
+    "ACCEPTANCE.md",
+    "MANIFEST.json",
+    "schema.snowflake.sql",
+    "shp-backend.template.js"
+   ],
+   "prompt": "95299c3:port/pulse/COCO_PROMPT.md"
+  },
+  {
+   "t": "Fast Pitch and Fast Recruit",
+   "made": "2026-12-15",
+   "time": "9:36 AM",
+   "v": "12.15.6",
+   "commit": "95299c3",
+   "state": "sent",
+   "base": true,
+   "know": "Ethan said he sent them.",
+   "what": [
+    "Both apps complete, every page as it was that day: 902 files for Fast Pitch and 624 for Fast Recruit.",
+    "A README in each: how to run it, how it connects to the Dashboard, and which numbers are estimates or placeholders.",
+    "A list of every file with its fingerprint."
+   ],
+   "leftNote": "In Fast Recruit, the old feedback form’s key and email address were blanked. Nothing else was changed.",
+   "files": [
+    "smart-home-pros-fast-pitch-v12.15.6.zip",
+    "smart-home-pros-fast-recruit-v12.15.6.zip"
+   ],
+   "noPrompt": "These had a README each, and no prompt."
+  },
+  {
+   "t": "Fast Pitch and Fast Recruit",
+   "made": "2026-12-14",
+   "time": "5:23 PM",
+   "v": "12.14.6",
+   "commit": "d07f4c0",
+   "state": "replaced",
+   "know": "Ethan said on December 15 that it was not uploaded yet. The v12.15.6 files replaced it. Whether it was sent is not clear.",
+   "what": [
+    "The first complete copies of both apps."
+   ],
+   "files": [],
+   "noPrompt": "No prompt was included."
+  },
+  {
+   "t": "Dashboard, as its own app",
+   "made": "2026-12-10",
+   "time": "7:47 PM",
+   "v": "",
+   "commit": "e6ee201",
+   "state": "likely",
+   "know": "On December 15 Ethan called it “the Dashboard package we have”, so it was most likely sent.",
+   "what": [
+    "The Dashboard rebuilt to run as its own app in Snowflake, instead of inside Pulse.",
+    "The same set of guides and the prompt for Snowflake’s AI."
+   ],
+   "files": [
+    "smart-home-pros-dashboard-part1-of-2.zip",
+    "smart-home-pros-dashboard-part2-of-2.zip",
+    "START_HERE.md",
+    "COCO_PROMPT.md",
+    "SPEC.md",
+    "DATA_CONTRACT.md",
+    "ACCEPTANCE.md",
+    "MANIFEST.json",
+    "schema.snowflake.sql",
+    "shp-backend.template.js"
+   ],
+   "prompt": "e6ee201:port/pulse/COCO_PROMPT.md"
+  },
+  {
+   "t": "First Dashboard kit",
+   "made": "2026-12-10",
+   "time": "",
+   "v": "",
+   "state": "replaced",
+   "know": "Ethan said he gave it to the Pulse admin. No copy of it was found, so its files can’t be listed.",
+   "what": [
+    "The Dashboard for the first plan, inside Pulse. That plan was dropped the same day."
+   ],
+   "files": [],
+   "noPrompt": "It is not known whether a prompt was included."
+  }
+ ]
 }
