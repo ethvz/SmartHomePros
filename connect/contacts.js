@@ -149,7 +149,9 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     el.classList.remove('on'); if (window.SHPNav && SHPNav.sheet) SHPNav.sheet(false); else document.documentElement.classList.remove('shp-sheet'); el.setAttribute('aria-hidden', 'true'); pn.style.transform = ''; pn.style.transition = ''; $('.mc-scrim').style.opacity = '';
     if (opener) opener.focus({ preventScroll: true });
   }
-  window.shpcContacts = { open: open, close: close };
+  /* list: the teams as they are now (the admins' changes on top); find: open Corporate with one team searched (search, connect/search.js) */
+  window.shpcContacts = { open: open, close: close, list: function () { return DEPTS; },
+    find: function (n) { open(document.activeElement); if (!el.classList.contains('on')) return; window.shpcContacts.section('corp'); inp.value = n; apply(); } };
   function leave() { if (ceKeep()) return false; close(); return true; }   /* (X, a tap outside, a swipe down: a half-edited team asks first) */
   $('.mc-x').addEventListener('click', leave); $('.mc-scrim').addEventListener('click', leave);
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && el.classList.contains('on')) { if (pcBack()) return; close(); } });
@@ -656,6 +658,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     var bb = {}; BASE.forEach(function (b) { bb[b.f] = b; });
     TRASH = ROWS.filter(function (r) { return r && r.del && r.del > Date.now() - 30 * 864e5; }).map(function (r) {
       var d = norm(r.data); if (!d.n && bb[r.id]) d = norm(bb[r.id]); d.f = r.id; d.o = +r.ord || 0; d.at = r.del; return d; }).sort(function (a, b) { return b.at - a.at; });
+    try { dispatchEvent(new CustomEvent('shpc:contacts', { detail: { list: DEPTS, cust: CUST } })); } catch (e) {}   /* (the Who to call widget in index.html and search read the list from here) */
   }
   function dataOf(d) { var n = norm(d); return { n: n.n, d: n.d, p: n.p, w: n.w, c: n.c, t: n.t, e: n.e, s: n.s, x: n.x }; }
   function rowsPut(rows) { var by = {}; ROWS.forEach(function (r) { by[r.id] = r; }); rows.forEach(function (r) { by[r.id] = { id: r.id, data: r.data, ord: r.ord, hidden: !!r.hidden, del: r.del != null ? r.del : by[r.id] ? by[r.id].del || 0 : 0 }; });
@@ -915,11 +918,14 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     openAt = Date.now(); el.classList.remove('mc-rest');
     var was = Object.keys(FAV).sort().join('|'), wasCce = cce; favLoad(); cce = false; el.classList.remove('cce'); edB.querySelector('span').textContent = 'Edit'; edB.setAttribute('aria-pressed', 'false'); edB.querySelector('svg').outerHTML = svg('pen');
     edOk(); if (wasCce || Object.keys(FAV).sort().join('|') !== was) corpRender(false);
-    favPull();
+    favPull(); corpPull();
+  }
+  function corpPull() {
     var D = window.SHPData; if (!D || !D.corpContacts) return;
     D.corpContacts().then(function (l) { if (!l || JSON.stringify(l) === JSON.stringify(ROWS)) return; ROWS = l; build(); if (!drag && layOn !== ce) corpRender(true); if (layOn === tr) trPaint(); }, function () {});
   }
   corpRender(false);
+  setTimeout(corpPull, 5000);   /* (search and the Who to call widget follow a change without Contacts being opened) */
 
   setSec(localStorage.getItem('shpc_pcsec') || 'corp', true);
   window.shpcContacts.section = function (k) { setSec(k); };

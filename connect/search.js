@@ -50,8 +50,9 @@
     });
     return o;
   }
-  var IDX = null, loading = null;
+  var IDX = null, JS = null, SIG = '', loading = null;
   function build(json) {
+    SIG = sig();
     var items = (json && json.items || []).map(function (it) { return { t: it.t, p: it.p || '', g: it.g, go: it.go, x: it.x || '' }; });
     var D = window.__shpSearch ? window.__shpSearch() : { ann: [], cal: '' };
     var lv = (window.SHPData && SHPData.me && SHPData.me() && SHPData.me().lv) || 0;
@@ -66,7 +67,8 @@
      ['New announcement', 'shp:newann', 'Post an announcement with photos and an optional date.', 2]
     ].forEach(function (a) { if (!a[3] || lv >= a[3]) items.push({ t: a[0], g: 'Dashboard', go: a[1], x: a[2] }); });
     D.ann.forEach(function (a) { items.push({ t: a.t, g: 'Announcement', ann: a.id, x: a.x }); });
-    (window.__contacts || []).forEach(function (c) { items.push({ t: c.name, g: 'Contact', go: 'shp:calls', x: c.name + ' ' + [].concat(c.call || [], c.text || []).join(' '), tel: (c.call || [])[0] }); });
+    /* the teams as Contacts has them now (an admin's new number, a hidden or removed team) */
+    ((window.shpcContacts && shpcContacts.list && shpcContacts.list()) || []).forEach(function (c) { items.push({ t: c.n, g: 'Contact', go: 'shp:calls', cc: c.n, x: c.n + ' ' + [].concat(c.c, c.t).map(function (p) { return p.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3'); }).join(' ') }); });
     /* a Tool turned off for this person (Admin > People > Tools) is not found */
     /* ...and nothing switched off for this person on Admin > Permissions (apps, pages, features) */
     items = items.filter(function (it) { return !window.SHPData || !SHPData.goOff || !SHPData.goOff(it.go || ''); });
@@ -85,12 +87,13 @@
     });
     IDX = { items: items, P: P, df: df, N: N, avg: tl / Math.max(1, N) };
   }
+  /* the calendar, announcements, contacts and permissions as they are now: the index is made again only when one of them changed
+     (after the panel is up, so opening never waits for it) */
+  function sig() { try { return JSON.stringify([window.__shpSearch ? __shpSearch() : 0, window.shpcContacts && shpcContacts.list ? shpcContacts.list() : 0, window.SHPData && SHPData.me && SHPData.me() ? SHPData.me().access : 0]); } catch (e) { return ''; } }
+  function fresh() { if (!JS || sig() === SIG) return; build(JS); if (ov.classList.contains('on')) draw(); }
   function load() {
     if (loading) return loading;
-    loading = Promise.all([
-      fetch('connect/search.json?v=1').then(function (r) { return r.json(); }).catch(function () { return { items: [] }; }),
-      window.__contacts ? null : fetch('connect/contacts.json').then(function (r) { return r.json(); }).then(function (d) { window.__contacts = d.contacts || []; }).catch(function () {})
-    ]).then(function (r) { build(r[0]); });
+    loading = fetch('connect/search.json?v=1').then(function (r) { return r.json(); }).catch(function () { return { items: [] }; }).then(function (j) { JS = j; build(j); });
     return loading;
   }
 
@@ -177,6 +180,7 @@
   function openIt(it) {
     if (!it) return; close();
     setTimeout(function () {
+      if (it.cc && window.shpcContacts && shpcContacts.find) { shpcContacts.find(it.cc); return; }
       if (it.ann) { if (window.__annOpen) __annOpen(it.ann); return; }
       if (it.go && window.shpcGo) shpcGo(it.go);
       else if (it.go) { var m = /^(pitch|recruit):(.*)$/.exec(it.go); if (m) location.href = m[1] === 'pitch' ? 'pitch/index.html#go=' + m[2] : 'recruit/index.html#' + m[2]; }
@@ -192,7 +196,8 @@
   $('.sr-clr', ov).addEventListener('click', function () { inp.value = ''; draw(); inp.focus(); });
   $('.sr-x', ov).addEventListener('click', close);
   function open() {
-    opener = document.activeElement; load(); inp.value = ''; draw();
+    opener = document.activeElement; load(); setTimeout(fresh, 400);
+    inp.value = ''; draw();
     ov.classList.add('on'); document.documentElement.classList.add('sr-open');
     inp.focus({ preventScroll: true });   // (inside the tap, so iOS raises the keyboard)
   }

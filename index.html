@@ -3094,17 +3094,23 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 
   /* ---------- who to call (from Communication > Corporate Contacts) ---------- */
   var CALLS = [
-    { g: 'Rep support', n: '1Stop', p: 'Customer service credits, onboarding, I9 and tax documents, city licensing, Genie issues, account discrepancies, Insider, Workday and Salesforce support.', h: 'Mon–Fri 7am–8pm · Sat 8am–6pm · Sun closed', opt: '1, 3, 1', tel: '8883245771', sms: '8015099080', mail: ['1stop@vivint.com', 'SalesAssets@vivint.com'] },
-    { g: 'In a home', n: 'Account Creation', p: 'Pre-install survey, customer qualification, special exceptions and approvals, scheduling work orders.', h: 'Mon–Fri 7am–11pm · Sat 7am–12am · Sun 9am–5:30pm', opt: '1, 1, 3', tel: '8883245771', sms: '4354667224', mail: ['acadvocates@vivint.com'] },
-    { g: 'Post sale', n: 'SOS', p: 'Customer escalations, customer billing issues, paperwork issues (RIC and PSA), customer loyalty questions.', h: 'Mon–Fri 7am–6pm · Sat 8:30am–4:30pm, text or email only · Sun closed', opt: '1, 2', tel: '8883245771', sms: '8018234406', mail: ['sos@vivint.com'] }
+    { f: '1stop', g: 'Rep support', n: '1Stop', p: 'Customer service credits, onboarding, I9 and tax documents, city licensing, Genie issues, account discrepancies, Insider, Workday and Salesforce support.', h: 'Mon–Fri 7am–8pm · Sat 8am–6pm · Sun closed', opt: '1, 3, 1', tel: '8883245771', sms: '8015099080', mail: ['1stop@vivint.com', 'SalesAssets@vivint.com'] },
+    { f: 'account-creation', g: 'In a home', n: 'Account Creation', p: 'Pre-install survey, customer qualification, special exceptions and approvals, scheduling work orders.', h: 'Mon–Fri 7am–11pm · Sat 7am–12am · Sun 9am–5:30pm', opt: '1, 1, 3', tel: '8883245771', sms: '4354667224', mail: ['acadvocates@vivint.com'] },
+    { f: 'sos', g: 'Post sale', n: 'SOS', p: 'Customer escalations, customer billing issues, paperwork issues (RIC and PSA), customer loyalty questions.', h: 'Mon–Fri 7am–6pm · Sat 8:30am–4:30pm, text or email only · Sun closed', opt: '1, 2', tel: '8883245771', sms: '8018234406', mail: ['sos@vivint.com'] }
   ];
-  $('.calls').innerHTML = CALLS.map(function (c) {
+  /* admins changed, hid or removed one of these teams in Contacts (connect/contacts.js): its new numbers, or no row */
+  var CALLS0 = CALLS;
+  addEventListener('shpc:contacts', function (e) { var by = {}, cu = e.detail.cust; e.detail.list.forEach(function (d) { by[d.f] = d; });
+    CALLS = CALLS0.filter(function (c) { return by[c.f]; }).map(function (c) { var d = by[c.f]; return cu[c.f] ? { f: c.f, g: c.g, n: d.n, p: d.d, h: c.h, opt: d.p, tel: d.c[0], sms: d.t[0], mail: d.e } : c; });
+    callsDraw(); if (window.SHPW) SHPW.render($('#secCalls')); });
+  function callsDraw() { $('.calls').innerHTML = CALLS.map(function (c) {
     return '<div class="call"><span class="grp">' + esc(c.g) + '</span><h3>' + esc(c.n) + '</h3><p>' + esc(c.p) + '</p><div class="hrs">' + esc(c.h) + '</div><div class="acts">' +
-      '<a class="ca pri" href="tel:+1' + c.tel + '" aria-label="Call ' + esc(c.n) + ', then press ' + c.opt + '">' + svg('phone') + 'Call<small>then ' + c.opt + '</small></a>' +
-      '<a class="ca" href="sms:+1' + c.sms + '">' + svg('text') + 'Text</a>' +
-      '<a class="ca" href="mailto:' + c.mail[0] + '" aria-label="Email ' + c.mail[0] + '">' + svg('mail') + 'Email</a>' +
+      (c.tel ? '<a class="ca pri" href="tel:+1' + c.tel + '" aria-label="Call ' + esc(c.n) + (c.opt ? ', then press ' + esc(c.opt) : '') + '">' + svg('phone') + 'Call' + (c.opt ? '<small>then ' + esc(c.opt) + '</small>' : '') + '</a>' : '') +
+      (c.sms ? '<a class="ca" href="sms:+1' + c.sms + '">' + svg('text') + 'Text</a>' : '') +
+      (c.mail[0] ? '<a class="ca" href="mailto:' + c.mail[0] + '" aria-label="Email ' + c.mail[0] + '">' + svg('mail') + 'Email</a>' : '') +
       '</div>' + (c.mail[1] ? '<a class="also" href="mailto:' + c.mail[1] + '">Also: ' + c.mail[1] + '</a>' : '') + '</div>';
-  }).join('');
+  }).join(''); }
+  callsDraw();
 
   /* ---------- calendar: day / week / month ----------
      Add events to EVENTS: d one day, or s + e a range (YYYY-MM-DD); t title; k kind (one of KINDS).
@@ -3353,11 +3359,13 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
     calls: function (sz) {
       var MC = function (sm) { return '<button class="wmore' + (sm ? ' sm' : '') + '" data-wa="mc">' + svg('ppl') + (sm ? 'More' : 'More contacts') + '</button>'; };   /* every size */
       var acts = function (c, all) {
-        return '<a class="cb pri" href="tel:+1' + c.tel + '" aria-label="Call ' + esc(c.n) + ', then press ' + c.opt + '">' + svg('phone') + '</a><a class="cb" href="sms:+1' + c.sms + '" aria-label="Text ' + esc(c.n) + '">' + svg('text') + '</a>' +
-          (all ? '<a class="cb" href="mailto:' + c.mail[0] + '" aria-label="Email ' + esc(c.n) + '">' + svg('mail') + '</a>' : '');
+        return (c.tel ? '<a class="cb pri" href="tel:+1' + c.tel + '" aria-label="Call ' + esc(c.n) + (c.opt ? ', then press ' + esc(c.opt) : '') + '">' + svg('phone') + '</a>' : '') + (c.sms ? '<a class="cb" href="sms:+1' + c.sms + '" aria-label="Text ' + esc(c.n) + '">' + svg('text') + '</a>' : '') +
+          (all && c.mail[0] ? '<a class="cb" href="mailto:' + c.mail[0] + '" aria-label="Email ' + esc(c.n) + '">' + svg('mail') + '</a>' : '');
       };
-      if (sz === 's') { var c = CALLS[0]; return wt('phone', 'Who to call') + '<div class="c1"><small>' + esc(c.g) + '</small><b>' + esc(c.n) + '</b><span>then ' + c.opt + '</span></div><div class="cbs">' + acts(c) + '</div>' + MC(1); }
-      if (sz === 'm') return wt('phone', 'Who to call') + '<div class="cg">' + CALLS.map(function (c) { return '<div class="cc"><small>' + esc(c.g) + '</small><b>' + esc(c.n) + '</b><span>then ' + c.opt + '</span><div class="cbs">' + acts(c) + '</div></div>'; }).join('') + '</div>' + MC();
+      var then = function (c) { return '<span>' + (c.opt ? 'then ' + esc(c.opt) : '') + '</span>'; };
+      if (!CALLS.length) return wt('phone', 'Who to call') + MC();
+      if (sz === 's') { var c = CALLS[0]; return wt('phone', 'Who to call') + '<div class="c1"><small>' + esc(c.g) + '</small><b>' + esc(c.n) + '</b>' + then(c) + '</div><div class="cbs">' + acts(c) + '</div>' + MC(1); }
+      if (sz === 'm') return wt('phone', 'Who to call') + '<div class="cg">' + CALLS.map(function (c) { return '<div class="cc"><small>' + esc(c.g) + '</small><b>' + esc(c.n) + '</b>' + then(c) + '<div class="cbs">' + acts(c) + '</div></div>'; }).join('') + '</div>' + MC();
       return wt('phone', 'Who to call') + '<div class="cll">' + CALLS.map(function (c) { return '<div class="crw"><div class="ct"><small>' + esc(c.g) + '</small><b>' + esc(c.n) + '</b><span>' + esc(c.h.split(' · ')[0]) + '</span></div><div class="cbs">' + acts(c, 1) + '</div></div>'; }).join('') +
         '</div><button class="wmore" data-wa="mc">' + svg('ppl') + 'More contacts</button>';
     },
