@@ -1946,6 +1946,7 @@ html.pp .cmp-card button.cmp-t{height:214px}html.pp .cmp-f{font-size:18px;margin
 .cpw li svg{width:22px;height:22px;margin-top:1px;color:var(--vg)}.cpw .nt li{color:#d1d1d6}.cpw .nt li svg{color:#8e8e93}
 .cpb.off .cpt img{filter:grayscale(1) brightness(1.9) contrast(.8);opacity:.42}.cpb.off .cpt b{color:#8e8e93}
 .cpb.off .cpb-h em{display:none}
+.cpb .cpb-f{flex:none;margin:26px 10px 0}
 .cpb-no{flex:none;margin:20px 0 0;text-align:center;font-size:60px;font-weight:600;letter-spacing:-1.8px;line-height:1.05;color:#ff5a5f}
 .cpb-no small{display:block;margin-top:8px;font-size:22px;font-weight:500;letter-spacing:-.3px;color:#a1a1a6}
 #stage.phl .cpb{padding:20px 60px 118px var(--cpl)}#stage.phl .cpt{min-height:250px}
@@ -5570,7 +5571,7 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
    unlocks); no control from the Google Home app and no cameras on Google screens: Ethan. Hue: support.vivint.com Philips Hue FAQ; the Bridge
    Pro: Ethan. Z-Wave: Ethan (any lock, light switch or thermostat), Kwikset vivint.com, Yale + Schlage GearBrain's Vivint test home, GD00Z and
    garage FAQ support.vivint.com. Nest: support.vivint.com Nest FAQ + vivint.com. Solar: Vivint's release of 2022-11-28 (tracking only; SolarEdge where
-   Freedom Forever installed it). Reliant: reliant.com + vivint.com/nrg/reliant. myQ: support.vivint.com + myq.com; the one-time $50 fee, passed on at cost: Ethan 2026-12-27.
+   Freedom Forever installed it). Reliant: reliant.com + vivint.com/nrg/reliant. myQ: support.vivint.com + myq.com; the one-time $50 fee, passed on at cost, kept to a small footnote: Ethan 2026-12-27.
    Never mention Apple Home (Ethan 2026-12-27).
    Only claim what a source says. Solar here is energy tracking: we do not sell it. */
 { const FI=p=>`<svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="none">${p}</svg>`, LI=(p,w=1.75)=>`<svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -5605,17 +5606,17 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
       [[A+'r_app','Energy in the Vivint app','','','cut'],['cat/therm','Vivint Smart Thermostat','Works with the energy insights']],2,2,
       ['Personal energy insights and tips in the Vivint app','Projected energy costs','See what heating and cooling use'],
       ['For Reliant electricity customers in Texas','The Reliant bill and the Vivint bill stay separate']],
-    ['myq','myQ','myQ garage','ok','Compatible, $50 one time','Open and close a Chamberlain or LiftMaster garage door from the Vivint app.',
+    ['myq','myQ','myQ garage','ok','Compatible','Open and close a Chamberlain or LiftMaster garage door from the Vivint app.',
       [[A+'q_hub','myQ Smart Garage','Adds myQ to an older opener'],['cat/garage','Chamberlain and LiftMaster','Openers with myQ']],2,2,
       ['Open, close and check the garage door in the Vivint app','Shows beside the door locks'],
-      ['One-time $50 integration fee. myQ charges it to Vivint, and we pass it on at cost','Link it in the Vivint app: Works with Vivint, then myQ']],
+      ['Link it in the Vivint app: Works with Vivint, then myQ'],,'One-time $50 integration fee, passed on at cost.'],
     ['alexa','Alexa','Amazon Alexa','no','No longer compatible','',
       [[A+'a_show','Echo Show'],[A+'a_dot','Echo Dot'],[A+'a_pop','Echo Pop'],[A+'a_spot','Echo Spot']],2,2,
       ['When Amazon rolled out Alexa+, it began requiring partners to give it more access to their customers’ system data','Vivint said no. We chose our customers’ privacy over the integration','Vivint puts customer privacy and security first in every partnership'],
       ['Support for Echo speakers and Alexa skills ended on November 4, 2025','Alexa+ will not be supported either','Google Home still works for voice control'],['Why we ended it','Good to know']]];
   const pg=$('#p-compat'), S0=$('.cpS',pg), CK=LI('<path d="M4.500 12.500l5 5L19.500 7"/>',2.4), NT=LI('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.01"/>',2);
-  S0.insertAdjacentHTML('beforeend',SEC.map(([k,,t,st,sw,p,im,ki,kp,w,n,hd])=>`<section class="cpn cpb${st==='no'?' off':''}" data-t="${k}"><div class="cpb-h"><span class="cpb-l">${BIG[k]||LOGO[k]}</span><h2>${t}</h2><em data-c="${st}"><i class="cmp-d"></i>${sw}</em></div>${p?`<p class="cpb-p">${p}</p>`:''}${st==='no'?`<div class="cpb-no">${sw}</div>`:''}<div class="cpt" style="--k:${im.length};--ki:${ki};--kp:${kp}">${
-    im.map(([f,b,s,c,x])=>`<div${x?` class="${x}"`:''}><span class="cmp-i"><img src="assets/${f}.webp" alt="" loading="lazy" draggable="false"></span><b>${b}</b>${s?`<small${c?` data-c="${c}"`:''}>${s}</small>`:''}</div>`).join('')}</div><div class="cpw"><div><h4>${hd?hd[0]:'What it does'}</h4><ul>${w.map(x=>`<li>${st==='no'?NT:CK}<span>${x}</span></li>`).join('')}</ul></div><div class="nt"><h4>${hd?hd[1]:'Good to know'}</h4><ul>${n.map(x=>`<li>${NT}<span>${x}</span></li>`).join('')}</ul></div></div></section>`).join(''));
+  S0.insertAdjacentHTML('beforeend',SEC.map(([k,,t,st,sw,p,im,ki,kp,w,n,hd,ft])=>`<section class="cpn cpb${st==='no'?' off':''}" data-t="${k}"><div class="cpb-h"><span class="cpb-l">${BIG[k]||LOGO[k]}</span><h2>${t}</h2><em data-c="${st}"><i class="cmp-d"></i>${sw}</em></div>${p?`<p class="cpb-p">${p}</p>`:''}${st==='no'?`<div class="cpb-no">${sw}</div>`:''}<div class="cpt" style="--k:${im.length};--ki:${ki};--kp:${kp}">${
+    im.map(([f,b,s,c,x])=>`<div${x?` class="${x}"`:''}><span class="cmp-i"><img src="assets/${f}.webp" alt="" loading="lazy" draggable="false"></span><b>${b}</b>${s?`<small${c?` data-c="${c}"`:''}>${s}</small>`:''}</div>`).join('')}</div><div class="cpw"><div><h4>${hd?hd[0]:'What it does'}</h4><ul>${w.map(x=>`<li>${st==='no'?NT:CK}<span>${x}</span></li>`).join('')}</ul></div><div class="nt"><h4>${hd?hd[1]:'Good to know'}</h4><ul>${n.map(x=>`<li>${NT}<span>${x}</span></li>`).join('')}</ul></div></div>${ft?`<p class="cmp-f cpb-f">${ft}</p>`:''}</section>`).join(''));
   /* the section pill, as on the product pages */
   let tab='sensors'; const NAV=[['sensors','Sensors'],...SEC], lit=()=>$$('#barRight [data-cptab]').forEach(b=>b.classList.toggle('on',b.dataset.cptab===tab));
   const _bf=barFor; barFor=function(q){ _bf.apply(this,arguments); if(q!=='compat') return; const r=$('#barRight'); r.classList.add('pnav');
