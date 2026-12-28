@@ -54,11 +54,12 @@
 #stage.phl .xs .xh{top:104px}
 /* actions */
 #stage.phl .xa-list{left:470px;right:72px;top:60px;padding:4px 0}
-#stage.phl .xa{height:116px;gap:20px;padding:0 24px}
+#stage.phl .xa{height:116px;gap:14px;padding:0 24px}
 #stage.phl .xa+.xa:before{left:100px;right:24px}
-#stage.phl .xa-col{width:300px}
+#stage.phl .xa-col{width:258px}
+#stage.phl .xa-col.t{width:auto}
 #stage.phl .xa-k{font-size:18px;letter-spacing:1.4px;margin-bottom:6px}
-#stage.phl .xa-v{font-size:22px}
+#stage.phl .xa-v{line-height:1.18;font-size:20px}
 #stage.phl .xa-foot{left:72px;right:auto;width:370px;top:300px;align-items:flex-start;font-size:19px;line-height:1.35}
 #stage.phl .xa-foot svg{flex:none;margin-top:3px}
 /* Videos: the title on the left, the video on the right, all of it above the bar */
