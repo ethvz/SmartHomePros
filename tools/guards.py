@@ -3054,16 +3054,24 @@ def duo_calendar_header_fits(page):
       return null; }""")
 
 
-@guard('ipad ipad-portrait duo')
+@guard('ipad ipad-portrait duo iphone iphone-landscape')
 def ai_wheel_fits_the_upright_ipad(page):
     """2026-12-15: on the upright iPad the Vivint AI Technologies wheel (#go=ai) was drawn far too big: bubbles cut at both side edges, the
     bottom ones under All Products. The wheel is twelve live tiles since 2026-12-27: all twelve must sit inside the page and above the
-    footer, side bar shown and hidden, no name cut off, and each must open its own pop-up, whole on the screen, that the X closes."""
+    footer, side bar shown and hidden, no name cut off, and each must open its own pop-up, whole on the screen, that the X closes.
+    Since the same evening it is a wheel again (Ethan: "a wheel like it was before, but just rebuilt with a smooth AI looking animation in
+    the middle"), on every size: no bubble, group name or the light may touch another, and the light must really move."""
     for rail in ('on', 'off'):
         page.evaluate("(r) => localStorage.setItem('shpc_rail', r)", rail)
         pitch(page, 'ai', 4000)
         if page.locator('#p-ai [data-ai]').count() != 12: return 'the AI page does not show its twelve features'
-        r = _rb_fits(page, '#p-ai .aitl')
+        r = _rb_fits(page, '#p-ai .aitl, #p-ai .aiw-g span') or page.evaluate(r"""async () => { const C = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2]; }, B = [...document.querySelectorAll('#p-ai .aitl')], b = B.map(C);
+          for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) if (Math.hypot(b[i][0] - b[j][0], b[i][1] - b[j][1]) < b[i][2] + b[j][2] + 2) return B[i].textContent + ' touches ' + B[j].textContent;
+          const G = [...document.querySelectorAll('#p-ai .aiw-g span')].map(e => [e.textContent, e.getBoundingClientRect()]);
+          for (const [n, g] of G) { const k = b.findIndex(([x, y, r]) => Math.hypot(Math.max(g.left - x, 0, x - g.right), Math.max(g.top - y, 0, y - g.bottom)) < r); if (k >= 0) return 'the name ' + n + ' touches ' + B[k].textContent; }
+          const t = document.querySelector('#p-ai .aiw-c h2').getBoundingClientRect(), h = b.findIndex(([x, y, r]) => Math.hypot(Math.max(t.left - x, 0, x - t.right), Math.max(t.top - y, 0, y - t.bottom)) < r); if (h >= 0) return 'the middle title touches ' + B[h].textContent;
+          const cv = document.querySelector('#p-ai canvas'), X = cv.getContext('2d'), S = () => X.getImageData(0, 0, cv.width, cv.height).data; const a = S(); let lit = 0; for (let i = 3; i < a.length; i += 40) lit += a[i] > 40; if (lit < 100) return 'the light in the middle is not drawn';
+          await new Promise(r => setTimeout(r, 900)); const c = S(); let d = 0; for (let i = 3; i < a.length; i += 40) d += Math.abs(a[i] - c[i]) > 6; return d < 100 ? 'the light in the middle does not move' : null; }""")
         if r: return r + ', side bar ' + rail
         cut = page.evaluate("() => [...document.querySelectorAll('#p-ai .aitl b')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent)")
         if cut: return 'names cut off: ' + ', '.join(cut)
@@ -3373,8 +3381,30 @@ def pitch_social_title_is_real_text(page):
     2026-12-23). The whole page is live since 2026-12-27: a real title and four network tiles, none cut off at the sides."""
     page.goto(sweep.BASE + 'pitch/index.html?art#go=social', timeout=60000); page.wait_for_timeout(4500)
     return page.evaluate(r"""() => { const h = document.querySelector('#p-social h2'), t = [...document.querySelectorAll('#p-social .sot')]; if (!h || !h.offsetHeight) return 'the real title is hidden';
-      if (t.length !== 4) return 'the four networks are not all there'; const b = t.find(e => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth; });
-      if (b) return b.dataset.toast + ' runs off the side of the screen'; const o = t.find(e => e.scrollHeight > e.clientHeight + 2); return o ? o.dataset.toast + ': its posts are cut off at the bottom' : null; }""")
+      if (t.length !== 4) return 'the four networks are not all there'; const N = e => e.querySelector('b').textContent, b = t.find(e => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth; });
+      if (b) return N(b) + ' runs off the side of the screen';
+      for (const e of t) { if (!/^https:\/\/www\.(facebook\.com\/VivintHome|instagram\.com\/vivint|tiktok\.com\/@vivint|youtube\.com\/@vivint)\/?$/.test(e.href)) return N(e) + ' does not open the real page';
+        const f = e.querySelector('.iph').getBoundingClientRect(), i = e.querySelector('.so-s img'), r = i.getBoundingClientRect(); if (!i.naturalWidth) return N(e) + ': its page picture is missing';
+        if (Math.abs(f.height / f.width - 2.081) > .03) return N(e) + ': the phone is squashed'; if (r.bottom < f.bottom - f.width * .06) return N(e) + ': the page ends before the phone does'; }
+      return null; }""")
+
+
+@guard('ipad iphone')
+def pitch_specs_never_shows_the_other_side(page):
+    """2026-12-27 (Ethan): "On the specs section, when you're looking at hardware, you can see the edge of the device from the specs tab
+    overhanging" (myQ Garage and four more, side bar hidden). Hardware must show nothing of Specs and Specs nothing of Hardware, and no
+    callout may start left of the section, where it is cut."""
+    for rail in ('on', 'off'):
+        page.evaluate("(r) => localStorage.setItem('shpc_rail', r)", rail)
+        for k in ('garage', 'lock', 'plug', 'motion', 'smokeco'):
+            pitch(page, k + '/specs', 2600)
+            r = page.evaluate(r"""async () => { const s = document.querySelector('#prScroll [data-t=specs]'), P = [...s.querySelectorAll('.fsp-pane')]; if (P.length < 2) return null;
+              const E = p => { let a = 1e9, b = -1e9; p.querySelectorAll('img,video,.fst,.fsp-co').forEach(e => { const r = e.getBoundingClientRect(); if (r.width) { a = Math.min(a, r.left); b = Math.max(b, r.right); } }); return [a, b]; };
+              if (E(P[1])[0] < innerWidth - 1) return 'the Specs side shows on Hardware'; if (E(P[0])[0] < s.getBoundingClientRect().left - 1) return 'a Hardware callout is cut at the left';
+              const b = s.querySelector('[data-fs=s]'); if (!b) return null; b.click(); await new Promise(r => setTimeout(r, 900)); return E(P[0])[1] > 1 ? 'the Hardware side shows on Specs' : null; }""")
+            if r: page.evaluate("() => localStorage.setItem('shpc_rail', 'on')"); return k + ': ' + r + ', side bar ' + rail
+    page.evaluate("() => localStorage.setItem('shpc_rail', 'on')")
+    return None
 
 
 @guard('ipad ipad-portrait')
@@ -3851,9 +3881,9 @@ def recruit_average_line_clear_of_the_numbers(page):
 @guard('ipad ipad-portrait iphone iphone-landscape')
 def pitch_rebuilt_pages_stay_live_pieces(page):
     """2026-12-27 (Ethan): "I want every page that's still a screenshot to be rebuilt with individual components". Smart Lock (Highlights,
-    Colors), myQ Garage (Garage, App) and Vivint App Highlights are built from live pieces (pitch/rb/): no full-page picture under them, every
+    Colors), myQ Garage (Highlights: one section since that evening) and Vivint App Highlights are built from live pieces (pitch/rb/): no full-page picture under them, every
     tile switches the headline and the picture, tiles and headline never touch the picture, and the lock really locks. Military keeps its policy."""
-    want = {'lock': ('lock', 4), 'app': ('phone', 12), 'garage': ('gphone', 3)}
+    want = {'lock': ('lock', 4), 'app': ('phone', 12), 'garage': ('garage', 4)}
     for pr, (t, n) in want.items():
         pitch(page, pr + '/' + t, 3200)
         r = page.evaluate(r"""async ([pr, t, n]) => { const W = ms => new Promise(r => setTimeout(r, ms)), s = document.querySelector('#prScroll [data-t="' + t + '"]');
@@ -3863,13 +3893,16 @@ def pitch_rebuilt_pages_stay_live_pieces(page):
           const seen = new Set(), R = e => e.getBoundingClientRect(), hit = (a, b) => a.right > b.left + 1 && b.right > a.left + 1 && a.bottom > b.top + 1 && b.bottom > a.top + 1;
           for (let i = 0; i < n; i++) { B[i].click(); await W(420); const h = s.querySelector('.rb-h'); seen.add(h.textContent);
             if (!B[i].classList.contains('on') || s.querySelectorAll('.rb-list .on').length !== 1) return pr + ': tile ' + (i + 1) + ' does not light';
-            const M = pr === 'lock' ? [...s.querySelectorAll(i === 3 ? '.lka' : '.lkd > *')].filter(e => e.offsetWidth) : [s.querySelector('.rb-ph')];
+            const M = pr === 'lock' ? [...s.querySelectorAll(i === 3 ? '.lka' : '.lkd > *')].filter(e => e.offsetWidth) : [s.querySelector(s.classList.contains('dev') ? '.gaw-p' : '.rb-ph')];
             for (const m of M) { const a = R(m); if (a.left < -1 || a.right > innerWidth + 1 || a.top < -1) return pr + ' ' + h.textContent + ': the picture runs off the screen';
               if (hit(a, R(s.querySelector('.rb-list')))) return pr + ' ' + h.textContent + ': the picture runs into the tiles';
               const g = document.createRange(); g.selectNodeContents(h); if (hit(a, g.getBoundingClientRect())) return pr + ' ' + h.textContent + ': the picture runs into the headline'; }
-            if (pr !== 'lock') { const o = s.querySelectorAll('.iph-st.on'); if (o.length !== 1 || +o[0].dataset.i !== i) return pr + ': tile ' + (i + 1) + ' shows the wrong screen'; } }
+            if (pr !== 'lock' && !s.classList.contains('dev')) { const o = s.querySelectorAll('.iph-st.on'); if (o.length !== 1 || +o[0].dataset.i !== i) return pr + ': tile ' + (i + 1) + ' shows the wrong screen'; } }
           if (seen.size !== n) return pr + ': the headline does not follow the tiles';
-          if (pr === 'lock') { B[0].click(); const d = s.querySelector('.lkd'); let ok = 0; for (let k = 0; k < 60 && !ok; k++) { await W(100); ok = d.classList.contains('lkd-l') && !d.classList.contains('lkd-b'); } if (!ok) return 'One Touch Lock never locks'; }
+          if (pr === 'lock') { B[0].click(); const d = s.querySelector('.lkd'); let ok = 0; for (let k = 0; k < 60 && !ok; k++) { await W(100); ok = d.classList.contains('lkd-l') && !d.classList.contains('lkd-b'); } if (!ok) return 'One Touch Lock never locks';
+            /* (Ethan, 2026-12-27: "make the tiles 2 by 2 and bigger", "Use actual renders of the app") */
+            const X = new Set(B.map(b => Math.round(R(b).left))), Y = new Set(B.map(b => Math.round(R(b).top))); if (X.size !== 2 || Y.size !== 2) return 'the lock tiles are not two by two';
+            for (const i of [2, 3]) { B[i].click(); await W(900); const o = [...s.querySelectorAll(i === 3 ? '.lka img.on' : '.lkp > img.on')]; if (o.length !== 1 || !o[0].naturalWidth) return 'the lock phone does not show the real app (tile ' + (i + 1) + ')'; } }
           return null; }""", [pr, t, n])
         if r: return r
     pitch(page, 'military', 2500)
