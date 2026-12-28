@@ -761,6 +761,7 @@
     function card(t, html, cls, ico) { return '<div class="pz-icd' + (cls ? ' ' + cls : '') + '" style="--i:' + (CI++) + '"><div class="pz-ih">' + (ico ? '<span class="pz-ihi">' + ic(ico) + '</span>' : '') + '<span>' + t + '</span></div>' + html + '</div>'; }
     function none(t) { return '<p class="pz-inone">' + (t || 'Nothing yet for this range') + '</p>'; }
     function seg(attr, list, on, lab) { return '<div class="pz-seg" role="radiogroup" aria-label="' + lab + '">' + list.map(function (b) { return '<button type="button" role="radio" data-' + attr + '="' + b[0] + '" aria-checked="' + (b[0] === on) + '">' + b[1] + '</button>'; }).join('') + '</div>'; }
+    function tipA(t) { return 'data-tip="' + esc(t) + '" aria-label="' + esc(t) + '"'; }   /* (a bar says its day and numbers to VoiceOver too) */
     function pl(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
     function fmtv(v, f) { return f === 'dur' ? dur(v) : Math.round(+v || 0) + ''; }
     /* Most first / Least first, kept per list */
@@ -901,8 +902,8 @@
         { v: shares, f: 'n', lab: 'Social shares', ic: 'send', cls: 'y' }];
       var kp = '<div class="pz-its">' + T.map(function (k, i) { return '<div class="pz-it ' + (k.cls || '') + '" style="--i:' + i + '"><span class="ico">' + ic(k.ic) + '</span>' +
         '<b><span data-cu="' + (+k.v || 0) + '" data-fmt="' + k.f + '">' + fmtv(k.v, k.f) + '</span>' + (k.sub ? ' <i>' + k.sub + '</i>' : '') + '</b><small>' + k.lab + '</small>' + (k.x || '') + '</div>'; }).join('') + '</div>';
-      var daily = '<div class="pz-idc" role="img" aria-label="Active people per day, last 30 days">' + dl.map(function (d, i) { var dt = new Date(d.d + 'T12:00:00');
-        return '<button type="button" class="' + (i >= 30 - days ? 'in' : '') + '" style="--d:' + i + '" data-tip="' + esc(dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + pl(d.u, 'person', 'people') + ' · ' + dur(d.ms)) + '"><i style="--v:' + (d.u / mx).toFixed(3) + '"></i></button>'; }).join('') +
+      var daily = '<div class="pz-idc" role="group" aria-label="Active people per day, last 30 days">' + dl.map(function (d, i) { var dt = new Date(d.d + 'T12:00:00');
+        return '<button type="button" class="' + (i >= 30 - days ? 'in' : '') + '" style="--d:' + i + '" ' + tipA(dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + pl(d.u, 'person', 'people') + ' · ' + dur(d.ms)) + '><i style="--v:' + (d.u / mx).toFixed(3) + '"></i></button>'; }).join('') +
         '</div><div class="pz-idx"><span>' + new Date(dl[0].d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</span><b class="pz-itip">Tap a day</b><span>Today</span></div>';
       var apps = INSAPP.map(function (a) { var r = (x.apps || []).filter(function (y) { return y.a === a[0]; })[0] || {}; return { n: a[1], ms: +r.ms || 0, o: +r.opens || 0, u: +r.users || 0 }; });
       var hrs = []; for (var h = 0; h < 24; h++) hrs.push(0); (x.hours || []).forEach(function (r) { hrs[+r.k] = +r.ms || 0; });
@@ -957,7 +958,7 @@
           FR.length ? '<div class="pz-isub"><span class="pz-isum">Fast Recruit sections added to a Custom flow</span>' + ordBtn('fl') + '</div>' + rlist('fl', FR, function (r) { return r.n; }, flab, function (r) { return '<b>' + pl(r.n, 'add', 'adds') + '</b><small>' + pl(r.u, 'person', 'people') + '</small>'; }, 'added', 'secs') : none(), '', 'plus') +
         card('Dashboard features' + (FT.filter(function (r) { return !r.n; }).length ? ' · <em class="pz-iz">' + FT.filter(function (r) { return !r.n; }).length + ' never tapped</em>' : ''),
           '<div class="pz-isub"><span class="pz-isum">Taps on the Dashboard</span>' + ordBtn('ft') + '</div>' + rlist('ft', FT, function (r) { return r.n; }, tlab, function (r) { return '<b>' + pl(r.n, 'tap', 'taps') + '</b><small>' + pl(r.u, 'person', 'people') + '</small>'; }, 'tapped'), '', 'bolt') +
-        card('When people use it', '<div class="pz-ihr" role="img" aria-label="Time in the apps by hour of day">' + hrs.map(function (v, h) { return '<button type="button" style="--d:' + h + '" data-tip="' + ((h % 12) || 12) + (h < 12 ? ' am' : ' pm') + ' · ' + dur(v) + '"><i style="--v:' + (v / hm).toFixed(3) + '"></i></button>'; }).join('') +
+        card('When people use it', '<div class="pz-ihr" role="group" aria-label="Time in the apps by hour of day">' + hrs.map(function (v, h) { return '<button type="button" style="--d:' + h + '" ' + tipA(((h % 12) || 12) + (h < 12 ? ' am' : ' pm') + ' · ' + dur(v)) + '><i style="--v:' + (v / hm).toFixed(3) + '"></i></button>'; }).join('') +
           '</div><div class="pz-idx"><span>12 am</span><span>6 am</span><span>Noon</span><span>6 pm</span><span>11 pm</span></div><p class="pz-itip2">Each person’s own time of day</p>', '', 'clock') +
         mixCard(x) +
         card('Home Screen app or browser', devT ? hsRows(x.devs || []).map(function (r) { var pc = Math.round(100 * r.n / devT); return '<div class="pz-idv"><span>' + esc(r.k) + '</span><b>' + pc + '%</b><i style="--v:' + (pc / 100).toFixed(3) + '"></i></div>'; }).join('') + '<p class="pz-itip2">Share of sessions</p>' : none(), '', 'fit') +
