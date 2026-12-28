@@ -40,8 +40,12 @@ OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
 BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-suzapb', 'Desktop version'))   # shown in the demo before they are live
 # open pull requests the demo leaves out, and why
-LEAVE_OUT = {484: 'Only for the GitHub link: it hides unreleased pages there. Not published keeps them.',
-             485: 'Waits for its database step. Until then its pages could come up empty here.'}
+LEAVE_OUT = {485: 'Waits for its database step. Until then its pages could come up empty here.'}
+# unreleased pages Ethan took off the GitHub link but keeps here (2026-12-28): the merge that removed them is undone in Not published.
+# Bringing one back for real: put its parts back in the app and take its line out here (the whole entry once none is left)
+KEPT = {'2e06ebb6': [('Fast Recruit: %s section' % n, 'recruit:' + k) for n, k in (('Vs. Pest Control', 'vs-pest-control'), ('Vs. Solar', 'vs-solar'), ('Vs. Life Insurance', 'vs-life-insurance'),
+                     ('Swag', 'swag'), ('Competitions', 'competitions'), ('Actual Earnings', 'actual-earnings'), ('Pro Spotlight', 'pro-spotlight'))]
+                    + [('Dashboard: %s widget (hold a widget, then +)' % n, 'shp:') for n in ('My FP+', 'Watch list', 'Team board')] + [('Notifications: Activity tab', 'shp:ann'), ('Fast Pitch: Privacy Policy link in the menu', 'pitch:home')]}
 LIVE_URL = 'https://ethvz.github.io/SmartHomePros/'
 TEXT = ('.html', '.js', '.css', '.json', '.webmanifest')
 PAGES = ('index.html', 'pitch/index.html', 'recruit/index.html')
@@ -190,13 +194,16 @@ def stamps(d, f):
 
 def merge(d, ref):
     """Merges one line of work into the demo's copy. Returns '' or why it does not fit."""
-    r = git('merge', '--no-edit', '--no-ff', '-q', ref, cwd=d, check=False)
+    return settle(d, 'merge', git('merge', '--no-edit', '--no-ff', '-q', ref, cwd=d, check=False))
+
+
+def settle(d, how, r):
     if not r.returncode: return ''
     clash = bad = git('diff', '--name-only', '--diff-filter=U', cwd=d).splitlines()
     bad = [f for f in bad if not (SERVED.search(f) and f not in BUILT and stamps(d, f))]
     real = sorted(f for f in bad if SERVED.search(f) and f not in BUILT)   # (tests and notes that clash do not matter to the demo)
     if not clash or real:
-        git('merge', '--abort', cwd=d, check=False); git('reset', '-q', '--hard', cwd=d)
+        git(how, '--abort', cwd=d, check=False); git('reset', '-q', '--hard', cwd=d)
         return 'Not in the demo: it changes the same lines as something newer (%s), so it has to be brought up to date first.' % ', '.join(real[:3])
     for f in bad:   # (a file one side deleted has no "ours" to take)
         if git('checkout', '--ours', '--', f, cwd=d, check=False).returncode: git('rm', '-q', '--ignore-unmatch', '--', f, cwd=d, check=False)
@@ -208,7 +215,12 @@ def build_next(live, warn):
     """main + BRANCHES + every open pull request that merges cleanly. Returns (folder, list of changes, refs shown)."""
     try: prs = json.loads(fetch('https://api.github.com/repos/%s/pulls?state=open&per_page=100' % REPO))
     except Exception as e: raise SystemExit('hub: could not read the open pull requests from GitHub (%s)' % e)
-    d = tree('next', live); out = []; refs = []
+    d = tree('next', live); out = []; refs = []; kept = []
+    for c, names in KEPT.items():   # (first, so everything else lands on top of it)
+        if git('merge-base', '--is-ancestor', c, live, check=False).returncode: continue
+        why = settle(d, 'revert', git('revert', '--no-edit', '-m', '1', c, cwd=d, check=False)); day = git('show', '-s', '--format=%cs', c)
+        if why: warn.append('unreleased pages are NOT in Not published: ' + why)
+        kept += [{'c': c + '-' + str(i), 'b': 'Unreleased pages', 't': t, 's': 'Unreleased. Taken off the GitHub link and kept here.', 'd': day, 'a': [t.split(':')[0].replace('Notifications', 'Dashboard')], 'go': go, 'shown': not why, 'kept': 1, **({'why': why} if why else {})} for i, (t, go) in enumerate(names)]
     for b, name in BRANCHES:
         ref = 'origin/' + b
         if git('fetch', '-q', 'origin', '+refs/heads/%s:refs/remotes/%s' % (b, ref), check=False).returncode:
@@ -235,9 +247,9 @@ def build_next(live, warn):
         why = LEAVE_OUT.get(p['number']) or merge(d, ref)
         if why: item['why'] = why; continue
         item['shown'] = True; refs.append(ref)
-    if any(i['shown'] for i in out):
+    if any(i['shown'] for i in kept + out):
         sh(sys.executable, 'tools/build.py', cwd=d); sh(sys.executable, 'tools/navstamp.py', cwd=d)
-    return d, out, refs
+    return d, kept + out, refs
 
 
 # ---- tasks a commit finished -------------------------------------------------------------------------------------------------------
@@ -272,7 +284,7 @@ def news(data):
     names = lambda l, n=4: '; '.join(l[:n]) + ('; and %d more.' % (len(l) - n) if len(l) > n else '.')
     one = lambda n, a: '%d %s%s' % (n, a, '' if n == 1 else 's')
     T = json.load(open(SRC / 'tasks.json'))['tasks']; Q = json.load(open(SRC / 'decisions.json'))['decisions']
-    log = json.load(open(SRC / 'log.json'))['log']; un = {str(u.get('pr') or u['c']): u for u in data['unreleased']}; rel = {x['pr'] for x in data['since'] if x['pr']}
+    log = json.load(open(SRC / 'log.json'))['log']; un = {str(u.get('pr') or u['c']): u for u in data['unreleased'] if not u.get('kept')}; rel = {x['pr'] for x in data['since'] if x['pr']}
     built = lambda u: u and (u['shown'] or not u['why'].startswith('Not in the demo'))
     done = lambda t: '' if t.get('real') else 'live' if t.get('hub') or t.get('doc') or t.get('v') or t.get('pr') in rel or data['done'].get(t['id'], {}).get('v') else 'art' if t['id'] in data['done'] or t.get('pr') and built(un.get(str(t['pr']))) else ''
     priv = OWNER / 'plans.json'; plans = {p['k']: h(p['md']) for p in json.load(open(priv))['plans']} if (OUT / 'hub' / 'private.json').exists() else None

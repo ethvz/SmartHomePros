@@ -2,6 +2,55 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "3ade27450f02",
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "Unreleased pages stay in Not published",
+   "s": "Seven Fast Recruit sections, three Dashboard widgets, the Activity tab and the Privacy Policy link came off the GitHub link. They are kept here and listed as unreleased."
+  },
+  {
+   "k": "fc73c894e5ff",
+   "d": "2026-12-28",
+   "p": "package",
+   "t": "1 more change to send",
+   "s": "Take unreleased and placeholder pages off the live app."
+  },
+  {
+   "k": "08d627d32a34",
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "1 change published, now v12.28.5",
+   "s": "Take unreleased and placeholder pages off the live app."
+  },
+  {
+   "k": "c4ff2eb74b5b",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "The GitHub link is now v12.28.5",
+   "s": "The version here moved with it."
+  },
+  {
+   "k": "10a177876f00",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Clock, signal and battery sit where iOS puts them",
+   "s": "Measured in Apple's simulator on the iPhone, the Duo open and closed, and both iPads, each way up."
+  },
+  {
+   "k": "2e0f3f7d4d79",
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "3 changes done, not published",
+   "s": "Desktop: Contacts as a list with the open team beside it, right-click menus, large-monitor Dashboard; Desktop side bar: picking something never moves its buttons (page lists open beside it, recents keep their places); Desktop: menus over other content are frosted glass; page previews are only the screen with the name over a fade."
+  },
+  {
+   "k": "c743d08dea49",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "3 changes added to Not published",
+   "s": "Desktop: Contacts as a list with the open team beside it, right-click menus, large-monitor Dashboard; Desktop side bar: picking something never moves its buttons (page lists open beside it, recents keep their places); Desktop: menus over other content are frosted glass; page previews are only the screen with the name over a fade."
+  },
+  {
    "k": "b6b1828824f2",
    "d": "2026-12-28",
    "p": "demo",
@@ -298,26 +347,32 @@
  ],
  "state": {
   "sent": 6,
-  "live": "12.28.4",
+  "live": "12.28.5",
   "given": "95299c31",
   "shown": {
    "b1f332f8": "Desktop side bar with words, page previews and Command K search (computers only)",
    "a1f0e999": "Guards for the desktop side bar; its button names its key",
+   "f462adf9": "Desktop: Contacts as a list with the open team beside it, right-click menus, large-monitor Dashboard",
+   "8aeb1e01": "Desktop side bar: picking something never moves its buttons (page lists open beside it, recents keep their places)",
+   "3ade5a3a": "Desktop: menus over other content are frosted glass; page previews are only the screen with the name over a fade",
    "483": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)"
   },
   "waiting": {
    "b1f332f8": "Desktop side bar with words, page previews and Command K search (computers only)",
    "a1f0e999": "Guards for the desktop side bar; its button names its key",
+   "f462adf9": "Desktop: Contacts as a list with the open team beside it, right-click menus, large-monitor Dashboard",
+   "8aeb1e01": "Desktop side bar: picking something never moves its buttons (page lists open beside it, recents keep their places)",
+   "3ade5a3a": "Desktop: menus over other content are frosted glass; page previews are only the screen with the name over a fade",
    "154": "Screenshot tool: side bar on/off, Duo, layout check",
    "266": "Design system: DESIGN.md",
    "296": "Side bar: half of the next button peeks out when the app list scrolls",
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
    "480": "SHP Design Hub: build tools and artifact sync",
    "483": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)",
-   "484": "Take unreleased and placeholder pages off the live app",
    "485": "Contacts and pay scale pages load from the account"
   },
   "since": [
+   "2e06ebb6",
    "a565e76a",
    "48e79e8c",
    "d261e65f",
@@ -515,14 +570,16 @@
    "Fast Recruit’s full commercials",
    "The public recruiting site people see before they sign in",
    "Second copies of the recruiting stories",
-   "Extra shapes of the Opportunity background clips",
    "The scanner that reads text from a photo",
+   "Extra shapes of the Opportunity background clips",
    "Doorbell seasons loop",
    "Contact cards",
    "Page feedback"
   ],
-  "page": "3a3364f6920a",
+  "page": "c14ed432962e",
   "log": [
+   "3ade27450f02",
+   "10a177876f00",
    "b6b1828824f2",
    "036d2640d0da",
    "8af35a93e436",
