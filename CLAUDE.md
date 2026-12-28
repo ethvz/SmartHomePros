@@ -265,6 +265,8 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   mirrored there: `tools/artifact-sync.sh` (a Stop hook in `.claude/settings.json`) blocks the end of a turn while the
   artifact is out of date. Then: `bash tools/artifact-sync.sh build` (builds `_artifact/`, lists changed files), publish
   those files with the Artifact tool (page `_artifact/index.html`, root `_artifact`), `bash tools/artifact-sync.sh mark`.
+  Resources there reads `connect/res/resources.json`, a copy of the `resources` table's text that `artifact-sync.sh build` takes from
+  `.git/shp-artifact-resources.json` (Ethan's Mac only, never in this public repo; made 2026-12-27, redo it when Resources changes).
   Publish only changed files (the artifact keeps the rest and its stored layouts) and never pass `capabilities`.
 - `tools/house/` - Blender + bake pipeline for the 3D Home house.
 - `port/pulse/` - kit for moving the app onto Snowflake (built with Coco), one part at a time; the Dashboard first. Since 2026-12-11 it is its own

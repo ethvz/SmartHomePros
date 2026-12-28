@@ -264,7 +264,7 @@ html.pp #p-hub #hbScroll :is(#hbX,#hbCmp) .hbH{left:24px!important;right:24px;to
 html.pp #p-hub #hbScroll .hbsub{left:24px!important;right:24px;top:150px!important;font-size:18px}
 html.pp #p-hub #hbScroll :is(#hbX,#hbCmp) .hbt{left:12px!important;right:12px!important;top:168px!important;column-gap:6px!important;row-gap:6px!important}
 html.pp #p-hub #hbScroll #hbOut .hbt{top:206px!important}
-html.pp #p-hub #hbHist .hbt{grid-template-columns:150px repeat(3,1fr)!important}
+html.pp #p-hub #hbHist .hbt{grid-template-columns:112px repeat(4,minmax(0,1fr))!important}
 html.pp #p-hub #hbOut .hbt{grid-template-columns:170px repeat(2,1fr)!important}
 html.pp #p-hub #hbScroll :is(#hbX,#hbCmp) .hbt .rl{font-size:16px!important;line-height:1.2;padding-right:4px}
 html.pp #p-hub #hbScroll :is(#hbX,#hbCmp) .hbt .c{font-size:15px!important;min-height:44px!important;padding:4px 6px!important;line-height:1.2}
@@ -281,8 +281,9 @@ html.pp #p-hub #hbScroll #hbCmp .hbt{padding-right:56px!important;-webkit-mask-i
 html.pp #p-hub #hbCmp .hbt>:nth-child(7n+1){position:sticky;left:0;z-index:2;background:#000;box-shadow:8px 0 12px -6px #000}
 html.pp #p-hub #hbScroll #hbCmp .hbt .c{min-height:70px!important;font-size:16px!important}
 html.pp #p-hub #hbScroll #hbCmp .hbt .rl{font-size:17px!important}
-html.pp #p-hub #hbScroll #hbHist .hbt .c{min-height:36px!important}
-html.pp #p-hub #hbScroll #hbHist .hbt{row-gap:4px!important} /* 17 rows (Photo Frame added) clear the tab pill */
+html.pp #p-hub #hbScroll #hbHist .hbt .c{min-height:32px!important;padding:2px 3px!important;font-size:14px!important;line-height:1.13!important}
+html.pp #p-hub #hbScroll #hbHist .hbt .rl{font-size:14.5px!important;line-height:1.1!important;padding-right:0}
+html.pp #p-hub #hbScroll #hbHist .hbt{row-gap:3px!important;column-gap:5px!important;top:156px!important} /* 18 rows, 4 hubs */
 html.pp #p-hub #hbScroll #hbOut .hbt .c{min-height:88px!important;font-size:17px!important}
 html.pp #p-hub #hbScroll #hbOut .hbt .c small{font-size:14px!important}
 html.pp #p-hub #hbScroll #hbOut .hbt .rl{font-size:17px!important}
@@ -316,7 +317,9 @@ html.pp.ppA-ngt #gTitle{opacity:0!important;pointer-events:none}
   html.pp #p-hub #hbScroll :is(#hbX,#hbCmp) .hbt .rl{font-size:14px!important}
   html.pp #p-hub #hbScroll #hbX .hbt .hd img{height:34px!important}
   html.pp #p-hub #hbScroll #hbCmp .hbt .c{min-height:50px!important;font-size:14px!important}
-  html.pp #p-hub #hbScroll #hbHist .hbt .c{min-height:28px!important}
+  html.pp #p-hub #hbScroll #hbHist .hbt .c{min-height:25px!important;padding:1px 2px!important;font-size:13px!important;line-height:1.08!important}
+  html.pp #p-hub #hbScroll #hbHist .hbt{top:118px!important;row-gap:2px!important}
+  html.pp #p-hub #hbScroll #hbHist .hbt .rl{font-size:13px!important}
   html.pp #p-hub #hbScroll #hbOut .hbt .c{min-height:66px!important;font-size:16px!important}
   html.pp #p-hub #hbCmp .hbt .well{height:64px!important}
   html.pp #p-hub #hbCmp .hbt .well img{width:72px!important;height:60px!important}
