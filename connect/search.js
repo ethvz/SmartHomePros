@@ -92,7 +92,7 @@
   function load() {
     if (loading) return loading;
     loading = Promise.all([
-      fetch('connect/search.json?v=1').then(function (r) { return r.json(); }).catch(function () { return { items: [] }; }),
+      fetch('connect/search.json?v=2').then(function (r) { return r.json(); }).catch(function () { return { items: [] }; }),
       null
     ]).then(function (r) { contacts(); build(r[0]); });
     return loading;
