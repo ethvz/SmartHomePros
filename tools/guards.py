@@ -96,6 +96,20 @@ def smart_hub_history_pill_clears_the_list_upright(page):
     return None
 
 
+@guard('ipad ipad-portrait iphone')
+def pitch_small_buttons_have_finger_sized_tap_areas(page):
+    """2026-12-28: Fast Pitch's Tiles | 3D Home | PreView, home category row, Compare pills and two-way switches are drawn 24 to 40px tall and
+    took taps only there. Each takes taps over at least 43px of height (an unseen area above and below; nothing looks different)."""
+    for where in ('home', 'ocp/hist', 'ocp/specs', 'hub/hist'):
+        pitch(page, where, 4000)
+        bad = page.evaluate("""() => { let n = 0; const out = []; document.querySelectorAll('#hmode button,#tourBack button,#bar.home #barRight .bbtn,.cpill,.htog button,.fsp button,.hb3pill button,#prodBtn,#xBtn').forEach(b => {
+          const r = b.getBoundingClientRect(); if (!r.width || r.top < 8 || r.bottom > innerHeight - 8 || r.left < 0 || r.right > innerWidth) return; const x = r.left + r.width / 2, y = r.top + r.height / 2, hit = Y => { const e = document.elementFromPoint(x, Y); return e && b.contains(e); };
+          if (!hit(y)) return; n++; let u = 0, d = 0; while (u < 60 && hit(y - u - .5)) u += .5; while (d < 60 && hit(y + d + .5)) d += .5; if (u + d < 43) out.push((b.textContent.trim() || b.className) + ' ' + Math.round(u + d)); });
+          return !n ? 'found no buttons to measure' : out.length ? 'too short to tap: ' + out.join(', ') : ''; }""")
+        if bad: return f'{where}: {bad}'
+    return None
+
+
 # ---- (end of the 2026-12-28 Fast Pitch guards) ----
 
 @guard('ipad ipad-portrait iphone')
