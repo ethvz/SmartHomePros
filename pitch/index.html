@@ -5647,7 +5647,7 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
     r.innerHTML=NAV.map(([k,l])=>`<button class="bbtn" data-cptab="${k}">${LOGO[k]}<span>${l}</span></button>`).join(''); lit(); };
   spy(S0,k=>{ tab=k; if(cur==='compat') lit(); });
   $('#barRight').addEventListener('click',e=>{ const b=e.target.closest('[data-cptab]'); if(b){ tab=b.dataset.cptab; lit(); jump(S0,tab); } });
-  secSpring(S0);
+  secSpring(S0,true);
   /* the sensor list has its own scroll, and a swipe (or wheel) past its end stays with it: that one goes on to the next section */
   { const next=()=>jump(S0,SEC[0][0]), end=()=>{ const l=$('#cmp .cmp-s'); return l&&S0.scrollTop<4&&l.scrollTop+l.clientHeight>=l.scrollHeight-3; }; let y=null, wT=0, t0=0;
     const box=$('#cmp'); box.addEventListener('touchstart',e=>{ y=e.touches.length===1&&end()?e.touches[0].clientY:null; },{passive:true});
@@ -5964,22 +5964,25 @@ document.body.insertAdjacentHTML('afterbegin','<div id="vrBg"><img src="assets/p
    A quick flick pages to the next/previous section (even a short one); a slow drag settles to the nearest.
    Inside sections taller than the screen (e.g. the 360° scroll animation) there is no settling, so they scroll freely. */
 document.head.insertAdjacentHTML('beforeend','<style>.lpage{scroll-snap-type:none!important;scroll-behavior:auto!important}</style>');
-function secSpring(box){ let t=0, touching=false, lastY=box.scrollTop, dir=1, raf=0, T=null, vel=0, lastT=0;
+/* own (Compatibility): many of its sections are just taller than a small screen (closed Duo), where free scrolling drifted into the empty gap
+   between two of them and sprang back. There a swipe scrolls inside a tall section only, stops at its end, and a swipe from its end (or any
+   other section) always lands on the next / previous section's heading */
+function secSpring(box,own){ let goal=null, lim=null; let t=0, touching=false, lastY=box.scrollTop, dir=1, raf=0, T=null, vel=0, lastT=0;
   const unlock=()=>{ box.style.overflowY=''; };
   const inList=e=>{ const l=e.target.closest&&e.target.closest('.cmp-s'); return l&&l.scrollTop+l.clientHeight<l.scrollHeight-3; };   /* Compatibility's sensor list scrolls by itself until its end */
   const stopAnim=()=>{ if(raf){ cancelAnimationFrame(raf); raf=0; unlock(); } };
-  const spring=(to,v0=0)=>{ stopAnim(); let x=box.scrollTop, v=v0, prev=performance.now(); const K=200, D=2*Math.sqrt(K)*0.86; /* slightly under-damped: a touch of bounce */
+  const spring=(to,v0=0)=>{ stopAnim(); goal=to; lim=null; let x=box.scrollTop, v=v0, prev=performance.now(); const K=200, D=2*Math.sqrt(K)*0.86; /* slightly under-damped: a touch of bounce */
     box.style.overflowY='hidden'; /* stops iOS momentum so it can't fight the spring */
     const step=now=>{ const dt=Math.min(.032,(now-prev)/1000); prev=now; const a=-K*(x-to)-D*v; v+=a*dt; x+=v*dt; box.scrollTop=x;
       if(Math.abs(x-to)<.5&&Math.abs(v)<8){ box.scrollTop=to; raf=0; unlock(); return; } raf=requestAnimationFrame(step); };
     raf=requestAnimationFrame(step); };
-  const layout=()=>{ const H=box.clientHeight, pts=[], free=[]; if(!H) return null;
+  const layout=()=>{ const H=box.clientHeight, pts=[], free=[], tops=[]; if(!H) return null;
     let prevTop=null;
     [...box.children].forEach(c=>{ if(c.hidden||!c.offsetHeight||c.id==='emuLayer') return; const mt=parseFloat(getComputedStyle(c).scrollMarginTop)||0, top=Math.max(0,c.offsetTop-mt), h=c.offsetHeight+mt;
       if(c.classList.contains('hum')&&prevTop!=null){ /* scroll animation is part of Overview: one free region from the top of Overview to the end of the animation */
         pts.push(top+h-H); free.push([prevTop,top+h-H]); prevTop=null; return; }
-      pts.push(top); prevTop=top; if(h>H+40){ pts.push(top+h-H); free.push([top,top+h-H]); } });
-    pts.push(Math.max(0,box.scrollHeight-H)); const P=[...new Set(pts.map(Math.round))].sort((a,b)=>a-b); return {H,P,free}; };
+      pts.push(top); tops.push(top); prevTop=top; if(h>H+40){ pts.push(top+h-H); free.push([top,top+h-H]); } });
+    pts.push(Math.max(0,box.scrollHeight-H)); const P=[...new Set(pts.map(Math.round))].sort((a,b)=>a-b); return {H,P,free,tops}; };
   const inFree=(L,y)=>L.free.some(([a,b])=>y>a+2&&y<b-2);
   let wY0=null, wT=0;   /* a mouse wheel / trackpad scroll (desktop): where it started, so a few notches page like a flick instead of springing back */
   const settle=()=>{ if(touching||raf||box.__jt||box.closest('.zm,.pcol')) return; const L=layout(); if(!L) return; const y=box.scrollTop, y0=wY0; wY0=null; if(inFree(L,y)) return;
@@ -5987,15 +5990,18 @@ function secSpring(box){ let t=0, touching=false, lastY=box.scrollTop, dir=1, ra
       if(tgt!=null&&(d>0?y<=tgt:y>=tgt)&&!L.free.some(([a,b])=>tgt>a+2&&tgt<b-2)){ if(Math.abs(tgt-y)>1) spring(tgt); return; } }
     let best=L.P[0], bd=1e9; L.P.forEach(v=>{ let d=Math.abs(v-y); if((v-y)*dir<0) d*=1.35; if(d<bd){ bd=d; best=v; } });
     if(Math.abs(best-y)>1) spring(best); };
-  box.addEventListener('scroll',()=>{ const y=box.scrollTop; if(Math.abs(y-lastY)>1) dir=y>lastY?1:-1; lastY=y; if(raf) return; clearTimeout(t); t=setTimeout(settle,140); },{passive:true});
-  box.addEventListener('touchstart',e=>{ touching=true; stopAnim(); clearTimeout(t); if(e.touches.length>1||box.closest('.zm,.pcol')||(e.target.closest&&e.target.closest('.appemu,.dch'))||inList(e)){ T=null; return; } const p=e.touches[0]; T={x:p.clientX,y:p.clientY,y0:box.scrollTop,t:performance.now(),ly:p.clientY,lt:performance.now()}; vel=0; },{passive:true});
+  box.addEventListener('scroll',()=>{ const y=box.scrollTop; if(Math.abs(y-lastY)>1) dir=y>lastY?1:-1; lastY=y; if(raf) return; if(lim&&!touching&&!box.__jt&&lim[0]*(y-lim[1])>0){ clearTimeout(t); spring(lim[1]); return; } clearTimeout(t); t=setTimeout(settle,140); },{passive:true});
+  box.addEventListener('touchstart',e=>{ touching=true; lim=null; const was=own&&raf?goal:null; stopAnim(); clearTimeout(t); if(e.touches.length>1||box.closest('.zm,.pcol')||(e.target.closest&&e.target.closest('.appemu,.dch'))||inList(e)){ T=null; return; } const p=e.touches[0]; T={x:p.clientX,y:p.clientY,y0:was!=null?was:box.scrollTop,t:performance.now(),ly:p.clientY,lt:performance.now()}; vel=0; },{passive:true});
   box.addEventListener('touchmove',e=>{ if(!T) return; const p=e.touches[0], now=performance.now(), dt=now-T.lt; if(dt>0){ vel=.6*vel+.4*((p.clientY-T.ly)/dt); } T.ly=p.clientY; T.lt=now; T.lx=p.clientX; },{passive:true});
   const end=e=>{ touching=false; clearTimeout(t); const S=T; T=null;
     if(S&&e.type==='touchend'&&e.touches.length===0){ const ch=e.changedTouches[0], dy=ch.clientY-S.y, dx=ch.clientX-S.x, dt=performance.now()-S.t;
       const v=(performance.now()-S.lt<80)?vel:0; /* px per ms, finger direction */
       const flick=Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx)*1.2&&(Math.abs(v)>.35||(dt<260&&Math.abs(dy)>30));
       const L=layout();
-      if(flick&&L&&!box.__jt){ const d=dy<0?1:-1, y0=S.y0;
+      if(own&&flick&&L&&!box.__jt){ const d=dy<0?1:-1, y0=S.y0, y=box.scrollTop, f=L.free.find(([a,b])=>(y0>a+2&&y0<b-2)||(d>0&&Math.abs(y0-a)<=2)||(d<0&&Math.abs(y0-b)<=2));
+        if(f){ const e=d>0?f[1]:f[0], over=d*(y-e); if(over<=0){ lim=[d,e]; t=setTimeout(settle,200); return; } if(over<=60){ spring(e); return; } }
+        const from=f?(d>0?f[1]:f[0]):y0, tgt=d>0?L.tops.find(v=>v>from+2):[...L.tops].reverse().find(v=>v<from-2); if(tgt!=null){ spring(tgt,-v*1000*.6); return; } }
+      else if(flick&&L&&!box.__jt){ const d=dy<0?1:-1, y0=S.y0;
         const startFree=L.free.find(([a,b])=>(y0>a+2&&y0<b-2)||(d>0&&Math.abs(y0-a)<=2)||(d<0&&Math.abs(y0-b)<=2)); /* entering a tall section: scroll it naturally */
         if(!startFree){ const tgt=d>0?L.P.find(v=>v>y0+2):[...L.P].reverse().find(v=>v<y0-2);
           const touchesFree=tgt!=null&&L.free.some(([a,b])=>tgt>=a-2&&tgt<=b+2);

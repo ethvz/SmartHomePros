@@ -3752,6 +3752,14 @@ def compat_sections_settle_and_fade_under_the_logo(page):
       for (const [k, d] of [['nest', -90], ['solar', 70], ['reliant', -60]]) { S.scrollTop = top(k) + d; await W(1800); if (Math.abs(S.scrollTop - top(k)) > 2) return k + ' does not settle: ' + Math.round(S.scrollTop - top(k)); }
       const l = document.querySelector('#cmp .cmp-s'), flick = async up => { const mk = (t, y) => { const e = new Event(t, { bubbles: true }), p = [{ clientX: 200, clientY: y, identifier: 1, target: l }]; Object.defineProperty(e, 'touches', { value: t === 'touchend' ? [] : p }); Object.defineProperty(e, 'changedTouches', { value: p }); l.dispatchEvent(e); };
         mk('touchstart', 500); await W(16); mk('touchmove', 500 - up / 2); await W(16); mk('touchmove', 500 - up); mk('touchend', 500 - up); await W(1500); return S.scrollTop; };
+      /* a small screen (closed Duo): sections just taller than it. Momentum past a section's end stops there, and a swipe from its end lands on the next heading */
+      const fl = async (el, up) => { const mk = (t, y) => { const e = new Event(t, { bubbles: true }), p = [{ clientX: 200, clientY: y, identifier: 1, target: el }]; Object.defineProperty(e, 'touches', { value: t === 'touchend' ? [] : p }); Object.defineProperty(e, 'changedTouches', { value: p }); el.dispatchEvent(e); };
+        mk('touchstart', 500); await W(16); mk('touchmove', 500 - up / 2); await W(16); mk('touchmove', 500 - up); mk('touchend', 500 - up); };
+      const z = document.querySelector('.cpn[data-t=zwave]'), end = z.offsetTop + z.offsetHeight - S.clientHeight;
+      if (z.offsetHeight > S.clientHeight + 40) { S.scrollTop = z.offsetTop + 60; await W(700); S.scrollTop = end - 80; await W(700); await fl(z, 100); S.scrollTop = end + 90; await W(1500);
+        if (Math.abs(S.scrollTop - end) > 2) return 'momentum runs past the end of Z-Wave into the gap: ' + Math.round(S.scrollTop - end);
+        await fl(z, 100); await W(1500); if (Math.abs(S.scrollTop - top('nest')) > 2) return 'a swipe at the end of Z-Wave does not land on Nest';
+        await fl(document.querySelector('.cpn[data-t=nest]'), -100); await W(1500); if (Math.abs(S.scrollTop - top('zwave')) > 2) return 'a swipe back from Nest does not land on the Z-Wave heading'; }
       S.scrollTop = 0; await W(400); l.scrollTop = 0; if (l.scrollHeight > l.clientHeight + 40 && await flick(120) > 2) return 'a flick in the middle of the sensor list leaves Sensors';
       S.scrollTop = 0; l.scrollTop = l.scrollHeight; await W(400); if (Math.abs(await flick(120) - top('google')) > 2) return 'a flick at the end of the sensor list does not open Google';
       S.scrollTop = 0; l.scrollTop = l.scrollHeight; await W(400); l.dispatchEvent(new WheelEvent('wheel', { deltaY: 200, bubbles: true })); await W(1700); return Math.abs(S.scrollTop - top('google')) > 2 ? 'the mouse wheel does not leave the end of the sensor list' : null; }""")
