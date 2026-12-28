@@ -1632,7 +1632,6 @@ body.menu #drawer>.m2-g{transition-delay:.16s}body.menu #drawer>.m2-sg,body.menu
 .cv2 .hd b{font-size:15px;font-weight:500;color:#fff;letter-spacing:-.1px}
 .cv2 .hd .pr{font-size:34px;font-weight:500;letter-spacing:-1px;margin-top:6px}
 .cv2 .hd .pr small{font-size:15px;color:#8e8e93;letter-spacing:0;font-weight:400}
-.cv2 .hd .ad{font-size:13px;color:#8e8e93}
 .cv2 .hd.on{background:#1c1c1c}
 .cv2 .rl{font-size:17px;font-weight:500}
 .cv2 .hc{min-height:58px!important;padding:8px 14px!important;font-size:14px!important;border-radius:16px!important;background:#141414!important;border:1px solid transparent!important;box-shadow:none!important;color:rgba(255,255,255,.72)!important;transition:background .3s,border-color .3s,color .3s}
@@ -3365,8 +3364,8 @@ let big=false; function amt(){big=!big;$$('.amtTxt').forEach(e=>e.textContent=bi
 function cm(k){ window.cmpOpen&&cmpOpen(k); }
 
 /* ---------- protection coverage ---------- */
-const COV=[['Monthly Cost','$7.99','$27.99<small>Compare</small>','$32.99<small>Compare</small>'],['PRMR Adder','$5.00 RMR','$10.00 RMR','$12.00 RMR'],
-['Truck Rolls',1,1,1],['Free Shipping',1,1,1],['Vivint Equipment',1,1,1],['Routers','',1,1],['Modems','',1,1],['Mobile Phones','',1,1],['Mechanical or Electrical Failure',1,1,1],['Accidental Damage from Handling',1,1,1],['Smart Watches','','',1],['Tablets','','',1],
+const COV=[['Monthly Cost','$7.99','$27.99<small>Compare</small>','$32.99<small>Compare</small>'],
+['Technician Visits',1,1,1],['Free Shipping',1,1,1],['Vivint Equipment',1,1,1],['Routers','',1,1],['Modems','',1,1],['Mobile Phones','',1,1],['Mechanical or Electrical Failure',1,1,1],['Accidental Damage from Handling',1,1,1],['Smart Watches','','',1],['Tablets','','',1],
 ['Number of Smart Phones Covered','','Unlimited','Unlimited'],['Number of Smart Phone Claims Per Rolling 12 Months','','3','3'],['Number of Router &amp; Modems Covered','','Unlimited','Unlimited'],['Number of Router &amp; Modem Claims Per Rolling 12 Months','','Unlimited','Unlimited'],['Number of Smart Watch &amp; Tablets Covered','','','Unlimited'],['Number of Smart Watch &amp; Tablet Claims Per Rolling 12 Months','','','Unlimited']];
 const CK='<svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="#111" stroke-width="2"><path d="M1 7l5 5L17 1"/></svg>';
 $('#covT').innerHTML=`<tr><th>COVERAGE DETAILS</th><th style="background:#f37334;color:#3a1405">VIVINT COMPLETE PROTECTION</th><th style="background:#18a66e;color:#06281a">VIVINT COMPLETE MOBILE</th><th style="background:#e04bbd;color:#3a0b2e">VIVINT COMPLETE MOBILE PLUS</th></tr>`+
@@ -5340,16 +5339,16 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
   addEventListener('resize',fromBurger); setTimeout(fromBurger,300); }
 
 /* Protection coverage: dark comparison grid like the Outdoor Camera history */
-{ const PL=[['Complete Protection','$7.99','+$5.00 RMR'],['Complete Mobile','$27.99','+$10.00 RMR'],['Complete Mobile Plus','$32.99','+$12.00 RMR']];
+{ const PL=[['Complete Protection','$7.99'],['Complete Mobile','$27.99'],['Complete Mobile Plus','$32.99']];
   const OK='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11.5l4 4 8-9"/></svg>';
   const NO='<svg width="16" height="16" viewBox="0 0 16 16" stroke="rgba(255,255,255,.35)" stroke-width="1.6" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg>';
-  const RW=[['Truck rolls',[1,1,1]],['Free shipping',[1,1,1]],['Vivint equipment',[1,1,1]],['Mechanical or electrical failure',[1,1,1]],['Accidental damage from handling',[1,1,1]],
+  const RW=[['Technician visits',[1,1,1]],['Free shipping',[1,1,1]],['Vivint equipment',[1,1,1]],['Mechanical or electrical failure',[1,1,1]],['Accidental damage from handling',[1,1,1]],
     ['Smart phones',[0,'Unlimited · 3 claims per 12 mo','Unlimited · 3 claims per 12 mo']],
     ['Routers &amp; modems',[0,'Unlimited · unlimited claims','Unlimited · unlimited claims']],
     ['Smart watches &amp; tablets',[0,0,'Unlimited · unlimited claims']]];
   let sel=0; const box=$('#covTbl');
   const render=()=>{ box.className='cov cv2'; box.innerHTML=`<div class="cv-card"><div class="hx"><div class="eb">Protection Plans</div><div class="hh"><h2>Coverage Details</h2></div>
-    <div class="hgrid"><div></div>${PL.map(([n,p,a],c)=>`<div class="hd${c===sel?' on':''}" data-cvs="${c}"><b>Vivint ${n}</b><div class="pr">${p}<small>/mo</small></div><div class="ad">${a}</div></div>`).join('')}
+    <div class="hgrid"><div></div>${PL.map(([n,p],c)=>`<div class="hd${c===sel?' on':''}" data-cvs="${c}"><b>Vivint ${n}</b><div class="pr">${p}<small>/mo</small></div></div>`).join('')}
     ${RW.map(([l,v])=>`<div class="rl">${l}</div>`+v.map((x,c)=>`<div class="hc${c===sel?' on':''}">${x===1?OK:x?x:NO}</div>`).join('')).join('')}</div></div>
     <div class="fn">Plans do not cover theft or loss. All plans have an individual claim limit of $2,000 and a plan aggregate limit of $5,000 per rolling year. 30-day wait to file a claim for phones, tablets, smartwatches, routers and modems. Deductibles: cracked screen $29, smartwatches $49, all other reasons $99. Customers can file a claim in their Vivint app.</div>
     <div class="cvx" data-cov="0"><svg width="16" height="16" viewBox="0 0 16 16" stroke="#fff" stroke-width="1.9" stroke-linecap="round" style="pointer-events:none"><path d="M3 3l10 10M13 3L3 13"/></svg></div></div>`; };
@@ -7977,7 +7976,7 @@ html.pp .cmx-pc b,#stage.phl .cmx-pc b{font-size:26px}html.pp .cmx-pc p,#stage.p
 <link rel="stylesheet" href="pp/prodA.css?v=12"><script src="pp/prodA.js?v=6" defer></script>
 <link rel="stylesheet" href="pp/prodB.css?v=30"><script src="pp/prodB.js?v=9" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=7"><script src="pp/sales.js?v=2" defer></script>
-<link rel="stylesheet" href="pp/protect.css?v=6"><script src="pp/protect.js?v=3" defer></script>
+<link rel="stylesheet" href="pp/protect.css?v=7"><script src="pp/protect.js?v=3" defer></script>
 <link rel="stylesheet" href="pp/brand.css?v=6"><script src="pp/brand.js?v=2" defer></script>
 <!-- iPhone portrait top bar (after the pp files so it wins): the page eyebrow sits in the top-RIGHT corner, centred on the Vivint
      logo, right edge on the 28px content margin (x 572). Page headlines start below the bar, left edge on the logo wordmark (x 94).
