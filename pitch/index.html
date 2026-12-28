@@ -1959,7 +1959,8 @@ html.ipp .cpt{grid-template-columns:repeat(var(--ki),minmax(0,1fr));flex:none;ma
 html.ipp .cpw{grid-template-columns:minmax(0,1fr);gap:30px;margin-top:34px}html.ipp .cpw li{font-size:22px}html.ipp .cpw h4{font-size:22px}
 html.ipp .cpb-h{flex-wrap:wrap}
 html.pp #p-compat{--cpl:16px}
-html.pp .cpb{padding:calc(var(--ppNavT,84px) + 8px) 16px calc(var(--ppFoot,92px) + 30px)}
+html.pp .cpS{-webkit-mask-image:linear-gradient(#000 calc(100% - var(--ppFoot,92px) - 40px),transparent calc(100% - var(--ppFoot,92px)));mask-image:linear-gradient(#000 calc(100% - var(--ppFoot,92px) - 40px),transparent calc(100% - var(--ppFoot,92px)))}   /* (long sections fade out above the menu, never behind it) */
+html.pp .cpb{padding:calc(var(--ppNavT,84px) + 8px) 16px calc(var(--ppFoot,92px) + 60px)}
 html.pp .cpb-h{flex-wrap:wrap;gap:8px 16px;margin:0 8px}html.pp .cpb-h h2{font-size:44px;flex:1;min-width:0}html.pp .cpb-l{width:52px;height:52px}
 html.pp .cpb-h em{margin:0;width:100%;font-size:23px}
 html.pp .cpb-p{margin:12px 8px 0;font-size:22px}

@@ -3636,6 +3636,26 @@ def compat_covers_every_brand(page):
     return None
 
 
+@guard('iphone')
+def compat_text_never_shows_behind_the_menu(page):
+    """2026-12-28 (preview): upright iPhone, the longer Compatibility sections (Google, Hue, Z-Wave, Alexa) showed their words through the
+    bottom menu. Read from the picture: with the menu hidden, the strip it stands on must be plain black, and each section's last line must
+    be able to scroll clear above it."""
+    import io
+    from PIL import Image
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=compat', timeout=60000); page.wait_for_timeout(4500)
+    for k in ('google', 'hue', 'zwave', 'alexa'):
+        page.evaluate("k => document.querySelector('#barRight [data-cptab=\"' + k + '\"]').click()", k); page.wait_for_timeout(1400)
+        b = page.evaluate("() => { const r = document.getElementById('barRight').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
+        st = page.add_style_tag(content='#bar,#barRight,#pnBack{visibility:hidden!important}#barRight *{visibility:hidden!important}'); page.wait_for_timeout(300)
+        im = Image.open(io.BytesIO(page.screenshot(clip={'x': b[0], 'y': b[1], 'width': b[2], 'height': b[3]}))).convert('L'); st.evaluate('e => e.remove()')
+        if im.getextrema()[1] > 40: return k + ': its words show behind the menu'
+        end = page.evaluate("""k => { const S = document.querySelector('.cpS'), n = document.querySelector('.cpn[data-t="' + k + '"]'); S.style.scrollSnapType = 'none'; S.scrollTop = n.offsetTop + n.offsetHeight - S.clientHeight;
+          const l = [...n.querySelectorAll('.cpw li')].pop().getBoundingClientRect().bottom; S.style.scrollSnapType = ''; return l; }""", k)
+        if end > b[1] - 14: return k + ': its last line cannot scroll clear of the menu'
+    return None
+
+
 @guard('ipad')
 def compat_answers_hold_together(page):
     """2026-12-27 (Ethan: reps use this at the door to tell if a customer's sensors work with our panel): every panel must list sensors,
