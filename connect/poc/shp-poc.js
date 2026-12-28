@@ -1943,7 +1943,7 @@
   }
   window.shpcSocial = function (lib) { if (ME) socialLib(lib); };
   function socView(x, lib, changed) {
-    var blob = null, v = document.createElement('div'); v.className = 'soc-v'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Post');
+    var blob = null, failed = 0, v = document.createElement('div'); v.className = 'soc-v'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Post');
     v.innerHTML = '<div class="scrim"></div><div class="soc-vc"><button type="button" class="x" aria-label="Close">' + ic('x') + '</button>' +
       '<div class="soc-vm">' + (x.vid ? '<video src="' + esc(x.u) + '"' + (x.th !== x.u ? ' poster="' + esc(x.th) + '"' : '') + ' controls playsinline autoplay muted loop></video>' : '<img src="' + esc(x.u) + '" alt="" draggable="false">') + '</div>' +
       '<div class="soc-vb">' + (x.cap ? '<p class="soc-cap">' + esc(x.cap) + '</p>' : '') +
@@ -1953,9 +1953,21 @@
       (x.id && (x.mine || D.isOwner()) ? '<button type="button" class="pz-chip soc-rm" data-sa="rm">' + ic('trash') + '<span>Remove</span></button>' : '') + '</div></div></div>';
     body.appendChild(v); requestAnimationFrame(function () { v.classList.add('on'); });
     /* the file is fetched now so Share opens straight from the tap (iOS only allows sharing right after a tap) */
-    fetch(x.u).then(function (r) { return r.blob(); }).then(function (b) { blob = b; }, function () {});
+    fetch(x.u).then(function (r) { return r.blob(); }).then(function (b) { blob = b; }, function () { failed = 1; });
     function close() { v.classList.remove('on'); setTimeout(function () { v.remove(); }, 350); }
     function copy(quiet) { if (!x.cap) return; try { navigator.clipboard.writeText(x.cap).then(function () { if (!quiet) toast('Caption copied'); }, function () {}); } catch (e) {} }
+    /* Save: the picture itself. A posted one lives on the server's address, where a plain download link only opens it: iPhone and iPad get the
+       share sheet (Save Image), a computer a real download. The link stays as the way out when the picture could not be fetched. */
+    function saveIt(e) {
+      if (blob === null) { if (navigator.onLine !== false && !failed) { e.preventDefault(); toast('Still loading. Try again in a moment'); return; } }
+      else {
+        var file = new File([blob], x.n, { type: blob.type || 'image/jpeg' }), ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+        e.preventDefault();
+        if (ios && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).then(function () { D.socialShare('save', x, lib); }, function () {}); return; }
+        var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = x.n; a.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 6e4);
+      }
+      try { D.socialShare('save', x, lib); } catch (er) {}
+    }
     v.addEventListener('click', function (e) {
       if (e.target.closest('.x') || e.target.classList.contains('scrim')) return close();
       var a = e.target.closest('[data-sa]'); if (!a) return;
@@ -1963,7 +1975,7 @@
       /* shares, saves and caption copies are logged per post with who did it (Admin dashboard > Social media shares) */
       function logged(act) { try { D.socialShare(act, x, lib); } catch (er) {} }
       if (k === 'copy') { logged('copy'); return copy(); }
-      if (k === 'save') { logged('save'); return; }   /* the link downloads it */
+      if (k === 'save') { saveIt(e); return; }
       if (k === 'rm') { a.setAttribute('aria-busy', 'true'); D.socialDel(x.id).then(function () { close(); toast('Removed from the library'); changed(); }, function (er) { a.removeAttribute('aria-busy'); toast(D.say(er, 'Couldn’t remove it')); }); return; }
       if (k === 'share') {
         var file = blob ? new File([blob], x.n, { type: blob.type || 'image/jpeg' }) : null;
@@ -1972,7 +1984,7 @@
           copy(true);   /* most apps drop the text when a photo is shared: the caption is on the clipboard to paste */
           navigator.share({ files: [file] }).then(function () { logged('share'); if (x.cap) toast('Caption copied. Paste it in your post'); }, function () {});
         } else if (navigator.share) navigator.share({ title: 'Smart Home Pros', text: x.cap || '', url: new URL(x.u, location.href).href }).then(function () { logged('share'); }, function () {});
-        else { logged('save'); copy(true); toast('Saved. Caption copied'); var l = $('[data-sa="save"]', v); if (l) l.click(); }
+        else { copy(true); toast('Saved. Caption copied'); var l = $('[data-sa="save"]', v); if (l) l.click(); }
       }
     });
   }
