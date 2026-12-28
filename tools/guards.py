@@ -1653,8 +1653,8 @@ def smart_hub_whats_new_screens_sit_in_the_panel(page):
       tab(0); await t(1500);
       const rows = [...document.querySelectorAll('#hbHist .hbt .rl')]; const pf = rows.find(r => r.textContent.trim() === 'Photo Frame');
       if (!pf) return 'Photo Frame row missing from Historical';
-      const cells = []; for (let c = pf.nextElementSibling; c && !c.classList.contains('rl'); c = c.nextElementSibling) cells.push(c.querySelector('svg path') ? (c.querySelector('svg path').getAttribute('d').includes('M4') ? 'yes' : 'no') : '?');
-      if (cells.join() !== 'yes,no,no') return 'Historical Photo Frame row should be yes / no / no, is ' + cells.join(' / ');
+      const cells = []; for (let c = pf.nextElementSibling; c && !c.classList.contains('rl'); c = c.nextElementSibling) cells.push(c.querySelector('svg path') ? (c.querySelector('svg path').getAttribute('d').includes('M4') ? 'yes' : 'no') : c.textContent.trim() === '–' ? 'dash' : '?');
+      if (cells.join() !== 'yes,no,no,dash') return 'Historical Photo Frame row should be yes / no / no / dash (Go!Control: nothing published), is ' + cells.join(' / ');
       const last = rows[rows.length - 1].getBoundingClientRect(); if (last.bottom > pill.top + 1) return 'the last Historical row runs under the tab pill';
       return null; }""")
 
@@ -2918,6 +2918,23 @@ def permission_switches_sync_and_work(page):
     return None
 
 
+@guard('ipad iphone')
+def resources_never_says_coming_soon(page):
+    """2026-12-27: Resources said "Coming soon" on every section until its list had arrived (and for good when it never did), though the
+    sections are full. Ethan: "It shouldn't say coming soon". Waiting says Loading, no connection says so, an empty list says Nothing here yet."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4500)
+    said = []
+    for how in ('new Promise(() => {})', 'Promise.resolve([])', 'Promise.reject(new Error("offline"))'):
+        page.evaluate("() => { document.querySelectorAll('.pz-sh.on').forEach(e => e.remove()); shpcRes.close(); SHPData.resources = () => %s; SHPData.resCached = () => null; SHPData.resEdit = () => false; shpcRes.open(); }" % how)
+        page.wait_for_timeout(700)
+        t = page.evaluate("() => { const e = document.querySelector('.rsx.on'); return e ? e.innerText : ''; }"); said.append(t)
+        if not t: return 'Resources did not open'
+        if 'coming soon' in t.lower(): return 'Resources says "Coming soon" (%s)' % how
+    if 'Loading' not in said[0]: return 'Resources does not say it is loading while its list is on the way'
+    if 'Connect to the internet' not in said[2]: return 'Resources does not say it needs a connection when its list could not be read'
+    return None
+
+
 @guard('ipad ipad-portrait')
 def dashboard_button_closes_resources(page):
     """2026-12-12: with Resources open on the Dashboard, the side bar's Dashboard button did nothing; Ethan wants it to take him back to
@@ -3600,6 +3617,20 @@ def packages_note_clears_the_last_card(page):
     return None if g > 6 else f'only {g:.0f} px between the last card and the note'
 
 
+@guard('iphone')
+def packages_cards_keep_their_height_every_visit(page):
+    """Fast Pitch Packages, upright iPhone: with any transition on the page, each visit measured the cards' old height and they crept 1 to 2 px (2026-12-28)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art', timeout=60000); page.wait_for_timeout(4000)
+    page.add_style_tag(content='*,*::before,*::after{transition-duration:1ms!important;transition-delay:0s!important;animation-duration:1ms!important}')
+    seen = []
+    for _ in range(4):
+        page.evaluate("() => { location.hash = '#go=packages'; }"); page.wait_for_timeout(2200)
+        seen.append(page.evaluate("() => [...document.querySelectorAll('#p-packages.on .pk2-r')].map(e => e.offsetTop + '/' + e.offsetHeight).join(' ')"))
+        page.evaluate("() => { location.hash = '#go=home'; }"); page.wait_for_timeout(600)
+    if len(seen[0].split()) != 4: return f'Packages did not open with its four cards: {seen[0]!r}'
+    return None if len(set(seen)) == 1 else 'the cards moved between visits: ' + ' | '.join(seen)
+
+
 @guard('ipad')
 def doorbell_history_note_clears_the_wordmark(page):
     """Fast Pitch Doorbell History, side bar hidden: the footnote sat on the Vivint wordmark (nightly design sweep 2026-12-27)"""
@@ -3974,6 +4005,25 @@ def recruit_average_line_clear_of_the_numbers(page):
     return page.evaluate(r"""() => { const c = document.querySelector('#sec-summer-jobs [data-name="Summer chart"]'), l = c.querySelector(':scope > div[style*="2px dashed"]'), x = l.getBoundingClientRect().left;
       const n = [...c.querySelectorAll(':scope > div[style*="left: 214px"][style*="display: flex"] > div:last-child')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.left < x + 1 && r.right > x; }).length;
       return n ? 'the average line crosses ' + n + ' numbers' : null; }""")
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape duo duo-up')
+def smart_hub_history_lists_all_four_hubs_above_its_pill(page):
+    """2026-12-27 (Ethan: add the Vivint / 2GIG Go!Control panel): with a fourth hub the iPhone's table, laid out for three, put every value
+    under the wrong heading, and the last rows ran under the Historical / What's New / Internet Outage pill. Every hub has its own column
+    under its own picture, each row starts at its label, the App row says the Go!Control needs Vivint Classic, and the table ends above the pill."""
+    pitch(page, 'hub/hist', 4000)
+    return page.evaluate("""() => { const T = document.querySelector('#hbHist .hbt'), x = e => Math.round(e.getBoundingClientRect().left), hd = [...T.querySelectorAll('.hd')], n = HBHCOLS.length;
+      if (n !== 4 || hd.length !== 4 || !/Go!Control/.test(hd[3].textContent)) return 'the Go!Control column is gone';
+      if (HBHROWS.some(r => r.length !== n + 1)) return 'a row has no value for some hub: ' + HBHROWS.find(r => r.length !== n + 1)[0];
+      if (!/Vivint Classic only.*Alarm\\.com/.test((HBHROWS.find(r => r[0] === 'App') || [])[4])) return 'the App row does not say the Go!Control needs Vivint Classic';
+      const im = hd[3].querySelector('img'); if (!im.complete || !im.naturalWidth) return 'the Go!Control picture is missing';
+      const C = [...T.querySelectorAll('.c')], L = [...T.querySelectorAll('.rl')];
+      for (let i = 0; i < C.length; i++) if (Math.abs(x(C[i]) - x(hd[i % n])) > 2) return 'values are not under their hub: ' + C[i].textContent;
+      if (L.some(l => x(l) >= x(hd[0]))) return 'a row label is in a hub column';
+      for (const e of [...C, ...L]) if (e.scrollWidth > e.clientWidth + 1) return 'cut off: ' + e.textContent;
+      const b = T.getBoundingClientRect().bottom, p = document.getElementById('hb3').getBoundingClientRect().top; if (b > p - 4) return 'the table runs under the pill by ' + Math.round(b - p) + 'px';
+      return ''; }""")
 
 
 @guard('ipad')
