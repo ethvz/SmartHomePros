@@ -54,9 +54,9 @@ Called "SHP page" in code, **always "Dashboard"** to users. The home screen afte
 - Rep background photo, a "BETA" pill, a **stories row** (incentive / announcement circles that open a story viewer).
 - **App tiles:** Fast Pitch, Fast Recruit, Pulse (link out to pulse.vivint.com), The Playbook (coming soon).
 - **Widgets** (hold to rearrange, + to add back): Door counter (first, for everyone), Who to call, season Calendar,
-  Resources shortcuts; admin-only widgets (My FP+, Watch list, Team board; sample numbers until Pulse data exists).
+  Resources shortcuts. (My FP+, Watch list and Team board, sample numbers until Pulse data exists, left the live app Dec 28 2026.)
 - **Notifications** (the bell): one page with pills: Announcements (grid, + to post, archive), What's new (feature log,
-  admins swipe to hide an entry), Forum activity, Feedback (admins), Activity (admins; placeholder "Coming with Pulse").
+  admins swipe to hide an entry), Forum activity, Feedback (admins).
 - **Settings** (your photo): open on launch (last app / Dashboard / an app), offline downloads, theme (Dark default, Match
   system, Light), notification switches, share my city, feedback. Settings follow the account to every device.
 - **Account settings:** photo, name, badge ID, division. Founding owner can "View as" any role; admins/owners can preview
@@ -97,7 +97,7 @@ Edit `pitch/` in place; it is its own source of truth.
 - **Source:** `recruit/src/index.src.html`. **Never edit `recruit/index.html`**: run `python3 tools/build.py`, which
   writes it (plus `recruit/sw.js`, section lists in `recruit/proto.json`) and applies the Smart Home Pros patches.
 - Pages: **Why Vivint** (History "27 years of success", Awards, NRG, Marketing with in-app commercials, Products, Package
-  costs, Sales tools, Vs Pest Control, Vs Solar, Vs Life Insurance), **Experience** (Housing etc.), **Opportunity**
+  costs, Sales tools), **Experience** (Housing etc.), **Opportunity**
   (income streams, pay scales, override calculators, 3 Year Plan, positions / path to progression). FAQs pop-over.
 - **Custom flows:** a manager's saved order of sections (several named flows, synced). "Complete flow" = all sections.
 - Products section = Fast Pitch's tile look with a pop-up built from `recruit/frprod.json` (made by
@@ -215,8 +215,8 @@ iPad 1180x820 and 820x1180, iPhone 390x844, Duo 604x859 / 859x604.
   `pitch/assets/ar/`.
 - **Maps:** Esri imagery/tiles + Leaflet (Bird's-eye, Admin Map); city matching on device from `connect/cities.json`
   (GeoNames); address lookup in Contacts uses OpenStreetMap Nominatim (company-wide needs a Vivint geocoder).
-- **Placeholder data** that real Vivint data will replace: FP+ and stats widgets, Door counter installs/upgrades, Watch
-  list, Team board, org chart ("Reports to" picker is beta-only), Activity notifications.
+- **Placeholder data** that real Vivint data will replace: Door counter installs/upgrades, org chart ("Reports to" picker is beta-only). Unreleased pages (FP+ widgets, Watch
+  list, Team board, Activity notifications, seven Fast Recruit sections) are only in the Design Hub's Not published version.
 
 ---
 
