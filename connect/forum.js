@@ -25,7 +25,7 @@
   var TOPN = {}; D.FORUM_TOPICS.forEach(function (t) { TOPN[t[0]] = t[1]; });
   var RSN = {}; D.FORUM_REASONS.forEach(function (r) { RSN[r[0]] = r[1]; });
 
-  var root = null, S = { posts: null, sort: 'hot', topic: '', th: null, pf: null, stack: ['feed'], reply: null, timer: 0, tq: 0, pq: 0 };   /* (tq / pq: the newest post / profile asked for; a slower, older answer is ignored) */
+  var root = null, S = { posts: null, sort: 'hot', topic: '', th: null, pf: null, stack: ['feed'], reply: null, timer: 0, tq: 0, pq: 0, box: 0, drafts: {} };   /* (tq / pq: the newest post / profile asked for; a slower, older answer is ignored) */
   function me() { return D.me(); }
 
   /* ---------- pieces ---------- */
@@ -127,9 +127,14 @@
     col.innerHTML = card(t.post, true) + '<div class="fm-lb">' + (t.comments.length ? t.comments.length + (t.comments.length === 1 ? ' comment' : ' comments') : 'No comments yet') + '</div>' +
       tops.map(function (c) { return comment(c) + t.comments.filter(function (r) { return r.parent === c.id; }).sort(function (a, b) { return a.t - b.t; }).map(function (r) { return comment(r, true); }).join(''); }).join('');
   }
+  /* a comment being typed stays with its own post */
+  function draft(id) {
+    var ta = $('.fm-cmp textarea', root); if (S.box) S.drafts[S.box] = ta.value; S.box = id; ta.value = S.drafts[id] || '';
+    $('.fm-snd', root).disabled = !ta.value.trim(); ta.style.height = ''; if (ta.value) requestAnimationFrame(function () { ta.style.height = Math.min(ta.scrollHeight, 132) + 'px'; });
+  }
   function thread(id, keep) {
     if (keep && !(S.th && S.th.post.id === id)) return Promise.resolve(); var q = ++S.tq;
-    if (!keep) { var p = (S.posts || []).concat(S.pf ? S.pf.posts : []).filter(function (x) { return x.id === id; })[0]; S.th = p ? { post: p, comments: [] } : null; setReply(null); drawThread(); push('thread'); $('.fm-thread .fm-ls', root).scrollTop = 0; }
+    if (!keep) { var p = (S.posts || []).concat(S.pf ? S.pf.posts : []).filter(function (x) { return x.id === id; })[0]; S.th = p ? { post: p, comments: [] } : null; setReply(null); draft(id); drawThread(); push('thread'); $('.fm-thread .fm-ls', root).scrollTop = 0; }
     return D.forumThread(id).then(function (t) { if (q !== S.tq || S.stack[S.stack.length - 1] !== 'thread') return; S.th = t; drawThread(); },
       function (e) { if (q !== S.tq) return; toast(e.message || 'Could not open that post'); if (S.stack[S.stack.length - 1] === 'thread') back(); });
   }
@@ -138,7 +143,7 @@
     var ta = $('.fm-cmp textarea', root), snd = $('.fm-snd', root), v = ta.value.trim(); if (!v || !S.th || snd.classList.contains('busy')) return;
     snd.classList.add('busy'); snd.disabled = true; var pid = S.th.post.id;
     D.forumComment(pid, v, S.reply && S.reply.id).then(function (r) {
-      snd.classList.remove('busy'); if (!S.th || S.th.post.id !== pid) { snd.disabled = !ta.value.trim(); return; }   /* (another post is open by now) */
+      snd.classList.remove('busy'); S.drafts[pid] = ''; if (!S.th || S.th.post.id !== pid) { snd.disabled = !ta.value.trim(); return; }   /* (another post is open by now) */
       ta.value = ''; ta.style.height = ''; setReply(null); ta.blur();
       return thread(pid, true).then(function () { var el = r && $('.fm-k[data-id="' + r.id + '"]', root); if (el) { el.classList.add('new'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } });
     }, function (e) { snd.classList.remove('busy'); snd.disabled = false; toast('Could not send: ' + (e.message || 'try again')); });
