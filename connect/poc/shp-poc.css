@@ -82,7 +82,7 @@ html.lt .pz-empty b { color: #000; }
 .pz-seg button[aria-checked="true"] { color: #000; background: #fff; }
 /* a fingertip's height (44 and up) without drawing it: the tap area reaches a little past the button */
 .pz-seg button, .soc-tabs button, .pz-chip, .pz-urg, .pz-iord { position: relative; }
-.pz-seg button::after, .pz-iord::after { content: ''; position: absolute; inset: -5px 0; }
+.pz-seg button::before, .pz-iord::before { content: ''; position: absolute; inset: -5px 0; }
 .soc-tabs button::after, .pz-chip::after, .pz-urg::after { content: ''; position: absolute; inset: -3px 0; }
 .pz-urg { height: 42px; padding: 0 14px; border: 0; border-radius: 14px; font: inherit; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.7); background: rgba(255,255,255,.08); cursor: pointer; }
 .pz-urg[aria-checked="true"] { color: #000; background: rgb(var(--y)); }
@@ -371,6 +371,7 @@ body.pz-pub { overflow: hidden; }
 /* Admin: sort menu, and the exact last-on time beside each person */
 .pz-sortw { position: relative; flex: none; }
 .pz-sortb { height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 13px; border: 0; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 600; color: #fff; background: rgba(255,255,255,.08); cursor: pointer; white-space: nowrap; transition: background .2s, transform .15s var(--ease); }
+.pz-sortb > span { display: inline-grid; text-align: left; } .pz-sortb i { grid-area: 1 / 1; font-style: normal; visibility: hidden; } .pz-sortb i.on { visibility: visible; }
 .pz-sortb:active { transform: scale(.97); } .pz-sortw.on .pz-sortb { background: rgba(255,255,255,.14); }
 .pz-sortb svg { width: 18px; height: 18px; flex: none; fill: none; stroke: rgb(var(--g)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pz-sortb svg:last-child { width: 15px; height: 15px; stroke: rgba(255,255,255,.5); transition: transform .25s var(--ease); } .pz-sortw.on .pz-sortb svg:last-child { transform: rotate(180deg); }
@@ -381,7 +382,8 @@ body.pz-pub { overflow: hidden; }
 .pz-sortm button:active { background: rgba(255,255,255,.1); }
 .pz-sortm svg { width: 18px; height: 18px; fill: none; stroke: rgb(var(--g)); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; } .pz-sortm [aria-checked="true"] svg { opacity: 1; }
 .pz-alist .pz-ast { width: 150px; }
-@media (max-width: 600px) { .pz-sortb span { display: none; } .pz-sortb { padding: 0 10px; } .pz-alist .pz-ast { width: auto; } }
+@media (max-width: 600px), (max-width: 680px) and (orientation: portrait) { .pz-sortb > span { display: none; } .pz-sortb { padding: 0 10px; } }
+@media (max-width: 600px) { .pz-alist .pz-ast { width: auto; } }
 .pz-alist .pz-ah .nm small.pz-lo { display: none; }
 @media (max-width: 600px) { .pz-alist .pz-ah .nm small:not(.pz-lo) { display: none; } .pz-alist .pz-ah .nm small.pz-lo { display: block; } .pz-lo.s-now { color: rgb(var(--g)); } .pz-lo.s-old { color: rgb(255, 170, 110); } }
 /* ---------- Add to Home Screen ---------- */

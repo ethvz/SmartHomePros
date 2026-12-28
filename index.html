@@ -1058,7 +1058,7 @@ html.shpn-home.shpn-float.shpn-scrolled body .hero .brand { background-color: tr
   .wov .wb > .wx:has(> .calv) { flex-flow: row wrap; align-items: center; gap: 8px; }
   .wov .wx:has(> .calv) > .calhd, .wov .wx:has(> .calv) > .calbar { display: contents; }
   .wov .wx:has(> .calv) > .calhd h2 { display: none; }
-  .wov .wx:has(> .calv) .calbar .ttl { order: 1; flex: none; margin: 0; font-size: 20px; }
+  .wov .wx:has(> .calv) .calbar .ttl { order: 1; flex: none; width: 180px; margin: 0; font-size: 20px; white-space: nowrap; }   /* (as wide as its longest title, so Day / Week / Month never move) */
   .wov .wx:has(> .calv) .seg { order: 2; margin: 0; flex: none; } .wov .wx:has(> .calv) .seg button { height: 40px; min-width: 0; padding: 0 11px; font-size: 14px; }
   .wov .wx:has(> .calv) > .ongo { order: 3; flex: 1 1 60px; min-width: 0; margin: 0; padding: 0; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); }
   .wov .wx:has(> .calv) > .ongo:empty { display: block; }
@@ -1091,7 +1091,7 @@ html.shpn-home.shpn-float.shpn-scrolled body .hero .brand { background-color: tr
 }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 720px) {
   .brand .t .tl { display: none; } .brand .t .ts { display: inline; letter-spacing: .02em; }
-  .wov .wb > .wx:has(> .calv) { gap: 6px; } .wov .wx:has(> .calv) .seg button { padding: 0 9px; } .wov .wx:has(> .calv) .calbar .ttl { font-size: 18px; }
+  .wov .wb > .wx:has(> .calv) { gap: 6px; } .wov .wx:has(> .calv) .seg button { padding: 0 9px; } .wov .wx:has(> .calv) .calbar .ttl { width: 162px; font-size: 18px; }
   .wov .wx:has(> .calv) > .ongo { flex-basis: 0; }
 }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 639px) { .sheet .bdy { grid-template-columns: 1fr; } }
