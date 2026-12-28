@@ -180,6 +180,9 @@ html.lt .rsx .rs-chip.soon { color: rgba(14,18,22,.55); background: rgba(14,18,2
   .rsx .rs-jump::-webkit-scrollbar { display: none; }
   .rsx .rs-j { flex: none; width: 128px; min-height: 124px; scroll-snap-align: start; }
   .rsx .rs-apps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* the full app name on a narrow tile: two lines, never dots; every tile the same height */
+  .rsx .rs-app .ft { box-sizing: border-box; min-height: 60px; }
+  .rsx .rs-app .ft b { white-space: normal; line-height: 1.15; overflow-wrap: break-word; }
   .rsx .rs-people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rsx .rs-empty .g-blk { grid-template-columns: 1fr; }
   .rsx .rs-empty .g-apps { grid-template-columns: repeat(2, 1fr); }
@@ -264,3 +267,8 @@ html.lt .rs-wj small { color: rgba(14,18,22,.55); } html.lt .rs-wj .cv { stroke:
 @media (prefers-reduced-motion: reduce) { .rs-pop .rs-pcd, .rs-pop .rs-psc { transition: none; } }
 .rsx .rs-note button.rs-chip { border: 0; font-family: inherit; cursor: pointer; }
 @container (max-width: 220px) { .rs-wf[data-sz="s"] .rs-wb { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 4px; } .rs-wf[data-sz="s"] .rs-wj { gap: 2px; padding: 2px 0; border-radius: 10px; } .rs-wf[data-sz="s"] .rs-wj .ic { width: 20px; height: 20px; } .rs-wf[data-sz="s"] .rs-wj .ic svg { width: 17px; height: 17px; } }
+/* the narrowest iPhones (mini, SE): "Success" fits its tile whole */
+@media (max-width: 380px) {
+  .rsx .rs-app .ft { gap: 6px; padding-left: 10px; padding-right: 10px; }
+  .rsx .rs-app .ft b { font-size: 14.5px; }
+}

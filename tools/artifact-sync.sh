@@ -36,10 +36,12 @@ case "$1" in
     [ -f screens.html ] || cp "$MAINDIR/screens.html" . 2>/dev/null   # artifact-only file, not in git: take the main checkout's
     python3 tools/navstamp.py >/dev/null || exit 1   # shared nav: content version into the pages that load it
     SHPC_ART="$PWD/$OUT" python3 tools/art.py >/dev/null || exit 1
+    # Resources' list for the artifact (it has no database): real text, so never in this public repo; kept in git's shared folder on Ethan's Mac
+    [ -f "${STAMP%/*}/shp-artifact-resources.json" ] && mkdir -p $OUT/connect/res && cp "${STAMP%/*}/shp-artifact-resources.json" $OUT/connect/res/resources.json
     (cd $OUT && find . -type f ! -name .DS_Store | sed 's|^\./||' | sort | while read -r f; do echo "$(shasum -a 256 "$f" | cut -c1-64) $f"; done) > $OUT.manifest
     if [ -f $MAN ]; then
       echo "changed or new (publish these):"; comm -13 <(sort $MAN) <(sort $OUT.manifest) | cut -d' ' -f2-
-      echo "removed (map to null):"; comm -23 <(cut -d' ' -f2- $MAN | sort) <(cut -d' ' -f2- $OUT.manifest | sort)
+      echo "removed (map to null):"; comm -23 <(cut -d' ' -f2- $MAN | sort) <(cut -d' ' -f2- $OUT.manifest | sort) | grep -vxE 'screens\.html|connect/res/resources\.json'   # (Mac-only files: a copy without them leaves the artifact's own in place)
     else echo "no record of the last publish: compare with the live file listing"; cut -d' ' -f2- $OUT.manifest; fi
     ;;
   mark)
