@@ -173,8 +173,8 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Dashboard app tiles close up, Fast Pitch home tiles close up via `tileClose`, What's New / search drop links to it via `SHPData.goOff`,
   What's New `f:`); Admin > People: each open card ends with a Permissions drop-down (`permBox`) of the same switches for that person,
   filled from rank and division; a change that differs is a `user:<id>` rule (that person alone) and their closed card shows a key;
-  Fast Recruit's coming-soon sections are FEATS `frsoon` ("All coming-soon sections", the first row of Fast Recruit's drop-down via `in:`, not in the Made for list: they are unreleased, not personalized; starts off for every rank, on for Admins; each section also has its own `fr_` switch); **every personalization made for one division or role gets a FEATS line with `for:` (who it was made for) and `off:` (where it starts off)**, so it shows in the tab's "Made for a division or role" list (e.g. `rcalc`, the Evolution recruiter override calculator); "Off right now" lists every switch that is off), My FP+ / Watch list / Team board / Announcements widgets
-  (FP+ are sample numbers until Pulse), usage tracking. Everything goes through `SHPData` (`shp-data.js`). Supabase free plan: 5 GB downloads a month, so lists never carry photos: rows have `avatar_v` (a fingerprint), the photo comes once from `people_avatars` and stays on the device (`shpd_av`); `sw.js` keeps ann-files photos (cache `shp-ann-1`); uploads are shrunk (1600 px, avatars 256 px) (guard `profile_photos_download_only_once`). Accounts live
+  Fast Recruit's coming-soon sections (none since 2026-12-28; `SOON` in shp-data.js is empty, so the row is gone until a section is listed there) are FEATS `frsoon` ("All coming-soon sections", the first row of Fast Recruit's drop-down via `in:`, not in the Made for list: they are unreleased, not personalized; starts off for every rank, on for Admins; each section also has its own `fr_` switch); **every personalization made for one division or role gets a FEATS line with `for:` (who it was made for) and `off:` (where it starts off)**, so it shows in the tab's "Made for a division or role" list (e.g. `rcalc`, the Evolution recruiter override calculator); "Off right now" lists every switch that is off), Announcements and Forum
+  widgets, usage tracking. Everything goes through `SHPData` (`shp-data.js`). Supabase free plan: 5 GB downloads a month, so lists never carry photos: rows have `avatar_v` (a fingerprint), the photo comes once from `people_avatars` and stays on the device (`shpd_av`); `sw.js` keeps ann-files photos (cache `shp-ann-1`); uploads are shrunk (1600 px, avatars 256 px) (guard `profile_photos_download_only_once`). Accounts live
   in Supabase (project clnfoxrdymusstlmiepi, set in `config.supabase`; schema + security in `supabase.sql`, Confirm email off); see its README.
   Signed out, everything but `connect/site/` sends people back to the SHP page: an inline `shpgate` script heads every app page
   (build.py adds it to Fast Recruit), and `nav/shpnav.js` also handles turned-off apps.
@@ -190,7 +190,7 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   embed frame): Recruiting | Selling, starter photos in `connect/social/` (SOC in shp-poc.js), admins add more (Supabase
   `social_posts`, same `ann-files` bucket). Share / Save / Copy caption.
   Notifications (the bell; index.html `.annx`) is one page with pills (swipe a panel sideways for the next; no total count in the header, only each pill's new count): Announcements (the grid: + tile, hold to wiggle, archive), What's new,
-  and Activity (admins and up only for now; a "Coming with Pulse" placeholder for customizable notifications such as watch-list production).
+  Forum and Feedback.
   What's New lives in Notifications > What's new (`.annx .wnp`, painted by shp-poc.js; Settings `#stWn` is one row that opens it; data in `connect/whatsnew.js`): **every new feature or bigger change gets an
   entry at the top of SHP_WN** (date, short title, one line, `go` target that a tap opens: `pitch:<page>[/<tab>]`, `pitch:3d`,
   `recruit:<section>`, `shp:<place>`); small fixes and polish do not. Fast Pitch handles `#go=` deep links. Unseen entries
@@ -199,7 +199,7 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   a hide, not an erase: its key `<d> <t>` goes in Supabase `wn_hidden` (everyone reads; only admin/owner add or remove, by RLS), cached in `shpd_wnhid`;
   the 7 AM push skips hidden entries and any entry whose `f` or `go` is switched off for that person (`shp_feat_ok` / `shp_go_ok` mirror applyPerms / goOff: keep them in step).
   Edit mode: a + tile at the end of the grid adds back removed widgets. Everyone sees only Calendar and Who to call; the other
-  widgets are for admins and up (off until added with +). Admins and up add calendar events (everyone or chosen divisions) and
+  widgets (Announcements) are for admins and up (off until added with +). Admins and up add calendar events (everyone or chosen divisions) and
   remove any event (Supabase `cal_events`), and edit the social library in place (hold, x, drag; `social_layout`).
   `SHPPrefs` (nav/shpnav.js) keeps per-user settings in Supabase `user_prefs` (Fast Recruit's named Custom flows, key `fr_flows`; the old single-flow key `fr_flow` is only read once to carry it over).
   Usage insights: `SHPTrack` (nav/shpnav.js, top window only) counts per person and day active time per app, section views + time
@@ -214,7 +214,11 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   "Smart Home Pros App"; Undercover Boss stays a YouTube link) and a silent hero reel (`vid_2900f87e…`, "Hero reel") loops behind
   the section; on iPads it plays in the pinned background copy (`pinSlot` hands play/pause to it). The artifact leaves the four
   big commercials out (256 MiB cap; their buttons fall back to the YouTube link) and `recruit/social_*` and `connect/vcf/*` (512-file cap; `tools/art.py` stops when a build goes over).
-  Fast Recruit's coming-soon sections show to admins and up only. Feedback is a thin bar at the bottom, not a widget.
+  **Unreleased pages are not in this repo's live app (Ethan 2026-12-28)**: coming-soon, placeholder and sample-data pages live only in the Design
+  Hub's Not published version, never hidden behind a permission. Removed that day: Fast Recruit's vs-pest-control, vs-solar, vs-life-insurance, swag,
+  competitions, actual-earnings and pro-highlights, the My FP+ / Watch list / Team board widgets, Notifications > Activity. `GONE` in
+  recruit/src (old links open the start of the page) and in shp-data.js (old rules are skipped) name them; saved Custom flows keep them stored.
+  Guard `unreleased_pages_stay_off_the_live_app`. Feedback is a thin bar at the bottom, not a widget.
   Feedback: every menu's Feedback link (`SHPNav.feedback`, the Dashboard's bar) opens one form (`feedbackSheet` in shp-poc.js, over
   the apps through the embed frame). `SHPFeedback` (nav/shpnav.js) adds the place, device model, screen, orientation, version and
   app state, and sends crashes by itself (script errors, and an app that closed on screen); rpc `shp_feedback`, table `feedback`.
