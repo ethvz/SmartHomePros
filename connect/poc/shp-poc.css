@@ -815,6 +815,7 @@ html.lt .pz-mh b, html.lt .pz-mc, html.lt .pz-mp, html.lt .pz-mp .nm b { color: 
 html.lt .pz-mh small, html.lt .pz-mc b, html.lt .pz-mp .nm small { color: rgba(14,18,22,.5); }
 html.lt .pz-mc, html.lt .pz-mx { background: rgba(14,18,22,.05); } html.lt .pz-mx { color: rgb(14,18,22); } html.lt .pz-mp:active { background: rgba(14,18,22,.05); }
 html.lt .pz-mp > svg { stroke: rgba(14,18,22,.4); }
+html.lt .pz-akp button.live b { color: rgb(0,118,92); } html.lt .pz-akp button.live.zero b { color: rgb(14,18,22); } html.lt .pz-akp .zero .pz-live { background: rgba(14,18,22,.25); }
 
 /* Admin > Permissions (shp-poc.js permView, 2026-12-12): features down the side, roles or divisions across; a dot is on (filled green
    with a tick, no ring) or off (a ring only, no fill). The feature column stays put while a narrow screen scrolls sideways. */
