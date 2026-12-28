@@ -321,6 +321,38 @@ def recruit_three_year_plan_is_big_enough_to_use(page):
       const c = S.querySelector('[data-name="Glass card"]').getBoundingClientRect(); return innerWidth > 600 && c.bottom > S.getBoundingClientRect().bottom - 60 ? 'the plan runs into the footer row' : null; }""")
 
 
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def recruit_choosing_an_option_never_moves_a_menu(page):
+    """2026-12-28 (Ethan): selecting an option never moves or resizes the buttons of its menu. Pro Spotlight's reps rose 6px, the Recruiting
+    Guide's steps got wider, and the section menu's current name grew from 16 to 20. Every choice in these menus is measured before and after."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#commission-calculator'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(3500)
+    MOVE = """async ([id, rx]) => { const w = ms => new Promise(r => setTimeout(r, ms)), S = document.getElementById(id), re = new RegExp(rx); if (!S) return 'section missing: ' + id;
+      const B = () => [...S.querySelectorAll('button')].filter(b => b.offsetWidth && re.test((b.getAttribute('aria-label') || b.textContent).trim()));
+      const snap = () => { const s = S.getBoundingClientRect(); return B().map(b => { const r = b.getBoundingClientRect(); return [r.left - s.left, r.top - s.top, r.width, r.height]; }); };
+      const n = B().length; if (n < 2) return 'menu missing in ' + id + ' (' + n + ')'; B()[0].click(); await w(700); const a = snap();
+      for (let i = 1; i < n; i++) { B()[i].click(); await w(600); const c = snap(); for (let k = 0; k < n; k++) for (let j = 0; j < 4; j++) if (Math.abs(a[k][j] - c[k][j]) > .5)
+        return id + ': choosing "' + B()[i].textContent.trim().slice(0, 20) + '" moved or resized option ' + (k + 1) + ' by ' + Math.abs(a[k][j] - c[k][j]).toFixed(1) + 'px'; }
+      return null; }"""
+    for h, sec, rx in (('commission-calculator', 'pay-scales', '^(Sales Rep|Leader)$'), ('override-calculator', 'override-calculator', '^(Recruiter|MGMT Group|Area Director)$'),
+                       ('5-streams-of-income', 'six-streams', '^0[1-5]'), ('path-to-progression', 'positions', '^LEVEL'), ('pro-spotlight', 'pro-highlights', '^Rep ')):
+        page.evaluate("h => { location.hash = '#' + h; }", h)
+        for _ in range(24):
+            page.wait_for_timeout(300)
+            if page.evaluate("i => { const s = document.getElementById(i); return !!s && Math.abs(s.getBoundingClientRect().top) < 8 && FR.snapshot().nav === 'idle' && !!s.querySelector('button'); }", 'sec-' + sec): break
+        page.wait_for_timeout(500); m = page.evaluate(MOVE, ['sec-' + sec, rx])
+        if m: return m
+    m = page.evaluate("""() => { const L = [...document.querySelectorAll('.layer')].pop(), s = [...L.querySelectorAll('.board nav a[href^="#sec-"] > span:last-child')].map(e => getComputedStyle(e)).map(c => c.fontSize + ' ' + c.fontWeight + ' ' + c.lineHeight);
+      const soon = new Set(s); return s.length < 5 ? 'no section menu' : soon.size > 1 ? 'the section menu draws the current name in another size: ' + [...soon].join(' | ') : null; }""")
+    if m: return m
+    page.evaluate("() => { location.hash = '#recruiting-guide'; }"); page.wait_for_selector('.pg-rail a'); page.wait_for_timeout(1500)
+    return page.evaluate("""async () => { const w = ms => new Promise(r => setTimeout(r, ms)), R = document.querySelector('.pg-rail'), as = [...R.querySelectorAll('a')];
+      const snap = () => { const o = R.getBoundingClientRect(); return as.map(a => { const r = a.getBoundingClientRect(); return [r.left - o.left + R.scrollLeft, r.top - o.top + R.scrollTop, r.width, r.height]; }); }, a = snap();
+      const ln = document.querySelector('.pg-ln').getBoundingClientRect(); if (Math.max(ln.width, ln.height) < 200) return "the guide's line is not drawn";
+      const g = getComputedStyle(as[5].querySelector('b')).backgroundColor.match(/[\\d.]+/g).map(Number); if (g[0] + g[1] + g[2] < 300) return "the guide's coming steps are dark dots on a dark card";
+      for (const i of [1, 4, 9]) { as[i].click(); await w(1500); const c = snap(); for (let k = 0; k < as.length; k++) for (let j = 0; j < 4; j++) if (Math.abs(a[k][j] - c[k][j]) > .5) return 'Recruiting Guide: choosing ' + as[i].textContent + ' moved ' + as[k].textContent + ' by ' + Math.abs(a[k][j] - c[k][j]).toFixed(1) + 'px'; }
+      return null; }""")
+
+
 @guard('iphone-landscape')
 def recruit_half_photos_fade_in_on_sideways_iphones(page):
     """2026-12-17: Fast Recruit > Environment on an iPhone held sideways: the team photo on the right half began in a hard straight
