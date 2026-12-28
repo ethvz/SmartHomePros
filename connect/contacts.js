@@ -786,7 +786,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     rowsPut(rows); build();
     if (!D || !D.ccSave) { toast('Sign in to save the order'); return; }
     D.ccSave(rows).then(function () { toast('New order saved for everyone'); }, function (e) {
-      ROWS = old; build(); corpRender(true); toast((e && e.message) || 'Couldn’t save the order. Try again.'); });
+      ROWS = old; build(); corpRender(true); toast(D.say(e, 'Couldn’t save the order')); });
   }
 
   /* hide / show a team for everyone else (the eye on each card in Edit) */
@@ -794,7 +794,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     var D = window.SHPData, d = ALLD.filter(function (x) { return x.f === f; })[0]; if (!d || !D || !D.ccSave) return;
     var data = dataOf(d); data.x = d.x ? 0 : 1; var row = { id: f, data: data, ord: d.o, hidden: false }, old = ROWS.slice();
     rowsPut([row]); build(); corpRender(false); toast(data.x ? 'Hidden from everyone else' : 'Showing to everyone');
-    D.ccSave([row]).then(null, function (e) { ROWS = old; build(); corpRender(false); toast((e && e.message) || 'Couldn’t save. Try again.'); });
+    D.ccSave([row]).then(null, function (e) { ROWS = old; build(); corpRender(false); toast(D.say(e, 'Couldn’t save')); });
   }
 
   /* ---- the team form (Edit > tap a team, or Add a team) ---- */
@@ -874,7 +874,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     D.ccSave([row]).then(function () {
       rowsPut([row]); build(); corpRender(true); pcLay(null); toast(old ? 'Saved for everyone' : 'Team added for everyone');
       if (!old) setTimeout(function () { var c = gEl.querySelector('.mc-c[data-f="' + cssq(row.id) + '"]'); if (c) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 420);
-    }, function (e) { ceErr((e && e.message) || 'Couldn’t save. Check your connection and try again.'); }).then(function () { ceBusySet(0); });
+    }, function (e) { ceErr(D.say(e, 'Couldn’t save')); }).then(function () { ceBusySet(0); });
   });
   ceDel.addEventListener('click', function () {
     if (!ceF || ceBusy) return; var b = ceDel, D = window.SHPData;
@@ -885,7 +885,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     ceBusySet(1); clearTimeout(b._t);
     /* to Recently deleted: restorable for 30 days, then erased (the nightly clean-up, supabase/recently-deleted.sql) */
     D.ccTrash(row, true).then(function () { rowsPut([row]); build(); corpRender(true); pcLay(null); toast('Deleted · in Recently deleted for 30 days'); },
-      function (e) { ceErr((e && e.message) || 'Couldn’t remove it. Try again.'); }).then(function () { ceBusySet(0); ceArm = 0; b.classList.remove('arm'); b.querySelector('span').textContent = 'Remove team'; });
+      function (e) { ceErr(D.say(e, 'Couldn’t remove it')); }).then(function () { ceBusySet(0); ceArm = 0; b.classList.remove('arm'); b.querySelector('span').textContent = 'Remove team'; });
   });
   ce.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); var all = [].slice.call(ce.querySelectorAll('input, textarea')), i = all.indexOf(e.target); if (all[i + 1]) all[i + 1].focus(); else e.target.blur(); } });
 
@@ -907,7 +907,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     D.ccTrash({ id: f, data: dataOf(d), ord: d.o }, false).then(function () {
       ROWS.forEach(function (r) { if (r.id === f) { r.del = 0; r.hidden = false; } }); build(); corpRender(false); trPaint(); toast('Restored for everyone');
       if (!TRASH.length) setTimeout(function () { if (layOn === tr) pcLay(null); }, 500); },
-      function (x) { b.disabled = false; b.querySelector('span').textContent = 'Restore'; toast((x && x.message) || 'Couldn’t restore it. Try again.'); });
+      function (x) { b.disabled = false; b.querySelector('span').textContent = 'Restore'; toast(D.say(x, 'Couldn’t restore it')); });
   });
 
   /* each time the sheet opens: who may edit, this person's favorites, then the latest list from the server */

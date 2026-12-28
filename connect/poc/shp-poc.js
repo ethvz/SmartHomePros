@@ -367,7 +367,7 @@
     if (window.__annArc) __annArc(p.id, on);
     (on ? D.calRemove({ key: key }) : D.calRestore(key)).then(function () {
       toast(on ? 'Hidden · in Archive' : 'Back for everyone', on ? 'Undo' : null, on ? function () { shpcAnnHide(p, false); } : null); calLoad(); },
-      function (x) { if (window.__annArc) __annArc(p.id, !on); toast((x && x.message) || 'Couldn\u2019t ' + (on ? 'hide' : 'unhide') + ' it. Try again.'); });
+      function (x) { if (window.__annArc) __annArc(p.id, !on); toast(D.say(x, 'Couldn’t ' + (on ? 'hide' : 'unhide') + ' it')); });
   };
   window.shpcAnnDel = function (a, done) {
     var s = sheet('Remove announcement', '<p class="pz-note" style="margin-top:0">“' + esc(a.title) + '” will be removed for everyone. You can restore it from Recently deleted for 30 days.</p><p class="pz-err" role="alert"></p>' +
@@ -377,7 +377,7 @@
     $('[data-yes]', s).addEventListener('click', function () { var b = this; if (b.getAttribute('aria-busy')) return; b.setAttribute('aria-busy', 'true'); b.textContent = 'Removing…';
       (a.key ? D.calRemove({ key: a.key }).then(function () { closeSheet(s); end(true); if (window.__annRem) __annRem(a.id, true); return calLoad(); })
         : D.removeAnn(a.id).then(function () { closeSheet(s); end(true); return reload(); })).then(function () { toast('Deleted · in Recently deleted', 'Undo', function () { shpcAnnRestore(a.key ? { key: a.key, sid: a.id } : { id: a.id }); }); },
-        function (x) { b.removeAttribute('aria-busy'); b.textContent = 'Remove'; var e = $('.pz-err', s); e.textContent = x.message || 'Couldn’t remove it. Try again.'; e.classList.add('on'); }); });
+        function (x) { b.removeAttribute('aria-busy'); b.textContent = 'Remove'; var e = $('.pz-err', s); e.textContent = D.say(x, 'Couldn’t remove it'); e.classList.add('on'); }); });
     setTimeout(function () { if (!s.isConnected) end(false); }, 600000);
   };
   /* Recently deleted announcements (admins): posted ones from the database (deleted_at), built-in ones from their 'annr:' hides rows
@@ -386,7 +386,7 @@
   window.shpcAnnRestore = function (o) {   /* o: { id } a posted one, or { key, sid } a built-in one */
     return (o.key ? D.calRestore(o.key).then(function () { if (window.__annRem) __annRem(o.sid, false); return calLoad(); })
       : D.trash('ann', o.id, false).then(function () { return Promise.all([reload(), annTrashLoad()]); })).then(function () { toast('Restored for everyone'); },
-      function (x) { toast((x && x.message) || 'Couldn\u2019t restore it. Try again.'); });
+      function (x) { toast(D.say(x, 'Couldn’t restore it')); });
   };
   /* 'Dec 5', 'December 5, 2026', '12/5', '2026-12-05', 'Dec 5 - 12', 'Dec 29 to Jan 3', '12/5-12/12' -> { s, e, txt } (YYYY-MM-DD), or null */
   function annDates(v) {
@@ -502,10 +502,10 @@
       if (ed && ed.stat) { go.setAttribute('aria-busy', 'true'); go.textContent = 'Saving…';
         D.post({ title: t, body: m, aud: 'all', urgent: $('.pz-urg', s).getAttribute('aria-checked') === 'true', files: [{ n: t, u: ed.img, ty: 'image/webp', sz: 0 }] })
           .then(function () { return D.calRemove({ key: 'annr:' + ed.stat, edit: 1 }); }).then(function () { closeSheet(s); if (window.__annRem) __annRem(ed.stat, true); return Promise.all([reload(), calLoad()]); })
-          .then(function () { toast('Announcement updated'); }, function (x) { if (s.isConnected) fail(x.message || 'Couldn’t save. Try again.'); }); return; }
+          .then(function () { toast('Announcement updated'); }, function (x) { if (s.isConnected) fail(D.say(x, 'Couldn’t save')); }); return; }
       if (ed) { go.setAttribute('aria-busy', 'true'); go.textContent = 'Saving…';
         D.editAnn(ed.id, { title: t, body: m, urgent: $('.pz-urg', s).getAttribute('aria-checked') === 'true' }).then(function () { closeSheet(s); return reload(); })
-          .then(function () { toast('Announcement updated'); }, function (x) { if (s.isConnected) fail(x.message || 'Couldn’t save. Try again.'); }); return; }
+          .then(function () { toast('Announcement updated'); }, function (x) { if (s.isConnected) fail(D.say(x, 'Couldn’t save')); }); return; }
       var ad = $('.pz-nfa [aria-checked="true"]', s), k = ad ? ad.dataset.aud : (aud[0] && aud[0].k) || 'all', kn = ad ? ad.textContent : 'everyone';
       go.setAttribute('aria-busy', 'true'); go.textContent = picked.length ? 'Uploading…' : 'Posting…';
       Promise.all(picked.map(function (x) { return shrink(x.f); })).then(function (fl) {
@@ -516,7 +516,7 @@
         /* dated: the same title on the calendar, for the same people (a calendar miss never undoes the post) */
         var cal = wd ? D.calAdd({ t: t, k: 'post', s: wd.s, e: wd.e, org: k === 'team', divs: /^div:/.test(k) ? [k.slice(4)] : [] }).then(function () { calLoad(); return true; }, function () { return false; }) : Promise.resolve(null);
         return Promise.all([reload(), cal]);
-      }).then(function (r) { toast('Posted to ' + (k === 'all' ? 'everyone' : k === 'team' ? 'your organization' : kn) + (r[1] ? ' and added to the calendar' : r[1] === false ? ' (couldn\u2019t add it to the calendar)' : ''), 'View', function () { window.shpcWidget && shpcWidget.open('ann'); }); }, function (x) { if (s.isConnected) fail(x.message || 'Couldn’t post. Try again.'); });
+      }).then(function (r) { toast('Posted to ' + (k === 'all' ? 'everyone' : k === 'team' ? 'your organization' : kn) + (r[1] ? ' and added to the calendar' : r[1] === false ? ' (couldn\u2019t add it to the calendar)' : ''), 'View', function () { window.shpcWidget && shpcWidget.open('ann'); }); }, function (x) { if (s.isConnected) fail(D.say(x, 'Couldn’t post')); });
     });
     setTimeout(function () { try { f.elements.title.focus({ preventScroll: true }); } catch (x) {} }, 350);
   }
@@ -592,7 +592,7 @@
     var ab = $('[data-aud][aria-checked="true"]', f) || $('[data-aud]', f); if (!ab) return; var aud = ab.dataset.aud, audN = ab.textContent;
     var go = $('.pz-go', f); go.disabled = true; go.classList.add('busy');
     D.post({ title: t, body: m, aud: aud, urgent: $('.pz-urg', f).getAttribute('aria-checked') === 'true' }).then(function () {
-      compose = false; return reload(); }).then(function () { toast('Sent to ' + (aud === 'all' ? 'everyone' : audN)); }, function (x) { go.disabled = false; go.classList.remove('busy'); toast('Could not send: ' + x.message); });
+      compose = false; return reload(); }).then(function () { toast('Sent to ' + (aud === 'all' ? 'everyone' : audN)); }, function (x) { go.disabled = false; go.classList.remove('busy'); toast(D.say(x, 'Couldn’t send')); });
   });
 
 
@@ -1256,7 +1256,7 @@
       var f = c.dataset.pf, sc = c.dataset.ps, k = f + '|' + sc, on = !c.classList.contains('on'); if (busy[k]) return;
       busy[k] = 1; c.classList.toggle('on', on); c.classList.remove('some'); c.classList.add('busy'); c.setAttribute('aria-pressed', String(on));
       D.setPerm(f, sc, on).then(function () { delete busy[k]; draw(); locks(); menu(); },
-        function (x) { delete busy[k]; draw(); toast(x.message || 'Couldn’t save. Try again.'); });
+        function (x) { delete busy[k]; draw(); toast(D.say(x, 'Couldn’t save')); });
     });
     draw(); D.refreshPerms().then(function () { draw(); });
     return { draw: draw };
@@ -1403,7 +1403,7 @@
       if (o.rank) { r.p.rank = o.rank; r.p.rankName = D.ROLES[o.rank].n; }
       if (o.apps) r.p.access.apps = o.apps; if ('disabled' in o) r.p.disabled = o.disabled; if ('boss' in o) r.p.boss = o.boss || null; draw();
       D.setAccess(uid, o).then(function (p) { r.p = Object.assign(p, { lastSeen: r.p.lastSeen }); draw(); if (msg) toast(msg); },
-        function (e) { r.p = before; draw(); toast('Could not save: ' + e.message); });
+        function (e) { r.p = before; draw(); toast(D.say(e, 'Couldn’t save')); });
     }
     s.addEventListener('input', function (e) { if (e.target.type === 'search') { st.q = e.target.value; draw(); } });
     s.addEventListener('change', function (e) { var b = e.target.closest('[data-boss]'), c = b && b.closest('.pz-ac'); if (!c || !OWN) return;
@@ -1434,18 +1434,18 @@
         var k = pk.dataset.pk, b0 = D.permBase(p, k), u0 = D.permUser(uid, k), own0 = p.access.apps[k], nv = !D.permEff(p, k);
         pk.setAttribute('aria-checked', String(nv));
         /* the coming-soon switches follow each other: "All coming-soon sections" sets every section, a section only itself */
-        if (k === 'frsoon' || D.isSoon(k)) { D.setSoonUser(p, nv, k === 'frsoon' ? null : k).then(function () { draw(); }, function (er) { draw(); toast('Could not save: ' + er.message); }); return; }
+        if (k === 'frsoon' || D.isSoon(k)) { D.setSoonUser(p, nv, k === 'frsoon' ? null : k).then(function () { draw(); }, function (er) { draw(); toast(D.say(er, 'Couldn’t save')); }); return; }
         if (nv && own0 === false) { var ap2 = Object.assign({}, p.access.apps); ap2[k] = true; change(uid, { apps: ap2 }); }   /* (it was off in Apps and Tools: that switch comes back on) */
-        D.setPerm(k, 'user:' + uid, nv === b0 ? null : nv).then(function () { draw(); }, function (er) { draw(); toast('Could not save: ' + er.message); });
+        D.setPerm(k, 'user:' + uid, nv === b0 ? null : nv).then(function () { draw(); }, function (er) { draw(); toast(D.say(er, 'Couldn’t save')); });
         return; }
       if (!OWN && !CAN(p)) return;
       var ap = e.target.closest('[data-app]'); if (ap && !ap.disabled) { var ak = ap.dataset.app, aon = D.permEff(p, ak), apps = Object.assign({}, p.access.apps), ab = D.permBase(p, ak);
         /* off -> on: whatever holds it off lets go (their own switch, and for an owner a setting for this person alone when their rank
            or division has it off); on -> off: their own switch, as before (or the setting that held it on for them alone) */
-        if (aon && OWN && !ab && D.permUser(uid, ak) === true) { D.setPerm(ak, 'user:' + uid, null).then(function () { draw(); }, function (er) { draw(); toast('Could not save: ' + er.message); }); return; }   /* (it was on for them alone: that setting goes, and they follow their rank and division again) */
+        if (aon && OWN && !ab && D.permUser(uid, ak) === true) { D.setPerm(ak, 'user:' + uid, null).then(function () { draw(); }, function (er) { draw(); toast(D.say(er, 'Couldn’t save')); }); return; }   /* (it was on for them alone: that setting goes, and they follow their rank and division again) */
         if (aon) { apps[ak] = false; change(uid, { apps: apps }); return; }
         if (apps[ak] === false) { apps[ak] = true; change(uid, { apps: apps }); }
-        if (!D.permEff(p, ak)) { if (!OWN) { draw(); return; } D.setPerm(ak, 'user:' + uid, ab ? null : true).then(function () { draw(); }, function (er) { draw(); toast('Could not save: ' + er.message); }); }
+        if (!D.permEff(p, ak)) { if (!OWN) { draw(); return; } D.setPerm(ak, 'user:' + uid, ab ? null : true).then(function () { draw(); }, function (er) { draw(); toast(D.say(er, 'Couldn’t save')); }); }
         return; }
       if (!OWN) return;
       /* a rank change moves the role too unless they hold an app power; App power None puts the role back to their rank */
@@ -1558,14 +1558,14 @@
       var l = shown();
       list.innerHTML = l.length ? l.map(card).join('') : '<div class="pz-empty big">' + ic('chat') + '<span>' + (st.f === 'open' ? 'Nothing waiting. New feedback shows up here.' : 'Nothing closed yet') + '</span></div>';
     }
-    function load() { return fbLoad().then(function (r) { st.rows = r || []; draw(); }, function (e) { list.innerHTML = '<div class="pz-empty big">' + ic('chat') + '<span>' + esc(e.message || 'Couldn’t load feedback') + '</span></div>'; }); }
+    function load() { return fbLoad().then(function (r) { st.rows = r || []; draw(); }, function (e) { list.innerHTML = '<div class="pz-empty big">' + ic('chat') + '<span>' + esc(D.say(e, 'Couldn’t load feedback')) + '</span></div>'; }); }
     s.addEventListener('click', function (e) {
       var b = e.target.closest('[data-sf]'); if (b) { st.f = b.dataset.sf; st.open = null; draw(); return; }
       b = e.target.closest('[data-kf]'); if (b) { st.k = b.dataset.kf; draw(); return; }
       var c = e.target.closest('.pz-fbc'); if (!c) return; var id = +c.dataset.id, r = st.rows.filter(function (x) { return x.id === id; })[0]; if (!r) return;
       if (e.target.closest('.pz-fbh')) { st.open = st.open === id ? null : id; draw(); return; }
       if (e.target.closest('[data-fbcp]')) { var txt = ''; try { txt = JSON.stringify(r, null, 2); } catch (x) {}
-        (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast('Report copied'); }, function () { toast('Couldn’t copy on this device'); }); return; }
+        (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast('Report copied'); }, function () { toast('Couldn’t copy. Try again.'); }); return; }
       b = e.target.closest('[data-st]'); if (!b || b.getAttribute('aria-busy')) return;
       var to = b.dataset.st, old = r.status; b.setAttribute('aria-busy', 'true');
       r.status = to; draw();
@@ -1620,7 +1620,7 @@
     function photo(d, msg, undo) {
       ap.classList.add('busy'); ap.setAttribute('aria-busy', 'true');
       return D.setPhoto(d).then(function (m) { ME = m; paint(); toast(msg, undo ? 'Undo' : null, undo ? function () { photo(undo, 'Photo put back'); } : null); },
-        function (e) { toast(e.message || 'Couldn’t save your photo. Try again.'); }).then(function () { ap.classList.remove('busy'); ap.removeAttribute('aria-busy'); });
+        function (e) { toast(D.say(e, 'Couldn’t save your photo')); }).then(function () { ap.classList.remove('busy'); ap.removeAttribute('aria-busy'); });
     }
     function toggle(r, on) {
       $$('.pz-arow', s).forEach(function (x) { var o = x === r && on; if (x.classList.contains('open') === o) return; x.classList.toggle('open', o); $('.pz-arh', x).setAttribute('aria-expanded', String(o));
@@ -1632,12 +1632,12 @@
       var h = e.target.closest('.pz-arh'); if (h) { var r = h.parentNode; toggle(r, !r.classList.contains('open')); return; }
       var eye = e.target.closest('.pz-eye'); if (eye) { var i = eye.previousElementSibling, on = i.type === 'password'; i.type = on ? 'text' : 'password'; eye.classList.toggle('on', on); eye.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); }
     });
-    fi.addEventListener('change', function () { var f = fi.files && fi.files[0]; if (!f) return; ap.classList.add('busy'); squarePhoto(f).then(function (d) { return photo(d, 'Photo saved'); }, function (e) { ap.classList.remove('busy'); toast(e.message); }); });
+    fi.addEventListener('change', function () { var f = fi.files && fi.files[0]; if (!f) return; ap.classList.add('busy'); squarePhoto(f).then(function (d) { return photo(d, 'Photo saved'); }, function (e) { ap.classList.remove('busy'); toast(D.say(e, 'Couldn’t save your photo')); }); });
     s.addEventListener('input', function (e) { var f = e.target.form, er = f && $('.pz-err.on', f); if (er) er.classList.remove('on'); });
     s.addEventListener('submit', function (e) {
       e.preventDefault(); var f = e.target, r = f.parentNode.dataset.r, b = $('.pz-go2', f); if (b.getAttribute('aria-busy')) return;
       var v = function (n) { return f.elements[n] ? f.elements[n].value : ''; };
-      var fail = function (x) { b.textContent = b._t; b.removeAttribute('aria-busy'); var er = $('.pz-err', f); er.textContent = x.message; er.classList.add('on'); er.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 240 }); };
+      var fail = function (x) { b.textContent = b._t; b.removeAttribute('aria-busy'); var er = $('.pz-err', f); er.textContent = D.say(x, 'Couldn’t save'); er.classList.add('on'); er.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 240 }); };
       b._t = b.textContent; b.setAttribute('aria-busy', 'true'); b.textContent = 'Saving…';
       if (r === 'email') { b.textContent = b._t; b.removeAttribute('aria-busy'); }
       else if (r === 'name' && D.nameCheck(v('first'), v('last'))) fail({ message: D.nameCheck(v('first'), v('last')) });
@@ -1756,7 +1756,7 @@
       var m = D.nameCheck(f.elements.first.value, f.elements.last.value); if (m) { bad(m); return; }
       b.setAttribute('aria-busy', 'true'); b.textContent = 'Saving…';
       D.setNamePhone('name', D.joinName(f.elements.first.value, f.elements.last.value)).then(function (r) { if (r && r.id) ME = r; cacheMe(); paintWho(); D.track('lname:save'); closeSheet(s); toast('Name saved'); if (then) setTimeout(then, 500); },
-        function (x) { bad(x.message || 'Couldn’t save your name. Try again.'); });
+        function (x) { bad(D.say(x, 'Couldn’t save your name')); });
     });
   }
   function maybeBeta(then) {
@@ -1887,7 +1887,7 @@
     function saveLay() {
       var L = lays[lib] || (lays[lib] = { hide: [], ord: [] });
       L.ord = $$('.soc-i', g).map(function (el) { return el.dataset.k; }).filter(function (k) { return (L.hide || []).indexOf(k) < 0; });
-      return D.saveSocialLayout(lib, L).then(null, function (er) { toast((er && er.message) || 'Couldn\u2019t save the library. Try again.'); });
+      return D.saveSocialLayout(lib, L).then(null, function (er) { toast(D.say(er, 'Couldn’t save the library')); });
     }
     /* admins: hold a post to edit (as on the home screen); x hides it for everyone (Undo in the toast), drag to reorder */
     if (admin) {
@@ -1961,7 +1961,7 @@
       function logged(act) { try { D.socialShare(act, x, lib); } catch (er) {} }
       if (k === 'copy') { logged('copy'); return copy(); }
       if (k === 'save') { logged('save'); return; }   /* the link downloads it */
-      if (k === 'rm') { a.setAttribute('aria-busy', 'true'); D.socialDel(x.id).then(function () { close(); toast('Removed from the library'); changed(); }, function (er) { a.removeAttribute('aria-busy'); toast(er.message || 'Couldn’t remove it. Try again.'); }); return; }
+      if (k === 'rm') { a.setAttribute('aria-busy', 'true'); D.socialDel(x.id).then(function () { close(); toast('Removed from the library'); changed(); }, function (er) { a.removeAttribute('aria-busy'); toast(D.say(er, 'Couldn’t remove it')); }); return; }
       if (k === 'share') {
         var file = blob ? new File([blob], x.n, { type: blob.type || 'image/jpeg' }) : null;
         if (!file && blob === null && x.vid) { toast('Still loading the video. Try again in a moment'); return; }
@@ -2011,7 +2011,7 @@
         /* each photo or video is its own post with the same caption */
         return fl.reduce(function (p, x) { return p.then(function () { return D.socialPost({ lib: lib, cap: cap, files: [x] }); }); }, Promise.resolve());
       }).then(function () { picked.forEach(function (x) { if (x.th) URL.revokeObjectURL(x.th); }); closeSheet(s); toast('Added to ' + (lib === 'sell' ? 'Selling' : 'Recruiting')); done(); },
-        function (x) { if (s.isConnected) fail(x.message || 'Couldn’t add it. Try again.'); });
+        function (x) { if (s.isConnected) fail(D.say(x, 'Couldn’t add it')); });
     });
   }
 
@@ -2142,9 +2142,9 @@
     D.wnHide(k).then(function () {
       toast('Deleted for everyone', 'Undo', function () {
         delete WNH[k]; ls('shpd_wnhid', JSON.stringify(Object.keys(WNH))); paintWn(); wnCount();
-        D.wnUnhide(k).then(null, function () { WNH[k] = 1; ls('shpd_wnhid', JSON.stringify(Object.keys(WNH))); paintWn(); wnCount(); toast('Couldn’t undo. Check your signal'); });
+        D.wnUnhide(k).then(null, function () { WNH[k] = 1; ls('shpd_wnhid', JSON.stringify(Object.keys(WNH))); paintWn(); wnCount(); toast('Couldn’t undo. Try again.'); });
       });
-    }, function () { setTimeout(function () { delete WNH[k]; ls('shpd_wnhid', JSON.stringify(Object.keys(WNH))); paintWn(); wnCount(); toast('Couldn’t delete. Check your signal'); }, 500); });
+    }, function () { setTimeout(function () { delete WNH[k]; ls('shpd_wnhid', JSON.stringify(Object.keys(WNH))); paintWn(); wnCount(); toast('Couldn’t delete. Try again.'); }, 500); });
   }
   /* the 7 AM push: one lock-screen summary each morning when there are What's new entries this person hasn't seen (sent by
      supabase/functions/shp-push, scheduled in supabase.sql). On unless turned off here (shpc_wnpush '0', follows the account);
@@ -2257,7 +2257,7 @@
     window.shpcCalAdd = function (day, ev) { D.orgReady().then(function () { calAdd(day, ev); }); };   /* (first: who is under me, for "My organization") */
     window.shpcCalRemove = function (o) {
       D.calRemove(o).then(function () { calLoad(); toast('Deleted · in Recently deleted', 'Undo', function () { (o.id == null ? D.calRestore(o.key) : D.trash('cal', o.id, false)).then(calLoad); }); },
-        function (er) { toast((er && er.message) || 'Couldn\u2019t remove it. Try again.'); });
+        function (er) { toast(D.say(er, 'Couldn’t remove it')); });
     };
   }
   /* Calendar > Recently deleted (the bin button beside +): events removed in the last 30 days, newest first, with Restore.
@@ -2276,11 +2276,11 @@
     function fill() { return D.calendar().then(function (d) { if (window.shpcCalData) shpcCalData(d);
       items = (d.trash || []).map(function (e) { return { id: e.id, t: e.t || 'Event', w: day(e.s) + (e.e && e.e !== e.s ? ' \u2013 ' + day(e.e) : ''), at: e.at }; })
         .concat((d.gone || []).filter(function (g) { return /^b:/.test(g.key); }).map(function (g) { var m = /^b:([0-9-]+):(.*)$/.exec(g.key) || []; return { key: g.key, t: m[2] || 'Event', w: day(m[1]), at: g.at }; }))
-        .sort(function (a, b) { return b.at - a.at; }); paint(); }, function (x) { box.innerHTML = '<div class="pz-empty big">' + ic('x') + '<span>' + esc((x && x.message) || 'Couldn\u2019t load. Try again.') + '</span></div>'; }); }
+        .sort(function (a, b) { return b.at - a.at; }); paint(); }, function (x) { box.innerHTML = '<div class="pz-empty big">' + ic('x') + '<span>' + esc(D.say(x, 'Couldn’t load')) + '</span></div>'; }); }
     box.addEventListener('click', function (e) { var b = e.target.closest('.pz-trr'); if (!b || b.disabled) return; var x = items[+b.dataset.i]; if (!x) return;
       b.disabled = true; $('span', b).textContent = 'Restoring\u2026';
       (x.key ? D.calRestore(x.key) : D.trash('cal', x.id, false)).then(function () { toast('Restored to the calendar'); return fill(); },
-        function (er) { b.disabled = false; $('span', b).textContent = 'Restore'; toast((er && er.message) || 'Couldn\u2019t restore it. Try again.'); }); });
+        function (er) { b.disabled = false; $('span', b).textContent = 'Restore'; toast(D.say(er, 'Couldn’t restore it')); }); });
     fill();
   };
   function calAdd(day, ev) {   // ev: an event to edit (saved as a new one, then the old one removed)
@@ -2326,7 +2326,7 @@
       go.setAttribute('aria-busy', 'true'); go.textContent = ev ? 'Saving\u2026' : 'Adding\u2026';
       D.calAdd({ t: t, k: ck ? ck.dataset.ck : 'event', s: sd, e: ed, tm: tm, te: te, divs: divs, org: org }).then(function () { return ev ? D.calRemove({ id: ev.id, key: ev.key, org: ev.org, edit: 1 }) : null; }).then(function () {
         closeSheet(s); calLoad(); toast((ev ? 'Saved' : 'Added to the calendar') + (org ? ' for your organization' : divs.length ? ' for ' + divs.map(function (d) { return D.DIVS[d]; }).join(', ') : ''));
-      }, function (er2) { fail((er2 && er2.message) || 'Couldn\u2019t add it. Try again.'); });
+      }, function (er2) { fail(D.say(er2, 'Couldn’t add it')); });
     });
     setTimeout(function () { try { f.t.focus({ preventScroll: true }); } catch (x) {} }, 350);
   }

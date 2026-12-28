@@ -209,7 +209,7 @@
     if (have) return hand(xs.map(function (x) { return FILES[String(x.id)]; }), b);   /* already here: straight from the tap */
     var done = 0, n = xs.length; busy(b, true, n > 1 ? '0 of ' + n : '');
     Promise.all(xs.map(function (x) { return getFile(x).then(function (f) { done++; if (n > 1) busy(b, true, done + ' of ' + n); return f; }); }))
-      .then(function (fs) { hand(fs, b); }, function () { busy(b, false); say(navigator.onLine === false ? 'You’re offline. Try again with signal' : 'Couldn’t download it. Try again'); });
+      .then(function (fs) { hand(fs, b); }, function () { busy(b, false); say(navigator.onLine === false ? 'No signal. Try again.' : 'Couldn’t download it. Try again.'); });
   }
 
   /* ---------- jumping, and the section bar that slides in once the widget scrolls away ---------- */
@@ -312,7 +312,7 @@
       var pk = e.target.closest('.rs-pic'); if (pk) { $('input', pk).click(); return; }
       var mv = e.target.closest('[data-mv]'); if (mv) return move(x, +mv.dataset.mv, shut);
       if (e.target.closest('.rs-del')) { var b = e.target.closest('.rs-del'); if (!b.classList.contains('sure')) { b.classList.add('sure'); $('span', b).textContent = 'Tap again to remove'; return; }
-        b.disabled = true; D().resDel(x.id).then(function () { L = L.filter(function (y) { return y.id !== x.id; }); keepLocal(); shut(); draw(); }, function (er) { b.disabled = false; errm(er.message); }); return; }
+        b.disabled = true; D().resDel(x.id).then(function () { L = L.filter(function (y) { return y.id !== x.id; }); keepLocal(); shut(); draw(); }, function (er) { b.disabled = false; errm(D().say(er, 'Couldn’t remove it')); }); return; }
       if (e.target.closest('.rs-save')) save();
     });
     s.addEventListener('change', function (e) {
@@ -333,7 +333,7 @@
       }).then(function (r) {
         if (r) { var o = { id: r.id, sec: r.sec || sec.k, kind: r.kind || kind, data: r.data || d, ord: +r.ord || 0 }; L = L.filter(function (y) { return y.id !== o.id; }).concat([o]); }
         keepLocal(); shut(); draw();
-      }, function (er) { btn.removeAttribute('aria-busy'); btn.disabled = false; errm(er && er.message || 'Couldn’t save. Try again.'); });
+      }, function (er) { btn.removeAttribute('aria-busy'); btn.disabled = false; errm(D().say(er, 'Couldn’t save')); });
     }
   }
   function move(x, dir, done) {
