@@ -263,6 +263,9 @@
 /* Reviews: taller cards for the bigger review text */
 #stage.lps #p-reviews .rv2-sc{height:372px!important}
 #stage.lps #p-reviews .rv2-sc .rc{height:auto!important}
+#stage.lps #p-reviews .rv2-hero{top:64px;height:496px}   /* under the page's name, not behind it */
+/* Map: the whole country fits the short screen */
+#stage.lps #p-map .usm{top:calc(50% - 20px);transform:translate(-50%,-50%) scale(.68)}
 /* Patents: two lines of title above a slimmer seal and abstract */
 #stage.lps #p-patents .pc h4{max-height:2.5em}
 #stage.lps #p-patents .pc .seal{width:34px;height:34px}

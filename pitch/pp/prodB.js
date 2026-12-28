@@ -72,7 +72,8 @@
     const fn = pane.querySelector('.fnote'), r0 = hx.getBoundingClientRect(), z = r0.width / (hx.offsetWidth || 1);
     if (pn.length && z > 0) h = (pane.getBoundingClientRect().bottom - r0.top) / z + 8;
     if (fn && fn.offsetParent && z > 0) h = Math.max(h, (fn.getBoundingClientRect().bottom - r0.top) / z + 8);
-    if (h > H && h > 0) { const k = H / h; hx.style.transformOrigin = '50% 0'; hx.style.transform = `scale(${k.toFixed(4)})`; }
+    if (h > H && h > 0) { const k = H / h; hx.style.transformOrigin = sel === '#ocHist' && k > .8 ? '16% 0' : '50% 0';   /* (the Outdoor Camera's table leans left, onto the headline's edge: the round map button stands at its right end) */
+      hx.style.transform = `scale(${k.toFixed(4)})`; }
   }
   function histWatch() { ['#ocHist', '#dbHist', '#icHist'].forEach(sel => { const hx = Q(sel); if (!hx || hx.__ppw) return; hx.__ppw = 1; new MutationObserver(() => requestAnimationFrame(histFit)).observe(hx, { childList: true }); }); }
 

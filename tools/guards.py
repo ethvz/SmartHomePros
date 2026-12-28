@@ -146,6 +146,26 @@ def pitch_opens_products_from_a_keyboard(page):
     return None
 
 
+@guard('iphone iphone-landscape ipad-portrait')
+def pitch_nothing_overlaps_on_small_screens(page):
+    """2026-12-28: iPhone upright: the round map button covered the last Compare pill of the Outdoor Camera's History, and the price pills
+    of Moving Options touched the text. Sideways: the page name sat on the edge of the Reviews photo and the map lost the top of the
+    country. Upright iPad: two prices on the Pricing cards stood 11px apart and read as one number."""
+    P, B = "const R = q => document.querySelector(q).getBoundingClientRect(); ", page.evaluate("() => innerWidth")
+    if B < 500:
+        T = [('ocp/hist', "const a = [...document.querySelectorAll('#ocHist .cpill')].pop().getBoundingClientRect(), b = R('#fpTools button'); if (b.width && a.right > b.left + 1 && a.bottom > b.top + 1) return 'the map button covers the last Compare pill'"),
+             ('moves', "for (const c of document.querySelectorAll('#p-moves .mcard')) if (c.querySelector('p').getBoundingClientRect().top - c.querySelector('.price').getBoundingClientRect().bottom < 3) return 'a price pill touches the text'")]
+    elif B < 1000 and page.evaluate("() => innerHeight < innerWidth"):
+        T = [('reviews', "if (R('#gTitle span').bottom > R('#p-reviews .rv2-hero').top) return 'the page name sits on the photo'"),
+             ('map', "const m = R('#usmC'); if (m.top < 0 || m.bottom > innerHeight) return 'the map runs from ' + Math.round(m.top) + ' to ' + Math.round(m.bottom) + ' of ' + innerHeight")]
+    else:
+        T = [('pricing', "for (const k of document.querySelectorAll('#p-pricing .kit')) { const v = [...k.querySelectorAll('.kc .v')].map(e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }).filter(r => r.width); for (const a of v) for (const b of v) if (b.left > a.left + 60 && Math.abs(a.top - b.top) < 5 && b.left - a.right < 16) return 'two prices are ' + Math.round(b.left - a.right) + 'px apart'; }")]
+    for pg, js in T:
+        pitch(page, pg, 4500); bad = page.evaluate('() => { ' + P + js + ' }')
+        if bad: return f'{pg}: {bad}'
+    return None
+
+
 # ---- (end of the 2026-12-28 Fast Pitch guards) ----
 
 @guard('ipad ipad-portrait iphone')
