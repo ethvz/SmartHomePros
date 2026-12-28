@@ -6,10 +6,19 @@
 
 The demo shows the same app in three versions, all in one folder (app/), so pictures and videos are stored once:
   live    exactly what is on GitHub's main, which is what the live link serves
-  next    main + every open pull request that merges cleanly: built, but not released
+  next    main + the branches in BRANCHES + every open pull request that merges cleanly: done, but not live yet. The hub calls it
+          "Not published". Those branches go to main only when Ethan says so
   given   the version of the last package handed over for the company app (tools/hub/handoffs.json, newest first)
 Live keeps the plain file names. A file that is different in another version sits beside it as name.next.ext / name.given.ext, and
 the files that point to it are copied the same way, pointing to the copy.
+
+Tasks check themselves off with proof. A commit that finishes one (tools/hub/tasks.json) ends its message with these two lines:
+  Hub-Task: ds-green
+  Hub-Proof: One green left in the code, counted by script on December 28.
+Without the proof line it shows as started and stays open. Seen on a real device is Ethan's own mark, set in the hub.
+
+"What's new" on every page and the badges in the menu come from tools/hub/news.json, written by this build: it compares what the hub
+holds now with what it held at the last build. A change to the hub's own page needs a line in log.json, or the build stops.
 
 Everything the hub lists is worked out here from git and from the files, never typed by hand: what is released (and in which version),
 what is not, what changed since the last package, and what the artifact leaves out for space (every file of the live app that is
@@ -18,7 +27,7 @@ not in the artifact, so a new gap shows up by itself).
 Private things never go in this public repo. They sit in git's shared folder on Ethan's Mac, shp-hub-private/ (person.txt: who gets the
 packages; *.md: plans), and are published in hub/private.json. A copy built elsewhere leaves the published one in place.
 """
-import collections, json, os, re, shutil, subprocess, sys, urllib.request
+import collections, datetime, hashlib, json, os, re, shutil, subprocess, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -27,6 +36,7 @@ OUT = ROOT / '_artifact'
 SRC = ROOT / 'tools' / 'hub'
 WORK = Path(os.environ.get('SHPC_HUB_WORK') or Path.home() / '.shp-hub')   # the versions' files, kept between builds
 REPO = 'ethvz/SmartHomePros'
+BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/desktop-version', 'Desktop version'))   # shown in the demo before they are live
 LIVE_URL = 'https://ethvz.github.io/SmartHomePros/'
 TEXT = ('.html', '.js', '.css', '.json', '.webmanifest')
 PAGES = ('index.html', 'pitch/index.html', 'recruit/index.html')
@@ -134,12 +144,39 @@ def what_changed(body):
 
 
 # ---- the not-released version ------------------------------------------------------------------------------------------------------
-def build_next(live):
-    """main + every open pull request that merges cleanly. Returns (folder, list of changes)."""
+def merge(d, ref):
+    """Merges one line of work into the demo's copy. Returns '' or why it does not fit."""
+    r = git('merge', '--no-edit', '--no-ff', '-q', ref, cwd=d, check=False)
+    if not r.returncode: return ''
+    bad = git('diff', '--name-only', '--diff-filter=U', cwd=d).splitlines()
+    real = sorted(f for f in bad if SERVED.search(f) and f not in BUILT)   # (tests and notes that clash do not matter to the demo)
+    if not bad or real:
+        git('merge', '--abort', cwd=d, check=False); git('reset', '-q', '--hard', cwd=d)
+        return 'Not in the demo: it changes the same lines as something newer (%s), so it has to be brought up to date first.' % ', '.join(real[:3])
+    for f in bad:   # (a file one side deleted has no "ours" to take)
+        if git('checkout', '--ours', '--', f, cwd=d, check=False).returncode: git('rm', '-q', '--ignore-unmatch', '--', f, cwd=d, check=False)
+    git('add', '-A', cwd=d); git('commit', '-q', '--no-edit', cwd=d)
+    return ''
+
+
+def build_next(live, warn):
+    """main + BRANCHES + every open pull request that merges cleanly. Returns (folder, list of changes, refs shown)."""
     try: prs = json.loads(fetch('https://api.github.com/repos/%s/pulls?state=open&per_page=100' % REPO))
     except Exception as e: raise SystemExit('hub: could not read the open pull requests from GitHub (%s)' % e)
-    d = tree('next', live); out = []
+    d = tree('next', live); out = []; refs = []
+    for b, name in BRANCHES:
+        ref = 'origin/' + b
+        if git('fetch', '-q', 'origin', '+refs/heads/%s:refs/remotes/%s' % (b, ref), check=False).returncode:
+            if git('ls-remote', '--heads', 'origin', b): raise SystemExit('hub: could not read the branch ' + b)
+            git('update-ref', '-d', 'refs/remotes/' + ref, check=False); continue   # (not started yet, or gone after it went live)
+        refs.append(ref); why = merge(d, ref)
+        if why: warn.append('%s is NOT in the demo: %s' % (b, why))
+        for rec in git('log', '--reverse', '--no-merges', '--first-parent', '--format=%H%x1f%cs%x1f%s%x1f%b%x1e', '%s..%s' % (live, ref)).split('\x1e'):
+            if not rec.strip(): continue
+            h, day, t, body = rec.strip('\n').split('\x1f'); ar = areas(real_files(h + '^', h))
+            if ar: out.append({'c': h[:8], 'b': name, 't': tidy(t), 's': what_changed(re.sub(r'^[A-Z][\w-]+: .*$', '', body, flags=re.M)), 'd': day, 'a': ar, 'shown': not why, **({'why': why} if why else {})})
     for p in sorted(prs, key=lambda p: p['number']):
+        if p['head']['ref'] in dict(BRANCHES): continue
         ref = 'origin/' + p['head']['ref']
         git('fetch', '-q', 'origin', '+refs/heads/%s:refs/remotes/%s' % (p['head']['ref'], ref))
         base = git('merge-base', live, ref); fs = real_files(base, ref); ar = areas(fs)
@@ -150,27 +187,102 @@ def build_next(live):
             item['why'] = 'It changes offline downloads, which the demo does not have.' if off else 'Nothing to see in the app: it changes tools or notes.'
             if off: item['a'] = ['Offline downloads']
             continue
-        r = git('merge', '--no-edit', '--no-ff', '-q', ref, cwd=d, check=False)
-        if r.returncode:
-            bad = git('diff', '--name-only', '--diff-filter=U', cwd=d).splitlines()
-            real = sorted(f for f in bad if SERVED.search(f) and f not in BUILT)   # (tests and notes that clash do not matter to the demo)
-            if not bad or real:
-                git('merge', '--abort', cwd=d, check=False); git('reset', '-q', '--hard', cwd=d)
-                item['why'] = 'Not in the demo: it changes the same lines as something newer (%s), so it has to be brought up to date first.' % ', '.join(real[:3])
-                continue
-            git('checkout', '--ours', '--', *bad, cwd=d); git('add', '-A', cwd=d); git('commit', '-q', '--no-edit', cwd=d)
-        item['shown'] = True
+        why = merge(d, ref)
+        if why: item['why'] = why; continue
+        item['shown'] = True; refs.append(ref)
     if any(i['shown'] for i in out):
         sh(sys.executable, 'tools/build.py', cwd=d); sh(sys.executable, 'tools/navstamp.py', cwd=d)
-    return d, out
+    return d, out, refs
+
+
+# ---- tasks a commit finished -------------------------------------------------------------------------------------------------------
+def finished(given, live, refs, warn):
+    """{task: {d, proof, v}} from Hub-Task / Hub-Proof lines (v = the version it went live in, none while it is only in the demo), and
+    {task: {d}} for the ones that are started: Hub-Task without a proof."""
+    ids = {t['id'] for t in json.load(open(SRC / 'tasks.json'))['tasks']}; out = {}; started = {}
+    for rec in git('log', '--reverse', '-i', '--grep=^Hub-Task:', '--format=%H%x1f%cs%x1f%b%x1e', '^' + given, live, *refs).split('\x1e'):
+        if not rec.strip(): continue
+        h, day, body = rec.strip('\n').split('\x1f'); cur = []
+        for k, v in re.findall(r'^Hub-(Task|Proof): *(.+?) *$', body, re.M | re.I):
+            if k.lower() == 'task': cur = re.split(r'[,\s]+', v); continue
+            for i in cur:
+                if i not in ids: warn.append('%s names a task that does not exist: %s' % (h[:8], i)); continue
+                out[i] = {'d': day, 'proof': v, 'c': h[:8]}
+                if not git('merge-base', '--is-ancestor', h, live, check=False).returncode:
+                    on = git('rev-list', '--first-parent', '--ancestry-path', '--reverse', '%s..%s' % (h, live)).split()
+                    out[i]['v'] = ver(live if not on else h if h in git('rev-list', '--first-parent', live).split() else on[0])
+        for v in re.findall(r'^Hub-Task: *(.+?) *$', body, re.M | re.I):
+            for i in re.split(r'[,\s]+', v):
+                if i in ids and i not in out: started[i] = {'d': day, 'c': h[:8]}
+    return out, started
+
+
+# ---- what's new, by itself ---------------------------------------------------------------------------------------------------------
+def news(data):
+    """Compares the hub with how it was at the last build and adds what is different to tools/hub/news.json."""
+    f = SRC / 'news.json'; led = json.load(open(f)) if f.exists() else {'state': None, 'news': []}
+    h = lambda b: hashlib.sha256(b if isinstance(b, bytes) else b.encode()).hexdigest()[:12]
+    today = datetime.date.today().isoformat(); was, add = led['state'], []
+    def say(p, t, s=''): add.append({'k': h('%s|%s|%s|%s' % (today, p, t, s)), 'd': today, 'p': p, 't': t, 's': s})
+    names = lambda l, n=4: '; '.join(l[:n]) + ('; and %d more.' % (len(l) - n) if len(l) > n else '.')
+    one = lambda n, a: '%d %s%s' % (n, a, '' if n == 1 else 's')
+    T = json.load(open(SRC / 'tasks.json'))['tasks']; Q = json.load(open(SRC / 'decisions.json'))['decisions']
+    log = json.load(open(SRC / 'log.json'))['log']; un = {str(u.get('pr') or u['c']): u for u in data['unreleased']}; rel = {x['pr'] for x in data['since'] if x['pr']}
+    built = lambda u: u and (u['shown'] or not u['why'].startswith('Not in the demo'))
+    done = lambda t: '' if t.get('real') else 'live' if t.get('hub') or t.get('doc') or t.get('v') or t.get('pr') in rel or data['done'].get(t['id'], {}).get('v') else 'art' if t['id'] in data['done'] or t.get('pr') and built(un.get(str(t['pr']))) else ''
+    priv = OUT / 'hub' / 'private.json'; plans = {p['k']: h(p['md']) for p in json.load(open(priv))['plans']} if priv.exists() else None
+    now = {'live': data['live']['v'], 'given': data['given']['c'], 'shown': {k: u['t'] for k, u in un.items() if u['shown']}, 'waiting': {k: u['t'] for k, u in un.items()},
+           'since': [x['c'] for x in data['since'] if x['a']], 'tasks': {t['id']: done(t) for t in T}, 'decide': {q['id']: bool(q.get('done')) for q in Q},
+           'design': h((SRC / 'design.json').read_bytes()), 'plans': plans if plans is not None else (was or {}).get('plans', {}), 'missing': [m['t'] for m in data['missing']],
+           'page': h((SRC / 'index.html').read_bytes() + (SRC / 'sync.js').read_bytes()), 'log': [h(json.dumps(x, sort_keys=True)) for x in log]}
+    fresh = [x for x, k in zip(log, now['log']) if not was or k not in was['log']]
+    if was and now['page'] != was['page'] and not fresh and not os.environ.get('HUB_NOTHING_NEW'):
+        raise SystemExit("hub: tools/hub/index.html changed but tools/hub/log.json has no new line. Say what is new, or set HUB_NOTHING_NEW=1 for something nobody can see.")
+    for x in reversed(fresh): add.append({'k': h(json.dumps(x, sort_keys=True)), 'd': x['d'], 'p': x['p'], 't': x['t'], 's': x['s']})
+    if was:
+        title = {t['id']: t['t'] for t in T}; new = lambda k: [i for i in now[k] if i not in was[k]]
+        if now['given'] != was['given']: say('demo', 'A new package was handed over', 'The comparison now starts from v%s.' % data['given']['v']); say('package', 'A new package was handed over', 'This list starts again from v%s.' % data['given']['v'])
+        if now['live'] != was['live']: say('demo', 'The GitHub link is now v' + now['live'], 'The version here moved with it.')
+        a = [now['shown'][i] for i in new('shown')]
+        if a: say('demo', one(len(a), 'change') + ' added to Not published', names(a))
+        a = [now['waiting'][i] for i in new('waiting')]
+        if a: say('changes', one(len(a), 'change') + ' done, not published', names(a))
+        a = [x['t'] for x in data['since'] if x['a'] and x['c'] not in was['since']]
+        if a and now['given'] == was['given']: say('changes', one(len(a), 'change') + ' published, now v' + now['live'], names(a)); say('package', one(len(a), 'more change') + ' to send', names(a))
+        a = [title[i] for i, v in now['tasks'].items() if v and not was['tasks'].get(i)]
+        if a: say('tasks', one(len(a), 'task') + ' checked off', names(a))
+        a = [title[i] for i, v in now['tasks'].items() if v == 'live' and was['tasks'].get(i) == 'art']
+        if a: say('tasks', one(len(a), 'finished task') + ' published', names(a))
+        a = [title[i] for i, v in now['tasks'].items() if was['tasks'].get(i) and not v]
+        if a: say('tasks', one(len(a), 'task') + ' open again', names(a))
+        a = [title[i] for i in new('tasks') if not now['tasks'][i]]
+        if a: say('tasks', one(len(a), 'new task'), names(a))
+        a = [q['t'] for q in Q if q['id'] not in was['decide']]
+        if a: say('decide', one(len(a), 'new question') + ' for you', names(a))
+        a = [q['t'] for q in Q if q.get('done') and not was['decide'].get(q['id'])]
+        if a: say('decide', one(len(a), 'question') + ' settled', names(a))
+        if now['design'] != was['design']: say('design', 'The design system was updated')
+        if plans is not None and plans != was['plans']: say('plans', 'A plan was added' if set(plans) - set(was['plans']) else 'The plans were updated')
+        a = [m for m in now['missing'] if m not in was['missing']]
+        if a: say('about', 'More had to be left out of the demo', names(a))
+        a = [m for m in was['missing'] if m not in now['missing']]
+        if a: say('about', 'Back in the demo', names(a))
+    have = {x['k'] for x in add}; every = add[::-1] + [x for x in led['news'] if x['k'] not in have]; n = collections.Counter(); keep = []
+    for x in every:   # the newest 30 of each page
+        n[x['p']] += 1
+        if n[x['p']] <= 30: keep.append(x)
+    f.write_text(json.dumps({'about': 'Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.', 'news': keep, 'state': now}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    for x in add: print('new on %s: %s' % (x['p'], x['t']))
+    return keep
 
 
 # ---- one version's files -----------------------------------------------------------------------------------------------------------
 SAFE = re.compile(r'env\(\s*safe-area-inset-(top|right|bottom|left)\s*(,\s*[^()]*)?\)')
 SIMQ = "location.search+(/^shpsim/.test(window.name)?(location.search?'&':'?')+window.name.slice(7):'')"
 SIMJS = ("<script id=\"hubsim\">/* the hub's demo names its frame \"shpsim&sim=phone&ua=i&scr=393,852&safe=top,right,bottom,left\": the device the app should believe it is on */"
-         "try{(function(){var q=/^shpsim&.*ua=([ip]).*scr=(\\d+),(\\d+)/.exec(window.name),d=function(o,k,v){Object.defineProperty(o,k,{configurable:true,get:function(){return v}})};"
-         "if(q){d(navigator,'userAgent',q[1]=='i'?'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'"
+         "try{(function(){var q=/^shpsim&.*ua=([ipm]).*scr=(\\d+),(\\d+)/.exec(window.name),d=function(o,k,v){Object.defineProperty(o,k,{configurable:true,get:function(){return v}})};"
+         "if(q&&q[1]=='m'){if(navigator.maxTouchPoints){d(navigator,'userAgent','Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15');d(navigator,'platform','MacIntel');d(navigator,'maxTouchPoints',0)}d(screen,'width',+q[2]);d(screen,'height',+q[3])}"
+         "else if(q){d(navigator,'userAgent',q[1]=='i'?'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'"
          ":'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15');d(navigator,'maxTouchPoints',5);d(navigator,'platform',q[1]=='i'?'iPhone':'MacIntel');d(screen,'width',+q[2]);d(screen,'height',+q[3])}"
          "var m=/^shpsim&.*safe=([\\d.,]+)/.exec(window.name);if(m)m[1].split(',').forEach(function(v,i){document.documentElement.style.setProperty('--sim'+'trbl'[i],v+'px')})})()}catch(e){}</script>")
 
@@ -308,7 +420,7 @@ def page():
     """tools/hub/ -> the artifact's root (index.html, hub/...)."""
     (OUT / 'hub').mkdir(parents=True, exist_ok=True)
     for f in files(SRC):
-        if f.endswith('handoffs.json'): continue
+        if f.endswith(('handoffs.json', 'log.json', 'news.json')): continue
         t = OUT / ('index.html' if f == 'index.html' else 'hub/' + f); t.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(SRC / f, t)
     priv = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')) / 'shp-hub-private'
     if priv.is_dir():
@@ -327,7 +439,7 @@ def main():
         on = re.search(r"SHP_VER = '([\d.]+)'", fetch(LIVE_URL + 'nav/ver.js')).group(1)
         if on != ver(live): warn.append('the live link serves v%s while main is v%s (GitHub is still publishing, or it failed)' % (on, ver(live)))
     except Exception: on = None; warn.append('could not reach the live link to compare its version')
-    tl = tree('live', live); tn, todo = build_next(live); tg = tree('given', given)
+    tl = tree('live', live); tn, todo, refs = build_next(live, warn); tg = tree('given', given)
     al = art(tl, 'live')
     with ThreadPoolExecutor(2) as ex: an, ag = ex.map(lambda a: art(*a, al), ((tn, 'next'), (tg, 'given')))
     if OUT.exists(): shutil.rmtree(OUT)
@@ -341,6 +453,7 @@ def main():
         if lost: warn.append('%s: nothing points to the changed copy of %s' % (name, ', '.join(lost)))
     page()
     names = git('diff', '--name-status', '--no-renames', given, live, '--', 'index.html', 'dock.js', 'sw.js', 'manifest.webmanifest', 'nav', 'connect', 'pitch', 'recruit', 'supabase', 'port').splitlines()
+    done, started = finished(given, live, refs, warn)
     data = {
         'live': {'v': ver(live), 'c': live[:8], 'd': git('log', '-1', '--format=%cs', live), 'on': on},
         'next': {'n': sum(i['shown'] for i in todo), 'has': count['next'] > 0},
@@ -349,8 +462,10 @@ def main():
         'since': history(given, live),
         'files': {k: [l.split('\t', 1)[1] for l in names if l[0] == c] for k, c in (('added', 'A'), ('changed', 'M'), ('deleted', 'D'))},
         'missing': missing(tl, al),
+        'done': done, 'started': started,
         'built': sh('date', '+%Y-%m-%dT%H:%M:%S%z'),
     }
+    data['news'] = news(data)
     (OUT / 'hub' / 'data.json').write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     fs = list(files(OUT)); size = sum(os.path.getsize(OUT / f) for f in fs)
     print('hub: live v%s, %d of %d not released shown, given v%s | %d files (next +%d, given +%d), %.1f MiB' % (ver(live), data['next']['n'], len(todo), ver(given), len(fs), count['next'], count['given'], size / MB))

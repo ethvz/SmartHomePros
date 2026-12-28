@@ -1,7 +1,6 @@
 {
- "about": "The hub's task list. A task never says it is done by itself: v = the version it shipped in, or pr = the pull request (the build looks up whether that is live and in which version), sim = tested in simulation, doc = nothing to try on a device (says where the proof is), hub = part of the hub itself. Done = live and checked on a real device by Ethan (kept in the artifact), or doc. wait = needs something first, ask = Ethan's to answer, p = 1 first. follow = from this pull request on, everything that goes live waits here for Ethan's check.",
+ "about": "The hub's task list. A task is checked off by the build, with proof, never by hand here: a commit that ends with Hub-Task: <id> and Hub-Proof: <what was checked> (see tools/hub.py), v = the version it shipped in, or pr = the pull request (the build looks up whether that is live and in which version). While it is only in the Not published version it says Done, not published. doc = nothing to try on a device (says where the proof is), hub = part of the hub itself. sim = tested in simulation: Ethan's own real-device check is a separate mark he sets in the hub. real = only a real device can prove it, so it stays open until that mark. wait = needs something first, p = 1 first. follow = from this pull request on, everything that goes live is listed here. Questions for Ethan are in decisions.json. Each open task also says: now (where the app is), goal (where it should be), need (what it takes, a list), why, from (who asked or which standard), wait (who it waits on), p (1 first, 2 next, 3 later), bad (a problem: 1 or two or three words for its label). The page has four lists: Needs your attention (bad, real, list: 'att', or a pull request that no longer fits; who: 'you' puts it on top as something only Ethan can do, a commit with Hub-Task moves it to Claude is fixing), Recommended (every other open task: also say what = what the thing is in plain words, for someone new to building apps, and eg = when a rep would notice), Wish list (only Ethan's own, kept in the artifact's database, never here) and Done (with proof).",
  "areas": [
-  "Waiting on you",
   "Design system",
   "Dashboard",
   "Apps",
@@ -44,7 +43,17 @@
    "id": "ds-brand",
    "a": "Design system",
    "t": "Check it against Vivint’s official brand guide",
-   "s": "Logos, green, lime and type compared with the guide itself, not only with the app."
+   "now": "The look was written down from the app itself.",
+   "goal": "Logos, green, lime and type match Vivint’s own guide.",
+   "need": [
+    "Vivint’s brand guide",
+    "Compare each value and fix what differs"
+   ],
+   "why": "The whole company will see it.",
+   "from": "Your list of requirements",
+   "p": 2,
+   "what": "A company’s official guide to its logo, colors and type.",
+   "eg": "Someone from Vivint marketing opens the app and the green looks a little off."
   },
   {
    "id": "ds-parts",
@@ -57,107 +66,243 @@
    "id": "ds-states",
    "a": "Design system",
    "t": "Show every state of every piece",
-   "s": "Normal, pressed, turned off, loading, empty and error."
+   "now": "The library shows each piece in its normal state.",
+   "goal": "Pressed, turned off, loading, empty and error are shown for all twelve.",
+   "need": [
+    "Draw the missing states",
+    "Fix the screens that lack one"
+   ],
+   "why": "Missing states are where an app feels broken.",
+   "from": "Your list of requirements",
+   "p": 2,
+   "what": "Every button and list has more than one look: normal, pressed, turned off, still loading, nothing to show, and something went wrong.",
+   "eg": "A page loads slowly at the door. With no loading look, the rep thinks it is broken."
   },
   {
    "id": "ds-tokens",
    "a": "Design system",
    "t": "One shared list of colors and sizes in the code",
-   "s": "Each app still names its own, so a change has to be made in several places.",
-   "p": 1
+   "p": 1,
+   "now": "Each app names its own colors and sizes.",
+   "goal": "One list that all three apps read.",
+   "need": [
+    "Make the list",
+    "Move each app onto it",
+    "Compare every screen before and after"
+   ],
+   "why": "Today one change has to be made in several places.",
+   "from": "The design system",
+   "list": "att"
   },
   {
    "id": "ds-greys",
    "a": "Design system",
    "t": "Three dark greys instead of dozens",
-   "s": "About 45 near-black shades are in the code today."
+   "now": "About 45 near-black shades are in the code.",
+   "goal": "Three dark greys.",
+   "need": [
+    "Map each shade to the nearest of the three"
+   ],
+   "why": "The apps look slightly different from each other.",
+   "from": "The design system",
+   "p": 2,
+   "list": "att"
   },
   {
    "id": "ds-green",
    "a": "Design system",
    "t": "One Vivint green",
-   "s": "Four uses of other greens are left, counted December 28."
+   "now": "Four uses of other greens were left on December 28.",
+   "goal": "Only Vivint green.",
+   "need": [
+    "Change the four"
+   ],
+   "why": "It is the brand color.",
+   "from": "The design system",
+   "p": 2,
+   "list": "att"
   },
   {
    "id": "ds-red",
    "a": "Design system",
    "t": "One red for delete and errors",
-   "s": "Three different reds are left, counted December 28."
+   "now": "Three different reds are in use.",
+   "goal": "One red, only for delete and errors.",
+   "need": [
+    "Pick one and change the rest"
+   ],
+   "why": "Red should always mean the same thing.",
+   "from": "The design system",
+   "p": 2,
+   "list": "att"
   },
   {
    "id": "ds-weight",
    "a": "Design system",
    "t": "Drop the in-between text weight",
-   "s": "It draws bolder on the Dashboard than in the other apps. About 330 uses."
+   "now": "The in-between weight is used about 330 times.",
+   "goal": "Regular, medium and bold only.",
+   "need": [
+    "Replace it, app by app",
+    "Check line breaks"
+   ],
+   "why": "It draws bolder on the Dashboard than in the other apps.",
+   "from": "The design system",
+   "p": 2,
+   "list": "att"
   },
   {
    "id": "ds-sizes",
    "a": "Design system",
    "t": "A short list of text sizes",
-   "s": "85 sizes are in use. The design system asks for 13."
+   "now": "85 text sizes are in use.",
+   "goal": "The 13 in the design system.",
+   "need": [
+    "Map each size to the nearest",
+    "Check every screen for text that no longer fits"
+   ],
+   "why": "Fewer sizes make a page easier to read.",
+   "from": "The design system",
+   "p": 2,
+   "list": "att"
   },
   {
    "id": "ds-corners",
    "a": "Design system",
    "t": "A short list of corner sizes",
-   "s": "48 are in use. The design system asks for 8."
+   "now": "48 corner sizes are in use.",
+   "goal": "The 8 in the design system.",
+   "need": [
+    "Map each to the nearest"
+   ],
+   "why": "Pieces beside each other should match.",
+   "from": "The design system",
+   "p": 3,
+   "list": "att"
   },
   {
    "id": "ds-motion",
    "a": "Design system",
    "t": "Two motion curves everywhere",
-   "s": "34 are in use."
+   "now": "34 motion curves are in use.",
+   "goal": "Two: one to arrive, one to leave.",
+   "need": [
+    "Replace them",
+    "Watch each animation once"
+   ],
+   "why": "The app should move the same way everywhere.",
+   "from": "The design system",
+   "p": 3,
+   "list": "att"
   },
   {
    "id": "ds-ring",
    "a": "Design system",
    "t": "Light look: no thin ring around cards",
-   "s": "The Light Dashboard’s cards still have a fill and a ring, which breaks your rule."
+   "now": "The Light Dashboard’s cards have a fill and a thin ring.",
+   "goal": "A fill or a ring, never both.",
+   "need": [
+    "Remove the ring",
+    "Check that cards still stand out"
+   ],
+   "why": "It breaks your own rule.",
+   "from": "Your own design rule",
+   "bad": "Breaks a rule"
   },
   {
    "id": "ds-icons",
    "a": "Design system",
    "t": "One icon style, with a line icon for every tool",
-   "s": "Go through every icon in the three apps."
+   "now": "Line icons and filled ones are mixed.",
+   "goal": "One line style, and an icon for every tool.",
+   "need": [
+    "List every icon in the three apps",
+    "Redraw the ones that do not match"
+   ],
+   "why": "Icons only help when they look like a set.",
+   "from": "Your list of requirements",
+   "p": 2,
+   "list": "att"
   },
   {
    "id": "ds-proof",
    "a": "Design system",
    "t": "Build two real screens from the library only",
-   "s": "Proof that the library covers what a screen needs."
+   "now": "No screen is built from the library alone.",
+   "goal": "Two real screens made only of its pieces.",
+   "need": [
+    "Pick the two",
+    "Build them",
+    "Add any piece that was missing"
+   ],
+   "why": "It proves that the library is complete.",
+   "from": "Your list of requirements",
+   "p": 3,
+   "what": "A design library is the box of ready-made pieces that screens are built from.",
+   "eg": "A new page looks and works like the rest, so nobody has to learn it."
   },
   {
    "id": "ds-grade",
    "a": "Design system",
    "t": "Grade every screen and set the order to fix them",
-   "s": "Each screen against the design system, worst first.",
-   "p": 1
-  },
-  {
-   "id": "ds-light",
-   "a": "Design system",
-   "t": "Decide on a light look for Fast Pitch and Fast Recruit",
-   "s": "Only the Dashboard has one. Your rule today is that the two apps stay dark.",
-   "ask": 1
+   "p": 1,
+   "now": "No screen has been graded yet.",
+   "goal": "Every screen has a grade, and the worst get fixed first.",
+   "need": [
+    "Go through each screen on every size",
+    "Order the fixes"
+   ],
+   "why": "It tells you what to work on next.",
+   "from": "Your list of requirements",
+   "what": "A report card for each screen, so the weakest ones get fixed first.",
+   "eg": "The pages used every day get better before the ones nobody opens."
   },
   {
    "id": "ac-contrast",
    "a": "Design system",
    "t": "Text is dark or light enough to read everywhere",
-   "s": "The Light look’s small green text measures 3.4 to 1. The floor is 4.5 to 1.",
-   "p": 1
+   "p": 1,
+   "now": "Small green text on the Light look measures 3.4 to 1.",
+   "goal": "At least 4.5 to 1 everywhere.",
+   "need": [
+    "Darken the green for small text",
+    "Measure every screen"
+   ],
+   "why": "Reps read this outside, in the sun.",
+   "from": "The accessibility standard, WCAG 2.2",
+   "bad": "Below the standard"
   },
   {
    "id": "ac-touch",
    "a": "Design system",
    "t": "Every button is at least 44 points",
-   "s": "Measure every control on every screen."
+   "now": "Buttons have not been measured.",
+   "goal": "Every button is at least 44 points.",
+   "need": [
+    "Measure every control on every screen",
+    "Grow the small ones"
+   ],
+   "why": "Small buttons get missed at the door.",
+   "from": "The accessibility standard, WCAG 2.2",
+   "p": 2,
+   "what": "Apple’s rule for how big a button must be for a finger: 44 points.",
+   "eg": "A rep in gloves taps the wrong thing in front of a customer."
   },
   {
    "id": "ac-large",
    "a": "Design system",
    "t": "Larger text setting on iPhone and iPad",
-   "s": "See what the app does with it, then decide how far it follows."
+   "now": "The app does not follow the device’s text size.",
+   "goal": "You decide how far it follows.",
+   "need": [
+    "Try it at the larger sizes",
+    "Bring you a recommendation"
+   ],
+   "why": "Some people can’t read small text.",
+   "from": "The accessibility standard, WCAG 2.2",
+   "p": 3,
+   "what": "iPhones and iPads let people make all text larger. Apps can follow that setting or ignore it.",
+   "eg": "A rep who set larger text still gets small text here."
   },
   {
    "id": "dash-bar",
@@ -186,39 +331,95 @@
    "id": "dash-todo",
    "a": "Dashboard",
    "t": "What to do today, first on the page",
-   "s": "Needs company data.",
-   "wait": "Pulse"
+   "wait": "Pulse, for company data",
+   "now": "The Dashboard opens on apps, contacts and dates.",
+   "goal": "What to do today comes first.",
+   "need": [
+    "Real sales data from Pulse",
+    "A design for the list"
+   ],
+   "why": "It gives a rep a reason to open the app each morning.",
+   "from": "Your list of requirements",
+   "what": "A short list of what matters today, at the top of the home page.",
+   "eg": "A rep opens the app in the morning and sees who to call first."
   },
   {
    "id": "dash-goals",
    "a": "Dashboard",
    "t": "Year to date against goal",
-   "s": "The four numbers, each with one color, its exact name and what it covers. Needs company data.",
-   "wait": "Pulse"
+   "wait": "Pulse, for company data",
+   "now": "No sales numbers are shown.",
+   "goal": "Four numbers against the goal, each with its exact name and what it covers.",
+   "need": [
+    "Real sales data from Pulse"
+   ],
+   "why": "Numbers that look alike get mixed up.",
+   "from": "Your list of requirements",
+   "what": "A few big numbers that show how far along someone is.",
+   "eg": "A rep checks how many more installs they need this year."
   },
   {
    "id": "dash-growth",
    "a": "Dashboard",
    "t": "Goal by date, and growth over last year",
-   "s": "Needs company data.",
-   "wait": "Pulse"
+   "wait": "Pulse, for company data",
+   "now": "No goal dates or growth are shown.",
+   "goal": "The goal for today’s date, and growth over last year.",
+   "need": [
+    "Real sales data from Pulse"
+   ],
+   "why": "A total alone does not say if you are on track.",
+   "from": "Your list of requirements",
+   "what": "A pace line: where you should be by today, and how last year looked.",
+   "eg": "A rep with 40 installs sees that they are ahead of last year."
   },
   {
    "id": "dash-empty",
    "a": "Dashboard",
    "t": "A number with no data stays hidden",
-   "s": "Never an empty bar or a zero that is not real. Needs company data.",
-   "wait": "Pulse"
+   "wait": "Pulse, for company data",
+   "now": "Company numbers are not in the app yet.",
+   "goal": "A number with no data is left out, never shown as zero.",
+   "need": [
+    "Real sales data from Pulse",
+    "A rule for each number"
+   ],
+   "why": "A false zero costs trust.",
+   "from": "Your list of requirements",
+   "what": "What a page shows when there is no number yet.",
+   "eg": "A new rep opens the app and is not told they have sold zero."
   },
   {
    "id": "dash-eye",
    "a": "Dashboard",
-   "t": "An eye icon that explains each number"
+   "t": "An eye icon that explains each number",
+   "now": "Numbers have no explanation.",
+   "goal": "An eye icon by each number says what it means.",
+   "need": [
+    "Write the explanations",
+    "Add the icon"
+   ],
+   "why": "Nobody should have to ask what a number counts.",
+   "from": "Your list of requirements",
+   "p": 2,
+   "what": "A small icon that opens a one-line explanation.",
+   "eg": "A rep wonders if a number counts signed deals or finished installs."
   },
   {
    "id": "dash-ring",
    "a": "Dashboard",
-   "t": "Tapping a ring opens its details"
+   "t": "Tapping a ring opens its details",
+   "now": "Rings show a total only.",
+   "goal": "Tapping a ring opens what is behind it.",
+   "need": [
+    "Design the details card",
+    "Build it for the door counter first"
+   ],
+   "why": "People tap rings and expect more.",
+   "from": "Your list of requirements",
+   "p": 2,
+   "what": "A chart you can tap to see what it is made of.",
+   "eg": "A rep taps the doors ring to see which days were slow."
   },
   {
    "id": "dash-counter",
@@ -256,10 +457,18 @@
    "id": "fp-memory",
    "a": "Apps",
    "t": "Fast Pitch: half the memory at launch",
-   "s": "The biggest problem in the field. Only real iPads can prove it.",
    "pr": 469,
    "sim": 1,
-   "p": 1
+   "p": 1,
+   "real": 1,
+   "now": "Memory at launch was cut in half and it is live. Only a real iPad can prove it.",
+   "goal": "Fast Pitch never closes by itself.",
+   "need": [
+    "Use Fast Pitch on your iPad for a few days",
+    "Tell the hub it works"
+   ],
+   "why": "Closing by itself was the biggest problem in the field.",
+   "from": "Crash reports from reps"
   },
   {
    "id": "fr-phone",
@@ -304,36 +513,92 @@
   {
    "id": "sz-iphone",
    "a": "Every size",
-   "t": "Every screen on a real iPhone, upright and sideways"
+   "t": "Every screen on a real iPhone, upright and sideways",
+   "real": 1,
+   "now": "Seen in simulation only.",
+   "goal": "Every screen checked on a real iPhone, both ways up.",
+   "need": [
+    "Open each page on your iPhone",
+    "Report what looks wrong"
+   ],
+   "why": "Simulation can’t show touch, speed or memory.",
+   "from": "Your list of requirements"
   },
   {
    "id": "sz-notch",
    "a": "Every size",
    "t": "Fast Pitch sideways on iPhone: keep the tiles clear of the notch",
-   "s": "In simulation the left tiles run under the camera cutout. Found while testing this hub."
+   "now": "The left tiles run under the camera cutout in simulation.",
+   "goal": "The tiles stay clear of it.",
+   "need": [
+    "Move the tiles in on that side",
+    "Check on a real iPhone"
+   ],
+   "why": "Part of a tile can’t be seen or tapped.",
+   "from": "Found while testing this hub",
+   "bad": 1,
+   "p": 2
   },
   {
    "id": "sz-duo",
    "a": "Every size",
    "t": "Every screen on your iPhone Duo, closed and open",
-   "s": "Closed, open sideways, open upright.",
-   "p": 1
+   "p": 1,
+   "real": 1,
+   "now": "Seen in simulation only.",
+   "goal": "Closed, open sideways and open upright all checked.",
+   "need": [
+    "Open each page on your Duo",
+    "Report what looks wrong"
+   ],
+   "why": "It is the newest screen and the one we know least about.",
+   "from": "Your list of requirements"
   },
   {
    "id": "sz-ipad",
    "a": "Every size",
-   "t": "Every screen on a real iPad, side bar open and hidden"
+   "t": "Every screen on a real iPad, side bar open and hidden",
+   "real": 1,
+   "now": "Seen in simulation only.",
+   "goal": "Every screen checked with the side bar open and hidden.",
+   "need": [
+    "Open each page on your iPad",
+    "Report what looks wrong"
+   ],
+   "why": "Most reps use an iPad.",
+   "from": "Your list of requirements"
   },
   {
    "id": "sz-split",
    "a": "Every size",
    "t": "Two apps side by side on iPad and Duo",
-   "s": "How each screen holds up in half a window."
+   "now": "Half a window has never been checked.",
+   "goal": "Each screen holds up in half a window.",
+   "need": [
+    "Try each screen in half a window on iPad and Duo",
+    "Fix what breaks"
+   ],
+   "why": "Reps keep a second app open beside this one.",
+   "from": "Your list of requirements",
+   "p": 3,
+   "what": "iPads and the Duo can show two apps next to each other, so each gets half the screen.",
+   "eg": "A rep keeps Street Genie open beside Fast Pitch."
   },
   {
    "id": "sz-desktop",
    "a": "Every size",
-   "t": "Every screen on a computer"
+   "t": "Every screen on a computer",
+   "now": "A computer gets the iPad layout, stretched.",
+   "goal": "A layout made for a computer.",
+   "need": [
+    "Design and build the computer layout",
+    "Check every screen at both computer sizes"
+   ],
+   "why": "Managers work on computers.",
+   "from": "You asked for it on December 28",
+   "p": 1,
+   "what": "A layout made for a big screen, a mouse and a keyboard.",
+   "eg": "A manager opens the app at a desk and gets an iPad page, stretched."
   },
   {
    "id": "fo-welcome",
@@ -346,7 +611,17 @@
    "id": "fo-tour",
    "a": "First open",
    "t": "A short walkthrough after a big update",
-   "s": "Propose it, build it, show it once."
+   "now": "A big update shows only as a line in What’s new.",
+   "goal": "A short walkthrough, shown once.",
+   "need": [
+    "Propose it to you",
+    "Build it"
+   ],
+   "why": "New features get missed.",
+   "from": "Your list of requirements",
+   "p": 3,
+   "what": "A few quick cards that point at what is new, shown once.",
+   "eg": "A rep never finds a feature because nobody told them."
   },
   {
    "id": "rc-shots",
@@ -366,19 +641,38 @@
    "id": "rc-all",
    "a": "Release checks",
    "t": "Try every section and tool, and log what does not work",
-   "s": "Each problem becomes its own task here.",
-   "p": 1
+   "p": 1,
+   "now": "Pages open without errors, but not every control has been tried.",
+   "goal": "Every section and tool tried, each problem listed here.",
+   "need": [
+    "Go through all three apps",
+    "Add a task for each problem"
+   ],
+   "why": "You should find the problems before the company does.",
+   "from": "Your list of requirements",
+   "what": "A full run through the app, pressing every button on purpose.",
+   "eg": "A rep taps something nobody has tried and nothing happens."
   },
   {
    "id": "rc-look",
    "a": "Release checks",
    "t": "Design check before a release",
-   "s": "A look at each changed screen against the design system, not only for breaks."
+   "now": "Releases are checked for breaks, not for looks.",
+   "goal": "Each changed screen is held against the design system before it goes live.",
+   "need": [
+    "Write the check",
+    "Make it part of each release"
+   ],
+   "why": "Small differences creep back in.",
+   "from": "Your list of requirements",
+   "p": 2,
+   "what": "A second look at each changed screen before it goes out, for looks and not only for errors.",
+   "eg": "A button changes color by accident and stays that way for weeks."
   },
   {
    "id": "hub-compare",
    "a": "The hub",
-   "t": "Compare what is live, not released and handed over",
+   "t": "Compare what is handed over, published and not published",
    "hub": "2026-12-28",
    "sim": 1
   },
@@ -404,30 +698,18 @@
    "sim": 1
   },
   {
-   "id": "you-stories",
-   "a": "Waiting on you",
-   "t": "Confirm the story wording",
-   "s": "Promo amounts, Fast Start tiers, drug-screen steps, Constructors Race.",
-   "ask": 1
+   "id": "hub-side",
+   "a": "The hub",
+   "t": "Side by side: versions, or up to four screen sizes",
+   "hub": "2026-12-28",
+   "sim": 1
   },
   {
-   "id": "you-season",
-   "a": "Waiting on you",
-   "t": "The 2027 season calendar",
-   "ask": 1
-  },
-  {
-   "id": "you-photo",
-   "a": "Waiting on you",
-   "t": "A sharp photo of a rep knocking on a door",
-   "s": "For the Dashboard background.",
-   "ask": 1
-  },
-  {
-   "id": "you-hr",
-   "a": "Waiting on you",
-   "t": "HR contact details for Resources",
-   "ask": 1
+   "id": "hub-news",
+   "a": "The hub",
+   "t": "Badges and what’s new on every page",
+   "hub": "2026-12-28",
+   "sim": 1
   }
  ],
  "follow": 470

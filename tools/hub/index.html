@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>SHP Design Hub</title>
-<meta name="claude:search" content="Design hub for the Smart Home Pros app. A demo that switches between the live version, the one not released yet and the last package handed over, at every iPhone, iPhone Duo, iPad and computer size. With a task list, release lists, the design system and plans.">
+<meta name="claude:search" content="Design hub for the Smart Home Pros app. A demo that switches between the last package handed over, the GitHub link, and the version that is not published yet, or shows them side by side, at every iPhone, iPhone Duo, iPad and computer size. With a task list, release lists, the design system and plans.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <style>
@@ -13,7 +13,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f2f4f7,#000);--card:light-dark(#fff,#151515);--in:light-dark(#eceff3,#232325);--in2:light-dark(#dfe4ea,#333336);
 --ink:light-dark(#0e1216,#fff);--dim:light-dark(#4b545e,#b4b4ba);--line:light-dark(#e1e5ea,#262628);
---go:#05e5af;--gt:light-dark(#00664f,#05e5af);--gb:light-dark(#d3f7ed,#06382c);--amb:light-dark(#8a4300,#ffb27d);--amb-b:light-dark(#ffe6d2,#40240f);--blu:light-dark(#1b4fa8,#a9c8ff);--blu-b:light-dark(#dfeaff,#16294a);
+--go:#05e5af;--gt:light-dark(#00664f,#05e5af);--gb:light-dark(#d3f7ed,#06382c);--amb:light-dark(#735000,#ffd75e);--amb-b:light-dark(#ffecab,#3b2f07);--red:light-dark(#b3261e,#ff9d95);--red-b:light-dark(#ffe0dd,#47130f);--new:#2f6fed;--blu:light-dark(#1b4fa8,#a9c8ff);--blu-b:light-dark(#dfeaff,#16294a);
 --ease:cubic-bezier(.22,1,.36,1);--nav:64px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -30,7 +30,7 @@ p{margin:0}svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-wid
 #nav .row{display:flex;align-items:center;gap:4px;height:calc(var(--nav) - 14px);padding-top:4px;overflow-x:auto;scrollbar-width:none}#nav .row::-webkit-scrollbar{display:none}
 #nav b{flex:none;display:flex;align-items:center;gap:9px;margin-right:12px;font-size:16px;letter-spacing:-.01em}#nav b img{width:28px;height:28px;border-radius:8px}
 #nav .row button{flex:none;height:44px;padding:0 15px;border-radius:22px;font-weight:500;font-size:15px;color:var(--dim);display:flex;align-items:center;gap:7px;white-space:nowrap}
-#nav .row button[aria-current]{background:var(--in);color:var(--ink)}#nav .n{font-weight:700;color:var(--gt);font-variant-numeric:tabular-nums}
+#nav .row button[aria-current]{background:var(--in);color:var(--ink)}.n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--new);color:#fff;font-size:13px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 #pull{position:absolute;left:50%;bottom:-8px;width:96px;height:26px;margin-left:-48px;display:grid;place-items:center}#pull::before{content:'';width:38px;height:5px;border-radius:3px;background:var(--in2)}
 .shut #nav{transform:translateY(calc(14px - var(--nav)))}.shut #nav .row{visibility:hidden}
 @media (hover:hover){#nav .row button:hover,.b:hover,.seg button:hover{color:var(--ink)}}
@@ -39,39 +39,57 @@ p{margin:0}svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-wid
 .lead{color:var(--dim);max-width:62ch;margin-top:10px}.sec{margin-top:34px}.sec>h2{margin-bottom:12px}
 .card{background:var(--card);border-radius:22px;padding:18px 20px}.card+.card{margin-top:10px}
 .b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:22px;background:var(--in);font-weight:500;font-size:15px;white-space:nowrap}.b.go{background:var(--go);color:#000;font-weight:700}
-.tag{display:inline-block;font-size:13px;line-height:24px;padding:0 10px;border-radius:12px;background:var(--in);color:var(--dim);white-space:nowrap}
-.tag.todo{background:var(--in);color:var(--ink)}.tag.built{background:var(--amb-b);color:var(--amb)}.tag.live{background:var(--blu-b);color:var(--blu)}.tag.done{background:var(--gb);color:var(--gt)}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:13px;line-height:24px;padding:0 10px;border-radius:12px;background:var(--in);color:var(--dim);white-space:nowrap}
+.tag.art{background:var(--amb-b);color:var(--amb)}.tag.new{background:var(--new);color:#fff;font-weight:700}.tag.bad{background:var(--red-b);color:var(--red)}.tag.todo{background:var(--in);color:var(--ink)}.tag.built{background:var(--amb-b);color:var(--amb)}.tag.live{background:var(--blu-b);color:var(--blu)}.tag.done{background:var(--gb);color:var(--gt)}
+/* status: one shape and one color each, everywhere. green = done or go, yellow = waiting or almost done, red = a problem or missing, gray = not started. Every other icon stays gray */
+.s{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--in);color:var(--dim)}.s svg{width:17px;height:17px;stroke-width:2.2}.s.done{background:var(--gb);color:var(--gt)}.s.art,.s.wait,.s.start{background:var(--amb-b);color:var(--amb)}.s.bad{background:var(--red-b);color:var(--red)}
+.tag svg{width:14px;height:14px}.b svg.i{width:18px;height:18px}h2 svg.i,h3 svg.i{vertical-align:-3px;margin-right:9px;color:var(--dim)}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:14px;color:var(--dim)}.key>span{display:flex;align-items:center;gap:8px}
 details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}details>summary::-webkit-details-marker{display:none}details>summary::after{content:'';width:8px;height:8px;margin-left:auto;margin-right:4px;flex:none;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}details[open]>summary::after{transform:rotate(225deg)}
-.new{margin:18px 0 0;background:var(--card);border-radius:22px;padding:4px 20px}.new .first{padding:4px 0 16px}.new .first h3{font-size:22px}.new li,.new .first p{color:var(--dim)}.new ul{margin:0 0 16px;padding:0;list-style:none}.new li{padding:8px 0;border-top:1px solid var(--line)}.new li b{color:var(--ink)}
+.news{margin-top:22px;background:var(--card);border-radius:22px;padding:16px 20px 6px}.news h2{font-size:17px;margin-bottom:4px}.news ul,#pop .nl{margin:0;padding:0;list-style:none}.news li,#pop .nl li{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:0 10px;align-items:baseline}.news li:first-child{border:0}.nl time{color:var(--dim);font-size:14px}.nl p{grid-column:2;color:var(--dim);font-size:15px;margin:0!important}.nl b{font-weight:500}.news summary{font-size:15px;color:var(--dim)}
 /* demo */
-#demo{position:fixed;inset:var(--nav) 0 0;display:none;flex-direction:column;transition:top .35s var(--ease)}#demo.on{display:flex}.shut #demo{top:14px}
-#bar{flex:none;display:flex;align-items:center;gap:8px;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));overflow-x:auto;scrollbar-width:none}#bar::-webkit-scrollbar{display:none}#bar>*{flex:none}
-.seg{display:flex;padding:3px;border-radius:22px;background:var(--in)}.seg button{height:38px;padding:0 14px;border-radius:19px;color:var(--dim);font-weight:500;font-size:14px;line-height:1.1;white-space:nowrap;text-align:center}.seg button small{display:block;font-size:12px;font-weight:400}.seg button[aria-pressed=true]{background:var(--go);color:#000}
-.sel{position:relative;display:flex;align-items:center}.sel select{appearance:none;-webkit-appearance:none;height:44px;border:0;border-radius:22px;background:var(--in);padding:0 36px 0 16px;font-size:16px;font-weight:500}.sel::after{content:'';position:absolute;right:17px;width:7px;height:7px;border:solid var(--dim);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);pointer-events:none}
-.sel option{background:var(--card);color:var(--ink)}
-.ib{width:44px;height:44px;border-radius:50%;background:var(--in);display:grid;place-items:center}.ib[aria-pressed=true]{background:var(--go);color:#000}.ib:disabled{opacity:.35;cursor:default}
-#stat{margin-left:auto}
-#stage{flex:1;min-height:0;overflow:auto;display:flex;overscroll-behavior:none}#fit{margin:auto;display:flex;gap:26px;padding:6px 16px 16px}
-.fill #stage{overflow:hidden}.fill #fit{padding:0;margin:0;width:100%;height:100%;gap:0}
-.dev{flex:none;text-align:center}.dev>p{font-size:13px;color:var(--dim);padding-bottom:6px;white-space:nowrap}.fill .dev{flex:1}.fill .dev>p{display:none}
-.bez{background:#1b1d1c;padding:9px;display:inline-block}.scr{position:relative;overflow:hidden;background:#000}.scr iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#000}
+#demo{position:fixed;inset:var(--nav) 0 0;display:none;flex-direction:column;padding:0 max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));transition:top .35s var(--ease)}#demo.on{display:flex}.shut #demo{top:14px;padding-top:8px}
+#dnew{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 8px;font-size:15px;color:var(--dim);white-space:nowrap}#dnew b{color:var(--ink);font-weight:500}#dnew span.w{overflow:hidden;text-overflow:ellipsis}#dnew svg{width:17px;height:17px}#dnew svg:last-child{margin-left:auto}.shut #dnew{display:none}
+#tile{flex:1;min-height:0;display:flex;flex-direction:column;background:light-dark(#d2d3d8,#1a1a1c);border-radius:24px;overflow:hidden;--in:light-dark(#fff,#2b2b2e);--dim:light-dark(#4b545e,#b4b4ba)}
+#bar{flex:none;display:flex;align-items:center;gap:8px;padding:14px 16px 8px;overflow-x:auto;scrollbar-width:none}#bar::-webkit-scrollbar{display:none}#bar>*{flex:none}#bar .gap{flex:1;min-width:0}
+.seg{display:flex;padding:4px;border-radius:24px;background:var(--in)}.seg button{height:40px;padding:0 15px;border-radius:20px;color:var(--dim);font-weight:500;font-size:14px;line-height:1.12;white-space:nowrap;text-align:center}.seg button small{display:block;font-size:12px;font-weight:400}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg.many{gap:4px}.seg.many button[aria-pressed=true]{background:var(--in2);color:var(--ink)}
+.sel{position:relative;display:flex;align-items:center}.sel select{appearance:none;-webkit-appearance:none;height:48px;border:0;border-radius:24px;background:var(--in);padding:0 36px 0 18px;font-size:16px;font-weight:500}.sel::after,.dd::after{content:'';width:7px;height:7px;border:solid var(--dim);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);pointer-events:none}.sel::after{position:absolute;right:17px}
+.sel option{background:var(--card);color:var(--ink)}.dd{min-height:48px;border-radius:24px;gap:10px}.dd.go::after{border-color:#000}
+.ib{width:48px;height:48px;border-radius:50%;background:var(--in);display:grid;place-items:center}.ib[aria-pressed=true]{background:var(--go);color:#000}.ib:disabled{opacity:.35;cursor:default}
+#stage{flex:1;min-height:0;overflow:auto;display:flex;overscroll-behavior:none}#fit{position:relative;flex:none;margin:auto}
+.fill #stage{overflow:hidden}.fill #fit{margin:0;width:100%;height:100%}
+.dev{position:absolute;text-align:center}.dev>p{font-size:13px;line-height:20px;height:24px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fill .dev{inset:0}.fill .dev>p{display:none}
+.bez{background:#1b1d1c;padding:9px;display:inline-block;vertical-align:top}.scr{position:relative;overflow:hidden;background:#000}.scr iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#000}
 .fill .bez{padding:0;background:none;display:block;height:100%}.fill .scr{width:100%!important;height:100%!important;border-radius:0!important}
+.dev>.turn{position:absolute;right:0;top:50%;transform:translateY(-50%);display:grid;gap:8px}.turn .ib{width:44px;height:44px}.fill .turn{display:none}
+.rest{position:absolute;inset:0;width:100%;color:#fff;display:grid;place-content:center;text-align:center;font-size:15px;font-weight:500;padding:12px}
 .isl{position:absolute;z-index:2;background:#000;border-radius:99px;pointer-events:none}.hb{position:absolute;z-index:2;background:rgba(255,255,255,.75);border-radius:3px;pointer-events:none}.col{position:absolute;z-index:2;background:#000;pointer-events:none}
-@media (max-width:599px){.wide{display:none!important}#bar{justify-content:center}.seg button{padding:0 12px;font-size:13px}}
+/* side by side: what to compare */
+#cmp{position:fixed;z-index:41;width:min(340px,calc(100vw - 32px));max-height:min(620px,calc(100% - 90px));overflow:auto;background:var(--card);border-radius:28px;padding:16px;display:none;box-shadow:0 18px 60px rgba(0,0,0,.35)}#cmp.on{display:block}#cmp .seg button{flex:1;padding:0 8px}#cmp>p{color:var(--dim);font-size:14px;margin:14px 6px 6px}
+.ls li.k{grid-template-columns:28px minmax(0,1fr) auto}.ls li.k>.s,.ls li.k>.i{grid-row:1/4;align-self:start}.ls li.k>.i{margin:3px 4px;color:var(--dim)}.ls li.k small{grid-column:2}
+.ck{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 6px;border-radius:14px;font-size:16px}.ck small{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}.ck:disabled{opacity:.4;cursor:default}.st{display:flex;align-items:center;gap:4px;min-height:48px;padding-left:6px}.st span{flex:1}.st b{min-width:20px;text-align:center;font-variant-numeric:tabular-nums}.st .ib{width:44px;height:44px}
+.o{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--in2);display:grid;place-items:center;color:#000}.o svg{width:14px;height:14px;stroke-width:3;display:none}.o.y{background:var(--go);box-shadow:none}.o.a{background:var(--amb-b);color:var(--amb);box-shadow:none}.o.y svg,.o.a svg{display:block}
+@media (max-width:599px){.wide{display:none!important}#demo{padding:0}#tile{border-radius:0}#bar{justify-content:center;padding:8px}#bar .gap{display:none}.seg button{padding:0 11px;font-size:13px}#dnew{padding:0 16px}}
 /* card that opens over the demo */
-#dim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.5);display:none}#dim.on{display:block}
+#dim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.5);display:none}#dim.clear{background:none}#dim.on{display:block}
 #pop{position:fixed;z-index:41;right:16px;top:calc(var(--nav) + 64px);width:min(440px,calc(100vw - 32px));max-height:calc(100% - var(--nav) - 84px);overflow:auto;background:var(--card);border-radius:28px;padding:22px;display:none}#pop.on{display:block}.shut #pop{top:76px;max-height:calc(100% - 96px)}
 #pop h2{padding-right:48px}#pop .x{position:absolute;right:14px;top:14px}#pop p{color:var(--dim);margin-top:8px}#pop ul{padding:0;margin:14px 0 0;list-style:none}#pop li{padding:10px 0;border-top:1px solid var(--line)}#pop li small{display:block;color:var(--dim);font-size:14px}
 /* tasks */
-.cnt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}.cnt button{background:var(--card);border-radius:22px;padding:16px 18px;font-size:14px;line-height:1.25;color:var(--dim);display:flex;flex-direction:column}.cnt b{display:block;font-size:34px;line-height:1.1;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.cnt button[aria-pressed=true]{background:var(--go);color:#000}.cnt button[aria-pressed=true] b{color:#000}
-@media (max-width:640px){.cnt{grid-template-columns:1fr 1fr}}
+.tabs{display:grid;grid-template-columns:repeat(4,auto);gap:8px;margin-top:22px}.tabs button{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 16px;border-radius:20px;background:var(--card);font-size:15px;font-weight:500;line-height:1.2;color:var(--dim)}.tabs button b{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--ink)}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.tabs button[aria-pressed=true] b{color:var(--bg)}@media (max-width:820px){.tabs{grid-template-columns:1fr 1fr}}
+.lead b{color:var(--ink)}
+.cnt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}.cnt button{background:var(--card);border-radius:22px;padding:16px 18px;font-size:14px;line-height:1.25;color:var(--dim);display:flex;flex-direction:column}.cnt b{display:block;font-size:34px;line-height:1.1;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.cnt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.cnt button[aria-pressed=true] b{color:var(--bg)}.cnt .s{margin-bottom:10px}
+@media (max-width:760px){.cnt{grid-template-columns:1fr 1fr}}
+.gap2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gap2 div{background:var(--in);border-radius:16px;padding:12px 16px}.t .in h4{margin:0 0 3px;font-size:13px;font-weight:500;color:var(--dim);display:flex;align-items:center;gap:7px}.t .in h4 svg{width:15px;height:15px}.t .in .v,.t .in .need li{color:var(--ink)}.t .need{margin:0;padding-left:20px}.t .need li{padding:2px 0}.t summary .w small{display:block;font-size:14px;color:var(--dim);font-weight:400}@media (max-width:640px){.gap2{grid-template-columns:1fr}.t>summary{flex-wrap:wrap}.t>summary span.w{flex:1 1 60%}}
 .rows{background:var(--card);border-radius:22px;overflow:hidden}.t{border-top:1px solid var(--line)}.t:first-child{border:0}.t>summary{padding:12px 18px;align-items:center}.t>summary span.w{flex:1}.t>summary .tag{margin-left:auto}.t>summary::after{margin-left:6px}.t .in{padding:0 18px 18px;color:var(--dim)}.t .in>*+*{margin-top:10px}.t .acts{display:flex;flex-wrap:wrap;gap:8px}
-.t textarea,.add input{width:100%;border:0;border-radius:16px;background:var(--in);padding:12px 14px;font-size:16px;color:var(--ink);resize:vertical}.add{display:flex;gap:8px;margin-top:22px}.add input{border-radius:22px;height:44px;background:var(--card)}
+.t textarea,.t input.own,.add input{width:100%;border:0;border-radius:16px;background:var(--in);padding:12px 14px;font-size:16px;color:var(--ink);resize:vertical}.add{display:flex;gap:8px;margin-top:22px}.add input{border-radius:22px;height:44px;background:var(--card)}
 /* lists */
-.ls{margin:0;padding:0;list-style:none;background:var(--card);border-radius:22px;overflow:hidden}.ls li{padding:13px 18px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:baseline}.ls li:first-child{border:0}.ls small{color:var(--dim);font-size:14px;grid-column:1}.ls .v{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ls{margin:0;padding:0;list-style:none;background:var(--card);border-radius:22px;overflow:hidden}.ls li{padding:13px 18px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:baseline}.ls li:first-child{border:0}.ls small{color:var(--dim);font-size:14px;grid-column:1}.ls h3{padding:0}.ls .v{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fx{background:var(--card);border-radius:22px;padding:4px 20px;margin-top:10px}.fx pre{max-height:340px;overflow:auto;margin:0 0 10px;font:13px/1.6 ui-monospace,Menlo,monospace;color:var(--dim)}
 .facts{display:flex;flex-wrap:wrap;gap:8px 36px;margin-top:20px}.facts div{color:var(--dim);font-size:14px}.facts b{display:block;color:var(--ink);font-size:28px;line-height:1.15;letter-spacing:-.02em}
 .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+/* decisions */
+.q{background:var(--card);border-radius:22px;padding:20px}.q+.q{margin-top:10px}.q p{color:var(--dim);margin-top:6px}.q .opts{display:grid;gap:8px;margin-top:14px}.op{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:18px;background:var(--in);text-align:left;width:100%}.op span.w{flex:1}.op small{display:block;color:var(--dim);font-size:14px}.q textarea{width:100%;border:0;border-radius:16px;background:var(--in);padding:12px 14px;font-size:16px;margin-top:10px;resize:vertical}
 /* design system */
 .sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.sw div{background:var(--card);border-radius:18px;overflow:hidden;font-size:14px;padding-bottom:12px}.sw i{display:block;height:64px;margin-bottom:10px}.sw b,.sw small{display:block;padding:0 14px}.sw small{color:var(--dim);overflow-wrap:anywhere}
 .part{background:var(--card);border-radius:22px;padding:18px 20px;margin-top:10px}.part iframe{width:100%;border:0;border-radius:16px;background:#000;margin-top:12px;display:block}
@@ -83,22 +101,26 @@ details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;g
 <body>
 <nav id="nav" aria-label="Hub"><div class="row"><b><img src="app/icon-192.png" alt="">SHP Design Hub</b></div><button id="pull" aria-label="Hide or show the menu" aria-expanded="true"></button></nav>
 <section id="demo" aria-label="Demo">
-  <div id="bar">
+  <button id="dnew"></button>
+  <div id="tile"><div id="bar">
     <div class="seg" id="ver" role="group" aria-label="Version"></div>
-    <label class="sel wide"><select id="size" aria-label="Screen size"></select></label>
+    <button class="b dd wide" id="cb" aria-haspopup="dialog" aria-expanded="false"></button>
+    <label class="sel wide" id="szl"><select id="size" aria-label="Screen size"></select></label>
     <label class="sel wide"><select id="app" aria-label="App"><option value="home">Dashboard</option><option value="pitch">Fast Pitch</option><option value="recruit">Fast Recruit</option></select></label>
-    <button class="ib wide" id="two" aria-pressed="false" aria-label="Two versions side by side" title="Two versions side by side"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="7.5" height="14" rx="2"/><rect x="13.5" y="5" width="7.5" height="14" rx="2"/></svg></button>
+    <i class="gap"></i>
     <button class="ib wide" id="zo" aria-label="Zoom out" title="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
     <button class="ib wide" id="zi" aria-label="Zoom in" title="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
-    <button class="b wide" id="stat"></button>
+    <button class="ib wide" id="stat" aria-label="About this version" title="About this version"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/></svg></button>
+    <button class="ib wide" id="full" aria-label="Full screen" title="Full screen"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg></button>
   </div>
-  <div id="stage"><div id="fit"></div></div>
+  <div id="stage"><div id="fit"></div></div></div>
 </section>
 <main>
-  <section class="pg" id="tasks"></section><section class="pg" id="changes"></section><section class="pg" id="package"></section>
+  <section class="pg" id="tasks"></section><section class="pg" id="decide"></section><section class="pg" id="changes"></section><section class="pg" id="package"></section>
   <section class="pg" id="design"></section><section class="pg" id="plans"></section><section class="pg" id="about"></section>
 </main>
-<div id="dim"></div><div id="pop" role="dialog" aria-modal="true"></div><div id="toast" role="status"></div>
+<div id="dim"></div><div id="cmp" role="dialog" aria-label="Side by side"></div><div id="pop" role="dialog" aria-modal="true"></div><div id="toast" role="status"></div>
+<script src="hub/sync.js"></script>
 <script>
 {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -107,21 +129,46 @@ const ls = { g(k, d) { try { const v = JSON.parse(localStorage.getItem('shphub_'
 const day = d => { const [y, m, n] = d.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, n).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const many = (n, a, b) => n + ' ' + (n === 1 ? a : b || a + 's');
-let D = null, TK = null, LOG = [], P = { person: '', plans: [] }, DB = null, MINE = {}, cur = '';
+let D = null, TK = null, Q = [], ready = false, P = { person: '', plans: [] }, DB = null, MINE = {}, cur = '';
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); };
 async function copy(t) { try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } toast('Copied'); }
 
+/* ---- icons: one line set. Only the status ones carry a color ---- */
+const PATHS = { demo: '<rect x="2.5" y="5" width="13" height="14" rx="2.4"/><rect x="17.5" y="9" width="4.5" height="10" rx="1.4"/>', tasks: '<path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>', decide: '<path d="M12 21V10M12 10L6 4M12 10l6-6M6 9V4h5M18 9V4h-5"/>', changes: '<path d="M7 20V5M3 9l4-4 4 4M17 4v15M13 15l4 4 4-4"/>', package: '<path d="M12 3l8 4.4v9.2L12 21l-8-4.4V7.4zM4 7.4l8 4.4 8-4.4M12 11.8V21"/>', design: '<path d="M12 3a9 9 0 1 0 0 18c1.6 0 2-1 1.6-2.1-.5-1.4.3-2.9 1.9-2.9H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10z"/><path d="M7.5 12v.1M9.5 7.8v.1M14.5 7.8v.1"/>', plans: '<path d="M3 6l6-2.5 6 2.5 6-2.5V18l-6 2.5L9 18l-6 2.5zM9 3.5V18M15 6v14.5"/>', about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/>',
+  news: '<path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9zM19 16.5v4M17 18.5h4"/>', side: '<rect x="3" y="5" width="7.5" height="14" rx="2"/><rect x="13.5" y="5" width="7.5" height="14" rx="2"/>', bolt: '<path d="M13 3L5 13.5h6L10.5 21 19 10.5h-6z"/>', people: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.4-3.8 3-5.8 6.5-5.8s6.1 2 6.5 5.8M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.7c2 .8 3.2 2.6 3.5 5.3"/>', grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>', bar: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M9 4.5v15"/>', data: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>', door: '<path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3h9A1.5 1.5 0 0 1 17 4.5V21M3 21h18M13.5 12v.1"/>', shield: '<path d="M12 3l7.5 3v5.5c0 4.6-3 8-7.5 9.5-4.5-1.5-7.5-4.9-7.5-9.5V6zM8.8 12l2.3 2.3 4.2-4.4"/>', layers: '<path d="M12 3.5l9 4.7-9 4.7-9-4.7zM3 12.7l9 4.7 9-4.7M3 17l9 4.7 9-4.7"/>', plus: '<path d="M6 12h12M12 6v12"/>', copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>', file: '<path d="M6 3h8l5 5v13H6zM14 3v5h5"/>', flag: '<path d="M5 21V4h12l-2.5 4.5L17 13H5"/>', pin: '<path d="M12 21s7-6.3 7-11.5A7 7 0 0 0 5 9.5C5 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/>', goal: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12v.1"/>', tool: '<path d="M14.5 6.5a4 4 0 0 0 5 5L21 13l-8 8-1.5-1.5M14.5 6.5L13 5l-9.5 9.5a2.1 2.1 0 0 0 0 3l3 3a2.1 2.1 0 0 0 3 0l7-7"/>', why: '<path d="M9 9.5a3 3 0 1 1 4.3 2.7c-.9.5-1.3 1-1.3 2.3M12 18v.1"/><circle cx="12" cy="12" r="9.5"/>', book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 21H20v-3"/>', pad: '<rect x="4.5" y="3" width="15" height="18" rx="2.5"/><path d="M10.5 18h3"/>', star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/>', send: '<path d="M12 16V4M7 9l5-5 5 5M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"/>' };
+const I = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${PATHS[k] || ''}</svg>`;
+const SI = { done: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', art: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>', start: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8h-8z" fill="currentColor"/>', wait: '<path d="M6.5 3.5h11M6.5 20.5h11M8 3.5c0 5 8 6 8 8.5s-8 3.5-8 8.5M16 3.5c0 5-8 6-8 8.5s8 3.5 8 8.5"/>', bad: '<path d="M12 4l9 16H3zM12 10v4.5M12 17.3v.1"/>', todo: '<circle cx="12" cy="12" r="8" stroke-dasharray="3.2 3.1"/>' };
+const SN = { done: 'Done', art: 'Done, not published', start: 'Started', wait: 'Waiting', bad: 'Problem or missing', todo: 'Not started' };
+const st8 = (k, t) => `<span class="s ${k}" role="img" aria-label="${E(t || SN[k])}" title="${E(t || SN[k])}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${SI[k]}</svg></span>`;
+const AI = { 'Fast Pitch': 'bolt', 'Fast Recruit': 'people', Dashboard: 'grid', 'Side bar and menus': 'bar', Database: 'data', Apps: 'bolt', 'Design system': 'design', 'Every size': 'demo', 'First open': 'door', 'Release checks': 'shield', 'The hub': 'layers', 'Added by you': 'plus' };
+
 /* ---- menu ---- */
-const PAGES = () => [['demo', 'Demo'], ['tasks', 'Tasks'], ['changes', 'Released and not'], ['package', P.person ? 'For ' + P.person : 'Next package'], ['design', 'Design system'], ['plans', 'Plans'], ['about', 'About']];
+const PAGES = () => [['demo', 'Demo'], ['tasks', 'Tasks'], ['decide', 'Decisions'], ['changes', 'Not published'], ['package', P.person ? 'For ' + P.person : 'Next package'], ['design', 'Design system'], ['plans', 'Plans'], ['about', 'About']];
 function menu() {
-  $$('#nav .row button').forEach(b => b.remove()); const n = counts();
-  for (const [k, t] of PAGES()) { const b = document.createElement('button'); b.dataset.p = k; b.textContent = t; if (k === cur) b.setAttribute('aria-current', 'page');
-    const c = k === 'tasks' ? n.todo : k === 'changes' ? D.unreleased.length : 0; if (c) b.insertAdjacentHTML('beforeend', ' <span class="n">' + c + '</span>');
+  $$('#nav .row button').forEach(b => b.remove());
+  for (const [k, t] of PAGES()) { const b = document.createElement('button'); b.dataset.p = k; b.innerHTML = I(k) + E(t); if (k === cur) b.setAttribute('aria-current', 'page');
+    const c = ready && k !== cur ? unread(k).length : 0; if (c) { b.insertAdjacentHTML('beforeend', '<span class="n">' + c + '</span>'); b.setAttribute('aria-label', t + ', ' + c + ' new'); }
     b.onclick = () => open(k); $('#nav .row').append(b); }
 }
+/* ---- what's new: the build writes it (tools/hub.py news), opening a page marks it read, on every device ---- */
+const fresh = {}, CHK = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const newsOf = p => D.news.filter(x => x.p === p), unread = p => { const r = new Set([...ls.g('read_' + p, []), ...((MINE['read-' + p] || {}).k || [])]); return newsOf(p).filter(x => !r.has(x.k)); };
+function read(p) {
+  if (!ready || !D) return; const u = unread(p); if (u.length) { fresh[p] = new Set([...(fresh[p] || []), ...u.map(x => x.k)]); const k = newsOf(p).map(x => x.k); ls.s('read_' + p, k);
+    if (DB) { MINE['read-' + p] = { k }; DB.doc('hub/read-' + p).set({ k }).catch(() => {}); } }
+  paint(p);
+}
+const nli = (p, l) => l.map(x => `<li><time>${day(x.d)}</time><b>${E(x.t)}</b>${fresh[p]?.has(x.k) ? '<span class="tag new">New</span>' : '<i></i>'}${x.s ? `<p>${E(x.s)}</p>` : ''}</li>`).join('');
+function paint(p) {
+  const l = newsOf(p), n = fresh[p]?.size || 0;
+  if (p === 'demo') { $('#dnew').innerHTML = l.length ? `${I('news')}<b>What’s new</b><span class="w">${day(l[0].d)} · ${E(l[0].t)}</span>${n ? `<span class="tag new">${n} new</span>` : ''}<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>` : ''; return; }
+  const e = $('#' + p + ' [data-news]'); if (!e || !l.length) return; const top = Math.min(6, Math.max(3, n)), op = $('details', e)?.open;
+  e.className = 'news'; e.innerHTML = `<h2>${I('news')}What’s new</h2><ul class="nl">${nli(p, l.slice(0, top))}</ul>${l.length > top ? `<details${op ? ' open' : ''}><summary>Earlier</summary><ul class="nl">${nli(p, l.slice(top))}</ul></details>` : ''}`;
+}
+$('#dnew').onclick = () => pop(`<h2>What’s new in the demo</h2><ul class="nl" style="margin-top:12px">${nli('demo', newsOf('demo'))}</ul>`);
 function open(k, keep) {
   if (!PAGES().some(p => p[0] === k)) k = 'demo';
-  cur = k; ls.s('page', k); $$('.pg').forEach(p => p.classList.toggle('on', p.id === k)); $('#demo').classList.toggle('on', k === 'demo'); closePop();
+  cur = k; ls.s('page', k); $$('.pg').forEach(p => p.classList.toggle('on', p.id === k)); $('#demo').classList.toggle('on', k === 'demo'); closePop(); read(k);
   if (!keep) scrollTo(0, 0); menu(); const b = $('#nav [aria-current]'); if (b) b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   if (k === 'demo') { if (!frames.length) build(); else size(); } if (k === 'design') design();
   if (location.hash.slice(1) !== k) try { history.replaceState(null, '', '#' + k); } catch (e) {}
@@ -136,146 +183,239 @@ addEventListener('scroll', () => { if (cur === 'demo' || byHand) return; const y
 
 /* ---- demo ---- */
 /* what the app sees on each device: page size, notch and home bar margins (top, right, bottom, left), and the device's own screen */
-const SIZES = [
-  { k: 'fill', t: 'Fill the window' },
-  { k: 'ip', t: 'iPhone', w: 393, h: 852, s: [59, 0, 34, 0], ua: 'i', kind: 'phone', scr: [393, 852], r: 55, isl: 1 },
-  { k: 'ipl', t: 'iPhone, sideways', w: 852, h: 393, s: [0, 59, 21, 59], ua: 'i', kind: 'phone', scr: [393, 852], r: 55, isl: 2 },
-  { k: 'duo', t: 'iPhone Duo, closed', w: 382, h: 678, s: [0, 0, 34, 0], ua: 'i', kind: 'phone', scr: [466, 678], r: 46, col: 84 },
-  { k: 'duol', t: 'iPhone Duo, open', w: 867, h: 669, s: [0, 0, 20, 0], ua: 'i', kind: 'tablet', scr: [466, 678], r: 40, col: 84 },
-  { k: 'duop', t: 'iPhone Duo, open upright', w: 669, h: 951, s: [62, 0, 20, 0], ua: 'i', kind: 'tablet', scr: [466, 678], r: 40 },
-  { k: 'pad', t: 'iPad, upright', w: 820, h: 1180, s: [24, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [820, 1180], r: 18 },
-  { k: 'padl', t: 'iPad, sideways', w: 1180, h: 820, s: [24, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [820, 1180], r: 18 },
-  { k: 'pro', t: 'iPad 13-inch, sideways', w: 1376, h: 1032, s: [24, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [1032, 1376], r: 18 },
-  { k: 'mac', t: 'Computer', w: 1440, h: 900, s: [0, 0, 0, 0], ua: '', kind: 'tablet', scr: [1440, 900], r: 8 }];
+const DEV = [
+  { k: 'fill', t: 'Fill the window' }, { k: 'ip', t: 'iPhone', o: 'up' }, { k: 'duo', t: 'iPhone Duo', o: 'up' }, { k: 'pad', t: 'iPad', o: 'side' }, { k: 'pro', t: 'iPad 13-inch', o: 'side' },
+  { k: 'mac', t: 'Laptop, 1440 × 860' }, { k: 'mac2', t: 'Desktop, 1920 × 1080' }];
+const SPEC = {
+  ip: { w: 393, h: 852, s: [59, 0, 34, 0], ua: 'i', kind: 'phone', scr: [393, 852], r: 55, isl: 1 }, ip_side: { w: 852, h: 393, s: [0, 59, 21, 59], ua: 'i', kind: 'phone', scr: [393, 852], r: 55, isl: 2 },
+  duo: { w: 382, h: 678, s: [0, 0, 34, 0], ua: 'i', kind: 'phone', scr: [466, 678], r: 46, col: 84 }, duo_side: { w: 594, h: 466, s: [0, 0, 20, 0], ua: 'i', kind: 'phone', scr: [466, 678], r: 46, col: 84 },   /* (closed and sideways: an estimate, never measured) */
+  duo_open: { w: 669, h: 951, s: [62, 0, 20, 0], ua: 'i', kind: 'tablet', scr: [466, 678], r: 40 }, duo_open_side: { w: 867, h: 669, s: [0, 0, 20, 0], ua: 'i', kind: 'tablet', scr: [466, 678], r: 40, col: 84 },
+  pad: { w: 820, h: 1180, s: [24, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [820, 1180], r: 18 }, pad_side: { w: 1180, h: 820, s: [24, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [820, 1180], r: 18 },
+  pro: { w: 1032, h: 1376, s: [24, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [1032, 1376], r: 18 }, pro_side: { w: 1376, h: 1032, s: [24, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [1032, 1376], r: 18 },
+  mac: { w: 1440, h: 860, s: [0, 0, 0, 0], ua: 'm', kind: 'tablet', scr: [1440, 900], r: 8 }, mac2: { w: 1920, h: 1080, s: [0, 0, 0, 0], ua: 'm', kind: 'tablet', scr: [1920, 1200], r: 8 }, fill: {} };
+/* one screen in the demo: which device, which way up, and for the Duo open or closed */
+const dev = k => DEV.find(d => d.k === k), fresh1 = k => ({ k, o: dev(k).o || '', open: false }), fine = e => e && dev(e.k) ? { k: e.k, o: dev(e.k).o ? e.o === 'side' ? 'side' : 'up' : '', open: e.k === 'duo' && !!e.open } : null;
+const spec = e => ({ k: e.k, t: dev(e.k).t, ...SPEC[e.k + (e.open ? '_open' : '') + (e.o === 'side' ? '_side' : '')] });
 const FILE = { home: 'index', pitch: 'pitch/index', recruit: 'recruit/index' }, narrow = () => innerWidth < 600;
-let S = { v: 'live', z: ls.g('size', navigator.maxTouchPoints > 1 ? 'fill' : 'padl'), two: false }, at = { app: 'home', go: '' }, frames = [], zoom = 1, lead = null;
-const VERS = () => [['live', 'Live', 'v' + D.live.v], ['next', 'Not released', D.next.n + ' of ' + D.unreleased.length + ' shown'], ['given', P.person ? 'Given to ' + P.person : 'Last package', 'v' + D.given.v]];
-const vname = k => VERS().find(v => v[0] === k);
-const SZ = () => SIZES.find(s => s.k === (narrow() ? 'fill' : S.z)) || SIZES[7];
+const touch = navigator.maxTouchPoints > 1, VK = ['given', 'live', 'next'];
+/* cmp: '' one screen, 'v' versions on one size, 's' sizes of one version */
+let S = { v: ls.g('ver', 'next'), e: fine(ls.g('one', null)) || fresh1(touch ? 'fill' : 'pad'), cmp: ls.g('cmp', ''), vs: ls.g('cmpv', VK), zs: ls.g('many', []).map(fine).filter(e => e && e.k !== 'fill').slice(0, 4) }, at = { app: 'home', go: '' }, frames = [], zoom = 1, lead = null, seq = 0, held = [];
+if (!VK.includes(S.v)) S.v = 'next'; S.vs = VK.filter(v => S.vs.includes(v)); if (S.vs.length < 2) S.vs = VK.slice(); if (S.zs.length < 2) S.zs = [fresh1('ip'), fresh1('pad'), fresh1('mac')];
+/* an iPad or iPhone has far less memory than a computer: only so many copies of an app run at once, the others open with a tap.
+   If iOS still closed the page last time, one fewer runs from then on. */
+const RUN = { home: 4, recruit: 3, pitch: 2 }; { const b = ls.g('busy', 0); if (touch && b > 1) { ls.s('cap', b - 1); setTimeout(() => toast('This device ran short of memory, so fewer screens run at once'), 900); } ls.s('busy', 0); }
+const cap = a => touch ? Math.min(RUN[a] || 2, ls.g('cap', 4)) : 4;
+const VERS = () => [['given', P.person ? 'Given to ' + P.person : 'Last package', 'v' + D.given.v], ['live', 'GitHub link', 'v' + D.live.v], ['next', 'Not published', D.next.n ? many(D.next.n, 'change') : 'Nothing new']];
+const vname = k => VERS().find(v => v[0] === k), cmp = () => narrow() ? '' : S.cmp;
+const ONE = () => narrow() ? fresh1('fill') : S.cmp === 'v' && S.e.k === 'fill' ? fresh1('pad') : S.e;
 function url(v, p) { const q = p.app === 'home' ? '?pick' : ''; return 'app/' + FILE[p.app] + (v === 'live' ? '' : '.' + v) + '.html' + q + (p.go ? (p.app === 'pitch' ? '#go=' + p.go : p.go) : ''); }
 /* where a frame is, so another version opens on the same page */
 function where(f) { try { const w = f.contentWindow, p = w.location.pathname, a = /\/pitch\/index/.test(p) ? 'pitch' : /\/recruit\/index/.test(p) ? 'recruit' : /\/app\/index/.test(p) ? 'home' : ''; if (!a) return null;
   let go = ''; if (a === 'pitch') { go = w.fpHere ? w.fpHere() : ''; if (go === 'home') go = ''; } if (a === 'recruit') go = w.location.hash; return { app: a, go }; } catch (e) { return null; } }
 function bar() {
-  $('#ver').innerHTML = VERS().map(([k, t, s]) => `<button data-v="${k}" aria-pressed="${k === S.v}">${E(t)}<small>${E(s)}</small></button>`).join('');
-  $$('#ver button').forEach(b => b.onclick = () => { if (S.v === b.dataset.v) return; keep(); S.v = b.dataset.v; bar(); build(); });
-  $('#size').innerHTML = SIZES.map(s => `<option value="${s.k}"${s.k === S.z ? ' selected' : ''}>${s.t}</option>`).join('');
-  $('#app').value = at.app; $('#two').setAttribute('aria-pressed', S.two); const n = D.unreleased.length;
-  $('#stat').textContent = S.v === 'live' ? 'Same as the live link' : S.v === 'next' ? n + ' not released' : many(D.since.filter(x => x.a.length).length, 'change') + ' behind live';
+  $('#ver').classList.toggle('many', cmp() === 'v');
+  $('#ver').innerHTML = VERS().map(([k, t, s]) => `<button data-v="${k}" aria-pressed="${cmp() === 'v' ? S.vs.includes(k) : k === S.v}">${E(t)}<small>${E(s)}</small></button>`).join('');
+  $$('#ver button').forEach(b => b.onclick = () => { const one = cmp() === 'v'; if (S.v === b.dataset.v && !one) return; keep(); S.v = b.dataset.v; ls.s('ver', S.v); if (one) { S.cmp = ''; ls.s('cmp', ''); } bar(); build(); });
+  $('#size').innerHTML = DEV.filter(s => s.k !== 'fill' || !S.cmp).map(s => `<option value="${s.k}"${s.k === ONE().k ? ' selected' : ''}>${s.t}</option>`).join('');
+  $('#szl').style.display = cmp() === 's' ? 'none' : ''; $('#app').value = at.app; const c = $('#cb'); c.classList.toggle('go', !!S.cmp); c.innerHTML = I('side') + (S.cmp === 'v' ? 'Side by side: ' + S.vs.length + ' versions' : S.cmp === 's' ? 'Side by side: ' + S.zs.length + ' screens' : 'Side by side');
 }
-const keep = () => { const p = frames[0] && where((lead || frames[0]).el); if (p) at = p; };
-$('#size').onchange = e => { keep(); S.z = e.target.value; ls.s('size', S.z); zoom = 1; build(); };
-$('#app').onchange = e => { at = { app: e.target.value, go: '' }; build(); };
-$('#two').onclick = () => { keep(); S.two = !S.two; bar(); build(); };
-$('#zi').onclick = () => { zoom = Math.min(3, zoom * 1.3); size(); }; $('#zo').onclick = () => { zoom = Math.max(1, zoom / 1.3); size(); };
+const keep = () => { const f = frames.find(f => f === lead && f.el) || frames.find(f => f.el), p = f && where(f.el); if (p) { at = p; held = HubSync.snap(f); } };
+$('#size').onchange = e => { keep(); S.e = fresh1(e.target.value); ls.s('one', S.e); zoom = 1; build(); };
+$('#app').onchange = e => { at = { app: e.target.value, go: '' }; held = []; build(); };
+$('#full').onclick = () => $('#pull').click();
+$('#zi').onclick = () => { zoom = Math.min(4, zoom * 1.3); size(); }; $('#zo').onclick = () => { zoom = Math.max(1, zoom / 1.3); size(); };
+
+/* side by side: a drop-down with what to compare */
+function pick() {
+  const c = $('#cmp'), m = S.cmp, y = c.scrollTop, n = S.zs.length, set = () => { keep(); ls.s('cmp', S.cmp); ls.s('cmpv', S.vs); ls.s('many', S.zs); zoom = 1; bar(); build(); pick(); };
+  c.innerHTML = `<div class="seg">${[['', 'Off'], ['v', 'Versions'], ['s', 'Screen sizes']].map(([k, t]) => `<button data-m="${k}" aria-pressed="${m === k}">${t}</button>`).join('')}</div>` +
+    (m === 'v' ? `<p>The same screen in two or three versions.</p>` + VERS().map(([k, t, s]) => { const on = S.vs.includes(k); return `<button class="ck" role="checkbox" aria-checked="${on}" data-c="${k}"${on && S.vs.length < 3 ? ' disabled' : ''}><span class="o ${on ? 'y' : ''}">${CHK}</span>${E(t)}<small>${E(s)}</small></button>`; }).join('')
+    : m === 's' ? `<p>${E(vname(S.v)[1])} on up to four screens. ${n} of 4 picked.</p>` + DEV.slice(1).map(z => { const q = S.zs.filter(e => e.k === z.k).length; return `<div class="st"><span>${z.t}</span><button class="ib" data-less="${z.k}" aria-label="One ${z.t} less"${!q || n < 3 ? ' disabled' : ''}><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><b>${q || ''}</b><button class="ib" data-more="${z.k}" aria-label="Add ${z.t}"${n > 3 ? ' disabled' : ''}><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>`; }).join('') + '<p>Add a device twice to see it both ways. Turn each one with the button beside it.</p>' : '<p>Pick what to compare.</p>');
+  $$('[data-m]', c).forEach(b => b.onclick = () => { if (S.cmp === b.dataset.m) return; S.cmp = b.dataset.m; set(); if (!S.cmp) closePop(); });
+  $$('[data-c]', c).forEach(b => b.onclick = () => { const k = b.dataset.c, has = S.vs.includes(k); S.vs = VK.filter(x => x === k ? !has : S.vs.includes(x)); set(); });
+  const sort = () => S.zs = DEV.flatMap(d => S.zs.filter(e => e.k === d.k)), last = k => S.zs.map(e => e.k).lastIndexOf(k);
+  $$('[data-more]', c).forEach(b => b.onclick = () => { const k = b.dataset.more, e = fresh1(k), q = S.zs.filter(x => x.k === k); if (q.length) { if (k === 'duo' && q.length < 2) e.open = !q[0].open; else e.o = q[q.length - 1].o === 'side' ? 'up' : 'side'; } S.zs.push(fine(e)); sort(); set(); });
+  $$('[data-less]', c).forEach(b => b.onclick = () => { S.zs.splice(last(b.dataset.less), 1); set(); });
+  const r = $('#cb').getBoundingClientRect(); c.style.left = Math.max(16, Math.min(r.left, innerWidth - 356)) + 'px'; c.style.top = r.bottom + 8 + 'px'; c.classList.add('on'); c.scrollTop = y; $('#dim').classList.add('on', 'clear'); $('#cb').setAttribute('aria-expanded', 'true');
+}
+$('#cb').onclick = pick;
+
 function build() {
-  const z = SZ(), fill = z.k === 'fill'; $('#demo').classList.toggle('fill', fill); $('#fit').innerHTML = ''; frames = []; lead = null;
-  const vs = S.two && !narrow() ? [S.v, S.v === 'live' ? 'next' : 'live'] : [S.v];
-  for (const v of vs) {
-    const d = document.createElement('div'); d.className = 'dev'; d.innerHTML = `<p>${E(vname(v)[1])}${fill ? '' : ' · ' + z.w + ' × ' + z.h}</p><div class="bez"><div class="scr"></div></div>`; const sc = $('.scr', d);
-    const el = document.createElement('iframe'); el.title = vname(v)[1] + ' version'; el.allow = 'fullscreen; camera; gyroscope; accelerometer; autoplay; clipboard-write';
-    if (!fill) el.name = 'shpsim&sim=' + z.kind + '&ua=' + z.ua + '&scr=' + z.scr.join(',') + '&safe=' + z.s.join(','); el.src = url(v, at); sc.append(el);
-    if (z.isl) sc.insertAdjacentHTML('beforeend', '<div class="isl"></div>'); if (z.col) sc.insertAdjacentHTML('beforeend', '<div class="col"></div>'); if (z.s && z.s[2]) sc.insertAdjacentHTML('beforeend', '<div class="hb"></div>');
-    const f = { v, el, sc, d, was: JSON.stringify(at) }; frames.push(f); $('#fit').append(d);
-    el.addEventListener('load', () => { try { for (const n of ['pointerdown', 'wheel', 'keydown']) el.contentWindow.addEventListener(n, () => { lead = f; }, { capture: true, passive: true }); } catch (e) {} });
+  const m = cmp(), L = m === 'v' ? S.vs.map(v => [v, ONE()]) : m === 's' ? S.zs.map(e => [S.v, e]) : [[S.v, ONE()]], fill = L.length === 1 && L[0][1].k === 'fill';
+  $('#demo').classList.toggle('fill', fill); $('#fit').innerHTML = ''; frames = []; lead = null; HubSync.reset(); const me = ++seq;
+  for (const [v, e] of L) {
+    const d = document.createElement('div'); d.className = 'dev'; d.innerHTML = '<p></p><div class="bez"><div class="scr"></div></div><div class="turn"></div>';
+    const f = { v, e, z: spec(e), el: null, sc: $('.scr', d), d, was: '' }; frames.push(f); $('#fit').append(d); rest(f);
   }
-  size();
+  frames.forEach(dress);
+  size(); const go = i => { if (me !== seq || i >= Math.min(frames.length, cap(at.app))) return; let on = false; const nx = () => { if (!on) { on = true; go(i + 1); } }; run(frames[i]); frames[i].el.addEventListener('load', () => setTimeout(nx, 250), { once: true }); setTimeout(nx, 5000); }; go(0);
+}
+/* the words above a screen, its camera and home bar, and the buttons beside it */
+function dress(f) {
+  const z = f.z, m = cmp(), sc = f.sc; $('p', f.d).textContent = z.w ? m === 'v' ? vname(f.v)[1] : (m === 's' ? z.t : vname(f.v)[1]) + (/\d/.test(z.t) && m === 's' && f.e.k !== 'pro' ? '' : ' · ' + z.w + ' × ' + z.h) : '';
+  $$('.isl,.col,.hb', sc).forEach(x => x.remove()); if (z.isl) sc.insertAdjacentHTML('beforeend', '<div class="isl"></div>'); if (z.col) sc.insertAdjacentHTML('beforeend', '<div class="col"></div>'); if (z.s && z.s[2]) sc.insertAdjacentHTML('beforeend', '<div class="hb"></div>');
+  const t = $('.turn', f.d), one = m !== 'v' || f === frames[frames.length - 1]; t.innerHTML = '';   /* versions share one device, so one set of buttons */
+  const add = (label, path, fn) => { const b = document.createElement('button'); b.className = 'ib'; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = '<svg class="i" viewBox="0 0 24 24">' + path + '</svg>'; b.onclick = fn; t.append(b); };
+  f.side = one && !!f.e.o; if (!f.side) return;
+  add('Rotate', '<path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v4.6h-4.6"/>', () => turn(f, e => { e.o = e.o === 'side' ? 'up' : 'side'; }));
+  if (f.e.k === 'duo') add(f.e.open ? 'Close the Duo' : 'Open the Duo', f.e.open ? '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M5.8 12h3M18.2 12h-3M7.4 10.4L9 12l-1.6 1.6M16.6 10.4L15 12l1.6 1.6"/>' : '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M9 12H6M15 12h3M7.4 10.4L5.8 12l1.6 1.6M16.6 10.4l1.6 1.6-1.6 1.6"/>', () => turn(f, e => { e.open = !e.open; }));
+}
+const nameOf = z => 'shpsim&sim=' + z.kind + '&ua=' + z.ua + '&scr=' + z.scr.join(',') + '&safe=' + z.s.join(',');
+/* turn a device or fold the Duo and stay on the same page and section. The app turns while it runs, as on a real device;
+   Fast Recruit and folding read the device only when they open, so there the app opens again on the same spot */
+function turn(f, change) {
+  keep(); const all = cmp() === 'v' ? frames : [f], e = f.e, was = e.open; change(e); if (cmp() === 's') ls.s('many', S.zs); else { S.e = e; ls.s('one', e); }
+  const again = []; for (const x of all) { x.e = e; const h = x.el ? HubSync.snap(x) : held; x.z = spec(e); dress(x); const p = x.el && where(x.el); if (!x.el) continue; if (was !== e.open || !p || p.app === 'recruit') { rest(x); again.push([x, h]); continue; }
+    const tell = w => { w.name = nameOf(x.z); x.z.s.forEach((v, i) => w.document.documentElement.style.setProperty('--sim' + 'trbl'[i], v + 'px')); w.document.querySelectorAll('iframe').forEach(c => { try { tell(c.contentWindow); } catch (e) {} }); };
+    try { tell(x.el.contentWindow); } catch (e) {} setTimeout(() => { try { x.el.contentWindow.dispatchEvent(new x.el.contentWindow.Event('orientationchange')); } catch (e) {} }, 60); for (const t of [350, 900]) setTimeout(() => HubSync.put(x, h), t); }
+  size(); again.forEach(([x, h]) => run(x, h));
+}
+/* open the app in one screen / close it to free its memory */
+function run(f, h = held) {
+  if (f.el) return; const z = f.z, fill = z.k === 'fill'; $('.rest', f.sc)?.remove(); const el = document.createElement('iframe'); el.title = vname(f.v)[1] + ' version, ' + z.t; el.allow = 'fullscreen; camera; gyroscope; accelerometer; autoplay; clipboard-write';
+  if (!fill) el.name = nameOf(z); f.was = JSON.stringify(at); f.t = Date.now(); el.src = url(f.v, at); f.el = el; f.sc.prepend(el);
+  el.addEventListener('load', () => HubSync.tick()); if (h.length) el.addEventListener('load', () => { for (const t of [500, 1300, 2600]) setTimeout(() => { if (f.el === el && lead !== f) HubSync.put(f, h); }, t); }, { once: true });
+  ls.s('busy', touch ? frames.filter(x => x.el).length : 0); size();
+}
+function rest(f) {
+  if (f.el) { f.el.src = 'about:blank'; f.el.remove(); f.el = null; if (lead === f) lead = null; } if ($('.rest', f.sc)) return; const b = document.createElement('button'); b.className = 'rest'; b.textContent = touch ? 'Tap to open' : ''; f.sc.prepend(b);
+  b.onclick = () => { keep(); const on = frames.filter(x => x.el).sort((a, c) => a.t - c.t); while (on.length >= cap(at.app)) rest(on.shift()); run(f); };
+}
+HubSync.start({ frames: () => frames, lead: f => { lead = f; f.t = Date.now(); } });
+addEventListener('pagehide', () => ls.s('busy', 0)); document.addEventListener('visibilitychange', () => ls.s('busy', touch && !document.hidden ? frames.filter(f => f.el).length : 0));
+/* rows of screens, each row one height, whichever split shows them biggest */
+function rows(st) {
+  const A = frames.map(f => (f.z.w + (f.z.col || 0)) / f.z.h), n = A.length, W = st.clientWidth - 32, H = st.clientHeight - 16; let best = null; const gut = i => frames[i].side ? 104 : 0;   /* (the same on both sides, so the screen stays centred) */
+  for (let b = 0; b < 1 << (n - 1); b++) {
+    const R = [[0]]; for (let i = 1; i < n; i++) b >> (i - 1) & 1 ? R.push([i]) : R[R.length - 1].push(i);
+    const hs = R.map(r => Math.max(40, Math.min((H - 12 * (R.length - 1)) / R.length - 42, (W - 18 * r.length - 24 * (r.length - 1) - r.reduce((a, i) => a + gut(i), 0)) / r.reduce((a, i) => a + A[i], 0)))), k = i => Math.min(1, hs[R.findIndex(r => r.includes(i))] / frames[i].z.h);
+    const sc = frames.reduce((a, f, i) => a + Math.sqrt(k(i) * k(i) * A[i] * f.z.h * f.z.h), 0); if (!best || sc > best.sc) best = { sc, R, k: frames.map((f, i) => k(i)) };
+  } return best;
 }
 function size() {
-  if (cur !== 'demo' || !frames.length) return; const z = SZ(), st = $('#stage'), fill = z.k === 'fill'; $('#zo').disabled = fill || zoom <= 1.001; $('#zi').disabled = fill || zoom > 2.9;
-  if (fill) { frames.forEach(f => Object.assign(f.el.style, { width: '100%', height: '100%', transform: '' })); return; }
-  const W = z.w + (z.col || 0), n = frames.length, k = Math.min(((st.clientWidth - 32 - 26 * (n - 1)) / n - 18) / W, (st.clientHeight - 68) / z.h, 1) * zoom;
-  for (const f of frames) {
+  if (cur !== 'demo' || !frames.length) return; const st = $('#stage'), fill = $('#demo').classList.contains('fill'), fit = $('#fit'); $('#zo').disabled = fill || zoom <= 1.001; $('#zi').disabled = fill || zoom > 3.9;
+  if (fill) { fit.style.cssText = ''; frames.forEach(f => { f.d.style.cssText = ''; if (f.el) Object.assign(f.el.style, { width: '100%', height: '100%', transform: '' }); }); return; }
+  const B = rows(st), bw = i => (frames[i].z.w + (frames[i].z.col || 0)) * B.k[i] * zoom + 18 + (frames[i].side ? 104 : 0), bh = i => frames[i].z.h * B.k[i] * zoom + 42, rw = B.R.map(r => r.reduce((a, i) => a + bw(i), 24 * (r.length - 1))), tw = Math.max(...rw); let y = 0;
+  B.R.forEach((r, q) => { let x = (tw - rw[q]) / 2; const h = Math.max(...r.map(bh)); for (const i of r) { Object.assign(frames[i].d.style, { left: x + 'px', top: y + (h - bh(i)) / 2 + 'px', width: bw(i) + 'px' }); x += bw(i) + 24; } y += h + 12; });
+  fit.style.width = tw + 'px'; fit.style.height = y - 12 + 'px';
+  frames.forEach((f, n) => { const z = f.z, k = B.k[n] * zoom, W = z.w + (z.col || 0);
     Object.assign(f.sc.style, { width: W * k + 'px', height: z.h * k + 'px', borderRadius: z.r * k + 'px' }); f.sc.parentNode.style.borderRadius = z.r * k + 9 + 'px';
-    Object.assign(f.el.style, { width: z.w + 'px', height: z.h + 'px', transform: 'scale(' + k + ')' }); const i = $('.isl', f.sc), h = $('.hb', f.sc), c = $('.col', f.sc);
+    if (f.el) Object.assign(f.el.style, { width: z.w + 'px', height: z.h + 'px', transform: 'scale(' + k + ')' }); const i = $('.isl', f.sc), h = $('.hb', f.sc), c = $('.col', f.sc);
     if (i) Object.assign(i.style, z.isl === 1 ? { width: 126 * k + 'px', height: 37 * k + 'px', left: (W - 126) / 2 * k + 'px', top: 11 * k + 'px' } : { width: 37 * k + 'px', height: 126 * k + 'px', left: 11 * k + 'px', top: (z.h - 126) / 2 * k + 'px' });
     if (h) { const w = z.w < 700 ? 134 : 260; Object.assign(h.style, { width: w * k + 'px', height: 5 * k + 'px', left: (z.w - w) / 2 * k + 'px', bottom: 8 * k + 'px' }); }
     if (c) Object.assign(c.style, { width: z.col * k + 'px', right: 0, top: 0, bottom: 0 });
-  }
+  });
 }
 new ResizeObserver(size).observe($('#stage'));
-let nar = narrow(); addEventListener('resize', () => { if (narrow() !== nar) { nar = narrow(); keep(); build(); } });
+let nar = narrow(); addEventListener('resize', () => { if (narrow() !== nar) { nar = narrow(); keep(); bar(); build(); } });
 /* side by side, the other screen follows the one you touched; the app list follows too */
 setInterval(() => {
-  if (cur !== 'demo' || !frames.length || document.hidden) return; const f = lead || frames[0], p = where(f.el); if (!p) return; if ($('#app').value !== p.app && document.activeElement !== $('#app')) $('#app').value = p.app;
-  const j = JSON.stringify(p); if (j === f.was) return; f.was = j; at = p;
-  for (const o of frames) if (o !== f) { o.was = j; const q = where(o.el); try { if (q && q.app === p.app && p.go) { if (JSON.stringify(q) !== j) o.el.contentWindow.location.hash = p.app === 'pitch' ? '#go=' + p.go : p.go; } else if (!q || JSON.stringify(q) !== j) o.el.src = url(o.v, p); } catch (e) { o.el.src = url(o.v, p); } }
+  if (cur !== 'demo' || !frames.length || document.hidden) return; const f = lead || frames.find(f => f.el); if (!f) return; const p = where(f.el); if (!p) return; if ($('#app').value !== p.app && document.activeElement !== $('#app')) $('#app').value = p.app;
+  HubSync.tick(); const j = JSON.stringify(p); if (j !== f.was) { f.was = j; f.at = Date.now(); at = p; held = [];
+    const on = frames.filter(x => x.el && x !== f).sort((a, b) => a.t - b.t); while (on.length + 1 > cap(p.app)) rest(on.shift()); }   /* a heavier app opened: fewer at once */
+  /* a copy that did not get there by itself (another layout, a slower page) is taken there, once per page */
+  if (Date.now() - (f.at || 0) < 1500) return;
+  for (const o of frames) if (o !== f && o.el && o.was !== j) { const q = where(o.el); if (!q && Date.now() - f.at < 6000) continue; o.was = j; if (q && JSON.stringify(q) === j) continue;
+    try { if (q && q.app === p.app && p.go) o.el.contentWindow.location.hash = p.app === 'pitch' ? '#go=' + p.go : p.go; else o.el.src = url(o.v, p); } catch (e) { o.el.src = url(o.v, p); } }
 }, 700);
-function pop(h) { $('#pop').innerHTML = '<button class="ib x" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' + h; $('#pop .x').onclick = closePop; $('#pop').classList.add('on'); $('#dim').classList.add('on'); $$('#pop [data-p]').forEach(b => b.onclick = () => open(b.dataset.p)); $('#pop .x').focus({ preventScroll: true }); }
-function closePop() { $('#pop').classList.remove('on'); $('#dim').classList.remove('on'); }
+function pop(h) { $('#pop').innerHTML = '<button class="ib x" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' + h; $('#pop .x').onclick = closePop; $('#pop').classList.add('on'); $('#dim').classList.remove('clear'); $('#dim').classList.add('on'); $$('#pop [data-p]').forEach(b => b.onclick = () => open(b.dataset.p)); $('#pop .x').focus({ preventScroll: true }); }
+function closePop() { $('#pop').classList.remove('on'); $('#cmp').classList.remove('on'); $('#cb').setAttribute('aria-expanded', 'false'); $('#dim').classList.remove('on', 'clear'); }
 $('#dim').onclick = closePop; addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
-const missLine = () => many(D.missing.length, 'thing') + ' from the live link ' + (D.missing.length === 1 ? 'is' : 'are') + ' left out here to save space';
+const missLine = () => many(D.missing.length, 'thing') + ' from the GitHub link ' + (D.missing.length === 1 ? 'is' : 'are') + ' left out here to save space';
 $('#stat').onclick = () => {
   const miss = `<p>${missLine()}, mostly long videos.</p><div class="bt"><button class="b" data-p="about">See what’s missing</button>`;
-  if (S.v === 'live') pop(`<h2>Live, v${E(D.live.v)}</h2><p>What reps get at the live link. Released ${day(D.live.d)}.</p>${miss}<button class="b" data-p="changes">Released</button></div>`);
-  else if (S.v === 'next') pop(`<h2>Not released</h2><p>The live app plus the changes that are built and waiting.</p><ul>${D.unreleased.map(u => `<li>${E(u.t)}${u.shown ? '' : '<small>Not in this demo</small>'}</li>`).join('')}</ul>${miss}<button class="b" data-p="changes">Details</button></div>`);
+  if (S.v === 'live') pop(`<h2>GitHub link, v${E(D.live.v)}</h2><p>What reps get today. Published ${day(D.live.d)}.</p>${miss}<button class="b" data-p="changes">What was published</button></div>`);
+  else if (S.v === 'next') pop(`<h2>Not published</h2><p>The GitHub link’s app plus everything that is done and not published.</p><ul>${D.unreleased.map(u => `<li>${E(u.t)}${u.shown ? '' : '<small>Not in this demo</small>'}</li>`).join('')}</ul>${miss}<button class="b" data-p="changes">Details</button></div>`);
   else pop(`<h2>${E(vname('given')[1])}, v${E(D.given.v)}</h2><p>The app as it was when the files were handed over on ${day(D.given.d)}. It does not say what has been loaded since.</p>${miss}<button class="b" data-p="package">What changed since</button></div>`);
 };
 
-/* ---- new on this page ---- */
-const strip = p => { const l = LOG.filter(x => x.p === p); if (!l.length) return ''; const [a, ...r] = l; return `<details class="new"><summary>New on this page<span class="tag">${day(a.d)}</span></summary><div class="first"><h3>${E(a.t)}</h3><p>${E(a.s)}</p></div>${r.length ? `<h3>Version history</h3><ul>${r.map(x => `<li><b>${E(x.t)}</b> ${day(x.d)}<br>${E(x.s)}</li>`).join('')}</ul>` : ''}</details>`; };
+const strip = () => '<div data-news></div>';
 
-/* ---- tasks: the state is worked out, never typed ---- */
-const NAMES = { todo: 'To do', built: 'Built, not released', live: 'Live, not checked on a device', done: 'Done' }, SHORT = { todo: 'To do', built: 'Not released', live: 'Check it', done: 'Done' };
+/* ---- tasks: checked off by the build when there is proof (tools/hub.py). Seen on a real device is a mark only you set ---- */
+const NAMES = { art: 'Done, not published', done: 'Done and on the GitHub link', dev: 'Not checked on a real device' }, NIC = { art: 'art', done: 'done', dev: 'wait' };
+const LISTS = { att: ['bad', 'Needs your attention', 'Problems found in the app. Claude adds to this list by itself, and the ones that need you come first.'], rec: ['star', 'Recommended', 'Things good apps usually have that this one does not have yet. Each one says what it is in plain words. Nothing here is urgent.'], wish: ['plus', 'Wish list', 'Your own ideas. Add, change or remove them here, on any device. An update of the hub never touches them.'], done: ['tasks', 'Done', 'Everything finished, each with its proof. Your own check on a real device is kept apart.'] };
 function all() {
-  const rel = {}, un = {}; D.since.forEach(x => { if (x.pr) rel[x.pr] = x; }); D.unreleased.forEach(x => un[x.pr] = x);
-  const own = Object.entries(MINE).filter(([, m]) => m.add && !m.gone).map(([id, m]) => ({ id, a: 'Added by you', t: m.t, mine: 1 }));
-  const known = new Set(TK.tasks.map(t => t.pr)), auto = D.unreleased.filter(u => !known.has(u.pr)).map(u => ({ id: 'pr' + u.pr, a: 'Built, waiting to go live', t: u.t, s: u.s, pr: u.pr, sim: 1, auto: 1 }));
-  /* something that was waiting here and is live now stays on the list until it is checked */
-  D.since.filter(x => x.pr >= TK.follow && x.a.length && !known.has(x.pr)).forEach(x => auto.push({ id: 'pr' + x.pr, a: 'Went live, waiting for your check', t: x.t, pr: x.pr, sim: 1, auto: 1 }));
-  return [...own, ...auto, ...TK.tasks].map(t => { const m = MINE[t.id] || {}, v = t.v || rel[t.pr]?.v || '', u = un[t.pr], is = v || t.hub; const st = m.ok || t.doc ? 'done' : is ? 'live' : u ? 'built' : 'todo'; return { ...t, m, v, st, u }; });
+  const rel = {}, un = {}; D.since.forEach(x => { if (x.pr) rel[x.pr] = x; }); D.unreleased.forEach(x => { if (x.pr) un[x.pr] = x; });
+  const own = Object.entries(MINE).filter(([, m]) => m.add && !m.gone).map(([id, m]) => ({ id, a: 'Your ideas', t: m.t, s: m.s, mine: 1 }));
+  const known = new Set(TK.tasks.map(t => t.pr)), auto = D.unreleased.filter(u => u.pr && !known.has(u.pr)).map(u => ({ id: 'pr' + u.pr, a: 'Built, waiting to be published', t: u.t, s: u.s, pr: u.pr, sim: 1, auto: 1 }));
+  D.since.filter(x => x.pr >= TK.follow && x.a.length && !known.has(x.pr)).forEach(x => auto.push({ id: 'pr' + x.pr, a: 'Published lately', t: x.t, pr: x.pr, sim: 1, auto: 1 }));
+  return [...own, ...auto, ...TK.tasks].map(t => { const m = MINE[t.id] || {}, f = D.done[t.id], v = t.v || rel[t.pr]?.v || f?.v || '', u = un[t.pr], said = m.ok?.on === 'Done', seen = m.ok && !said, built = f || u && (u.shown || !/^Not in the demo/.test(u.why));
+    const on = D.started[t.id], full = v || t.hub || t.doc || said || seen;
+    const st = t.real && !m.ok ? 'wait' : full ? 'done' : built ? 'art' : t.bad || u ? 'bad' : t.wait ? 'wait' : on ? 'start' : 'todo'; return { ...t, m, v, st, u, f, on, seen, l: t.mine && st !== 'done' ? 'wish' : st === 'done' || st === 'art' ? 'done' : st === 'bad' || t.real || t.list === 'att' ? 'att' : 'rec', g: st === 'todo' || st === 'bad' || st === 'start' ? 'gap' : st, dev: (st === 'done' || st === 'art') && !t.doc && !said && !seen }; });
 }
-const counts = () => { const c = { todo: 0, built: 0, live: 0, done: 0 }; if (TK) all().forEach(t => c[t.st]++); return c; };
-let only = ls.g('only', 'todo');
+let part = ls.g('part2', 'att'), only = ls.g('only', ''); if (!['art', 'done', 'dev'].includes(only)) only = '';
 function proof(t) {
-  const o = []; if (t.v) o.push('Live since v' + t.v + '.'); else if (t.hub) o.push('In this hub since ' + day(t.hub) + '.'); else if (t.u) o.push('Pull request ' + t.pr + ', not released.' + (t.u.shown ? ' It is in the demo’s Not released version.' : ''));
-  if (t.doc) o.push(t.doc); if (t.sim && !/simulation/.test(t.s || '')) o.push('Tested in simulation, not on a real device.'); if (t.wait) o.push('Waits for company data, which this beta must not hold.');
+  const o = []; if (t.f) o.push(t.f.proof); if (t.v) o.push('On the GitHub link since v' + t.v + '.'); else if (t.hub) o.push('In this hub since ' + day(t.hub) + '.'); else if (t.f) o.push('In the demo’s Not published version since ' + day(t.f.d) + '.'); else if (t.u) o.push('Pull request ' + t.pr + ', not published.' + (t.u.shown ? ' It is in the demo’s Not published version.' : ' ' + t.u.why));
+  if (t.doc) o.push(t.doc); if (t.sim && !/simulation/.test(t.s || '')) o.push('Tested in simulation, not on a real device.'); if (t.on && !t.f) o.push('Work started ' + day(t.on.d) + '.');
   if (t.m.ok) o.push('Checked by you ' + (t.m.ok.on === 'Done' ? '' : 'on ' + t.m.ok.on + ' ') + day(t.m.ok.d) + (t.m.ok.v ? ', v' + t.m.ok.v : '') + '.'); return o.join(' ');
 }
 function tasks() {
-  const L = all(), c = counts(), box = $('#tasks'), openIds = new Set($$('details.t[open]', box).map(d => d.dataset.id)), typed = $('#newt', box)?.value || '', act = document.activeElement;
-  if (act && box.contains(act) && act.matches('textarea')) return;   /* never redraw under someone typing */
-  const show = L.filter(t => !only || t.st === only).sort((a, b) => (b.p || 0) - (a.p || 0)), areas = [...new Set(['Added by you', 'Built, waiting to go live', 'Went live, waiting for your check', ...TK.areas])];
-  box.innerHTML = `<h1>Tasks</h1><p class="lead">Nothing shows done without proof: it is live, and you checked it on a real device.</p>${strip('tasks')}
-  <div class="cnt">${Object.keys(NAMES).map(k => `<button data-k="${k}" aria-pressed="${only === k}"><b>${c[k]}</b>${NAMES[k]}</button>`).join('')}</div>
-  <form class="add"><input id="newt" placeholder="Add a task" aria-label="Add a task" maxlength="200"><button class="b go">Add</button></form>${DB ? '' : '<p class="lead">Your checks and notes can’t be saved in this view. Open the hub on claude.ai while signed in.</p>'}
-  ${areas.map(a => { const r = show.filter(t => t.a === a); return r.length ? `<div class="sec"><h2>${E(a)}</h2><div class="rows">${r.map(row).join('')}</div></div>` : ''; }).join('') || '<p class="lead sec">Nothing here right now.</p>'}
-  <div class="sec"><h2>Left out, and why</h2><ul class="ls">${TK.skipped.map(s => `<li>${E(s.t)}<small>${E(s.s)}</small></li>`).join('')}</ul></div>`;
-  $('#newt').value = typed; $$('.cnt button', box).forEach(b => b.onclick = () => { only = only === b.dataset.k ? '' : b.dataset.k; ls.s('only', only); tasks(); });
-  $('.add', box).onsubmit = e => { e.preventDefault(); const t = $('#newt').value.trim(); if (!t) return; $('#newt').value = ''; only = 'todo'; save('own-' + Date.now().toString(36), { add: 1, t, at: today() }); };
-  $$('details.t', box).forEach(d => { if (openIds.has(d.dataset.id)) d.open = true; const id = d.dataset.id, t = L.find(x => x.id === id);
+  const EV = all(), by = k => EV.filter(t => t.l === k), c = Object.fromEntries(Object.keys(NAMES).map(k => [k, by('done').filter(t => k === 'dev' ? t.dev : t.g === k).length])), box = $('#tasks'), openIds = new Set($$('details.t[open]', box).map(d => d.dataset.id)), typed = $('#newt', box)?.value || '', act = document.activeElement;
+  if (act && box.contains(act) && act.matches('textarea,.own')) return;   /* never redraw under someone typing */
+  if (!LISTS[part]) part = 'att';
+  const show = by(part).filter(t => part !== 'done' || !only || (only === 'dev' ? t.dev : t.g === only)).sort((a, b) => (a.p || 9) - (b.p || 9)), sec = (i, h, l, n) => l.length ? `<div class="sec"><h2>${I(i)}${E(h)} <span class="tag">${l.length}</span></h2>${n ? `<p class="lead" style="margin:-6px 0 12px">${n}</p>` : ''}<div class="rows">${l.map(row).join('')}</div></div>` : '';
+  const mineToDo = t => t.real || t.who === 'you', going = t => t.on, areas = [...new Set(['Built, waiting to be published', 'Published lately', ...TK.areas])];
+  box.innerHTML = `<h1>Tasks</h1>${strip()}
+  <div class="tabs" role="group" aria-label="Which list">${Object.entries(LISTS).map(([k, [i, t]]) => `<button data-part="${k}" aria-pressed="${part === k}">${i === 'bad' ? '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + SI.bad + '</svg>' : I(i)}${t}<b>${by(k).length}</b></button>`).join('')}</div>
+  <p class="lead">${LISTS[part][2]}</p>
+  ${part === 'done' ? `<div class="cnt" style="grid-template-columns:repeat(3,1fr)">${Object.keys(NAMES).map(k => `<button data-k="${k}" aria-pressed="${only === k}">${st8(NIC[k], NAMES[k])}<b>${c[k]}</b>${NAMES[k]}</button>`).join('')}</div>` : ''}
+  ${part === 'wish' ? `<form class="add"><input id="newt" placeholder="Add an idea or a feature" aria-label="Add an idea or a feature" maxlength="200"><button class="b go">${I('plus')}Add</button></form>` : ''}${DB || !ready ? '' : '<p class="lead">Your checks, notes and ideas can’t be saved in this view. Open the hub on claude.ai while signed in.</p>'}
+  ${part === 'att' ? sec('pad', 'Needs you', show.filter(mineToDo), 'Only you can do these.') + sec('tool', 'Claude is fixing', show.filter(t => !mineToDo(t) && going(t))) + sec('layers', 'Found, not started', show.filter(t => !mineToDo(t) && !going(t)))
+    : part === 'wish' ? show.length ? `<div class="sec rows">${show.map(row).join('')}</div>` : '<p class="lead sec">No ideas yet.</p>' : areas.map(a => sec(AI[a] || 'changes', a, show.filter(t => t.a === a))).join('') || '<p class="lead sec">Nothing here right now.</p>'}
+  ${part === 'wish' ? '' : `<div class="key" aria-label="What the colors mean">${Object.keys(SI).map(k => `<span>${st8(k)}${SN[k]}</span>`).join('')}</div>`}
+  ${part === 'done' ? `<div class="sec"><h2>${I('about')}Left out, and why</h2><ul class="ls">${TK.skipped.map(s => `<li>${E(s.t)}<small>${E(s.s)}</small></li>`).join('')}</ul></div>` : ''}`;
+  $$('[data-part]', box).forEach(b => b.onclick = () => { part = b.dataset.part; ls.s('part2', part); tasks(); paint('tasks'); });
+  $$('.cnt button', box).forEach(b => b.onclick = () => { only = only === b.dataset.k ? '' : b.dataset.k; ls.s('only', only); tasks(); paint('tasks'); });
+  if (part === 'wish') { $('#newt').value = typed; $('.add', box).onsubmit = e => { e.preventDefault(); const t = $('#newt').value.trim(); if (!t) return; if (!DB) return toast('Can’t save in this view'); $('#newt').value = ''; $('#newt').blur(); save('own-' + Date.now().toString(36), { add: 1, t, at: today() }); }; }
+  $$('details.t', box).forEach(d => { if (openIds.has(d.dataset.id)) d.open = true; const id = d.dataset.id, t = EV.find(x => x.id === id);
     $$('[data-on]', d).forEach(b => b.onclick = () => save(id, { ...t.m, ok: { d: today(), on: b.dataset.on, v: b.dataset.on === 'Done' ? '' : D.live.v } }));
-    const u = $('[data-undo]', d); if (u) u.onclick = () => { const { ok, ...m } = t.m; save(id, m); }; const g = $('[data-gone]', d); if (g) g.onclick = () => save(id, { ...t.m, gone: 1 });
-    const n = $('textarea', d); if (n) n.onchange = () => save(id, { ...t.m, note: n.value.trim() }); });
+    const u = $('[data-undo]', d); if (u) u.onclick = () => { const { ok, ...m } = t.m; save(id, m); }; const w1 = $('[data-want]', d), w0 = $('[data-unwant]', d); if (w1) w1.onclick = () => save(id, { ...t.m, want: today() }); if (w0) w0.onclick = () => { const { want, ...m } = t.m; save(id, m); }; const g = $('[data-gone]', d); if (g) g.onclick = () => save(id, { ...t.m, gone: 1 });
+    const n = $('textarea.note', d); if (n) n.onchange = () => save(id, { ...(MINE[id] || {}), note: n.value.trim() });
+    const ot = $('input.own', d), os = $('textarea.own', d); if (ot) ot.onchange = () => { const v = ot.value.trim(); if (v) save(id, { ...(MINE[id] || {}), t: v }); else ot.value = t.t; }; if (os) os.onchange = () => save(id, { ...(MINE[id] || {}), s: os.value.trim() }); });
 }
 function row(t) {
-  const can = t.st === 'live', plain = t.st === 'todo' && (t.mine || t.ask);
-  return `<details class="t" data-id="${E(t.id)}"><summary><span class="w">${E(t.t)}</span>${t.p && t.st === 'todo' ? '<span class="tag built">First</span>' : ''}<span class="tag ${t.st}">${t.wait ? 'Waits for ' + E(t.wait) : t.ask && t.st === 'todo' ? 'You' : SHORT[t.st]}</span></summary><div class="in">${t.s ? `<p>${E(t.s)}</p>` : ''}${proof(t) ? `<p>${E(proof(t))}</p>` : ''}
-  ${DB ? `<textarea rows="1" placeholder="Note" aria-label="Note">${E(t.m.note)}</textarea><div class="acts">${can ? ['iPad', 'iPhone', 'iPhone Duo', 'a computer'].map(o => `<button class="b" data-on="${o}">Works on ${o}</button>`).join('') : ''}${plain ? '<button class="b go" data-on="Done">Mark done</button>' : ''}${t.m.ok ? '<button class="b" data-undo>Undo</button>' : ''}${t.mine ? '<button class="b" data-gone>Remove</button>' : ''}</div>` : ''}</div></details>`;
+  const ask = t.dev || t.real && !t.m.ok, h = (i, n) => `<h4>${I(i)}${n}</h4>`, open = t.g !== 'done';
+  const tag = t.m.want && t.mine ? ['built', 'Asked for'] : t.real && t.st === 'wait' ? ['built', 'Waits for your check'] : t.st === 'wait' ? ['built', 'Waits for ' + t.wait] : t.st === 'art' ? ['art', 'Not published'] : t.st === 'start' ? ['built', 'Started'] : t.st === 'bad' ? ['bad', t.u ? 'Needs an update' : t.bad === 1 ? 'Problem' : t.bad] : null;
+  return `<details class="t" data-id="${E(t.id)}"><summary>${st8(t.st)}<span class="w">${E(t.t)}${open && t.now ? `<small>${E(t.now)}</small>` : ''}</span>${t.p === 1 && t.g === 'gap' ? `<span class="tag">${I('flag')}First</span>` : ''}${tag ? `<span class="tag ${tag[0]}">${E(tag[1])}</span>` : ''}${t.seen ? `<span class="tag done">${I('pad')}Works on ${E(t.m.ok.on)}</span>` : ''}</summary><div class="in">
+  ${t.now || t.goal ? `${t.what ? `<div>${h('why', 'What it is')}<p class="v">${E(t.what)}</p></div>` : ''}${t.eg ? `<div>${h('people', 'When a rep would notice')}<p class="v">${E(t.eg)}</p></div>` : ''}<div class="gap2"><div>${h('pin', 'Where the app is')}<p class="v">${E(t.now || 'Not looked at yet.')}</p></div><div>${h('goal', 'Where it should be')}<p class="v">${E(t.goal || t.t)}</p></div></div>` : t.s && !t.mine ? `<p>${E(t.s)}</p>` : ''}
+  ${t.need ? `<div>${h('tool', 'What it takes')}<ul class="need">${[].concat(t.need).map(x => `<li>${E(x)}</li>`).join('')}</ul></div>` : ''}${t.why ? `<div>${h('star', 'Why it matters')}<p class="v">${E(t.why)}</p></div>` : ''}${t.from ? `<div>${h('book', 'Where this comes from')}<p class="v">${E(t.from)}</p></div>` : ''}${t.wait && t.g !== 'done' ? `<div>${h('people', 'Who it waits on')}<p class="v">${E(t.wait)}</p></div>` : ''}
+  ${proof(t) ? `<div>${h('shield', t.g === 'done' || t.g === 'art' ? 'Proof' : 'So far')}<p class="v">${E(proof(t))}</p></div>` : ''}
+  ${DB ? `${t.mine ? `<input class="own" aria-label="Idea" maxlength="200" value="${E(t.t)}"><textarea class="own" rows="3" placeholder="More about it" aria-label="More about it">${E(t.m.s)}</textarea>` : `<textarea class="note" rows="1" placeholder="Note" aria-label="Note">${E(t.m.note)}</textarea>`}${ask ? '<p>Checked it on a real device?</p>' : ''}<div class="acts">${ask ? ['iPad', 'iPhone', 'iPhone Duo', 'a computer'].map(o => `<button class="b" data-on="${o}">${I(o === 'a computer' ? 'bar' : 'pad')}Works on ${o}</button>`).join('') : ''}${t.mine && t.g !== 'done' ? (t.m.want ? '<button class="b" data-unwant>Don’t build it yet</button>' : '<button class="b go" data-want>' + I('tool') + 'Ask Claude to build it</button>') + '<button class="b" data-on="Done">Mark done</button>' : ''}${t.m.ok ? '<button class="b" data-undo>Undo</button>' : ''}${t.mine ? '<button class="b" data-gone>Remove</button>' : ''}</div>` : ''}</div></details>`;
 }
-async function save(id, m) { if (!DB) return toast('Can’t save in this view'); const was = MINE[id]; MINE[id] = m; tasks(); menu(); try { await DB.doc('hub/' + id).set(m); } catch (e) { if (was) MINE[id] = was; else delete MINE[id]; tasks(); menu(); toast('Not saved. Try again.'); } }
-async function connect() { try { DB = window.claude && await claude.use('db'); } catch (e) { DB = null; } if (!DB) return; tasks();
-  DB.collection('hub').onSnapshot(s => { MINE = {}; s.docs.forEach(d => MINE[d.id] = d.data()); tasks(); menu(); }, () => toast('Your checks could not be loaded')); }
+/* ---- decisions: the questions only Ethan can answer (tools/hub/decisions.json) ---- */
+function decide() {
+  const box = $('#decide'), a = document.activeElement; if (a && box.contains(a) && a.matches('textarea')) return; const is = q => q.done || MINE[q.id]?.pick, wait = Q.filter(q => !is(q)), had = Q.filter(is);
+  const card = q => { const m = MINE[q.id] || {}, o = q.opts || [{ t: 'I sent it to Claude' }]; return `<div class="q" data-q="${E(q.id)}"><h3>${I(q.opts ? 'decide' : 'send')}${E(q.t)}</h3>${q.s ? `<p>${E(q.s)}</p>` : ''}${q.done ? `<p><b>${E(q.done.a)}</b> · ${day(q.done.d)}</p>` : DB ? `<div class="opts">${o.map((x, i) => `<button class="op" data-o="${i}" aria-pressed="${m.pick === x.t}"><span class="o ${m.pick === x.t ? 'y' : ''}">${CHK}</span><span class="w">${E(x.t)}${x.s ? `<small>${E(x.s)}</small>` : ''}</span>${x.rec ? '<span class="tag">' + I('star') + 'Recommended</span>' : ''}</button>`).join('')}</div><textarea rows="1" placeholder="Note" aria-label="Note">${E(m.note)}</textarea>` : ''}</div>`; };
+  box.innerHTML = `<h1>${wait.length ? many(wait.length, 'decision') + ' for you' : 'Nothing to decide'}</h1><p class="lead">${DB ? 'Pick an answer here, or tell Claude in the project chat. Claude reads this page each time it updates the hub. Tap a picked answer again to take it back.' : 'Answers can’t be saved in this view. Tell Claude in the project chat.'}</p>${strip()}
+  ${wait.length ? `<div class="sec">${wait.map(card).join('')}</div>` : ''}${had.length ? `<div class="sec"><h2>${I('tasks')}Answered</h2>${had.map(card).join('')}</div>` : ''}`;
+  $$('.q', box).forEach(e => { const q = Q.find(x => x.id === e.dataset.q), m = MINE[q.id] || {}, o = q.opts || [{ t: 'I sent it to Claude' }]; $$('[data-o]', e).forEach(b => b.onclick = () => { const t = o[+b.dataset.o].t; save(q.id, m.pick === t ? { ...m, pick: '' } : { ...m, pick: t, d: today() }); }); const n = $('textarea', e); if (n) n.onchange = () => save(q.id, { ...(MINE[q.id] || {}), note: n.value.trim() }); });
+  if (cur === 'decide') paint('decide');
+}
+const mine = () => { tasks(); decide(); about(); if (['tasks', 'decide', 'about'].includes(cur)) paint(cur); menu(); };
+async function save(id, m) { if (!DB) return toast('Can’t save in this view'); const was = MINE[id]; MINE[id] = m; mine(); try { await DB.doc('hub/' + id).set(m); } catch (e) { if (was) MINE[id] = was; else delete MINE[id]; mine(); toast('Not saved. Try again.'); } }
+async function connect() { try { DB = window.claude && await claude.use('db'); } catch (e) { DB = null; } if (!DB) { ready = true; mine(); read(cur); return; } mine();
+  DB.collection('hub').onSnapshot(s => { MINE = {}; s.docs.forEach(d => MINE[d.id] = d.data()); ready = true; read(cur); mine(); }, () => { ready = true; read(cur); mine(); toast('Your checks could not be loaded'); }); }
 
 /* ---- released and not, next package ---- */
-const li = x => `<li><span>${E(x.t)}</span><span class="v">v${E(x.v)}</span><small>${day(x.d)} · ${x.a.join(', ')}</small></li>`;
+const li = x => `<li class="k">${st8('done', 'Published')}<span>${E(x.t)}</span><span class="v">v${E(x.v)}</span><small>${day(x.d)} · ${x.a.join(', ')}</small></li>`;
 let more = false;
 function changes() {
   const vis = D.since.filter(x => x.a.length), quiet = D.since.length - vis.length;
-  $('#changes').innerHTML = `<h1>${many(D.unreleased.length, 'change')} not released</h1><p class="lead">The live link runs v${E(D.live.v)}. ${D.next.n ? many(D.next.n, 'waiting change') + (D.next.n === 1 ? ' is' : ' are') + ' in the demo’s Not released version.' : 'Nothing waiting is in the demo.'}</p>${strip('changes')}
-  <div class="sec"><h2>Not released</h2>${D.unreleased.length ? `<ul class="ls">${D.unreleased.slice().reverse().map(u => `<li><span>${E(u.t)}</span><span class="tag ${u.shown ? 'built' : ''}">${u.shown ? 'In the demo' : 'Not in the demo'}</span><small>${E(u.shown ? u.s : u.why)}</small><small>${E([day(u.d), u.a.join(', '), 'Pull request ' + u.pr].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>` : '<p class="lead">Everything built is live.</p>'}</div>
-  <div class="sec"><h2>Released since ${day(D.given.d)}</h2><ul class="ls">${vis.slice(0, more ? 999 : 25).map(li).join('')}</ul>${more || vis.length <= 25 ? '' : `<div class="bt"><button class="b" id="mo">Show all ${vis.length}</button></div>`}${quiet ? `<p class="lead">${many(quiet, 'more update')} changed only tests, notes or this hub.</p>` : ''}</div>`;
+  const U = D.unreleased.slice().reverse(), G = [...new Set(U.map(u => u.b || ''))].sort((a, b) => !a - !b), ul = l => `<ul class="ls">${l.map(u => `<li class="k">${st8(u.shown ? 'art' : /^Not in the demo/.test(u.why) ? 'bad' : 'wait', u.shown ? 'Done, not published' : /^Not in the demo/.test(u.why) ? 'Has to be brought up to date' : 'Waiting to be published')}<span>${E(u.t)}</span><span class="tag">${u.shown ? 'In the demo' : 'Not in the demo'}</span>${(u.shown ? u.s : u.why) ? `<small>${E(u.shown ? u.s : u.why)}</small>` : ''}<small>${E([day(u.d), u.a.join(', '), u.pr && 'Pull request ' + u.pr].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>`;
+  $('#changes').innerHTML = `<h1>${D.unreleased.length ? many(D.unreleased.length, 'change') + ' not published' : 'Everything is published'}</h1><p class="lead">The GitHub link runs v${E(D.live.v)}. ${D.next.n ? many(D.next.n, 'waiting change') + (D.next.n === 1 ? ' is' : ' are') + ' in the demo’s Not published version.' : ''}</p>${strip()}
+  ${G.map(g => `<div class="sec"><h2>${I(g ? 'layers' : 'changes')}${E(g || 'Done, not published')}</h2>${ul(U.filter(u => (u.b || '') === g))}</div>`).join('')}
+  <div class="sec"><h2>${I('send')}Published since ${day(D.given.d)}</h2><ul class="ls">${vis.slice(0, more ? 999 : 25).map(li).join('')}</ul>${more || vis.length <= 25 ? '' : `<div class="bt"><button class="b" id="mo">Show all ${vis.length}</button></div>`}${quiet ? `<p class="lead">${many(quiet, 'more update')} changed only tests, notes or this hub.</p>` : ''}</div>`;
   const m = $('#mo'); if (m) m.onclick = () => { more = true; changes(); };
 }
 function pack() {
   const vis = D.since.filter(x => x.a.length), who = P.person, G = ['Fast Pitch', 'Fast Recruit', 'Dashboard', 'Side bar and menus', 'Database'], F = D.files, N = { added: 'Added', changed: 'Changed', deleted: 'Deleted' };
   const by = G.map(g => [g, vis.filter(x => x.a[0] === g)]).filter(g => g[1].length), text = by.map(([g, l]) => g + '\n' + l.map(x => '- ' + x.t + (x.a.length > 1 ? ' (also ' + x.a.slice(1).join(', ') + ')' : '') + ' [v' + x.v + ']').join('\n')).join('\n\n');
-  $('#package').innerHTML = `<h1>What to send ${who ? E(who) + ' ' : ''}next</h1><p class="lead">Everything that went live since the last package. This starts from what was handed over, not from what has been loaded.</p>${strip('package')}
-  <div class="facts"><div><b>v${E(D.given.v)}</b>handed over ${day(D.given.d)}</div><div><b>v${E(D.live.v)}</b>live now</div><div><b>${vis.length}</b>changes</div><div><b>${F.added.length + F.changed.length + F.deleted.length}</b>files</div></div>
-  <div class="bt"><button class="b go" id="ct">Copy the list</button><button class="b" id="cf">Copy the file names</button></div>
-  ${by.map(([g, l]) => `<div class="sec"><h2>${g} <span class="tag">${l.length}</span></h2><ul class="ls">${l.map(li).join('')}</ul></div>`).join('')}
-  <div class="sec"><h2>Files</h2>${Object.keys(N).map(k => `<details class="fx"><summary>${N[k]} <span class="tag">${F[k].length}</span></summary><pre>${E(F[k].join('\n'))}</pre></details>`).join('')}</div>
-  <div class="sec"><h2>Packages so far</h2><ul class="ls">${D.given.history.map(h => `<li><span>${E(h.apps.join(', '))}</span><span class="v">v${E(h.v)}</span><small>${day(h.date)}</small></li>`).join('')}</ul><p class="lead">When you share new files, tell Claude. The comparison and this list then start from that package.</p></div>`;
+  $('#package').innerHTML = `<h1>What to send ${who ? E(who) + ' ' : ''}next</h1><p class="lead">Everything published since the last package. This starts from what was handed over, not from what has been loaded.</p>${strip()}
+  <div class="facts"><div><b>v${E(D.given.v)}</b>handed over ${day(D.given.d)}</div><div><b>v${E(D.live.v)}</b>on the GitHub link</div><div><b>${vis.length}</b>changes</div><div><b>${F.added.length + F.changed.length + F.deleted.length}</b>files</div></div>
+  <div class="bt"><button class="b go" id="ct">${I('copy')}Copy the list</button><button class="b" id="cf">${I('file')}Copy the file names</button></div>
+  ${by.map(([g, l]) => `<div class="sec"><h2>${I(AI[g])}${g} <span class="tag">${l.length}</span></h2><ul class="ls">${l.map(li).join('')}</ul></div>`).join('')}
+  <div class="sec"><h2>${I('file')}Files</h2>${Object.keys(N).map(k => `<details class="fx"><summary>${N[k]} <span class="tag">${F[k].length}</span></summary><pre>${E(F[k].join('\n'))}</pre></details>`).join('')}</div>
+  <div class="sec"><h2>${I('package')}Packages so far</h2><ul class="ls">${D.given.history.map(h => `<li><span>${E(h.apps.join(', '))}</span><span class="v">v${E(h.v)}</span><small>${day(h.date)}</small></li>`).join('')}</ul><p class="lead">When you share new files, tell Claude. The comparison and this list then start from that package.</p></div>`;
   $('#ct').onclick = () => copy('Changes from v' + D.given.v + ' to v' + D.live.v + '\n\n' + text); $('#cf').onclick = () => copy(Object.keys(N).map(k => N[k] + '\n' + F[k].join('\n')).join('\n\n'));
 }
 
@@ -293,28 +433,28 @@ function md(t) {
 }
 let dsOn = false;
 async function design() {
-  if (dsOn) return; dsOn = true; const box = $('#design'); let j; try { j = await (await fetch('hub/design.json')).json(); } catch (e) { dsOn = false; box.innerHTML = '<h1>Design system</h1><p class="lead">It could not be loaded. Open this page again.</p>'; return; }
+  if (dsOn) return; dsOn = true; const nw = () => paint('design'); const box = $('#design'); let j; try { j = await (await fetch('hub/design.json')).json(); } catch (e) { dsOn = false; box.innerHTML = '<h1>Design system</h1><p class="lead">It could not be loaded. Open this page again.</p>'; return; }
   const base = location.href.replace(/[^/]*$/, '').replace(/[?#].*$/, ''), doc = p => `<!doctype html><meta charset="utf-8"><base href="${E(base)}"><style>${j.css}</style>` + p.html.replace(/<!doctype html>|<\/?html>|<\/?body>|<head>.*?<\/head>/gis, '');
-  box.innerHTML = `<h1>Design system</h1><p class="lead">The look and rules of the app, written from the running app on December 15.</p>${strip('design')}
-  <div class="bt"><button class="b" data-j="col">Colors</button><button class="b" data-j="par">Pieces</button><button class="b" data-j="rul">Rules</button><button class="b" data-j="cle">Clean-ups</button></div>
+  box.innerHTML = `<h1>Design system</h1><p class="lead">The look and rules of the app, written from the running app on December 15.</p>${strip()}
+  <div class="bt"><button class="b" data-j="col">${I('design')}Colors</button><button class="b" data-j="par">${I('layers')}Pieces</button><button class="b" data-j="rul">${I('book')}Rules</button><button class="b" data-j="cle">${I('tool')}Clean-ups</button></div>
   <div class="sec" id="col"><h2>Colors</h2><div class="sw">${j.tokens.color.tokens.map(c => `<div><i style="background:${E(c.value.dark)}"></i><b>${E(c.name)}</b><small>${E(c.value.dark)}</small></div>`).join('')}</div></div>
   <div class="sec" id="par"><h2>Pieces</h2>${j.parts.map((p, i) => `<div class="part"><h3>${E(p.n.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/ (.)/g, m => m.toLowerCase()))}</h3><iframe data-i="${i}" title="${E(p.n)}" height="${/height=(\d+)/.exec(p.html)?.[1] || 220}" loading="lazy"></iframe><details><summary>How to use it</summary>${md(p.md)}</details></div>`).join('')}</div>
   <div class="sec" id="rul"><h2>Rules</h2>${md(j.readme.replace(/^[\s\S]*?(?=## 1\.)/, ''))}</div><div class="sec" id="cle"><h2>Clean-ups</h2>${md(j.cleanups)}</div>`;
-  $$('iframe[data-i]', box).forEach(f => f.srcdoc = doc(j.parts[+f.dataset.i])); $$('[data-j]', box).forEach(b => b.onclick = () => { const y = $('#' + b.dataset.j).getBoundingClientRect().top + scrollY - 80; scrollTo({ top: y, behavior: 'smooth' }); });
+  nw(); $$('iframe[data-i]', box).forEach(f => f.srcdoc = doc(j.parts[+f.dataset.i])); $$('[data-j]', box).forEach(b => b.onclick = () => { const y = $('#' + b.dataset.j).getBoundingClientRect().top + scrollY - 80; scrollTo({ top: y, behavior: 'smooth' }); });
 }
-function plans() { $('#plans').innerHTML = `<h1>Plans</h1>${strip('plans')}` + (P.plans.length ? P.plans.map(p => { const t = (/^# (.*)/m.exec(p.md) || [])[1] || p.k; return `<div class="sec"><h2>${E(t)}</h2>${md(p.md.replace(/^# .*\n/, ''))}</div>`; }).join('') : '<p class="lead">No plans in this copy.</p>'); }
+function plans() { $('#plans').innerHTML = `<h1>Plans</h1>${strip()}` + (P.plans.length ? P.plans.map(p => { const t = (/^# (.*)/m.exec(p.md) || [])[1] || p.k; return `<div class="sec"><h2>${E(t)}</h2>${md(p.md.replace(/^# .*\n/, ''))}</div>`; }).join('') : '<p class="lead">No plans in this copy.</p>'); }
 function about() {
   const mb = b => b > 1e6 ? Math.round(b / 1e6) + ' MB' : 'under 1 MB';
-  $('#about').innerHTML = `<h1>What this demo leaves out</h1><p class="lead">A hub like this one holds 512 files and 256 MB, and the app is bigger than that. Everything below works on the live link.</p>${strip('about')}
-  <div class="sec"><ul class="ls">${D.missing.map(m => `<li><span>${E(m.t)}</span><span class="v">${many(m.n, 'file')}, ${mb(m.b)}</span><small>${E(m.s)}</small></li>`).join('')}</ul></div>
-  <div class="sec"><h2>Also different here</h2><ul class="ls"><li>No offline downloads and no notifications<small>The demo always needs a connection.</small></li><li>A practice account<small>You are signed in as a practice owner. Nothing you do in the demo reaches real accounts.</small></li><li>Device sizes are drawn, not real devices<small>Layout and margins match. Speed, memory and touch only show on the real thing.</small></li></ul></div>
-  <div class="sec"><h2>How it stays right</h2><ul class="ls"><li>Live is copied from GitHub<small>v${E(D.live.v)}, released ${day(D.live.d)}.${D.live.on && D.live.on !== D.live.v ? ' The live link was still showing v' + E(D.live.on) + ' when this was built.' : ''}</small></li><li>Not released is every open change that fits on top of it<small>A change moves to Released by itself once it is live and the hub is published again.</small></li><li>This list is worked out each time<small>By comparing the live app’s files with the ones here. Last built ${day(D.built)}.</small></li></ul></div>`;
+  $('#about').innerHTML = `<h1>What this demo leaves out</h1><p class="lead">A hub like this one holds 512 files and 256 MB, and the app is bigger than that. Everything below works on the GitHub link.</p>${strip()}
+  <div class="sec"><ul class="ls">${D.missing.map(m => `<li class="k">${/^(Nothing is missing|You are always)/.test(m.s) ? st8('todo', 'Nothing missing on screen') : st8('bad', 'Missing in the demo')}<span>${E(m.t)}</span><span class="v">${many(m.n, 'file')}, ${mb(m.b)}</span><small>${E(m.s)}</small></li>`).join('')}</ul></div>
+  <div class="sec"><h2>${I('demo')}Also different here</h2><ul class="ls"><li>No offline downloads and no notifications<small>The demo always needs a connection.</small></li><li>A practice account<small>You are signed in as a practice owner. Nothing you do in the demo reaches real accounts.</small></li><li>Device sizes are drawn, not real devices<small>The iPhone Duo closed and sideways is an estimate. Layout and margins match. Speed, memory and touch only show on the real thing.</small></li></ul></div>
+  <div class="sec"><h2>${I('shield')}How it stays right</h2><ul class="ls"><li>GitHub link is a copy of what reps get<small>v${E(D.live.v)}, released ${day(D.live.d)}.${D.live.on && D.live.on !== D.live.v ? ' The GitHub link was still showing v' + E(D.live.on) + ' when this was built.' : ''}</small></li><li>Not published is that app plus everything done since<small>A change moves over by itself once it is published and the hub is updated.</small></li><li>${DB ? 'Badges, checks and answers follow your account' : 'Badges are kept on this device only'}<small>${DB ? 'Open a page on your MacBook and its badge clears on your iPad too.' : 'Open the hub on claude.ai while signed in, and they follow you to every device.'}</small></li><li>What’s new writes itself<small>Each update compares the hub with the one before and lists what is different.</small></li><li>On an iPad, side by side runs fewer apps at once<small>Fast Pitch two, Fast Recruit three, Dashboard four, so the iPad does not run out of memory. The others open with a tap. A computer runs all four.</small></li><li>This list is worked out each time<small>By comparing the live app’s files with the ones here. Last built ${day(D.built)}.</small></li></ul></div>`;
 }
 (async () => {
   const get = async (f, d) => { try { const r = await fetch('hub/' + f); if (!r.ok) throw 0; return await r.json(); } catch (e) { if (d === undefined) throw e; return d; } };
-  try { [D, TK, LOG, P] = await Promise.all([get('data.json'), get('tasks.json'), get('log.json', { log: [] }).then(l => l.log), get('private.json', P)]); }
+  try { [D, TK, Q, P] = await Promise.all([get('data.json'), get('tasks.json'), get('decisions.json').then(q => q.decisions), get('private.json', P)]); }
   catch (e) { $('#about').classList.add('on'); $('#about').innerHTML = '<h1>The hub could not load</h1><p class="lead">Check your connection, then open it again.</p>'; return; }
-  document.body.classList.toggle('shut', byHand); tasks(); changes(); pack(); plans(); about(); bar(); open(location.hash.slice(1) || ls.g('page', 'demo')); connect();
+  document.body.classList.toggle('shut', byHand); tasks(); decide(); changes(); pack(); plans(); about(); bar(); open(location.hash.slice(1) || ls.g('page', 'demo')); connect();
 })();
 }
 </script>

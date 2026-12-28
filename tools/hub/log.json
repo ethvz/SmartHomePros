@@ -1,11 +1,65 @@
 {
- "about": "What is new in the hub, newest first. p = the page it is on.",
+ "about": "What changed in the hub itself, newest first: d, p = the page it is on, t, s. The build stops if the hub's page changed and nothing was added here. What changed in the app is added by the build (news.json).",
  "log": [
   {
    "d": "2026-12-28",
+   "p": "tasks",
+   "t": "Three lists",
+   "s": "Needs your attention is what Claude finds. Recommended is what good apps have and this one does not. Wish list is yours to fill in. Finished work sits under Done."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "tasks",
+   "t": "Each task explains the gap",
+   "s": "Where the app is, where it should be, what it takes, why it matters and who asked. Tasks check themselves off when there is proof."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "tasks",
+   "t": "Colors that mean something",
+   "s": "Green is done, yellow is waiting or almost done, red is a problem or missing, gray is not started."
+  },
+  {
+   "d": "2026-12-28",
    "p": "demo",
-   "t": "One demo, three versions",
-   "s": "Switch between what is live, what is not released and the last package handed over. You stay on the same page of the app."
+   "t": "Side by side has its own button",
+   "s": "Compare two or three versions, or one version on up to four screens."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Side by side moves together",
+   "s": "Menus, pop-ups and scrolling follow in every copy, matched by section. Something a version does not have stays where it is."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "New names for the versions",
+   "s": "The last package, the GitHub link and Not published, from oldest to newest."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Pick a device, then turn it",
+   "s": "The list shows devices only. Buttons beside the screen rotate it and open or close the Duo. Laptop and desktop sizes are new."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "decide",
+   "t": "A page for your decisions",
+   "s": "Pick an answer here or in the project chat."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "Not published",
+   "s": "What is done and not on the GitHub link yet."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "about",
+   "t": "Badges and what’s new",
+   "s": "A badge shows on each page with something you have not read. It clears when you open the page, on every device."
   },
   {
    "d": "2026-12-28",
@@ -17,13 +71,13 @@
    "d": "2026-12-28",
    "p": "tasks",
    "t": "The task list",
-   "s": "A task shows done only with proof: live, and checked by you on a real device."
+   "s": "Everything that has to get done, so nothing is missed."
   },
   {
    "d": "2026-12-28",
    "p": "changes",
-   "t": "Released and not released",
-   "s": "Built from GitHub each time the hub is published, so it cannot fall behind by hand."
+   "t": "What is published and what is not",
+   "s": "Built from GitHub each time the hub is updated, so it cannot fall behind by hand."
   },
   {
    "d": "2026-12-28",
