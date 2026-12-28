@@ -39,8 +39,9 @@ OWNER = WORK / 'owner'   # plans, decisions and their news: never a file of the 
 OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
 BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-suzapb', 'Desktop version'))   # shown in the demo before they are live
-# pull requests that are only for the GitHub link: Ethan keeps the unreleased pages in Not published (2026-12-28)
-LINK_ONLY = {484: 'Only for the GitHub link: it hides unreleased pages there. Not published keeps them.'}
+# open pull requests the demo leaves out, and why
+LEAVE_OUT = {484: 'Only for the GitHub link: it hides unreleased pages there. Not published keeps them.',
+             485: 'Waits for its database step. Until then its pages could come up empty here.'}
 LIVE_URL = 'https://ethvz.github.io/SmartHomePros/'
 TEXT = ('.html', '.js', '.css', '.json', '.webmanifest')
 PAGES = ('index.html', 'pitch/index.html', 'recruit/index.html')
@@ -231,7 +232,7 @@ def build_next(live, warn):
             item['why'] = 'It changes offline downloads, which the demo does not have.' if off else 'Nothing to see in the app: it changes tools or notes.'
             if off: item['a'] = ['Offline downloads']
             continue
-        why = LINK_ONLY.get(p['number']) or merge(d, ref)
+        why = LEAVE_OUT.get(p['number']) or merge(d, ref)
         if why: item['why'] = why; continue
         item['shown'] = True; refs.append(ref)
     if any(i['shown'] for i in out):

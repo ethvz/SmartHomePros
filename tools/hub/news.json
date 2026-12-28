@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "b6b1828824f2",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Devices look like the real ones",
+   "s": "Each border, corner, side button and hinge follows Xcode's simulator. The laptop and desktop show a Mac window with its three buttons."
+  },
+  {
+   "k": "67cf4f33d0a2",
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "1 change done, not published",
+   "s": "Contacts and pay scale pages load from the account."
+  },
+  {
    "k": "036d2640d0da",
    "d": "2026-12-28",
    "p": "demo",
@@ -300,7 +314,8 @@
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
    "480": "SHP Design Hub: build tools and artifact sync",
    "483": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)",
-   "484": "Take unreleased and placeholder pages off the live app"
+   "484": "Take unreleased and placeholder pages off the live app",
+   "485": "Contacts and pay scale pages load from the account"
   },
   "since": [
    "a565e76a",
@@ -506,8 +521,9 @@
    "Contact cards",
    "Page feedback"
   ],
-  "page": "9ab86e639bb6",
+  "page": "3a3364f6920a",
   "log": [
+   "b6b1828824f2",
    "036d2640d0da",
    "8af35a93e436",
    "5660db6ebf99",

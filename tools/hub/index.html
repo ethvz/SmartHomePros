@@ -62,7 +62,7 @@ body.demo #nav{--gl:light-dark(rgba(255,255,255,.76),rgba(21,21,21,.76));--dim:l
 .sel{position:relative;display:flex;align-items:center}.sel select{appearance:none;-webkit-appearance:none;height:48px;border:0;border-radius:24px;background:var(--in);padding:0 36px 0 18px;font-size:16px;font-weight:500}.sel::after,.dd::after{content:'';width:7px;height:7px;border:solid var(--dim);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);pointer-events:none}.sel::after{position:absolute;right:17px}
 .sel select:disabled{opacity:1;color:color-mix(in srgb,var(--ink) 45%,transparent)}.sel:has(:disabled)::after{opacity:.45}.sel option{background:var(--card);color:var(--ink)}.dd{min-height:48px;border-radius:24px;gap:10px}.b.dd{font-weight:500}.dd.go::after{border-color:#000}
 .ib{width:48px;height:48px;border-radius:50%;background:var(--in);display:grid;place-items:center}.ib[aria-pressed=true]{background:var(--go);color:#000}.ib:disabled{opacity:.35;cursor:default}.ib[hidden]{display:none}
-#stage{position:absolute;inset:0;overflow:hidden;overscroll-behavior:none;touch-action:none;cursor:grab}#fit{position:absolute;left:0;top:0;transform-origin:0 0}.fill #stage{cursor:auto;touch-action:auto}.drag,.drag *{cursor:grabbing!important}.drag iframe{pointer-events:none}.dev{cursor:auto}.dev.held{z-index:2}.dev.held .bez{box-shadow:0 16px 40px rgba(0,0,0,.35)}.dev.over .bez{background:var(--go)}
+#stage{position:absolute;inset:0;overflow:hidden;overscroll-behavior:none;touch-action:none;cursor:grab}#fit{position:absolute;left:0;top:0;transform-origin:0 0}.fill #stage{cursor:auto;touch-action:auto}.drag,.drag *{cursor:grabbing!important}.drag iframe{pointer-events:none}.dev{cursor:auto}.dev.held{z-index:2}.dev.held .frm{filter:drop-shadow(0 14px 22px rgba(0,0,0,.35))}.dev.over .frm .bd{fill:var(--go)}
 #lists{position:absolute;z-index:3;right:max(16px,env(safe-area-inset-right,0px));top:var(--T,170px);bottom:72px;width:330px;max-width:calc(100% - 32px);display:none;gap:10px;flex-direction:column;pointer-events:none}.lists #lists{display:flex}.lb2{pointer-events:auto;border-radius:20px;display:flex;flex-direction:column;overflow:hidden;flex:0 0 auto;--in:var(--gs)}.lb2.on{flex:0 1 auto;min-height:120px}.lb2.on:first-child{flex-shrink:0;max-height:50%}
 .lb2>button{flex:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 16px;font-weight:700;font-size:15px;line-height:1.2;width:100%}.lb2>button b{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--dim)}.lb2>button svg{width:16px;height:16px;transition:transform .2s;color:var(--dim)}.lb2.on>button svg{transform:rotate(180deg)}
 .lb2 .in{overflow:auto;overscroll-behavior:contain;padding:0 8px 10px}.lb2:not(.on) .in{display:none}.lb2 h4{margin:12px 8px 4px;font-size:13px;font-weight:500;color:var(--dim);display:flex;align-items:center;gap:7px}.lb2 h4 svg{width:15px;height:15px}.lb2 p{margin:4px 8px 8px;font-size:14px;color:var(--dim)}
@@ -70,8 +70,8 @@ body.demo #nav{--gl:light-dark(rgba(255,255,255,.76),rgba(21,21,21,.76));--dim:l
 @media (max-width:599px){#lists{left:12px;right:12px;width:auto;max-width:none}.pair{display:none!important}}
 .fill #stage{top:var(--T,0px)}.fill #fit{margin:0;width:100%;height:100%}
 .dev{position:absolute}.fill .dev{inset:0}
-.bez{background:#1b1d1c;padding:9px;display:inline-block;vertical-align:top}.scr{position:relative;overflow:hidden;background:#000}.scr iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#000}
-.fill .bez{padding:0;background:none;display:block;height:100%}.fill .scr{width:100%!important;height:100%!important;border-radius:0!important}
+.bez{display:block;position:relative}.frm .bd{fill:#4a4c50}.frm{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.scr{position:relative;overflow:hidden;background:#000}.scr iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#000}
+.fill .bez{padding:0!important;height:100%}.fill .frm{display:none}.fill .scr{width:100%!important;height:100%!important;border-radius:0!important}
 #sw{-webkit-user-select:none;user-select:none;position:absolute;inset:0}#heads{position:absolute;inset:0;pointer-events:none;overflow:hidden}.fill #heads{display:none}.hd{position:absolute;width:46px;display:grid;gap:4px;transform-origin:0 0}.tt,.nm{transform-origin:0 0}.tt{position:absolute;touch-action:none;height:32px;display:flex;align-items:center;pointer-events:auto}.tt button{height:32px;border-radius:16px;position:relative;display:flex;align-items:center;font-size:14px;font-weight:500;color:var(--ink)}.tt button::after{content:"";position:absolute;inset:-6px 0}.tt [data-tt]{gap:4px;padding:0 6px 0 10px;min-width:0}.tt [data-tt] span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tt svg{width:16px;height:16px;flex:none}.tt [data-tx]{margin-left:auto;width:32px;justify-content:center;color:var(--dim)}@media (hover:hover){.tt button:hover{background:var(--card)}}
 #ttm{position:fixed;z-index:43;display:none;gap:2px;min-width:200px;padding:6px;border-radius:22px;background:var(--card);box-shadow:0 18px 60px rgba(0,0,0,.35)}#ttm.on{display:grid}#ttm button{min-height:44px;padding:0 14px;border-radius:16px;text-align:left;font-weight:500}#ttm button[aria-pressed=true]{background:var(--ink);color:var(--bg)}@media (hover:hover){#ttm button:not([aria-pressed=true]):hover{background:var(--in)}}
 #tools{position:absolute;left:16px;right:16px;bottom:16px;display:flex;gap:8px;justify-content:center;pointer-events:none}#tools>*{pointer-events:auto;flex:none}#tools:has(#same:not([hidden]))::after{content:"";flex:none;width:var(--tw,192px)}#tools .b{min-height:48px;padding:0 16px;gap:8px}#tools .b:disabled{color:color-mix(in srgb,var(--ink) 45%,transparent);cursor:default}#same button{min-height:40px;padding:0 14px}#zoom{position:absolute;right:16px;bottom:16px;display:flex;padding:0 4px;height:48px;border-radius:24px}#zoom button{width:52px;height:48px;border-radius:20px;display:grid;align-content:center;justify-items:center;font-size:11px;line-height:13px;color:var(--dim)}#zoom #zf{width:60px}#zoom b{font-size:14px;line-height:20px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}#zoom svg{width:20px;height:20px;color:var(--ink)}#zoom button:disabled>*{opacity:.4}#tools[hidden],#zoom[hidden],#tools [hidden],.fs #tools,.fs #zoom{display:none}
@@ -213,12 +213,36 @@ const DEV = [
 /* mm = the real size of one point, from the makers' screen specs (inches and pixels), so devices stand beside each other at their true size. bar = the parts iOS draws over the app, see ios().
    iPhone Duo: closed and open sizes as Ethan's own Duo reports them (tools/guards.py). Its clock column is 84 points wide on the right */
 const SPEC = {
-  ip: { w: 393, h: 852, s: [59, 0, 34, 0], ua: 'i', kind: 'phone', scr: [393, 852], r: 55, mm: .1657, bar: 'ip' }, ip_side: { w: 852, h: 393, s: [0, 59, 21, 59], ua: 'i', kind: 'phone', scr: [393, 852], r: 55, mm: .1657, bar: 'ips' },
+  ip: { w: 402, h: 874, s: [62, 0, 34, 0], ua: 'i', kind: 'phone', scr: [402, 874], r: 55, mm: .1657, bar: 'ip' }, ip_side: { w: 874, h: 402, s: [0, 62, 21, 62], ua: 'i', kind: 'phone', scr: [402, 874], r: 55, mm: .1657, bar: 'ips' },
   duo: { w: 466, h: 678, s: [0, 84, 34, 0], ua: 'i', kind: 'phone', scr: [466, 678], r: 46, mm: .1657, bar: 'col' }, duo_side: { w: 678, h: 466, s: [0, 84, 21, 0], ua: 'i', kind: 'phone', scr: [466, 678], r: 46, mm: .1657, bar: 'col' },   /* (closed and sideways: an estimate, never seen on a real one) */
   duo_open: { w: 604, h: 859, s: [62, 0, 20, 0], ua: 'i', kind: 'tablet', scr: [466, 678], r: 36, mm: .1836, bar: 'band' }, duo_open_side: { w: 859, h: 604, s: [0, 84, 20, 0], ua: 'i', kind: 'tablet', scr: [466, 678], r: 36, mm: .1836, bar: 'cols' },
   pad: { w: 820, h: 1180, s: [24, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [820, 1180], r: 18, mm: .1924, bar: 'pad' }, pad_side: { w: 1180, h: 820, s: [24, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [820, 1180], r: 18, mm: .1924, bar: 'pad' },
   pro: { w: 1032, h: 1376, s: [24, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [1032, 1376], r: 18, mm: .1924, bar: 'pad' }, pro_side: { w: 1376, h: 1032, s: [24, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [1032, 1376], r: 18, mm: .1924, bar: 'pad' },
   mac: { w: 1440, h: 860, s: [0, 0, 0, 0], ua: 'm', kind: 'tablet', scr: [1440, 900], r: 8, mm: .2111 }, mac2: { w: 1920, h: 1080, s: [0, 0, 0, 0], ua: 'm', kind: 'tablet', scr: [1920, 1200], r: 8, mm: .2767 }, fill: {} };
+/* the device around the screen, upright, in the same points: b = border (top, right, bottom, left), R = outer corners and r = the screen's (top left, then clockwise),
+   btn = side buttons [edge, distance from the top or left, length]. Read from Xcode's simulator for each model and drawn here from scratch; the iPads' borders are
+   from Apple's body sizes. Sideways is the same body turned a quarter to the left (the open Duo: to the right, which is how it unfolds). The Duo closed has its hinge down the left */
+const BODY = {
+  ip: { b: [15, 15, 15, 15], R: [77, 77, 77, 77], r: [62, 62, 62, 62], btn: [['l', 160, 34], ['l', 221, 64], ['l', 300, 64], ['r', 262, 101]] },
+  duo: { b: [14, 22, 14, 26], R: [3, 74, 74, 3], r: [8, 59, 59, 8], btn: [['t', 236, 66], ['t', 316, 66], ['r', 202, 113]], spine: 10 },
+  duo_open: { b: [16, 16, 16, 16], R: [66, 66, 66, 66], r: [50, 50, 50, 50], btn: [['l', 110, 60], ['l', 181, 60], ['t', 189, 103]], fold: 1, cw: 1 },
+  pad: { b: [54, 54, 54, 54], R: [72, 72, 72, 72], r: [18, 18, 18, 18], btn: [['r', 120, 52], ['r', 182, 52], ['t', 755, 89]], eye: 1 },
+  pro: { b: [44, 44, 44, 44], R: [74, 74, 74, 74], r: [30, 30, 30, 30], btn: [['r', 100, 52], ['r', 163, 52], ['t', 983, 63]], eye: 1 },
+  mac: { b: [30, 26, 50, 26], R: [28, 28, 12, 12], r: [10, 10, 10, 10], btn: [], base: 24, win: 32 }, mac2: { b: [22, 22, 22, 22], R: [20, 20, 20, 20], r: [10, 10, 10, 10], btn: [], win: 32 } };
+for (const k in SPEC) { const z = SPEC[k], side = /_side$/.test(k), g = BODY[k.replace(/_side$/, '')]; if (!g) continue; const t = a => side ? g.cw ? [a[3], a[0], a[1], a[2]] : [a[1], a[2], a[3], a[0]] : a; z.g = g; z.side = side; z.r = t(g.r); z.b = t(g.b).slice(); if (g.win) { z.b[0] += g.win; z.r = [0, 0, z.r[2], z.r[3]]; } z.W = z.w + z.b[1] + z.b[3]; z.H = z.h + z.b[0] + z.b[2]; }
+const round4 = (x, y, w, h, [a, b, c, d]) => `M${x + a} ${y}H${x + w - b}a${b} ${b} 0 0 1 ${b} ${b}V${y + h - c}a${c} ${c} 0 0 1 ${-c} ${c}H${x + d}a${d} ${d} 0 0 1 ${-d} ${-d}V${y + a}a${a} ${a} 0 0 1 ${a} ${-a}z`;
+function frame(z) {
+  if (!z.g) return ''; const g = z.g, W = z.side ? z.H : z.W, H = z.side ? z.W : z.H, x = g.spine || 0, less = (R, n) => R.map(v => Math.max(1, v - n));
+  let o = g.btn.map(([e, p, n]) => e === 't' ? `<rect class="bd" x="${p}" y="-3" width="${n}" height="8" rx="2"/>` : `<rect class="bd" x="${e === 'l' ? -3 : W - 5}" y="${p}" width="8" height="${n}" rx="2"/>`).join('');
+  if (g.spine) o += `<rect class="bd" y="3" width="${x + 4}" height="${H - 6}" rx="4"/><rect x="${x - 1}" y="3" width="1" height="${H - 6}" fill="#000"/>`;
+  o += `<path class="bd" d="${round4(x, 0, W - x, H, g.R)}"/>`;
+  if (g.base) o += `<path fill="#08090a" d="${round4(4, 4, W - 8, H - g.base - 6, [24, 24, 3, 3])}"/><path fill="#000" fill-opacity=".35" d="M${W / 2 - 90} ${H - g.base}h180a10 10 0 0 1 -10 9h-160a10 10 0 0 1 -10 -9z"/>`;
+  else o += `<path fill="#08090a" d="${round4(x + 4, 4, W - x - 8, H - 8, less(g.R, 4))}"/>`;
+  if (g.eye) o += `<circle cx="${W - g.b[1] / 2}" cy="${H / 2}" r="5" fill="#1a2030"/><circle cx="${W - g.b[1] / 2}" cy="${H / 2}" r="2" fill="#33415c"/>`;
+  if (g.fold) o += `<path d="M0 ${H / 2}h14M${W - 14} ${H / 2}h14" stroke="#77797d" stroke-width="2"/>`;
+  if (g.win) { const l = g.b[3], t = g.b[0], w = z.w, m = t + g.win / 2; o += `<circle cx="${W / 2}" cy="${t / 2 + 1}" r="3" fill="#1f2638"/><path fill="#2a2a2c" d="${round4(l, t, w, g.win + 1, [10, 10, 0, 0]).replace(/a0 0 0 0 1 -?0 -?0/g, '')}"/>` + ['#ff5f57', '#febc2e', '#28c840'].map((c, i) => `<circle cx="${l + 16 + i * 23}" cy="${m}" r="7" fill="${c}"/>`).join('') + `<text x="${l + w / 2}" y="${m + 4.5}" font-family="-apple-system,'SF Pro Text',system-ui,'Helvetica Neue',sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#d6d6d8">Smart Home Pros</text>`; }
+  return `<svg class="frm" viewBox="0 0 ${z.W} ${z.H}" preserveAspectRatio="none" aria-hidden="true"><g${z.side ? ` transform="matrix(${g.cw ? `0 1 -1 0 ${H} 0` : `0 -1 1 0 0 ${W}`})"` : ''}>${o}</g></svg>`;
+}
 /* the clock, signal, battery, camera and home bar as iOS draws them, in the device's own points. Also drawn into flag pictures */
 function ios(z) {
   if (!z.bar) return ''; const W = z.w, H = z.h, b = z.bar, d = new Date(), h12 = d.getHours() % 12 || 12, tm = h12 + ':' + String(d.getMinutes()).padStart(2, '0');
@@ -353,7 +377,7 @@ function build() {
   size(); const go = i => { if (me !== seq || i >= Math.min(frames.length, cap(at.app))) return; let on = false; const nx = () => { if (!on) { on = true; go(i + 1); } }; run(frames[i]); frames[i].el.addEventListener('load', () => setTimeout(nx, 250), { once: true }); setTimeout(nx, 5000); }; go(0);
 }
 /* what iOS draws over the app, and the layer a flag's spot is picked on */
-function dress(f) { $$('.ios,.pk', f.sc).forEach(x => x.remove()); f.sc.insertAdjacentHTML('beforeend', `<div class="ios">${f.z.k === 'fill' ? '' : ios(f.z)}</div><div class="pk"><i></i></div>`); }
+function dress(f) { $$('.ios,.pk', f.sc).forEach(x => x.remove()); $('.frm', f.d)?.remove(); $('.bez', f.d).insertAdjacentHTML('afterbegin', frame(f.z)); f.sc.insertAdjacentHTML('beforeend', `<div class="ios">${f.z.k === 'fill' ? '' : ios(f.z)}</div><div class="pk"><i></i></div>`); }
 /* each screen's name and its small buttons. Flag comes first because every device has it, the Duo's own button last, so none changes place when another device is picked */
 const GUT = 8;
 const TB = { fold: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M9 12H6M15 12h3M7.4 10.4L5.8 12l1.6 1.6M16.6 10.4l1.6 1.6-1.6 1.6"/>', shutd: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M5.8 12h3M18.2 12h-3M7.4 10.4L9 12l-1.6 1.6M16.6 10.4L15 12l1.6 1.6"/>', turn: '<path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v4.6h-4.6"/>' };
@@ -410,12 +434,12 @@ addEventListener('pagehide', () => ls.s('busy', 0)); document.addEventListener('
    Different devices are drawn at one scale, their real size beside each other, or all at the same height (the switch under them).
    FREE = they were moved by hand: u is the scale, each entry in S.zs keeps its own place in p, W and H the room there was */
 let SAME = ls.g('same', false), FREE = ls.g('free', null), laid = null; const mixed = () => cmp() === 's', free = () => mixed() && FREE;
-const TITLE = 178, BEZ = 18, SIDEB = 46, STEP = 52, MARG = 16, SPACE = GUT + SIDEB + MARG, WIDEST = 120, FEET = 72;
+const TITLE = 178, SIDEB = 46, STEP = 52, MARG = 16, SPACE = GUT + SIDEB + MARG, WIDEST = 120, FEET = 72;
 let TOP = 0; const VH = () => $('#stage').clientHeight - TOP;   /* the devices are laid out in the room between the bars, and may be moved or zoomed under them */
-const UNIT = () => frames.map(f => mixed() ? SAME ? 1 / f.z.h : f.z.mm : 1), tools = f => (f.e.o ? f.e.k === 'duo' ? 3 : 2 : 1) * STEP;
+const UNIT = () => frames.map(f => mixed() ? SAME ? 1 / f.z.H : f.z.mm : 1), tools = f => (f.e.o ? f.e.k === 'duo' ? 3 : 2 : 1) * STEP;
 function places(W, H) {
   const n = frames.length, m = cmp(), head = m ? 46 : 32, U = UNIT(), most = Math.min(...U.map(u => 1.5 / u)), tail = GUT + SIDEB; let best = null;
-  const lay = (R, u) => { const w = frames.map((f, i) => f.z.w * U[i] * u + BEZ), t = frames.map((f, i) => Math.max(f.z.h * U[i] * u + BEZ, tools(f))); let gap = m ? Math.max(SPACE, ...w.map(x => TITLE + MARG - x)) : 0;
+  const lay = (R, u) => { const w = frames.map((f, i) => f.z.W * U[i] * u), t = frames.map((f, i) => Math.max(f.z.H * U[i] * u, tools(f))); let gap = m ? Math.max(SPACE, ...w.map(x => TITLE + MARG - x)) : 0;
     const end = r => { const x = w[r[r.length - 1]]; return Math.max(x, m ? TITLE : 0) - x + tail; }, need = R.map(r => r.reduce((a, i) => a + w[i], 0) + 2 * end(r)), high = R.map(r => Math.max(...r.map(i => t[i])) + head), ok = R.every((r, q) => need[q] + gap * (r.length - 1) + 12 <= W) && high.reduce((a, x) => a + x, 0) + 12 * (R.length - 1) + 10 <= H;
     return { w, t, gap, need, high, ok, R, u }; };
   for (let b = 0; b < 1 << (n - 1); b++) {
@@ -446,7 +470,7 @@ function look() {
   const st = $('#stage'), W = st.clientWidth, H = VH();
   /* some of a device always stays in view */
   if (!cam.auto) { let m = null; for (const f of frames) { const l = cam.x + f.x * cam.s, t = cam.y + f.y * cam.s, w = f.bw * cam.s, h = f.bh * cam.s, a = Math.min(90, w), b = Math.min(90, h), dx = l + w < a ? a - l - w : l > W - a ? W - a - l : 0, dy = t + h < b ? b - t - h : t > H - FEET - b ? H - FEET - b - t : 0, d = Math.hypot(dx, dy); if (!m || d < m[2]) m = [dx, dy, d]; } if (m) { cam.x += m[0]; cam.y += m[1]; } }
-  $('#fit').style.transform = `translate(${cam.x}px,${cam.y + TOP}px) scale(${cam.s})`; const q = cam.s / cam.F; $('#zf b').textContent = Math.round(q * 100) + '%'; $('#zo').disabled = q < .41; $('#zi').disabled = q > 5.99; closeTitle(); hold();
+  const fm = `translate(${cam.x}px,${cam.y + TOP}px) scale(${cam.s})`; if (cam.was !== fm) { cam.was = $('#fit').style.transform = fm; closeTitle(); } const q = cam.s / cam.F; $('#zf b').textContent = Math.round(q * 100) + '%'; $('#zo').disabled = q < .41; $('#zi').disabled = q > 5.99; hold();
 }
 let glide = 0; const calm = matchMedia('(prefers-reduced-motion:reduce)');
 function camFit(soft) {
@@ -496,20 +520,20 @@ function align() { FREE = null; S.zs.forEach(e => delete e.p); ls.s('free', null
 function size(still) {
   if (cur !== 'demo' || !frames.length) return; const st = $('#stage'), fill = $('#demo').classList.contains('fill'), fit = $('#fit'), m = cmp(); $('#zoom').hidden = fill; $('#tools').hidden = fill || !m; $('#same').hidden = !mixed(); $('#al').hidden = !mixed(); $('#al').disabled = !free(); $('#more').disabled = frames.length >= (m === 'v' ? VK.length : 4);
   const o = $('#over'), bb = $('#bar'); TOP = Math.round(o.offsetTop + bb.offsetTop + bb.offsetHeight); $('#demo').style.setProperty('--T', TOP + 'px'); $('#tools').style.setProperty('--tw', ($('#al').offsetWidth + $('#more').offsetWidth + 8) + 'px');
-  if (fill) { fit.style.transform = ''; frames.forEach(f => { f.d.style.cssText = ''; f.k = 1; if (f.el) Object.assign(f.el.style, { width: '100%', height: '100%', transform: '' }); }); return; }
+  if (fill) { fit.style.transform = cam.was = ''; frames.forEach(f => { f.d.style.cssText = ''; f.k = 1; if (f.el) Object.assign(f.el.style, { width: '100%', height: '100%', transform: '' }); }); return; }
   const W = st.clientWidth, H = VH(), U = UNIT(); let u;
-  if (free()) { if (FREE.same !== SAME) { const was = f => FREE.same ? 1 : f.z.h * f.z.mm, now = f => SAME ? 1 : f.z.h * f.z.mm, sum = g => frames.reduce((a, f) => a + g(f), 0); FREE.u *= sum(was) / sum(now); FREE.same = SAME; } u = FREE.u; }
+  if (free()) { if (FREE.same !== SAME) { const was = f => FREE.same ? 1 : f.z.H * f.z.mm, now = f => SAME ? 1 : f.z.H * f.z.mm, sum = g => frames.reduce((a, f) => a + g(f), 0); FREE.u *= sum(was) / sum(now); FREE.same = SAME; } u = FREE.u; }
   else { laid = places(W, H - FEET); u = laid.u; }
-  frames.forEach((f, i) => { f.k = U[i] * u; f.bw = f.z.w * f.k + BEZ; f.bh = f.z.h * f.k + BEZ; });
+  frames.forEach((f, i) => { f.k = U[i] * u; f.bw = f.z.W * f.k; f.bh = f.z.H * f.k; });
   if (free()) {   /* where they were dropped, then all of it made smaller or bigger to suit the window. Only a drop changes what is kept, so nothing creeps */
     frames.forEach((f, i) => { const p = S.zs[i].p; if (p) [f.x, f.y] = p; }); const at0 = frames.map((_, i) => i).filter(i => S.zs[i].p);
     frames.forEach((f, i) => { if (S.zs[i].p) return; const L = at0.map(j => foot(j)), x0 = Math.min(...L.map(o => o.x)), x1 = Math.max(...L.map(o => o.x + o.w)) + MARG, y0 = Math.min(...L.map(o => o.y)), y1 = Math.max(...L.map(o => o.y + o.h)) + MARG, me = foot(i, 0, 0), side = Math.min(W / (x1 + me.w - x0), H / Math.max(y1 - y0, me.h)), below = Math.min(W / Math.max(x1 - x0, me.w), H / (y1 + me.h - y0));
       [f.x, f.y] = side >= below ? [x1, y0 + 40] : [x0, y1 + 40]; S.zs[i].p = [f.x, f.y]; at0.push(i); });
-    spread(FREE.a ?? -1); for (let n = 0; n < 12; n++) { const s = fitted(W, H).s; if (Math.abs(s - 1) < .004) break; u *= s; frames.forEach((f, i) => { f.x *= s; f.y *= s; f.k = U[i] * u; f.bw = f.z.w * f.k + BEZ; f.bh = f.z.h * f.k + BEZ; }); spread(FREE.a ?? -1); } keepAt(); }
+    spread(FREE.a ?? -1); for (let n = 0; n < 12; n++) { const s = fitted(W, H).s; if (Math.abs(s - 1) < .004) break; u *= s; frames.forEach((f, i) => { f.x *= s; f.y *= s; f.k = U[i] * u; f.bw = f.z.W * f.k; f.bh = f.z.H * f.k; }); spread(FREE.a ?? -1); } keepAt(); }
   else { const B = laid, wide = B.R.map(r => r.reduce((a, i) => a + frames[i].bw, 0) + B.gap * (r.length - 1)), tall = B.R.map(r => Math.max(...r.map(i => Math.max(frames[i].bh, B.t[i]))) + B.head), TH = tall.reduce((a, x) => a + x, 0) + 12 * (B.R.length - 1); let y = Math.max(2, (H - FEET - TH) / 2);
     B.R.forEach((r, q) => { let x = (W - wide[q]) / 2; r.forEach(i => { frames[i].x = x; frames[i].y = y + B.head; x += frames[i].bw + B.gap; }); y += tall[q] + 12; }); }
   scaleU = u; frames.forEach((f, i) => { const z = f.z, c = f.k; f.d.dataset.i = i; Object.assign(f.d.style, { left: f.x + 'px', top: f.y + 'px', width: f.bw + 'px' });
-    Object.assign(f.sc.style, { width: z.w * c + 'px', height: z.h * c + 'px', borderRadius: z.r * c + 'px' }); f.sc.parentNode.style.borderRadius = z.r * c + 9 + 'px'; if (f.el) Object.assign(f.el.style, { width: z.w + 'px', height: z.h + 'px', transform: 'scale(' + c + ')' }); });
+    Object.assign(f.sc.style, { width: z.w * c + 'px', height: z.h * c + 'px', borderRadius: z.r.map(v => v * c + 'px').join(' ') }); f.sc.parentNode.style.padding = z.b.map(v => v * c + 'px').join(' '); if (f.el) Object.assign(f.el.style, { width: z.w + 'px', height: z.h + 'px', transform: 'scale(' + c + ')' }); });
   heads(); if (cam.auto && !still) camFit(); else { cam.F = fitted(W, H).s; look(); } if (FL) spotAt();
 }
 /* ---- flag a screen: a comment and a spot if you like, then Submit. The picture is taken from what is showing (hub/shot.js) and joins the flag a moment later ---- */
