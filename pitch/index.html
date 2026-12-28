@@ -8267,6 +8267,10 @@ html:not(.pp) #stage:not(.phl) #screen:has(:is(#p-ocp,#p-dbcp,#p-hub,#p-therm,#p
 html.pp #pEb,#stage.phl #pEb{display:none}
 html .lpage>#pEb{width:auto!important;height:auto!important;margin:0!important;padding:0!important;opacity:0;scroll-snap-align:none!important}
 html .lpage>#pEb.on{opacity:1}
+/* pale photos (Smart Hub, Chime Extender, Thermostat, Installation): green washed out, so the page name is white on a soft shade (nightly design sweep 2026-12-28) */
+#p-hub #pEb,#p-prod:has(.lhero img[src*="chime3"]) #pEb,#p-therm .lhero .lh-txt .eb,#p-install .lh-txt .eb{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 14px rgba(0,0,0,.5)}
+html:not(.pp):not(.ipp) #stage:not(.phl) #hbScroll>[data-t=hero]::before{content:"";position:absolute;left:calc(-1*var(--gx,0px));width:var(--W,1376px);top:0;height:280px;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.44) 0,rgba(0,0,0,.3) 40%,rgba(0,0,0,0))}
+html:is(.pp,.ipp) #screen:has(#p-monitoring.on) #gTitle span{opacity:0}   /* (its photo is bright there, and the page has its own label by the headline) */
 </style>
 <script>
 /* product-name eyebrow: sits once at the top of the product page, right above the first section's headline (or in the header slot

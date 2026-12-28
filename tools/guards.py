@@ -4027,6 +4027,15 @@ def pitch_rebuilt_pages_stay_live_pieces(page):
     return page.evaluate("() => { const p = document.getElementById('p-military'); return p.querySelector('img.full') ? 'Military is a full-page picture again' : p.querySelectorAll('.mlt').length !== 14 ? 'Military policy or questions are missing' : null; }")
 
 
+@guard('ipad')
+def page_names_read_on_pale_photos(page):
+    """Fast Pitch Smart Hub, Chime Extender, Thermostat, Installation: the green page name washed out on the pale photo (nightly design sweep 2026-12-28)"""
+    for go, sel in (('hub', '#p-hub #pEb'), ('chime', '#p-prod #pEb'), ('therm', '#p-therm .lhero .lh-txt .eb'), ('install', '#p-install .lh-txt .eb')):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(4000)
+        c = page.evaluate("s => { const e = document.querySelector(s); return e ? getComputedStyle(e).color : 'missing'; }", sel)
+        if c != 'rgb(255, 255, 255)': return f'{go}: the page name is {c}'
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
