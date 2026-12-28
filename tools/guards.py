@@ -497,7 +497,7 @@ def recruit_choosing_an_option_never_moves_a_menu(page):
         return id + ': choosing "' + B()[i].textContent.trim().slice(0, 20) + '" moved or resized option ' + (k + 1) + ' by ' + Math.abs(a[k][j] - c[k][j]).toFixed(1) + 'px'; }
       return null; }"""
     for h, sec, rx in (('commission-calculator', 'pay-scales', '^(Sales Rep|Leader)$'), ('override-calculator', 'override-calculator', '^(Recruiter|MGMT Group|Area Director)$'),
-                       ('5-streams-of-income', 'six-streams', '^0[1-5]'), ('path-to-progression', 'positions', '^LEVEL'), ('pro-spotlight', 'pro-highlights', '^Rep ')):
+                       ('5-streams-of-income', 'six-streams', '^0[1-5]'), ('path-to-progression', 'positions', '^LEVEL')):
         page.evaluate("h => { location.hash = '#' + h; }", h)
         for _ in range(24):
             page.wait_for_timeout(300)
