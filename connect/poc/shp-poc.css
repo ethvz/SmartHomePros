@@ -8,6 +8,9 @@ h2 .pz-dm { margin-left: 0; align-self: center; }
 .pz-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: rgba(255,255,255,.5); font-size: clamp(12px, 5cqmin, 15px); text-align: center; }
 .pz-empty svg { width: 26px; height: 26px; fill: none; stroke: rgb(var(--g)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pz-empty.big { padding: 40px 0; font-size: 15px; }
+.pz-empty b { color: #fff; font-weight: 600; font-size: 17px; }
+html.lt .pz-empty b { color: #000; }
+.pz-again { height: 44px; margin-top: 6px; padding: 0 20px; border-radius: 22px; }
 
 /* ---- My FP+ ---- */
 .pz-big { flex: 1; display: flex; flex-direction: column; justify-content: center; line-height: 1; }

@@ -705,6 +705,8 @@
   /* the Admin dashboard's Insights: how the three apps are used (nav/shpnav.js SHPTrack -> supabase.sql shp_insights) and which
      social posts get shared (shp_social_stats). Every list shows every page, section, feature or post, zero use included, with a
      Most first / Least first switch, instead of separate "top" and "least" cards */
+  /* a list that couldn't load: says so, with a button to try again (data-again; the page's own click calls load) */
+  function noLoad(i, t) { return '<div class="pz-empty big">' + ic(i) + '<b>Couldn’t load ' + t + '</b><span>Check your connection.</span><button type="button" class="pz-chip pz-again" data-again>Try again</button></div>'; }
   function insightsView(box, st, ALL) {
     var R = [['1', 'Today'], ['7', '7 days'], ['30', '30 days'], ['90', '90 days']], days = +(ls('shpc_irng') || 7), X = null, KN = null, S = [], fresh = false;
     var pga = /^(pitch|recruit|home)$/.test(ls('shpc_pga') || '') ? ls('shpc_pga') : 'pitch', pgb = /^(n|ms|avg|u)$/.test(ls('shpc_pgb') || '') ? ls('shpc_pgb') : 'n', pgl = ls('shpc_pgl') === 'sec' ? 'sec' : 'pg';
@@ -751,7 +753,7 @@
     nvl.addEventListener('click', function (e) { var b = e.target.closest('[data-ij]'); if (!b) return; e.stopPropagation(); var i = +b.dataset.ij; nvGo(i); nvLock = Date.now() + 700; });
     function load() { body.innerHTML = '<div class="pz-load"></div>';
       Promise.all([D.insights(days), frKnown(), D.socialStats(days).then(null, function () { return []; }), D.doorStats ? D.doorStats(days).then(null, function () { return null; }) : null]).then(function (r) { X = localExtra(r[0] || {}, dayStr(days)); KN = r[1]; S = Array.isArray(r[2]) ? r[2] : []; DS = Array.isArray(r[3]) ? r[3] : null; fresh = true; draw(); },
-        function (e) { body.innerHTML = '<div class="pz-empty big">' + ic('chart') + '<span>' + esc(e.message) + '</span></div>'; }); }
+        function (e) { body.innerHTML = noLoad('chart', 'Insights'); if (e) console.warn('Insights: ' + e.message); $('.pz-again', body).onclick = load; }); }
     var CI = 0;
     function card(t, html, cls, ico) { return '<div class="pz-icd' + (cls ? ' ' + cls : '') + '" style="--i:' + (CI++) + '"><div class="pz-ih">' + (ico ? '<span class="pz-ihi">' + ic(ico) + '</span>' : '') + '<span>' + t + '</span></div>' + html + '</div>'; }
     function none(t) { return '<p class="pz-inone">' + (t || 'Nothing yet for this range') + '</p>'; }
@@ -1282,7 +1284,8 @@
       st.rows = r[0].map(function (x) { x.tm = tm[x.p.id] || null; x.loc = lc[x.p.id] || null; return x; });
       /* a leader with people under them sees their organization, not their division */
       if (!ALL && D.downline(st.rows.map(function (x) { return x.p; }), ME.id).length) { var h = $('.hd h2', s); if (h) h.textContent = 'Admin dashboard · My organization'; s.setAttribute('aria-label', 'Admin dashboard · My organization'); }
-      draw(); if (mv) mv.draw(); }); }
+      draw(); if (mv) mv.draw(); }).then(null, function (e) { if (e) console.warn('People: ' + e.message); if (st.rows.length) return;   /* (what is on screen stays; it tries again every minute) */
+      list.innerHTML = noLoad('users', 'people'); $('.pz-again', list).onclick = function () { list.innerHTML = '<div class="pz-load"></div>'; load(); }; }); }
     function shown() {
       var q = st.q.toLowerCase().replace(/[()\-\s]/g, '');
       return st.rows.filter(function (r) { var p = r.p, k = status(r)[0];
@@ -1558,7 +1561,7 @@
       var l = shown();
       list.innerHTML = l.length ? l.map(card).join('') : '<div class="pz-empty big">' + ic('chat') + '<span>' + (st.f === 'open' ? 'Nothing waiting. New feedback shows up here.' : 'Nothing closed yet') + '</span></div>';
     }
-    function load() { return fbLoad().then(function (r) { st.rows = r || []; draw(); }, function (e) { list.innerHTML = '<div class="pz-empty big">' + ic('chat') + '<span>' + esc(D.say(e, 'Couldn’t load feedback')) + '</span></div>'; }); }
+    function load() { return fbLoad().then(function (r) { st.rows = r || []; draw(); }, function (e) { if (e) console.warn('Feedback: ' + e.message); if (st.rows.length) return; list.innerHTML = noLoad('chat', 'feedback'); $('.pz-again', list).onclick = function () { list.innerHTML = '<div class="pz-load"></div>'; load(); }; }); }
     s.addEventListener('click', function (e) {
       var b = e.target.closest('[data-sf]'); if (b) { st.f = b.dataset.sf; st.open = null; draw(); return; }
       b = e.target.closest('[data-kf]'); if (b) { st.k = b.dataset.kf; draw(); return; }
