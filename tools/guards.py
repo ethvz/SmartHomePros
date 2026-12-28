@@ -2908,6 +2908,23 @@ def permission_switches_sync_and_work(page):
     return None
 
 
+@guard('ipad iphone')
+def resources_never_says_coming_soon(page):
+    """2026-12-27: Resources said "Coming soon" on every section until its list had arrived (and for good when it never did), though the
+    sections are full. Ethan: "It shouldn't say coming soon". Waiting says Loading, no connection says so, an empty list says Nothing here yet."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4500)
+    said = []
+    for how in ('new Promise(() => {})', 'Promise.resolve([])', 'Promise.reject(new Error("offline"))'):
+        page.evaluate("() => { document.querySelectorAll('.pz-sh.on').forEach(e => e.remove()); shpcRes.close(); SHPData.resources = () => %s; SHPData.resCached = () => null; SHPData.resEdit = () => false; shpcRes.open(); }" % how)
+        page.wait_for_timeout(700)
+        t = page.evaluate("() => { const e = document.querySelector('.rsx.on'); return e ? e.innerText : ''; }"); said.append(t)
+        if not t: return 'Resources did not open'
+        if 'coming soon' in t.lower(): return 'Resources says "Coming soon" (%s)' % how
+    if 'Loading' not in said[0]: return 'Resources does not say it is loading while its list is on the way'
+    if 'Connect to the internet' not in said[2]: return 'Resources does not say it needs a connection when its list could not be read'
+    return None
+
+
 @guard('ipad ipad-portrait')
 def dashboard_button_closes_resources(page):
     """2026-12-12: with Resources open on the Dashboard, the side bar's Dashboard button did nothing; Ethan wants it to take him back to
