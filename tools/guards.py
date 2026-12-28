@@ -353,6 +353,28 @@ def recruit_choosing_an_option_never_moves_a_menu(page):
       return null; }""")
 
 
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def recruit_words_never_sit_on_a_bright_photo(page):
+    """2026-12-28: Keys to Success and Awards (iPad), Awards (iPhone) and Travel (sideways iPhone) had their small words on a bright photo with no
+    shade; Housing's city line sat on the brightest part of each card; Environment's paragraph ran over the faces on a sideways iPhone."""
+    w, h = page.viewport_size['width'], page.viewport_size['height']; land = w > h and h < 500; phone = min(w, h) < 500
+    SH = """([sid, lay]) => { const l = [...document.querySelectorAll('#sec-' + sid + ' > [data-name^="Background"] > [data-name="' + lay + '"]')]; if (!l.length) return sid + ': no shade layer';
+      const c = getComputedStyle(l[0]), t = c.backgroundColor + ' ' + c.backgroundImage, a = (t.match(/rgba\\(0, 0, 0, ([\\d.]+)\\)/g) || []).map(x => +x.match(/([\\d.]+)\\)$/)[1]), flat = /rgba\\(0, 0, 0, 0\\)/.test(c.backgroundColor) ? a[1] : a[0];
+      return c.display === 'none' || !(flat >= .4) ? sid + ': the shade over its bright photo is off (' + c.display + ', ' + flat + ')' : null; }"""
+    for hs, sid, lay, on in (('keys-to-success', 'matts-big-3', 'Scrim', not phone), ('awards', 'awards', 'Blend to black', not land), ('travel', 'travel', 'Blend to black', land or not phone)):
+        if not on: continue
+        page.goto(sweep.BASE + 'nav/ver.js'); page.goto(sweep.BASE + 'recruit/index.html?art#' + hs, timeout=60000); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(3500)
+        m = page.evaluate(SH, [sid, lay])
+        if m: return m
+    page.goto(sweep.BASE + 'nav/ver.js'); page.goto(sweep.BASE + 'recruit/index.html?art#housing', timeout=60000); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(3500)
+    m = page.evaluate("""() => { for (const c of document.querySelectorAll('#sec-housing [data-name="Housing card"]')) { const f = c.querySelector('[aria-hidden="true"][style*="linear-gradient"]'); if (!f) return 'housing: no fade on a card';
+        if (!/rgba\\(8, ?10, ?10, ?0?\\.62\\) 38%/.test(f.getAttribute('style'))) return "housing: the card's fade starts under the city line";
+        const n = c.querySelector('div[style*="top: 120px"]'); if (n && c.closest('html').classList.contains('pstack') && (n.getBoundingClientRect().right > c.getBoundingClientRect().right || n.scrollWidth > n.offsetWidth + 1)) return 'housing: a name is cut off at its card'; } return null; }""")
+    if m or not land: return m
+    page.evaluate("() => { location.hash = '#environment'; }"); page.wait_for_timeout(5000)
+    return page.evaluate("""() => { const p = document.querySelector('#sec-environment [data-name="Environment intro"]').getBoundingClientRect(); return p.right > innerWidth / 2 + 6 ? 'environment: the paragraph runs over the faces, ' + Math.round(p.right) + ' of ' + innerWidth : null; }""")
+
+
 @guard('ipad ipad-portrait iphone-landscape')
 def recruit_small_buttons_take_a_finger(page):
     """2026-12-28: the star, Sales rules, Guide and Create custom flow took taps on 22 to 27 points only. Each answers to a finger-tall area (looks unchanged)."""

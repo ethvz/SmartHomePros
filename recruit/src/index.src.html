@@ -448,6 +448,14 @@
   /* portrait: background photos keep only a short bottom blend into the black below (side and top fades go; a faint even dim stays for the text) */
   html.port:not(.pland) .board section[id^="sec-"] [data-name^="Background"] > :is([data-name="Blend to black"], [data-name="Fade to black"], [data-name="Scrim"], [data-name="Sky shade"], [data-name="Photo fade"]) {
     background: linear-gradient(180deg, rgba(0,0,0,.1) 0%, rgba(0,0,0,.1) 76%, rgba(0,0,0,.5) 92%, rgba(0,0,0,.85) 100%) !important; }
+  html.pph #sec-awards:not(#_) > [data-name^="Background"] > [data-name="Blend to black"] { background: linear-gradient(180deg, rgba(0,0,0,.42) 0%, rgba(0,0,0,.42) 76%, rgba(0,0,0,.6) 92%, rgba(0,0,0,.85) 100%) !important; }   /* (its bright window sits under the headline) */
+  /* upright iPad, Housing: a long name and the last pill were cut off at the narrower card's edge */
+  html.pstack:not(.pph) #sec-housing [data-name="Housing card"] > div:is([style*="top: 120px"], [style*="top: 152px"], [style*="top: 182px"]) { width: calc(100% - 38px) !important; }
+  html.pstack:not(.pph) #sec-housing [data-name="Housing card"] > div[style*="top: 120px"] { width: calc(100% - 32px) !important; font-size: 16px !important; }
+  html.pstack:not(.pph) #sec-housing [data-name="Housing card"] > div[style*="top: 152px"] { font-size: 13px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* sideways iPhone, Environment: the paragraph keeps to the dark left half, clear of the faces in the photo; a pill that reaches them is darker */
+  html.pland #sec-environment .pf > [data-name="Environment intro"] { width: 350px !important; max-width: 350px !important; padding-top: 14px !important; font-size: 16px !important; line-height: 23px !important; }
+  html.pland #sec-environment .pf > [data-name="Environment tags"] > span { background: rgba(10,14,13,.72) !important; }
   html.port:not(.pland) #sec-environment [data-name^="Background"] [data-name^="Photo"] { opacity: 1 !important; }
   html.port:not(.pland) #sec-environment [data-name^="Background"] > :is([data-name="Scrim"], [data-name="Fade to black"], [data-name="Blend to black"]) { background: linear-gradient(180deg, rgba(0,0,0,.06) 0%, rgba(0,0,0,.06) 76%, rgba(0,0,0,.45) 92%, rgba(0,0,0,.85) 100%) !important; }
   /* upright, Travel: the lines between "New cultures / environments / family" stayed where the sideways page has them, across the words and
@@ -1775,8 +1783,11 @@
   html:not(.phone) .board section[id^="sec-"] > [data-name^="Background"] > :is([data-name="Blend to black"], [data-name="Scrim"]) { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; background: rgba(0,0,0,.5) !important; -webkit-mask-image: none !important; mask-image: none !important; }
   html:not(.phone) .board section[id^="sec-"] > [data-name^="Background"] > [data-name="Scrim"] { background: rgba(0,0,0,.42) !important; }
   /* Travel, Freedom, Housing: that even shade was hidden along with the fades (.lbg-ov), so their green and grey words sat on bright sky, road
-     and palms. It is back, edge to edge, in the section and in its pinned copy (nightly design sweep 2026-12-23) */
-  html:not(.phone) .board :is(#sec-travel, #sec-freedom, #sec-housing, .pbsec:is([data-sid="sec-travel"], [data-sid="sec-freedom"], [data-sid="sec-housing"])):not(#_) > [data-name^="Background"] > [data-name="Blend to black"] {
+     and palms. It is back, edge to edge, in the section and in its pinned copy (nightly design sweep 2026-12-23).
+     Awards and Keys to Success too, and Travel on a sideways iPhone (2026-12-28) */
+  html:not(.phone) .board :is(#sec-travel, #sec-freedom, #sec-housing, #sec-awards, .pbsec:is([data-sid="sec-travel"], [data-sid="sec-freedom"], [data-sid="sec-housing"], [data-sid="sec-awards"])):not(#_) > [data-name^="Background"] > [data-name="Blend to black"],
+  html:not(.phone) .board :is(#sec-matts-big-3, .pbsec[data-sid="sec-matts-big-3"]):not(#_) > [data-name^="Background"] > [data-name="Scrim"],
+  html.pland .board :is(#sec-travel, .pbsec[data-sid="sec-travel"]):not(#_) > [data-name^="Background"] > [data-name="Blend to black"] {
     display: block !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; background: rgba(0,0,0,.45) !important; -webkit-mask-image: none !important; mask-image: none !important; }
   /* Environment: the same, where its photo fills the screen (its shade layer is called Sky shade): the words sat on white clouds (nightly design sweep 2026-12-24) */
   html.port:not(.phone) .board :is(#sec-environment, .pbsec[data-sid="sec-environment"]):not(#_) > [data-name^="Background"] > [data-name="Sky shade"] {
