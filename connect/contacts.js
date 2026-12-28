@@ -40,7 +40,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
 
   /* ---- sheet ---- */
   function act(k, href, lab, val, aria) {
-    return '<a class="mc-a k-' + k + '" href="' + href + '"' + (k === 'w' ? ' target="_blank" rel="noopener"' : '') + ' aria-label=""' + esc(aria) + '"><i>' + svg(k === 'c' ? 'phone' : k === 't' ? 'text' : k === 'w' ? 'web' : 'mail') + '</i><span><small>' + lab + '</small><b>' + esc(val) + '</b></span></a>';
+    return '<a class="mc-a k-' + k + '" href="' + href + '"' + (k === 'w' ? ' target="_blank" rel="noopener"' : '') + ' aria-label="' + esc(aria) + '"><i>' + svg(k === 'c' ? 'phone' : k === 't' ? 'text' : k === 'w' ? 'web' : 'mail') + '</i><span><small>' + lab + '</small><b>' + esc(val) + '</b></span></a>';
   }
   /* collapsed: name + one row of equal buttons (Call / Text / Email / Save, only the ones it has); tap the card to
      expand the full list (every number and email on its own line). Two of a kind (Friends & Family's emails): the
