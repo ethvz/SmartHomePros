@@ -2883,6 +2883,7 @@ def permission_switches_sync_and_work(page):
       ['fb', 'comments', 'editmode', 'home'].forEach(k => { if (!D.FEATS.some(f => f.k === k)) bad.push('no ' + k + ' switch'); });
       if (D.permOn({}, 'editmode', 'role:admin')) bad.push('Send to Claude starts on for the Admins column (owners only to start)');
       if (!D.permOn({}, 'fb', 'role:rep')) bad.push('General feedback starts off for Reps');
+      const gate = () => { D.viewAs('rep'); const g = JSON.parse(localStorage.shp_gate).apps; D.viewAs('owner'); return g; };
       let g;
       // (2026-12-28: the unreleased sections left the live app, so there may be none to switch. Then their row must be gone too; the
       //  checks below run again as soon as SOON names a section)
@@ -2896,7 +2897,6 @@ def permission_switches_sync_and_work(page):
       await D.setPerm('frsoon', sc, true); want('All turned on again', true, all(1));
       for (const k of D.SOON) await D.setPerm(k, sc, false); want('every section turned off one by one', false, all(0));
       if (Object.keys(D.permRules()).length) bad.push('rules left behind after the sections went back to where they started: ' + Object.keys(D.permRules()).join(' '));
-      const gate = () => { D.viewAs('rep'); const g = JSON.parse(localStorage.shp_gate).apps; D.viewAs('owner'); return g; };
       await D.setPerm(D.SOON[1], 'role:rep', true); g = gate();
       if (g[D.SOON[1]] !== true || g[D.SOON[0]] !== false || g.frsoon !== false) bad.push('one coming-soon section on for Reps: a Rep gets ' + JSON.stringify([g[D.SOON[1]], g[D.SOON[0]], g.frsoon]) + ' (should be true, false, false)');
       await D.setPerm(D.SOON[1], 'role:rep', null);
