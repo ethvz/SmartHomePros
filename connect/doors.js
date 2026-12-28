@@ -149,7 +149,7 @@
   function bigTile(d, k, v, g, cls, extra) {
     var dr = k === 'doors', one = dr ? 'door' : k === 'inst' ? 'install' : 'upgrade';
     return '<div class="dt-tile"><button type="button" class="dt-rb" data-dt="set:' + k + '" aria-label="' + GNAME[k] + ' ' + v + ' of ' + g + '. Tap to change the count">' + ring(v, g, cls, 1) + '</button>' +
-      '<b class="nm">' + GNAME[k] + '</b>' + extra + '<button type="button" class="dt-gl" data-dt="goal:' + k + '">Goal ' + g + sv('pen') + '</button>' +
+      '<b class="nm">' + GNAME[k] + '</b><button type="button" class="dt-gl" data-dt="goal:' + k + '">Goal ' + g + sv('pen') + '</button>' + extra +
       '<span class="dt-pm"><button type="button" class="dt-pb" data-dt="m:' + (dr ? 'knock' : k) + '" aria-label="One less ' + one + '"' + (v && (!dr || d.s.knocked) ? '' : ' disabled') + '>' + sv('minus') + '</button>' +
       (dr ? '<button type="button" class="dt-kn dt-knb" data-dt="s:knocked" data-hold aria-label="Log a knock">' + sv('plus') + '<span>Knock</span></button>'
         : '<button type="button" class="dt-pb" data-dt="p:' + k + '" aria-label="One more ' + one + '">' + sv('plus') + '</button>') + '</span></div>';
