@@ -242,7 +242,7 @@ html.pp .mlh .rbp{align-items:flex-end;padding:0 0 56px}
 html.pp .mlh-t{padding:0;display:block;width:100%}
 html.pp .mlh h2{font-size:48px;letter-spacing:-1.4px;margin:4px 8px 0}
 html.pp .mlh-p{margin-top:24px;gap:10px}html.pp .mlh-p li{min-height:76px;font-size:21px;padding:10px 20px;gap:16px;border-radius:24px}html.pp .mlh-p svg{width:32px;height:32px}
-html.pp .mlh-ph{left:-16px;right:-16px;top:-8px;height:calc(var(--H,1298px)*.6)}html.pp .mlh-ph img{object-position:75% 0}html.pp .mlh-ph::after{background:linear-gradient(0deg,#000 1%,rgba(0,0,0,.6) 18%,rgba(0,0,0,0) 44%)}
+html.pp .mlh-ph{left:-16px;right:-16px;top:-8px;height:calc(var(--H,1298px)*.6)}html.pp .mlh-ph img{object-position:75% 0}html.pp .mlh-ph::after{background:linear-gradient(180deg,#000 0,rgba(0,0,0,0) 12%),linear-gradient(0deg,#000 1%,rgba(0,0,0,.6) 18%,rgba(0,0,0,0) 44%)}
 html.pp .mlh-dn{bottom:calc(var(--ppFoot,92px) + 2px)}
 html.pp .mlb{padding:20px 16px 160px}
 html.pp .mlb h2{font-size:44px;letter-spacing:-1.2px;margin-left:8px}html.pp .mlb .lead{margin:10px 8px 22px}
@@ -277,11 +277,12 @@ html.pp #prScroll .cot-g{grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
 #stage.phl .rb-h{left:15px;height:96px;margin-bottom:12px}#stage.phl .rb-h small{margin-top:8px;font-size:19px}
 #stage.phl .rb-garage-garage .rb-h{height:122px}#stage.phl :is(.rb-lock-lock,.rb-garage-garage) .rb-list{--rh:104px;--rf:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
 #stage.phl .rb-list{--rh:80px;--rf:18px;grid-template-columns:repeat(4,minmax(0,1fr))}#stage.phl .rb-list button{gap:8px}
-#stage.phl .rb-m{left:720px;right:50px;top:26px;bottom:30px}
-#stage.phl .rb-garage-garage .rb-m{bottom:134px}#stage.phl .rb-garage-garage .rb-ph{--pw:250px}
-#stage.phl .rb-ph{--pw:284px}
+#stage.phl .rb-m{left:720px;right:50px;top:26px;bottom:134px}   /* (the phone ends above the footer row) */
+
+#stage.phl .rb-ph{--pw:238px}#stage.phl .rb-garage-garage .rb-ph{--pw:250px}
 #stage.phl .rb-f{left:50px;right:50px;top:63px;bottom:84px}
 #stage.phl .rb-t{font-size:46px}#stage.phl .cot-g{margin-top:18px}#stage.phl .cot{padding:0 18px 34px}#stage.phl .cot b{margin-top:12px}
 @media (prefers-reduced-motion:reduce){.page.on :is(.aitl,.sot,.mlh-p li),.page.on .gvb-ph img,.aic,.mlh-dn,.page.on .aitl,.page.on .aiw-c,.page.on :is(.aiw-r,.aiw-g){animation:none}.rb *,.aitl,.sot{transition:none!important}}
 /* the Military photo is full screen, so its page is not shrunk to clear the header row or the opened Duo's status bar (the words inside keep clear on their own) */
 html:not(.pp) #stage:not(.phl) #screen>#p-military.page:not(#p--){translate:none!important;scale:none!important}
+html.shp-duo-in:not(.pp):not(.ipp) .mlh-ph::after{background:linear-gradient(180deg,#000 8px,rgba(0,0,0,0) 90px),linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.5) 38%,rgba(0,0,0,0) 62%),linear-gradient(0deg,#000 5%,rgba(0,0,0,.55) 13%,rgba(0,0,0,0) 26%)}   /* (opened Duo: the stage stops a little short of the screen's top, so the photo fades in instead of starting on a line) */

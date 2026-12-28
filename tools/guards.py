@@ -4140,6 +4140,136 @@ def launch_fetches_pictures_without_decoding_them(page):
     return None
 
 
+@guard('iphone-landscape')
+def recruit_sideways_footer_sits_on_pills(page):
+    """Fast Recruit on a sideways iPhone: prices ran straight through the menu, wordmark and Create custom flow (nightly design sweep 2026-12-28)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#package-costs', timeout=60000); page.wait_for_timeout(6000)
+    return page.evaluate(r"""() => { const solid = c => /^rgb\(/.test(c), pf = document.querySelector('.layer .board .pgflow'), c = document.querySelector('.shpn-corner'), f = document.querySelector('.favw .fav');
+      if (!pf || !c || !f) return 'footer parts missing'; if (!solid(getComputedStyle(c, '::before').backgroundColor)) return 'no pill behind the menu and wordmark';
+      if (!solid(getComputedStyle(pf).backgroundColor)) return 'no pill behind Create custom flow'; if (!solid(getComputedStyle(f).backgroundColor)) return 'the star is see-through';
+      const r = pf.getBoundingClientRect(); return r.left < innerWidth / 2 || r.right > innerWidth ? 'Create custom flow is out of place: ' + Math.round(r.left) + '-' + Math.round(r.right) : null; }""")
+
+
+@guard('ipad-portrait duo')
+def recruiting_guide_clears_the_side_bar(page):
+    """Fast Recruit's Recruiting Guide card covered half of the side bar's names (nightly design sweep 2026-12-28)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint', timeout=60000); page.wait_for_timeout(5000)
+    page.evaluate("() => document.querySelector('[aria-label=\"Open the recruiting guide\"]').click()"); page.wait_for_timeout(1500)
+    return page.evaluate("""() => { const p = document.querySelector('.pg-panel'), w = window.SHPNav && SHPNav.railW ? SHPNav.railW() : 0; if (!p) return 'the guide did not open'; if (!w) return 'no side bar to check against';
+      const r = p.getBoundingClientRect(); return r.left < w + 8 ? 'the card starts at ' + Math.round(r.left) + ', the side bar ends at ' + w : r.right > innerWidth - 8 ? 'the card runs off the right' : null; }""")
+
+
+@guard('ipad')
+def page_names_read_on_pale_photos(page):
+    """Fast Pitch Smart Hub, Chime Extender, Thermostat, Installation: the green page name washed out on the pale photo (nightly design sweep 2026-12-28)"""
+    for go, sel in (('hub', '#p-hub #pEb'), ('chime', '#p-prod #pEb'), ('therm', '#p-therm .lhero .lh-txt .eb'), ('install', '#p-install .lh-txt .eb')):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(4000)
+        c = page.evaluate("s => { const e = document.querySelector(s); return e ? getComputedStyle(e).color : 'missing'; }", sel)
+        if c != 'rgb(255, 255, 255)': return f'{go}: the page name is {c}'
+
+
+@guard('iphone-landscape')
+def smart_actions_rows_hold_their_text(page):
+    """Fast Pitch Smart Actions on a sideways iPhone: three-line rows touched the card's top and the lines between rows (nightly design sweep 2026-12-28)"""
+    for go, box in (('hub/act', '#hbScroll'), ('ocp/act', '#ocScroll'), ('therm/act', '#thScroll')):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(4500)
+        r = page.evaluate("""b => { const l = [...document.querySelectorAll(b + ' .xa')]; if (!l.length) return 'no rows'; for (const x of l) for (const c of x.querySelectorAll('.xa-col')) if (c.offsetHeight > x.offsetHeight - 16) return c.innerText.replace(/\\n/g, ' ') + ' (' + c.offsetHeight + ' of ' + x.offsetHeight + ')'; return null; }""", box)
+        if r: return f'{go}: {r}'
+
+
+@guard('iphone-landscape ipad duo')
+def outdoor_camera_name_clears_the_camera(page):
+    """Fast Recruit Products: "Outdoor Camera Pro 3" was printed across the camera's red ring (sideways iPhone) or its white mount (nightly design sweep 2026-12-28)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#products', timeout=60000); page.wait_for_timeout(6000)
+    return page.evaluate("""() => { const t = [...document.querySelectorAll('.frpt[data-pk="ocp"]')].find(e => e.offsetWidth), p = t && t.querySelector('.pl'); if (!p) return 'no camera tile';
+      const g = document.createRange(); g.selectNodeContents(p); const a = t.getBoundingClientRect(), b = g.getBoundingClientRect(), x = (b.left - a.left) / a.width, y = (b.top - a.top) / a.height;
+      return y < .5 ? 'the name is on top of the camera' : x < .5 ? 'the name starts on the white mount (' + x.toFixed(2) + ')' : b.right > a.right - 2 ? 'the name runs off the tile' : null; }""")
+
+
+@guard('iphone-landscape iphone duo')
+def new_pages_clear_the_footer_and_hard_lines(page):
+    """Fast Pitch Vivint App Highlights: the phone ran under the footer sideways; Military: the photo began on a hard line (nightly design sweep 2026-12-28)"""
+    if page.viewport_size['height'] < 500:
+        page.goto(sweep.BASE + 'pitch/index.html?art#go=app/phone', timeout=60000); page.wait_for_timeout(5000)
+        return page.evaluate("""() => { const p = document.querySelector('#prScroll .rb-ph'), b = document.querySelector('#burger'); if (!p || !b) return 'phone or menu missing';
+          const x = p.getBoundingClientRect().bottom, y = b.getBoundingClientRect().top; return x > y ? 'the phone ends at ' + Math.round(x) + ', the footer starts at ' + Math.round(y) : null; }""")
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=military', timeout=60000); page.wait_for_timeout(5000)
+    bg = page.evaluate("() => getComputedStyle(document.querySelector('.mlh-ph'), '::after').backgroundImage")
+    if not re.match(r'linear-gradient\((180deg, )?rgb\(0, 0, 0\)', bg): return f'no fade at the photo top ({bg[:60]})'
+
+
+@guard('ipad ipad-portrait iphone')
+def award_arrows_stay_off_the_logos(page):
+    """Fast Pitch Awards: the round arrow sat on the award logos (nightly design sweep 2026-12-28)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=awards', timeout=60000); page.wait_for_timeout(5000)
+    return page.evaluate("""() => { const l = [...document.querySelectorAll('#p-awards .aw-c')]; if (!l.length) return 'no awards'; for (const c of l) { const m = c.querySelector('.aw-b img').getBoundingClientRect(), i = c.querySelector('.aw-b i').getBoundingClientRect(), k = c.getBoundingClientRect();
+      if (i.left < m.right && i.right > m.left && i.top < m.bottom && i.bottom > m.top) return 'an arrow covers a logo'; if (m.bottom > k.bottom || m.top < k.top || i.right > k.right) return 'a logo or arrow leaves its card'; } return null; }""")
+
+
+@guard('ipad-portrait duo')
+def dashboard_tiles_show_whole_lines(page):
+    """Dashboard: app tile lines were cut with an ellipsis, Fast Recruit broke in two on the Duo, and Installs' goal sat lower than its neighbours (nightly design sweep 2026-12-28)"""
+    page.goto(sweep.BASE + 'index.html?pick&art', timeout=60000); page.wait_for_timeout(4000)
+    r = page.evaluate("""() => { for (const c of document.querySelectorAll('.cards .card')) { if (!c.offsetWidth) continue; const l = c.querySelector('.ln'), n = c.querySelector('.nm'); if (l.scrollHeight > l.clientHeight + 2) return 'cut: ' + l.textContent;
+      if (n.offsetHeight > parseFloat(getComputedStyle(n).fontSize) * 1.6) return 'two lines: ' + n.textContent; if (n.scrollWidth > n.clientWidth + 1) return 'too wide: ' + n.textContent; } return null; }""")
+    if r: return r
+    page.evaluate("() => { shpcDoors.open(); }"); page.wait_for_timeout(1500)
+    t = page.evaluate("() => [...document.querySelectorAll('.dt-full .dt-gl')].map(e => Math.round(e.getBoundingClientRect().top))")
+    if len(t) < 3 or max(t) - min(t) > 1: return f'goal rows at {t}'
+
+
+@guard()
+def every_offline_file_exists_and_the_page_clips_are_saved(page):
+    """2026-12-28: pitch/offline.json still named assets/ocm/spotv3.mp4 after the page moved to spotv4.mp4, so the Outdoor Camera Pro
+    spotlight clip was never saved and did not play without signal; the Smart Hub's alarm sound was missing from the list too. Every file the
+    offline download asks for must exist, and every video or sound the page names must be on the list with its fingerprint."""
+    r = page.request.get(sweep.BASE + 'pitch/offline.json').json(); root = sweep.ROOT / 'pitch'
+    gone = [f for f in r['files'] if not (root / f.split('?')[0]).is_file()]
+    if gone: return 'the offline download asks for files that do not exist: ' + ', '.join(gone[:4])
+    text = page.request.get(sweep.BASE + 'pitch/index.html').text()
+    clips = sorted({m for m in re.findall(r'assets/[\w./-]+\.(?:mp4|m4a|mp3)', text)})
+    if not any('ocm/spotv' in c for c in clips): return 'the Outdoor Camera Pro spotlight clip was not found on the page'
+    left = [c for c in clips if c not in r['files'] or not r['h'].get(c)]
+    if left: return 'the page plays clips the offline download does not save: ' + ', '.join(left[:4])
+    return None
+
+
+@guard('iphone ipad')
+def compat_sections_settle_and_fade_under_the_logo(page):
+    """2026-12-28 (Ethan's recording, "This is bugging out"): on an upright iPhone / closed Duo, Compatibility's headings slid through the menu
+    button and logo, and it settled with browser snapping instead of the product pages' spring. Between sections nothing may show in the
+    header's row; let go a little short of a section and it settles on it; a flick inside the sensor list never leaves Sensors before its end."""
+    import io
+    from PIL import Image
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=compat', timeout=60000); page.wait_for_timeout(4500)
+    if page.evaluate("() => getComputedStyle(document.querySelector('.cpS')).scrollSnapType") != 'none': return 'browser snapping is back (it fights the spring)'
+    if page.evaluate("() => innerWidth < 500"):
+        top = page.evaluate("() => { const S = document.querySelector('.cpS'), n = document.querySelector('.cpn[data-t=hue]'); S.scrollTop = n.offsetTop; return n.querySelector('h2').getBoundingClientRect().top; }")
+        st = page.add_style_tag(content='body *{visibility:hidden!important}#p-compat .cpS,#p-compat .cpS *{visibility:visible!important}')
+        for d in (30, 50, 70, 90, 200):
+            page.evaluate("d => { const S = document.querySelector('.cpS'); S.scrollTop = document.querySelector('.cpn[data-t=hue]').offsetTop + d; }", d); page.wait_for_timeout(60)
+            im = Image.open(io.BytesIO(page.screenshot(clip={'x': 0, 'y': 0, 'width': 390, 'height': top - 24}))).convert('L')
+            if im.getextrema()[1] > 40: return 'words show through the menu button and logo, %dpx into a section' % d
+        st.evaluate('e => e.remove()')
+    m = page.evaluate("""async () => { const S = document.querySelector('.cpS'), W = ms => new Promise(r => setTimeout(r, ms)), top = k => document.querySelector('.cpn[data-t=' + k + ']').offsetTop;
+      await W(1500);   /* (the spring from the pictures above ends first) */
+      for (const [k, d] of [['nest', -90], ['solar', 70], ['reliant', -60]]) { S.scrollTop = top(k) + d; await W(1800); if (Math.abs(S.scrollTop - top(k)) > 2) return k + ' does not settle: ' + Math.round(S.scrollTop - top(k)); }
+      const l = document.querySelector('#cmp .cmp-s'), flick = async up => { const mk = (t, y) => { const e = new Event(t, { bubbles: true }), p = [{ clientX: 200, clientY: y, identifier: 1, target: l }]; Object.defineProperty(e, 'touches', { value: t === 'touchend' ? [] : p }); Object.defineProperty(e, 'changedTouches', { value: p }); l.dispatchEvent(e); };
+        mk('touchstart', 500); await W(16); mk('touchmove', 500 - up / 2); await W(16); mk('touchmove', 500 - up); mk('touchend', 500 - up); await W(1500); return S.scrollTop; };
+      /* a small screen (closed Duo): sections just taller than it. Momentum past a section's end stops there, and a swipe from its end lands on the next heading */
+      const fl = async (el, up) => { const mk = (t, y) => { const e = new Event(t, { bubbles: true }), p = [{ clientX: 200, clientY: y, identifier: 1, target: el }]; Object.defineProperty(e, 'touches', { value: t === 'touchend' ? [] : p }); Object.defineProperty(e, 'changedTouches', { value: p }); el.dispatchEvent(e); };
+        mk('touchstart', 500); await W(16); mk('touchmove', 500 - up / 2); await W(16); mk('touchmove', 500 - up); mk('touchend', 500 - up); };
+      const z = document.querySelector('.cpn[data-t=zwave]'), end = z.offsetTop + z.offsetHeight - S.clientHeight;
+      if (z.offsetHeight > S.clientHeight + 40) { S.scrollTop = z.offsetTop + 60; await W(700); S.scrollTop = end - 80; await W(700); await fl(z, 100); S.scrollTop = end + 90; await W(1500);
+        if (Math.abs(S.scrollTop - end) > 2) return 'momentum runs past the end of Z-Wave into the gap: ' + Math.round(S.scrollTop - end);
+        await fl(z, 100); await W(1500); if (Math.abs(S.scrollTop - top('nest')) > 2) return 'a swipe at the end of Z-Wave does not land on Nest';
+        await fl(document.querySelector('.cpn[data-t=nest]'), -100); await W(1500); if (Math.abs(S.scrollTop - top('zwave')) > 2) return 'a swipe back from Nest does not land on the Z-Wave heading'; }
+      S.scrollTop = 0; await W(400); l.scrollTop = 0; if (l.scrollHeight > l.clientHeight + 40 && await flick(120) > 2) return 'a flick in the middle of the sensor list leaves Sensors';
+      S.scrollTop = 0; l.scrollTop = l.scrollHeight; await W(400); if (Math.abs(await flick(120) - top('google')) > 2) return 'a flick at the end of the sensor list does not open Google';
+      S.scrollTop = 0; l.scrollTop = l.scrollHeight; await W(400); l.dispatchEvent(new WheelEvent('wheel', { deltaY: 200, bubbles: true })); await W(1700); return Math.abs(S.scrollTop - top('google')) > 2 ? 'the mouse wheel does not leave the end of the sensor list' : null; }""")
+    return m
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
