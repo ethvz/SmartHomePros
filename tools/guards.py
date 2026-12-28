@@ -2883,6 +2883,11 @@ def permission_switches_sync_and_work(page):
       ['fb', 'comments', 'editmode', 'home'].forEach(k => { if (!D.FEATS.some(f => f.k === k)) bad.push('no ' + k + ' switch'); });
       if (D.permOn({}, 'editmode', 'role:admin')) bad.push('Send to Claude starts on for the Admins column (owners only to start)');
       if (!D.permOn({}, 'fb', 'role:rep')) bad.push('General feedback starts off for Reps');
+      let g;
+      // (2026-12-28: the unreleased sections left the live app, so there may be none to switch. Then their row must be gone too; the
+      //  checks below run again as soon as SOON names a section)
+      if (!D.SOON.length) { if (D.FEATS.some(f => f.k === 'frsoon')) bad.push('there are no coming-soon sections but "All coming-soon sections" is still listed'); }
+      else { if (!D.FEATS.some(f => f.k === 'frsoon')) bad.push('no "All coming-soon sections" switch');
       const kids = sc => D.SOON.map(k => +D.permOn(D.permRules(), k, sc)).join(''), sc = 'role:manager', all = n => String(n).repeat(D.SOON.length);
       const want = (step, a, k) => { if (D.soonAll(sc) !== a || kids(sc) !== k) bad.push(step + ': All coming-soon sections is ' + D.soonAll(sc) + ' and the sections are ' + kids(sc) + ' (should be ' + a + ' and ' + k + ')'); };
       want('to start', false, all(0));
@@ -2892,9 +2897,10 @@ def permission_switches_sync_and_work(page):
       for (const k of D.SOON) await D.setPerm(k, sc, false); want('every section turned off one by one', false, all(0));
       if (Object.keys(D.permRules()).length) bad.push('rules left behind after the sections went back to where they started: ' + Object.keys(D.permRules()).join(' '));
       const gate = () => { D.viewAs('rep'); const g = JSON.parse(localStorage.shp_gate).apps; D.viewAs('owner'); return g; };
-      await D.setPerm(D.SOON[1], 'role:rep', true); let g = gate();
+      await D.setPerm(D.SOON[1], 'role:rep', true); g = gate();
       if (g[D.SOON[1]] !== true || g[D.SOON[0]] !== false || g.frsoon !== false) bad.push('one coming-soon section on for Reps: a Rep gets ' + JSON.stringify([g[D.SOON[1]], g[D.SOON[0]], g.frsoon]) + ' (should be true, false, false)');
       await D.setPerm(D.SOON[1], 'role:rep', null);
+      }
       const keys = D.FEATS.map(f => f.k).concat(D.FP_PAGES.map(x => D.pageKey('pitch', x[0])), pages), inside = k => D.FEATS.map(f => f.k).concat(D.SOON).filter(x => D.permParent(x) === k);
       for (const k of keys) {
         await D.setPerm(k, 'role:rep', false); g = gate(); if (g[k] !== false) bad.push(k + ' off for Reps is still on for a Rep');
@@ -2915,6 +2921,51 @@ def permission_switches_sync_and_work(page):
         page.evaluate("async () => { await SHPData.setPerm('fb', 'role:rep', null); }")
     if left[0]: return 'General feedback is off for Reps but the Dashboard still shows the Feedback bar to a Rep'
     if left[1]: return 'General feedback is off for Reps but the Feedback form still opened for a Rep'
+    return None
+
+
+@guard('ipad iphone')
+def unreleased_pages_stay_off_the_live_app(page):
+    """2026-12-28, Ethan: unreleased, coming-soon and placeholder pages leave the GitHub link and live only in the Design Hub's Not published
+    version. Off for everyone, owners too: seven Fast Recruit sections, the sample-number widgets (My FP+, Watch list, Team board),
+    Notifications > Activity and Fast Pitch's dead Privacy Policy link. An old link to a section opens the start of its page, a saved
+    Custom flow that names one keeps it stored and just skips it, and an old permission rule for one changes nothing.
+    (On the branch that keeps these pages on purpose this guard does not apply.)"""
+    GONE = {'vs-pest-control': 'why', 'vs-solar': 'why', 'vs-life-insurance': 'why', 'swag': 'experience', 'competitions': 'experience', 'actual-earnings': 'opportunity', 'pro-spotlight': 'opportunity'}
+    page.goto(sweep.BASE + 'recruit/proto.json')
+    page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('shpc_pushask', '1'); localStorage.setItem('shpc_a2hs', '1'); localStorage.setItem('shpc_betaok', 'art-owner'); }")
+    r = page.evaluate("""async gone => { const bad = [], P = await (await fetch('proto.json')).json(), S = await (await fetch('../connect/search.json')).json();
+      for (const [fn, b] of Object.entries(P.boards)) for (const x of b.sections || []) if (gone.includes(x.sid) || x.sid === 'pro-highlights' || x.ph) bad.push(fn + ' still has ' + x.name);
+      for (const f of ['Why-Vivint', 'Experience', 'Opportunity']) { const d = await (await fetch('boards_' + f + '.json')).json(); gone.concat('pro-highlights').forEach(k => { if (d.markup.includes('id="sec-' + k + '"')) bad.push(f + ' still holds ' + k); }); }
+      S.items.forEach(x => { if (gone.some(k => x.go === 'recruit:' + k)) bad.push('search still finds ' + x.t); });
+      if (/>Privacy Policy</.test(await (await fetch('../pitch/index.html')).text())) bad.push('Fast Pitch still has the Privacy Policy link that opens nothing');
+      return bad; }""", list(GONE))
+    if r: return '; '.join(r[:4])
+    # the Dashboard as the owner, with every widget switched on and an old saved order and rule that name the removed ones
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4000)
+    page.evaluate("""() => { localStorage.setItem('shpc_whide2_' + SHPData.me().id, '[]'); localStorage.setItem('shpc_order', JSON.stringify({ secs: ['team', 'me', 'doors', 'watch', 'cal', 'calls'] }));
+      localStorage.setItem('shpd_permrules', JSON.stringify([{ feature: 'fr_swag', scope: 'user:t1', allowed: true }, { feature: 'fr_vs_solar', scope: 'role:rep', allowed: false }])); }""")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4500)
+    d = page.evaluate("""async () => { await SHPData.refreshPerms(); const w = [...document.querySelectorAll('.wg')].map(e => e.dataset.k), t = [...document.querySelectorAll('.annx [data-t]')].map(e => e.dataset.t);
+      const rules = Object.keys(SHPData.permRules()).filter(k => /^fr_(swag|vs_solar)/.test(k)); localStorage.removeItem('shpd_permrules');
+      shpcNotif('act'); await new Promise(r => setTimeout(r, 500)); const on = [...document.querySelectorAll('.annx [role=tabpanel]')].filter(e => !e.hidden).length;
+      return { w, t, rules, on, frsoon: SHPData.FEATS.some(f => f.k === 'frsoon') }; }""")
+    left = [k for k in ('me', 'watch', 'team') if k in d['w']]
+    if left: return 'the Dashboard still has the sample widgets: ' + ', '.join(left)
+    if not {'doors', 'cal', 'calls'} <= set(d['w']): return 'widgets are missing from the Dashboard: only ' + ', '.join(d['w'])
+    if 'act' in d['t']: return 'Notifications still has the Activity pill'
+    if d['on'] != 1: return f'Notifications opened on the old Activity pill shows {d["on"]} panels'
+    if d['rules'] or d['frsoon']: return 'an old rule or switch for a removed section still counts: ' + ', '.join(d['rules'] or ['All coming-soon sections'])
+    # old links and a saved flow in Fast Recruit
+    flow = {'t': 1, 'flows': [{'id': 'g1', 'name': 'Old flow', 'favs': ['Experience.dc.html#swag', 'Experience.dc.html#growth', 'Opportunity.dc.html#pro-highlights'], 'mord': None}]}
+    for h, first in GONE.items():
+        page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#' + h); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(900)
+        y = page.evaluate("i => { const s = document.getElementById(i); return s ? Math.round(s.getBoundingClientRect().top) : null; }", 'sec-' + first)
+        if y is None or abs(y) > 90: return f'an old link to {h} does not open the start of its page ({first} is at {y})'
+    page.evaluate("f => localStorage.setItem('fr_flows', JSON.stringify(f))", flow)
+    page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#growth'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(2500)
+    kept = page.evaluate("() => localStorage.getItem('fr_flows')")
+    if 'Experience.dc.html#swag' not in kept or 'Opportunity.dc.html#pro-highlights' not in kept: return 'a saved Custom flow lost the sections that are not in this build: ' + kept[:160]
     return None
 
 
@@ -3806,12 +3857,12 @@ def recruit_phone_text_is_readable_without_zooming(page):
         if (px < 10.9) out.push('"' + t.slice(0, 22) + '" is ' + px.toFixed(1) + 'px');
         else if (!slides && (b.left < -1 || b.right > innerWidth + 1)) out.push('"' + t.slice(0, 22) + '" runs off the side'); }
       return [c, out.length, out.slice(0, 2)]; }"""
-    PAGES = {'why-vivint': 'history awards nrg marketing products package-costs sales-tools vs-pest-control vs-solar vs-life-insurance',
-             'experience': 'job-description matts-big-3 growth environment travel housing schedule freedom swag competitions incentive-trips guests amenities',
-             'opportunity': 'us-annual-salaries career-comparison summer-jobs hourly-comparison rookie-scenarios preseason-projections averages actual-earnings six-streams pay-scales override-calculator wealth-multiplier three-year-plan positions pro-highlights',
+    PAGES = {'why-vivint': 'history awards nrg marketing products package-costs sales-tools',
+             'experience': 'job-description matts-big-3 growth environment travel housing schedule freedom incentive-trips guests amenities',
+             'opportunity': 'us-annual-salaries career-comparison summer-jobs hourly-comparison rookie-scenarios preseason-projections averages six-streams pay-scales override-calculator wealth-multiplier three-year-plan positions',
              'faqs': 'faqs'}
     LINK = {'matts-big-3': 'keys-to-success', 'amenities': 'campus', 'us-annual-salaries': 'us-salaries-by-age', 'summer-jobs': 'summer-job-comparison', 'six-streams': '5-streams-of-income',
-            'pay-scales': 'commission-calculator', 'wealth-multiplier': 'retirement-calculator', 'three-year-plan': '3-year-plan', 'positions': 'path-to-progression', 'pro-highlights': 'pro-spotlight'}
+            'pay-scales': 'commission-calculator', 'wealth-multiplier': 'retirement-calculator', 'three-year-plan': '3-year-plan', 'positions': 'path-to-progression'}
     bad = []; seen = 0
     for sec in ' '.join(PAGES.values()).split():
         page.evaluate("h => { location.hash = '#' + h; }", LINK.get(sec, sec)); r = None
@@ -3821,7 +3872,7 @@ def recruit_phone_text_is_readable_without_zooming(page):
         if not r or not r[0]: bad.append(sec + ' did not open'); continue
         seen += 1
         if r[1]: bad.append(f'{sec}: {r[1]} texts, {", ".join(r[2])}')
-    if seen < 38: return f'only {seen} sections could be checked: ' + '; '.join(bad[:3])
+    if seen < 31: return f'only {seen} sections could be checked: ' + '; '.join(bad[:3])
     return f'{len(bad)} sections with text too small or off screen: ' + '; '.join(bad[:4]) if bad else None
 
 
@@ -3873,7 +3924,7 @@ def recruit_phone_straight_jump_never_lands_on_an_empty_section(page):
       s.textContent = '*{animation-duration:1ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}'; document.head.appendChild(s); });""")
     page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(800)
     bad = []
-    for start, links in (('opportunity', {'averages': 'averages', 'commission-calculator': 'pay-scales', '3-year-plan': 'three-year-plan'}), ('experience', {'swag': 'swag', 'campus': 'amenities'})):
+    for start, links in (('opportunity', {'averages': 'averages', 'commission-calculator': 'pay-scales', '3-year-plan': 'three-year-plan'}), ('experience', {'freedom': 'freedom', 'campus': 'amenities'})):
         page.evaluate("h => { location.hash = '#' + h; }", start); page.wait_for_timeout(3000)
         page.wait_for_function("() => FR.snapshot().nav === 'idle'"); page.wait_for_timeout(500)   # (a busy machine changes page slowly)
         for h, sec in links.items():
