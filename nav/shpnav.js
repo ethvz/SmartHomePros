@@ -235,7 +235,7 @@
       return fetch(c.url + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: c.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.rt }) })
         /* the server says this sign-in is over (supabase/session-rules.sql: not used for 3 days, or 30 days old; never lost signal, a busy
            server, or another page having renewed it first): signed out here too, so the next page load goes to the sign-in screen */
-        .then(function (r) { if (!r.ok && r.status >= 400 && r.status < 500 && r.status !== 429) { var n0 = ls('sb'); if (n0 && n0.rt === s.rt) try { localStorage.removeItem('shpd_sb'); localStorage.removeItem('shp_gate'); } catch (e) {} }
+        .then(function (r) { if (!r.ok && r.status >= 400 && r.status < 500 && r.status !== 429) { var n0 = ls('sb'); if (n0 && n0.rt === s.rt) try { localStorage.removeItem('shpd_sb'); localStorage.removeItem('shp_gate'); localStorage.removeItem('shpd_cc'); localStorage.removeItem('shpd_sync_cc'); if (window.SHPPrivate) SHPPrivate.clear(); } catch (e) {} }
           return r.ok ? r.json() : null; }).then(function (j) { if (!j || !j.access_token) return null;
           var n = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: (j.user && j.user.id) || s.uid };
           try { localStorage.setItem('shpd_sb', JSON.stringify(n)); } catch (e) {} return { c: c, t: n.at, u: n.uid }; }, function () { return null; });
@@ -247,6 +247,33 @@
       get: function (k) { if (viewU()) return Promise.resolve(null); if (window.SHPBackend) return SHPBackend.prefGet(k).catch(function () { return null; }); return tok().then(function (a) { if (!a) return null; return req(a, 'user_prefs?select=v&k=eq.' + encodeURIComponent(k)).then(function (r) { return r && r[0] ? r[0].v : null; }); }); },
       set: function (k, v) { if (viewU()) return Promise.resolve(null); if (window.SHPBackend) return SHPBackend.prefSet(k, v).catch(function () { return null; }); return tok().then(function (a) { if (!a) return null; return req(a, 'user_prefs?on_conflict=user_id,k', { method: 'POST', body: { user_id: a.u, k: k, v: v, updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates' }); }).catch(function () { return null; }); }
     };
+  })();
+  /* SHPPrivate: files only signed-in people may have (Fast Recruit's pay scale pages). They are not among the app's own files: they
+     sit in the account's private store (Supabase storage bucket "private", supabase/private-files.sql; Pulse: SHPBackend.privateFile)
+     and are handed over only with this person's sign-in. get(path) gives the file (a Blob) or null. A file comes down once per device
+     and is kept (Cache Storage 'shp-private-1'), so it also opens offline; signing out removes the copies (clear()).
+     Without a server (local testing, the private claude.ai copy): the folder private/ beside the app, when it is there. */
+  window.SHPPrivate = (function () {
+    var CN = 'shp-private-1', ROOT = (function () { try { return new URL('../', document.currentScript.src).href; } catch (e) { return ''; } })();
+    function ls(k) { try { return JSON.parse(localStorage.getItem('shpd_' + k) || 'null'); } catch (e) { return null; } }
+    function store() { try { return window.caches && caches.open ? caches.open(CN).then(null, function () { return null; }) : Promise.resolve(null); } catch (e) { return Promise.resolve(null); } }
+    function clear() { try { if (window.caches && caches.delete) caches.delete(CN).catch(function () {}); } catch (e) {} }
+    function far(path) {
+      if (window.SHPBackend) return SHPBackend.privateFile ? Promise.resolve(SHPBackend.privateFile(path)).then(function (b) { return b || null; }) : Promise.resolve(null);
+      if (!ls('cfg')) return fetch(ROOT + 'private/' + path).then(function (r) { return r.ok ? r.blob() : null; });
+      return SHPPrefs._tok().then(function (a) { if (!a) return null;
+        return fetch(a.c.url + '/storage/v1/object/authenticated/private/' + path.split('/').map(encodeURIComponent).join('/'), { headers: { apikey: a.c.key, Authorization: 'Bearer ' + a.t } })
+          .then(function (r) { return r.ok ? r.blob() : null; }); });
+    }
+    function get(path) {
+      if (!window.SHPBackend && ls('cfg') && !ls('sb')) { clear(); return Promise.resolve(null); }   /* signed out: nothing, and no copies left behind */
+      var key = ROOT + '__private/' + path;
+      return store().then(function (c) { return (c ? c.match(key).then(null, function () { return null; }) : Promise.resolve(null)).then(function (hit) { if (hit) return hit.blob();
+        return far(path).then(function (b) { if (!b || !c) return b || null; var keep = function () { return b; };
+          return c.put(key, new Response(b, { headers: { 'Content-Type': b.type || 'application/octet-stream' } })).then(keep, keep); }); }); })
+        .then(null, function () { return null; });
+    }
+    return { get: get, clear: clear };
   })();
   /* SHPWhere: a rep's general location (nearest city + state) for managers and admins on Admin > People (Ethan, 2026-12-12).
      - Only when this app already has the Location permission (the one Bird's-eye view and Contacts' location pin ask for): it never

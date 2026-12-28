@@ -85,12 +85,16 @@
     });
     IDX = { items: items, P: P, df: df, N: N, avg: tl / Math.max(1, N) };
   }
+  /* corporate teams: from the account's list kept on this device (shpd_cc, connect/contacts.js), never from a file */
+  function contacts() { var l = []; try { (JSON.parse(localStorage.getItem('shpd_cc') || '[]') || []).forEach(function (r) { var d = r && r.data; if (!d || !d.n || d.x || r.del || r.hidden) return; l.push({ name: d.n, call: d.c || [], text: d.t || [] }); }); } catch (e) {}
+    window.__contacts = l; }
+  addEventListener('shp:cc', function () { if (!IDX) return; loading = null; IDX = null; });   /* (the list changed: the next search rebuilds) */
   function load() {
     if (loading) return loading;
     loading = Promise.all([
       fetch('connect/search.json?v=1').then(function (r) { return r.json(); }).catch(function () { return { items: [] }; }),
-      window.__contacts ? null : fetch('connect/contacts.json').then(function (r) { return r.json(); }).then(function (d) { window.__contacts = d.contacts || []; }).catch(function () {})
-    ]).then(function (r) { build(r[0]); });
+      null
+    ]).then(function (r) { contacts(); build(r[0]); });
     return loading;
   }
 

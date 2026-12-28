@@ -4270,6 +4270,74 @@ def compat_sections_settle_and_fade_under_the_logo(page):
     return m
 
 
+@guard('ipad')
+def contacts_and_pay_scale_pages_come_from_the_account(page):
+    """Ethan, Dec 28 2026: "everything on the app requires a sign-in". The corporate contacts and Fast Recruit's pay scale pages were
+    plain files of the app. Now the app carries neither: the teams are rows of the account (corp_contacts), read after sign-in and kept
+    on the device, and the pay scale pages come from the account's private store (nav/shpnav.js SHPPrivate), once per device. Signed
+    out there is nothing to show and nothing is asked for."""
+    import json, base64, re as _re
+    root = sweep.ROOT
+    for f in ('connect/contacts.json', 'connect/vcf', 'tools/vcf.py'):
+        if (root / f).exists(): return f + ' is among the app\'s files again'
+    if list((root / 'recruit').glob('ps-20*')): return 'a pay scale page is among Fast Recruit\'s files again'
+    for f in ('connect/contacts.js', 'index.html', 'connect/search.js', 'sw.js', 'recruit/sw.js'):
+        t = (root / f).read_text(encoding='utf-8')
+        if f in ('connect/contacts.js', 'connect/search.js') and _re.search(r'["\']\d{10}["\']', t): return f + ' carries phone numbers again'
+        if _re.search(r'\b(tel|sms): \'\d{10}\'', t): return f + ' carries phone numbers again'
+        if 'connect/vcf/' in t or 'ps-20' in t: return f + ' still points at a file that is not there'
+    me = '11111111-1111-4111-8111-111111111111'
+    jwt = 'x.' + base64.urlsafe_b64encode(json.dumps({'sub': me}).encode()).decode().rstrip('=') + '.y'
+    rows = [{'id': '1stop', 'data': {'n': 'Guard Team One', 'c': ['8015550141'], 't': ['8015550142'], 'e': ['one@example.com'], 'p': '1, 3, 1'}, 'ord': 0, 'hidden': False, 'updated_at': '2026-12-28T00:00:00+00:00', 'deleted_at': None},
+            {'id': 'x-two', 'data': {'n': 'Guard Team Two', 'c': ['8015550143'], 't': [], 'e': []}, 'ord': 1, 'hidden': False, 'updated_at': '2026-12-28T00:00:01+00:00', 'deleted_at': None}]
+    seen = {'cc': 0, 'file': 0, 'anon': 0}
+    def fake(r):
+        u = r.request.url; hd = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': '*'}
+        if r.request.method == 'OPTIONS': return r.fulfill(status=200, headers=hd)
+        auth = r.request.headers.get('authorization', '')
+        if '/storage/v1/object/' in u:
+            if '/object/authenticated/private/recruit/' not in u or jwt not in auth: seen['anon'] += 1; return r.fulfill(status=400, headers=hd, body='{}')
+            seen['file'] += 1; return r.fulfill(status=200, headers=hd, content_type='image/jpeg', body=b'\xff\xd8guard-page')
+        if '/rest/v1/corp_contacts' in u:
+            if jwt not in auth: seen['anon'] += 1; return r.fulfill(status=401, headers=hd, body='{}')
+            if r.request.method == 'HEAD': return r.fulfill(status=200, headers=dict(hd, **{'content-range': '0-1/2'}))
+            seen['cc'] += 1; return r.fulfill(status=200, headers=hd, content_type='application/json', body='[]' if 'updated_at=gt.' in u else json.dumps(rows))
+        if '/auth/v1/' in u: return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps({'access_token': jwt, 'refresh_token': 'r', 'expires_in': 3600, 'user': {'id': me}}))
+        if '/rest/v1/profiles' in u:
+            return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps([{'id': me, 'name': 'Test Rep', 'email': 'rep@vivint.com', 'division': 'evolution', 'role': 'rep', 'badge': 'A12345',
+                'disabled': False, 'apps': {}, 'watch': [], 'avatar_v': None, 'phone': '8015550123'}]))
+        return r.fulfill(status=200, headers=hd, content_type='application/json', body='true' if '/rpc/' in u else '[]')
+    page.context.route('https://*.supabase.co/**', fake)
+    sess = "() => { localStorage.clear(); localStorage.setItem('shpd_sb', JSON.stringify({ at: '%s', rt: 'r', exp: Date.now() + 3600e3, uid: '%s' })); }" % (jwt, me)
+    page.goto(sweep.BASE + 'index.html?pick'); page.wait_for_timeout(300); page.evaluate(sess)
+    page.goto(sweep.BASE + 'index.html?pick'); page.wait_for_timeout(7000)
+    st = page.evaluate("""async () => {
+      const cc = JSON.parse(localStorage.getItem('shpd_cc') || 'null');
+      if (!cc || cc.length !== 2) return 'the teams did not come down after sign-in (kept on the device: ' + (cc ? cc.length : 'none') + ')';
+      const w = document.querySelector('.calls a[href^="tel:"]'); if (!w || w.getAttribute('href') !== 'tel:+18015550141') return 'Who to call does not use the number from the account (' + (w && w.getAttribute('href')) + ')';
+      shpcContacts.open(); await new Promise(r => setTimeout(r, 900));
+      const n = [...document.querySelectorAll('.mc-c h3 span')].map(e => e.textContent);
+      if (n.join('|') !== 'Guard Team One|Guard Team Two') return 'Contacts shows ' + (n.join(', ') || 'no teams') + ', not the account\\'s two';
+      const a = await SHPPrivate.get('recruit/guard-page.jpg'), b = await SHPPrivate.get('recruit/guard-page.jpg');
+      if (!a || a.size !== 12 || !b || b.size !== 12) return 'a signed-in person does not get the private file';
+      return null; }""")
+    if st: return st
+    if seen['file'] != 1: return 'the private file was downloaded %d times for two reads: it must be kept on the device after the first' % seen['file']
+    if seen['anon']: return 'the account was asked for private things without the sign-in'
+    # signed out: nothing kept, nothing asked for, nothing shown
+    seen['cc'] = seen['file'] = 0
+    page.evaluate("() => SHPData.signOut()"); page.wait_for_timeout(600)
+    left = page.evaluate("async () => { const k = ['shpd_cc', 'shpd_sync_cc'].filter(x => localStorage.getItem(x)); let c = false; try { c = await caches.has('shp-private-1'); } catch (e) {} return k.concat(c ? ['saved private files'] : []).join(', '); }")
+    if left: return 'signing out leaves on the device: ' + left
+    page.goto(sweep.BASE + 'index.html?pick'); page.wait_for_timeout(4000)
+    st = page.evaluate("""async () => { const f = await SHPPrivate.get('recruit/guard-page.jpg'); if (f) return 'signed out, the private file still opens';
+      if (document.querySelector('.calls a[href^="tel:"], .calls a[href^="mailto:"]')) return 'signed out, Who to call still shows numbers';
+      return window.shpcContacts && shpcContacts.teams().length ? 'signed out, Contacts still has teams' : null; }""")
+    if st: return st
+    if seen['file'] or seen['cc'] or seen['anon']: return 'signed out, the app still asks the account for private things'
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()

@@ -38,10 +38,14 @@ case "$1" in
     SHPC_ART="$PWD/$OUT" python3 tools/art.py >/dev/null || exit 1
     # Resources' list for the artifact (it has no database): real text, so never in this public repo; kept in git's shared folder on Ethan's Mac
     [ -f "${STAMP%/*}/shp-artifact-resources.json" ] && mkdir -p $OUT/connect/res && cp "${STAMP%/*}/shp-artifact-resources.json" $OUT/connect/res/resources.json
+    # Same for what only signed-in people get on the live app (2026-12-28): the corporate contacts list (rows, as corp_contacts holds
+    # them) and the private files (Fast Recruit's pay scale pages, folder private/ as SHPPrivate reads it without a server)
+    [ -f "${STAMP%/*}/shp-artifact-contacts.json" ] && mkdir -p $OUT/connect/res && cp "${STAMP%/*}/shp-artifact-contacts.json" $OUT/connect/res/contacts.json
+    [ -d "${STAMP%/*}/shp-private" ] && mkdir -p $OUT/private && cp -R "${STAMP%/*}/shp-private/." $OUT/private/
     (cd $OUT && find . -type f ! -name .DS_Store | sed 's|^\./||' | sort | while read -r f; do echo "$(shasum -a 256 "$f" | cut -c1-64) $f"; done) > $OUT.manifest
     if [ -f $MAN ]; then
       echo "changed or new (publish these):"; comm -13 <(sort $MAN) <(sort $OUT.manifest) | cut -d' ' -f2-
-      echo "removed (map to null):"; comm -23 <(cut -d' ' -f2- $MAN | sort) <(cut -d' ' -f2- $OUT.manifest | sort) | grep -vxE 'screens\.html|connect/res/resources\.json'   # (Mac-only files: a copy without them leaves the artifact's own in place)
+      echo "removed (map to null):"; comm -23 <(cut -d' ' -f2- $MAN | sort) <(cut -d' ' -f2- $OUT.manifest | sort) | grep -vxE 'screens\.html|connect/res/(resources|contacts)\.json|private/.*'   # (Mac-only files: a copy without them leaves the artifact's own in place)
     else echo "no record of the last publish: compare with the live file listing"; cut -d' ' -f2- $OUT.manifest; fi
     ;;
   mark)
