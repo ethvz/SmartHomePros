@@ -4122,6 +4122,24 @@ def pitch_rebuilt_pages_stay_live_pieces(page):
     return page.evaluate("() => { const p = document.getElementById('p-military'); return p.querySelector('img.full') ? 'Military is a full-page picture again' : p.querySelectorAll('.mlt').length !== 14 ? 'Military policy or questions are missing' : null; }")
 
 
+@guard('iphone ipad')
+def launch_fetches_pictures_without_decoding_them(page):
+    """2026-12-28 (crash report #37, "the app closed by itself"): Fast Pitch decoded all ~240 preloaded pictures one after another at
+    launch, which took about 0.9 GB more memory for copies WebKit dropped seconds later. Launch must only fetch them (every one still
+    arrives, so nothing waits for the network at a tap); only pictures a page is about to show may be decoded."""
+    page.add_init_script("""(() => { const d = HTMLImageElement.prototype.decode; window.__decs = 0;
+      HTMLImageElement.prototype.decode = function () { if (!this.isConnected) window.__decs++; return d.apply(this, arguments); }; })()""")
+    page.goto(sweep.BASE + 'pitch/index.html?art')
+    for _ in range(60):
+        page.wait_for_timeout(500)
+        st = page.evaluate("() => ({ n: IMGCACHE.length, all: PRE.length, ok: IMGCACHE.filter(i => i.complete && i.naturalWidth).length, dec: window.__decs })")
+        if st['ok'] >= st['all']: break
+    if st['all'] < 100: return 'the preload list is nearly empty (%d pictures)' % st['all']
+    if st['ok'] < st['all']: return 'only %d of %d preloaded pictures arrived' % (st['ok'], st['all'])
+    if st['dec'] > 20: return 'launch decoded %d pictures no page is showing' % st['dec']
+    return None
+
+
 @guard()
 def every_offline_file_exists_and_the_page_clips_are_saved(page):
     """2026-12-28: pitch/offline.json still named assets/ocm/spotv3.mp4 after the page moved to spotv4.mp4, so the Outdoor Camera Pro
