@@ -13,6 +13,7 @@ html:not(.shpn-railon):has(.fm.on) :is(.shpn-rtg, .shpn-rbk, .shpn-rlg), html:ha
 .fm-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.4); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); opacity: 0; transition: opacity .3s; touch-action: none; }
 .fm.on .fm-scrim { opacity: 1; }
 html.lt .fm-scrim { background: rgba(10,14,18,.35); }
+html.lt .fm-go { color: #000; }   /* (html.lt button { color: inherit } turned it grey) */
 .fm-pn { position: absolute; overflow: hidden; background: var(--fb); transform: translate3d(0, 28px, 0); opacity: 0; transition: transform .42s cubic-bezier(.2,.8,.2,1), opacity .26s;
   inset: max(var(--tlm, 12px), calc(env(safe-area-inset-top) + 8px)) calc(env(safe-area-inset-right) + var(--tlm, 12px)) max(var(--tlm, 12px), calc(env(safe-area-inset-bottom) + 8px)) calc(env(safe-area-inset-left) + var(--tlm, 12px));
   max-width: calc(760px + 2 * var(--gut)); margin: 0 auto; border-radius: clamp(22px, 3vmin, 32px); box-shadow: 0 40px 80px -20px rgba(0,0,0,.8); }   /* (one reading column: no wider than its posts) */
