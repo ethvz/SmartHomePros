@@ -2048,7 +2048,8 @@
     /* admins and owners: each row sits in a .wnsw that swipes left to Delete (wnSwipe); everyone else gets plain rows */
     var adm = D.wnCanHide && D.wnCanHide(); box.classList.toggle('wnadm', !!adm);
     box.innerHTML = l.map(function (w, i) { var first = !i || l[i - 1].d !== w.d;
-      var r = '<button type="button" class="wnr" data-wn="' + i + '"><span class="wnd">' + (first ? wnDate(w.d) : '') + '</span><span class="ot"><b>' + esc(w.t) + (i < k ? '<i class="wnn">New</i>' : '') + '</b><small>' + esc(w.s) + '</small></span>' + ic('chev') + '</button>';
+      /* (an entry that leads nowhere is plain text: no arrow, not a button) */
+      var r = '<' + (w.go ? 'button type="button" class="wnr"' : 'div class="wnr flat"') + ' data-wn="' + i + '"><span class="wnd">' + (first ? wnDate(w.d) : '') + '</span><span class="ot"><b>' + esc(w.t) + (i < k ? '<i class="wnn">New</i>' : '') + '</b><small>' + esc(w.s) + '</small></span>' + (w.go ? ic('chev') + '</button>' : '</div>');
       if (adm) r = '<div class="wnsw" data-k="' + esc(wnKey(w)) + '"><button type="button" class="wnx" tabindex="-1" aria-label="Delete for everyone"><span>Delete</span></button>' + r + '</div>';
       return (first ? (i ? '</div>' : '') + '<div class="grp wng">' : '') + r; }).join('') + (l.length ? '</div>' : '');
     box._l = l;
@@ -2086,7 +2087,7 @@
       if (box._drag) { e.preventDefault(); return; }   /* (a swipe is not a tap) */
       var x = e.target.closest('.wnx'); if (x) { wnDel(x.parentNode); return; }
       var o = box.querySelector('.wnsw.open'); if (o) { wnSnap(o, 0); return; }   /* (a tap with a Delete showing just closes it, like Mail) */
-      var r = e.target.closest('[data-wn]'); if (!r) return; var w = box._l[+r.dataset.wn]; D.track('wn'); wnGo(w.go); });
+      var r = e.target.closest('[data-wn]'); if (!r) return; var w = box._l[+r.dataset.wn]; if (!w || !w.go) return; D.track('wn'); wnGo(w.go); });
     wnSwipe(box);
     /* opening the pill counts as seen; its New tags stay until you leave it */
     var ax = $('.annx'), on = false;
