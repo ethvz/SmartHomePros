@@ -2,6 +2,27 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "9395ef92fb33",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Change a comparison from its title",
+   "s": "Side by side, tap a title for another version or device, the X to take it out, or + to add one."
+  },
+  {
+   "k": "465abd96a588",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Devices at their real size",
+   "s": "Side by side, an iPhone looks as small beside an iPad as it is. Switch to Same height under them. The buttons beside each device flag, turn and open it."
+  },
+  {
+   "k": "c7856ac5454c",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Full screen",
+   "s": "The button at the top right shows the app alone, as big as your window. Move the mouse to the top right corner for the X and the version menu."
+  },
+  {
    "k": "7822ec564b9d",
    "d": "2026-12-28",
    "p": "demo",
@@ -449,9 +470,11 @@
    "Contact cards",
    "Page feedback"
   ],
-  "page": "0208f40adcc9",
+  "page": "9b472add84c8",
   "log": [
-   "aab87a383ab9",
+   "c7856ac5454c",
+   "9395ef92fb33",
+   "465abd96a588",
    "f6f2f5bb9bc6",
    "a58be8871726",
    "63e5a9d7c143",

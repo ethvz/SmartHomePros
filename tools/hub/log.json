@@ -4,8 +4,20 @@
   {
    "d": "2026-12-28",
    "p": "demo",
+   "t": "Full screen",
+   "s": "The button at the top right shows the app alone, as big as your window. Move the mouse to the top right corner for the X and the version menu."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Change a comparison from its title",
+   "s": "Side by side, tap a title for another version or device, the X to take it out, or + to add one."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
    "t": "Devices at their real size",
-   "s": "An iPhone now looks as small beside an iPad as it is. The small buttons in the corner turn, fold and enlarge it."
+   "s": "Side by side, an iPhone looks as small beside an iPad as it is. Switch to Same height under them. The buttons beside each device flag, turn and open it."
   },
   {
    "d": "2026-12-28",
