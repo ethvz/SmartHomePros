@@ -4,6 +4,30 @@
   {
    "d": "2026-12-28",
    "p": "demo",
+   "t": "Frosted glass over the whole page",
+   "s": "The demo fills the window. Zoom in and the screens pass behind the menus. The lists open on top and move nothing."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "The demo is a canvas",
+   "s": "Scroll the mouse wheel to zoom, drag empty space to move around. Over a device both belong to the app."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Put the devices where you like",
+   "s": "Side by side with different screens, drag one by its title or frame. Drop it on another to swap them. Align puts them back in a row."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "A word on every button",
+   "s": "Flag, Rotate, Open, Lists, Full screen and the others say what they do."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
    "t": "Full screen",
    "s": "The button at the top right shows the app alone, as big as your window. Move the mouse to the top right corner for the X and the version menu."
   },

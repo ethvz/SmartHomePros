@@ -47,34 +47,39 @@ p{margin:0}svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-wid
 .key{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:14px;color:var(--dim)}.key>span{display:flex;align-items:center;gap:8px}
 details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}details>summary::-webkit-details-marker{display:none}details>summary::after{content:'';width:8px;height:8px;margin-left:auto;margin-right:4px;flex:none;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}details[open]>summary::after{transform:rotate(225deg)}
 .news{margin-top:22px;background:var(--card);border-radius:22px;padding:4px 20px}.nh{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;font-size:17px;font-weight:700;letter-spacing:-.01em}.nh .i{color:var(--dim)}.nh .i:last-child{margin-left:auto;width:17px;height:17px;transition:transform .2s}[aria-expanded=true]>.i:last-child{transform:rotate(180deg)}.news>div{padding-bottom:6px}
-#dnl{flex:none;max-height:38%;overflow:auto;overscroll-behavior:contain;margin:0 0 12px;padding:2px 20px;background:var(--card);border-radius:22px}#dnl[hidden]{display:none}#dnl ul{margin:0}.shut #dnl{display:none}.news ul,#dnl .nl{margin:0;padding:0;list-style:none}.news li,#dnl .nl li{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:0 10px;align-items:baseline}.news li:first-child,#dnl li:first-child{border:0}.nl time{color:var(--dim);font-size:14px}.nl p{grid-column:2;color:var(--dim);font-size:15px;margin:0!important}.nl b{font-weight:500}.news summary{font-size:15px;color:var(--dim)}
+#dnl{position:absolute;z-index:2;top:54px;left:16px;width:min(560px,calc(100% - 32px));max-height:min(420px,50vh);pointer-events:auto;overflow:auto;overscroll-behavior:contain;padding:2px 20px;border-radius:22px;--gl:light-dark(rgba(255,255,255,.9),rgba(50,50,54,.92))}#dnl[hidden]{display:none}#dnl ul{margin:0}.shut #dnl{display:none}.news ul,#dnl .nl{margin:0;padding:0;list-style:none}.news li,#dnl .nl li{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:0 10px;align-items:baseline}.news li:first-child,#dnl li:first-child{border:0}.nl time{color:var(--dim);font-size:14px}.nl p{grid-column:2;color:var(--dim);font-size:15px;margin:0!important}.nl b{font-weight:500}.news summary{font-size:15px;color:var(--dim)}
 /* demo */
-#demo{position:fixed;inset:var(--nav) 0 0;display:none;flex-direction:column;padding:0 max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));transition:top .35s var(--ease)}#demo.on{display:flex}.shut #demo{top:14px;padding-top:8px}
-#dnew{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 8px;font-size:15px;color:var(--dim);white-space:nowrap}#dnew b{color:var(--ink);font-weight:500}#dnew span.w{overflow:hidden;text-overflow:ellipsis}#dnew svg{width:17px;height:17px}#dnew svg:last-child{margin-left:auto}.shut #dnew{display:none}
-#tile{flex:1;min-height:0;display:flex;flex-direction:column;background:light-dark(#d2d3d8,#1a1a1c);border-radius:24px;overflow:hidden;--in:light-dark(#fff,#2b2b2e);--dim:light-dark(#4b545e,#b4b4ba)}
-#bar{flex:none;display:flex;align-items:center;gap:8px;padding:14px 16px 8px;overflow-x:auto;scrollbar-width:none}#bar::-webkit-scrollbar{display:none}#bar>*{flex:none}#bar .gap{flex:1;min-width:0}
+/* the canvas fills the page and every control floats over it as frosted glass. --gl is solid enough to read over a white or a black screen */
+#demo{position:fixed;inset:0;display:none;--in:light-dark(#fff,#2b2b2e);--dim:light-dark(#39424c,#d2d2d8);--gl:light-dark(rgba(255,255,255,.76),rgba(62,62,67,.74));--gs:light-dark(rgba(14,18,22,.1),rgba(255,255,255,.16))}#demo.on{display:block}
+#tile,#mid{position:absolute;inset:0}#tile{background:light-dark(#d2d3d8,#1a1a1c)}
+#over{position:absolute;z-index:4;left:0;right:0;top:var(--nav);padding:8px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));pointer-events:none;transition:top .35s var(--ease)}.shut #over{top:14px}
+body.demo #nav,#dnew,#dnl,#ver,#bar .sel select,#cb:not(.go),#bar .ib:not([aria-pressed=true]),#tools>*,#zoom,.lb2{background:var(--gl)!important;-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7)}
+body.demo #nav{--gl:light-dark(rgba(255,255,255,.76),rgba(21,21,21,.76));--dim:light-dark(#39424c,#d2d2d8);--in:light-dark(rgba(14,18,22,.1),rgba(255,255,255,.16));--in2:light-dark(rgba(14,18,22,.28),rgba(255,255,255,.4))}
+#dnew{pointer-events:auto;display:flex;align-items:center;gap:10px;max-width:min(560px,100%);height:40px;padding:0 14px;border-radius:20px;font-size:14px;color:var(--dim);white-space:nowrap}#dnew b{flex:none;color:var(--ink);font-weight:500}#dnew span.w{overflow:hidden;text-overflow:ellipsis}#dnew svg{width:17px;height:17px}.shut #dnew{display:none}
+#bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0}.shut #bar{padding-top:0}#bar>*{flex:none;pointer-events:auto}#bar .gap{flex:1;pointer-events:none}
 .seg{display:flex;padding:4px;border-radius:24px;background:var(--in)}.seg button{height:40px;padding:0 15px;border-radius:20px;color:var(--dim);font-weight:500;font-size:14px;line-height:1.12;white-space:nowrap;text-align:center}.seg button small{display:block;font-size:12px;font-weight:400}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.seg.many button[aria-pressed=true]{background:var(--in2);color:var(--ink)}
+.seg.many button[aria-pressed=true]{background:var(--gs);color:var(--ink)}
 .sel{position:relative;display:flex;align-items:center}.sel select{appearance:none;-webkit-appearance:none;height:48px;border:0;border-radius:24px;background:var(--in);padding:0 36px 0 18px;font-size:16px;font-weight:500}.sel::after,.dd::after{content:'';width:7px;height:7px;border:solid var(--dim);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);pointer-events:none}.sel::after{position:absolute;right:17px}
-.sel:has(:disabled){opacity:.45}.sel option{background:var(--card);color:var(--ink)}.dd{min-height:48px;border-radius:24px;gap:10px}.b.dd{font-weight:500}.dd.go::after{border-color:#000}
+.sel select:disabled{opacity:1;color:color-mix(in srgb,var(--ink) 45%,transparent)}.sel:has(:disabled)::after{opacity:.45}.sel option{background:var(--card);color:var(--ink)}.dd{min-height:48px;border-radius:24px;gap:10px}.b.dd{font-weight:500}.dd.go::after{border-color:#000}
 .ib{width:48px;height:48px;border-radius:50%;background:var(--in);display:grid;place-items:center}.ib[aria-pressed=true]{background:var(--go);color:#000}.ib:disabled{opacity:.35;cursor:default}.ib[hidden]{display:none}
-#stage{flex:1;min-height:0;overflow:auto;display:flex;overscroll-behavior:none}#fit{position:relative;flex:none;margin:auto}
-#mid{flex:1;min-height:0;display:flex;position:relative}
-#lists{display:none;flex:none;width:330px;margin:4px 12px 12px 0;gap:10px;flex-direction:column}.lists #lists{display:flex}.lb2{background:var(--card);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;flex:0 0 auto;--in:light-dark(#eceff3,#232325)}.lb2.on{flex:0 1 auto;min-height:120px}.lb2.on:first-child{flex-shrink:0;max-height:50%}
+#stage{position:absolute;inset:0;overflow:hidden;overscroll-behavior:none;touch-action:none;cursor:grab}#fit{position:absolute;left:0;top:0;transform-origin:0 0}.fill #stage{cursor:auto;touch-action:auto}.drag,.drag *{cursor:grabbing!important}.drag iframe{pointer-events:none}.dev{cursor:auto}.dev.held{z-index:2}.dev.held .bez{box-shadow:0 16px 40px rgba(0,0,0,.35)}.dev.over .bez{background:var(--go)}
+#lists{position:absolute;z-index:3;right:max(16px,env(safe-area-inset-right,0px));top:var(--T,170px);bottom:72px;width:330px;max-width:calc(100% - 32px);display:none;gap:10px;flex-direction:column;pointer-events:none}.lists #lists{display:flex}.lb2{pointer-events:auto;border-radius:20px;display:flex;flex-direction:column;overflow:hidden;flex:0 0 auto;--in:var(--gs)}.lb2.on{flex:0 1 auto;min-height:120px}.lb2.on:first-child{flex-shrink:0;max-height:50%}
 .lb2>button{flex:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 16px;font-weight:700;font-size:15px;line-height:1.2;width:100%}.lb2>button b{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--dim)}.lb2>button svg{width:16px;height:16px;transition:transform .2s;color:var(--dim)}.lb2.on>button svg{transform:rotate(180deg)}
 .lb2 .in{overflow:auto;overscroll-behavior:contain;padding:0 8px 10px}.lb2:not(.on) .in{display:none}.lb2 h4{margin:12px 8px 4px;font-size:13px;font-weight:500;color:var(--dim);display:flex;align-items:center;gap:7px}.lb2 h4 svg{width:15px;height:15px}.lb2 p{margin:4px 8px 8px;font-size:14px;color:var(--dim)}
 .go2{display:flex;align-items:center;border-radius:14px}.go2>button:first-child,.go2>div{flex:1;padding:9px 8px;min-height:44px;font-size:15px;line-height:1.3}.go2 small{display:block;color:var(--dim);font-size:13px;margin-top:2px}.go2.at{background:var(--in)}.go2>.pair{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--dim);border-radius:50%}.go2.at>.pair{color:var(--ink)}.pair svg{width:19px;height:19px}@media (hover:hover){.go2:has(>button:hover){background:var(--in)}}
-@media (max-width:1023px){#lists{position:absolute;z-index:5;right:0;top:0;bottom:0;box-shadow:0 0 40px rgba(0,0,0,.35);border-radius:20px}}@media (max-width:599px){#lists{left:12px;width:auto}.pair{display:none!important}}
-.fill #stage{overflow:hidden}.fill #fit{margin:0;width:100%;height:100%}
+@media (max-width:599px){#lists{left:12px;right:12px;width:auto;max-width:none}.pair{display:none!important}}
+.fill #stage{top:var(--T,0px)}.fill #fit{margin:0;width:100%;height:100%}
 .dev{position:absolute}.fill .dev{inset:0}
 .bez{background:#1b1d1c;padding:9px;display:inline-block;vertical-align:top}.scr{position:relative;overflow:hidden;background:#000}.scr iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#000}
 .fill .bez{padding:0;background:none;display:block;height:100%}.fill .scr{width:100%!important;height:100%!important;border-radius:0!important}
-#sw{flex:1;min-width:0;position:relative;display:flex}#heads{position:absolute;inset:0;pointer-events:none;overflow:hidden}.fill #heads{display:none}.hd{position:absolute;width:32px;display:grid;gap:8px}.tt{position:absolute;height:32px;display:flex;align-items:center;pointer-events:auto}.tt button{height:32px;border-radius:16px;position:relative;display:flex;align-items:center;font-size:14px;font-weight:500;color:var(--ink)}.tt button::after{content:"";position:absolute;inset:-6px 0}.tt [data-tt]{gap:4px;padding:0 6px 0 10px;min-width:0}.tt [data-tt] span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tt svg{width:16px;height:16px;flex:none}.tt [data-tx]{margin-left:auto;width:32px;justify-content:center;color:var(--dim)}@media (hover:hover){.tt button:hover{background:var(--card)}}#more{position:absolute}
+#sw{-webkit-user-select:none;user-select:none;position:absolute;inset:0}#heads{position:absolute;inset:0;pointer-events:none;overflow:hidden}.fill #heads{display:none}.hd{position:absolute;width:46px;display:grid;gap:4px;transform-origin:0 0}.tt,.nm{transform-origin:0 0}.tt{position:absolute;touch-action:none;height:32px;display:flex;align-items:center;pointer-events:auto}.tt button{height:32px;border-radius:16px;position:relative;display:flex;align-items:center;font-size:14px;font-weight:500;color:var(--ink)}.tt button::after{content:"";position:absolute;inset:-6px 0}.tt [data-tt]{gap:4px;padding:0 6px 0 10px;min-width:0}.tt [data-tt] span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tt svg{width:16px;height:16px;flex:none}.tt [data-tx]{margin-left:auto;width:32px;justify-content:center;color:var(--dim)}@media (hover:hover){.tt button:hover{background:var(--card)}}
 #ttm{position:fixed;z-index:43;display:none;gap:2px;min-width:200px;padding:6px;border-radius:22px;background:var(--card);box-shadow:0 18px 60px rgba(0,0,0,.35)}#ttm.on{display:grid}#ttm button{min-height:44px;padding:0 14px;border-radius:16px;text-align:left;font-weight:500}#ttm button[aria-pressed=true]{background:var(--ink);color:var(--bg)}@media (hover:hover){#ttm button:not([aria-pressed=true]):hover{background:var(--in)}}
-#same{position:absolute;left:50%;bottom:8px;transform:translateX(-50%)}#same[hidden],.fs #same,.fill #same{display:none}#same button{min-height:40px;padding:0 16px}.nm{position:absolute;font-size:13px;line-height:20px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tb{pointer-events:auto;position:relative;flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--card) 45%,transparent);color:color-mix(in srgb,var(--ink) 70%,transparent);transition:background .15s,color .15s}.tb::after{content:"";position:absolute;inset:-4px -7px}.tb svg{width:17px;height:17px}.tb[aria-pressed=true]{background:var(--ink);color:var(--bg)}@media (hover:hover){.tb:not([aria-pressed=true]):hover{background:var(--card);color:var(--ink)}}.tb:focus-visible{background:var(--card);color:var(--ink)}
+#tools{position:absolute;left:16px;right:16px;bottom:16px;display:flex;gap:8px;justify-content:center;pointer-events:none}#tools>*{pointer-events:auto;flex:none}#tools:has(#same:not([hidden]))::after{content:"";flex:none;width:var(--tw,192px)}#tools .b{min-height:48px;padding:0 16px;gap:8px}#tools .b:disabled{color:color-mix(in srgb,var(--ink) 45%,transparent);cursor:default}#same button{min-height:40px;padding:0 14px}#zoom{position:absolute;right:16px;bottom:16px;display:flex;padding:0 4px;height:48px;border-radius:24px}#zoom button{width:52px;height:48px;border-radius:20px;display:grid;align-content:center;justify-items:center;font-size:11px;line-height:13px;color:var(--dim)}#zoom #zf{width:60px}#zoom b{font-size:14px;line-height:20px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}#zoom svg{width:20px;height:20px;color:var(--ink)}#zoom button:disabled>*{opacity:.4}#tools[hidden],#zoom[hidden],#tools [hidden],.fs #tools,.fs #zoom{display:none}
+.iw{width:auto;min-width:56px;border-radius:24px;padding:0 10px;align-content:center;justify-items:center;font-size:11px;line-height:13px;white-space:nowrap}.iw svg{width:20px;height:20px}
+.nm{position:absolute;font-size:13px;line-height:20px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb{pointer-events:auto;position:relative;width:46px;height:48px;border-radius:16px;display:grid;align-content:center;justify-items:center;gap:1px;font-size:11px;line-height:13px;background:color-mix(in srgb,var(--card) 45%,transparent);color:color-mix(in srgb,var(--ink) 80%,transparent);transition:background .15s,color .15s}.tb svg{width:17px;height:17px}.tb[aria-pressed=true]{background:var(--ink);color:var(--bg)}@media (hover:hover){.tb:not([aria-pressed=true]):hover{background:var(--card);color:var(--ink)}}.tb:focus-visible{background:var(--card);color:var(--ink)}
 #safe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-.fs{overflow:hidden}.fs #demo{position:fixed;inset:0;z-index:60;padding:0;margin:0;height:100dvh;background:#000}.fs #tile{position:absolute;inset:0;border-radius:0;padding:0;background:#000}.fs :is(#bar,#lists,#heads,#dnew){display:none!important}.fs #mid,.fs #sw,.fs #stage{position:absolute;inset:0;padding:0;margin:0}.fs .scr{overflow:hidden}
+.fs{overflow:hidden}.fs #demo{position:fixed;inset:0;z-index:60;padding:0;margin:0;height:100dvh;background:#000}.fs #tile{position:absolute;inset:0;border-radius:0;padding:0;background:#000}.fs :is(#over,#lists,#heads){display:none!important}.fs #mid,.fs #sw,.fs #stage{position:absolute;inset:0;padding:0;margin:0}.fs .scr{overflow:hidden}
 #fsc{position:fixed;z-index:70;top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));display:none;align-items:center;gap:8px;opacity:0;pointer-events:none;transition:opacity .2s}.fs #fsc{display:flex}#fsc.on{opacity:1;pointer-events:auto}#fsc>button{box-shadow:0 6px 24px rgba(0,0,0,.45)}#fsv{width:196px;justify-content:space-between}
 #fsm{position:absolute;right:0;top:56px;width:252px;display:none;gap:2px;padding:6px;border-radius:22px;background:var(--card);box-shadow:0 18px 60px rgba(0,0,0,.5)}#fsm.on{display:grid}#fsm button{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 14px;border-radius:16px;text-align:left}#fsm button[aria-pressed=true]{background:var(--ink);color:var(--bg)}#fsm small{opacity:.7}
 #fsh{position:fixed;z-index:69;top:env(safe-area-inset-top,0px);left:50%;width:72px;height:16px;margin-left:-36px;display:none;place-items:center}#fsh::before{content:"";width:30px;height:4px;border-radius:2px;background:rgba(255,255,255,.45);box-shadow:0 0 4px rgba(0,0,0,.6)}@media (hover:none){.fs #fsh{display:grid}}
@@ -87,7 +92,7 @@ details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;g
 .ls li.k{grid-template-columns:28px minmax(0,1fr) auto}.ls li.k>.s,.ls li.k>.i{grid-row:1/4;align-self:start}.ls li.k>.i{margin:3px 4px;color:var(--dim)}.ls li.k small{grid-column:2}
 .ck{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 6px;border-radius:14px;font-size:16px}.ck small{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}.ck:disabled{opacity:.4;cursor:default}.st{display:flex;align-items:center;gap:4px;min-height:48px;padding-left:6px}.st span{flex:1}.st b{min-width:20px;text-align:center;font-variant-numeric:tabular-nums}.st .ib{width:44px;height:44px}
 .o{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--in2);display:grid;place-items:center;color:#000}.o svg{width:14px;height:14px;stroke-width:3;display:none}.o.y{background:var(--go);box-shadow:none}.o.a{background:var(--amb-b);color:var(--amb);box-shadow:none}.o.y svg,.o.a svg{display:block}
-@media (max-width:599px){.wide{display:none!important}#demo{padding:0}#tile{border-radius:0}#bar{justify-content:center;padding:8px}#bar .gap{display:none}.seg button{padding:0 11px;font-size:13px}#dnew{padding:0 16px}}
+@media (max-width:599px){.wide{display:none!important}#over{padding:8px 8px 0}#bar{justify-content:center}#bar .gap{display:none}.seg button{padding:0 11px;font-size:13px}}
 /* card that opens over the demo */
 #dim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.5);display:none}#dim.clear{background:none}#dim.on{display:block}
 #pop{position:fixed;z-index:41;right:16px;top:calc(var(--nav) + 64px);width:min(440px,calc(100vw - 32px));max-height:calc(100% - var(--nav) - 84px);overflow:auto;background:var(--card);border-radius:28px;padding:22px;display:none}#pop.on{display:block}.shut #pop{top:76px;max-height:calc(100% - 96px)}
@@ -118,21 +123,19 @@ details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;g
 <body>
 <nav id="nav" aria-label="Hub"><div class="row"><b><img src="app/icon-192.png" alt="">SHP Design Hub</b></div><button id="pull" aria-label="Hide or show the menu" aria-expanded="true"></button></nav>
 <section id="demo" aria-label="Demo">
-  <button id="dnew" aria-expanded="false"></button><div id="dnl" hidden></div>
-  <div id="tile"><div id="bar">
+  <div id="over"><button id="dnew" aria-expanded="false"></button><div id="dnl" hidden></div><div id="bar">
     <div class="seg" id="ver" role="group" aria-label="Version"></div>
     <button class="b dd wide" id="cb" aria-haspopup="dialog" aria-expanded="false"></button>
     <label class="sel wide" id="szl"><select id="size" aria-label="Screen size"></select></label>
     <label class="sel wide"><select id="app" aria-label="App"><option value="home">Dashboard</option><option value="pitch">Fast Pitch</option><option value="recruit">Fast Recruit</option></select></label>
     <i class="gap"></i>
-    <button class="ib" id="bf" aria-label="Flag this screen" title="Flag this screen" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4h12l-2.5 4.5L17 13H5"/></svg></button>
-    <button class="ib wide" id="zo" aria-label="Zoom out" title="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
-    <button class="ib wide" id="zi" aria-label="Zoom in" title="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
-    <button class="ib" id="sl" aria-label="Lists of what is different" title="Lists of what is different" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6v.1M4 12v.1M4 18v.1"/></svg></button>
-    <button class="ib wide" id="stat" aria-label="About this version" title="About this version"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/></svg></button>
-    <button class="ib" id="full" aria-label="Full screen" title="Full screen"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg></button>
-  </div>
-  <div id="mid"><div id="sw"><div id="stage"><div id="fit"></div></div><div id="heads"></div><div class="seg" id="same" role="group" aria-label="Size of the devices" hidden><button data-s="0">Real size</button><button data-s="1">Same height</button></div></div><aside id="lists" aria-label="What is different"></aside></div></div>
+    <button class="ib iw" id="bf" aria-label="Flag this screen" title="Flag this screen" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4h12l-2.5 4.5L17 13H5"/></svg><span>Flag</span></button>
+    <button class="ib iw" id="sl" aria-label="Lists of what is different" title="Lists of what is different" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6v.1M4 12v.1M4 18v.1"/></svg><span>Lists</span></button>
+    <button class="ib iw wide" id="stat" aria-label="About this version" title="About this version"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/></svg><span>About</span></button>
+    <button class="ib iw" id="full" aria-label="Full screen" title="Full screen"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg><span>Full screen</span></button>
+  </div></div>
+  <div id="tile"><div id="mid"><div id="sw"><div id="stage"><div id="fit"></div></div><div id="heads"></div><div id="tools" hidden><button class="b" id="al" title="Back in an even row"><svg class="i" viewBox="0 0 24 24"><path d="M3 4h18M5 8h5v12H5zM14 8h5v8h-5z"/></svg>Align</button><button class="b" id="more" aria-haspopup="menu" title="Add one to compare"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg>Add</button><div class="seg" id="same" role="group" aria-label="Size of the devices"><button data-s="0">Real size</button><button data-s="1">Same height</button></div></div><div id="zoom" role="group" aria-label="Zoom" hidden><button id="zo" aria-label="Zoom out" title="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12"/></svg><span>Out</span></button><button id="zf" aria-label="Fit everything" title="Fit everything"><b>100%</b><span>Fit</span></button><button id="zi" aria-label="Zoom in" title="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg><span>In</span></button></div></div></div>
+<aside id="lists" aria-label="What is different"></aside>
 </section>
 <main>
   <section class="pg" id="tasks"></section><section class="pg" id="decide"></section><section class="pg" id="changes"></section><section class="pg" id="package"></section>
@@ -189,7 +192,7 @@ function paint(p) {
 $('#dnew').onclick = () => { ls.s('nw_demo', !ls.g('nw_demo', false)); paint('demo'); };
 function open(k, keep, tap) {
   if (!PAGES().some(p => p[0] === k)) k = 'demo';
-  cur = k; ls.s('page', k); $$('.pg').forEach(p => p.classList.toggle('on', p.id === k)); $('#demo').classList.toggle('on', k === 'demo'); closePop(); closeFlag(); read(k);
+  cur = k; ls.s('page', k); $$('.pg').forEach(p => p.classList.toggle('on', p.id === k)); $('#demo').classList.toggle('on', k === 'demo'); document.body.classList.toggle('demo', k === 'demo'); closePop(); closeFlag(); read(k);
   if (!keep) scrollTo(0, 0); const sx = $('#nav .row').scrollLeft; menu(); $('#nav .row').scrollLeft = sx; const b = $('#nav [aria-current]'); if (b && !tap) b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   if (k === 'demo') { if (!frames.length) build(); else size(); } if (k === 'design') design();
   if (location.hash.slice(1) !== k) try { history.replaceState(null, '', '#' + k); } catch (e) {}
@@ -229,12 +232,12 @@ function ios(z) {
 }
 setInterval(() => { if (cur === 'demo' && !document.hidden) frames.forEach(f => { const e = $('.ios', f.sc); if (e) e.innerHTML = ios(f.z); }); }, 20000);
 /* one screen in the demo: which device, which way up, and for the Duo open or closed */
-const dev = k => DEV.find(d => d.k === k), fresh1 = k => ({ k, o: dev(k).o || '', open: false }), fine = e => e && dev(e.k) ? { k: e.k, o: dev(e.k).o ? e.o === 'side' ? 'side' : 'up' : '', open: e.k === 'duo' && !!e.open } : null;
+const dev = k => DEV.find(d => d.k === k), fresh1 = k => ({ k, o: dev(k).o || '', open: false }), fine = e => e && dev(e.k) ? { k: e.k, o: dev(e.k).o ? e.o === 'side' ? 'side' : 'up' : '', open: e.k === 'duo' && !!e.open, ...(Array.isArray(e.p) && e.p.every(Number.isFinite) ? { p: e.p } : {}) } : null;
 const spec = e => ({ k: e.k, t: dev(e.k).t, ...SPEC[e.k + (e.open ? '_open' : '') + (e.o === 'side' ? '_side' : '')] });
 const FILE = { home: 'index', pitch: 'pitch/index', recruit: 'recruit/index' }, narrow = () => innerWidth < 600;
 const touch = navigator.maxTouchPoints > 1, VK = ['given', 'live', 'next'];
 /* cmp: '' one screen, 'v' versions on one size, 's' sizes of one version */
-let FS = false, S = { v: ls.g('ver', 'next'), e: fine(ls.g('one', null)) || fresh1(touch ? 'fill' : 'pad'), cmp: ls.g('cmp', ''), vs: ls.g('cmpv', VK), zs: ls.g('many', []).map(fine).filter(e => e && e.k !== 'fill').slice(0, 4) }, at = { app: 'home', go: '' }, frames = [], zoom = 1, lead = null, seq = 0, held = [];
+let FS = false, S = { v: ls.g('ver', 'next'), e: fine(ls.g('one', null)) || fresh1(touch ? 'fill' : 'pad'), cmp: ls.g('cmp', ''), vs: ls.g('cmpv', VK), zs: ls.g('many', []).map(fine).filter(e => e && e.k !== 'fill').slice(0, 4) }, at = { app: 'home', go: '' }, frames = [], lead = null, seq = 0, held = [];
 if (!VK.includes(S.v)) S.v = 'next'; S.vs = [...new Set(S.vs)].filter(v => VK.includes(v)); if (S.vs.length < 2) S.vs = VK.slice(); if (S.zs.length < 2) S.zs = [fresh1('ip'), fresh1('pad'), fresh1('mac')];
 /* an iPad or iPhone has far less memory than a computer: only so many copies of an app run at once, the others open with a tap.
    If iOS still closed the page last time, one fewer runs from then on. */
@@ -247,7 +250,7 @@ const ONE = () => narrow() || FS ? fresh1('fill') : S.cmp === 'v' && S.e.k === '
 let sideOn = ls.g('side', innerWidth >= 1200), shutL = ['hub', 'pack'], pickd = '';
 const ONN = { 'ip up': 'iPhone', 'ip side': 'iPhone, sideways', 'pad up': 'iPad, upright', 'pad side': 'iPad, sideways', mac: 'a computer' };
 function lists() {
-  $('#tile').classList.toggle('lists', sideOn); $('#sl').setAttribute('aria-pressed', String(sideOn)); if (!sideOn) return;
+  $('#demo').classList.toggle('lists', sideOn); $('#sl').setAttribute('aria-pressed', String(sideOn)); if (!sideOn) return;
   const who = P.person || 'the company app', G = ['Fast Pitch', 'Fast Recruit', 'Dashboard', 'Side bar and menus'], box = $('#lists'), y = $$('.in', box).map(e => e.scrollTop), L = [];
   const item = (x, k, nw, old) => { const id = k + (x.pr || '') + (x.c || '') + x.t, i = L.push([x, nw, old, id]) - 1; return `<div class="go2${pickd === id ? ' at' : ''}"><button data-i="${i}">${E(x.t)}<small>${E([x.d && day(x.d), x.v && 'v' + x.v, x.on && 'Opens on ' + ONN[x.on], !x.d && x.s].filter(Boolean).join(' · '))}</small></button><button class="pair" data-i="${i}" data-two aria-label="Before and after" title="Before and after">${I('side')}</button></div>`; };
   const dead = (x, s) => `<div class="go2"><div>${E(x.t)}<small>${E(s)}</small></div></div>`, grp = (i, t, l) => l.length ? `<h4>${I(i)}${E(t)}</h4>${l.join('')}` : '';
@@ -261,11 +264,11 @@ function lists() {
   $$('[data-l]', box).forEach(b => b.onclick = () => { const k = b.dataset.l; shutL = shutL.includes(k) ? shutL.filter(x => x !== k) : [...shutL, k]; lists(); });
   $$('[data-i]', box).forEach(b => b.onclick = () => { const [x, nw, old, id] = L[+b.dataset.i]; pickd = id; visit(x, nw, 'two' in b.dataset ? old : ''); });
 }
-$('#sl').onclick = () => { sideOn = !sideOn; ls.s('side', sideOn); lists(); size(); };
+$('#sl').onclick = () => { sideOn = !sideOn; ls.s('side', sideOn); lists(); };
 /* open the page that shows a change, in the version that has it, on the kind of device it is about; with old, that version beside it */
 function visit(x, nw, old) {
   const m = /^(pitch|recruit|shp):(.*)$/.exec(x.go); if (!m) return; const app = m[1] === 'shp' ? 'home' : m[1];
-  at = { app, go: app === 'home' ? '' : app === 'recruit' ? '#' + m[2] : m[2] }; tool = app === 'home' ? m[2] : ''; held = []; zoom = 1;
+  at = { app, go: app === 'home' ? '' : app === 'recruit' ? '#' + m[2] : m[2] }; tool = app === 'home' ? m[2] : ''; held = []; cam.auto = true;
   if (old) { S.cmp = 'v'; S.vs = VK.filter(v => v === old || v === nw); } else if (S.cmp === 'v') { if (!S.vs.includes(nw)) S.vs = VK.filter(v => v === nw || S.vs.includes(v)); } S.v = nw;
   if (x.on && !lent) lent = S.e; if (!x.on && lent) { S.e = lent; lent = null; } if (x.on && S.cmp !== 's') { const [k, o] = x.on.split(' '); if (S.e.k !== k || S.e.o !== (o || '')) toast('Shown on ' + ONN[x.on] + ', where this changed'); S.e = fine({ k, o }); }
   ls.s('ver', S.v); ls.s('cmp', S.cmp); ls.s('cmpv', S.vs); if (innerWidth < 1024) sideOn = false; lists(); bar(); build();
@@ -285,7 +288,7 @@ function bar() {
   $('#size').disabled = cmp() === 's'; $('#app').value = at.app; const c = $('#cb'); c.classList.toggle('go', !!S.cmp); c.innerHTML = I('side') + 'Side by side';
 }
 const keep = () => { const f = frames.find(f => f === lead && f.el) || frames.find(f => f.el), p = f && where(f.el); if (p) { at = p; tool = ''; held = HubSync.snap(f); } };
-$('#size').onchange = e => { keep(); lent = null; S.e = fresh1(e.target.value); ls.s('one', S.e); zoom = 1; build(); };
+$('#size').onchange = e => { keep(); lent = null; S.e = fresh1(e.target.value); ls.s('one', S.e); cam.auto = true; build(); };
 $('#app').onchange = e => { at = { app: e.target.value, go: '' }; tool = ''; held = []; build(); };
 $('#full').onclick = () => full(true);
 /* ---- full screen: the app alone, as big as the window, the way the GitHub link shows it. No bezel, no drawn clock, no hub ----
@@ -296,7 +299,7 @@ const fsOn = ms => { const c = $('#fsc'); c.classList.add('on'); clearTimeout(fs
 const fsVer = () => { $('#fsv span').textContent = vname(S.v)[1]; $('#fsm').innerHTML = VERS().slice().reverse().map(([k, t, s]) => `<button data-v="${k}" aria-pressed="${k === S.v}">${E(t)}<small>${E(s)}</small></button>`).join(''); $$('#fsm button').forEach(b => b.onclick = () => { fsMenu(false); if (b.dataset.v !== S.v) { keep(); S.v = b.dataset.v; ls.s('ver', S.v); bar(); build(); fsVer(); } fsOn(1600); }); };
 const fsMenu = on => { $('#fsm').classList.toggle('on', on); $('#fsv').setAttribute('aria-expanded', String(on)); if (on) fsOn(); };
 function full(on) {
-  if (on === FS) return; keep(); FS = on; zoom = 1; document.body.classList.toggle('fs', on); fsMenu(false); bar(); build();
+  if (on === FS) return; keep(); FS = on; cam.auto = true; document.body.classList.toggle('fs', on); fsMenu(false); bar(); build();
   const d = document, el = d.documentElement; if (on) { fsVer(); fsOn(touch ? 4000 : 3000); if (!touch && d.fullscreenEnabled && el.requestFullscreen) el.requestFullscreen().catch(() => {}); if (touch) scrollTo(0, 0); }
   else { fsOff(); $('#fsc').classList.remove('on'); if (d.fullscreenElement) d.exitFullscreen().catch(() => {}); $('#full').focus({ preventScroll: true }); }
 }
@@ -322,11 +325,11 @@ $('#fsx').onclick = () => full(false); $('#fsv').onclick = () => fsMenu(!$('#fsm
 $('#fsc').addEventListener('mouseenter', () => { if (!touch) fsOn(); }); $('#fsc').addEventListener('mouseleave', () => { if (!touch) { clearTimeout(fsT); fsT = setTimeout(fsOff, 700); } });
 /* leaving the browser's own full screen (its Escape comes before the app's): close ours too, unless the app has something open */
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && FS) { let b = false; try { b = bare(frames[0].el.contentWindow); } catch (e) {} if (b) full(false); } });
-$('#zi').onclick = () => { zoom = Math.min(4, zoom * 1.3); size(); }; $('#zo').onclick = () => { zoom = Math.max(1, zoom / 1.3); size(); };
+$('#zi').onclick = () => zoomBy(1.25); $('#zo').onclick = () => zoomBy(.8); $('#zf').onclick = () => camFit(true);
 
 /* side by side: a drop-down with what to compare */
 function pick() {
-  const c = $('#cmp'), m = S.cmp, y = c.scrollTop, n = S.zs.length, set = () => { keep(); ls.s('cmp', S.cmp); ls.s('cmpv', S.vs); ls.s('many', S.zs); zoom = 1; bar(); build(); pick(); };
+  const c = $('#cmp'), m = S.cmp, y = c.scrollTop, n = S.zs.length, set = () => { keep(); ls.s('cmp', S.cmp); ls.s('cmpv', S.vs); ls.s('many', S.zs); cam.auto = true; bar(); build(); pick(); };
   c.innerHTML = `<div class="seg">${[['', 'Off'], ['v', 'Versions'], ['s', 'Screen sizes']].map(([k, t]) => `<button data-m="${k}" aria-pressed="${m === k}">${t}</button>`).join('')}</div>` +
     (m === 'v' ? `<p>The same screen in two or three versions.</p>` + VERS().map(([k, t, s]) => { const on = S.vs.includes(k); return `<button class="ck" role="checkbox" aria-checked="${on}" data-c="${k}"${on && S.vs.length < 3 ? ' disabled' : ''}><span class="o ${on ? 'y' : ''}">${CHK}</span>${E(t)}<small>${E(s)}</small></button>`; }).join('')
     : m === 's' ? `<p>${E(vname(S.v)[1])} on up to four screens. ${n} of 4 picked.</p>` + DEV.slice(1).map(z => { const q = S.zs.filter(e => e.k === z.k).length; return `<div class="st"><span>${z.t}</span><button class="ib" data-less="${z.k}" aria-label="One ${z.t} less"${!q || n < 3 ? ' disabled' : ''}><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><b>${q || ''}</b><button class="ib" data-more="${z.k}" aria-label="Add ${z.t}"${n > 3 ? ' disabled' : ''}><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>`; }).join('') + '<p>Add a device twice to see it both ways. Turn each one with the button beside it.</p>' : '<p>Pick what to compare.</p>');
@@ -355,35 +358,35 @@ function dress(f) { $$('.ios,.pk', f.sc).forEach(x => x.remove()); f.sc.insertAd
 const GUT = 8;
 const TB = { fold: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M9 12H6M15 12h3M7.4 10.4L5.8 12l1.6 1.6M16.6 10.4l1.6 1.6-1.6 1.6"/>', shutd: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M5.8 12h3M18.2 12h-3M7.4 10.4L9 12l-1.6 1.6M16.6 10.4L15 12l1.6 1.6"/>', turn: '<path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v4.6h-4.6"/>' };
 function heads() {
-  const box = $('#heads'), m = cmp(), key = JSON.stringify([m, frames.map(f => [f.v, f.e])]); if (box.dataset.key !== key) { box.dataset.key = key; closeTitle(); const fo = document.activeElement?.dataset?.tb; box.innerHTML = frames.map((f, i) => {
-    const z = f.z, e = f.e, b = (k, t, p, on) => `<button class="tb" data-tb="${k}${i}" title="${t}" aria-label="${t}"${on == null ? '' : ` aria-pressed="${on}"`}><svg class="i" viewBox="0 0 24 24">${p}</svg></button>`, nm = m === 's' ? short(e.k) : vname(f.v)[1];
-    return `${m ? `<div class="tt"><button data-tt="${i}" aria-haspopup="menu" title="${E(nm + ', ' + z.w + ' × ' + z.h)}"><span>${E(nm)}</span><svg class="i" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button><button data-tx="${i}" aria-label="Remove ${E(nm)}" title="Remove"><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>` : `<p class="nm">${E(nm + ' · ' + z.w + ' × ' + z.h)}</p>`}<div class="hd">${b('flag', 'Flag this screen', PATHS.flag, FL?.f === f)}${e.o ? b('turn', 'Rotate', TB.turn) : ''}${e.k === 'duo' ? b('fold', e.open ? 'Close the Duo' : 'Open the Duo', e.open ? TB.shutd : TB.fold) : ''}</div>`; }).join('') + (m && frames.length < (m === 'v' ? VK.length : 4) ? `<button class="tb" id="more" aria-haspopup="menu" title="Add one" aria-label="Add one to compare"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>` : '');
+  const box = $('#heads'), m = cmp(), key = JSON.stringify([m, frames.map(f => [f.v, f.e.k, f.e.o, f.e.open])]); if (box.dataset.key !== key) { box.dataset.key = key; closeTitle(); const fo = document.activeElement?.dataset?.tb; box.innerHTML = frames.map((f, i) => {
+    const z = f.z, e = f.e, b = (k, t, p, on) => `<button class="tb" data-tb="${k}${i}" title="${t}" aria-label="${t}"${on == null ? '' : ` aria-pressed="${on}"`}><svg class="i" viewBox="0 0 24 24">${p}</svg><span>${t.split(' ')[0]}</span></button>`, nm = m === 's' ? short(e.k) : vname(f.v)[1];
+    return `${m ? `<div class="tt"><button data-tt="${i}" aria-haspopup="menu" title="${E(nm + ', ' + z.w + ' × ' + z.h)}"><span>${E(nm)}</span><svg class="i" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button><button data-tx="${i}" aria-label="Remove ${E(nm)}" title="Remove"><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>` : `<p class="nm">${E(nm + ' · ' + z.w + ' × ' + z.h)}</p>`}<div class="hd">${b('flag', 'Flag this screen', PATHS.flag, FL?.f === f)}${e.o ? b('turn', 'Rotate', TB.turn) : ''}${e.k === 'duo' ? b('fold', e.open ? 'Close the Duo' : 'Open the Duo', e.open ? TB.shutd : TB.fold) : ''}</div>`; }).join('');
     frames.forEach((f, i) => { const on = (k, fn) => { const b = $(`[data-tb=${k}${i}]`, box); if (b) b.onclick = fn; }; on('turn', () => turn(frames[i], e => { e.o = e.o === 'side' ? 'up' : 'side'; })); on('fold', () => turn(frames[i], e => { e.open = !e.open; })); on('flag', ev => FL?.f === frames[i] ? closeFlag() : openFlag(frames[i], ev.currentTarget)); });
-    $$('[data-tt]', box).forEach(b => b.onclick = () => titleMenu(b, +b.dataset.tt)); $$('[data-tx]', box).forEach(b => b.onclick = () => without(+b.dataset.tx)); const mo = $('#more', box); if (mo) mo.onclick = () => titleMenu(mo, -1); if (fo) $(`[data-tb=${fo}]`, box)?.focus({ preventScroll: true }); }
+    $$('[data-tt]', box).forEach(b => b.onclick = () => titleMenu(b, +b.dataset.tt)); $$('[data-tx]', box).forEach(b => b.onclick = () => without(+b.dataset.tx)); if (fo) $(`[data-tb=${fo}]`, box)?.focus({ preventScroll: true }); }
   hold(); }
 const short = k => dev(k).t.replace(/,.*/, '');
 /* the name above a device and its buttons just outside its top right corner. They travel with it, also while the zoomed stage scrolls */
 function hold() {
-  const box = $('#heads'), st = $('#stage'), T = $$('.tt,.nm', box); if (T.length !== frames.length) return; const px = (e, x, y, w) => Object.assign(e.style, { left: x + 'px', top: y + 'px', ...(w ? { width: w + 'px' } : {}) });
-  $$('.hd', box).forEach((e, i) => { const f = frames[i], x = f.x - st.scrollLeft, y = f.y - st.scrollTop; px(e, x + f.bw + GUT, y); px(T[i], x, y - (cmp() ? 40 : 26), Math.max(f.bw, cmp() ? TITLE : 200)); if (i === frames.length - 1 && $('#more', box)) px($('#more', box), x + Math.max(f.bw, TITLE) + GUT, y - 40); });
+  const box = $('#heads'), T = $$('.tt,.nm', box), s = cam.s, c = Math.min(1, s); if (T.length !== frames.length) return; const px = (e, x, y, w) => Object.assign(e.style, { left: x + 'px', top: y + 'px', transform: c < 1 ? 'scale(' + c + ')' : '', ...(w ? { width: w + 'px' } : {}) });
+  $$('.hd', box).forEach((e, i) => { const f = frames[i], x = cam.x + f.x * s, y = TOP + cam.y + f.y * s; px(e, x + f.bw * s + GUT * c, y); px(T[i], x, y - (cmp() ? 40 : 26) * c, Math.max(f.bw * s / c, cmp() ? TITLE : 200)); });
 }
 /* the menu under a title: another version, or another device, in that place. i = -1: add one */
 function closeTitle() { const m = $('#ttm'); if (m) m.classList.remove('on'); }
 function titleMenu(by, i) {
   const m = $('#ttm'), s = cmp() === 's'; if (m.classList.contains('on') && m._by === by) return closeTitle(); closePop(); closeFlag(); m._by = by; const L = s ? DEV.filter(d => d.k !== 'fill').map(d => [d.k, d.t]) : VERS().filter(v => i >= 0 || !S.vs.includes(v[0])).map(v => [v[0], v[1]]), now = i < 0 ? '' : s ? S.zs[i].k : S.vs[i];
   m.innerHTML = L.map(([k, t]) => `<button data-k="${k}"${i < 0 ? '' : ` aria-pressed="${k === now}"`}>${E(t)}</button>`).join(''); m.classList.add('on'); const r = by.getBoundingClientRect(); m.style.left = Math.max(12, Math.min(r.left, innerWidth - m.offsetWidth - 12)) + 'px'; m.style.top = Math.min(r.bottom + 6, innerHeight - m.offsetHeight - 12) + 'px';
-  $$('button', m).forEach(b => b.onclick = () => { const k = b.dataset.k; closeTitle(); if (k === now) return; if (s) { if (i < 0) S.zs.push(fresh1(k)); else S.zs[i] = fresh1(k); } else if (i < 0) S.vs.push(k); else { const j = S.vs.indexOf(k); if (j >= 0) S.vs[j] = now; S.vs[i] = k; } again(); });
+  $$('button', m).forEach(b => b.onclick = () => { const k = b.dataset.k; closeTitle(); if (k === now) return; if (s) { if (i < 0) S.zs.push(fresh1(k)); else S.zs[i] = { ...fresh1(k), ...(S.zs[i].p ? { p: S.zs[i].p } : {}) }; if (FREE) FREE.a = i; } else if (i < 0) S.vs.push(k); else { const j = S.vs.indexOf(k); if (j >= 0) S.vs[j] = now; S.vs[i] = k; } again(); });
 }
 /* take one out of the comparison. With one left it is the normal single view of that one */
-function without(i) { keep(); if (cmp() === 's') { S.zs.splice(i, 1); if (S.zs.length < 2) { S.e = S.zs[0]; lent = null; ls.s('one', S.e); S.zs = [S.e, fresh1(S.e.k === 'pad' ? 'ip' : 'pad')]; S.cmp = ''; } } else { S.vs.splice(i, 1); if (S.vs.length < 2) { S.v = S.vs[0]; ls.s('ver', S.v); S.vs = VK.slice(); S.cmp = ''; } } again(true); }
-function again(kept) { if (!kept) keep(); ls.s('cmp', S.cmp); ls.s('cmpv', S.vs); ls.s('many', S.zs); zoom = 1; bar(); build(); }
+function without(i) { keep(); if (cmp() === 's') { S.zs.splice(i, 1); if (S.zs.length < 2) { S.e = S.zs[0]; delete S.e.p; FREE = null; ls.s('free', null); lent = null; ls.s('one', S.e); S.zs = [S.e, fresh1(S.e.k === 'pad' ? 'ip' : 'pad')]; S.cmp = ''; } } else { S.vs.splice(i, 1); if (S.vs.length < 2) { S.v = S.vs[0]; ls.s('ver', S.v); S.vs = VK.slice(); S.cmp = ''; } } again(true); }
+function again(kept) { if (!kept) keep(); ls.s('cmp', S.cmp); ls.s('cmpv', S.vs); ls.s('many', S.zs); cam.auto = true; bar(); build(); }
 addEventListener('pointerdown', e => { if (!e.target.closest('#ttm,[data-tt],#more')) closeTitle(); }, true); addEventListener('blur', () => closeTitle());
 const stow = () => cmp() === 's' ? ls.s('many', S.zs) : lent ? 0 : ls.s('one', S.e);
 const nameOf = z => 'shpsim&sim=' + z.kind + '&ua=' + z.ua + '&scr=' + z.scr.join(',') + '&safe=' + z.s.join(',');
 /* turn a device or fold the Duo and stay on the same page and section. The app turns while it runs, as on a real device;
    Fast Recruit and folding read the device only when they open, so there the app opens again on the same spot */
 function turn(f, change) {
-  keep(); const all = cmp() === 'v' ? frames : [f], e = f.e, was = e.open; change(e); if (cmp() !== 's') S.e = e; stow(); if (FL) closeFlag();
+  keep(); const all = cmp() === 'v' ? frames : [f], e = f.e, was = e.open; change(e); if (cmp() !== 's') S.e = e; else if (FREE) FREE.a = frames.indexOf(f); stow(); if (FL) closeFlag();
   const again = []; for (const x of all) { x.e = e; const h = x.el ? HubSync.snap(x) : held; x.z = spec(e); dress(x); const p = x.el && where(x.el); if (!x.el) continue; if (was !== e.open || !p || p.app === 'recruit') { rest(x); again.push([x, h]); continue; }
     const tell = w => { w.name = nameOf(x.z); x.z.s.forEach((v, i) => w.document.documentElement.style.setProperty('--sim' + 'trbl'[i], v + 'px')); w.document.querySelectorAll('iframe').forEach(c => { try { tell(c.contentWindow); } catch (e) {} }); };
     try { tell(x.el.contentWindow); } catch (e) {} setTimeout(() => { try { x.el.contentWindow.dispatchEvent(new x.el.contentWindow.Event('orientationchange')); } catch (e) {} }, 60); for (const t of [350, 900]) setTimeout(() => HubSync.put(x, h), t); }
@@ -404,14 +407,16 @@ HubSync.start({ frames: () => frames, lead: f => { lead = f; f.t = Date.now(); }
 addEventListener('pagehide', () => ls.s('busy', 0)); document.addEventListener('visibilitychange', () => ls.s('busy', touch && !document.hidden ? frames.filter(f => f.el).length : 0));
 /* where the screens go: one row or more, whichever shows them biggest, tops in line, the group centred. The space between two devices is the same
    everywhere, measured from bezel to bezel, and always has room for the buttons and the title. One device, or versions of one device, fill the room there is.
-   Different devices are drawn at one scale, their real size beside each other, or all at the same height (the switch under them) */
-let SAME = ls.g('same', false); const mixed = () => cmp() === 's';
-const TITLE = 178, BEZ = 18, SPACE = 58, WIDEST = 120;
-$('#stage').addEventListener('scroll', () => { closeTitle(); hold(); }, { passive: true });
+   Different devices are drawn at one scale, their real size beside each other, or all at the same height (the switch under them).
+   FREE = they were moved by hand: u is the scale, each entry in S.zs keeps its own place in p, W and H the room there was */
+let SAME = ls.g('same', false), FREE = ls.g('free', null), laid = null; const mixed = () => cmp() === 's', free = () => mixed() && FREE;
+const TITLE = 178, BEZ = 18, SIDEB = 46, STEP = 52, MARG = 16, SPACE = GUT + SIDEB + MARG, WIDEST = 120, FEET = 72;
+let TOP = 0; const VH = () => $('#stage').clientHeight - TOP;   /* the devices are laid out in the room between the bars, and may be moved or zoomed under them */
+const UNIT = () => frames.map(f => mixed() ? SAME ? 1 / f.z.h : f.z.mm : 1), tools = f => (f.e.o ? f.e.k === 'duo' ? 3 : 2 : 1) * STEP;
 function places(W, H) {
-  const n = frames.length, m = cmp(), head = m ? 46 : 32, U = frames.map(f => mixed() ? SAME ? 1 / f.z.h : f.z.mm : 1), most = Math.min(...U.map(u => 1.5 / u)), tail = m ? GUT + 32 + 6 : GUT + 32; let best = null;
-  const lay = (R, u) => { const w = frames.map((f, i) => f.z.w * U[i] * u + BEZ), t = frames.map((f, i) => Math.max(f.z.h * U[i] * u + BEZ, (f.e.o ? f.e.k === 'duo' ? 3 : 2 : 1) * 40)); let gap = m ? Math.max(SPACE, ...w.map(x => TITLE + 10 - x)) : 0;
-    const end = r => { const x = w[r[r.length - 1]]; return Math.max(x, m ? TITLE : 0) - x + tail; }, need = R.map(r => r.reduce((a, i) => a + w[i], 0) + end(r)), high = R.map(r => Math.max(...r.map(i => t[i])) + head), ok = R.every((r, q) => need[q] + gap * (r.length - 1) + 12 <= W) && high.reduce((a, x) => a + x, 0) + 12 * (R.length - 1) + 10 <= H;
+  const n = frames.length, m = cmp(), head = m ? 46 : 32, U = UNIT(), most = Math.min(...U.map(u => 1.5 / u)), tail = GUT + SIDEB; let best = null;
+  const lay = (R, u) => { const w = frames.map((f, i) => f.z.w * U[i] * u + BEZ), t = frames.map((f, i) => Math.max(f.z.h * U[i] * u + BEZ, tools(f))); let gap = m ? Math.max(SPACE, ...w.map(x => TITLE + MARG - x)) : 0;
+    const end = r => { const x = w[r[r.length - 1]]; return Math.max(x, m ? TITLE : 0) - x + tail; }, need = R.map(r => r.reduce((a, i) => a + w[i], 0) + 2 * end(r)), high = R.map(r => Math.max(...r.map(i => t[i])) + head), ok = R.every((r, q) => need[q] + gap * (r.length - 1) + 12 <= W) && high.reduce((a, x) => a + x, 0) + 12 * (R.length - 1) + 10 <= H;
     return { w, t, gap, need, high, ok, R, u }; };
   for (let b = 0; b < 1 << (n - 1); b++) {
     const R = [[0]]; for (let i = 1; i < n; i++) b >> (i - 1) & 1 ? R.push([i]) : R[R.length - 1].push(i); let lo = 0, hi = most; for (let k = 0; k < 24; k++) { const u = (lo + hi) / 2; lay(R, u).ok ? lo = u : hi = u; }
@@ -419,18 +424,93 @@ function places(W, H) {
   }
   const spare = Math.min(...best.R.map((r, q) => r.length > 1 ? (W - 12 - best.need[q] - best.gap * (r.length - 1)) / (r.length + 1) : WIDEST)); best.gap = Math.max(best.gap, Math.min(WIDEST, best.gap + Math.max(0, spare))); best.U = U; best.head = head; best.tail = tail; return best;
 }
-let zwas = 1;
-function size() {
-  if (cur !== 'demo' || !frames.length) return; const st = $('#stage'), fill = $('#demo').classList.contains('fill'), fit = $('#fit'); $('#zo').disabled = fill || zoom <= 1.001; $('#zi').disabled = fill || zoom > 3.9; $('#same').hidden = !mixed() || fill;
-  if (fill) { fit.style.cssText = ''; frames.forEach(f => { f.d.style.cssText = ''; f.k = 1; if (f.el) Object.assign(f.el.style, { width: '100%', height: '100%', transform: '' }); }); return; }
-  const mx = (st.scrollLeft + st.clientWidth / 2) / (fit.offsetWidth || 1), my = (st.scrollTop + st.clientHeight / 2) / (fit.offsetHeight || 1); fit.style.width = fit.style.height = '0'; const W = st.clientWidth, H = st.clientHeight, B = places(W, H - (mixed() ? 52 : 0));
-  /* zoomed: the pictures grow, the bezels, titles and the space between them do not */
-  const k = frames.map((f, i) => B.U[i] * B.u * zoom), bw = frames.map((f, i) => f.z.w * k[i] + BEZ), th = frames.map((f, i) => Math.max(f.z.h * k[i] + BEZ, B.t[i])), wide = B.R.map(r => r.reduce((a, i) => a + bw[i], 0) + B.gap * (r.length - 1)), tall = B.R.map(r => Math.max(...r.map(i => th[i])) + B.head);
-  const FW = Math.max(W, ...wide.map(x => x + 60)), TH = tall.reduce((a, x) => a + x, 0) + 12 * (B.R.length - 1), FH = Math.max(H, TH + 12 + (mixed() ? 52 : 0)); fit.style.width = Math.floor(FW) + 'px'; fit.style.height = Math.floor(FH) + 'px'; let y = Math.max(2, (FH - (mixed() ? 52 : 0) - TH) / 2);
-  B.R.forEach((r, q) => { const last = r[r.length - 1], end = Math.max(bw[last], cmp() ? TITLE : 0) - bw[last] + B.tail; let x = Math.max(6, Math.min((FW - wide[q]) / 2, FW - wide[q] - end - 6)); r.forEach(i => { frames[i].x = x; frames[i].y = y + B.head; x += bw[i] + B.gap; }); y += tall[q] + 12; });
-  frames.forEach((f, i) => { const z = f.z, c = k[i]; f.k = c; f.bw = bw[i]; Object.assign(f.d.style, { left: f.x + 'px', top: f.y + 'px', width: f.bw + 'px' });
+/* the room a device takes with its title and buttons. Nothing else may come closer to it than MARG */
+const foot = (i, x = frames[i].x, y = frames[i].y) => { const f = frames[i]; return { x, y: y - 40, w: Math.max(f.bw + GUT + SIDEB, TITLE), h: 40 + Math.max(f.bh, tools(f)) }; };
+const near = (a, b) => a.x < b.x + b.w + MARG - .5 && b.x < a.x + a.w + MARG - .5 && a.y < b.y + b.h + MARG - .5 && b.y < a.y + a.h + MARG - .5;
+/* the closest place to x, y where device i keeps its distance from the ones in js: at the edge of one of them, or in the corner between two */
+function spot(i, x, y, js) {
+  const me = foot(i, x, y), O = js.map(j => foot(j)), ok = (a, b) => !O.some(o => near({ ...me, x: a, y: b }, o)); if (ok(me.x, me.y)) return [x, y];
+  const X = [me.x, ...O.flatMap(o => [o.x - me.w - MARG, o.x + o.w + MARG])], Y = [me.y, ...O.flatMap(o => [o.y - me.h - MARG, o.y + o.h + MARG])]; let best = null;
+  for (const a of X) for (const b of Y) { const d = (a - me.x) ** 2 + (b - me.y) ** 2; if ((!best || d < best[2]) && ok(a, b)) best = [a, b + 40, d]; } return best ? best.slice(0, 2) : [x, y];
+}
+/* a device grew or came in: it stays, and only the ones now too close to it, or to each other, move over */
+function spread(first) {
+  const L = frames.map((_, i) => i), stay = first >= 0 ? [first] : [], go = []; for (const i of L) if (i !== first) (stay.some(j => near(foot(i), foot(j))) ? go : stay).push(i);
+  for (const i of go) { const [x, y] = spot(i, frames[i].x, frames[i].y, stay); frames[i].x = x; frames[i].y = y; stay.push(i); }
+}
+const box4 = () => { const F = frames.map((_, i) => foot(i)), x = Math.min(...F.map(r => r.x)), y = Math.min(...F.map(r => r.y)); return { x, y, w: Math.max(...F.map(r => r.x + r.w)) - x, h: Math.max(...F.map(r => r.y + r.h)) - y }; };
+/* the view on the canvas: s = scale, x and y = where its corner is. auto = everything fits. F = the scale at which it does, shown as 100% */
+const cam = { x: 0, y: 0, s: 1, F: 1, auto: true };
+function fitted(W, H) { if (!free()) return { x: 0, y: 0, s: 1 }; const b = box4(), e = GUT + SIDEB, s = Math.min((W - 12) / (b.w + e), (H - FEET - 12) / b.h, Math.max(1, Math.min(W / FREE.W, H / FREE.H))); return { s, x: (W - (b.w - e) * s) / 2 - b.x * s, y: Math.max(4, (H - FEET - b.h * s) / 2) - b.y * s }; }
+function look() {
+  const st = $('#stage'), W = st.clientWidth, H = VH();
+  /* some of a device always stays in view */
+  if (!cam.auto) { let m = null; for (const f of frames) { const l = cam.x + f.x * cam.s, t = cam.y + f.y * cam.s, w = f.bw * cam.s, h = f.bh * cam.s, a = Math.min(90, w), b = Math.min(90, h), dx = l + w < a ? a - l - w : l > W - a ? W - a - l : 0, dy = t + h < b ? b - t - h : t > H - FEET - b ? H - FEET - b - t : 0, d = Math.hypot(dx, dy); if (!m || d < m[2]) m = [dx, dy, d]; } if (m) { cam.x += m[0]; cam.y += m[1]; } }
+  $('#fit').style.transform = `translate(${cam.x}px,${cam.y + TOP}px) scale(${cam.s})`; const q = cam.s / cam.F; $('#zf b').textContent = Math.round(q * 100) + '%'; $('#zo').disabled = q < .41; $('#zi').disabled = q > 5.99; closeTitle(); hold();
+}
+let glide = 0; const calm = matchMedia('(prefers-reduced-motion:reduce)');
+function camFit(soft) {
+  const st = $('#stage'), to = fitted(st.clientWidth, VH()), from = { ...cam }, t0 = performance.now(); cancelAnimationFrame(glide); want = 0; cam.F = to.s; const end = () => { Object.assign(cam, to, { auto: true }); look(); }; if (!soft || calm.matches) return end(); cam.auto = true;
+  const go = t => { const p = Math.min(1, (t - t0) / 260), e = 1 - (1 - p) ** 3; if (p >= 1) return end(); for (const k of ['x', 'y', 's']) cam[k] = from[k] + (to[k] - from[k]) * e; look(); glide = requestAnimationFrame(go); }; glide = requestAnimationFrame(go);
+}
+/* zoom toward a point, which stays under the pointer */
+let want = 0, pin = [0, 0];
+function zoomTo(s, x, y) { s = Math.max(cam.F * .4, Math.min(cam.F * 6, s)); const k = s / cam.s; cam.auto = false; cam.x = x - (x - cam.x) * k; cam.y = y - (y - cam.y) * k; cam.s = s; look(); }
+function zoomBy(k, x, y) {
+  const st = $('#stage'); if (x == null) { x = st.clientWidth / 2; y = (VH() - FEET) / 2; } pin = [x, y]; const on = want > 0; want = Math.max(cam.F * .4, Math.min(cam.F * 6, (want || cam.s) * k)); if (calm.matches) { zoomTo(want, x, y); want = 0; return; } if (on) return; cancelAnimationFrame(glide);
+  const go = () => { if (!want) return; const d = want / cam.s; if (Math.abs(d - 1) < .002) { zoomTo(want, ...pin); want = 0; return; } zoomTo(cam.s * d ** .3, ...pin); glide = requestAnimationFrame(go); }; glide = requestAnimationFrame(go);
+}
+/* the canvas: the wheel zooms, a drag on empty space moves the view, a drag on a title or bezel moves that device (different screen sizes only).
+   Over a device's screen none of it applies: the wheel, clicks and drags there are the app's */
+{ const sw = $('#sw'), at = e => { const b = $('#stage').getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top - TOP]; }, off = () => $('#demo').classList.contains('fill'), P = new Map(); let D = null;
+  sw.addEventListener('wheel', e => { if (off() || e.target.closest('.scr')) return; e.preventDefault(); const d = e.deltaY * (e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? 300 : 1); if (d) zoomBy(Math.exp(-Math.max(-120, Math.min(120, d)) * (e.ctrlKey ? .012 : .0022)), ...at(e)); }, { passive: false });
+  if (!touch) { let g = 1; sw.addEventListener('gesturestart', e => { if (off() || e.target.closest('.scr')) return; e.preventDefault(); g = cam.s; }); sw.addEventListener('gesturechange', e => { if (off() || e.target.closest('.scr')) return; e.preventDefault(); zoomTo(g * e.scale, ...at(e)); }); }
+  const over = e => { const x = (at(e)[0] - cam.x) / cam.s, y = (at(e)[1] - cam.y) / cam.s; return frames.findIndex((f, j) => j !== D.i && x > f.x && x < f.x + f.bw && y > f.y - 40 && y < f.y + f.bh); };
+  const mark = j => frames.forEach((f, i) => { f.d.classList.toggle('over', i === j); f.d.classList.toggle('held', !!D && D.on && i === D.i); });
+  sw.addEventListener('pointerdown', e => {
+    if (off() || e.button || e.target.closest('.scr,#tools,#zoom,.hd,[data-tx]')) return; const t = e.target.closest('.tt'), d = e.target.closest('.dev'); if (!t && !d && !e.target.closest('#stage')) return; P.set(e.pointerId, at(e));
+    if (P.size === 2) { if (D?.i >= 0) drop(null); const [a, b] = [...P.values()]; D = { pinch: Math.hypot(a[0] - b[0], a[1] - b[1]), s: cam.s, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; sw.classList.add('drag'); return; } if (P.size > 2) return;
+    const i = !mixed() ? -1 : t ? $$('.tt').indexOf(t) : d ? frames.findIndex(f => f.d === d) : -1; if (t && i < 0) { P.clear(); return; } D = { i, p: at(e), x: cam.x, y: cam.y, on: false, to: -1 }; if (i >= 0) { D.fx = frames[i].x; D.fy = frames[i].y; } cancelAnimationFrame(glide); want = 0;
+  });
+  addEventListener('pointermove', e => {
+    if (!D || !P.has(e.pointerId)) return; const q = at(e); P.set(e.pointerId, q);
+    if (D.pinch) { if (P.size < 2) return; const [a, b] = [...P.values()], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; cam.x += m[0] - D.m[0]; cam.y += m[1] - D.m[1]; D.m = m; zoomTo(D.s * Math.hypot(a[0] - b[0], a[1] - b[1]) / D.pinch, ...m); return; }
+    const dx = q[0] - D.p[0], dy = q[1] - D.p[1]; if (!D.on) { if (Math.hypot(dx, dy) < 5) return; D.on = true; sw.classList.add('drag'); closeTitle(); closeFlag(); }
+    if (D.i < 0) { cam.auto = false; cam.x = D.x + dx; cam.y = D.y + dy; look(); return; }
+    const f = frames[D.i]; D.to = over(e); if (D.to < 0) [f.x, f.y] = spot(D.i, D.fx + dx / cam.s, D.fy + dy / cam.s, frames.map((_, j) => j).filter(j => j !== D.i)); set1(f); mark(D.to); hold();
+  });
+  const set1 = f => Object.assign(f.d.style, { left: f.x + 'px', top: f.y + 'px' });
+  function drop(e) {
+    const g = D; D = null; mark(-1); sw.classList.remove('drag'); if (!g || !g.on || g.i < 0) return; const f = frames[g.i], back = () => { f.x = g.fx; f.y = g.fy; set1(f); hold(); };
+    if (!e || (g.to < 0 && Math.hypot(f.x - g.fx, f.y - g.fy) < 6)) return back();
+    if (g.to >= 0) { const a = g.i, b = g.to, z = S.zs, pa = z[a].p, pb = z[b].p; [z[a], z[b]] = [z[b], z[a]]; if (FREE) { z[a].p = pa; z[b].p = pb; FREE.a = a; } [frames[a], frames[b]] = [frames[b], frames[a]]; $('#heads').dataset.key = ''; ls.s('many', z); return size(); }
+    const st = $('#stage'), W = st.clientWidth, H = VH(), r = foot(frames.indexOf(f)), l = cam.x + r.x * cam.s, t = cam.y + r.y * cam.s, out = l < 0 || t < 0 || l + r.w * cam.s > W || t + r.h * cam.s > H - FEET + 6;
+    FREE = { u: scaleU, same: SAME, W, H, a: g.i }; frames.forEach((f, i) => { S.zs[i].p = [f.x, f.y]; }); keepAt(); size(!(cam.auto && out));
+  }
+  const up = e => { if (!P.has(e.pointerId)) return; P.delete(e.pointerId); if (!D) return; if (D.pinch) { if (!P.size) { D = null; sw.classList.remove('drag'); } return; } if (D.on) { const no = x => { x.stopPropagation(); x.preventDefault(); }; addEventListener('click', no, { capture: true, once: true }); setTimeout(() => removeEventListener('click', no, { capture: true }), 60); } drop(e.type === 'pointerup' ? e : null); };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', () => { if (D) { P.clear(); if (D.pinch) { D = null; sw.classList.remove('drag'); } else drop(null); } });
+}
+/* keep where each device is */
+let scaleU = 1; const keepAt = () => { ls.s('many', S.zs); ls.s('free', FREE); };
+function align() { FREE = null; S.zs.forEach(e => delete e.p); ls.s('free', null); ls.s('many', S.zs); cam.auto = true; size(); }
+function size(still) {
+  if (cur !== 'demo' || !frames.length) return; const st = $('#stage'), fill = $('#demo').classList.contains('fill'), fit = $('#fit'), m = cmp(); $('#zoom').hidden = fill; $('#tools').hidden = fill || !m; $('#same').hidden = !mixed(); $('#al').hidden = !mixed(); $('#al').disabled = !free(); $('#more').disabled = frames.length >= (m === 'v' ? VK.length : 4);
+  const o = $('#over'), bb = $('#bar'); TOP = Math.round(o.offsetTop + bb.offsetTop + bb.offsetHeight); $('#demo').style.setProperty('--T', TOP + 'px'); $('#tools').style.setProperty('--tw', ($('#al').offsetWidth + $('#more').offsetWidth + 8) + 'px');
+  if (fill) { fit.style.transform = ''; frames.forEach(f => { f.d.style.cssText = ''; f.k = 1; if (f.el) Object.assign(f.el.style, { width: '100%', height: '100%', transform: '' }); }); return; }
+  const W = st.clientWidth, H = VH(), U = UNIT(); let u;
+  if (free()) { if (FREE.same !== SAME) { const was = f => FREE.same ? 1 : f.z.h * f.z.mm, now = f => SAME ? 1 : f.z.h * f.z.mm, sum = g => frames.reduce((a, f) => a + g(f), 0); FREE.u *= sum(was) / sum(now); FREE.same = SAME; } u = FREE.u; }
+  else { laid = places(W, H - FEET); u = laid.u; }
+  frames.forEach((f, i) => { f.k = U[i] * u; f.bw = f.z.w * f.k + BEZ; f.bh = f.z.h * f.k + BEZ; });
+  if (free()) {   /* where they were dropped, then all of it made smaller or bigger to suit the window. Only a drop changes what is kept, so nothing creeps */
+    frames.forEach((f, i) => { const p = S.zs[i].p; if (p) [f.x, f.y] = p; }); const at0 = frames.map((_, i) => i).filter(i => S.zs[i].p);
+    frames.forEach((f, i) => { if (S.zs[i].p) return; const L = at0.map(j => foot(j)), x0 = Math.min(...L.map(o => o.x)), x1 = Math.max(...L.map(o => o.x + o.w)) + MARG, y0 = Math.min(...L.map(o => o.y)), y1 = Math.max(...L.map(o => o.y + o.h)) + MARG, me = foot(i, 0, 0), side = Math.min(W / (x1 + me.w - x0), H / Math.max(y1 - y0, me.h)), below = Math.min(W / Math.max(x1 - x0, me.w), H / (y1 + me.h - y0));
+      [f.x, f.y] = side >= below ? [x1, y0 + 40] : [x0, y1 + 40]; S.zs[i].p = [f.x, f.y]; at0.push(i); });
+    spread(FREE.a ?? -1); for (let n = 0; n < 12; n++) { const s = fitted(W, H).s; if (Math.abs(s - 1) < .004) break; u *= s; frames.forEach((f, i) => { f.x *= s; f.y *= s; f.k = U[i] * u; f.bw = f.z.w * f.k + BEZ; f.bh = f.z.h * f.k + BEZ; }); spread(FREE.a ?? -1); } keepAt(); }
+  else { const B = laid, wide = B.R.map(r => r.reduce((a, i) => a + frames[i].bw, 0) + B.gap * (r.length - 1)), tall = B.R.map(r => Math.max(...r.map(i => Math.max(frames[i].bh, B.t[i]))) + B.head), TH = tall.reduce((a, x) => a + x, 0) + 12 * (B.R.length - 1); let y = Math.max(2, (H - FEET - TH) / 2);
+    B.R.forEach((r, q) => { let x = (W - wide[q]) / 2; r.forEach(i => { frames[i].x = x; frames[i].y = y + B.head; x += frames[i].bw + B.gap; }); y += tall[q] + 12; }); }
+  scaleU = u; frames.forEach((f, i) => { const z = f.z, c = f.k; f.d.dataset.i = i; Object.assign(f.d.style, { left: f.x + 'px', top: f.y + 'px', width: f.bw + 'px' });
     Object.assign(f.sc.style, { width: z.w * c + 'px', height: z.h * c + 'px', borderRadius: z.r * c + 'px' }); f.sc.parentNode.style.borderRadius = z.r * c + 9 + 'px'; if (f.el) Object.assign(f.el.style, { width: z.w + 'px', height: z.h + 'px', transform: 'scale(' + c + ')' }); });
-  heads(); if (zoom !== zwas) { st.scrollLeft = mx * FW - W / 2; st.scrollTop = my * FH - H / 2; zwas = zoom; hold(); } if (FL) spotAt();
+  heads(); if (cam.auto && !still) camFit(); else { cam.F = fitted(W, H).s; look(); } if (FL) spotAt();
 }
 /* ---- flag a screen: a comment and a spot if you like, then Submit. The picture is taken from what is showing (hub/shot.js) and joins the flag a moment later ---- */
 let FL = null;
@@ -455,7 +535,7 @@ function partName(e) {
 function spotAt(q = FL?.spot) { const i = FL && $('.pk i', FL.f.sc); if (!i) return; if (!q) { i.style.display = 'none'; return; } const k = FL.f.k || 1; Object.assign(i.style, { display: 'block', left: q.r[0] * k + 'px', top: q.r[1] * k + 'px', width: q.r[2] * k + 'px', height: q.r[3] * k + 'px' }); }
 function pickSpot() {
   const f = FL.f, pk = $('.pk', f.sc); $('#fl').classList.add('pick'); $('#pkm').classList.add('on'); pk.classList.add('on'); $('#pkm button').onclick = endPick; let q = null;
-  const at = e => { try { const b = pk.getBoundingClientRect(), k = f.k || 1, p = partAt(f.el.contentWindow.document, (e.clientX - b.left) / k, (e.clientY - b.top) / k); if (!p) return; const r = p.el.getBoundingClientRect(), x = Math.max(0, r.left + p.ox), y = Math.max(0, r.top + p.oy), W = b.width / k, H = b.height / k; q = { ...partName(p.el), r: [x, y, Math.min(W, r.right + p.ox) - x, Math.min(H, r.bottom + p.oy) - y].map(v => Math.round(v * 10) / 10) }; spotAt(q); } catch (x) { console.warn('hub: no part there', x); } };
+  const at = e => { try { const b = pk.getBoundingClientRect(), k = b.width / f.z.w || 1, p = partAt(f.el.contentWindow.document, (e.clientX - b.left) / k, (e.clientY - b.top) / k); if (!p) return; const r = p.el.getBoundingClientRect(), x = Math.max(0, r.left + p.ox), y = Math.max(0, r.top + p.oy), W = b.width / k, H = b.height / k; q = { ...partName(p.el), r: [x, y, Math.min(W, r.right + p.ox) - x, Math.min(H, r.bottom + p.oy) - y].map(v => Math.round(v * 10) / 10) }; spotAt(q); } catch (x) { console.warn('hub: no part there', x); } };
   pk.onpointermove = at; pk.onpointerdown = e => { e.preventDefault(); at(e); }; pk.onclick = e => { e.preventDefault(); if (!q) return; FL.spot = q; const s = $('#fsp span'); s.textContent = q.name; $('#fsp').title = q.name; endPick(); };
 }
 function endPick() { $('#fl').classList.remove('pick'); $('#pkm').classList.remove('on'); $$('.pk.on').forEach(p => { p.classList.remove('on'); p.onclick = p.onpointermove = p.onpointerdown = null; }); if (FL) spotAt(); }
@@ -472,8 +552,9 @@ async function submitFlag() {
   if (MINE[id] && !MINE[id].gone) save(id, { ...MINE[id], img, pic: img ? '' : why || 'nopic' });
 }
 $('#bf').onclick = e => FL ? closeFlag() : openFlag(frames[0], e.currentTarget);
+$('#more').onclick = () => titleMenu($('#more'), -1); $('#al').onclick = align;
 $$('#same button').forEach(b => { b.setAttribute('aria-pressed', String((b.dataset.s === '1') === SAME)); b.onclick = () => { SAME = b.dataset.s === '1'; ls.s('same', SAME); $$('#same button').forEach(x => x.setAttribute('aria-pressed', String((x.dataset.s === '1') === SAME))); size(); }; });
-new ResizeObserver(size).observe($('#stage'));
+new ResizeObserver(() => size()).observe($('#stage'));
 let nar = narrow(); addEventListener('resize', () => { if (narrow() !== nar) { nar = narrow(); keep(); bar(); build(); } });
 /* side by side, the other screen follows the one you touched; the app list follows too */
 setInterval(() => {
@@ -564,7 +645,7 @@ function flags(shown) {
 /* back to the exact screen a flag was made on: same version, device, page and place on it */
 function reopen(m) {
   let snap = []; try { snap = JSON.parse(m.snap || '[]'); } catch (e) {} S.v = VK.includes(m.v) ? m.v : 'next'; S.cmp = ''; const e = fine(m.e); if (e && !(narrow() && e.k !== 'fill')) { if (!lent) lent = S.e; S.e = e; }
-  ls.s('ver', S.v); ls.s('cmp', ''); at = { app: FILE[m.app] ? m.app : 'home', go: String(m.go || '') }; tool = m.tool || ''; held = Array.isArray(snap) ? snap : []; zoom = 1; bar(); build(); open('demo');
+  ls.s('ver', S.v); ls.s('cmp', ''); at = { app: FILE[m.app] ? m.app : 'home', go: String(m.go || '') }; tool = m.tool || ''; held = Array.isArray(snap) ? snap : []; cam.auto = true; bar(); build(); open('demo');
 }
 function flagsOn(box) {
   $$('.fg', box).forEach(d => { const id = d.dataset.f, m = MINE[id]; if (!m) return; $$('[data-go2]', d).forEach(b => b.onclick = () => reopen(m)); $('[data-cp]', d).onclick = () => copy(askFlag(MINE[id])); $('[data-fx]', d).onclick = () => save(id, { ...MINE[id], fixed: m.fixed ? '' : today() }); const n = $('textarea', d); n.onchange = () => save(id, { ...MINE[id], s: n.value.trim() });

@@ -2,6 +2,41 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "036d2640d0da",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Frosted glass over the whole page",
+   "s": "The demo fills the window. Zoom in and the screens pass behind the menus. The lists open on top and move nothing."
+  },
+  {
+   "k": "0049db766723",
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "1 change done, not published",
+   "s": "Take unreleased and placeholder pages off the live app."
+  },
+  {
+   "k": "8af35a93e436",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "The demo is a canvas",
+   "s": "Scroll the mouse wheel to zoom, drag empty space to move around. Over a device both belong to the app."
+  },
+  {
+   "k": "5660db6ebf99",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Put the devices where you like",
+   "s": "Side by side with different screens, drag one by its title or frame. Drop it on another to swap them. Align puts them back in a row."
+  },
+  {
+   "k": "ebb6747530f5",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "A word on every button",
+   "s": "Flag, Rotate, Open, Lists, Full screen and the others say what they do."
+  },
+  {
    "k": "9395ef92fb33",
    "d": "2026-12-28",
    "p": "demo",
@@ -264,7 +299,8 @@
    "296": "Side bar: half of the next button peeks out when the app list scrolls",
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
    "480": "SHP Design Hub: build tools and artifact sync",
-   "483": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)"
+   "483": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)",
+   "484": "Take unreleased and placeholder pages off the live app"
   },
   "since": [
    "a565e76a",
@@ -470,8 +506,12 @@
    "Contact cards",
    "Page feedback"
   ],
-  "page": "9b472add84c8",
+  "page": "9ab86e639bb6",
   "log": [
+   "036d2640d0da",
+   "8af35a93e436",
+   "5660db6ebf99",
+   "ebb6747530f5",
    "c7856ac5454c",
    "9395ef92fb33",
    "465abd96a588",
