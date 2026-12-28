@@ -2092,12 +2092,12 @@
     function hide() { if (tip) tip.style.opacity = '0'; }
     addEventListener('pointerover', function (e) {
       if (e.pointerType !== 'mouse' || !fine.matches) return;
-      var b = e.target && e.target.closest ? e.target.closest('.shpn-rail .shpn-ra, .shpn-rtg:not(.shpn-rbk)') : null, k = b && (b.classList.contains('shpn-rtg') ? 'bar' : b.dataset.ra || (b.classList.contains('shpn-rhome') ? 'home' : ''));
+      var b = e.target && e.target.closest ? e.target.closest('.shpn-rail .shpn-ra, .shpn-rtg:not(.shpn-rbk), .shpd [data-a="tg"]') : null, k = b && (b.classList.contains('shpn-rtg') || b.dataset.a ? 'bar' : b.dataset.ra || (b.classList.contains('shpn-rhome') ? 'home' : ''));
       if (!k || !KN[k]) { hide(); return; }
       if (!tip) { tip = document.createElement('div'); tip.className = 'shpn-ktip'; tip.setAttribute('aria-hidden', 'true');
         tip.style.cssText = 'position:fixed;z-index:2147483000;pointer-events:none;height:30px;padding:0 11px;border-radius:9px;display:flex;align-items:center;gap:8px;font:600 13px/1 inherit;font-family:inherit;color:#fff;background:rgba(40,40,40,.96);box-shadow:0 8px 24px -8px rgba(0,0,0,.8);opacity:0;transition:opacity .15s;white-space:nowrap';
         document.body.appendChild(tip); }
-      var n = k === 'home' ? 'Dashboard' : k === 'bar' ? (railOpen() ? 'Hide side bar' : 'Show side bar') : (rInfo(k) || {}).full || '';
+      var n = k === 'home' ? 'Dashboard' : k === 'bar' ? b.dataset.a ? (deskMin() ? 'Open side bar' : 'Close side bar') : (railOpen() ? 'Hide side bar' : 'Show side bar') : (rInfo(k) || {}).full || '';
       tip.innerHTML = '<span>' + n + '</span><b style="font-weight:700;color:rgba(255,255,255,.6);letter-spacing:.04em">\u2303' + KN[k] + '</b>';
       var r = b.getBoundingClientRect(), rr = rail && (k !== 'bar' || railOpen()) ? rail.getBoundingClientRect() : r;   /* (bar hidden: beside the show button) */
       tip.style.left = Math.round(Math.max(r.right, rr.right) + 10) + 'px'; tip.style.top = Math.round(r.top + r.height / 2 - 15) + 'px'; tip.style.opacity = '1';

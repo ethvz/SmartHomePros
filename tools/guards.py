@@ -1232,38 +1232,61 @@ def keyboard_arrows_switch_products_and_escape_pinches_back(page):
 
 @guard('desktop')
 def control_b_hides_and_shows_the_side_bar(page):
-    """Ethan, Dec 18 2026: on a computer, Control+B hides or shows the side bar in every app, like its hide/show button. An open
-    menu closes first (a menu is never open without the bar beside it), a text field keeps Control+B, and a Tool's card (its own
-    frame) hands the key to the app around it. The side bar's hide/show button names the key when the mouse rests on it."""
+    """Ethan, Dec 18 2026: on a computer, Control+B works the side bar in every app, like its own button. Since Dec 28 2026 (the bar
+    with words, like his Evo app) that means words <-> icons: the bar never goes away. An open menu stays beside it, a text field keeps
+    Control+B, and the button names the key."""
     page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(800)
     page.evaluate("() => localStorage.setItem('shpc_rail', 'on')")
-    ON = "() => document.documentElement.classList.contains('shpn-railon')"
+    W = "() => { const b = document.querySelector('.shpd:not(.shpd-pre)'); return b ? Math.round(b.getBoundingClientRect().width) : 0; }"
     for app in ('pitch/index.html?art', 'recruit/index.html?art', 'index.html?pick&art'):
         page.goto(sweep.BASE + app); page.wait_for_timeout(4500)
-        if not page.evaluate(ON): return '%s: the side bar is not open to start with' % app
-        page.keyboard.press('Control+b'); page.wait_for_timeout(600)
-        if page.evaluate(ON): return '%s: Control+B did not hide the side bar' % app
-        if page.evaluate("() => localStorage.getItem('shpc_rail')") != 'off': return '%s: Control+B did not save the bar as hidden' % app
-        page.keyboard.press('Control+b'); page.wait_for_timeout(600)
-        if not page.evaluate(ON): return '%s: a second Control+B did not show the side bar again' % app
-    # an open menu closes with the bar
-    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(4500)
-    page.evaluate("() => document.querySelector('.shpn-rail .shpn-rmenu:not(.shpn-rmt), .shpn-rmn').click()"); page.wait_for_timeout(900)
-    if not page.evaluate("() => document.body.classList.contains('menu')"): return 'the Fast Pitch menu did not open from the side bar'
-    page.keyboard.press('Control+b'); page.wait_for_timeout(900)
-    if page.evaluate(ON): return 'Control+B with the menu open did not hide the side bar'
-    if page.evaluate("() => document.body.classList.contains('menu')"): return 'Control+B hid the side bar but left the menu open without it'
-    page.keyboard.press('Control+b'); page.wait_for_timeout(600)
+        if page.evaluate(W) < 200: return '%s: the side bar with words is not open to start with' % app
+        page.keyboard.press('Control+b'); page.wait_for_timeout(700)
+        if not 50 <= page.evaluate(W) <= 90: return '%s: Control+B did not close the side bar to icons' % app
+        if page.evaluate("() => localStorage.getItem('shpc_deskmin')") != '1': return '%s: Control+B did not save the bar as closed' % app
+        page.keyboard.press('Control+b'); page.wait_for_timeout(700)
+        if page.evaluate(W) < 200: return '%s: a second Control+B did not open the side bar again' % app
     # a text field keeps its Control+B
     page.evaluate("() => { const i = document.createElement('input'); i.id = 'kbq'; i.style.cssText = 'position:fixed;left:300px;top:300px;z-index:9999999'; document.body.appendChild(i); i.focus(); }")
     page.keyboard.press('Control+b'); page.wait_for_timeout(600)
-    if not page.evaluate(ON): return 'Control+B in a text field hid the side bar'
+    if page.evaluate(W) < 200: return 'Control+B in a text field closed the side bar'
     page.evaluate("() => document.getElementById('kbq').remove()")
-    # the hover hint on the hide/show button
-    r = page.evaluate("() => { const b = document.querySelector('.shpn-rtg:not(.shpn-rbk)').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }")
-    page.mouse.move(r[0], r[1], steps=3); page.wait_for_timeout(400)
+    # the hover hint on the open / close button
+    page.hover('.shpd [data-a="tg"]'); page.wait_for_timeout(900)
     tip = page.evaluate("() => { const t = document.querySelector('.shpn-ktip'); return t && getComputedStyle(t).opacity === '1' ? t.textContent : ''; }")
-    if 'Hide side bar' not in tip or '\u2303B' not in tip: return 'the hide/show button does not name Control+B on hover (%r)' % tip
+    if 'Close side bar' not in tip or '\u2303B' not in tip: return 'the open / close button does not name Control+B on hover (%r)' % tip
+    return None
+
+
+@guard('desktop desktop-big')
+def desktop_bar_has_words_and_stays_put(page):
+    """Ethan, Dec 28 2026: a computer gets the side bar with words. The same box and the same button spots in all three apps, nothing cut
+    off or lying over another, resting on a page name shows its picture, Command+K finds a page, and a rep sees nothing admin."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(1500)
+    page.evaluate("() => { localStorage.setItem('shpc_deskmin', '0'); localStorage.removeItem('shpc_deskopen'); }")
+    spots = {}
+    for app in ('index.html?pick&art', 'pitch/index.html?art', 'recruit/index.html?art'):
+        page.goto(sweep.BASE + app); page.wait_for_timeout(4500)
+        r = page.evaluate("""() => { const q = s => document.querySelector('.shpd:not(.shpd-pre) ' + s), R = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round).join(); };
+          if (!q('[data-a="tg"]')) return null;
+          const all = [...document.querySelectorAll('.shpd:not(.shpd-pre) button')].filter(b => b.offsetParent && !b.closest('.shpd-mid')).map(b => [b, b.getBoundingClientRect()]), over = [];
+          all.forEach(([a, x], i) => all.slice(i + 1).forEach(([b, y]) => { if (!a.contains(b) && !b.contains(a) && x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1) over.push(a.textContent + '/' + b.textContent); }));
+          return { bar: R(document.querySelector('.shpd:not(.shpd-pre)')), tog: R(q('[data-a="tg"]')), find: R(q('[data-a="find"]')), home: R(q('[data-k="home"]')), me: R(q('[data-a="me"]')), over }; }""")
+        if not r: return '%s: no side bar with words' % app
+        if r['over']: return '%s: buttons over each other in the side bar: %s' % (app, r['over'][:3])
+        spots[app] = {k: v for k, v in r.items() if k != 'over'}
+    a = list(spots.values())
+    if a[1] != a[0] or a[2] != a[0]: return 'the side bar is not in the same spot in every app: %r' % spots
+    page.hover('.shpd [data-k="pitch"]'); page.wait_for_timeout(1200)
+    w = page.evaluate("() => { const c = document.querySelector('.shpd-pv'); return c && getComputedStyle(c).opacity > .9 ? c.getBoundingClientRect().width : 0; }")
+    if not 340 <= w <= 380: return 'resting on Fast Pitch did not show its picture (%r wide)' % w
+    page.keyboard.press('Meta+k'); page.wait_for_timeout(700); page.keyboard.type('thermostat'); page.wait_for_timeout(700)
+    f = page.evaluate("() => { const x = document.querySelector('.shpd-fr'); return x ? x.innerText : ''; }")
+    if 'Thermostat' not in f: return 'Command+K did not find the Thermostat page (%r)' % f
+    page.keyboard.press('Escape'); page.wait_for_timeout(400)
+    page.evaluate("() => { const g = JSON.parse(localStorage.getItem('shp_gate')); g.role = 'rep'; localStorage.setItem('shp_gate', JSON.stringify(g)); }")
+    page.click('.shpd [data-a="all"]'); page.wait_for_timeout(500)
+    if page.evaluate("() => /Admin/.test((document.querySelector('.shpd-all') || document.body).innerText)"): return 'a rep sees Admin in All tools'
     return None
 
 
