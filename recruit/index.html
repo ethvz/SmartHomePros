@@ -1615,7 +1615,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .pg-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; margin: 0 -18px; padding: 16px 18px 8px; }
   .pg-step { zoom: 0.74; animation: nmFade .3s ease; }
   @media (min-width: 600px) {
-    .pguide .pg-panel { left: 0 !important; right: 0 !important; top: 0 !important; bottom: 0 !important; margin: auto; width: min(780px, 92vw) !important; height: min(86vh, 900px); padding: 26px 28px 20px !important; }
+    .pguide .pg-panel { left: 0 !important; right: 0 !important; top: 0 !important; bottom: 0 !important; margin: auto; width: min(780px, 92vw - var(--shpn-rx, 0px)) !important; height: min(86vh, 900px); padding: 26px 28px 20px !important; }
+    .pguide .pg-panel { left: var(--shpn-rx, 0px) !important; }   /* centred beside the side bar, not over its names (nightly design sweep 2026-12-28) */
     .pguide .pg-step { zoom: 0.9; }
     .pguide .nm-title { font-size: 26px !important; }
   }

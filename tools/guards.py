@@ -4027,6 +4027,15 @@ def pitch_rebuilt_pages_stay_live_pieces(page):
     return page.evaluate("() => { const p = document.getElementById('p-military'); return p.querySelector('img.full') ? 'Military is a full-page picture again' : p.querySelectorAll('.mlt').length !== 14 ? 'Military policy or questions are missing' : null; }")
 
 
+@guard('ipad-portrait duo')
+def recruiting_guide_clears_the_side_bar(page):
+    """Fast Recruit's Recruiting Guide card covered half of the side bar's names (nightly design sweep 2026-12-28)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint', timeout=60000); page.wait_for_timeout(5000)
+    page.evaluate("() => document.querySelector('[aria-label=\"Open the recruiting guide\"]').click()"); page.wait_for_timeout(1500)
+    return page.evaluate("""() => { const p = document.querySelector('.pg-panel'), w = window.SHPNav && SHPNav.railW ? SHPNav.railW() : 0; if (!p) return 'the guide did not open'; if (!w) return 'no side bar to check against';
+      const r = p.getBoundingClientRect(); return r.left < w + 8 ? 'the card starts at ' + Math.round(r.left) + ', the side bar ends at ' + w : r.right > innerWidth - 8 ? 'the card runs off the right' : null; }""")
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
