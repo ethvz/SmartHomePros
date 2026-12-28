@@ -269,6 +269,21 @@ def recruit_income_pages_agree_with_each_other(page):
     return None if '$3,750' in t and '$5,500' in t else "the FAQ's rent bonus is not $3,750 / $5,500"
 
 
+@guard('ipad')
+def recruit_calculator_boxes_show_the_number_they_use(page):
+    """2026-12-28: an age box left empty (or 70) and an emptied Total downline kept showing that while the result used another number.
+    Leaving the box must show the number the page works with."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#retirement-calculator'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(4000)
+    BOX = "async ([l, v]) => { const i = document.querySelector('input[aria-label=\"' + l + '\"]'); if (!i) return 'no box ' + l; i.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(r => setTimeout(r, 400)); i.blur(); await new Promise(r => setTimeout(r, 200)); return i.value; }"
+    for v, want in (('30', '30'), ('', '30'), ('70', '64')):
+        g = page.evaluate(BOX, ['Your age', v])
+        if g != want: return f'age: typed "{v}", the box shows "{g}", not {want}'
+    page.evaluate("() => { location.hash = '#3-year-plan'; }"); page.wait_for_timeout(4000)
+    for v, want in (('500', '500'), ('', '300')):
+        g = page.evaluate(BOX, ['Year 2 total downline', v])
+        if g != want: return f'Year 2 total downline: typed "{v}", the box shows "{g}", not {want}'
+
+
 @guard('iphone-landscape')
 def recruit_half_photos_fade_in_on_sideways_iphones(page):
     """2026-12-17: Fast Recruit > Environment on an iPhone held sideways: the team photo on the right half began in a hard straight
