@@ -4027,6 +4027,18 @@ def pitch_rebuilt_pages_stay_live_pieces(page):
     return page.evaluate("() => { const p = document.getElementById('p-military'); return p.querySelector('img.full') ? 'Military is a full-page picture again' : p.querySelectorAll('.mlt').length !== 14 ? 'Military policy or questions are missing' : null; }")
 
 
+@guard('iphone-landscape iphone duo')
+def new_pages_clear_the_footer_and_hard_lines(page):
+    """Fast Pitch Vivint App Highlights: the phone ran under the footer sideways; Military: the photo began on a hard line (nightly design sweep 2026-12-28)"""
+    if page.viewport_size['height'] < 500:
+        page.goto(sweep.BASE + 'pitch/index.html?art#go=app/phone', timeout=60000); page.wait_for_timeout(5000)
+        return page.evaluate("""() => { const p = document.querySelector('#prScroll .rb-ph'), b = document.querySelector('#burger'); if (!p || !b) return 'phone or menu missing';
+          const x = p.getBoundingClientRect().bottom, y = b.getBoundingClientRect().top; return x > y ? 'the phone ends at ' + Math.round(x) + ', the footer starts at ' + Math.round(y) : null; }""")
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=military', timeout=60000); page.wait_for_timeout(5000)
+    bg = page.evaluate("() => getComputedStyle(document.querySelector('.mlh-ph'), '::after').backgroundImage")
+    if not re.match(r'linear-gradient\((180deg, )?rgb\(0, 0, 0\)', bg): return f'no fade at the photo top ({bg[:60]})'
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
