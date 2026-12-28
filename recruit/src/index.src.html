@@ -1169,7 +1169,7 @@
   #phdr .ph-fav button svg { width: 15px; height: 15px; display: block; overflow: visible; flex: none; }
   #phdr .ph-fav button.ffp svg { width: 16px; height: 16px; }
   #phdr .ph-fav button svg path { fill: none; stroke: #fff; stroke-width: 1.7; }
-  #phdr .ph-fav button.on { border-color: rgba(var(--acr, 5,229,175),.8); background: rgba(var(--acr, 5,229,175),.2); color: rgb(var(--acr, 5,229,175)); }
+  #phdr .ph-fav button.on { background: rgba(var(--acr, 5,229,175),.2); color: rgb(var(--acr, 5,229,175)); }
   #phdr .ph-fav button.on svg path { fill: rgb(var(--acr, 5,229,175)); stroke: rgb(var(--acr, 5,229,175)); }
   #phdr .ph-fav button:active { transform: scale(.9); }
   html.pph .layer .board .favw { visibility: hidden !important; }
@@ -1874,7 +1874,7 @@
     font: 600 13px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .01em; color: #fff; }
   html:not(.pph) .fav.ffp span { display: inline; }
   .fav svg path { fill: none; stroke: #fff; stroke-width: 1.7; transition: fill .25s ease, stroke .25s ease; }
-  .fav.on { border: 1.5px solid transparent,0.8); background: rgba(var(--acr),0.2); color: rgb(var(--acr)); box-shadow: none; }
+  .fav.on { background: rgba(var(--acr),0.2); color: rgb(var(--acr)); box-shadow: none; }
   .fav.on svg path { fill: rgb(var(--acr)); stroke: rgb(var(--acr)); }
   .fav:active { transform: scale(0.88); }
 
@@ -1882,6 +1882,7 @@
     padding: 11px 18px; border-radius: 22px; background: rgba(14,18,17,0.9); border: 1px solid transparent; color: #fff; font: 600 14px/1.2 'Vivint Sans', Helvetica, Arial, sans-serif;
     box-shadow: 0 12px 30px rgba(0,0,0,0.45); transition: opacity .2s ease, translate .25s ease; white-space: nowrap; }
   .ftoast.on { opacity: 1; translate: -50% 0; }
+  html.pph .ftoast { bottom: calc(max(8px, calc(4px + var(--sab, 0px) * .42)) + 78px); }   /* (above the tab bar, never on its words) */
   /* ---- custom flow: only the starred sections; the page's own arrows + section rail give way to the flow bar ---- */
   html.flow .layer[data-flow] .flowhide { display: none !important; }
   .fexit { cursor: pointer; pointer-events: auto !important; color: rgb(var(--acr)) !important; }
