@@ -2,6 +2,48 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "7822ec564b9d",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "1 change added to Not published",
+   "s": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)."
+  },
+  {
+   "k": "aab87a383ab9",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Devices at their real size",
+   "s": "An iPhone now looks as small beside an iPad as it is. The small buttons in the corner turn, fold and enlarge it."
+  },
+  {
+   "k": "f6f2f5bb9bc6",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Clock, signal, battery and camera",
+   "s": "Each device shows what iOS draws over the app, in the place it leaves for it."
+  },
+  {
+   "k": "a58be8871726",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Flag a screen",
+   "s": "Tap the flag beside a device, add a comment or point at a spot, then Submit."
+  },
+  {
+   "k": "63e5a9d7c143",
+   "d": "2026-12-28",
+   "p": "tasks",
+   "t": "Flagged list",
+   "s": "Every screen you flagged, with a picture. Open one to go back to that exact screen."
+  },
+  {
+   "k": "7a06d78b0135",
+   "d": "2026-12-28",
+   "p": "tasks",
+   "t": "Copy prompt",
+   "s": "Paste it in the project chat to have Claude do that task."
+  },
+  {
    "k": "403718fd10c9",
    "d": "2026-12-28",
    "p": "changes",
@@ -190,7 +232,8 @@
   "given": "95299c31",
   "shown": {
    "b1f332f8": "Desktop side bar with words, page previews and Command K search (computers only)",
-   "a1f0e999": "Guards for the desktop side bar; its button names its key"
+   "a1f0e999": "Guards for the desktop side bar; its button names its key",
+   "483": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)"
   },
   "waiting": {
    "b1f332f8": "Desktop side bar with words, page previews and Command K search (computers only)",
@@ -406,8 +449,13 @@
    "Contact cards",
    "Page feedback"
   ],
-  "page": "973de49f7e91",
+  "page": "0208f40adcc9",
   "log": [
+   "aab87a383ab9",
+   "f6f2f5bb9bc6",
+   "a58be8871726",
+   "63e5a9d7c143",
+   "7a06d78b0135",
    "56c7bed94248",
    "3e822ba56645",
    "35567015dfe1",

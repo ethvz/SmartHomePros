@@ -172,13 +172,27 @@ def place(x, body=''):
 
 
 # ---- the not-released version ------------------------------------------------------------------------------------------------------
+def stamps(d, f):
+    """Two changes to the shared menus always clash on the version stamp (?v=1a2b3c4d) in the pages that load them. The three copies are
+    merged again without their stamps (the build writes the right one afterwards). True when nothing else clashed."""
+    t = WORK / 'clash'; t.mkdir(parents=True, exist_ok=True); ps = []
+    for n in (2, 1, 3):
+        r = git('show', ':%d:%s' % (n, f), cwd=d, check=False)
+        if r.returncode: return False
+        ps.append(t / str(n)); ps[-1].write_text(re.sub(r'(\?v=)[0-9a-f]{8}\b', r'\g<1>00000000', r.stdout), encoding='utf-8')
+    r = subprocess.run(['git', 'merge-file', '-p', *map(str, ps)], capture_output=True, encoding='utf-8')
+    if r.returncode: return False
+    (d / f).write_text(r.stdout, encoding='utf-8'); return True
+
+
 def merge(d, ref):
     """Merges one line of work into the demo's copy. Returns '' or why it does not fit."""
     r = git('merge', '--no-edit', '--no-ff', '-q', ref, cwd=d, check=False)
     if not r.returncode: return ''
-    bad = git('diff', '--name-only', '--diff-filter=U', cwd=d).splitlines()
+    clash = bad = git('diff', '--name-only', '--diff-filter=U', cwd=d).splitlines()
+    bad = [f for f in bad if not (SERVED.search(f) and f not in BUILT and stamps(d, f))]
     real = sorted(f for f in bad if SERVED.search(f) and f not in BUILT)   # (tests and notes that clash do not matter to the demo)
-    if not bad or real:
+    if not clash or real:
         git('merge', '--abort', cwd=d, check=False); git('reset', '-q', '--hard', cwd=d)
         return 'Not in the demo: it changes the same lines as something newer (%s), so it has to be brought up to date first.' % ', '.join(real[:3])
     for f in bad:   # (a file one side deleted has no "ours" to take)
@@ -262,7 +276,7 @@ def news(data):
     now = {'sent': len(data['given']['history']), 'live': data['live']['v'], 'given': data['given']['c'], 'shown': {k: u['t'] for k, u in un.items() if u['shown']}, 'waiting': {k: u['t'] for k, u in un.items()},
            'since': [x['c'] for x in data['since'] if x['a']], 'tasks': {t['id']: done(t) for t in T}, 'decide': {q['id']: bool(q.get('done')) for q in Q},
            'design': h((SRC / 'design.json').read_bytes()), 'plans': plans if plans is not None else (was or {}).get('plans', {}), 'missing': [m['t'] for m in data['missing']],
-           'page': h((SRC / 'index.html').read_bytes() + (SRC / 'sync.js').read_bytes()), 'log': [h(json.dumps(x, sort_keys=True)) for x in log]}
+           'page': h((SRC / 'index.html').read_bytes() + (SRC / 'sync.js').read_bytes() + (SRC / 'shot.js').read_bytes()), 'log': [h(json.dumps(x, sort_keys=True)) for x in log]}
     fresh = [x for x, k in zip(log, now['log']) if not was or k not in was['log']]
     if was and now['page'] != was['page'] and not fresh and not os.environ.get('HUB_NOTHING_NEW'):
         raise SystemExit("hub: tools/hub/index.html changed but tools/hub/log.json has no new line. Say what is new, or set HUB_NOTHING_NEW=1 for something nobody can see.")

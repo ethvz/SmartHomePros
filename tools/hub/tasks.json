@@ -1,5 +1,5 @@
 {
- "about": "The hub's task list. A task is checked off by the build, with proof, never by hand here: a commit that ends with Hub-Task: <id> and Hub-Proof: <what was checked> (see tools/hub.py), v = the version it shipped in, or pr = the pull request (the build looks up whether that is live and in which version). While it is only in the Not published version it says Done, not published. doc = nothing to try on a device (says where the proof is), hub = part of the hub itself. sim = tested in simulation: Ethan's own real-device check is a separate mark he sets in the hub. real = only a real device can prove it, so it stays open until that mark. wait = needs something first, p = 1 first. follow = from this pull request on, everything that goes live is listed here. Questions for Ethan are in decisions.json. Each open task also says: now (where the app is), goal (where it should be), need (what it takes, a list), why, from (who asked or which standard), wait (who it waits on), p (1 first, 2 next, 3 later), bad (a problem: 1 or two or three words for its label). The page has four lists: Needs your attention (bad, real, list: 'att', or a pull request that no longer fits; who: 'you' puts it on top as something only Ethan can do, a commit with Hub-Task moves it to Claude is fixing), Recommended (every other open task: also say what = what the thing is in plain words, for someone new to building apps, and eg = when a rep would notice), Wish list (only Ethan's own, kept in the artifact's database, never here) and Done (with proof).",
+ "about": "The hub's task list. A task is checked off by the build, with proof, never by hand here: a commit that ends with Hub-Task: <id> and Hub-Proof: <what was checked> (see tools/hub.py), v = the version it shipped in, or pr = the pull request (the build looks up whether that is live and in which version). While it is only in the Not published version it says Done, not published. doc = nothing to try on a device (says where the proof is), hub = part of the hub itself. sim = tested in simulation: Ethan's own real-device check is a separate mark he sets in the hub. real = only a real device can prove it, so it stays open until that mark. wait = needs something first, p = 1 first. follow = from this pull request on, everything that goes live is listed here. Questions for Ethan are in decisions.json. Each open task also says: now (where the app is), goal (where it should be), need (what it takes, a list), why, from (who asked or which standard), wait (who it waits on), p (1 first, 2 next, 3 later), bad (a problem: 1 or two or three words for its label). The page has four lists: Needs your attention (bad, real, list: 'att', or a pull request that no longer fits; who: 'you' puts it on top as something only Ethan can do, a commit with Hub-Task moves it to Claude is fixing), Recommended (every other open task: also say what = what the thing is in plain words, for someone new to building apps, and eg = when a rep would notice), Wish list (only Ethan's own, kept in the artifact's database, never here) and Done (with proof). ask = a question only Ethan can answer, shown in place of the prompt he can copy. where = the pages, when the area does not say it. hold = not shown until Ethan brings the subject up himself (company data, December 28).",
  "areas": [
   "Design system",
   "Dashboard",
@@ -53,7 +53,8 @@
    "from": "Your list of requirements",
    "p": 2,
    "what": "A company’s official guide to its logo, colors and type.",
-   "eg": "Someone from Vivint marketing opens the app and the green looks a little off."
+   "eg": "Someone from Vivint marketing opens the app and the green looks a little off.",
+   "ask": "Can you get Vivint’s official brand guide? Send it to Claude and this can start."
   },
   {
    "id": "ds-parts",
@@ -341,7 +342,8 @@
    "why": "It gives a rep a reason to open the app each morning.",
    "from": "Your list of requirements",
    "what": "A short list of what matters today, at the top of the home page.",
-   "eg": "A rep opens the app in the morning and sees who to call first."
+   "eg": "A rep opens the app in the morning and sees who to call first.",
+   "hold": "data"
   },
   {
    "id": "dash-goals",
@@ -356,7 +358,8 @@
    "why": "Numbers that look alike get mixed up.",
    "from": "Your list of requirements",
    "what": "A few big numbers that show how far along someone is.",
-   "eg": "A rep checks how many more installs they need this year."
+   "eg": "A rep checks how many more installs they need this year.",
+   "hold": "data"
   },
   {
    "id": "dash-growth",
@@ -371,7 +374,8 @@
    "why": "A total alone does not say if you are on track.",
    "from": "Your list of requirements",
    "what": "A pace line: where you should be by today, and how last year looked.",
-   "eg": "A rep with 40 installs sees that they are ahead of last year."
+   "eg": "A rep with 40 installs sees that they are ahead of last year.",
+   "hold": "data"
   },
   {
    "id": "dash-empty",
@@ -387,7 +391,8 @@
    "why": "A false zero costs trust.",
    "from": "Your list of requirements",
    "what": "What a page shows when there is no number yet.",
-   "eg": "A new rep opens the app and is not told they have sold zero."
+   "eg": "A new rep opens the app and is not told they have sold zero.",
+   "hold": "data"
   },
   {
    "id": "dash-eye",

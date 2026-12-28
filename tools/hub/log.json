@@ -3,6 +3,36 @@
  "log": [
   {
    "d": "2026-12-28",
+   "p": "demo",
+   "t": "Devices at their real size",
+   "s": "An iPhone now looks as small beside an iPad as it is. The small buttons in the corner turn, fold and enlarge it."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Clock, signal, battery and camera",
+   "s": "Each device shows what iOS draws over the app, in the place it leaves for it."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Flag a screen",
+   "s": "Tap the flag beside a device, add a comment or point at a spot, then Submit."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "tasks",
+   "t": "Flagged list",
+   "s": "Every screen you flagged, with a picture. Open one to go back to that exact screen."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "tasks",
+   "t": "Copy prompt",
+   "s": "Paste it in the project chat to have Claude do that task."
+  },
+  {
+   "d": "2026-12-28",
    "p": "design",
    "t": "New rule: buttons stay still",
    "s": "Picking something in a menu never moves or resizes its buttons. The hub follows it now too, and the turn and fold buttons have their own fixed spot."

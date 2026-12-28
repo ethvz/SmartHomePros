@@ -38,12 +38,14 @@
    "id": "you-stories",
    "d": "2026-12-28",
    "t": "Confirm the story wording",
-   "s": "Promo amounts, Fast Start tiers, drug-screen steps, Constructors Race."
+   "s": "Promo amounts, Fast Start tiers, drug-screen steps, Constructors Race.",
+   "hold": "data"
   },
   {
    "id": "you-season",
    "d": "2026-12-28",
-   "t": "Send the 2027 season calendar"
+   "t": "Send the 2027 season calendar",
+   "hold": "data"
   },
   {
    "id": "you-photo",
@@ -54,7 +56,8 @@
   {
    "id": "you-hr",
    "d": "2026-12-28",
-   "t": "Send the HR contact details for Resources"
+   "t": "Send the HR contact details for Resources",
+   "hold": "data"
   }
  ]
 }
