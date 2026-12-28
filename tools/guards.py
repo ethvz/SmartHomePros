@@ -125,6 +125,27 @@ def pitch_reduce_motion_holds_still(page):
     return None
 
 
+@guard('desktop')
+def pitch_opens_products_from_a_keyboard(page):
+    """2026-12-28: with a keyboard no Fast Pitch product could be opened (tiles, About, questions and videos were plain boxes: no Tab, no
+    name, no Enter) and the selected tab showed no focus ring. A tile takes Tab, says its name and opens on Enter; a question opens on
+    Space; the selected tab shows a ring."""
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3500)
+    bad = page.evaluate("""() => { const t = [...document.querySelectorAll('#allTiles .ht[data-k]')]; const b = t.filter(e => e.getAttribute('role') !== 'button' || e.tabIndex !== 0 || !e.getAttribute('aria-label'));
+      if (t.length < 15 || b.length) return b.length + ' of ' + t.length + ' product tiles are not buttons'; const off = [...document.querySelectorAll('#homeTrack .hcat .ht')].filter(e => e.tabIndex === 0); if (off.length) return 'tiles off screen take Tab';
+      document.querySelector('#allTiles .ht[data-k=lock]').focus(); }""")
+    if bad: return bad
+    page.keyboard.press('Enter'); page.wait_for_timeout(1500)
+    if page.evaluate("() => cur + PR.id") != 'prodlock': return 'Enter on the Smart Lock tile opened ' + page.evaluate("() => cur")
+    page.keyboard.press('Tab')
+    ring = page.evaluate("""() => { const b = document.querySelector('#barRight .bbtn.on'); b.focus({ focusVisible: true }); const c = getComputedStyle(b); return c.outlineStyle + ' ' + c.outlineWidth; }""")
+    if ring != 'solid 2px': return 'no focus ring on the selected tab: ' + ring
+    was = page.evaluate("() => { const q = document.querySelectorAll('#prScroll .xf-q')[1]; q.focus(); return q.getAttribute('aria-expanded'); }")
+    page.keyboard.press('Space'); page.wait_for_timeout(700)
+    if was != 'false' or page.evaluate("() => document.querySelectorAll('#prScroll .xf-q')[1].getAttribute('aria-expanded')") != 'true': return 'Space did not open a question'
+    return None
+
+
 # ---- (end of the 2026-12-28 Fast Pitch guards) ----
 
 @guard('ipad ipad-portrait iphone')

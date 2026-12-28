@@ -1529,6 +1529,7 @@ body.psopen #prodBtn{opacity:0}
 #bar.hx-show #homeX{opacity:1;visibility:visible;transition:left .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1),opacity .3s}
 #bar.hx-ctr #homeX{left:50%;transform:translateX(-50%)}
 #bar #homeX .bbtn{width:72px!important;height:44px!important;border-radius:22px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent!important;background-color:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;color:rgba(255,255,255,.62)!important;transition:background-color .3s,color .3s,transform .2s}
+#bar .bbtn:focus-visible,#bar #barRight.pnav .bbtn:focus-visible,#bar #homeX .bbtn:focus-visible{outline:2px solid #fff!important;outline-offset:-2px}   /* (the selected look's outline:0 is for taps) */
 #bar #homeX .bbtn.on{background-color:#3a3a3c!important;color:#fff!important}
 #bar #homeX .bbtn:active{transform:scale(.95)}
 #homeX .bbtn .ic{width:19px;height:19px}
@@ -6294,8 +6295,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .usm-t span{display:block;font-size:54px;font-weight:700;letter-spacing:3px;text-transform:uppercase}
 
 /* light lock hero: dark text, no dark scrim */
-.lhero:has(img[src*="lock3"]) .lh-scrim{background:linear-gradient(180deg,rgba(0,0,0,.42) 0,rgba(0,0,0,.24) 9%,rgba(0,0,0,0) 22%),linear-gradient(90deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 45%)}
 html:not(.pp) .lhero:has(img:is([src*="garage2"],[src*="lock3"],[src*="therm2"])) .lh-scrim::after{content:"";position:absolute;right:0;top:0;width:700px;height:230px;background:radial-gradient(100% 100% at 88% 0,rgba(0,0,0,.6),rgba(0,0,0,.34) 45%,rgba(0,0,0,0) 100%)}   /* pale photos: Tiles | 3D Home | PreView reads on a soft shade in its corner */
+.lhero:has(img[src*="lock3"]) .lh-scrim{background:linear-gradient(180deg,rgba(0,0,0,.42) 0,rgba(0,0,0,.24) 9%,rgba(0,0,0,0) 22%),linear-gradient(90deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 45%)}
 .lhero:has(img[src*="lock3"]) .lh-txt{bottom:190px}
 .lhero:has(img[src*="plug3"]) .lh-txt{bottom:96px}
 .lhero:has(img[src*="lock3"]) .lh-txt h1{color:#141414;text-shadow:none}
@@ -7977,7 +7978,7 @@ html.pp .cmx-pc b,#stage.phl .cmx-pc b{font-size:26px}html.pp .cmx-pc p,#stage.p
 </style>
 <link rel="stylesheet" href="pp/shell.css?v=32"><script src="pp/shell.js?v=13" defer></script>
 <link rel="stylesheet" href="pp/prodA.css?v=12"><script src="pp/prodA.js?v=6" defer></script>
-<link rel="stylesheet" href="pp/prodB.css?v=30"><script src="pp/prodB.js?v=9" defer></script>
+<link rel="stylesheet" href="pp/prodB.css?v=31"><script src="pp/prodB.js?v=9" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=7"><script src="pp/sales.js?v=3" defer></script>
 <link rel="stylesheet" href="pp/protect.css?v=7"><script src="pp/protect.js?v=3" defer></script>
 <link rel="stylesheet" href="pp/brand.css?v=6"><script src="pp/brand.js?v=2" defer></script>
@@ -8835,6 +8836,28 @@ new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var t=ms[i].tar
 new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var v=ms[i].target, box=v.parentElement; if(v.tagName!=='VIDEO'||!box||!box.matches(BOX)) continue; frame(box); poster(box,v); } }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['src']});
 })();
 </script>
+<script id="kbJs">/* keyboard and VoiceOver: boxes that act as buttons (product tiles, About tiles, compare cards, actions, questions, videos...) are
+   announced as buttons, take Tab, and open on Enter / Space. Nothing changes for touch. The home strip's other panes stay out of the Tab order (they sit off screen). */
+(function(){
+var SEL='#p-home .ht[data-k],#p-about .ab[data-go],.dbcard,.xa[data-xa],.xf-q,.vl2-c,.xv-card,.xw-p.b,.hbm,.vl2-chips b,#p-protection .ptab,#drawer a:not([href])';
+function set(e,k,v){ if(e.getAttribute(k)!==v) e.setAttribute(k,v); }
+function tag(){ var pane=typeof hcat==='string'&&typeof paneOf==='function'?paneOf(hcat):null;
+  document.querySelectorAll(SEL).forEach(function(e){ if(e.closest('#flipLayer')||e.matches('button,a[href]')) return;
+    set(e,'role','button'); e.dataset.kb='1'; var off=(e.matches('#p-home .ht')&&pane&&!pane.contains(e))||e.matches('.xw-p.b:not(.on)'); set(e,'tabindex',off?'-1':'0');
+    if(e.matches('.ht')&&typeof CNAME==='object'&&CNAME[e.dataset.k]) set(e,'aria-label',CNAME[e.dataset.k]);
+    if(e.matches('.vl2-c,.xv-card')) set(e,'aria-label','Play video: '+(e.dataset.vt||''));
+    if(e.matches('.xf-q')) set(e,'aria-expanded',String(e.parentElement.classList.contains('on')));
+    if(e.matches('.xa')) set(e,'aria-pressed',String(!e.classList.contains('off')));
+    if(e.matches('.hbm,.vl2-chips b')) set(e,'aria-pressed',String(e.classList.contains('on'))); }); }
+window.kbTag=tag;
+var t=0; function soon(){ clearTimeout(t); t=setTimeout(tag,400); }
+var s=document.getElementById('screen'); if(s) new MutationObserver(soon).observe(s,{childList:true,subtree:true}); document.addEventListener('click',soon,true); soon();
+addEventListener('keydown',function(k){ if(k.key==='Tab'){ tag(); return; }
+  if((k.key!=='Enter'&&k.key!==' ')||k.defaultPrevented||k.metaKey||k.ctrlKey||k.altKey) return; var e=k.target; if(!e||!e.dataset||!e.dataset.kb) return;
+  k.preventDefault(); if(!k.repeat) e.click(); },true);
+})();
+</script>
+<style>[data-kb]:focus-visible{outline:2px solid #fff!important;outline-offset:2px}:is(.ht,.vl2-c,.xv-card,.ab)[data-kb]:focus-visible{outline-offset:-3px}</style>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
 <link rel="stylesheet" href="lp/lp.css?v=19">
 <link rel="stylesheet" href="rb/rb.css?v=5">
