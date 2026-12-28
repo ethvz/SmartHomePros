@@ -3600,6 +3600,20 @@ def packages_note_clears_the_last_card(page):
     return None if g > 6 else f'only {g:.0f} px between the last card and the note'
 
 
+@guard('iphone')
+def packages_cards_keep_their_height_every_visit(page):
+    """Fast Pitch Packages, upright iPhone: with any transition on the page, each visit measured the cards' old height and they crept 1 to 2 px (2026-12-28)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art', timeout=60000); page.wait_for_timeout(4000)
+    page.add_style_tag(content='*,*::before,*::after{transition-duration:1ms!important;transition-delay:0s!important;animation-duration:1ms!important}')
+    seen = []
+    for _ in range(4):
+        page.evaluate("() => { location.hash = '#go=packages'; }"); page.wait_for_timeout(2200)
+        seen.append(page.evaluate("() => [...document.querySelectorAll('#p-packages.on .pk2-r')].map(e => e.offsetTop + '/' + e.offsetHeight).join(' ')"))
+        page.evaluate("() => { location.hash = '#go=home'; }"); page.wait_for_timeout(600)
+    if len(seen[0].split()) != 4: return f'Packages did not open with its four cards: {seen[0]!r}'
+    return None if len(set(seen)) == 1 else 'the cards moved between visits: ' + ' | '.join(seen)
+
+
 @guard('ipad')
 def doorbell_history_note_clears_the_wordmark(page):
     """Fast Pitch Doorbell History, side bar hidden: the footnote sat on the Vivint wordmark (nightly design sweep 2026-12-27)"""
