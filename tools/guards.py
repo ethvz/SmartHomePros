@@ -37,6 +37,173 @@ def pitch(page, where, wait=2500):
 
 # ---- guards -------------------------------------------------------------------------------------------------------------------
 
+@guard('ipad iphone')
+def pitch_back_returns_to_the_product_you_left(page):
+    """2026-12-28: Fast Pitch, Smart Lock > All Products > Motion Sensor: the first Back did nothing and the lock never came back (the
+    back list only said "a product page", not which one). Back must return to the first product, then Home; opening the product you
+    are already on adds no step."""
+    pitch(page, 'lock', 3500)
+    at = lambda: page.evaluate("() => cur === 'prod' ? PR.id + ' / ' + document.getElementById('prScroll').dataset.id : cur")
+    go = lambda k: (page.evaluate("k => document.querySelector('#psheet .pi[data-pk=' + k + ']').click()", k), page.wait_for_timeout(900))
+    if at() != 'lock / lock': return 'could not open the Smart Lock: ' + at()
+    go('motion'); go('motion'); go('water')
+    for want in ('motion / motion', 'lock / lock', 'home'):
+        page.evaluate("() => fpBack()"); page.wait_for_timeout(900)
+        if at() != want: return f'Back went to "{at()}" instead of "{want}"'
+    return None
+
+
+@guard('iphone-landscape')
+def pitch_home_tiles_clear_the_notch_sideways(page):
+    """2026-12-28: on an iPhone held sideways Fast Pitch's home tiles ran 12px from the edge, under the camera cutout. Every tile of the
+    All grid and of the three category pages must start and end inside the safe margin, with its name inside the tile."""
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3000)
+    for c in ('all', 'sensors', 'smart', 'cams'):
+        page.evaluate("c => { if (c !== 'all') flipTo(c); }", c); page.wait_for_timeout(1000)
+        bad = page.evaluate("""c => { const box = c === 'all' ? document.getElementById('allTiles') : document.querySelector('#homeTrack .hcat[data-c=' + c + ']');
+          const ts = [...box.querySelectorAll('.ht[data-k]')].filter(t => t.offsetWidth); if (ts.length < 4) return 'no tiles'; const L = 50, R = innerWidth - 50;
+          for (const t of ts) { const r = t.getBoundingClientRect(); if (r.left < L || r.right > R) return t.dataset.k + ' runs from ' + Math.round(r.left) + ' to ' + Math.round(r.right);
+            const n = t.querySelector('.cl'); if (n && n.offsetWidth) { const g = document.createRange(); g.selectNodeContents(n); const q = g.getBoundingClientRect(); if (q.width && (q.left < r.left + 1 || q.right > r.right - 1)) return 'the name of ' + t.dataset.k + ' leaves its tile'; } } }""", c)
+        if bad: return f'{c}: {bad}'
+    return None
+
+
+@guard('iphone-landscape')
+def pitch_full_screen_photos_reach_both_edges_sideways(page):
+    """2026-12-28: on an iPhone held sideways the full-screen photos (Professional Installation, NRG, Monitoring, Military) stopped 15px
+    short of both edges in black strips: the scroller was narrower than the phone and cut them. It must span the phone, with the page
+    label still in line with the page."""
+    for pg in ('install', 'nrg', 'monitoring'):
+        pitch(page, pg, 2500)
+        bad = page.evaluate("""pg => { const s = document.getElementById('screen').getBoundingClientRect(), p = document.getElementById('p-' + pg).getBoundingClientRect(), g = document.querySelector('#gTitle span').getBoundingClientRect();
+          if (s.left > 1 || s.right < innerWidth - 1) return 'the photo is cut at ' + Math.round(s.left) + ' and ' + Math.round(s.right) + ' of ' + innerWidth;
+          if (Math.abs(p.left + p.right - innerWidth) > 2) return 'the page is off centre'; if (g.width && g.left < p.left + 30) return 'the page label left the page margin'; }""", pg)
+        if bad: return f'{pg}: {bad}'
+    return None
+
+
+@guard('ipad-portrait')
+def smart_hub_history_pill_clears_the_list_upright(page):
+    """2026-12-28: upright iPad with the side bar hidden, Smart Hub > History: the Historical / What's New / Internet Outage pill covered
+    the list's last two rows. With the bar open or hidden the pill must sit under the last row and above the footer."""
+    for rail in ('off', 'on'):
+        page.add_init_script("try{localStorage.setItem('shpc_rail','%s')}catch(e){}" % rail)
+        page.goto('about:blank'); pitch(page, 'hub/hist', 4500)
+        bad = page.evaluate("""() => { const p = document.querySelector('#hbScroll .hb3pill').getBoundingClientRect();
+          const e = Math.max(...[...document.querySelectorAll('#hbHist .hbt > *')].filter(x => x.offsetWidth).map(x => x.getBoundingClientRect().bottom));
+          if (p.top < e + 4) return 'the pill starts at ' + Math.round(p.top) + ', the list ends at ' + Math.round(e); if (p.bottom > innerHeight - 70) return 'the pill runs into the footer'; }""")
+        if bad: return f'side bar {rail}: {bad}'
+    return None
+
+
+@guard('ipad ipad-portrait iphone')
+def pitch_small_buttons_have_finger_sized_tap_areas(page):
+    """2026-12-28: Fast Pitch's Tiles | 3D Home | PreView, home category row, Compare pills and two-way switches are drawn 24 to 40px tall and
+    took taps only there. Each takes taps over at least 43px of height (an unseen area above and below; nothing looks different)."""
+    for where in ('home', 'ocp/hist', 'ocp/specs', 'hub/hist'):
+        pitch(page, where, 4000)
+        bad = page.evaluate("""() => { let n = 0; const out = []; document.querySelectorAll('#hmode button,#tourBack button,#bar.home #barRight .bbtn,.cpill,.htog button,.fsp button,.hb3pill button,#prodBtn,#xBtn').forEach(b => {
+          const r = b.getBoundingClientRect(); if (!r.width || r.top < 8 || r.bottom > innerHeight - 8 || r.left < 0 || r.right > innerWidth) return; const x = r.left + r.width / 2, y = r.top + r.height / 2, hit = Y => { const e = document.elementFromPoint(x, Y); return e && b.contains(e); };
+          if (!hit(y)) return; n++; let u = 0, d = 0; while (u < 60 && hit(y - u - .5)) u += .5; while (d < 60 && hit(y + d + .5)) d += .5; if (u + d < 43) out.push((b.textContent.trim() || b.className) + ' ' + Math.round(u + d)); });
+          return !n ? 'found no buttons to measure' : out.length ? 'too short to tap: ' + out.join(', ') : ''; }""")
+        if bad: return f'{where}: {bad}'
+    return None
+
+
+@guard('ipad')
+def pitch_reduce_motion_holds_still(page):
+    """2026-12-28: with Reduce Motion on, Fast Pitch ran every looping animation at a hundredth of a second instead of stopping it: the
+    patents rows jumped about 700px every frame. Nothing may loop, and the rows stay put."""
+    page.emulate_media(reduced_motion='reduce')
+    for where in ('patents', 'ai', 'lock'):
+        pitch(page, where, 3000)
+        bad = page.evaluate("""async () => { const x = () => { const r = document.querySelector('.page.on .prow'); return r ? r.getBoundingClientRect().left : 0; }, seen = new Set();
+          for (let i = 0; i < 20; i++) { seen.add(Math.round(x())); await new Promise(r => requestAnimationFrame(r)); }
+          if (seen.size > 1) return 'the patents rows jump between ' + [...seen].join(', ');
+          const l = document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations === Infinity && a.playState === 'running' && a.effect.target && a.effect.target.closest('.page.on')); return l.length ? l.length + ' animations still loop: ' + [...new Set(l.map(a => a.animationName || a.id))].join(', ') : ''; }""")
+        if bad: return f'{where}: {bad}'
+    return None
+
+
+@guard('desktop')
+def pitch_opens_products_from_a_keyboard(page):
+    """2026-12-28: with a keyboard no Fast Pitch product could be opened (tiles, About, questions and videos were plain boxes: no Tab, no
+    name, no Enter) and the selected tab showed no focus ring. A tile takes Tab, says its name and opens on Enter; a question opens on
+    Space; the selected tab shows a ring."""
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3500)
+    bad = page.evaluate("""() => { const t = [...document.querySelectorAll('#allTiles .ht[data-k]')]; const b = t.filter(e => e.getAttribute('role') !== 'button' || e.tabIndex !== 0 || !e.getAttribute('aria-label'));
+      if (t.length < 15 || b.length) return b.length + ' of ' + t.length + ' product tiles are not buttons'; const off = [...document.querySelectorAll('#homeTrack .hcat .ht')].filter(e => e.tabIndex === 0); if (off.length) return 'tiles off screen take Tab';
+      document.querySelector('#allTiles .ht[data-k=lock]').focus(); }""")
+    if bad: return bad
+    page.keyboard.press('Enter'); page.wait_for_timeout(1500)
+    if page.evaluate("() => cur + PR.id") != 'prodlock': return 'Enter on the Smart Lock tile opened ' + page.evaluate("() => cur")
+    page.keyboard.press('Tab')
+    ring = page.evaluate("""() => { const b = document.querySelector('#barRight .bbtn.on'); b.focus({ focusVisible: true }); const c = getComputedStyle(b); return c.outlineStyle + ' ' + c.outlineWidth; }""")
+    if ring != 'solid 2px': return 'no focus ring on the selected tab: ' + ring
+    was = page.evaluate("() => { const q = document.querySelectorAll('#prScroll .xf-q')[1]; q.focus(); return q.getAttribute('aria-expanded'); }")
+    page.keyboard.press('Space'); page.wait_for_timeout(700)
+    if was != 'false' or page.evaluate("() => document.querySelectorAll('#prScroll .xf-q')[1].getAttribute('aria-expanded')") != 'true': return 'Space did not open a question'
+    return None
+
+
+@guard('iphone iphone-landscape ipad-portrait')
+def pitch_nothing_overlaps_on_small_screens(page):
+    """2026-12-28: iPhone upright: the round map button covered the last Compare pill of the Outdoor Camera's History, and the price pills
+    of Moving Options touched the text. Sideways: the page name sat on the edge of the Reviews photo and the map lost the top of the
+    country. Upright iPad: two prices on the Pricing cards stood 11px apart and read as one number."""
+    P, B = "const R = q => document.querySelector(q).getBoundingClientRect(); ", page.evaluate("() => innerWidth")
+    if B < 500:
+        T = [('ocp/hist', "const a = [...document.querySelectorAll('#ocHist .cpill')].pop().getBoundingClientRect(), b = R('#fpTools button'); if (b.width && a.right > b.left + 1 && a.bottom > b.top + 1) return 'the map button covers the last Compare pill'"),
+             ('moves', "for (const c of document.querySelectorAll('#p-moves .mcard')) if (c.querySelector('p').getBoundingClientRect().top - c.querySelector('.price').getBoundingClientRect().bottom < 3) return 'a price pill touches the text'")]
+    elif B < 1000 and page.evaluate("() => innerHeight < innerWidth"):
+        T = [('reviews', "if (R('#gTitle span').bottom > R('#p-reviews .rv2-hero').top) return 'the page name sits on the photo'"),
+             ('map', "const m = R('#usmC'); if (m.top < 0 || m.bottom > innerHeight) return 'the map runs from ' + Math.round(m.top) + ' to ' + Math.round(m.bottom) + ' of ' + innerHeight")]
+    else:
+        T = [('pricing', "for (const k of document.querySelectorAll('#p-pricing .kit')) { const v = [...k.querySelectorAll('.kc .v')].map(e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }).filter(r => r.width); for (const a of v) for (const b of v) if (b.left > a.left + 60 && Math.abs(a.top - b.top) < 5 && b.left - a.right < 16) return 'two prices are ' + Math.round(b.left - a.right) + 'px apart'; }")]
+    for pg, js in T:
+        pitch(page, pg, 4500); bad = page.evaluate('() => { ' + P + js + ' }')
+        if bad: return f'{pg}: {bad}'
+    return None
+
+
+@guard('ipad iphone')
+def pitch_choosing_an_option_never_moves_a_menu(page):
+    """2026-12-28 (Ethan): choosing an option never moves or resizes the menu's own buttons. On an iPhone every tap on the section menu
+    re-spaced all its tabs; Outdoor Camera History's Features | Footage switch changed size with the page; in the 3D Home the arrows and
+    the X slid sideways with each product (and the X left the iPhone's screen)."""
+    MENU = """q => { const m = document.querySelector(q), s = m.getBoundingClientRect(), k = s.width / m.offsetWidth; const b = [...m.querySelectorAll('button,.bbtn')].filter(e => e.offsetWidth);
+      return [[s.left, s.top, s.width, s.height], ...b.map(e => { const r = e.getBoundingClientRect(); return [r.left - s.left + m.scrollLeft * k, r.top - s.top, r.width, r.height]; })]; }"""
+    CARD = """() => { const w = document.querySelector('#tour3d iframe').contentWindow, r = i => { const b = w.document.getElementById(i).getBoundingClientRect(); return [b.left, b.width]; }; return [r('prev'), r('next'), r('cX'), [w.innerWidth, 0]]; }"""
+    off = lambda a, b: len(a) != len(b) or max(abs(x - y) for p, q in zip(a, b) for x, y in zip(p, q)) > .5
+    for pg, q in (('dbcp', '#barRight'), ('compat', '#barRight'), ('ocp/hist', '#ocHist .htog'), ('pricing', '#p-pricing :is(.p4-tog,.pp-p4)'), ('home', '#barRight')):
+        pitch(page, pg, 4500); a = page.evaluate(MENU, q)
+        for i in range(len(a) - 1):
+            page.evaluate("([q, i]) => [...document.querySelector(q).querySelectorAll('button,.bbtn')].filter(e => e.offsetWidth)[i].click()", [q, i]); page.wait_for_timeout(900)
+            b = page.evaluate(MENU, q)
+            if off(a, b): return f'{pg}: choosing option {i + 1} of {q} moved the menu'
+    pitch(page, '3d', 3000)
+    page.wait_for_function("() => { const f = document.querySelector('#tour3d iframe'), w = f && f.contentWindow; return !!(w && w.__tour && w.document.querySelector('#loading.done')); }", timeout=120000)
+    a = None
+    for k in ('icp', 'ocspot', 'plug'):
+        page.evaluate("k => document.querySelector('#tour3d iframe').contentWindow.__tour.focus(k)", k); page.wait_for_timeout(7000)
+        b = page.evaluate(CARD)
+        if b[2][0] + b[2][1] > b[3][0]: return f'3D Home, {k}: the X is off the screen'
+        if a and off(a, b): return f'3D Home, {k}: the arrows moved'
+        a = b
+    return None
+
+
+@guard('iphone')
+def pitch_section_jump_always_lands(page):
+    """2026-12-28: a jump to a far section (a menu tab, a What's New link) could stop half way on a page that re-laid itself during the
+    scroll. It must end on the section."""
+    pitch(page, 'ocp/hist', 5000)
+    d = page.evaluate("() => { const b = document.getElementById('ocScroll'), x = b.querySelector(':scope > [data-t=hist]'); return Math.round(x.getBoundingClientRect().top - b.getBoundingClientRect().top); }")
+    return None if abs(d) < 60 else f'the jump to History ended {d}px away'
+
+
+# ---- (end of the 2026-12-28 Fast Pitch guards) ----
+
 @guard('ipad ipad-portrait iphone')
 def about_nrg_tile_opens_the_nrg_page(page):
     """2026-12-16: Fast Pitch > About's NRG tile ("Backed by NRG") did nothing when tapped: it had no link and ignored taps, so the
