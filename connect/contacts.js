@@ -925,7 +925,9 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     D.corpContacts().then(function (l) { if (!l || JSON.stringify(l) === JSON.stringify(ROWS)) return; ROWS = l; build(); if (!drag && layOn !== ce) corpRender(true); if (layOn === tr) trPaint(); }, function () {});
   }
   corpRender(false);
-  setTimeout(corpPull, 5000);   /* (search and the Who to call widget follow a change without Contacts being opened) */
+  /* search and the Who to call widget follow a change without Contacts being opened: asked at most every 6 hours per device (the server's free
+     plan counts every download), opening Contacts always asks */
+  setTimeout(function () { if (Date.now() - lget('shpd_ccat', 0) < 216e5) return; lput('shpd_ccat', Date.now()); corpPull(); }, 5000);
 
   setSec(localStorage.getItem('shpc_pcsec') || 'corp', true);
   window.shpcContacts.section = function (k) { setSec(k); };
