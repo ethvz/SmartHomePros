@@ -5,7 +5,7 @@
 .rbp{position:absolute;left:60px;right:60px;top:26px;height:918px;box-sizing:border-box}
 html.shpn-hasrail:not(.shpn-railon):not(.pp):not(.ipp) #stage:not(.phl) .rbp{top:40px;height:904px}   /* (side bar hidden: clear of the Back button) */
 .rbp :is(h2,h3,p),.rb :is(h2,h4,p),.aic :is(h2,h6,p){margin:0}
-.gvb-g section,.gvb-g,.cot,.mlt{background:linear-gradient(180deg,#17171a,#0d0d0f);border-radius:28px;box-sizing:border-box}
+.gvb-g section,.gvb-g,.mlt{background:linear-gradient(180deg,#17171a,#0d0d0f);border-radius:28px;box-sizing:border-box}
 .aitl,.sot{border:0;padding:0;margin:0;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .16s cubic-bezier(.2,.8,.2,1)}
 .aitl:active,.sot:active{transform:scale(.97)}
 .rbp img,.rb img,.aic img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
@@ -161,8 +161,8 @@ html.shpn-hasrail:not(.shpn-railon):not(.pp):not(.ipp) #stage:not(.phl) .rbp{top
 .rb-f{position:absolute;left:60px;right:40px;top:92px;bottom:104px;display:flex;flex-direction:column}
 .rb-t{font-size:60px;line-height:1.05;font-weight:500;letter-spacing:-1.6px;margin-left:10px!important}
 .cot-g{flex:1;min-height:0;margin-top:34px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.cot{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:34px 12px 30px}
-.cot img{flex:1;min-height:0;width:100%;object-fit:contain}
+.cot{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 12px 40px}   /* no tile behind a colour: the lock stands on the page (Ethan, 2026-12-27) */
+.cot img{flex:0 1 auto;min-height:0;width:100%;object-fit:contain}
 .cot b{margin-top:22px;font-size:26px;font-weight:500;letter-spacing:-.3px}
 .rb-garage-garage .rb-m{container-type:size}.rb-garage-garage .rb-h{height:216px}
 .rb-list:not(:has(:nth-child(5))){--rh:136px;--rf:18px;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rb-list:not(:has(:nth-child(5))) svg{width:34px;height:34px}   /* four tiles: two by two, bigger */
@@ -281,7 +281,7 @@ html.pp #prScroll .cot-g{grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
 #stage.phl .rb-garage-garage .rb-m{bottom:134px}#stage.phl .rb-garage-garage .rb-ph{--pw:250px}
 #stage.phl .rb-ph{--pw:284px}
 #stage.phl .rb-f{left:50px;right:50px;top:63px;bottom:84px}
-#stage.phl .rb-t{font-size:46px}#stage.phl .cot-g{margin-top:18px}#stage.phl .cot{padding:20px 18px 18px}#stage.phl .cot b{margin-top:12px}
+#stage.phl .rb-t{font-size:46px}#stage.phl .cot-g{margin-top:18px}#stage.phl .cot{padding:0 18px 34px}#stage.phl .cot b{margin-top:12px}
 @media (prefers-reduced-motion:reduce){.page.on :is(.aitl,.sot,.mlh-p li),.page.on .gvb-ph img,.aic,.mlh-dn,.page.on .aitl,.page.on .aiw-c,.page.on :is(.aiw-r,.aiw-g){animation:none}.rb *,.aitl,.sot{transition:none!important}}
 /* the Military photo is full screen, so its page is not shrunk to clear the header row or the opened Duo's status bar (the words inside keep clear on their own) */
 html:not(.pp) #stage:not(.phl) #screen>#p-military.page:not(#p--){translate:none!important;scale:none!important}

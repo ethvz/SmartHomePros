@@ -3949,7 +3949,9 @@ def pitch_rebuilt_pages_stay_live_pieces(page):
           if (pr === 'lock') { B[0].click(); const d = s.querySelector('.lkd'); let ok = 0; for (let k = 0; k < 60 && !ok; k++) { await W(100); ok = d.classList.contains('lkd-l') && !d.classList.contains('lkd-b'); } if (!ok) return 'One Touch Lock never locks';
             /* (Ethan, 2026-12-27: "make the tiles 2 by 2 and bigger", "Use actual renders of the app") */
             const X = new Set(B.map(b => Math.round(R(b).left))), Y = new Set(B.map(b => Math.round(R(b).top))); if (X.size !== 2 || Y.size !== 2) return 'the lock tiles are not two by two';
-            for (const i of [2, 3]) { B[i].click(); await W(900); const o = [...s.querySelectorAll(i === 3 ? '.lka img.on' : '.lkp > img.on')]; if (o.length !== 1 || !o[0].naturalWidth) return 'the lock phone does not show the real app (tile ' + (i + 1) + ')'; } }
+            for (const i of [2, 3]) { B[i].click(); await W(900); const o = [...s.querySelectorAll(i === 3 ? '.lka img.on' : '.lkp > img.on')]; if (o.length !== 1 || !o[0].naturalWidth) return 'the lock phone does not show the real app (tile ' + (i + 1) + ')'; }
+            const T = [...document.querySelectorAll('#prScroll .psec')].map(e => e.dataset.t); if (T[T.indexOf('lock') + 1] !== 'colors') return 'Colors is not right below Highlights: ' + T;
+            for (const c of document.querySelectorAll('#prScroll .cot')) { const g = getComputedStyle(c); if (g.backgroundImage !== 'none' || g.backgroundColor !== 'rgba(0, 0, 0, 0)') return 'there is a tile behind a lock color again'; } }
           return null; }""", [pr, t, n])
         if r: return r
     pitch(page, 'military', 2500)

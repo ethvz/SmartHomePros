@@ -6616,11 +6616,11 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
 }
 
 
-/* Smart Lock: "Lock" section is now Highlights; Colors split into its own section above Gallery */
+/* Smart Lock: "Lock" section is now Highlights; Colors is its own section right below it (Ethan, 2026-12-27) */
 { NLAB.lock='Highlights'; if(IP.feat) IP.lock=IP.garage=IP.feat; IP.colors=LI.palette; NLAB.colors='Colors';
-  const _ps2=prSecs; prSecs=function(){ const a=_ps2(); if(PR.id!=='lock'||a.includes('colors')) return a; const i=a.indexOf('faq'); a.splice(i<0?a.length:i,0,'colors'); return a; };
+  const _ps2=prSecs; prSecs=function(){ const a=_ps2(); if(PR.id!=='lock'||a.includes('colors')) return a; const i=a.indexOf('lock'); a.splice(i<0?a.length:i+1,0,'colors'); return a; };
   const _bf=barFor; barFor=function(p){ _bf(p); if(p!=='prod'||PR.id!=='lock') return; const r=$('#barRight'); if(r.querySelector('[data-prtab=colors]')) return;
-    const ref=r.querySelector('[data-galgo]')||r.querySelector('[data-prtab=faq]'); const h=`<button class="bbtn${PR.tab==='colors'?' on':''}" data-prtab="colors">${SVGI('colors',22)}<span>Colors</span></button>`; if(ref) ref.insertAdjacentHTML('beforebegin',h); else r.insertAdjacentHTML('beforeend',h); };
+    const ref=r.querySelector('[data-prtab=lock]'); const h=`<button class="bbtn${PR.tab==='colors'?' on':''}" data-prtab="colors">${SVGI('colors',22)}<span>Colors</span></button>`; if(ref) ref.insertAdjacentHTML('afterend',h); else r.insertAdjacentHTML('beforeend',h); };
   if(cur==='prod'&&PR.id==='lock'){ try{ prBuild(); barFor('prod'); }catch(e){} } }
 
 
@@ -8545,4 +8545,4 @@ new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var v=ms[i].tar
 </script>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
 <link rel="stylesheet" href="lp/lp.css?v=14">
-<link rel="stylesheet" href="rb/rb.css?v=3">
+<link rel="stylesheet" href="rb/rb.css?v=4">
