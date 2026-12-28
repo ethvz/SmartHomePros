@@ -209,7 +209,7 @@
     if (have) return hand(xs.map(function (x) { return FILES[String(x.id)]; }), b);   /* already here: straight from the tap */
     var done = 0, n = xs.length; busy(b, true, n > 1 ? '0 of ' + n : '');
     Promise.all(xs.map(function (x) { return getFile(x).then(function (f) { done++; if (n > 1) busy(b, true, done + ' of ' + n); return f; }); }))
-      .then(function (fs) { hand(fs, b); }, function () { busy(b, false); say(navigator.onLine === false ? 'You’re offline. Try again with signal' : 'Couldn’t download it. Try again'); });
+      .then(function (fs) { hand(fs, b); }, function () { busy(b, false); say(navigator.onLine === false ? 'No signal. Try again.' : 'Couldn’t download it. Try again.'); });
   }
 
   /* ---------- jumping, and the section bar that slides in once the widget scrolls away ---------- */
@@ -294,22 +294,25 @@
     var segs = isNew && sec.kinds.length > 1 ? '<div class="rs-kinds" role="radiogroup" aria-label="Kind">' + sec.kinds.map(function (k) { return '<button type="button" role="radio" data-kind="' + k + '" aria-checked="' + (k === kind) + '"><b>' + KN[k] + '</b><small>' + KD[k] + '</small></button>'; }).join('') + '</div>' : '';
     s.innerHTML = '<div class="scrim"></div><div class="pn"><div class="hd"><h2>' + (isNew ? 'Add to ' : 'Edit · ') + esc(sec.n) + '</h2><button type="button" class="x" aria-label="Close">' + svg(IC.x) + '</button></div>' +
       '<div class="bd">' + segs + '<form class="rs-f" novalidate></form><p class="rs-err" role="alert"></p>' +
-      '<div class="rs-act">' + (isNew ? '' : '<button type="button" class="rs-mv" data-mv="-1" aria-label="Move up">' + svg(IC.up) + '</button><button type="button" class="rs-mv" data-mv="1" aria-label="Move down">' + svg(IC.dn) + '</button><button type="button" class="rs-del">' + svg(IC.trash) + '<span>Remove</span></button>') +
+      '<div class="rs-act">' + (isNew ? '' : '<button type="button" class="rs-mv" data-mv="-1" aria-label="Move up">' + svg(IC.up) + '</button><button type="button" class="rs-mv" data-mv="1" aria-label="Move down">' + svg(IC.dn) + '</button><button type="button" class="rs-del">' + svg(IC.trash) + '<span>Delete</span></button>') +
       '<button type="button" class="pz-go2 rs-save">' + (isNew ? 'Add' : 'Save') + '</button></div></div></div>';
     document.body.appendChild(s);
-    var f = $('.rs-f', s), paint = function () { f.innerHTML = form(kind, old); };
+    var f = $('.rs-f', s), kept = {}, paint = function () { f.innerHTML = form(kind, old); Object.keys(kept).forEach(function (n) { var i = $('[name="' + n + '"]', f); if (i) i.value = kept[n]; }); };   /* (kept: words typed before the kind was changed) */
+    f.addEventListener('input', function (e) { if (e.target.name && e.target.type !== 'file') kept[e.target.name] = e.target.value; });
+    var ASK = window.shpcSheetAsk; if (ASK) ASK.typing(s);
     paint(); requestAnimationFrame(function () { s.classList.add('on'); });
     var shut = function () { s.classList.remove('on'); setTimeout(function () { s.remove(); }, 420); };
     var errm = function (t) { $('.rs-err', s).textContent = t || ''; };
     s.addEventListener('click', function (e) {
-      if (e.target.closest('.x') || e.target.classList.contains('scrim')) return shut();
+      if (e.target.closest('.x')) return ASK ? ASK.close(s) : shut();
+      if (e.target.classList.contains('scrim')) return ASK && ASK.typed(s) ? 0 : shut();
       var kb = e.target.closest('[data-kind]'); if (kb) { kind = kb.dataset.kind; $$('[data-kind]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b === kb)); }); files = {}; paint(); errm(); return; }
       var rm = e.target.closest('.rs-pic .rm'); if (rm) { var p = rm.closest('.rs-pic'), k = p.dataset.f; files[k] = null; old = Object.assign({}, old); delete old[k];
         p.outerHTML = k === 'f' ? fileF('') : pic(k, $('b', p).textContent, '', p.classList.contains('rd')); return; }
       var pk = e.target.closest('.rs-pic'); if (pk) { $('input', pk).click(); return; }
       var mv = e.target.closest('[data-mv]'); if (mv) return move(x, +mv.dataset.mv, shut);
-      if (e.target.closest('.rs-del')) { var b = e.target.closest('.rs-del'); if (!b.classList.contains('sure')) { b.classList.add('sure'); $('span', b).textContent = 'Tap again to remove'; return; }
-        b.disabled = true; D().resDel(x.id).then(function () { L = L.filter(function (y) { return y.id !== x.id; }); keepLocal(); shut(); draw(); }, function (er) { b.disabled = false; errm(er.message); }); return; }
+      if (e.target.closest('.rs-del')) { var b = e.target.closest('.rs-del'); if (!b.classList.contains('sure')) { b.classList.add('sure'); $('span', b).textContent = 'Tap again to delete'; return; }
+        b.disabled = true; D().resDel(x.id).then(function () { L = L.filter(function (y) { return y.id !== x.id; }); keepLocal(); shut(); draw(); }, function (er) { b.disabled = false; errm(D().say(er, 'Couldn’t delete it')); }); return; }
       if (e.target.closest('.rs-save')) save();
     });
     s.addEventListener('change', function (e) {
@@ -330,7 +333,7 @@
       }).then(function (r) {
         if (r) { var o = { id: r.id, sec: r.sec || sec.k, kind: r.kind || kind, data: r.data || d, ord: +r.ord || 0 }; L = L.filter(function (y) { return y.id !== o.id; }).concat([o]); }
         keepLocal(); shut(); draw();
-      }, function (er) { btn.removeAttribute('aria-busy'); btn.disabled = false; errm(er && er.message || 'Couldn’t save. Try again.'); });
+      }, function (er) { btn.removeAttribute('aria-busy'); btn.disabled = false; errm(D().say(er, 'Couldn’t save')); });
     }
   }
   function move(x, dir, done) {

@@ -68,6 +68,18 @@
 .dt-fm { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(8px, 4cqmin, 16px); margin-top: 6px; }
 .dt-cg { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) clamp(36px, 18cqmin, 48px); gap: clamp(6px, 3cqmin, 10px); }
 .dt-cg .dt-cl { align-content: start; }
+/* a tile too short for all of them shows whole rows (one, two or three, filling the space) and scrolls row by row, never a sliver of the
+   next one. The list is the ruler for its rows, so the sizes that follow the tile are worked out one level up. */
+@property --dtB { syntax: '<length>'; inherits: true; initial-value: 16px; }
+@property --dtS { syntax: '<length>'; inherits: true; initial-value: 10px; }
+@property --dtR { syntax: '<length>'; inherits: true; initial-value: 12px; }
+@property --dtG { syntax: '<length>'; inherits: true; initial-value: 5px; }
+.dt-cg { --dtB: clamp(16px, 7cqmin, 22px); --dtS: clamp(10px, 4.2cqmin, 12.5px); --dtR: clamp(12px, 6cqmin, 18px); --dtG: clamp(5px, 2.4cqmin, 8px); }
+.dt-cg .dt-cl { container-type: size; gap: var(--dtG); scroll-snap-type: y mandatory; }
+.dt-cg .dt-chip { border-radius: var(--dtR); scroll-snap-align: start; } .dt-cg .dt-cl .dt-chip b { font-size: var(--dtB); } .dt-cg .dt-chip small { font-size: var(--dtS); }
+@container (max-height: 77px) { .dt-cg .dt-cl:has(> :nth-child(2)) > .dt-chip { min-height: 0; height: 100cqh; } }
+@container (min-height: 77.01px) and (max-height: 118px) { .dt-cg .dt-cl:has(> :nth-child(3)) > .dt-chip { min-height: 0; height: calc((100cqh - var(--dtG)) / 2); } }
+@container (min-height: 118.01px) and (max-height: 160px) { .dt-cg .dt-cl:has(> :nth-child(4)) > .dt-chip { min-height: 0; height: calc((100cqh - 2 * var(--dtG)) / 3); } }
 /* large: rings over the counters, then Knock */
 .dt-fl { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: clamp(8px, 3cqmin, 14px); margin-top: 6px; }
 .dt-fl .dt-cl { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-content: start; max-height: 40cqh; }
@@ -91,7 +103,7 @@
 /* the card itself: compact, like Street Genie's Daily Summary (Ethan, Dec 11 2026); never wider than it needs */
 .wov .wp:has(.dt-full) { width: min(560px, 100%); }
 .wov .wp:has(.dt-full) .wb { padding: 18px 18px 14px; }
-.wov .wp:has(.dt-full) .x { top: 18px; right: 18px; width: 40px; height: 40px; }
+.wov .wp:has(.dt-full) .x { top: 16px; right: 16px; width: 44px; height: 44px; }
 .dt-full > h2.dt-h { font-size: 22px !important; gap: 8px; flex-wrap: nowrap; padding-right: 48px !important; min-height: 40px !important; }
 .dt-h > small { font-size: 14px; font-weight: 500; color: color-mix(in srgb, currentColor 50%, transparent); }
 .dt-hx { margin-left: auto; display: flex; gap: 8px; flex: none; }
@@ -107,6 +119,11 @@
 .dt-tile .nm { margin-top: 2px; font-size: 14px; font-weight: 700; white-space: nowrap; }
 .dt-gl { height: 28px; padding: 0 10px 0 11px; border: 0; border-radius: 14px; background: none; color: color-mix(in srgb, currentColor 60%, transparent); font: inherit; font-size: 12.5px; font-weight: 600;
   display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+/* one-handed at the door: a fingertip's size without drawing it (the tap area reaches past the button) */
+.dt-gl, .dt-knb, .dt-ib, .dt-ed, .dt-full .dt-min, .dt-full .dt-tuck { position: relative; }
+:is(.dt-gl, .dt-knb, .dt-ib, .dt-ed, .dt-min, .dt-tuck)::after { content: ''; position: absolute; }
+.dt-gl::after { inset: -8px 0; } .dt-knb::after { inset: -6px -4px; } .dt-ed::after { inset: -4px 0; }
+.dt-ib::after { inset: -8px -4px -8px -10px; } .dt-ibl::after { inset: -2px; } .dt-min::after, .dt-tuck::after { inset: -2px -4px; }
 .dt-gl:active { background: color-mix(in srgb, currentColor 10%, transparent); }
 .dt-gl svg { width: 12px; height: 12px; }
 .dt-fp { font-size: 12px; font-weight: 600; color: color-mix(in srgb, currentColor 55%, transparent); }
@@ -124,6 +141,7 @@
 .dt-pm b { min-width: 30px; text-align: center; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .dt-pb { position: relative; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, currentColor 10%, transparent); color: inherit; display: grid; place-items: center; cursor: pointer; transition: transform .2s var(--ease, ease), background .2s, opacity .2s; }
 .dt-pb::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; }
+.dt-tile .dt-pb::after { inset: -5px; }
 .dt-pb:active { transform: scale(.88); background: color-mix(in srgb, currentColor 18%, transparent); }
 .dt-pb[data-dt^="p:"] { background: rgb(var(--g)); color: #04140f; }
 .dt-pb[disabled] { opacity: .3; pointer-events: none; }
@@ -161,7 +179,7 @@
 /* Edit / Done: a quiet green word under the list */
 .dt-ed { align-self: center; height: 36px; padding: 0 18px; border: 0; border-radius: 18px; background: none; color: rgb(var(--g)); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .dt-ed:active { background: rgba(var(--g), .12); }
-html.lt .dt-ed { color: rgb(0,150,118); }
+html.lt .dt-ed { color: rgb(var(--gd)); }
 
 /* goal: stepper + presets */
 .dt-bk { gap: 10px !important; }
@@ -227,8 +245,8 @@ html.lt .dt-ed { color: rgb(0,150,118); }
 /* Light look: lime is hard to read on white, so Installs turn olive there */
 html.lt .dt-ring.y .pr { stroke: rgb(150,172,0); }
 html.lt .dt-days button i.y { background: rgb(150,172,0); }
-html.lt .dt-fly { text-shadow: none; color: rgb(0,150,118); }
-html.lt .dt-hd em { color: rgb(0,150,118); }
+html.lt .dt-fly { text-shadow: none; color: rgb(var(--gd)); }
+html.lt .dt-hd em { color: rgb(var(--gd)); }
 @media (prefers-reduced-motion: reduce) { .dt-fly, .dt-pop { animation-duration: .01s; } .dt-ring .pr { transition: none; } }
 
 /* iPad Safari did not centre the icons in these round buttons with grid alone: flex plus an auto margin on the icon does */
@@ -240,13 +258,14 @@ html.lt .dt-hd em { color: rgb(0,150,118); }
 .dt-min svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 /* small tiles: the sideways counters fade at the edge when more are off to the side */
 .dt-fs .dt-cl { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); padding-right: 22px; }
-/* medium: the counters list fades at the bottom when more sit below */
-.dt-cg .dt-cl { -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent); padding-bottom: 10px; }
 /* tiny tiles (upright iPad small): the title row keeps its icon and buttons, the words step aside */
 @container (max-width: 200px) { .dt-wt > span:not(.dt-wtb) { display: none; } }
 
 /* the grabber at the top of the open counter (Ethan, Dec 12 2026): drag to move it, tap to tuck it into the edge, double tap to shrink it */
 .wov .dt-grab { position: absolute; z-index: 2; top: 0; left: 50%; translate: -50% 0; width: 88px; height: 16px; border: 0; padding: 0; margin: 0; background: none; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.wov .dt-grab::before { content: ''; position: absolute; inset: 0 0 -12px; }   /* (easier to catch; the title row's buttons stay on top of it) */
+.dt-full .dt-h button { z-index: 3; }
+.wt .dt-wtb { overflow: visible; }
 .wov .dt-grab i { display: block; width: 40px; height: 5px; margin: 6px auto 0; border-radius: 3px; background: rgba(255, 255, 255, .32); transition: background .15s, width .15s; }
 .wov .dt-grab:active i, .wov .dt-moving .dt-grab i { width: 48px; background: rgba(255, 255, 255, .6); }
 .wov .dt-moving { cursor: grabbing; box-shadow: 0 30px 70px rgba(0, 0, 0, .55); }

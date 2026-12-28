@@ -203,6 +203,17 @@
   }
   var BADGE = /^[A-Za-z0-9-]{3,20}$/;   /* Vivint badge ID: letters, numbers and dashes */
   function err(m) { var e = new Error(m); e.shp = 1; return e; }
+  /* what to tell someone when something didn't work: say(error, 'Couldn’t save'). The app's own plain messages pass; no signal says so;
+     a raw system message is never shown (it goes in the log that rides along with feedback and crash reports) */
+  var RAWM = /[_{}"=<>]|error \d|violates|relation|column|constraint|schema|function|syntax|not allowed|JWT|token|undefined|null|is not (a|an|defined)\b|timeout|failed|invalid input|fetch|duplicate key|denied|server error|upstream|gateway|unavailable|quota/i;
+  function say(x, t) {
+    var m = String((x && x.message) || '');
+    if (navigator.onLine === false || /^No connection|^Load failed|failed to fetch|networkerror|network connection/i.test(m)) return 'No signal. Try again.';
+    if (/this hour/i.test(m)) return 'That is a lot this hour. Try again later.';
+    if (m && !RAWM.test(m)) return m;
+    if (m) try { console.warn(t + ': ' + m); } catch (e) {}
+    return t + '. Try again.';
+  }
   function cleanEmail(e) { return String(e || '').trim().toLowerCase(); }
   /* accounts are for Vivint people: a Vivint or Smart Home Pros work email (also enforced by the database, supabase.sql) */
   var WORK = /^[^@\s]+@(vivint|smarthomepros)\.com$/;
@@ -804,6 +815,8 @@
   /* ---------- public API ---------- */
   var D = window.SHPData = {
     config: config, ROLES: ROLES, ROLE_ORDER: ROLE_ORDER, downline: under, canApps: canApps, APPS: APPS, TOOLS: TOOLS, CAPS: { post: 'Send announcements', usage: 'See app usage', perms: 'Admin page' }, AUD: AUD, DIVS: DIVS, TEAMS: TEAMS, TODAY: TODAY, fromDay: fromDay,
+    newDay: function () { TODAY = D.TODAY = dayNum(); WK0 = TODAY - (new Date().getDay() + 6) % 7; },   /* (index.html newDay: midnight passed while the app was open) */
+    say: say,
     server: SERVER, art: ART,
     sso: !!(EXT && EXT.sso),                               /* the host signs people in (Pulse): no email, password or sign-out controls here */
     isDemo: function () { return true; },                  /* FP+ numbers are samples until Pulse is connected */

@@ -150,13 +150,26 @@
     var s = document.createElement('div'); s.className = 'pz-sh' + (cls ? ' ' + cls : ''); s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-label', title);
     s.innerHTML = '<div class="scrim"></div><div class="pn"><div class="hd"><h2>' + esc(title) + '</h2><button type="button" class="x" aria-label="Close">' + ic('x') + '</button></div><div class="bd">' + html + '</div></div>';
     var t = $('.toast.on'); if (t) t.classList.remove('on');   /* a sheet replaces whatever the toast was saying */
-    body.appendChild(s); requestAnimationFrame(function () { s.classList.add('on'); });
+    /* the keyboard (and VoiceOver) starts in the sheet, on the panel itself so iOS shows no keyboard, and goes back where it was after */
+    var from = document.activeElement, pn = $('.pn', s); pn.tabIndex = -1; s._from = from && from !== body ? from : null;
+    body.appendChild(s); requestAnimationFrame(function () { s.classList.add('on'); if (!s.contains(document.activeElement)) pn.focus({ preventScroll: true }); });
     try { window.SHPNav && SHPNav.sheet && SHPNav.sheet(true); } catch (e) {}
-    s.addEventListener('click', function (e) { if (s.classList.contains('pz-must')) return; if (e.target.closest('.x') || e.target.classList.contains('scrim')) closeSheet(s); });
-    return s;
+    s.addEventListener('click', function (e) { if (s.classList.contains('pz-must')) return; if (e.target.closest('.x')) askClose(s); else if (e.target.classList.contains('scrim') && !typed(s)) closeSheet(s); });
+    typing(s); return s;
   }
-  function closeSheet(s) { s.classList.remove('on'); try { window.SHPNav && SHPNav.sheet && SHPNav.sheet(false); } catch (e) {} setTimeout(function () { s.remove(); }, 420); }
-  addEventListener('keydown', function (e) { if (e.key === 'Escape') { var s = $$('.pz-sh.on').pop(); if (s && !s.classList.contains('pz-must')) closeSheet(s); } });
+  /* a form with something typed in it is never thrown away by one tap: a tap outside does nothing, and the X or Escape asks once in the title */
+  function typing(s) { var on = function (e) { if (e.target.closest('form')) s._typed = 1; }; s.addEventListener('input', on); s.addEventListener('change', on); s.addEventListener('submit', function () { s._typed = 0; }); }
+  function typed(s) { return !!s._typed || $$('form .pz-err.on', s).some(function (x) { return x.offsetWidth; }); }   /* (sent but refused: still not saved) */
+  function askClose(s) {
+    if (!typed(s) || s._ask) return closeSheet(s);
+    var h = $('.hd h2', s), t = h.textContent; h.textContent = 'Tap again to discard'; h.classList.add('ask'); h.setAttribute('role', 'alert');
+    s._ask = setTimeout(function () { s._ask = 0; h.textContent = t; h.classList.remove('ask'); h.removeAttribute('role'); }, 3000);
+  }
+  window.shpcSheetAsk = { typing: typing, typed: typed, close: askClose };   /* (connect/resources.js's editor is a sheet of its own) */
+  function closeSheet(s) { var a = document.activeElement; s.classList.remove('on'); if (s._from && s._from.isConnected && (!a || a === body || s.contains(a))) s._from.focus({ preventScroll: true }); try { window.SHPNav && SHPNav.sheet && SHPNav.sheet(false); } catch (e) {} setTimeout(function () { s.remove(); }, 420); }
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (window.shpcForum && shpcForum.isOpen()) return;   /* (a reported post open over the Admin page) */
+    var v = $('.soc-v.on'); if (v) { $('.x', v).click(); return; }   /* (an open post is over the library) */
+    var s = $$('.pz-sh.on').pop(); if (s && !s.classList.contains('pz-must')) askClose(s); } });
 
   if (!ON) return;
   body.classList.add('pz');
@@ -357,17 +370,17 @@
     if (window.__annArc) __annArc(p.id, on);
     (on ? D.calRemove({ key: key }) : D.calRestore(key)).then(function () {
       toast(on ? 'Hidden · in Archive' : 'Back for everyone', on ? 'Undo' : null, on ? function () { shpcAnnHide(p, false); } : null); calLoad(); },
-      function (x) { if (window.__annArc) __annArc(p.id, !on); toast((x && x.message) || 'Couldn\u2019t ' + (on ? 'hide' : 'unhide') + ' it. Try again.'); });
+      function (x) { if (window.__annArc) __annArc(p.id, !on); toast(D.say(x, 'Couldn’t ' + (on ? 'hide' : 'unhide') + ' it')); });
   };
   window.shpcAnnDel = function (a, done) {
-    var s = sheet('Remove announcement', '<p class="pz-note" style="margin-top:0">“' + esc(a.title) + '” will be removed for everyone. You can restore it from Recently deleted for 30 days.</p><p class="pz-err" role="alert"></p>' +
-      '<div class="pz-nfr" style="gap:10px"><button type="button" class="pz-go2" data-no style="flex:1;background:rgba(255,255,255,.12);color:#fff">Keep it</button><button type="button" class="pz-go2" data-yes style="flex:1;background:#ff453a;color:#fff">Remove</button></div>', 'sm');
+    var s = sheet('Delete announcement', '<p class="pz-note" style="margin-top:0">“' + esc(a.title) + '” will be deleted for everyone. You can restore it from Recently deleted for 30 days.</p><p class="pz-err" role="alert"></p>' +
+      '<div class="pz-nfr" style="gap:10px"><button type="button" class="pz-alt" data-no style="flex:1">Keep it</button><button type="button" class="pz-go2 red" data-yes style="flex:1">Delete</button></div>', 'sm');
     var fin = false, end = function (g) { if (fin) return; fin = true; if (done) done(g); };
     $('[data-no]', s).addEventListener('click', function () { closeSheet(s); end(false); });
-    $('[data-yes]', s).addEventListener('click', function () { var b = this; if (b.getAttribute('aria-busy')) return; b.setAttribute('aria-busy', 'true'); b.textContent = 'Removing…';
+    $('[data-yes]', s).addEventListener('click', function () { var b = this; if (b.getAttribute('aria-busy')) return; b.setAttribute('aria-busy', 'true'); b.textContent = 'Deleting…';
       (a.key ? D.calRemove({ key: a.key }).then(function () { closeSheet(s); end(true); if (window.__annRem) __annRem(a.id, true); return calLoad(); })
         : D.removeAnn(a.id).then(function () { closeSheet(s); end(true); return reload(); })).then(function () { toast('Deleted · in Recently deleted', 'Undo', function () { shpcAnnRestore(a.key ? { key: a.key, sid: a.id } : { id: a.id }); }); },
-        function (x) { b.removeAttribute('aria-busy'); b.textContent = 'Remove'; var e = $('.pz-err', s); e.textContent = x.message || 'Couldn’t remove it. Try again.'; e.classList.add('on'); }); });
+        function (x) { b.removeAttribute('aria-busy'); b.textContent = 'Delete'; var e = $('.pz-err', s); e.textContent = D.say(x, 'Couldn’t delete it'); e.classList.add('on'); }); });
     setTimeout(function () { if (!s.isConnected) end(false); }, 600000);
   };
   /* Recently deleted announcements (admins): posted ones from the database (deleted_at), built-in ones from their 'annr:' hides rows
@@ -376,7 +389,7 @@
   window.shpcAnnRestore = function (o) {   /* o: { id } a posted one, or { key, sid } a built-in one */
     return (o.key ? D.calRestore(o.key).then(function () { if (window.__annRem) __annRem(o.sid, false); return calLoad(); })
       : D.trash('ann', o.id, false).then(function () { return Promise.all([reload(), annTrashLoad()]); })).then(function () { toast('Restored for everyone'); },
-      function (x) { toast((x && x.message) || 'Couldn\u2019t restore it. Try again.'); });
+      function (x) { toast(D.say(x, 'Couldn’t restore it')); });
   };
   /* 'Dec 5', 'December 5, 2026', '12/5', '2026-12-05', 'Dec 5 - 12', 'Dec 29 to Jan 3', '12/5-12/12' -> { s, e, txt } (YYYY-MM-DD), or null */
   function annDates(v) {
@@ -492,10 +505,10 @@
       if (ed && ed.stat) { go.setAttribute('aria-busy', 'true'); go.textContent = 'Saving…';
         D.post({ title: t, body: m, aud: 'all', urgent: $('.pz-urg', s).getAttribute('aria-checked') === 'true', files: [{ n: t, u: ed.img, ty: 'image/webp', sz: 0 }] })
           .then(function () { return D.calRemove({ key: 'annr:' + ed.stat, edit: 1 }); }).then(function () { closeSheet(s); if (window.__annRem) __annRem(ed.stat, true); return Promise.all([reload(), calLoad()]); })
-          .then(function () { toast('Announcement updated'); }, function (x) { if (s.isConnected) fail(x.message || 'Couldn’t save. Try again.'); }); return; }
+          .then(function () { toast('Announcement updated'); }, function (x) { if (s.isConnected) fail(D.say(x, 'Couldn’t save')); }); return; }
       if (ed) { go.setAttribute('aria-busy', 'true'); go.textContent = 'Saving…';
         D.editAnn(ed.id, { title: t, body: m, urgent: $('.pz-urg', s).getAttribute('aria-checked') === 'true' }).then(function () { closeSheet(s); return reload(); })
-          .then(function () { toast('Announcement updated'); }, function (x) { if (s.isConnected) fail(x.message || 'Couldn’t save. Try again.'); }); return; }
+          .then(function () { toast('Announcement updated'); }, function (x) { if (s.isConnected) fail(D.say(x, 'Couldn’t save')); }); return; }
       var ad = $('.pz-nfa [aria-checked="true"]', s), k = ad ? ad.dataset.aud : (aud[0] && aud[0].k) || 'all', kn = ad ? ad.textContent : 'everyone';
       go.setAttribute('aria-busy', 'true'); go.textContent = picked.length ? 'Uploading…' : 'Posting…';
       Promise.all(picked.map(function (x) { return shrink(x.f); })).then(function (fl) {
@@ -506,7 +519,7 @@
         /* dated: the same title on the calendar, for the same people (a calendar miss never undoes the post) */
         var cal = wd ? D.calAdd({ t: t, k: 'post', s: wd.s, e: wd.e, org: k === 'team', divs: /^div:/.test(k) ? [k.slice(4)] : [] }).then(function () { calLoad(); return true; }, function () { return false; }) : Promise.resolve(null);
         return Promise.all([reload(), cal]);
-      }).then(function (r) { toast('Posted to ' + (k === 'all' ? 'everyone' : k === 'team' ? 'your organization' : kn) + (r[1] ? ' and added to the calendar' : r[1] === false ? ' (couldn\u2019t add it to the calendar)' : ''), 'View', function () { window.shpcWidget && shpcWidget.open('ann'); }); }, function (x) { if (s.isConnected) fail(x.message || 'Couldn’t post. Try again.'); });
+      }).then(function (r) { toast('Posted to ' + (k === 'all' ? 'everyone' : k === 'team' ? 'your organization' : kn) + (r[1] ? ' and added to the calendar' : r[1] === false ? ' (couldn\u2019t add it to the calendar)' : ''), 'View', function () { window.shpcWidget && shpcWidget.open('ann'); }); }, function (x) { if (s.isConnected) fail(D.say(x, 'Couldn’t post')); });
     });
     setTimeout(function () { try { f.elements.title.focus({ preventScroll: true }); } catch (x) {} }, 350);
   }
@@ -582,7 +595,7 @@
     var ab = $('[data-aud][aria-checked="true"]', f) || $('[data-aud]', f); if (!ab) return; var aud = ab.dataset.aud, audN = ab.textContent;
     var go = $('.pz-go', f); go.disabled = true; go.classList.add('busy');
     D.post({ title: t, body: m, aud: aud, urgent: $('.pz-urg', f).getAttribute('aria-checked') === 'true' }).then(function () {
-      compose = false; return reload(); }).then(function () { toast('Sent to ' + (aud === 'all' ? 'everyone' : audN)); }, function (x) { go.disabled = false; go.classList.remove('busy'); toast('Could not send: ' + x.message); });
+      compose = false; return reload(); }).then(function () { toast('Sent to ' + (aud === 'all' ? 'everyone' : audN)); }, function (x) { go.disabled = false; go.classList.remove('busy'); toast(D.say(x, 'Couldn’t send')); });
   });
 
 
@@ -592,10 +605,10 @@
   function when(t, long) {
     if (!t) return 'Never';
     var d = new Date(t), n = new Date(), day = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
-    var dd = Math.round((day(n) - day(d)) / 864e5), tm = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    var dd = Math.round((day(n) - day(d)) / 864e5), tm = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     if (dd === 0) return 'Today ' + tm; if (dd === 1) return 'Yesterday ' + tm;
-    if (dd < 7 && dd > 0) return d.toLocaleDateString([], { weekday: long ? 'long' : 'short' }) + ' ' + tm;
-    return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: d.getFullYear() === n.getFullYear() ? undefined : 'numeric' }) + ', ' + tm;
+    if (dd < 7 && dd > 0) return d.toLocaleDateString('en-US', { weekday: long ? 'long' : 'short' }) + ' ' + tm;
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: d.getFullYear() === n.getFullYear() ? undefined : 'numeric' }) + ', ' + tm;
   }
   function locName(l) { return [l.city, l.state].filter(Boolean).join(', '); }
   function dayNumOf(t) { return D.TODAY - Math.round((new Date(new Date().toDateString()) - new Date(new Date(t).toDateString())) / 864e5); }
@@ -695,6 +708,8 @@
   /* the Admin dashboard's Insights: how the three apps are used (nav/shpnav.js SHPTrack -> supabase.sql shp_insights) and which
      social posts get shared (shp_social_stats). Every list shows every page, section, feature or post, zero use included, with a
      Most first / Least first switch, instead of separate "top" and "least" cards */
+  /* a list that couldn't load: says so, with a button to try again (data-again; the page's own click calls load) */
+  function noLoad(i, t) { return '<div class="pz-empty big">' + ic(i) + '<b>Couldn’t load ' + t + '</b><span>Check your connection.</span><button type="button" class="pz-chip pz-again" data-again>Try again</button></div>'; }
   function insightsView(box, st, ALL) {
     var R = [['1', 'Today'], ['7', '7 days'], ['30', '30 days'], ['90', '90 days']], days = +(ls('shpc_irng') || 7), X = null, KN = null, S = [], fresh = false;
     var pga = /^(pitch|recruit|home)$/.test(ls('shpc_pga') || '') ? ls('shpc_pga') : 'pitch', pgb = /^(n|ms|avg|u)$/.test(ls('shpc_pgb') || '') ? ls('shpc_pgb') : 'n', pgl = ls('shpc_pgl') === 'sec' ? 'sec' : 'pg';
@@ -741,11 +756,12 @@
     nvl.addEventListener('click', function (e) { var b = e.target.closest('[data-ij]'); if (!b) return; e.stopPropagation(); var i = +b.dataset.ij; nvGo(i); nvLock = Date.now() + 700; });
     function load() { body.innerHTML = '<div class="pz-load"></div>';
       Promise.all([D.insights(days), frKnown(), D.socialStats(days).then(null, function () { return []; }), D.doorStats ? D.doorStats(days).then(null, function () { return null; }) : null]).then(function (r) { X = localExtra(r[0] || {}, dayStr(days)); KN = r[1]; S = Array.isArray(r[2]) ? r[2] : []; DS = Array.isArray(r[3]) ? r[3] : null; fresh = true; draw(); },
-        function (e) { body.innerHTML = '<div class="pz-empty big">' + ic('chart') + '<span>' + esc(e.message) + '</span></div>'; }); }
+        function (e) { body.innerHTML = noLoad('chart', 'Insights'); if (e) console.warn('Insights: ' + e.message); $('.pz-again', body).onclick = load; }); }
     var CI = 0;
     function card(t, html, cls, ico) { return '<div class="pz-icd' + (cls ? ' ' + cls : '') + '" style="--i:' + (CI++) + '"><div class="pz-ih">' + (ico ? '<span class="pz-ihi">' + ic(ico) + '</span>' : '') + '<span>' + t + '</span></div>' + html + '</div>'; }
     function none(t) { return '<p class="pz-inone">' + (t || 'Nothing yet for this range') + '</p>'; }
     function seg(attr, list, on, lab) { return '<div class="pz-seg" role="radiogroup" aria-label="' + lab + '">' + list.map(function (b) { return '<button type="button" role="radio" data-' + attr + '="' + b[0] + '" aria-checked="' + (b[0] === on) + '">' + b[1] + '</button>'; }).join('') + '</div>'; }
+    function tipA(t) { return 'data-tip="' + esc(t) + '" aria-label="' + esc(t) + '"'; }   /* (a bar says its day and numbers to VoiceOver too) */
     function pl(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
     function fmtv(v, f) { return f === 'dur' ? dur(v) : Math.round(+v || 0) + ''; }
     /* Most first / Least first, kept per list */
@@ -778,7 +794,7 @@
       return Object.keys(tm).map(function (k) { return tm[k]; }); }
     function tlab(r) { return r.k === 'cal:*' ? 'Add to my calendar' : tapName(r.k); }
     function dts(t) { var d = new Date(t); try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); } catch (e) { return d.toISOString().slice(0, 10); } }
-    function md(s) { return new Date(String(s).slice(0, 10) + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
+    function md(s) { return new Date(String(s).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
     function ago(t) { var m = Math.round((Date.now() - Date.parse(t)) / 60e3); return m < 2 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : md(t); }
     /* the Door counter (Ethan, Dec 11 2026): what reps logged (each person's own counter, D.doorStats -> shp_doors_insights) and
        how the counter itself is used (nav/shpnav.js SHPTrack.door: 'dc:' taps, and opening it as the Dashboard place 'Door counter').
@@ -886,9 +902,9 @@
         { v: shares, f: 'n', lab: 'Social shares', ic: 'send', cls: 'y' }];
       var kp = '<div class="pz-its">' + T.map(function (k, i) { return '<div class="pz-it ' + (k.cls || '') + '" style="--i:' + i + '"><span class="ico">' + ic(k.ic) + '</span>' +
         '<b><span data-cu="' + (+k.v || 0) + '" data-fmt="' + k.f + '">' + fmtv(k.v, k.f) + '</span>' + (k.sub ? ' <i>' + k.sub + '</i>' : '') + '</b><small>' + k.lab + '</small>' + (k.x || '') + '</div>'; }).join('') + '</div>';
-      var daily = '<div class="pz-idc" role="img" aria-label="Active people per day, last 30 days">' + dl.map(function (d, i) { var dt = new Date(d.d + 'T12:00:00');
-        return '<button type="button" class="' + (i >= 30 - days ? 'in' : '') + '" style="--d:' + i + '" data-tip="' + esc(dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + pl(d.u, 'person', 'people') + ' · ' + dur(d.ms)) + '"><i style="--v:' + (d.u / mx).toFixed(3) + '"></i></button>'; }).join('') +
-        '</div><div class="pz-idx"><span>' + new Date(dl[0].d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + '</span><b class="pz-itip">Tap a day</b><span>Today</span></div>';
+      var daily = '<div class="pz-idc" role="group" aria-label="Active people per day, last 30 days">' + dl.map(function (d, i) { var dt = new Date(d.d + 'T12:00:00');
+        return '<button type="button" class="' + (i >= 30 - days ? 'in' : '') + '" style="--d:' + i + '" ' + tipA(dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + pl(d.u, 'person', 'people') + ' · ' + dur(d.ms)) + '><i style="--v:' + (d.u / mx).toFixed(3) + '"></i></button>'; }).join('') +
+        '</div><div class="pz-idx"><span>' + new Date(dl[0].d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</span><b class="pz-itip">Tap a day</b><span>Today</span></div>';
       var apps = INSAPP.map(function (a) { var r = (x.apps || []).filter(function (y) { return y.a === a[0]; })[0] || {}; return { n: a[1], ms: +r.ms || 0, o: +r.opens || 0, u: +r.users || 0 }; });
       var hrs = []; for (var h = 0; h < 24; h++) hrs.push(0); (x.hours || []).forEach(function (r) { hrs[+r.k] = +r.ms || 0; });
       var hm = Math.max.apply(null, hrs.concat([1])), devT = (x.devs || []).reduce(function (a, r) { return a + (+r.n || 0); }, 0);
@@ -942,7 +958,7 @@
           FR.length ? '<div class="pz-isub"><span class="pz-isum">Fast Recruit sections added to a Custom flow</span>' + ordBtn('fl') + '</div>' + rlist('fl', FR, function (r) { return r.n; }, flab, function (r) { return '<b>' + pl(r.n, 'add', 'adds') + '</b><small>' + pl(r.u, 'person', 'people') + '</small>'; }, 'added', 'secs') : none(), '', 'plus') +
         card('Dashboard features' + (FT.filter(function (r) { return !r.n; }).length ? ' · <em class="pz-iz">' + FT.filter(function (r) { return !r.n; }).length + ' never tapped</em>' : ''),
           '<div class="pz-isub"><span class="pz-isum">Taps on the Dashboard</span>' + ordBtn('ft') + '</div>' + rlist('ft', FT, function (r) { return r.n; }, tlab, function (r) { return '<b>' + pl(r.n, 'tap', 'taps') + '</b><small>' + pl(r.u, 'person', 'people') + '</small>'; }, 'tapped'), '', 'bolt') +
-        card('When people use it', '<div class="pz-ihr" role="img" aria-label="Time in the apps by hour of day">' + hrs.map(function (v, h) { return '<button type="button" style="--d:' + h + '" data-tip="' + ((h % 12) || 12) + (h < 12 ? ' am' : ' pm') + ' · ' + dur(v) + '"><i style="--v:' + (v / hm).toFixed(3) + '"></i></button>'; }).join('') +
+        card('When people use it', '<div class="pz-ihr" role="group" aria-label="Time in the apps by hour of day">' + hrs.map(function (v, h) { return '<button type="button" style="--d:' + h + '" ' + tipA(((h % 12) || 12) + (h < 12 ? ' am' : ' pm') + ' · ' + dur(v)) + '><i style="--v:' + (v / hm).toFixed(3) + '"></i></button>'; }).join('') +
           '</div><div class="pz-idx"><span>12 am</span><span>6 am</span><span>Noon</span><span>6 pm</span><span>11 pm</span></div><p class="pz-itip2">Each person’s own time of day</p>', '', 'clock') +
         mixCard(x) +
         card('Home Screen app or browser', devT ? hsRows(x.devs || []).map(function (r) { var pc = Math.round(100 * r.n / devT); return '<div class="pz-idv"><span>' + esc(r.k) + '</span><b>' + pc + '%</b><i style="--v:' + (pc / 100).toFixed(3) + '"></i></div>'; }).join('') + '<p class="pz-itip2">Share of sessions</p>' : none(), '', 'fit') +
@@ -1246,15 +1262,15 @@
       var f = c.dataset.pf, sc = c.dataset.ps, k = f + '|' + sc, on = !c.classList.contains('on'); if (busy[k]) return;
       busy[k] = 1; c.classList.toggle('on', on); c.classList.remove('some'); c.classList.add('busy'); c.setAttribute('aria-pressed', String(on));
       D.setPerm(f, sc, on).then(function () { delete busy[k]; draw(); locks(); menu(); },
-        function (x) { delete busy[k]; draw(); toast(x.message || 'Couldn’t save. Try again.'); });
+        function (x) { delete busy[k]; draw(); toast(D.say(x, 'Couldn’t save')); });
     });
     draw(); D.refreshPerms().then(function () { draw(); });
     return { draw: draw };
   }
   function adminPage(openId) {
     var st = { q: '', div: '', f: 'all', open: openId || null, rows: [], sort: CMP[ls('shpc_asort')] ? ls('shpc_asort') : 'active' }, OWN = D.isOwner(), ALL = lv() >= 2;
-    var s = sheet(ALL ? 'Admin dashboard' : 'Admin dashboard · ' + (D.DIVS[ME.team] || 'My division'), '<div class="pz-adm' + (OWN ? '' : ' ro') + '"><div class="pz-seg pz-atab" role="radiogroup" aria-label="View"><button type="button" role="radio" data-atab="people" aria-checked="true">' + ic('users') + 'People</button><button type="button" role="radio" data-atab="ins" aria-checked="false">' + ic('chart') + 'Insights</button><button type="button" role="radio" data-atab="rep" aria-checked="false">' + ic('flag') + 'Reports</button><button type="button" role="radio" data-atab="map" aria-checked="false">' + ic('pin') + 'Map</button>' + (ALL ? '<button type="button" role="radio" data-atab="perm" aria-checked="false">' + ic('key') + 'Permissions</button>' : '') + '</div><div class="pz-apeo"><div class="pz-kp pz-akp"></div><div class="pz-atb"><label class="pz-srch">' + ic('search') + '<input type="search" placeholder="' + (ALL ? 'Search name, email or phone' : 'Search by name') + '" autocomplete="off" autocorrect="off" spellcheck="false"></label>' +
-      '<div class="pz-sortw"><button type="button" class="pz-sortb" aria-haspopup="menu" aria-expanded="false">' + ic('sort') + '<span></span>' + ic('down') + '</button><div class="pz-sortm" role="menu" aria-label="Sort by">' +
+    var s = sheet(ALL ? 'Admin dashboard' : 'Admin dashboard · ' + (D.DIVS[ME.team] || 'My division'), '<div class="pz-adm' + (OWN ? '' : ' ro') + '"><div class="pz-seg pz-atab" role="radiogroup" aria-label="View"><button type="button" role="radio" data-atab="people" aria-checked="true">' + ic('users') + 'People</button><button type="button" role="radio" data-atab="ins" aria-checked="false">' + ic('chart') + 'Insights</button><button type="button" role="radio" data-atab="rep" aria-checked="false">' + ic('flag') + 'Reports</button><button type="button" role="radio" data-atab="map" aria-checked="false">' + ic('pin') + 'Map</button>' + (ALL ? '<button type="button" role="radio" data-atab="perm" aria-checked="false">' + ic('key') + 'Permissions</button>' : '') + '</div><div class="pz-apeo"><div class="pz-kp pz-akp"></div><div class="pz-atb"><label class="pz-srch">' + ic('search') + '<input type="search" aria-label="Search people" placeholder="' + (ALL ? 'Search name, email or phone' : 'Search by name') + '" autocomplete="off" autocorrect="off" spellcheck="false"></label>' +
+      '<div class="pz-sortw"><button type="button" class="pz-sortb" aria-haspopup="menu" aria-expanded="false">' + ic('sort') + '<span>' + SORTS.map(function (o) { return '<i data-l="' + o[0] + '">' + o[1] + '</i>'; }).join('') + '</span>' + ic('down') + '</button><div class="pz-sortm" role="menu" aria-label="Sort by">' +
       SORTS.map(function (o) { return '<button type="button" role="menuitemradio" data-sort="' + o[0] + '">' + o[1] + ic('check') + '</button>'; }).join('') + '</div></div>' +
       (ALL ? '<div class="pz-seg pz-adiv" role="radiogroup" aria-label="Division"><button type="button" role="radio" aria-checked="true" data-dv="">All</button>' + D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="false" data-dv="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
       '<div class="pz-acl pz-alist"><div class="pz-load"></div></div>' + (D.server() ? '' : '<p class="pz-note">Preview: this list shows accounts made on this device. Once the team server is connected it shows everyone.</p>') + '</div><div class="pz-ains" hidden></div><div class="pz-arep" hidden></div><div class="pz-amap" hidden></div><div class="pz-aperm" hidden></div></div>', 'wide adm');
@@ -1272,7 +1288,8 @@
       st.rows = r[0].map(function (x) { x.tm = tm[x.p.id] || null; x.loc = lc[x.p.id] || null; return x; });
       /* a leader with people under them sees their organization, not their division */
       if (!ALL && D.downline(st.rows.map(function (x) { return x.p; }), ME.id).length) { var h = $('.hd h2', s); if (h) h.textContent = 'Admin dashboard · My organization'; s.setAttribute('aria-label', 'Admin dashboard · My organization'); }
-      draw(); if (mv) mv.draw(); }); }
+      draw(); if (mv) mv.draw(); }).then(null, function (e) { if (e) console.warn('People: ' + e.message); if (st.rows.length) return;   /* (what is on screen stays; it tries again every minute) */
+      list.innerHTML = noLoad('users', 'people'); $('.pz-again', list).onclick = function () { list.innerHTML = '<div class="pz-load"></div>'; load(); }; }); }
     function shown() {
       var q = st.q.toLowerCase().replace(/[()\-\s]/g, '');
       return st.rows.filter(function (r) { var p = r.p, k = status(r)[0];
@@ -1290,7 +1307,7 @@
       var opens = R.reduce(function (a, r) { return a + r.week; }, 0), tw = R.reduce(function (a, r) { return a + (r.tm ? r.tm.week : 0); }, 0);
       kp.innerHTML = [['all', R.length, 'People'], ['now', now, 'Active now'], ['act', act, 'Active this week'], st.noTime ? ['open', opens, 'App opens this week'] : ['open', dur(tw), 'Time in apps this week'], ['idle', idle, 'Not active 7+ days'], ['off', off, 'Access removed']].map(function (k) {
         return '<button type="button" data-f="' + k[0] + '" class="' + (st.f === k[0] || (k[0] === 'open' && st.sort === (st.noTime ? 'used' : 'time')) ? 'on' : '') + (k[0] === 'idle' && idle ? ' warn' : '') + (k[0] === 'now' ? ' live' + (now ? '' : ' zero') : '') + '"><b>' + (k[0] === 'now' ? '<i class="pz-live"></i>' : '') + k[1] + '</b><small>' + k[2] + '</small></button>'; }).join('');
-      $('.pz-sortb span', s).textContent = SORTS.filter(function (o) { return o[0] === st.sort; })[0][1];
+      sortName();
       $$('[data-sort]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.sort === st.sort)); });
       var l = shown(); PU = D.permUsers();
       list.innerHTML = l.length ? l.map(row).join('') : '<div class="pz-empty big">' + ic('users') + '<span>' + (R.length ? 'No one matches' : 'No accounts yet') + '</span></div>';
@@ -1364,7 +1381,7 @@
         (r.loc ? '<span class="pz-aloc">' + ic('pin') + 'Near ' + esc(locName(r.loc)) + (r.loc.at ? '<small>' + esc(when(r.loc.at)) + '</small>' : '') + '</span>' : '') +
         (r.tm || !st.noTime ? '<div class="pz-a3t">' + [['Today', r.tm ? r.tm.today : 0], ['This week', r.tm ? r.tm.week : 0], ['Since Dec 2', r.tm ? r.tm.total : 0]].map(function (t) { return '<span><b>' + dur(t[1]) + '</b><small>' + t[0] + '</small></span>'; }).join('') +
           (r.tm && r.tm.total ? '<span class="ap">' + INSAPP.map(function (a) { var v = +r.tm.apps[a[0]] || 0; return v ? '<em>' + a[1] + ' <b>' + dur(v) + '</b></em>' : ''; }).join('') + '<em>' + r.tm.days30 + ' active days · ' + r.tm.sess30 + ' sessions in 30 days</em></span>' : '') + '</div>' : '') +
-        (p.created ? '<span>Joined ' + new Date(p.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + '</span>' : '') + '<span>Last on ' + esc(p.lastSeen ? when(p.lastSeen, true) : 'never') + '</span><span>' + r.week + ' opens this week · most used ' + esc(APPN[r.top] || '–') + '</span>' + spark(r.spark) + '</div>' +
+        (p.created ? '<span>Joined ' + new Date(p.created).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + '</span>' : '') + '<span>Last on ' + esc(p.lastSeen ? when(p.lastSeen, true) : 'never') + '</span><span>' + r.week + ' opens this week · most used ' + esc(APPN[r.top] || '–') + '</span>' + spark(r.spark) + '</div>' +
         /* leaders (their organization) and admins (anyone below admin): apps and Tools only; role, Reports to and Remove access stay with owners */
         (!OWN ? (CAN(p) ? swAT + '<p class="pz-note pz-rn">' + (lv() >= 2 ? 'Role and access are changed by an owner.' : 'You can turn apps and tools on or off for anyone in your organization. Role and access are changed by an owner.') + '</p>' : '') : own ? '<p class="pz-note">' + (p.id === ME.id ? 'This is you. Another owner can change your access. You can set your own rank and who you report to.' : 'This is the founding owner. It always has every app and the Admin page.') + '</p>' + rankSeg + (window.SHPBackend ? '' : bossPick(p)) :
         /* Rank (the sales ladder) and App power (Admin, Owner) are set apart: an owner can also be an Area Director (Ethan, 2026-12-12) */
@@ -1393,13 +1410,15 @@
       if (o.rank) { r.p.rank = o.rank; r.p.rankName = D.ROLES[o.rank].n; }
       if (o.apps) r.p.access.apps = o.apps; if ('disabled' in o) r.p.disabled = o.disabled; if ('boss' in o) r.p.boss = o.boss || null; draw();
       D.setAccess(uid, o).then(function (p) { r.p = Object.assign(p, { lastSeen: r.p.lastSeen }); draw(); if (msg) toast(msg); },
-        function (e) { r.p = before; draw(); toast('Could not save: ' + e.message); });
+        function (e) { r.p = before; draw(); toast(D.say(e, 'Couldn’t save')); });
     }
     s.addEventListener('input', function (e) { if (e.target.type === 'search') { st.q = e.target.value; draw(); } });
     s.addEventListener('change', function (e) { var b = e.target.closest('[data-boss]'), c = b && b.closest('.pz-ac'); if (!c || !OWN) return;
       var p = (st.rows.filter(function (x) { return x.p.id === c.dataset.u; })[0] || {}).p, v = b.value || null, to = v && st.rows.filter(function (x) { return x.p.id === v; })[0];
       if (p) change(p.id, { boss: v }, first(p.n) + (to ? ' now reports to ' + first(to.p.n) : ' reports to no one')); });
     var sw = $('.pz-sortw', s);
+    /* every choice's name sits in the button, only the picked one showing: it is always as wide as the longest, so nothing beside it moves */
+    function sortName() { $$('.pz-sortb i', s).forEach(function (i) { i.classList.toggle('on', i.dataset.l === st.sort); }); }
     function sortMenu(on) { sw.classList.toggle('on', on); $('.pz-sortb', s).setAttribute('aria-expanded', String(on)); }
     function setSort(k) { st.sort = k; ls('shpc_asort', k); draw(); }
     s.addEventListener('pointerdown', function (e) { if (sw.classList.contains('on') && !e.target.closest('.pz-sortw')) sortMenu(false); });
@@ -1424,18 +1443,18 @@
         var k = pk.dataset.pk, b0 = D.permBase(p, k), u0 = D.permUser(uid, k), own0 = p.access.apps[k], nv = !D.permEff(p, k);
         pk.setAttribute('aria-checked', String(nv));
         /* the coming-soon switches follow each other: "All coming-soon sections" sets every section, a section only itself */
-        if (k === 'frsoon' || D.isSoon(k)) { D.setSoonUser(p, nv, k === 'frsoon' ? null : k).then(function () { draw(); }, function (er) { draw(); toast('Could not save: ' + er.message); }); return; }
+        if (k === 'frsoon' || D.isSoon(k)) { D.setSoonUser(p, nv, k === 'frsoon' ? null : k).then(function () { draw(); }, function (er) { draw(); toast(D.say(er, 'Couldn’t save')); }); return; }
         if (nv && own0 === false) { var ap2 = Object.assign({}, p.access.apps); ap2[k] = true; change(uid, { apps: ap2 }); }   /* (it was off in Apps and Tools: that switch comes back on) */
-        D.setPerm(k, 'user:' + uid, nv === b0 ? null : nv).then(function () { draw(); }, function (er) { draw(); toast('Could not save: ' + er.message); });
+        D.setPerm(k, 'user:' + uid, nv === b0 ? null : nv).then(function () { draw(); }, function (er) { draw(); toast(D.say(er, 'Couldn’t save')); });
         return; }
       if (!OWN && !CAN(p)) return;
       var ap = e.target.closest('[data-app]'); if (ap && !ap.disabled) { var ak = ap.dataset.app, aon = D.permEff(p, ak), apps = Object.assign({}, p.access.apps), ab = D.permBase(p, ak);
         /* off -> on: whatever holds it off lets go (their own switch, and for an owner a setting for this person alone when their rank
            or division has it off); on -> off: their own switch, as before (or the setting that held it on for them alone) */
-        if (aon && OWN && !ab && D.permUser(uid, ak) === true) { D.setPerm(ak, 'user:' + uid, null).then(function () { draw(); }, function (er) { draw(); toast('Could not save: ' + er.message); }); return; }   /* (it was on for them alone: that setting goes, and they follow their rank and division again) */
+        if (aon && OWN && !ab && D.permUser(uid, ak) === true) { D.setPerm(ak, 'user:' + uid, null).then(function () { draw(); }, function (er) { draw(); toast(D.say(er, 'Couldn’t save')); }); return; }   /* (it was on for them alone: that setting goes, and they follow their rank and division again) */
         if (aon) { apps[ak] = false; change(uid, { apps: apps }); return; }
         if (apps[ak] === false) { apps[ak] = true; change(uid, { apps: apps }); }
-        if (!D.permEff(p, ak)) { if (!OWN) { draw(); return; } D.setPerm(ak, 'user:' + uid, ab ? null : true).then(function () { draw(); }, function (er) { draw(); toast('Could not save: ' + er.message); }); }
+        if (!D.permEff(p, ak)) { if (!OWN) { draw(); return; } D.setPerm(ak, 'user:' + uid, ab ? null : true).then(function () { draw(); }, function (er) { draw(); toast(D.say(er, 'Couldn’t save')); }); }
         return; }
       if (!OWN) return;
       /* a rank change moves the role too unless they hold an app power; App power None puts the role back to their rank */
@@ -1451,7 +1470,7 @@
     /* the six number tiles and the sort button at their final size while the list loads (they used to appear with it and push the list down) */
     kp.innerHTML = ['People', 'Active now', 'Active this week', 'Time in apps this week', 'Not active 7+ days', 'Access removed'].map(function (t, i) {
       return '<button type="button" disabled class="' + (i === 1 ? 'live zero' : '') + '"><b>' + (i === 1 ? '<i class="pz-live"></i>' : '') + '–</b><small>' + t + '</small></button>'; }).join('');
-    $('.pz-sortb span', s).textContent = SORTS.filter(function (o) { return o[0] === st.sort; })[0][1];
+    sortName();
     load(); if (openId) tab('people'); else if (ls('shpc_atab') === 'ins') tab('ins'); else if (ls('shpc_atab') === 'rep') tab('rep'); else if (ls('shpc_atab') === 'map') tab('map'); else if (ls('shpc_atab') === 'perm' && ALL) tab('perm');
     /* open forum reports: a count on the Reports tab */
     if (window.shpcForum) shpcForum.openCount().then(function (n) { var tb = $('[data-atab="rep"]', s); if (tb && n) tb.dataset.n = n > 99 ? '99+' : n; });
@@ -1548,14 +1567,14 @@
       var l = shown();
       list.innerHTML = l.length ? l.map(card).join('') : '<div class="pz-empty big">' + ic('chat') + '<span>' + (st.f === 'open' ? 'Nothing waiting. New feedback shows up here.' : 'Nothing closed yet') + '</span></div>';
     }
-    function load() { return fbLoad().then(function (r) { st.rows = r || []; draw(); }, function (e) { list.innerHTML = '<div class="pz-empty big">' + ic('chat') + '<span>' + esc(e.message || 'Couldn’t load feedback') + '</span></div>'; }); }
+    function load() { return fbLoad().then(function (r) { st.rows = r || []; draw(); }, function (e) { if (e) console.warn('Feedback: ' + e.message); if (st.rows.length) return; list.innerHTML = noLoad('chat', 'feedback'); $('.pz-again', list).onclick = function () { list.innerHTML = '<div class="pz-load"></div>'; load(); }; }); }
     s.addEventListener('click', function (e) {
       var b = e.target.closest('[data-sf]'); if (b) { st.f = b.dataset.sf; st.open = null; draw(); return; }
       b = e.target.closest('[data-kf]'); if (b) { st.k = b.dataset.kf; draw(); return; }
       var c = e.target.closest('.pz-fbc'); if (!c) return; var id = +c.dataset.id, r = st.rows.filter(function (x) { return x.id === id; })[0]; if (!r) return;
       if (e.target.closest('.pz-fbh')) { st.open = st.open === id ? null : id; draw(); return; }
       if (e.target.closest('[data-fbcp]')) { var txt = ''; try { txt = JSON.stringify(r, null, 2); } catch (x) {}
-        (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast('Report copied'); }, function () { toast('Couldn’t copy on this device'); }); return; }
+        (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast('Report copied'); }, function () { toast('Couldn’t copy. Try again.'); }); return; }
       b = e.target.closest('[data-st]'); if (!b || b.getAttribute('aria-busy')) return;
       var to = b.dataset.st, old = r.status; b.setAttribute('aria-busy', 'true');
       r.status = to; draw();
@@ -1610,7 +1629,7 @@
     function photo(d, msg, undo) {
       ap.classList.add('busy'); ap.setAttribute('aria-busy', 'true');
       return D.setPhoto(d).then(function (m) { ME = m; paint(); toast(msg, undo ? 'Undo' : null, undo ? function () { photo(undo, 'Photo put back'); } : null); },
-        function (e) { toast(e.message || 'Couldn’t save your photo. Try again.'); }).then(function () { ap.classList.remove('busy'); ap.removeAttribute('aria-busy'); });
+        function (e) { toast(D.say(e, 'Couldn’t save your photo')); }).then(function () { ap.classList.remove('busy'); ap.removeAttribute('aria-busy'); });
     }
     function toggle(r, on) {
       $$('.pz-arow', s).forEach(function (x) { var o = x === r && on; if (x.classList.contains('open') === o) return; x.classList.toggle('open', o); $('.pz-arh', x).setAttribute('aria-expanded', String(o));
@@ -1622,12 +1641,12 @@
       var h = e.target.closest('.pz-arh'); if (h) { var r = h.parentNode; toggle(r, !r.classList.contains('open')); return; }
       var eye = e.target.closest('.pz-eye'); if (eye) { var i = eye.previousElementSibling, on = i.type === 'password'; i.type = on ? 'text' : 'password'; eye.classList.toggle('on', on); eye.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); }
     });
-    fi.addEventListener('change', function () { var f = fi.files && fi.files[0]; if (!f) return; ap.classList.add('busy'); squarePhoto(f).then(function (d) { return photo(d, 'Photo saved'); }, function (e) { ap.classList.remove('busy'); toast(e.message); }); });
+    fi.addEventListener('change', function () { var f = fi.files && fi.files[0]; if (!f) return; ap.classList.add('busy'); squarePhoto(f).then(function (d) { return photo(d, 'Photo saved'); }, function (e) { ap.classList.remove('busy'); toast(D.say(e, 'Couldn’t save your photo')); }); });
     s.addEventListener('input', function (e) { var f = e.target.form, er = f && $('.pz-err.on', f); if (er) er.classList.remove('on'); });
     s.addEventListener('submit', function (e) {
       e.preventDefault(); var f = e.target, r = f.parentNode.dataset.r, b = $('.pz-go2', f); if (b.getAttribute('aria-busy')) return;
       var v = function (n) { return f.elements[n] ? f.elements[n].value : ''; };
-      var fail = function (x) { b.textContent = b._t; b.removeAttribute('aria-busy'); var er = $('.pz-err', f); er.textContent = x.message; er.classList.add('on'); er.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 240 }); };
+      var fail = function (x) { b.textContent = b._t; b.removeAttribute('aria-busy'); var er = $('.pz-err', f); er.textContent = D.say(x, 'Couldn’t save'); er.classList.add('on'); er.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 240 }); };
       b._t = b.textContent; b.setAttribute('aria-busy', 'true'); b.textContent = 'Saving…';
       if (r === 'email') { b.textContent = b._t; b.removeAttribute('aria-busy'); }
       else if (r === 'name' && D.nameCheck(v('first'), v('last'))) fail({ message: D.nameCheck(v('first'), v('last')) });
@@ -1746,7 +1765,7 @@
       var m = D.nameCheck(f.elements.first.value, f.elements.last.value); if (m) { bad(m); return; }
       b.setAttribute('aria-busy', 'true'); b.textContent = 'Saving…';
       D.setNamePhone('name', D.joinName(f.elements.first.value, f.elements.last.value)).then(function (r) { if (r && r.id) ME = r; cacheMe(); paintWho(); D.track('lname:save'); closeSheet(s); toast('Name saved'); if (then) setTimeout(then, 500); },
-        function (x) { bad(x.message || 'Couldn’t save your name. Try again.'); });
+        function (x) { bad(D.say(x, 'Couldn’t save your name')); });
     });
   }
   function maybeBeta(then) {
@@ -1877,7 +1896,7 @@
     function saveLay() {
       var L = lays[lib] || (lays[lib] = { hide: [], ord: [] });
       L.ord = $$('.soc-i', g).map(function (el) { return el.dataset.k; }).filter(function (k) { return (L.hide || []).indexOf(k) < 0; });
-      return D.saveSocialLayout(lib, L).then(null, function (er) { toast((er && er.message) || 'Couldn\u2019t save the library. Try again.'); });
+      return D.saveSocialLayout(lib, L).then(null, function (er) { toast(D.say(er, 'Couldn’t save the library')); });
     }
     /* admins: hold a post to edit (as on the home screen); x hides it for everyone (Undo in the toast), drag to reorder */
     if (admin) {
@@ -1930,19 +1949,31 @@
   }
   window.shpcSocial = function (lib) { if (ME) socialLib(lib); };
   function socView(x, lib, changed) {
-    var blob = null, v = document.createElement('div'); v.className = 'soc-v'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Post');
+    var blob = null, failed = 0, v = document.createElement('div'); v.className = 'soc-v'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Post');
     v.innerHTML = '<div class="scrim"></div><div class="soc-vc"><button type="button" class="x" aria-label="Close">' + ic('x') + '</button>' +
       '<div class="soc-vm">' + (x.vid ? '<video src="' + esc(x.u) + '"' + (x.th !== x.u ? ' poster="' + esc(x.th) + '"' : '') + ' controls playsinline autoplay muted loop></video>' : '<img src="' + esc(x.u) + '" alt="" draggable="false">') + '</div>' +
       '<div class="soc-vb">' + (x.cap ? '<p class="soc-cap">' + esc(x.cap) + '</p>' : '') +
       '<div class="soc-act"><button type="button" class="pz-go2" data-sa="share">' + ic('send') + '<span>Share</span></button>' +
       '<a class="pz-chip" data-sa="save" href="' + esc(x.u) + '" download="' + esc(x.n) + '">' + ic('down') + '<span>Save</span></a>' +
       (x.cap ? '<button type="button" class="pz-chip" data-sa="copy">' + ic('copy') + '<span>Copy caption</span></button>' : '') +
-      (x.id && (x.mine || D.isOwner()) ? '<button type="button" class="pz-chip soc-rm" data-sa="rm">' + ic('trash') + '<span>Remove</span></button>' : '') + '</div></div></div>';
+      (x.id && (x.mine || D.isOwner()) ? '<button type="button" class="pz-chip soc-rm" data-sa="rm">' + ic('trash') + '<span>Delete</span></button>' : '') + '</div></div></div>';
     body.appendChild(v); requestAnimationFrame(function () { v.classList.add('on'); });
     /* the file is fetched now so Share opens straight from the tap (iOS only allows sharing right after a tap) */
-    fetch(x.u).then(function (r) { return r.blob(); }).then(function (b) { blob = b; }, function () {});
+    fetch(x.u).then(function (r) { return r.blob(); }).then(function (b) { blob = b; }, function () { failed = 1; });
     function close() { v.classList.remove('on'); setTimeout(function () { v.remove(); }, 350); }
     function copy(quiet) { if (!x.cap) return; try { navigator.clipboard.writeText(x.cap).then(function () { if (!quiet) toast('Caption copied'); }, function () {}); } catch (e) {} }
+    /* Save: the picture itself. A posted one lives on the server's address, where a plain download link only opens it: iPhone and iPad get the
+       share sheet (Save Image), a computer a real download. The link stays as the way out when the picture could not be fetched. */
+    function saveIt(e) {
+      if (blob === null) { if (navigator.onLine !== false && !failed) { e.preventDefault(); toast('Still loading. Try again in a moment'); return; } }
+      else {
+        var file = new File([blob], x.n, { type: blob.type || 'image/jpeg' }), ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+        e.preventDefault();
+        if (ios && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).then(function () { D.socialShare('save', x, lib); }, function () {}); return; }
+        var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = x.n; a.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 6e4);
+      }
+      try { D.socialShare('save', x, lib); } catch (er) {}
+    }
     v.addEventListener('click', function (e) {
       if (e.target.closest('.x') || e.target.classList.contains('scrim')) return close();
       var a = e.target.closest('[data-sa]'); if (!a) return;
@@ -1950,8 +1981,8 @@
       /* shares, saves and caption copies are logged per post with who did it (Admin dashboard > Social media shares) */
       function logged(act) { try { D.socialShare(act, x, lib); } catch (er) {} }
       if (k === 'copy') { logged('copy'); return copy(); }
-      if (k === 'save') { logged('save'); return; }   /* the link downloads it */
-      if (k === 'rm') { a.setAttribute('aria-busy', 'true'); D.socialDel(x.id).then(function () { close(); toast('Removed from the library'); changed(); }, function (er) { a.removeAttribute('aria-busy'); toast(er.message || 'Couldn’t remove it. Try again.'); }); return; }
+      if (k === 'save') { saveIt(e); return; }
+      if (k === 'rm') { a.setAttribute('aria-busy', 'true'); D.socialDel(x.id).then(function () { close(); toast('Deleted'); changed(); }, function (er) { a.removeAttribute('aria-busy'); toast(D.say(er, 'Couldn’t delete it')); }); return; }
       if (k === 'share') {
         var file = blob ? new File([blob], x.n, { type: blob.type || 'image/jpeg' }) : null;
         if (!file && blob === null && x.vid) { toast('Still loading the video. Try again in a moment'); return; }
@@ -1959,7 +1990,7 @@
           copy(true);   /* most apps drop the text when a photo is shared: the caption is on the clipboard to paste */
           navigator.share({ files: [file] }).then(function () { logged('share'); if (x.cap) toast('Caption copied. Paste it in your post'); }, function () {});
         } else if (navigator.share) navigator.share({ title: 'Smart Home Pros', text: x.cap || '', url: new URL(x.u, location.href).href }).then(function () { logged('share'); }, function () {});
-        else { logged('save'); copy(true); toast('Saved. Caption copied'); var l = $('[data-sa="save"]', v); if (l) l.click(); }
+        else { copy(true); toast('Saved. Caption copied'); var l = $('[data-sa="save"]', v); if (l) l.click(); }
       }
     });
   }
@@ -2001,7 +2032,7 @@
         /* each photo or video is its own post with the same caption */
         return fl.reduce(function (p, x) { return p.then(function () { return D.socialPost({ lib: lib, cap: cap, files: [x] }); }); }, Promise.resolve());
       }).then(function () { picked.forEach(function (x) { if (x.th) URL.revokeObjectURL(x.th); }); closeSheet(s); toast('Added to ' + (lib === 'sell' ? 'Selling' : 'Recruiting')); done(); },
-        function (x) { if (s.isConnected) fail(x.message || 'Couldn’t add it. Try again.'); });
+        function (x) { if (s.isConnected) fail(D.say(x, 'Couldn’t add it')); });
     });
   }
 
@@ -2035,7 +2066,8 @@
     /* admins and owners: each row sits in a .wnsw that swipes left to Delete (wnSwipe); everyone else gets plain rows */
     var adm = D.wnCanHide && D.wnCanHide(); box.classList.toggle('wnadm', !!adm);
     box.innerHTML = l.map(function (w, i) { var first = !i || l[i - 1].d !== w.d;
-      var r = '<button type="button" class="wnr" data-wn="' + i + '"><span class="wnd">' + (first ? wnDate(w.d) : '') + '</span><span class="ot"><b>' + esc(w.t) + (i < k ? '<i class="wnn">New</i>' : '') + '</b><small>' + esc(w.s) + '</small></span>' + ic('chev') + '</button>';
+      /* (an entry that leads nowhere is plain text: no arrow, not a button) */
+      var r = '<' + (w.go ? 'button type="button" class="wnr"' : 'div class="wnr flat"') + ' data-wn="' + i + '"><span class="wnd">' + (first ? wnDate(w.d) : '') + '</span><span class="ot"><b>' + esc(w.t) + (i < k ? '<i class="wnn">New</i>' : '') + '</b><small>' + esc(w.s) + '</small></span>' + (w.go ? ic('chev') + '</button>' : '</div>');
       if (adm) r = '<div class="wnsw" data-k="' + esc(wnKey(w)) + '"><button type="button" class="wnx" tabindex="-1" aria-label="Delete for everyone"><span>Delete</span></button>' + r + '</div>';
       return (first ? (i ? '</div>' : '') + '<div class="grp wng">' : '') + r; }).join('') + (l.length ? '</div>' : '');
     box._l = l;
@@ -2073,7 +2105,7 @@
       if (box._drag) { e.preventDefault(); return; }   /* (a swipe is not a tap) */
       var x = e.target.closest('.wnx'); if (x) { wnDel(x.parentNode); return; }
       var o = box.querySelector('.wnsw.open'); if (o) { wnSnap(o, 0); return; }   /* (a tap with a Delete showing just closes it, like Mail) */
-      var r = e.target.closest('[data-wn]'); if (!r) return; var w = box._l[+r.dataset.wn]; D.track('wn'); wnGo(w.go); });
+      var r = e.target.closest('[data-wn]'); if (!r) return; var w = box._l[+r.dataset.wn]; if (!w || !w.go) return; D.track('wn'); wnGo(w.go); });
     wnSwipe(box);
     /* opening the pill counts as seen; its New tags stay until you leave it */
     var ax = $('.annx'), on = false;
@@ -2132,9 +2164,9 @@
     D.wnHide(k).then(function () {
       toast('Deleted for everyone', 'Undo', function () {
         delete WNH[k]; ls('shpd_wnhid', JSON.stringify(Object.keys(WNH))); paintWn(); wnCount();
-        D.wnUnhide(k).then(null, function () { WNH[k] = 1; ls('shpd_wnhid', JSON.stringify(Object.keys(WNH))); paintWn(); wnCount(); toast('Couldn’t undo. Check your signal'); });
+        D.wnUnhide(k).then(null, function () { WNH[k] = 1; ls('shpd_wnhid', JSON.stringify(Object.keys(WNH))); paintWn(); wnCount(); toast('Couldn’t undo. Try again.'); });
       });
-    }, function () { setTimeout(function () { delete WNH[k]; ls('shpd_wnhid', JSON.stringify(Object.keys(WNH))); paintWn(); wnCount(); toast('Couldn’t delete. Check your signal'); }, 500); });
+    }, function () { setTimeout(function () { delete WNH[k]; ls('shpd_wnhid', JSON.stringify(Object.keys(WNH))); paintWn(); wnCount(); toast('Couldn’t delete. Try again.'); }, 500); });
   }
   /* the 7 AM push: one lock-screen summary each morning when there are What's new entries this person hasn't seen (sent by
      supabase/functions/shp-push, scheduled in supabase.sql). On unless turned off here (shpc_wnpush '0', follows the account);
@@ -2247,7 +2279,7 @@
     window.shpcCalAdd = function (day, ev) { D.orgReady().then(function () { calAdd(day, ev); }); };   /* (first: who is under me, for "My organization") */
     window.shpcCalRemove = function (o) {
       D.calRemove(o).then(function () { calLoad(); toast('Deleted · in Recently deleted', 'Undo', function () { (o.id == null ? D.calRestore(o.key) : D.trash('cal', o.id, false)).then(calLoad); }); },
-        function (er) { toast((er && er.message) || 'Couldn\u2019t remove it. Try again.'); });
+        function (er) { toast(D.say(er, 'Couldn’t delete it')); });
     };
   }
   /* Calendar > Recently deleted (the bin button beside +): events removed in the last 30 days, newest first, with Restore.
@@ -2266,11 +2298,11 @@
     function fill() { return D.calendar().then(function (d) { if (window.shpcCalData) shpcCalData(d);
       items = (d.trash || []).map(function (e) { return { id: e.id, t: e.t || 'Event', w: day(e.s) + (e.e && e.e !== e.s ? ' \u2013 ' + day(e.e) : ''), at: e.at }; })
         .concat((d.gone || []).filter(function (g) { return /^b:/.test(g.key); }).map(function (g) { var m = /^b:([0-9-]+):(.*)$/.exec(g.key) || []; return { key: g.key, t: m[2] || 'Event', w: day(m[1]), at: g.at }; }))
-        .sort(function (a, b) { return b.at - a.at; }); paint(); }, function (x) { box.innerHTML = '<div class="pz-empty big">' + ic('x') + '<span>' + esc((x && x.message) || 'Couldn\u2019t load. Try again.') + '</span></div>'; }); }
+        .sort(function (a, b) { return b.at - a.at; }); paint(); }, function (x) { box.innerHTML = '<div class="pz-empty big">' + ic('x') + '<span>' + esc(D.say(x, 'Couldn’t load')) + '</span></div>'; }); }
     box.addEventListener('click', function (e) { var b = e.target.closest('.pz-trr'); if (!b || b.disabled) return; var x = items[+b.dataset.i]; if (!x) return;
       b.disabled = true; $('span', b).textContent = 'Restoring\u2026';
       (x.key ? D.calRestore(x.key) : D.trash('cal', x.id, false)).then(function () { toast('Restored to the calendar'); return fill(); },
-        function (er) { b.disabled = false; $('span', b).textContent = 'Restore'; toast((er && er.message) || 'Couldn\u2019t restore it. Try again.'); }); });
+        function (er) { b.disabled = false; $('span', b).textContent = 'Restore'; toast(D.say(er, 'Couldn’t restore it')); }); });
     fill();
   };
   function calAdd(day, ev) {   // ev: an event to edit (saved as a new one, then the old one removed)
@@ -2316,7 +2348,7 @@
       go.setAttribute('aria-busy', 'true'); go.textContent = ev ? 'Saving\u2026' : 'Adding\u2026';
       D.calAdd({ t: t, k: ck ? ck.dataset.ck : 'event', s: sd, e: ed, tm: tm, te: te, divs: divs, org: org }).then(function () { return ev ? D.calRemove({ id: ev.id, key: ev.key, org: ev.org, edit: 1 }) : null; }).then(function () {
         closeSheet(s); calLoad(); toast((ev ? 'Saved' : 'Added to the calendar') + (org ? ' for your organization' : divs.length ? ' for ' + divs.map(function (d) { return D.DIVS[d]; }).join(', ') : ''));
-      }, function (er2) { fail((er2 && er2.message) || 'Couldn\u2019t add it. Try again.'); });
+      }, function (er2) { fail(D.say(er2, 'Couldn’t add it')); });
     });
     setTimeout(function () { try { f.t.focus({ preventScroll: true }); } catch (x) {} }, 350);
   }
