@@ -361,7 +361,7 @@
   };
   window.shpcAnnDel = function (a, done) {
     var s = sheet('Remove announcement', '<p class="pz-note" style="margin-top:0">“' + esc(a.title) + '” will be removed for everyone. You can restore it from Recently deleted for 30 days.</p><p class="pz-err" role="alert"></p>' +
-      '<div class="pz-nfr" style="gap:10px"><button type="button" class="pz-go2" data-no style="flex:1;background:rgba(255,255,255,.12);color:#fff">Keep it</button><button type="button" class="pz-go2" data-yes style="flex:1;background:#ff453a;color:#fff">Remove</button></div>', 'sm');
+      '<div class="pz-nfr" style="gap:10px"><button type="button" class="pz-alt" data-no style="flex:1">Keep it</button><button type="button" class="pz-go2 red" data-yes style="flex:1">Remove</button></div>', 'sm');
     var fin = false, end = function (g) { if (fin) return; fin = true; if (done) done(g); };
     $('[data-no]', s).addEventListener('click', function () { closeSheet(s); end(false); });
     $('[data-yes]', s).addEventListener('click', function () { var b = this; if (b.getAttribute('aria-busy')) return; b.setAttribute('aria-busy', 'true'); b.textContent = 'Removing…';

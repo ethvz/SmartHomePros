@@ -231,6 +231,7 @@ body.wedit .pz-plus { display: flex; animation: pzPlus .35s cubic-bezier(.2,.8,.
 .pz-err.on { display: block; }
 .pz-go2, .pz-alt { width: 100%; height: 56px; margin-top: 4px; border: 0; border-radius: 28px; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; transition: transform .15s var(--ease), filter .2s; }
 .pz-go2 { color: #000; background: rgb(var(--g)); }
+.pz-go2.red { color: #fff; background: #ff453a; } html.lt .pz-go2.red { color: #fff; background: #d64234; }
 .pz-go2[aria-busy="true"] { cursor: progress; }
 .pz-go2[aria-busy="true"]::before { content: ''; display: inline-block; vertical-align: -3px; width: 16px; height: 16px; margin-right: 10px; border-radius: 50%; border: 2.5px solid rgba(0,0,0,.25); border-top-color: #000; animation: pzSpin .8s linear infinite; }
 .pz-alt { color: #fff; background: rgba(255,255,255,.1); box-shadow: none; }
