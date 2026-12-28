@@ -256,7 +256,7 @@ def build_next(live, warn):
 def finished(given, live, refs, warn):
     """{task: {d, proof, v}} from Hub-Task / Hub-Proof lines (v = the version it went live in, none while it is only in the demo), and
     {task: {d}} for the ones that are started: Hub-Task without a proof."""
-    ids = {t['id'] for t in json.load(open(SRC / 'tasks.json'))['tasks']}; out = {}; started = {}
+    ids = {t['id'] for t in json.load(open(SRC / 'tasks.json'))['tasks']} | {t['id'] for t in (json.load(open(OWNER / 'lists.json'))['tasks'] if (OWNER / 'lists.json').exists() else [])}; out = {}; started = {}
     for rec in git('log', '--reverse', '-i', '--grep=^Hub-Task:', '--format=%H%x1f%cs%x1f%b%x1e', '^' + given, live, *refs).split('\x1e'):
         if not rec.strip(): continue
         h, day, body = rec.strip('\n').split('\x1f'); cur = []

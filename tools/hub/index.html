@@ -55,7 +55,7 @@ details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;g
 #over{position:absolute;z-index:4;left:0;right:0;top:var(--nav);padding:8px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));pointer-events:none;transition:top .35s var(--ease)}.shut #over{top:14px}
 body.demo #nav,#dnew,#dnl,#ver,#bar .sel select,#cb:not(.go),#bar .ib:not([aria-pressed=true]),#tools>*,#zoom,.lb2{background:var(--gl)!important;-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7)}
 body.demo #nav{--gl:light-dark(rgba(255,255,255,.76),rgba(21,21,21,.76));--dim:light-dark(#39424c,#d2d2d8);--in:light-dark(rgba(14,18,22,.1),rgba(255,255,255,.16));--in2:light-dark(rgba(14,18,22,.28),rgba(255,255,255,.4))}
-#dnew{pointer-events:auto;display:flex;align-items:center;gap:10px;max-width:min(560px,100%);height:40px;padding:0 14px;border-radius:20px;font-size:14px;color:var(--dim);white-space:nowrap}#dnew b{flex:none;color:var(--ink);font-weight:500}#dnew span.w{overflow:hidden;text-overflow:ellipsis}#dnew svg{width:17px;height:17px}.shut #dnew{display:none}
+#dnew{pointer-events:auto;display:flex;align-items:center;gap:10px;max-width:min(560px,100%);height:40px;padding:0 14px;border-radius:20px;font-size:14px;color:var(--dim);white-space:nowrap}#dnew{position:relative}#dnew .n{position:absolute;right:-3px;top:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;font-size:11px}#dnew b{flex:none;color:var(--ink);font-weight:500}#dnew span.w{overflow:hidden;text-overflow:ellipsis}#dnew svg{width:17px;height:17px}.shut #dnew{display:none}
 #bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0}.shut #bar{padding-top:0}#bar>*{flex:none;pointer-events:auto}#bar .gap{flex:1;pointer-events:none}
 .seg{display:flex;padding:4px;border-radius:24px;background:var(--in)}.seg button{height:40px;padding:0 15px;border-radius:20px;color:var(--dim);font-weight:500;font-size:14px;line-height:1.12;white-space:nowrap;text-align:center}.seg button small{display:block;font-size:12px;font-weight:400}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .seg.many button[aria-pressed=true]{background:var(--gs);color:var(--ink)}
@@ -152,7 +152,7 @@ const ls = { g(k, d) { try { const v = JSON.parse(localStorage.getItem('shphub_'
 const day = d => { const [y, m, n] = d.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, n).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const many = (n, a, b) => n + ' ' + (n === 1 ? a : b || a + 's');
-let D = null, TK = null, Q = [], ready = false, P = { person: '', plans: [] }, DB = null, MINE = {}, cur = '', OW = true, BASE = [];   /* OW: this viewer may read Ethan's own pages (the database decides) */
+let D = null, TK = null, Q = [], ready = false, P = { person: '', plans: [] }, DB = null, MINE = {}, cur = '', OW = true, BASE = [], ME = '', OWN = true, HUB = {}, ANS = {}, SEEN = {}, X = { tasks: [], hide: [], have: [] };   /* OW: this viewer may read Ethan's own pages (the database decides) */
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); };
 async function copy(t) { try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } toast('Copied'); }
 
@@ -163,7 +163,7 @@ const I = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${PATHS[k]
 const SI = { done: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', art: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>', start: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8h-8z" fill="currentColor"/>', wait: '<path d="M6.5 3.5h11M6.5 20.5h11M8 3.5c0 5 8 6 8 8.5s-8 3.5-8 8.5M16 3.5c0 5-8 6-8 8.5s8 3.5 8 8.5"/>', bad: '<path d="M12 4l9 16H3zM12 10v4.5M12 17.3v.1"/>', todo: '<circle cx="12" cy="12" r="8" stroke-dasharray="3.2 3.1"/>' };
 const SN = { done: 'Done', art: 'Done, not published', start: 'Started', wait: 'Waiting', bad: 'Problem or missing', todo: 'Not started' };
 const st8 = (k, t) => `<span class="s ${k}" role="img" aria-label="${E(t || SN[k])}" title="${E(t || SN[k])}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${SI[k]}</svg></span>`;
-const AI = { 'Fast Pitch': 'bolt', 'Fast Recruit': 'people', Dashboard: 'grid', 'Side bar and menus': 'bar', Database: 'data', Apps: 'bolt', 'Design system': 'design', 'Every size': 'demo', 'First open': 'door', 'Release checks': 'shield', 'The hub': 'layers', 'Added by you': 'plus' };
+const AI = { 'Fast Pitch': 'bolt', 'Fast Recruit': 'people', Dashboard: 'grid', 'Side bar and menus': 'bar', Database: 'data', Apps: 'bolt', 'Design system': 'design', 'Every size': 'demo', 'First open': 'door', 'Release checks': 'shield', 'The hub': 'layers', 'Added by you': 'plus', 'Data safety': 'data', 'Legal and privacy': 'book', Accounts: 'people', 'Error and empty states': 'why', 'Updates and devices': 'pad', 'App Store readiness': 'grid', Support: 'send', Monitoring: 'goal', Security: 'shield', Accessibility: 'about', 'Found in the app': 'flag' };
 
 /* ---- menu ---- */
 const PAGES = () => [['demo', 'Demo'], ['tasks', 'Tasks'], ['decide', 'Decisions'], ['changes', 'Not published'], ['package', P.person ? 'For ' + P.person : 'Next package'], ['design', 'Design system'], ['plans', 'Plans'], ['about', 'About']].filter(p => OW || !['decide', 'plans'].includes(p[0]));
@@ -173,25 +173,25 @@ function menu() {
     const c = ready && k !== cur ? unread(k).length : 0; if (c) { b.insertAdjacentHTML('beforeend', '<span class="n">' + c + '</span>'); b.setAttribute('aria-label', t + ', ' + c + ' new'); }
     b.onclick = () => open(k, false, true); $('#nav .row').append(b); }
 }
-/* ---- what's new: the build writes it (tools/hub.py news), opening a page marks it read, on every device ---- */
-const fresh = {}, CHK = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const newsOf = p => D.news.filter(x => x.p === p), unread = p => { const r = new Set([...ls.g('read_' + p, []), ...((MINE['read-' + p] || {}).k || [])]); return newsOf(p).filter(x => !r.has(x.k)); };
-function read(p) {
-  if (!ready || !D) return; const u = unread(p); if (u.length) { fresh[p] = new Set([...(fresh[p] || []), ...u.map(x => x.k)]); const k = newsOf(p).map(x => x.k); ls.s('read_' + p, k);
-    if (DB) { MINE['read-' + p] = { k }; DB.doc('hub/read-' + p).set({ k }).catch(() => {}); } }
-  paint(p);
-}
+/* ---- what's new: the build writes it (tools/hub.py news). Two badges, each person's own, on every device they use: opening a page clears the one on its menu button ('read'), opening its What's new list clears the one on the list ('open') ---- */
+const fresh = {}, NW = {}, CHK = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const newsOf = p => D.news.filter(x => x.p === p), unseen = (how, p) => { const r = new Set([...ls.g(how + '_' + p, []), ...(SEEN[how + '-' + p]?.k || []), ...(OWN && HUB['read-' + p]?.k || [])]); return newsOf(p).filter(x => !r.has(x.k)); }, unread = p => unseen('read', p);
+function mark(how, p) { const k = newsOf(p).map(x => x.k), id = how + '-' + p; ls.s(how + '_' + p, k); if (DB && ME) { SEEN[id] = { k }; DB.doc('data/users/' + ME + '/' + id).set({ k }).catch(() => {}); } }
+function look2(p) { const u = unseen('open', p); if (u.length) { fresh[p] = new Set([...(fresh[p] || []), ...u.map(x => x.k)]); mark('open', p); } }
+function read(p) { if (!ready || !D) return; if (unread(p).length) mark('read', p); if (NW[p]) look2(p); paint(p); }
+const flip = p => { NW[p] = !NW[p]; if (NW[p] && ready) look2(p); else delete fresh[p]; paint(p); };
 const DOWN = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const nli = (p, l) => l.map(x => `<li><time>${day(x.d)}</time><b>${E(x.t)}</b>${fresh[p]?.has(x.k) ? '<span class="tag new">New</span>' : '<i></i>'}${x.s ? `<p>${E(x.s)}</p>` : ''}</li>`).join('');
 function paint(p) {
-  const l = newsOf(p), n = fresh[p]?.size || 0;
-  if (p === 'demo') { $('#dnew').innerHTML = l.length ? `${I('news')}<b>What’s new</b>${n ? `<span class="tag new">${n} new</span>` : ''}<span class="w">${day(l[0].d)} · ${E(l[0].t)}</span>${DOWN}` : ''; const on = ls.g('nw_demo', false) && !!l.length; $('#dnew').setAttribute('aria-expanded', String(on)); $('#dnl').hidden = !on; $('#dnl').innerHTML = on ? `<ul class="nl">${nli('demo', l)}</ul>` : ''; return; }
-  const e = $('#' + p + ' [data-news]'); if (!e || !l.length) return; const top = Math.min(6, Math.max(3, n)), op = $('details', e)?.open;
-  const on = ls.g('nw_' + p, true); e.className = 'news'; e.innerHTML = `<button class="nh" aria-expanded="${on}">${I('news')}What’s new${n ? `<span class="tag new">${n} new</span>` : ''}${DOWN}</button>` + (!on ? '' : `<div><ul class="nl">${nli(p, l.slice(0, top))}</ul>${l.length > top ? `<details${op ? ' open' : ''}><summary>Earlier</summary><ul class="nl">${nli(p, l.slice(top))}</ul></details>` : ''}</div>`); $('.nh', e).onclick = () => { ls.s('nw_' + p, !on); paint(p); $('.nh', e).focus({ preventScroll: true }); };
+  const l = newsOf(p), on = !!NW[p] && !!l.length, n = ready && !on ? unseen('open', p).length : 0;
+  if (p === 'demo') { $('#dnew').innerHTML = l.length ? `${I('news')}<b>What’s new</b>${n ? `<span class="n" aria-label="${n} new">${n}</span>` : ''}<span class="w">${day(l[0].d)} · ${E(l[0].t)}</span>${DOWN}` : ''; $('#dnew').setAttribute('aria-expanded', String(on)); $('#dnl').hidden = !on; $('#dnl').innerHTML = on ? `<ul class="nl">${nli('demo', l)}</ul>` : ''; return; }
+  const e = $('#' + p + ' [data-news]'); if (!e || !l.length) return; const top = Math.min(6, Math.max(3, fresh[p]?.size || 0)), op = $('details', e)?.open;
+  e.className = 'news'; e.innerHTML = `<button class="nh" aria-expanded="${on}">${I('news')}What’s new${n ? `<span class="tag new">${n} new</span>` : ''}${DOWN}</button>` + (!on ? '' : `<div><ul class="nl">${nli(p, l.slice(0, top))}</ul>${l.length > top ? `<details${op ? ' open' : ''}><summary>Earlier</summary><ul class="nl">${nli(p, l.slice(top))}</ul></details>` : ''}</div>`); $('.nh', e).onclick = () => { flip(p); $('.nh', e).focus({ preventScroll: true }); };
 }
-$('#dnew').onclick = () => { ls.s('nw_demo', !ls.g('nw_demo', false)); paint('demo'); };
+$('#dnew').onclick = () => flip('demo');
 function open(k, keep, tap) {
   if (!PAGES().some(p => p[0] === k)) k = 'demo';
+  if (k !== cur) { NW[k] = NW[cur] = false; delete fresh[k]; }
   cur = k; ls.s('page', k); $$('.pg').forEach(p => p.classList.toggle('on', p.id === k)); $('#demo').classList.toggle('on', k === 'demo'); document.body.classList.toggle('demo', k === 'demo'); closePop(); closeFlag(); read(k);
   if (!keep) scrollTo(0, 0); const sx = $('#nav .row').scrollLeft; menu(); $('#nav .row').scrollLeft = sx; const b = $('#nav [aria-current]'); if (b && !tap) b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   if (k === 'demo') { if (!frames.length) build(); else size(); } if (k === 'design') design();
@@ -613,8 +613,8 @@ function all() {
   const own = Object.entries(MINE).filter(([, m]) => m.add && !m.gone).map(([id, m]) => ({ id, a: 'Your ideas', t: m.t, s: m.s, mine: 1 }));
   const known = new Set(TK.tasks.map(t => t.pr)), auto = D.unreleased.filter(u => u.pr && !known.has(u.pr)).map(u => ({ id: 'pr' + u.pr, a: 'Built, waiting to be published', t: u.t, s: u.s, pr: u.pr, sim: 1, auto: 1 }));
   D.since.filter(x => x.pr >= TK.follow && x.a.length && !known.has(x.pr)).forEach(x => auto.push({ id: 'pr' + x.pr, a: 'Published lately', t: x.t, pr: x.pr, sim: 1, auto: 1 }));
-  return [...own, ...auto, ...TK.tasks.filter(t => !t.hold)].map(t => { const m = MINE[t.id] || {}, f = D.done[t.id], v = t.v || rel[t.pr]?.v || f?.v || '', u = un[t.pr], said = m.ok?.on === 'Done', seen = m.ok && !said, built = f || u && (u.shown || !/^Not in the demo/.test(u.why));
-    const on = D.started[t.id], full = v || t.hub || t.doc || said || seen;
+  return [...own, ...auto, ...TK.tasks.filter(t => !t.hold && !X.hide.includes(t.id)), ...X.tasks].map(t => { const m = MINE[t.id] || {}, f = D.done[t.id], v = t.v || rel[t.pr]?.v || f?.v || '', u = un[t.pr], said = m.ok?.on === 'Done', seen = m.ok && !said, built = f || u && (u.shown || !/^Not in the demo/.test(u.why));
+    const on = D.started[t.id] || (t.busy && { d: t.busy }), full = v || t.hub || t.doc || said || seen;
     const st = t.real && !m.ok ? 'wait' : full ? 'done' : built ? 'art' : t.bad || u ? 'bad' : t.wait ? 'wait' : on ? 'start' : 'todo'; return { ...t, m, v, st, u, f, on, seen, l: t.mine && st !== 'done' ? 'wish' : st === 'done' || st === 'art' ? 'done' : st === 'bad' || t.real || t.list === 'att' ? 'att' : 'rec', g: st === 'todo' || st === 'bad' || st === 'start' ? 'gap' : st, dev: (st === 'done' || st === 'art') && !t.doc && !said && !seen }; });
 }
 let part = ls.g('part2', 'att'), only = ls.g('only', ''); if (!['art', 'done', 'dev'].includes(only)) only = '';
@@ -628,7 +628,7 @@ function tasks() {
   if (act && box.contains(act) && act.matches('textarea,.own')) return;   /* never redraw under someone typing */
   if (!LISTS[part]) part = 'att';
   const show = by(part).filter(t => part !== 'done' || !only || (only === 'dev' ? t.dev : t.g === only)).sort((a, b) => (a.p || 9) - (b.p || 9)), sec = (i, h, l, n) => l.length ? `<div class="sec"><h2>${I(i)}${E(h)} <span class="tag">${l.length}</span></h2>${n ? `<p class="lead" style="margin:-6px 0 12px">${n}</p>` : ''}<div class="rows">${l.map(row).join('')}</div></div>` : '';
-  const mineToDo = t => t.real || t.who === 'you', going = t => t.on, areas = [...new Set(['Built, waiting to be published', 'Published lately', ...TK.areas])];
+  const mineToDo = t => t.real || t.who === 'you', going = t => t.on, first = a => Math.min(9, ...show.filter(t => t.a === a).map(t => t.p || 9)), areas = [...new Set(['Built, waiting to be published', 'Published lately', ...TK.areas, ...X.tasks.map(t => t.a)])]; if (part === 'rec') areas.sort((a, b) => first(a) - first(b));
   box.innerHTML = `<h1>Tasks</h1>${strip()}
   <div class="tabs" role="group" aria-label="Which list">${Object.entries(LISTS).map(([k, [i, t]]) => `<button data-part="${k}" aria-pressed="${part === k}">${i === 'bad' ? '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + SI.bad + '</svg>' : I(i)}${t}<b>${k === 'flag' ? FLAGS().filter(([, m]) => !m.fixed).length : by(k).length}</b></button>`).join('')}</div>
   <p class="lead">${LISTS[part][2]}</p>
@@ -636,6 +636,7 @@ function tasks() {
   ${part === 'wish' ? `<form class="add"><input id="newt" placeholder="Add an idea or a feature" aria-label="Add an idea or a feature" maxlength="200"><button class="b go">${I('plus')}Add</button></form>` : ''}${DB || !ready ? '' : '<p class="lead">Your checks, notes and ideas can’t be saved in this view. Open the hub on claude.ai while signed in.</p>'}
   ${part === 'flag' ? flags(fopen) : part === 'att' ? sec('pad', 'Needs you', show.filter(mineToDo), 'Only you can do these.') + sec('tool', 'Claude is fixing', show.filter(t => !mineToDo(t) && going(t))) + sec('layers', 'Found, not started', show.filter(t => !mineToDo(t) && !going(t)))
     : part === 'wish' ? show.length ? `<div class="sec rows">${show.map(row).join('')}</div>` : '<p class="lead sec">No ideas yet.</p>' : areas.map(a => sec(AI[a] || 'changes', a, show.filter(t => t.a === a))).join('') || '<p class="lead sec">Nothing here right now.</p>'}
+  ${part === 'rec' && X.have.length ? `<div class="sec"><h2>${I('tasks')}What the app already has</h2><ul class="ls">${X.have.map(s => `<li class="k">${st8('done')}<span>${E(s)}</span></li>`).join('')}</ul></div>` : ''}
   ${part === 'wish' || part === 'flag' ? '' : `<div class="key" aria-label="What the colors mean">${Object.keys(SI).map(k => `<span>${st8(k)}${SN[k]}</span>`).join('')}</div>`}
   ${part === 'done' ? `<div class="sec"><h2>${I('about')}Left out, and why</h2><ul class="ls">${TK.skipped.map(s => `<li>${E(s.t)}<small>${E(s.s)}</small></li>`).join('')}</ul></div>` : ''}`;
   $$('[data-part]', box).forEach(b => b.onclick = () => { part = b.dataset.part; ls.s('part2', part); tasks(); paint('tasks'); });
@@ -644,7 +645,7 @@ function tasks() {
   if (part === 'wish') { $('#newt').value = typed; $('.add', box).onsubmit = e => { e.preventDefault(); const t = $('#newt').value.trim(); if (!t) return; if (!DB) return toast('Can’t save in this view'); $('#newt').value = ''; $('#newt').blur(); save('own-' + Date.now().toString(36), { add: 1, t, at: today() }); }; }
   $$('details.t', box).forEach(d => { if (openIds.has(d.dataset.id)) d.open = true; const id = d.dataset.id, t = EV.find(x => x.id === id);
     $$('[data-on]', d).forEach(b => b.onclick = () => save(id, { ...t.m, ok: { d: today(), on: b.dataset.on, v: b.dataset.on === 'Done' ? '' : D.live.v } }));
-    const u = $('[data-undo]', d); if (u) u.onclick = () => { const { ok, ...m } = t.m; save(id, m); }; const w1 = $('[data-want]', d), w0 = $('[data-unwant]', d); if (w1) w1.onclick = () => save(id, { ...t.m, want: today() }); if (w0) w0.onclick = () => { const { want, ...m } = t.m; save(id, m); }; const g = $('[data-gone]', d); if (g) g.onclick = () => save(id, { ...t.m, gone: 1 });
+    const u = $('[data-undo]', d); if (u) u.onclick = () => { const { ok, ...m } = t.m; save(id, m); }; const w1 = $('[data-want]', d), w0 = $('[data-unwant]', d); if (w1) w1.onclick = () => answer(id, { want: today() }); if (w0) w0.onclick = () => answer(id, {}); const g = $('[data-gone]', d); if (g) g.onclick = () => save(id, { ...t.m, gone: 1 });
     const cp = $('[data-cp]', d); if (cp) cp.onclick = () => { const x = all().find(y => y.id === id); if (x) copy(askFor(x)); };
     const n = $('textarea.note', d); if (n) n.onchange = () => save(id, { ...(MINE[id] || {}), note: n.value.trim() });
     const ot = $('input.own', d), os = $('textarea.own', d); if (ot) ot.onchange = () => { const v = ot.value.trim(); if (v) save(id, { ...(MINE[id] || {}), t: v }); else ot.value = t.t; }; if (os) os.onchange = () => save(id, { ...(MINE[id] || {}), s: os.value.trim() }); });
@@ -685,28 +686,38 @@ function row(t) {
   ${t.need ? `<div>${h('tool', 'What it takes')}<ul class="need">${[].concat(t.need).map(x => `<li>${E(x)}</li>`).join('')}</ul></div>` : ''}${t.why ? `<div>${h('star', 'Why it matters')}<p class="v">${E(t.why)}</p></div>` : ''}${t.from ? `<div>${h('book', 'Where this comes from')}<p class="v">${E(t.from)}</p></div>` : ''}${t.wait && t.g !== 'done' ? `<div>${h('people', 'Who it waits on')}<p class="v">${E(t.wait)}</p></div>` : ''}
   ${proof(t) ? `<div>${h('shield', t.g === 'done' || t.g === 'art' ? 'Proof' : 'So far')}<p class="v">${E(proof(t))}</p></div>` : ''}
   ${t.g === 'done' || t.g === 'art' ? '' : t.ask ? `<div>${h('decide', 'Needs your decision')}<p class="v">${E(t.ask)}</p></div>` : t.on ? `<div>${h('tool', 'Being worked on')}<p class="v">Claude has started this one, so it needs no prompt.</p></div>` : t.real || t.wait ? '' : `<div class="acts"><button class="b${t.mine ? '' : ' go'}" data-cp>${I('copy')}Copy prompt</button></div><details><summary>Read the prompt</summary><pre class="wrap">${E(askFor(t))}</pre></details>`}
-  ${DB ? `${t.mine ? `<input class="own" aria-label="Idea" maxlength="200" value="${E(t.t)}"><textarea class="own" rows="3" placeholder="More about it" aria-label="More about it">${E(t.m.s)}</textarea>` : `<textarea class="note" rows="1" placeholder="Note" aria-label="Note">${E(t.m.note)}</textarea>`}${ask ? '<p>Checked it on a real device?</p>' : ''}<div class="acts">${ask ? ['iPad', 'iPhone', 'iPhone Duo', 'a computer'].map(o => `<button class="b" data-on="${o}">${I(o === 'a computer' ? 'bar' : 'pad')}Works on ${o}</button>`).join('') : ''}${t.mine && t.g !== 'done' ? (t.m.want ? '<button class="b" data-unwant>Don’t build it yet</button>' : '<button class="b go" data-want>' + I('tool') + 'Ask Claude to build it</button>') + '<button class="b" data-on="Done">Mark done</button>' : ''}${t.m.ok ? '<button class="b" data-undo>Undo</button>' : ''}${t.mine ? '<button class="b" data-gone>Remove</button>' : ''}</div>` : ''}</div></details>`;
+  ${DB ? `${t.mine ? `<input class="own" aria-label="Idea" maxlength="200" value="${E(t.t)}"><textarea class="own" rows="3" placeholder="More about it" aria-label="More about it">${E(t.m.s)}</textarea>` : `<textarea class="note" rows="1" placeholder="Note" aria-label="Note">${E(t.m.note)}</textarea>`}${ask ? '<p>Checked it on a real device?</p>' : ''}<div class="acts">${ask ? ['iPad', 'iPhone', 'iPhone Duo', 'a computer'].map(o => `<button class="b" data-on="${o}">${I(o === 'a computer' ? 'bar' : 'pad')}Works on ${o}</button>`).join('') : ''}${t.mine && t.g !== 'done' ? (!OWN ? '' : t.m.want ? '<button class="b" data-unwant>Don’t build it yet</button>' : '<button class="b go" data-want>' + I('tool') + 'Ask Claude to build it</button>') + '<button class="b" data-on="Done">Mark done</button>' : ''}${t.m.ok ? '<button class="b" data-undo>Undo</button>' : ''}${t.mine ? '<button class="b" data-gone>Remove</button>' : ''}</div>` : ''}</div></details>`;
 }
 /* ---- decisions: the questions only Ethan can answer (tools/hub/decisions.json) ---- */
 function decide() {
   const box = $('#decide'), a = document.activeElement; if (a && box.contains(a) && a.matches('textarea')) return; const is = q => q.done || MINE[q.id]?.pick, wait = Q.filter(q => !is(q)), had = Q.filter(is);
-  const card = q => { const m = MINE[q.id] || {}, o = q.opts || [{ t: 'I sent it to Claude' }]; return `<div class="q" data-q="${E(q.id)}"><h3>${I(q.opts ? 'decide' : 'send')}${E(q.t)}</h3>${q.s ? `<p>${E(q.s)}</p>` : ''}${q.done ? `<p><b>${E(q.done.a)}</b> · ${day(q.done.d)}</p>` : DB ? `<div class="opts">${o.map((x, i) => `<button class="op" data-o="${i}" aria-pressed="${m.pick === x.t}"><span class="o ${m.pick === x.t ? 'y' : ''}">${CHK}</span><span class="w">${E(x.t)}${x.s ? `<small>${E(x.s)}</small>` : ''}</span>${x.rec ? '<span class="tag">' + I('star') + 'Recommended</span>' : ''}</button>`).join('')}</div><textarea rows="1" placeholder="Note" aria-label="Note">${E(m.note)}</textarea>` : ''}</div>`; };
-  box.innerHTML = `<h1>${!Q.length ? 'Decisions' : wait.length ? many(wait.length, 'decision') + ' for you' : 'Nothing to decide'}</h1><p class="lead">${DB ? 'Pick an answer here, or tell Claude in the project chat. Claude reads this page each time it updates the hub. Tap a picked answer again to take it back.' : 'Answers can’t be saved in this view. Tell Claude in the project chat.'}</p>${strip()}
+  const card = q => { const m = MINE[q.id] || {}, o = q.opts || [{ t: 'I sent it to Claude' }]; return `<div class="q" data-q="${E(q.id)}"><h3>${I(q.opts ? 'decide' : 'send')}${E(q.t)}</h3>${q.s ? `<p>${E(q.s)}</p>` : ''}${q.done ? `<p><b>${E(q.done.a)}</b> · ${day(q.done.d)}</p>` : DB ? `<div class="opts">${o.map((x, i) => `<button class="op"${OWN ? '' : ' disabled'} data-o="${i}" aria-pressed="${m.pick === x.t}"><span class="o ${m.pick === x.t ? 'y' : ''}">${CHK}</span><span class="w">${E(x.t)}${x.s ? `<small>${E(x.s)}</small>` : ''}</span>${x.rec ? '<span class="tag">' + I('star') + 'Recommended</span>' : ''}</button>`).join('')}</div>${OWN ? `<textarea rows="1" placeholder="Note" aria-label="Note">${E(m.note)}</textarea>` : m.note ? `<p>${E(m.note)}</p>` : ''}` : ''}</div>`; };
+  box.innerHTML = `<h1>${!Q.length ? 'Decisions' : wait.length ? many(wait.length, 'decision') + (OWN ? ' for you' : ' for Ethan') : 'Nothing to decide'}</h1><p class="lead">${DB && !OWN ? 'What Ethan still has to choose. Only he can answer here.' : DB ? 'Pick an answer here, or tell Claude in the project chat. Claude reads this page each time it updates the hub. Tap a picked answer again to take it back.' : 'Answers can’t be saved in this view. Tell Claude in the project chat.'}</p>${strip()}
   ${wait.length ? `<div class="sec">${wait.map(card).join('')}</div>` : ''}${had.length ? `<div class="sec"><h2>${I('tasks')}Answered</h2>${had.map(card).join('')}</div>` : ''}`;
-  $$('.q', box).forEach(e => { const q = Q.find(x => x.id === e.dataset.q), m = MINE[q.id] || {}, o = q.opts || [{ t: 'I sent it to Claude' }]; $$('[data-o]', e).forEach(b => b.onclick = () => { const t = o[+b.dataset.o].t; save(q.id, m.pick === t ? { ...m, pick: '' } : { ...m, pick: t, d: today() }); }); const n = $('textarea', e); if (n) n.onchange = () => save(q.id, { ...(MINE[q.id] || {}), note: n.value.trim() }); });
+  $$('.q', box).forEach(e => { const q = Q.find(x => x.id === e.dataset.q), m = MINE[q.id] || {}, o = q.opts || [{ t: 'I sent it to Claude' }]; $$('[data-o]', e).forEach(b => b.onclick = () => { const t = o[+b.dataset.o].t; answer(q.id, m.pick === t ? { ...(ANS[q.id] || {}), pick: '' } : { ...(ANS[q.id] || {}), pick: t, d: today() }); }); const n = $('textarea', e); if (n) n.onchange = () => answer(q.id, { ...(ANS[q.id] || {}), note: n.value.trim() }); });
   if (cur === 'decide') paint('decide');
 }
 let late = false, down = false; const typing = () => { const a = document.activeElement; return a && a.closest('#tasks,#decide') && a.matches('textarea,input'); }, soon = () => setTimeout(() => { if (late && !down && !typing()) mine(); }, 80);   /* never redraw under a tap or someone typing */
 addEventListener('pointerdown', () => down = true, true); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { down = false; soon(); }, true); addEventListener('focusout', soon);
 const mine = () => { if (down || typing()) { late = true; return; } late = false; tasks(); decide(); about(); if (['tasks', 'decide', 'about'].includes(cur)) paint(cur); menu(); };
-async function save(id, m) { if (!DB) return toast('Can’t save in this view'); const was = MINE[id]; MINE[id] = m; mine(); try { await DB.doc('hub/' + id).set(m); } catch (e) { if (was) MINE[id] = was; else delete MINE[id]; mine(); toast('Not saved. Try again.'); } }
+/* hub/ = rows both people write (checks, notes, ideas, flags; by = who made it). answers/ = only Ethan can write: his decisions, and his yes to build an idea */
+const ONLY = ['pick', 'want'];
+function join() { MINE = {}; for (const [k, v] of Object.entries(HUB)) if (!k.startsWith('read-')) { MINE[k] = { ...v }; for (const o of ONLY) delete MINE[k][o]; } for (const [k, v] of Object.entries(ANS)) MINE[k] = { ...MINE[k], ...v }; }
+async function put(set, path, id, m) { if (!DB) return toast('Can’t save in this view'); const was = set[id]; set[id] = m; join(); mine(); try { await DB.doc(path + '/' + id).set(m); } catch (e) { if (was) set[id] = was; else delete set[id]; join(); mine(); toast('Not saved. Try again.'); } }
+const save = (id, m) => { const o = { ...m }; for (const k of ONLY) delete o[k]; if (!o.by && ME) o.by = ME; return put(HUB, 'hub', id, o); }, answer = (id, m) => put(ANS, 'answers', id, m);
 function own(o) {
-  OW = !!(o && o.decisions); Q = (o?.decisions?.decisions || []).filter(q => !q.hold); P.plans = o?.plans?.plans || []; D.news = [...BASE, ...(o?.news?.news || [])]; plans(); decide();
-  if (!OW && ['decide', 'plans'].includes(cur)) open('demo'); else { menu(); if (['decide', 'plans'].includes(cur)) read(cur); }
+  OW = !!(o && o.decisions); Q = (o?.decisions?.decisions || []).filter(q => !q.hold); P.plans = o?.plans?.plans || []; X = { tasks: [], hide: [], have: [], ...(o?.lists || {}) }; D.news = [...BASE, ...(o?.news?.news || [])]; plans(); decide(); tasks();
+  if (!OW && ['decide', 'plans'].includes(cur)) open('demo'); else { menu(); if (['decide', 'plans', 'tasks'].includes(cur)) read(cur); }
 }
-async function connect() { try { DB = window.claude && await claude.use('db'); } catch (e) { DB = null; } if (!DB) { ready = true; own(null); mine(); read(cur); return; } mine();
-  DB.collection('owner').onSnapshot(s => own(Object.fromEntries(s.docs.map(d => [d.id, d.data()]))), () => own(null));
-  DB.collection('hub').onSnapshot(s => { MINE = {}; s.docs.forEach(d => MINE[d.id] = d.data()); ready = true; read(cur); mine(); }, () => { ready = true; read(cur); mine(); toast('Your checks could not be loaded'); }); }
+async function connect() {
+  try { DB = window.claude && await claude.use('db'); } catch (e) { DB = null; } if (!DB) { ready = true; own(null); mine(); read(cur); return; }
+  try { const U = await claude.use('user'); if (U) { ME = await U.id() || ''; OWN = await U.isOwner() ?? false; } } catch (e) {} mine();
+  const wait = new Set(['hub', 'answers', ...(ME ? ['me'] : [])]), got = k => { wait.delete(k); if (wait.size) return; ready = true; read(cur); mine(); }, all = s => Object.fromEntries(s.docs.map(d => [d.id, d.data()]));
+  DB.collection('owner').onSnapshot(s => own(all(s)), () => own(null));
+  DB.collection('hub').onSnapshot(s => { HUB = all(s); join(); got('hub'); }, () => { got('hub'); toast('Your checks could not be loaded'); });
+  DB.collection('answers').onSnapshot(s => { ANS = all(s); join(); got('answers'); }, () => got('answers'));
+  if (ME) DB.collection('data/users/' + ME).onSnapshot(s => { SEEN = all(s); got('me'); }, () => got('me'));
+}
 
 /* ---- released and not, next package ---- */
 const li = x => `<li class="k">${st8('done', 'Published')}<span>${E(x.t)}</span><span class="v">v${E(x.v)}</span><small>${day(x.d)} · ${x.a.join(', ')}</small></li>`;

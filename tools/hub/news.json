@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "86a5ab031379",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "What’s new lists start closed",
+   "s": "The badge on a page clears when you open the page, and the one on a list clears when you open the list. Each person has their own."
+  },
+  {
+   "k": "0bb175b21fc7",
+   "d": "2026-12-28",
+   "p": "tasks",
+   "t": "Recommended is filled in",
+   "s": "What good apps usually have that this one lacks, most important first, plus new things found in the app."
+  },
+  {
    "k": "3ade27450f02",
    "d": "2026-12-28",
    "p": "changes",
@@ -576,8 +590,10 @@
    "Contact cards",
    "Page feedback"
   ],
-  "page": "c14ed432962e",
+  "page": "d71e9aed97ad",
   "log": [
+   "86a5ab031379",
+   "0bb175b21fc7",
    "3ade27450f02",
    "10a177876f00",
    "b6b1828824f2",
