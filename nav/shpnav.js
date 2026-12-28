@@ -6,19 +6,24 @@
    - SHP page: its own menu card (selector + the page's sections + Settings).
    - Fast Pitch: the selector goes under its menu header. Fast Recruit: into its menu (created on each open), revealed from the corner.
    window.SHPNav: { app, selector(), open(), close(), toast(msg) }. */
-/* Desktop scroll wheel (Ethan, Dec 17 2026: "on desktop my mouse scroll wheel doesn't scroll a lot of the time unless I have the mouse
-   along the edge. I want the scroll wheel to always work"). Mouse / trackpad computers only (no touch screen): touch never sends wheel
-   events and iPads, iPhones and the Duo are left out on purpose, so their no-rubber-band feel is unchanged.
+/* Mouse wheel (Ethan, Dec 17 2026: "on desktop my mouse scroll wheel doesn't scroll a lot of the time unless I have the mouse
+   along the edge. I want the scroll wheel to always work"; Dec 28 2026: "on the iPad ... the scroll wheel on my mouse doesn't work if
+   the mouse pointer is on top of a clickable object").
    Why it stopped: every page says overscroll-behavior: none on every element (no rubber band). A box that clips its insides (a card,
    a photo panel, a widget, Fast Pitch's page panels, Fast Recruit's History wheel) counts as a scroll area of its own to the browser,
    and that rule then stops the wheel from passing on to the page around it, so only the gaps between boxes (like the edge) scrolled.
-   1. Under the pointer, every such box that cannot really scroll up and down itself is marked .shpwh, which lets the wheel pass
+   1. Under the mouse, every such box that cannot really scroll up and down itself is marked .shpwh, which lets the wheel pass
       through it (overscroll-behavior-y: auto). Real lists keep stopping dead at their ends, and the page itself never bounces.
-   2. Over something that sits on top of the page but outside it (Fast Recruit's section menu), the wheel scrolls the page beneath. */
+   2. Over something that sits on top of the page but outside it (the side bar, the Dashboard's header, Fast Pitch's and Fast
+      Recruit's section menus and corner buttons), the wheel scrolls the page beneath. Only a pop-up that covers the page (a card
+      with its dim edge, a full-screen sheet) keeps the page behind it still.
+   It goes by the mouse itself, never by what the device says it is: an iPad with a mouse or trackpad reports a touch screen, and so
+   does every iPad, iPhone and Duo size in the Design Hub's demo (Dec 28: this block used to switch itself off there, which is what
+   Ethan saw). A finger never sends wheel events, and the marks are only made under a real mouse and are taken off again at the first
+   touch, so finger scrolling and its no-rubber-band feel are exactly as before. */
 (function () {
   try {
     if (window.__shpWheel) return; window.__shpWheel = 1;
-    if (navigator.maxTouchPoints > 0 || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     var st = document.createElement('style'); st.textContent = 'html .shpwh{overscroll-behavior-y:auto!important}';
     (document.head || document.documentElement).appendChild(st);
     var R = document.documentElement;
@@ -34,10 +39,18 @@
         else if (!n.classList.contains('shpwh') && c.overscrollBehaviorY !== 'auto') n.classList.add('shpwh');
       }
     }
-    addEventListener('mouseover', function (e) { mark(e.target); }, { capture: true, passive: true });
+    /* a real mouse only: a tap also sends mouseover, and a finger must find every box as it always was */
+    var mouse = !(navigator.maxTouchPoints > 0), marked = false;
+    function unmark() { if (!marked) return; marked = false; var a = document.querySelectorAll('.shpwh'); for (var i = 0; i < a.length; i++) a[i].classList.remove('shpwh'); }
+    function kind(e) { if (e.pointerType === 'mouse') mouse = true; else if (e.pointerType) { mouse = false; unmark(); } }
+    addEventListener('pointerover', kind, { capture: true, passive: true });
+    addEventListener('pointerdown', kind, { capture: true, passive: true });
+    addEventListener('touchstart', function () { mouse = false; unmark(); }, { capture: true, passive: true });
+    addEventListener('mouseover', function (e) { if (mouse) { marked = true; mark(e.target); } }, { capture: true, passive: true });
     /* 2 */
     function fixedOf(n) { for (; n && n !== R; n = n.parentElement) if (getComputedStyle(n).position === 'fixed') return n; return null; }
     function canGo(n, dy) { return dy > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0; }
+    function covers(n) { var r = n.getBoundingClientRect(); return Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) >= innerWidth * innerHeight * 0.5; }
     var anim = null;
     function glide(n, dy) {
       try { n.dispatchEvent(new WheelEvent('wheel', { deltaY: dy })); } catch (e) {}   // (tells the page's own section snapping that a wheel moved it; a made-up event never scrolls)
@@ -50,20 +63,36 @@
         if (Math.abs(a.left) < 0.5) { anim = null; return; } requestAnimationFrame(step);
       })();
     }
+    /* a pop-up that covers the page keeps it still: no layer like that may lie in front of the page (the pointer's own, or a dim edge).
+       What is inside the page itself is never one (a background a page pins while its words scroll over it) */
+    function blocked(list, n, s) { var fs = fixedOf(s); for (var j = 0; j < n; j++) { if (s.contains(list[j])) continue; var f = fixedOf(list[j]); if (f && f !== fs && !f.contains(s) && covers(f)) return true; } return false; }
+    /* the first box in the pile at a point that can still scroll that way: null = none there, 0 = one, but a pop-up covers it */
+    function find(all, t, F, dy) {
+      for (var i = 0; i < all.length; i++) {
+        var s = all[i]; if (s === R || s === document.body) continue;
+        if (t && s.contains(t) && !(F && s !== F && s.contains(F))) continue;
+        var cs = getComputedStyle(s); if (!clips(cs) || !real(s, cs) || !canGo(s, dy)) continue;
+        return blocked(all, i, s) ? 0 : s;
+      }
+      return null;
+    }
     addEventListener('wheel', function (e) {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey) return;
       var dy = e.deltaY; if (!dy || Math.abs(e.deltaX) > Math.abs(dy)) return;
       if (e.deltaMode === 1) dy *= 16; else if (e.deltaMode === 2) dy *= innerHeight;
       var t = el(e.target); if (!t) return;
-      mark(t);
-      for (var n = t; n && n !== R; n = n.parentElement) { var c = getComputedStyle(n); if (clips(c) && real(n, c)) return; }   // the browser scrolls (or a list stops at its end)
-      var f = fixedOf(t), all = document.elementsFromPoint(e.clientX, e.clientY);
-      for (var i = 0; i < all.length; i++) {
-        var s = all[i]; if (s === R || s === document.body || s.contains(t)) continue;
-        var cs = getComputedStyle(s); if (!clips(cs) || !real(s, cs) || !canGo(s, dy)) continue;
-        if (f && !f.contains(s) && fixedOf(s) !== f) return;   // a pop-up's own blank space never scrolls the page behind it
-        e.preventDefault(); glide(s, dy); return;
+      mouse = true; marked = true; mark(t);
+      /* the browser scrolls a real list around the pointer itself (or the list stops at its end). Something pinned to the screen (the
+         Dashboard's header sits inside its page) is not scrolled by the page it was written in: the browser stops looking there (F) */
+      var F = null;
+      for (var n = t; n && n !== R; n = n.parentElement) { var c = getComputedStyle(n); if (clips(c) && real(n, c)) return; if (c.position === 'fixed') { F = n; break; } }
+      var all = document.elementsFromPoint(e.clientX, e.clientY), s = find(all, t, F, dy);
+      if (s === null) {   // nothing to scroll under the pointer (the side bar stands beside the page): the page in the middle of the screen
+        s = find(document.elementsFromPoint(innerWidth / 2, innerHeight / 2), null, null, dy);
+        if (s && blocked(all, all.length, s)) s = 0;
       }
+      if (!s) return;
+      e.preventDefault(); glide(s, dy);
     }, { passive: false });
   } catch (e) {}
 })();

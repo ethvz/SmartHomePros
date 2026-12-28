@@ -1043,6 +1043,69 @@ def desktop_wheel_scrolls_wherever_the_mouse_is(page):
     return None
 
 
+@guard('desktop')
+def mouse_wheel_scrolls_over_buttons_on_devices_that_report_touch(page):
+    """2026-12-28: "on the iPad ... the scroll wheel on my mouse doesn't work if the mouse pointer is on top of a clickable object".
+    The Dec 17 wheel fix switched itself off on anything that reports a touch screen: an iPad with a mouse, and every iPad, iPhone
+    and Duo size in the Design Hub's demo (it tells the app it has 5 touch points). And even on a Mac the wheel did nothing over the
+    side bar (it stands beside the page) or the Dashboard's header (pinned to the screen). On a device that reports touch, at iPad
+    size, the wheel over a tile, a header button, the side bar and both apps' section menus must move the page; a pop-up that covers
+    the page must still keep it still; and after a finger touches, no box may keep the mouse's mark (finger scrolling as before)."""
+    page.add_init_script("Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, get: () => 5 })")
+    page.set_viewport_size({'width': 1180, 'height': 820})
+    def still(sel):   # (a page gliding to its next section takes a moment to stop, and turns of the wheel in its last moments are not counted)
+        last = None
+        for _ in range(16):
+            v = page.evaluate("s => document.querySelector(s).scrollTop", sel)
+            if v == last: return v
+            last = v; page.wait_for_timeout(400)
+        return last
+    def roll(sel, x, y, notches=3):
+        page.mouse.move(x - 4, y); page.mouse.move(x, y)
+        y0 = still(sel)
+        for _ in range(notches): page.mouse.wheel(0, 100); page.wait_for_timeout(60)
+        page.wait_for_timeout(1100)
+        return still(sel) - y0
+    def mid(sel):
+        return page.evaluate("s => { const e = [...document.querySelectorAll(s)].find(e => { const r = e.getBoundingClientRect(); if (r.width < 8 || r.top < 0 || r.bottom > innerHeight) return false; const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return t && e.contains(t); }); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }", sel)
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(5000)
+    if not page.evaluate("() => navigator.maxTouchPoints === 5"): return 'the check could not make the device report touch'
+    page.evaluate("() => { const x = document.querySelector('.pz-sh.on .x'); if (x) x.click(); }"); page.wait_for_timeout(700)
+    for sel, what in (('.cards .card.pitch', 'the Fast Pitch tile'), ('header.brand .news .sc', 'a story button in the header'), ('.shpn-rail .shpn-ra', 'a side bar button')):
+        xy = mid(sel)
+        if not xy: return 'Dashboard: no ' + what
+        if roll('main.app', xy[0], xy[1]) < 50: return 'Dashboard: the wheel over %s did not scroll the page' % what
+        page.evaluate("() => { const e = document.querySelector('main.app'); e.style.scrollBehavior = 'auto'; e.scrollTop = 0; e.style.scrollBehavior = ''; }"); page.wait_for_timeout(500)
+    # a pop-up that covers the page keeps the page behind it still
+    page.evaluate("() => { const d = document.createElement('div'); d.id = 'gwcover'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.4)'; document.body.appendChild(d); }")
+    if abs(roll('main.app', 700, 420)) > 5: return 'Dashboard: the wheel over a pop-up that covers the page scrolled the page behind it'
+    page.evaluate("() => document.getElementById('gwcover').remove()")
+    # a finger: the mouse's marks come off, and the mouseover a tap sends makes none
+    xy = mid('.cards .card.pitch'); page.mouse.move(xy[0] - 4, xy[1]); page.mouse.move(xy[0], xy[1]); page.wait_for_timeout(100)
+    if not page.evaluate("() => document.querySelectorAll('.shpwh').length"): return 'Dashboard: nothing under the mouse was marked to let the wheel through'
+    left = page.evaluate("""() => { const c = document.querySelector('.cards .card.pitch'), o = { bubbles: true, pointerType: 'touch', pointerId: 7 };
+      c.dispatchEvent(new PointerEvent('pointerover', o)); c.dispatchEvent(new PointerEvent('pointerdown', o)); c.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      return document.querySelectorAll('.shpwh').length; }""")
+    if left: return 'after a finger touched, %d boxes still carry the mouse wheel mark (finger scrolling must stay as it was)' % left
+    pitch(page, 'monitoring', 5000)
+    xy = mid('#barRight .bbtn')
+    if not xy: return 'Fast Pitch Monitoring has no section menu'
+    if roll('#monScroll', xy[0], xy[1]) < 300: return 'Fast Pitch Monitoring: a few wheel notches over the section menu did not move to the next section'
+    xy = mid('.shpn-rail .shpn-ra')
+    for i in (2, 3, 4):
+        if not xy or roll('#monScroll', xy[0], xy[1]) < 300: return 'Fast Pitch Monitoring: a few wheel notches over the side bar did not move on from section %d' % i
+    page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(5000)
+    sc = "[...document.querySelectorAll('.board .fx-full')].find(e => getComputedStyle(e).overflowY === 'auto' && e.scrollHeight > e.clientHeight + 100 && e.getBoundingClientRect().width > 0)"
+    page.evaluate("() => { window.__wsc = " + sc + "; if (window.__wsc) window.__wsc.id = window.__wsc.id || 'wsc'; }")
+    if not page.evaluate("() => !!window.__wsc"): return 'Fast Recruit Why Vivint has no scrolling page'
+    sid = '#' + page.evaluate("() => __wsc.id")
+    for sel, what in (('.board nav a[href^="#sec-"]', 'the section menu'), ('.shpn-rail .shpn-ra', 'the side bar')):
+        xy = mid(sel)
+        if not xy: return 'Fast Recruit: no ' + what
+        if roll(sid, xy[0], xy[1]) < 50: return 'Fast Recruit: the wheel over %s did not scroll the page' % what
+    return None
+
+
 @guard('desktop desktop-big')
 def recruit_hover_keeps_menu_dots_on_the_line_and_titles_boxless(page):
     """2026-12-17: on a Mac with a mouse, hovering a Fast Recruit section menu row moved its dot off the line: the row grew around
