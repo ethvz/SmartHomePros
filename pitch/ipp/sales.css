@@ -101,22 +101,7 @@ html.ipp #p-patents .pc{height:100%;border-radius:22px}
 html.ipp #p-patents .pc .no{font-size:10px}
 html.ipp #p-patents .pc h4{font-size:17px;line-height:20px;max-height:60px}
 
-/* ---------- Social: the four phones as a 2 x 2 grid of tappable cards (crops of the same picture), icon on top ---------- */
-html.ipp #p-social>img{display:none}
-html.ipp #p-social h2{display:block!important;left:72px;top:max(70px,calc(var(--isT) - 20px));font-size:76px;font-weight:500;letter-spacing:-2px}
-html.ipp #p-social{--cT:calc(var(--isT) + 100px);--th:calc((var(--H) - var(--cT) - var(--isB) - 24px - 24px)/2)}
-html.ipp #p-social .hot{width:444px!important;height:var(--th)!important;border-radius:32px!important;background-color:#111;background-image:var(--soc);background-repeat:no-repeat;
-  background-size:calc(var(--th) * 1.938) auto;box-sizing:border-box;padding:0 calc((444px - var(--th) * .4507)/2);background-origin:border-box;background-clip:content-box;box-shadow:none;transition:transform .15s cubic-bezier(.2,.8,.2,1)}
-html.ipp #p-social .hot:active{transform:scale(.97)}
-html.ipp #p-social .hot:nth-of-type(odd){left:60px!important}
-html.ipp #p-social .hot:nth-of-type(even){left:528px!important}
-html.ipp #p-social .hot:nth-of-type(-n+2){top:var(--cT)!important}
-html.ipp #p-social .hot:nth-of-type(n+3){top:calc(var(--cT) + var(--th) + 24px)!important}
-html.ipp #p-social .hot:nth-of-type(1){background-position:calc(222px - var(--th) * .3155) calc(var(--th) * -.169)}
-html.ipp #p-social .hot:nth-of-type(2){background-position:calc(222px - var(--th) * .7634) calc(var(--th) * -.169)}
-html.ipp #p-social .hot:nth-of-type(3){background-position:calc(222px - var(--th) * 1.2169) calc(var(--th) * -.169)}
-html.ipp #p-social .hot:nth-of-type(4){background-position:calc(222px - var(--th) * 1.6676) calc(var(--th) * -.169)}
-@media (prefers-reduced-motion:reduce){html.ipp #p-social .hot:active,html.ipp #p-reviews .rv2-sc .rc:active{transform:none}}
+@media (prefers-reduced-motion:reduce){html.ipp #p-reviews .rv2-sc .rc:active{transform:none}}
 
 /* alignment pass: every comparison row the same height (they ranged 65 to 158) */
 html.ipp .cmp tr:has(td.l){height:104px}
