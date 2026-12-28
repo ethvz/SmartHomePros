@@ -4027,6 +4027,18 @@ def pitch_rebuilt_pages_stay_live_pieces(page):
     return page.evaluate("() => { const p = document.getElementById('p-military'); return p.querySelector('img.full') ? 'Military is a full-page picture again' : p.querySelectorAll('.mlt').length !== 14 ? 'Military policy or questions are missing' : null; }")
 
 
+@guard('ipad-portrait duo')
+def dashboard_tiles_show_whole_lines(page):
+    """Dashboard: app tile lines were cut with an ellipsis, Fast Recruit broke in two on the Duo, and Installs' goal sat lower than its neighbours (nightly design sweep 2026-12-28)"""
+    page.goto(sweep.BASE + 'index.html?pick&art', timeout=60000); page.wait_for_timeout(4000)
+    r = page.evaluate("""() => { for (const c of document.querySelectorAll('.cards .card')) { if (!c.offsetWidth) continue; const l = c.querySelector('.ln'), n = c.querySelector('.nm'); if (l.scrollHeight > l.clientHeight + 2) return 'cut: ' + l.textContent;
+      if (n.offsetHeight > parseFloat(getComputedStyle(n).fontSize) * 1.6) return 'two lines: ' + n.textContent; if (n.scrollWidth > n.clientWidth + 1) return 'too wide: ' + n.textContent; } return null; }""")
+    if r: return r
+    page.evaluate("() => { shpcDoors.open(); }"); page.wait_for_timeout(1500)
+    t = page.evaluate("() => [...document.querySelectorAll('.dt-full .dt-gl')].map(e => Math.round(e.getBoundingClientRect().top))")
+    if len(t) < 3 or max(t) - min(t) > 1: return f'goal rows at {t}'
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()

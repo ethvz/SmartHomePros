@@ -956,6 +956,9 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 @media (min-width: 601px) { .card .ln { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; height: 2.6em; overflow: hidden; } }
 @media (min-width: 601px) and (max-aspect-ratio: 999/1000) and (max-width: 699px) { .card .ln { height: auto; -webkit-line-clamp: 3; } }
 @media (max-aspect-ratio: 999/1000) and (min-width: 700px) { html:not(.shpn-turn) .card .ln { height: 3.9em; -webkit-line-clamp: 3; } }
+/* upright iPads and the opened Duo: no round arrow, as on upright phones (the whole tile is the button), so the name and line get the tile's
+   full width and are never cut with … (nightly design sweep 2026-12-28) */
+@media (min-width: 601px) and (max-width: 960px) and (min-height: 500px) { .card .go { display: none; } .card .nm { white-space: nowrap; } }
 /* narrow iPads: bell-only announcements button (as on phones) so the story circles have room; their row fades at the edges */
 /* Notifications: a round bell (new announcements + new What's new) at every size */
 .annb { width: clamp(44px, 5.6vmin, 50px); padding: 0; justify-content: center; } .annb .t { display: none; } .annb i { left: auto; right: -4px; top: -3px; }
@@ -3703,7 +3706,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 <script src="connect/poc/shp-poc.js?v=81" defer></script>
 <script src="connect/forum.js?v=11" defer></script>
 <script src="connect/push.js?v=3" defer></script>
-<script src="connect/doors.js?v=17" defer></script>
+<script src="connect/doors.js?v=18" defer></script>
 <script src="connect/resources.js?v=6" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
