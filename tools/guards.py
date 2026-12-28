@@ -1233,7 +1233,7 @@ def keyboard_arrows_switch_products_and_escape_pinches_back(page):
 @guard('desktop')
 def control_b_hides_and_shows_the_side_bar(page):
     """Ethan, Dec 18 2026: on a computer, Control+B works the side bar in every app, like its own button. Since Dec 28 2026 (the bar
-    with words, like his Evo app) that means words <-> icons: the bar never goes away. An open menu stays beside it, a text field keeps
+    with words) that means words <-> icons: the bar never goes away. An open menu stays beside it, a text field keeps
     Control+B, and the button names the key."""
     page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(800)
     page.evaluate("() => localStorage.setItem('shpc_rail', 'on')")
