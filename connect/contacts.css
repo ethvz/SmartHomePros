@@ -136,7 +136,7 @@
 /* ==== Customers / Prospects / Recruits (connect/contacts.js, the rep's own contacts) ==== */
 /* the section switch under the title: Corporate | Customers | Prospects | Recruits (the same look as the Call / Text / Email filter) */
 .pc-sec { position: relative; margin-top: 14px; display: flex; padding: 3px; border-radius: 13px; background: rgba(255,255,255,.07); }
-.pc-sec button { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; height: 40px; border: 0; padding: 0 2px; border-radius: 10px; background: none; font: inherit; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.7); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .25s; }
+.pc-sec button { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; height: 40px; border: 0; padding: 0 2px; border-radius: 10px; background: none; font: inherit; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.7); cursor: pointer; white-space: nowrap; transition: color .25s; }
 .pc-sec button[aria-selected="true"] { color: #000; }
 .pc-sec button::after { content: ''; position: absolute; inset: -4px 0; }
 .pc-sec button:active { opacity: .6; }

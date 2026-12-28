@@ -80,6 +80,10 @@ html.lt .pz-empty b { color: #000; }
 .pz-seg { display: inline-flex; padding: 3px; border-radius: 14px; background: rgba(255,255,255,.08); gap: 2px; }
 .pz-seg button { height: 36px; padding: 0 14px; border: 0; border-radius: 11px; font: inherit; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.7); background: none; cursor: pointer; transition: background .2s, color .2s; }
 .pz-seg button[aria-checked="true"] { color: #000; background: #fff; }
+/* a fingertip's height (44 and up) without drawing it: the tap area reaches a little past the button */
+.pz-seg button, .soc-tabs button, .pz-chip, .pz-urg, .pz-iord { position: relative; }
+.pz-seg button::after, .pz-iord::after { content: ''; position: absolute; inset: -5px 0; }
+.soc-tabs button::after, .pz-chip::after, .pz-urg::after { content: ''; position: absolute; inset: -3px 0; }
 .pz-urg { height: 42px; padding: 0 14px; border: 0; border-radius: 14px; font: inherit; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.7); background: rgba(255,255,255,.08); cursor: pointer; }
 .pz-urg[aria-checked="true"] { color: #000; background: rgb(var(--y)); }
 .pz-go { margin-left: auto; height: 42px; padding: 0 18px 0 14px; border: 0; border-radius: 21px; display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 15px; font-weight: 700; color: #000; background: rgb(var(--g)); cursor: pointer; transition: transform .2s var(--ease); }

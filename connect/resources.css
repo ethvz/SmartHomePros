@@ -10,7 +10,8 @@ html.shpn-railon .rsx { --rl: calc(var(--shpn-rx, 0px) + var(--pad)); }
 .rsx .x { width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; cursor: pointer; }
 .rsx .rs-ed[hidden] + .x { margin-left: auto; }
 .rsx .x svg { width: 14px; height: 14px; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; fill: none; }
-.rsx .rs-ed { margin-left: auto; height: 40px; padding: 0 16px 0 13px; border: 0; border-radius: 20px; display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 15px; font-weight: 700; color: #fff; background: rgba(255,255,255,.1); cursor: pointer; transition: transform .15s var(--ease), background .2s; }
+.rsx .rs-ed { position: relative; margin-left: auto; height: 40px; padding: 0 16px 0 13px; border: 0; border-radius: 20px; display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 15px; font-weight: 700; color: #fff; background: rgba(255,255,255,.1); cursor: pointer; transition: transform .15s var(--ease), background .2s; }
+.rsx .rs-ed::after { content: ''; position: absolute; inset: -4px 0; }
 .rsx .rs-ed svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .rsx .rs-ed.on { color: #04241e; background: rgb(var(--g)); }
 .rsx .rs-ed:active { transform: scale(.95); }

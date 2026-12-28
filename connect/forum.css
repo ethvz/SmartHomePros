@@ -45,18 +45,19 @@ html.lt .fm-go { color: #000; }   /* (html.lt button { color: inherit } turned i
 .fm-bar { flex: none; display: flex; align-items: center; gap: 12px; padding: 4px var(--gut) 12px; max-width: calc(760px + 2 * var(--gut)); width: 100%; margin: 0 auto; box-sizing: border-box; }
 .fm-seg { position: relative; flex: none; display: flex; height: 40px; padding: 3px; border-radius: 20px; background: var(--fc); }
 .fm-seg button { position: relative; z-index: 1; height: 34px; min-width: 56px; padding: 0 14px; border: 0; background: none; border-radius: 17px; font: inherit; font-size: 14.5px; font-weight: 500; color: var(--f2); cursor: pointer; transition: color .2s; }
+.fm-seg button::after, .fm-tp button::after { content: ''; position: absolute; inset: -5px 0; }   /* (44 tall to a finger, drawn as before) */
 .fm-seg button[aria-selected="true"] { color: #000; }
 .fm-th { position: absolute; left: 0; top: 3px; height: 34px; width: 56px; border-radius: 17px; background: rgb(var(--g, 5, 229, 175)); transition: transform .3s cubic-bezier(.2,.8,.2,1), width .3s cubic-bezier(.2,.8,.2,1); }
-.fm-tp { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 2px 0; }
+.fm-tp { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 5px 0; margin: -3px 0; }
 .fm-tp::-webkit-scrollbar { display: none; }
 /* the topic row scrolls sideways: it fades out softly at an end that has more chips (and at the start once scrolled), never a hard
    cut mid-word at the card's edge (design sweep 2026-12-14; like Fast Pitch's iPhone section menu). --fmFL / --fmFR come from tpFade in forum.js */
 @property --fmFL { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --fmFR { syntax: '<length>'; inherits: false; initial-value: 0px; }
 .fm-tp { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fmFL), #000 calc(100% - var(--fmFR)), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 var(--fmFL), #000 calc(100% - var(--fmFR)), transparent 100%); transition: --fmFL .25s ease, --fmFR .25s ease; }
-.fm-tp button { flex: none; height: 36px; padding: 0 14px; border: 0; border-radius: 18px; font: inherit; font-size: 14.5px; font-weight: 500; color: var(--f2); background: var(--fc); cursor: pointer; white-space: nowrap; transition: color .2s, background .2s, transform .15s; }
+.fm-tp button { position: relative; flex: none; height: 36px; padding: 0 14px; border: 0; border-radius: 18px; font: inherit; font-size: 14.5px; font-weight: 500; color: var(--f2); background: var(--fc); cursor: pointer; white-space: nowrap; transition: color .2s, background .2s, transform .15s; }
 .fm-tp button[aria-checked="true"] { color: var(--up); background: rgba(var(--g, 5, 229, 175), .16); }
-@media (max-width: 699px) { .fm-bar { flex-direction: column; align-items: stretch; gap: 10px; } .fm-seg { align-self: flex-start; } .fm-tp { margin: 0 calc(-1 * var(--gut)); padding: 2px var(--gut); } }
+@media (max-width: 699px) { .fm-bar { flex-direction: column; align-items: stretch; gap: 10px; } .fm-seg { align-self: flex-start; } .fm-tp { margin: -3px calc(-1 * var(--gut)); padding: 5px var(--gut); } }
 
 /* lists */
 .fm-ls { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 2px var(--gut) 28px; }

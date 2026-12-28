@@ -756,7 +756,7 @@ html:not(.pz-wset) .more .in { visibility: hidden; }   /* until the signed-in wi
 .more .in { --cols: 8; --wgap: 14px; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--wgap); grid-auto-flow: row dense;
   grid-auto-rows: var(--u, calc((min(100vw - 2 * var(--pad) - var(--sal) - var(--sar), 1240px) - (var(--cols) - 1) * var(--wgap)) / var(--cols)));
   padding-top: clamp(16px, 2.6vmin, 26px); transition: padding .4s var(--ease); }
-@media (max-width: 600px) { .more .in { --cols: 4; --wgap: 12px; } }
+@media (max-width: 600px), (max-width: 680px) and (orientation: portrait) { .more .in { --cols: 4; --wgap: 12px; } }   /* (the opened iPhone Duo upright too: eight columns left its tiles too small for what is in them) */
 .wg { position: relative; grid-column: span 2; grid-row: span 2; min-width: 0; border-radius: clamp(22px, 2.6vmin, 30px); container-type: size; isolation: isolate;
   background: linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.035)); box-shadow: 0 14px 34px -16px rgba(0,0,0,.7); }
 .wg[data-sz="m"] { grid-column: span 4; }
@@ -1069,6 +1069,7 @@ html.shpn-home.shpn-float.shpn-scrolled body .hero .brand { background-color: tr
   .wov .wx:has(> .calv) > .lg { display: none; }
   .wov .wx:has(> .calv) > .pz-sub-b { order: 8; margin-top: 4px; }   /* Add to my calendar: under the month */
   .wov .wp:has(.wb > .wx > .calv) .x { top: 10px; right: 12px; width: 40px; height: 40px; }
+  .wov .wp:has(.wb > .wx > .calhd:first-child ~ .calv) .x { top: 11px; }   /* the X level with + Today ‹ ›, not hanging over the month */
   .wov .mh { padding: 4px 0 3px; }
   .wov .pg:has(> .wk) { grid-auto-rows: auto; }   /* each week only as tall as its own bars: all five fit */
   .wov .dc { min-height: 0; padding: calc(24px + var(--ln) * 14px) 2px 3px; }
@@ -1087,7 +1088,6 @@ html.shpn-home.shpn-float.shpn-scrolled body .hero .brand { background-color: tr
   .wov .wx:has(> .calv) > .ongo:empty { display: none; }
   .wov .wx:has(> .calv) .cadd { margin-left: auto; } .wov .wx:has(> .calv) .cnav.nx { margin-right: 52px; }
   .wov .wx:has(> .calv) > .calv { order: 8; } .wov .wx:has(> .calv) > .pz-sub-b { order: 9; }
-  .wov .wp:has(.wb > .wx > .calhd:first-child ~ .calv) .x { top: 11px; }   /* the X level with + Today ‹ ›, not hanging over the month */
 }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 720px) {
   .brand .t .tl { display: none; } .brand .t .ts { display: inline; letter-spacing: .02em; }
@@ -1197,6 +1197,8 @@ html.shpn-railon .srch { padding-left: var(--shpn-rx, 0px); }
 .sr-clr { width: 38px; height: 38px; border: 0; border-radius: 50%; background: none; display: none; place-items: center; cursor: pointer; }
 .srch.has .sr-clr { display: grid; }
 .sr-clr svg { width: 15px; height: 15px; stroke: var(--sm); stroke-width: 2.4; stroke-linecap: round; fill: none; }
+.sr-x, .sr-sug button { position: relative; }
+.sr-x::after, .sr-sug button::after { content: ''; position: absolute; inset: -4px 0; }
 .sr-x { border: 0; background: none; color: rgb(var(--g)); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; padding: 10px 2px; }
 .sr-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 18px 0 calc(var(--sab, 0px) + 24px); }
 .sr-h { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sm); margin: 6px 4px 10px; }

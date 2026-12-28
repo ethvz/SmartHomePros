@@ -288,6 +288,8 @@ html.lt .shpn-ap i { background: rgba(var(--ac), .2); }
 /* the bottom line: Settings and the version */
 .shpn-ft { flex: none; display: flex; align-items: center; justify-content: space-between; gap: calc(10 * var(--mu)); margin-top: auto; padding-top: calc(16 * var(--mu)); }
 .shpn-set { display: inline-flex; align-items: center; gap: calc(8 * var(--mu)); height: calc(38 * var(--mu)); padding: 0 calc(15 * var(--mu)) 0 calc(11 * var(--mu)); margin: 0; border: 0; border-radius: calc(19 * var(--mu));
+.shpn-s, .shpn-set { position: relative; }
+.shpn-s::after, .shpn-set::after { content: ''; position: absolute; inset: -4px 0; }   /* (a fingertip's height, drawn as before) */
   background: var(--m-tile); color: var(--m-tx2); cursor: pointer; font: 500 calc(13.5 * var(--mu))/1 var(--m-f); -webkit-tap-highlight-color: transparent;
   transition: transform var(--shpn-press) ease-out, background-color .15s ease; }
 .shpn-set svg { width: calc(17 * var(--mu)); height: calc(17 * var(--mu)); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
