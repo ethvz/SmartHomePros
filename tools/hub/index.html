@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SHP Design Hub</title>
+<meta name="claude:search" content="Design hub for the Smart Home Pros app. A demo that switches between the live version, the one not released yet and the last package handed over, at every iPhone, iPhone Duo, iPad and computer size. With a task list, release lists, the design system and plans.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:'Vivint Sans';src:url(app/pitch/assets/fonts/VivintSans-Regular.woff) format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:'Vivint Sans';src:url(app/pitch/assets/fonts/VivintSans-Medium.woff) format('woff');font-weight:500;font-display:swap}
+@font-face{font-family:'Vivint Sans';src:url(app/pitch/assets/fonts/VivintSans-Bold.woff) format('woff');font-weight:700;font-display:swap}
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f4f7,#000);--card:light-dark(#fff,#151515);--in:light-dark(#eceff3,#232325);--in2:light-dark(#dfe4ea,#333336);
+--ink:light-dark(#0e1216,#fff);--dim:light-dark(#4b545e,#b4b4ba);--line:light-dark(#e1e5ea,#262628);
+--go:#05e5af;--gt:light-dark(#00664f,#05e5af);--gb:light-dark(#d3f7ed,#06382c);--amb:light-dark(#8a4300,#ffb27d);--amb-b:light-dark(#ffe6d2,#40240f);--blu:light-dark(#1b4fa8,#a9c8ff);--blu-b:light-dark(#dfeaff,#16294a);
+--ease:cubic-bezier(.22,1,.36,1);--nav:64px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+html{-webkit-text-size-adjust:none;text-size-adjust:none}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 'Vivint Sans',Helvetica,Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:2px solid var(--gt);outline-offset:2px}
+h1,h2,h3{font-weight:700;letter-spacing:-.02em;text-wrap:balance;margin:0}h1{font-size:clamp(28px,4.2vw,42px);line-height:1.08}h2{font-size:22px;line-height:1.2}h3{font-size:17px;line-height:1.3;letter-spacing:-.01em}
+p{margin:0}svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* the menu: one row that swipes sideways, with a pull bar */
+#nav{position:fixed;z-index:30;top:0;left:0;right:0;height:var(--nav);background:var(--card);transition:transform .35s var(--ease);padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+#nav .row{display:flex;align-items:center;gap:4px;height:calc(var(--nav) - 14px);padding-top:4px;overflow-x:auto;scrollbar-width:none}#nav .row::-webkit-scrollbar{display:none}
+#nav b{flex:none;display:flex;align-items:center;gap:9px;margin-right:12px;font-size:16px;letter-spacing:-.01em}#nav b img{width:28px;height:28px;border-radius:8px}
+#nav .row button{flex:none;height:44px;padding:0 15px;border-radius:22px;font-weight:500;font-size:15px;color:var(--dim);display:flex;align-items:center;gap:7px;white-space:nowrap}
+#nav .row button[aria-current]{background:var(--in);color:var(--ink)}#nav .n{font-weight:700;color:var(--gt);font-variant-numeric:tabular-nums}
+#pull{position:absolute;left:50%;bottom:-8px;width:96px;height:26px;margin-left:-48px;display:grid;place-items:center}#pull::before{content:'';width:38px;height:5px;border-radius:3px;background:var(--in2)}
+.shut #nav{transform:translateY(calc(14px - var(--nav)))}.shut #nav .row{visibility:hidden}
+@media (hover:hover){#nav .row button:hover,.b:hover,.seg button:hover{color:var(--ink)}}
+/* pages */
+.pg{display:none;padding:calc(var(--nav) + 26px) max(20px,env(safe-area-inset-right,0px)) 80px max(20px,env(safe-area-inset-left,0px));max-width:1080px;margin:0 auto}.pg.on{display:block}
+.lead{color:var(--dim);max-width:62ch;margin-top:10px}.sec{margin-top:34px}.sec>h2{margin-bottom:12px}
+.card{background:var(--card);border-radius:22px;padding:18px 20px}.card+.card{margin-top:10px}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:22px;background:var(--in);font-weight:500;font-size:15px;white-space:nowrap}.b.go{background:var(--go);color:#000;font-weight:700}
+.tag{display:inline-block;font-size:13px;line-height:24px;padding:0 10px;border-radius:12px;background:var(--in);color:var(--dim);white-space:nowrap}
+.tag.todo{background:var(--in);color:var(--ink)}.tag.built{background:var(--amb-b);color:var(--amb)}.tag.live{background:var(--blu-b);color:var(--blu)}.tag.done{background:var(--gb);color:var(--gt)}
+details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}details>summary::-webkit-details-marker{display:none}details>summary::after{content:'';width:8px;height:8px;margin-left:auto;margin-right:4px;flex:none;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}details[open]>summary::after{transform:rotate(225deg)}
+.new{margin:18px 0 0;background:var(--card);border-radius:22px;padding:4px 20px}.new .first{padding:4px 0 16px}.new .first h3{font-size:22px}.new li,.new .first p{color:var(--dim)}.new ul{margin:0 0 16px;padding:0;list-style:none}.new li{padding:8px 0;border-top:1px solid var(--line)}.new li b{color:var(--ink)}
+/* demo */
+#demo{position:fixed;inset:var(--nav) 0 0;display:none;flex-direction:column;transition:top .35s var(--ease)}#demo.on{display:flex}.shut #demo{top:14px}
+#bar{flex:none;display:flex;align-items:center;gap:8px;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));overflow-x:auto;scrollbar-width:none}#bar::-webkit-scrollbar{display:none}#bar>*{flex:none}
+.seg{display:flex;padding:3px;border-radius:22px;background:var(--in)}.seg button{height:38px;padding:0 14px;border-radius:19px;color:var(--dim);font-weight:500;font-size:14px;line-height:1.1;white-space:nowrap;text-align:center}.seg button small{display:block;font-size:12px;font-weight:400}.seg button[aria-pressed=true]{background:var(--go);color:#000}
+.sel{position:relative;display:flex;align-items:center}.sel select{appearance:none;-webkit-appearance:none;height:44px;border:0;border-radius:22px;background:var(--in);padding:0 36px 0 16px;font-size:16px;font-weight:500}.sel::after{content:'';position:absolute;right:17px;width:7px;height:7px;border:solid var(--dim);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);pointer-events:none}
+.sel option{background:var(--card);color:var(--ink)}
+.ib{width:44px;height:44px;border-radius:50%;background:var(--in);display:grid;place-items:center}.ib[aria-pressed=true]{background:var(--go);color:#000}.ib:disabled{opacity:.35;cursor:default}
+#stat{margin-left:auto}
+#stage{flex:1;min-height:0;overflow:auto;display:flex;overscroll-behavior:none}#fit{margin:auto;display:flex;gap:26px;padding:6px 16px 16px}
+.fill #stage{overflow:hidden}.fill #fit{padding:0;margin:0;width:100%;height:100%;gap:0}
+.dev{flex:none;text-align:center}.dev>p{font-size:13px;color:var(--dim);padding-bottom:6px;white-space:nowrap}.fill .dev{flex:1}.fill .dev>p{display:none}
+.bez{background:#1b1d1c;padding:9px;display:inline-block}.scr{position:relative;overflow:hidden;background:#000}.scr iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#000}
+.fill .bez{padding:0;background:none;display:block;height:100%}.fill .scr{width:100%!important;height:100%!important;border-radius:0!important}
+.isl{position:absolute;z-index:2;background:#000;border-radius:99px;pointer-events:none}.hb{position:absolute;z-index:2;background:rgba(255,255,255,.75);border-radius:3px;pointer-events:none}.col{position:absolute;z-index:2;background:#000;pointer-events:none}
+@media (max-width:599px){.wide{display:none!important}#bar{justify-content:center}.seg button{padding:0 12px;font-size:13px}}
+/* card that opens over the demo */
+#dim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.5);display:none}#dim.on{display:block}
+#pop{position:fixed;z-index:41;right:16px;top:calc(var(--nav) + 64px);width:min(440px,calc(100vw - 32px));max-height:calc(100% - var(--nav) - 84px);overflow:auto;background:var(--card);border-radius:28px;padding:22px;display:none}#pop.on{display:block}.shut #pop{top:76px;max-height:calc(100% - 96px)}
+#pop h2{padding-right:48px}#pop .x{position:absolute;right:14px;top:14px}#pop p{color:var(--dim);margin-top:8px}#pop ul{padding:0;margin:14px 0 0;list-style:none}#pop li{padding:10px 0;border-top:1px solid var(--line)}#pop li small{display:block;color:var(--dim);font-size:14px}
+/* tasks */
+.cnt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}.cnt button{background:var(--card);border-radius:22px;padding:16px 18px;font-size:14px;line-height:1.25;color:var(--dim);display:flex;flex-direction:column}.cnt b{display:block;font-size:34px;line-height:1.1;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.cnt button[aria-pressed=true]{background:var(--go);color:#000}.cnt button[aria-pressed=true] b{color:#000}
+@media (max-width:640px){.cnt{grid-template-columns:1fr 1fr}}
+.rows{background:var(--card);border-radius:22px;overflow:hidden}.t{border-top:1px solid var(--line)}.t:first-child{border:0}.t>summary{padding:12px 18px;align-items:center}.t>summary span.w{flex:1}.t>summary .tag{margin-left:auto}.t>summary::after{margin-left:6px}.t .in{padding:0 18px 18px;color:var(--dim)}.t .in>*+*{margin-top:10px}.t .acts{display:flex;flex-wrap:wrap;gap:8px}
+.t textarea,.add input{width:100%;border:0;border-radius:16px;background:var(--in);padding:12px 14px;font-size:16px;color:var(--ink);resize:vertical}.add{display:flex;gap:8px;margin-top:22px}.add input{border-radius:22px;height:44px;background:var(--card)}
+/* lists */
+.ls{margin:0;padding:0;list-style:none;background:var(--card);border-radius:22px;overflow:hidden}.ls li{padding:13px 18px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:baseline}.ls li:first-child{border:0}.ls small{color:var(--dim);font-size:14px;grid-column:1}.ls .v{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fx{background:var(--card);border-radius:22px;padding:4px 20px;margin-top:10px}.fx pre{max-height:340px;overflow:auto;margin:0 0 10px;font:13px/1.6 ui-monospace,Menlo,monospace;color:var(--dim)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 36px;margin-top:20px}.facts div{color:var(--dim);font-size:14px}.facts b{display:block;color:var(--ink);font-size:28px;line-height:1.15;letter-spacing:-.02em}
+.bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+/* design system */
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.sw div{background:var(--card);border-radius:18px;overflow:hidden;font-size:14px;padding-bottom:12px}.sw i{display:block;height:64px;margin-bottom:10px}.sw b,.sw small{display:block;padding:0 14px}.sw small{color:var(--dim);overflow-wrap:anywhere}
+.part{background:var(--card);border-radius:22px;padding:18px 20px;margin-top:10px}.part iframe{width:100%;border:0;border-radius:16px;background:#000;margin-top:12px;display:block}
+.md{max-width:78ch}.md h1{display:none}.md h2{margin:34px 0 10px}.md h3{margin:22px 0 6px}.md p,.md li{color:var(--dim)}.md li b,.md p b{color:var(--ink)}.md p{margin:10px 0}.md ul,.md ol{padding-left:22px}.md li{margin:7px 0}.md .tb{overflow-x:auto;margin:14px 0;background:var(--card);border-radius:18px;padding:6px 18px}.md table{border-collapse:collapse;width:100%;font-size:15px}.md th,.md td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}.md tr:last-child td{border:0}.md code{font:13px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+#toast{position:fixed;z-index:60;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;transition:.25s;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 18px;pointer-events:none;max-width:calc(100vw - 32px)}#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<nav id="nav" aria-label="Hub"><div class="row"><b><img src="app/icon-192.png" alt="">SHP Design Hub</b></div><button id="pull" aria-label="Hide or show the menu" aria-expanded="true"></button></nav>
+<section id="demo" aria-label="Demo">
+  <div id="bar">
+    <div class="seg" id="ver" role="group" aria-label="Version"></div>
+    <label class="sel wide"><select id="size" aria-label="Screen size"></select></label>
+    <label class="sel wide"><select id="app" aria-label="App"><option value="home">Dashboard</option><option value="pitch">Fast Pitch</option><option value="recruit">Fast Recruit</option></select></label>
+    <button class="ib wide" id="two" aria-pressed="false" aria-label="Two versions side by side" title="Two versions side by side"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="7.5" height="14" rx="2"/><rect x="13.5" y="5" width="7.5" height="14" rx="2"/></svg></button>
+    <button class="ib wide" id="zo" aria-label="Zoom out" title="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+    <button class="ib wide" id="zi" aria-label="Zoom in" title="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+    <button class="b wide" id="stat"></button>
+  </div>
+  <div id="stage"><div id="fit"></div></div>
+</section>
+<main>
+  <section class="pg" id="tasks"></section><section class="pg" id="changes"></section><section class="pg" id="package"></section>
+  <section class="pg" id="design"></section><section class="pg" id="plans"></section><section class="pg" id="about"></section>
+</main>
+<div id="dim"></div><div id="pop" role="dialog" aria-modal="true"></div><div id="toast" role="status"></div>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ls = { g(k, d) { try { const v = JSON.parse(localStorage.getItem('shphub_' + k)); return v ?? d; } catch (e) { return d; } }, s(k, v) { try { localStorage.setItem('shphub_' + k, JSON.stringify(v)); } catch (e) {} } };
+const day = d => { const [y, m, n] = d.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, n).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const many = (n, a, b) => n + ' ' + (n === 1 ? a : b || a + 's');
+let D = null, TK = null, LOG = [], P = { person: '', plans: [] }, DB = null, MINE = {}, cur = '';
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); };
+async function copy(t) { try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } toast('Copied'); }
+
+/* ---- menu ---- */
+const PAGES = () => [['demo', 'Demo'], ['tasks', 'Tasks'], ['changes', 'Released and not'], ['package', P.person ? 'For ' + P.person : 'Next package'], ['design', 'Design system'], ['plans', 'Plans'], ['about', 'About']];
+function menu() {
+  $$('#nav .row button').forEach(b => b.remove()); const n = counts();
+  for (const [k, t] of PAGES()) { const b = document.createElement('button'); b.dataset.p = k; b.textContent = t; if (k === cur) b.setAttribute('aria-current', 'page');
+    const c = k === 'tasks' ? n.todo : k === 'changes' ? D.unreleased.length : 0; if (c) b.insertAdjacentHTML('beforeend', ' <span class="n">' + c + '</span>');
+    b.onclick = () => open(k); $('#nav .row').append(b); }
+}
+function open(k, keep) {
+  if (!PAGES().some(p => p[0] === k)) k = 'demo';
+  cur = k; ls.s('page', k); $$('.pg').forEach(p => p.classList.toggle('on', p.id === k)); $('#demo').classList.toggle('on', k === 'demo'); closePop();
+  if (!keep) scrollTo(0, 0); menu(); const b = $('#nav [aria-current]'); if (b) b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  if (k === 'demo') { if (!frames.length) build(); else size(); } if (k === 'design') design();
+  if (location.hash.slice(1) !== k) try { history.replaceState(null, '', '#' + k); } catch (e) {}
+}
+let byHand = ls.g('shut', false), lastY = 0;
+const shut = v => { document.body.classList.toggle('shut', v); $('#pull').setAttribute('aria-expanded', String(!v)); setTimeout(size, 380); };
+$('#pull').onclick = () => { byHand = !document.body.classList.contains('shut'); ls.s('shut', byHand); shut(byHand); };
+addEventListener('scroll', () => { if (cur === 'demo' || byHand) return; const y = Math.max(0, scrollY); if (Math.abs(y - lastY) < 12) return; document.body.classList.toggle('shut', y > lastY && y > 90); lastY = y; }, { passive: true });
+{ let y0 = null; const n = $('#pull'); n.addEventListener('pointerdown', e => { y0 = e.clientY; n.setPointerCapture(e.pointerId); });
+  n.addEventListener('pointerup', e => { const d = e.clientY - y0; y0 = null; if (Math.abs(d) > 14) { n.dataset.sk = 1; byHand = d < 0; ls.s('shut', byHand); shut(byHand); } });
+  n.addEventListener('click', e => { if (n.dataset.sk) { delete n.dataset.sk; e.stopImmediatePropagation(); } }, true); n.style.touchAction = 'none'; }
+
+/* ---- demo ---- */
+/* what the app sees on each device: page size, notch and home bar margins (top, right, bottom, left), and the device's own screen */
+const SIZES = [
+  { k: 'fill', t: 'Fill the window' },
+  { k: 'ip', t: 'iPhone', w: 393, h: 852, s: [59, 0, 34, 0], ua: 'i', kind: 'phone', scr: [393, 852], r: 55, isl: 1 },
+  { k: 'ipl', t: 'iPhone, sideways', w: 852, h: 393, s: [0, 59, 21, 59], ua: 'i', kind: 'phone', scr: [393, 852], r: 55, isl: 2 },
+  { k: 'duo', t: 'iPhone Duo, closed', w: 382, h: 678, s: [0, 0, 34, 0], ua: 'i', kind: 'phone', scr: [466, 678], r: 46, col: 84 },
+  { k: 'duol', t: 'iPhone Duo, open', w: 867, h: 669, s: [0, 0, 20, 0], ua: 'i', kind: 'tablet', scr: [466, 678], r: 40, col: 84 },
+  { k: 'duop', t: 'iPhone Duo, open upright', w: 669, h: 951, s: [62, 0, 20, 0], ua: 'i', kind: 'tablet', scr: [466, 678], r: 40 },
+  { k: 'pad', t: 'iPad, upright', w: 820, h: 1180, s: [24, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [820, 1180], r: 18 },
+  { k: 'padl', t: 'iPad, sideways', w: 1180, h: 820, s: [24, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [820, 1180], r: 18 },
+  { k: 'pro', t: 'iPad 13-inch, sideways', w: 1376, h: 1032, s: [24, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [1032, 1376], r: 18 },
+  { k: 'mac', t: 'Computer', w: 1440, h: 900, s: [0, 0, 0, 0], ua: '', kind: 'tablet', scr: [1440, 900], r: 8 }];
+const FILE = { home: 'index', pitch: 'pitch/index', recruit: 'recruit/index' }, narrow = () => innerWidth < 600;
+let S = { v: 'live', z: ls.g('size', navigator.maxTouchPoints > 1 ? 'fill' : 'padl'), two: false }, at = { app: 'home', go: '' }, frames = [], zoom = 1, lead = null;
+const VERS = () => [['live', 'Live', 'v' + D.live.v], ['next', 'Not released', D.next.n + ' of ' + D.unreleased.length + ' shown'], ['given', P.person ? 'Given to ' + P.person : 'Last package', 'v' + D.given.v]];
+const vname = k => VERS().find(v => v[0] === k);
+const SZ = () => SIZES.find(s => s.k === (narrow() ? 'fill' : S.z)) || SIZES[7];
+function url(v, p) { const q = p.app === 'home' ? '?pick' : ''; return 'app/' + FILE[p.app] + (v === 'live' ? '' : '.' + v) + '.html' + q + (p.go ? (p.app === 'pitch' ? '#go=' + p.go : p.go) : ''); }
+/* where a frame is, so another version opens on the same page */
+function where(f) { try { const w = f.contentWindow, p = w.location.pathname, a = /\/pitch\/index/.test(p) ? 'pitch' : /\/recruit\/index/.test(p) ? 'recruit' : /\/app\/index/.test(p) ? 'home' : ''; if (!a) return null;
+  let go = ''; if (a === 'pitch') { go = w.fpHere ? w.fpHere() : ''; if (go === 'home') go = ''; } if (a === 'recruit') go = w.location.hash; return { app: a, go }; } catch (e) { return null; } }
+function bar() {
+  $('#ver').innerHTML = VERS().map(([k, t, s]) => `<button data-v="${k}" aria-pressed="${k === S.v}">${E(t)}<small>${E(s)}</small></button>`).join('');
+  $$('#ver button').forEach(b => b.onclick = () => { if (S.v === b.dataset.v) return; keep(); S.v = b.dataset.v; bar(); build(); });
+  $('#size').innerHTML = SIZES.map(s => `<option value="${s.k}"${s.k === S.z ? ' selected' : ''}>${s.t}</option>`).join('');
+  $('#app').value = at.app; $('#two').setAttribute('aria-pressed', S.two); const n = D.unreleased.length;
+  $('#stat').textContent = S.v === 'live' ? 'Same as the live link' : S.v === 'next' ? n + ' not released' : many(D.since.filter(x => x.a.length).length, 'change') + ' behind live';
+}
+const keep = () => { const p = frames[0] && where((lead || frames[0]).el); if (p) at = p; };
+$('#size').onchange = e => { keep(); S.z = e.target.value; ls.s('size', S.z); zoom = 1; build(); };
+$('#app').onchange = e => { at = { app: e.target.value, go: '' }; build(); };
+$('#two').onclick = () => { keep(); S.two = !S.two; bar(); build(); };
+$('#zi').onclick = () => { zoom = Math.min(3, zoom * 1.3); size(); }; $('#zo').onclick = () => { zoom = Math.max(1, zoom / 1.3); size(); };
+function build() {
+  const z = SZ(), fill = z.k === 'fill'; $('#demo').classList.toggle('fill', fill); $('#fit').innerHTML = ''; frames = []; lead = null;
+  const vs = S.two && !narrow() ? [S.v, S.v === 'live' ? 'next' : 'live'] : [S.v];
+  for (const v of vs) {
+    const d = document.createElement('div'); d.className = 'dev'; d.innerHTML = `<p>${E(vname(v)[1])}${fill ? '' : ' · ' + z.w + ' × ' + z.h}</p><div class="bez"><div class="scr"></div></div>`; const sc = $('.scr', d);
+    const el = document.createElement('iframe'); el.title = vname(v)[1] + ' version'; el.allow = 'fullscreen; camera; gyroscope; accelerometer; autoplay; clipboard-write';
+    if (!fill) el.name = 'shpsim&sim=' + z.kind + '&ua=' + z.ua + '&scr=' + z.scr.join(',') + '&safe=' + z.s.join(','); el.src = url(v, at); sc.append(el);
+    if (z.isl) sc.insertAdjacentHTML('beforeend', '<div class="isl"></div>'); if (z.col) sc.insertAdjacentHTML('beforeend', '<div class="col"></div>'); if (z.s && z.s[2]) sc.insertAdjacentHTML('beforeend', '<div class="hb"></div>');
+    const f = { v, el, sc, d, was: JSON.stringify(at) }; frames.push(f); $('#fit').append(d);
+    el.addEventListener('load', () => { try { for (const n of ['pointerdown', 'wheel', 'keydown']) el.contentWindow.addEventListener(n, () => { lead = f; }, { capture: true, passive: true }); } catch (e) {} });
+  }
+  size();
+}
+function size() {
+  if (cur !== 'demo' || !frames.length) return; const z = SZ(), st = $('#stage'), fill = z.k === 'fill'; $('#zo').disabled = fill || zoom <= 1.001; $('#zi').disabled = fill || zoom > 2.9;
+  if (fill) { frames.forEach(f => Object.assign(f.el.style, { width: '100%', height: '100%', transform: '' })); return; }
+  const W = z.w + (z.col || 0), n = frames.length, k = Math.min(((st.clientWidth - 32 - 26 * (n - 1)) / n - 18) / W, (st.clientHeight - 68) / z.h, 1) * zoom;
+  for (const f of frames) {
+    Object.assign(f.sc.style, { width: W * k + 'px', height: z.h * k + 'px', borderRadius: z.r * k + 'px' }); f.sc.parentNode.style.borderRadius = z.r * k + 9 + 'px';
+    Object.assign(f.el.style, { width: z.w + 'px', height: z.h + 'px', transform: 'scale(' + k + ')' }); const i = $('.isl', f.sc), h = $('.hb', f.sc), c = $('.col', f.sc);
+    if (i) Object.assign(i.style, z.isl === 1 ? { width: 126 * k + 'px', height: 37 * k + 'px', left: (W - 126) / 2 * k + 'px', top: 11 * k + 'px' } : { width: 37 * k + 'px', height: 126 * k + 'px', left: 11 * k + 'px', top: (z.h - 126) / 2 * k + 'px' });
+    if (h) { const w = z.w < 700 ? 134 : 260; Object.assign(h.style, { width: w * k + 'px', height: 5 * k + 'px', left: (z.w - w) / 2 * k + 'px', bottom: 8 * k + 'px' }); }
+    if (c) Object.assign(c.style, { width: z.col * k + 'px', right: 0, top: 0, bottom: 0 });
+  }
+}
+new ResizeObserver(size).observe($('#stage'));
+let nar = narrow(); addEventListener('resize', () => { if (narrow() !== nar) { nar = narrow(); keep(); build(); } });
+/* side by side, the other screen follows the one you touched; the app list follows too */
+setInterval(() => {
+  if (cur !== 'demo' || !frames.length || document.hidden) return; const f = lead || frames[0], p = where(f.el); if (!p) return; if ($('#app').value !== p.app && document.activeElement !== $('#app')) $('#app').value = p.app;
+  const j = JSON.stringify(p); if (j === f.was) return; f.was = j; at = p;
+  for (const o of frames) if (o !== f) { o.was = j; const q = where(o.el); try { if (q && q.app === p.app && p.go) { if (JSON.stringify(q) !== j) o.el.contentWindow.location.hash = p.app === 'pitch' ? '#go=' + p.go : p.go; } else if (!q || JSON.stringify(q) !== j) o.el.src = url(o.v, p); } catch (e) { o.el.src = url(o.v, p); } }
+}, 700);
+function pop(h) { $('#pop').innerHTML = '<button class="ib x" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' + h; $('#pop .x').onclick = closePop; $('#pop').classList.add('on'); $('#dim').classList.add('on'); $$('#pop [data-p]').forEach(b => b.onclick = () => open(b.dataset.p)); $('#pop .x').focus({ preventScroll: true }); }
+function closePop() { $('#pop').classList.remove('on'); $('#dim').classList.remove('on'); }
+$('#dim').onclick = closePop; addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
+const missLine = () => many(D.missing.length, 'thing') + ' from the live link ' + (D.missing.length === 1 ? 'is' : 'are') + ' left out here to save space';
+$('#stat').onclick = () => {
+  const miss = `<p>${missLine()}, mostly long videos.</p><div class="bt"><button class="b" data-p="about">See what’s missing</button>`;
+  if (S.v === 'live') pop(`<h2>Live, v${E(D.live.v)}</h2><p>What reps get at the live link. Released ${day(D.live.d)}.</p>${miss}<button class="b" data-p="changes">Released</button></div>`);
+  else if (S.v === 'next') pop(`<h2>Not released</h2><p>The live app plus the changes that are built and waiting.</p><ul>${D.unreleased.map(u => `<li>${E(u.t)}${u.shown ? '' : '<small>Not in this demo</small>'}</li>`).join('')}</ul>${miss}<button class="b" data-p="changes">Details</button></div>`);
+  else pop(`<h2>${E(vname('given')[1])}, v${E(D.given.v)}</h2><p>The app as it was when the files were handed over on ${day(D.given.d)}. It does not say what has been loaded since.</p>${miss}<button class="b" data-p="package">What changed since</button></div>`);
+};
+
+/* ---- new on this page ---- */
+const strip = p => { const l = LOG.filter(x => x.p === p); if (!l.length) return ''; const [a, ...r] = l; return `<details class="new"><summary>New on this page<span class="tag">${day(a.d)}</span></summary><div class="first"><h3>${E(a.t)}</h3><p>${E(a.s)}</p></div>${r.length ? `<h3>Version history</h3><ul>${r.map(x => `<li><b>${E(x.t)}</b> ${day(x.d)}<br>${E(x.s)}</li>`).join('')}</ul>` : ''}</details>`; };
+
+/* ---- tasks: the state is worked out, never typed ---- */
+const NAMES = { todo: 'To do', built: 'Built, not released', live: 'Live, not checked on a device', done: 'Done' }, SHORT = { todo: 'To do', built: 'Not released', live: 'Check it', done: 'Done' };
+function all() {
+  const rel = {}, un = {}; D.since.forEach(x => { if (x.pr) rel[x.pr] = x; }); D.unreleased.forEach(x => un[x.pr] = x);
+  const own = Object.entries(MINE).filter(([, m]) => m.add && !m.gone).map(([id, m]) => ({ id, a: 'Added by you', t: m.t, mine: 1 }));
+  const known = new Set(TK.tasks.map(t => t.pr)), auto = D.unreleased.filter(u => !known.has(u.pr)).map(u => ({ id: 'pr' + u.pr, a: 'Built, waiting to go live', t: u.t, s: u.s, pr: u.pr, sim: 1, auto: 1 }));
+  /* something that was waiting here and is live now stays on the list until it is checked */
+  D.since.filter(x => x.pr >= TK.follow && x.a.length && !known.has(x.pr)).forEach(x => auto.push({ id: 'pr' + x.pr, a: 'Went live, waiting for your check', t: x.t, pr: x.pr, sim: 1, auto: 1 }));
+  return [...own, ...auto, ...TK.tasks].map(t => { const m = MINE[t.id] || {}, v = t.v || rel[t.pr]?.v || '', u = un[t.pr], is = v || t.hub; const st = m.ok || t.doc ? 'done' : is ? 'live' : u ? 'built' : 'todo'; return { ...t, m, v, st, u }; });
+}
+const counts = () => { const c = { todo: 0, built: 0, live: 0, done: 0 }; if (TK) all().forEach(t => c[t.st]++); return c; };
+let only = ls.g('only', 'todo');
+function proof(t) {
+  const o = []; if (t.v) o.push('Live since v' + t.v + '.'); else if (t.hub) o.push('In this hub since ' + day(t.hub) + '.'); else if (t.u) o.push('Pull request ' + t.pr + ', not released.' + (t.u.shown ? ' It is in the demo’s Not released version.' : ''));
+  if (t.doc) o.push(t.doc); if (t.sim && !/simulation/.test(t.s || '')) o.push('Tested in simulation, not on a real device.'); if (t.wait) o.push('Waits for company data, which this beta must not hold.');
+  if (t.m.ok) o.push('Checked by you ' + (t.m.ok.on === 'Done' ? '' : 'on ' + t.m.ok.on + ' ') + day(t.m.ok.d) + (t.m.ok.v ? ', v' + t.m.ok.v : '') + '.'); return o.join(' ');
+}
+function tasks() {
+  const L = all(), c = counts(), box = $('#tasks'), openIds = new Set($$('details.t[open]', box).map(d => d.dataset.id)), typed = $('#newt', box)?.value || '', act = document.activeElement;
+  if (act && box.contains(act) && act.matches('textarea')) return;   /* never redraw under someone typing */
+  const show = L.filter(t => !only || t.st === only).sort((a, b) => (b.p || 0) - (a.p || 0)), areas = [...new Set(['Added by you', 'Built, waiting to go live', 'Went live, waiting for your check', ...TK.areas])];
+  box.innerHTML = `<h1>Tasks</h1><p class="lead">Nothing shows done without proof: it is live, and you checked it on a real device.</p>${strip('tasks')}
+  <div class="cnt">${Object.keys(NAMES).map(k => `<button data-k="${k}" aria-pressed="${only === k}"><b>${c[k]}</b>${NAMES[k]}</button>`).join('')}</div>
+  <form class="add"><input id="newt" placeholder="Add a task" aria-label="Add a task" maxlength="200"><button class="b go">Add</button></form>${DB ? '' : '<p class="lead">Your checks and notes can’t be saved in this view. Open the hub on claude.ai while signed in.</p>'}
+  ${areas.map(a => { const r = show.filter(t => t.a === a); return r.length ? `<div class="sec"><h2>${E(a)}</h2><div class="rows">${r.map(row).join('')}</div></div>` : ''; }).join('') || '<p class="lead sec">Nothing here right now.</p>'}
+  <div class="sec"><h2>Left out, and why</h2><ul class="ls">${TK.skipped.map(s => `<li>${E(s.t)}<small>${E(s.s)}</small></li>`).join('')}</ul></div>`;
+  $('#newt').value = typed; $$('.cnt button', box).forEach(b => b.onclick = () => { only = only === b.dataset.k ? '' : b.dataset.k; ls.s('only', only); tasks(); });
+  $('.add', box).onsubmit = e => { e.preventDefault(); const t = $('#newt').value.trim(); if (!t) return; $('#newt').value = ''; only = 'todo'; save('own-' + Date.now().toString(36), { add: 1, t, at: today() }); };
+  $$('details.t', box).forEach(d => { if (openIds.has(d.dataset.id)) d.open = true; const id = d.dataset.id, t = L.find(x => x.id === id);
+    $$('[data-on]', d).forEach(b => b.onclick = () => save(id, { ...t.m, ok: { d: today(), on: b.dataset.on, v: b.dataset.on === 'Done' ? '' : D.live.v } }));
+    const u = $('[data-undo]', d); if (u) u.onclick = () => { const { ok, ...m } = t.m; save(id, m); }; const g = $('[data-gone]', d); if (g) g.onclick = () => save(id, { ...t.m, gone: 1 });
+    const n = $('textarea', d); if (n) n.onchange = () => save(id, { ...t.m, note: n.value.trim() }); });
+}
+function row(t) {
+  const can = t.st === 'live', plain = t.st === 'todo' && (t.mine || t.ask);
+  return `<details class="t" data-id="${E(t.id)}"><summary><span class="w">${E(t.t)}</span>${t.p && t.st === 'todo' ? '<span class="tag built">First</span>' : ''}<span class="tag ${t.st}">${t.wait ? 'Waits for ' + E(t.wait) : t.ask && t.st === 'todo' ? 'You' : SHORT[t.st]}</span></summary><div class="in">${t.s ? `<p>${E(t.s)}</p>` : ''}${proof(t) ? `<p>${E(proof(t))}</p>` : ''}
+  ${DB ? `<textarea rows="1" placeholder="Note" aria-label="Note">${E(t.m.note)}</textarea><div class="acts">${can ? ['iPad', 'iPhone', 'iPhone Duo', 'a computer'].map(o => `<button class="b" data-on="${o}">Works on ${o}</button>`).join('') : ''}${plain ? '<button class="b go" data-on="Done">Mark done</button>' : ''}${t.m.ok ? '<button class="b" data-undo>Undo</button>' : ''}${t.mine ? '<button class="b" data-gone>Remove</button>' : ''}</div>` : ''}</div></details>`;
+}
+async function save(id, m) { if (!DB) return toast('Can’t save in this view'); const was = MINE[id]; MINE[id] = m; tasks(); menu(); try { await DB.doc('hub/' + id).set(m); } catch (e) { if (was) MINE[id] = was; else delete MINE[id]; tasks(); menu(); toast('Not saved. Try again.'); } }
+async function connect() { try { DB = window.claude && await claude.use('db'); } catch (e) { DB = null; } if (!DB) return; tasks();
+  DB.collection('hub').onSnapshot(s => { MINE = {}; s.docs.forEach(d => MINE[d.id] = d.data()); tasks(); menu(); }, () => toast('Your checks could not be loaded')); }
+
+/* ---- released and not, next package ---- */
+const li = x => `<li><span>${E(x.t)}</span><span class="v">v${E(x.v)}</span><small>${day(x.d)} · ${x.a.join(', ')}</small></li>`;
+let more = false;
+function changes() {
+  const vis = D.since.filter(x => x.a.length), quiet = D.since.length - vis.length;
+  $('#changes').innerHTML = `<h1>${many(D.unreleased.length, 'change')} not released</h1><p class="lead">The live link runs v${E(D.live.v)}. ${D.next.n ? many(D.next.n, 'waiting change') + (D.next.n === 1 ? ' is' : ' are') + ' in the demo’s Not released version.' : 'Nothing waiting is in the demo.'}</p>${strip('changes')}
+  <div class="sec"><h2>Not released</h2>${D.unreleased.length ? `<ul class="ls">${D.unreleased.slice().reverse().map(u => `<li><span>${E(u.t)}</span><span class="tag ${u.shown ? 'built' : ''}">${u.shown ? 'In the demo' : 'Not in the demo'}</span><small>${E(u.shown ? u.s : u.why)}</small><small>${E([day(u.d), u.a.join(', '), 'Pull request ' + u.pr].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>` : '<p class="lead">Everything built is live.</p>'}</div>
+  <div class="sec"><h2>Released since ${day(D.given.d)}</h2><ul class="ls">${vis.slice(0, more ? 999 : 25).map(li).join('')}</ul>${more || vis.length <= 25 ? '' : `<div class="bt"><button class="b" id="mo">Show all ${vis.length}</button></div>`}${quiet ? `<p class="lead">${many(quiet, 'more update')} changed only tests, notes or this hub.</p>` : ''}</div>`;
+  const m = $('#mo'); if (m) m.onclick = () => { more = true; changes(); };
+}
+function pack() {
+  const vis = D.since.filter(x => x.a.length), who = P.person, G = ['Fast Pitch', 'Fast Recruit', 'Dashboard', 'Side bar and menus', 'Database'], F = D.files, N = { added: 'Added', changed: 'Changed', deleted: 'Deleted' };
+  const by = G.map(g => [g, vis.filter(x => x.a[0] === g)]).filter(g => g[1].length), text = by.map(([g, l]) => g + '\n' + l.map(x => '- ' + x.t + (x.a.length > 1 ? ' (also ' + x.a.slice(1).join(', ') + ')' : '') + ' [v' + x.v + ']').join('\n')).join('\n\n');
+  $('#package').innerHTML = `<h1>What to send ${who ? E(who) + ' ' : ''}next</h1><p class="lead">Everything that went live since the last package. This starts from what was handed over, not from what has been loaded.</p>${strip('package')}
+  <div class="facts"><div><b>v${E(D.given.v)}</b>handed over ${day(D.given.d)}</div><div><b>v${E(D.live.v)}</b>live now</div><div><b>${vis.length}</b>changes</div><div><b>${F.added.length + F.changed.length + F.deleted.length}</b>files</div></div>
+  <div class="bt"><button class="b go" id="ct">Copy the list</button><button class="b" id="cf">Copy the file names</button></div>
+  ${by.map(([g, l]) => `<div class="sec"><h2>${g} <span class="tag">${l.length}</span></h2><ul class="ls">${l.map(li).join('')}</ul></div>`).join('')}
+  <div class="sec"><h2>Files</h2>${Object.keys(N).map(k => `<details class="fx"><summary>${N[k]} <span class="tag">${F[k].length}</span></summary><pre>${E(F[k].join('\n'))}</pre></details>`).join('')}</div>
+  <div class="sec"><h2>Packages so far</h2><ul class="ls">${D.given.history.map(h => `<li><span>${E(h.apps.join(', '))}</span><span class="v">v${E(h.v)}</span><small>${day(h.date)}</small></li>`).join('')}</ul><p class="lead">When you share new files, tell Claude. The comparison and this list then start from that package.</p></div>`;
+  $('#ct').onclick = () => copy('Changes from v' + D.given.v + ' to v' + D.live.v + '\n\n' + text); $('#cf').onclick = () => copy(Object.keys(N).map(k => N[k] + '\n' + F[k].join('\n')).join('\n\n'));
+}
+
+/* ---- text with simple marks ---- */
+function md(t) {
+  const inl = s => E(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\(https?:[^)]*\)/g, '$1'), out = [], L = t.split('\n'); let i = 0;
+  const cells = l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+  while (i < L.length) { const l = L[i]; let m;
+    if (!l.trim()) { i++; continue; }
+    if (m = /^(#{1,4}) (.*)/.exec(l)) { const n = Math.min(3, m[1].length); out.push(`<h${n}>${inl(m[2])}</h${n}>`); i++; continue; }
+    if (/^\|/.test(l)) { const r = []; while (i < L.length && /^\|/.test(L[i])) r.push(cells(L[i++])); const b = r.filter((x, k) => !(k === 1 && x.every(c => /^:?-+:?$/.test(c)))); out.push('<div class="tb"><table>' + b.map((x, k) => '<tr>' + x.map(c => k ? `<td>${inl(c)}</td>` : `<th>${inl(c)}</th>`).join('') + '</tr>').join('') + '</table></div>'); continue; }
+    if (m = /^(-|\d+\.) /.exec(l)) { const o = m[1] !== '-', r = []; while (i < L.length && (/^(-|\d+\.) /.test(L[i]) || /^ {2,}\S/.test(L[i]) && r.length)) { if (/^(-|\d+\.) /.test(L[i])) r.push(L[i].replace(/^(-|\d+\.) /, '').replace(/^\[x\] /, '✓ ').replace(/^\[ \] /, '')); else r[r.length - 1] += ' ' + L[i].trim(); i++; } out.push(`<${o ? 'ol' : 'ul'}>${r.map(x => `<li>${inl(x)}</li>`).join('')}</${o ? 'ol' : 'ul'}>`); continue; }
+    const r = []; while (i < L.length && L[i].trim() && !/^(#|\||- |\d+\. )/.test(L[i])) r.push(L[i++]); if (!r.length) r.push(L[i++]); out.push(`<p>${inl(r.join(' '))}</p>`); }
+  return '<div class="md">' + out.join('') + '</div>';
+}
+let dsOn = false;
+async function design() {
+  if (dsOn) return; dsOn = true; const box = $('#design'); let j; try { j = await (await fetch('hub/design.json')).json(); } catch (e) { dsOn = false; box.innerHTML = '<h1>Design system</h1><p class="lead">It could not be loaded. Open this page again.</p>'; return; }
+  const base = location.href.replace(/[^/]*$/, '').replace(/[?#].*$/, ''), doc = p => `<!doctype html><meta charset="utf-8"><base href="${E(base)}"><style>${j.css}</style>` + p.html.replace(/<!doctype html>|<\/?html>|<\/?body>|<head>.*?<\/head>/gis, '');
+  box.innerHTML = `<h1>Design system</h1><p class="lead">The look and rules of the app, written from the running app on December 15.</p>${strip('design')}
+  <div class="bt"><button class="b" data-j="col">Colors</button><button class="b" data-j="par">Pieces</button><button class="b" data-j="rul">Rules</button><button class="b" data-j="cle">Clean-ups</button></div>
+  <div class="sec" id="col"><h2>Colors</h2><div class="sw">${j.tokens.color.tokens.map(c => `<div><i style="background:${E(c.value.dark)}"></i><b>${E(c.name)}</b><small>${E(c.value.dark)}</small></div>`).join('')}</div></div>
+  <div class="sec" id="par"><h2>Pieces</h2>${j.parts.map((p, i) => `<div class="part"><h3>${E(p.n.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/ (.)/g, m => m.toLowerCase()))}</h3><iframe data-i="${i}" title="${E(p.n)}" height="${/height=(\d+)/.exec(p.html)?.[1] || 220}" loading="lazy"></iframe><details><summary>How to use it</summary>${md(p.md)}</details></div>`).join('')}</div>
+  <div class="sec" id="rul"><h2>Rules</h2>${md(j.readme.replace(/^[\s\S]*?(?=## 1\.)/, ''))}</div><div class="sec" id="cle"><h2>Clean-ups</h2>${md(j.cleanups)}</div>`;
+  $$('iframe[data-i]', box).forEach(f => f.srcdoc = doc(j.parts[+f.dataset.i])); $$('[data-j]', box).forEach(b => b.onclick = () => { const y = $('#' + b.dataset.j).getBoundingClientRect().top + scrollY - 80; scrollTo({ top: y, behavior: 'smooth' }); });
+}
+function plans() { $('#plans').innerHTML = `<h1>Plans</h1>${strip('plans')}` + (P.plans.length ? P.plans.map(p => { const t = (/^# (.*)/m.exec(p.md) || [])[1] || p.k; return `<div class="sec"><h2>${E(t)}</h2>${md(p.md.replace(/^# .*\n/, ''))}</div>`; }).join('') : '<p class="lead">No plans in this copy.</p>'); }
+function about() {
+  const mb = b => b > 1e6 ? Math.round(b / 1e6) + ' MB' : 'under 1 MB';
+  $('#about').innerHTML = `<h1>What this demo leaves out</h1><p class="lead">A hub like this one holds 512 files and 256 MB, and the app is bigger than that. Everything below works on the live link.</p>${strip('about')}
+  <div class="sec"><ul class="ls">${D.missing.map(m => `<li><span>${E(m.t)}</span><span class="v">${many(m.n, 'file')}, ${mb(m.b)}</span><small>${E(m.s)}</small></li>`).join('')}</ul></div>
+  <div class="sec"><h2>Also different here</h2><ul class="ls"><li>No offline downloads and no notifications<small>The demo always needs a connection.</small></li><li>A practice account<small>You are signed in as a practice owner. Nothing you do in the demo reaches real accounts.</small></li><li>Device sizes are drawn, not real devices<small>Layout and margins match. Speed, memory and touch only show on the real thing.</small></li></ul></div>
+  <div class="sec"><h2>How it stays right</h2><ul class="ls"><li>Live is copied from GitHub<small>v${E(D.live.v)}, released ${day(D.live.d)}.${D.live.on && D.live.on !== D.live.v ? ' The live link was still showing v' + E(D.live.on) + ' when this was built.' : ''}</small></li><li>Not released is every open change that fits on top of it<small>A change moves to Released by itself once it is live and the hub is published again.</small></li><li>This list is worked out each time<small>By comparing the live app’s files with the ones here. Last built ${day(D.built)}.</small></li></ul></div>`;
+}
+(async () => {
+  const get = async (f, d) => { try { const r = await fetch('hub/' + f); if (!r.ok) throw 0; return await r.json(); } catch (e) { if (d === undefined) throw e; return d; } };
+  try { [D, TK, LOG, P] = await Promise.all([get('data.json'), get('tasks.json'), get('log.json', { log: [] }).then(l => l.log), get('private.json', P)]); }
+  catch (e) { $('#about').classList.add('on'); $('#about').innerHTML = '<h1>The hub could not load</h1><p class="lead">Check your connection, then open it again.</p>'; return; }
+  document.body.classList.toggle('shut', byHand); tasks(); changes(); pack(); plans(); about(); bar(); open(location.hash.slice(1) || ls.g('page', 'demo')); connect();
+})();
+}
+</script>
+</body>
+</html>

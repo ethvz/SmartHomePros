@@ -1,0 +1,361 @@
+#!/usr/bin/env python3
+"""Builds the "SHP Design Hub" artifact: Ethan's one place for the app (tools/hub/ is the hub's own page).
+
+  python3 tools/hub.py            build everything in _artifact/ (tools/artifact-sync.sh build runs this)
+  python3 tools/hub.py --quick    only the hub's own page, on top of the last build
+
+The demo shows the same app in three versions, all in one folder (app/), so pictures and videos are stored once:
+  live    exactly what is on GitHub's main, which is what the live link serves
+  next    main + every open pull request that merges cleanly: built, but not released
+  given   the version of the last package handed over for the company app (tools/hub/handoffs.json, newest first)
+Live keeps the plain file names. A file that is different in another version sits beside it as name.next.ext / name.given.ext, and
+the files that point to it are copied the same way, pointing to the copy.
+
+Everything the hub lists is worked out here from git and from the files, never typed by hand: what is released (and in which version),
+what is not, what changed since the last package, and what the artifact leaves out for space (every file of the live app that is
+not in the artifact, so a new gap shows up by itself).
+
+Private things never go in this public repo. They sit in git's shared folder on Ethan's Mac, shp-hub-private/ (person.txt: who gets the
+packages; *.md: plans), and are published in hub/private.json. A copy built elsewhere leaves the published one in place.
+"""
+import collections, json, os, re, shutil, subprocess, sys, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / '_artifact'
+SRC = ROOT / 'tools' / 'hub'
+WORK = Path(os.environ.get('SHPC_HUB_WORK') or Path.home() / '.shp-hub')   # the versions' files, kept between builds
+REPO = 'ethvz/SmartHomePros'
+LIVE_URL = 'https://ethvz.github.io/SmartHomePros/'
+TEXT = ('.html', '.js', '.css', '.json', '.webmanifest')
+PAGES = ('index.html', 'pitch/index.html', 'recruit/index.html')
+# written by the build from other files: when two changes both rewrote one, main's copy is taken and the build runs again
+BUILT = {'nav/ver.js', 'pitch/offline.json', 'recruit/index.html', 'recruit/sw.js', 'recruit/proto.json', 'sw.js', 'connect/whatsnew.js'}
+SERVED = re.compile(r'^(index\.html|dock\.js|sw\.js|manifest\.webmanifest|nav/|connect/|pitch/|recruit/|tools/(build|navstamp)\.py|tools/applock)')
+# never needed in the artifact: notes, server files and offline helpers (it has no offline mode)
+DROP = re.compile(r'(\.md|\.sql)$|^(pitch|recruit)/sw\.js$|^screens\.html$')
+SITE = 'connect/site/'   # the public recruiting site (signed-out people only; the artifact is always signed in): left out for the 512-file cap
+MB = 1024 * 1024
+
+
+def sh(*a, cwd=ROOT, env=None, check=True):
+    r = subprocess.run([str(x) for x in a], cwd=str(cwd), capture_output=True, text=True, env={**os.environ, **(env or {})})
+    if check and r.returncode: raise SystemExit('hub: %s failed\n%s' % (' '.join(map(str, a[:4])), (r.stdout + r.stderr)[-1500:]))
+    return r.stdout.strip() if check else r
+
+
+def git(*a, cwd=ROOT, check=True):
+    return sh('git', '-c', 'core.hooksPath=/dev/null', '-c', 'user.name=hub', '-c', 'user.email=hub@localhost', *a, cwd=cwd, check=check)
+
+
+def tree(name, rev):
+    """A clean copy of one version's files in WORK/<name>."""
+    d = WORK / name
+    if not (d / '.git').exists():
+        git('worktree', 'prune'); WORK.mkdir(parents=True, exist_ok=True)
+        git('worktree', 'add', '-f', '--detach', d, rev)
+    git('merge', '--abort', cwd=d, check=False)
+    git('reset', '-q', '--hard', cwd=d); git('checkout', '-q', '--detach', rev, cwd=d); git('clean', '-fdq', cwd=d)
+    return d
+
+
+def ver(rev):
+    m = re.search(r"SHP_VER = '([\d.]+)'", git('show', '%s:nav/ver.js' % rev, check=False).stdout)
+    return m and m.group(1)
+
+
+def fetch(u):
+    return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'hub-build'}), timeout=20).read().decode()
+
+
+# ---- what is different -------------------------------------------------------------------------------------------------------------
+AREAS = (('Fast Pitch', re.compile(r'^pitch/')), ('Fast Recruit', re.compile(r'^recruit/')),
+         ('Dashboard', re.compile(r'^(index\.html|connect/|dock\.js|sw\.js|manifest|[^/]+\.png$)')), ('Side bar and menus', re.compile(r'^nav/shpnav')),
+         ('Database', re.compile(r'^supabase')))
+NOISE = {'nav/ver.js', 'pitch/offline.json', 'recruit/sw.js', 'sw.js', 'recruit/proto.json', 'connect/whatsnew.js', 'connect/search.json'}
+
+
+def areas(files):
+    fs = [f for f in files if f not in NOISE and not f.endswith(('.md', '.sql')) or f.startswith('supabase')]
+    if 'recruit/src/index.src.html' not in fs and [f for f in fs if f.startswith('recruit/')] == ['recruit/index.html']: fs.remove('recruit/index.html')
+    n = 0; own = []
+    for f in fs:   # pages whose only change is the stamped number of a shared file do not count (told apart by the caller's file list)
+        for a, rx in AREAS:
+            if rx.search(f): own.append(a); break
+    c = collections.Counter(own)
+    return [a for a, _ in AREAS if c[a]]
+
+
+def real_files(base, head):
+    """Files that changed for real between two commits: a page whose only change is a ?v= number is left out."""
+    out = []
+    for ln in git('diff', '--numstat', '--no-renames', base, head).splitlines():
+        a, b, f = ln.split('\t')
+        if f in PAGES and a.isdigit() and int(a) + int(b) <= 8:
+            d = [l for l in git('diff', '-U0', base, head, '--', f).splitlines() if re.match(r'[+-](?![+-])', l)]
+            strip = lambda l: re.sub(r'\?v=[0-9A-Za-z]+', '', l[1:])
+            if sorted(strip(l) for l in d if l[0] == '+') == sorted(strip(l) for l in d if l[0] == '-'): continue
+        out.append(f)
+    return out
+
+
+def tidy(t):
+    t = re.sub(r'\s*\((?:#\d+|v[\d.]+)\)', '', t).strip()
+    return t[:1].upper() + t[1:]
+
+
+def history(base, head):
+    """Every change that went live between two versions, newest first."""
+    out = []
+    for rec in git('log', '--first-parent', '--format=%H%x1f%cs%x1f%s%x1f%b%x1e', '%s..%s' % (base, head)).split('\x1e'):
+        rec = rec.strip('\n')
+        if not rec: continue
+        h, day, s, body = rec.split('\x1f')
+        m = re.match(r'Merge pull request #(\d+)', s); n = m and int(m.group(1))
+        if m: s = next((l for l in body.splitlines() if l.strip()), s)
+        elif re.match(r'Merge ', s): continue
+        else:
+            m = re.search(r'\(#(\d+)\)\s*$', s); n = m and int(m.group(1))
+        fs = real_files(h + '^1', h); ar = areas(fs)
+        out.append({'t': tidy(s), 'd': day, 'pr': n, 'v': ver(h), 'a': ar, 'c': h[:8]})
+    return out
+
+
+def what_changed(body):
+    """The plain-English part of a pull request's text."""
+    m = re.search(r'^##+ *(?:What changed|What changes|Summary|What this does)[^\n]*\n(.*?)(?=^##+ |\Z)', body or '', re.S | re.M | re.I)
+    t = m.group(1) if m else re.sub(r'<!--.*?-->|^_Requested by.*?$|^🤖.*$|^##.*$|^---.*', '', body or '', flags=re.S if False else re.M)
+    t = re.sub(r'<!--.*?-->|^@/\S+|^_Generated.*$|^Version v[\d.]+\S*', '', t, flags=re.M); t = re.sub(r'\[([^\]]+)\]\([^)]*\)', r'\1', t).replace('**', '').replace('`', '')
+    t = re.sub(r'\s*\n\s*(?=[^-*\n])', ' ', t.strip())
+    t = ' '.join(re.sub(r'^\s*[-*] *', '', l) for l in t.splitlines()).strip()
+    if len(t) > 420: t = t[:420].rsplit('. ', 1)[0].rstrip('.') + '.'
+    return t
+
+
+# ---- the not-released version ------------------------------------------------------------------------------------------------------
+def build_next(live):
+    """main + every open pull request that merges cleanly. Returns (folder, list of changes)."""
+    try: prs = json.loads(fetch('https://api.github.com/repos/%s/pulls?state=open&per_page=100' % REPO))
+    except Exception as e: raise SystemExit('hub: could not read the open pull requests from GitHub (%s)' % e)
+    d = tree('next', live); out = []
+    for p in sorted(prs, key=lambda p: p['number']):
+        ref = 'origin/' + p['head']['ref']
+        git('fetch', '-q', 'origin', '+refs/heads/%s:refs/remotes/%s' % (p['head']['ref'], ref))
+        base = git('merge-base', live, ref); fs = real_files(base, ref); ar = areas(fs)
+        item = {'pr': p['number'], 't': tidy(p['title']), 's': what_changed(p.get('body')), 'd': p['updated_at'][:10], 'a': ar, 'draft': p['draft'], 'shown': False}
+        out.append(item)
+        if not ar:
+            off = {f for f in fs if SERVED.search(f)} & {'pitch/offline.json', 'sw.js', 'recruit/sw.js'}
+            item['why'] = 'It changes offline downloads, which the demo does not have.' if off else 'Nothing to see in the app: it changes tools or notes.'
+            if off: item['a'] = ['Offline downloads']
+            continue
+        r = git('merge', '--no-edit', '--no-ff', '-q', ref, cwd=d, check=False)
+        if r.returncode:
+            bad = git('diff', '--name-only', '--diff-filter=U', cwd=d).splitlines()
+            real = sorted(f for f in bad if SERVED.search(f) and f not in BUILT)   # (tests and notes that clash do not matter to the demo)
+            if not bad or real:
+                git('merge', '--abort', cwd=d, check=False); git('reset', '-q', '--hard', cwd=d)
+                item['why'] = 'Not in the demo: it changes the same lines as something newer (%s), so it has to be brought up to date first.' % ', '.join(real[:3])
+                continue
+            git('checkout', '--ours', '--', *bad, cwd=d); git('add', '-A', cwd=d); git('commit', '-q', '--no-edit', cwd=d)
+        item['shown'] = True
+    if any(i['shown'] for i in out):
+        sh(sys.executable, 'tools/build.py', cwd=d); sh(sys.executable, 'tools/navstamp.py', cwd=d)
+    return d, out
+
+
+# ---- one version's files -----------------------------------------------------------------------------------------------------------
+SAFE = re.compile(r'env\(\s*safe-area-inset-(top|right|bottom|left)\s*(,\s*[^()]*)?\)')
+SIMQ = "location.search+(/^shpsim/.test(window.name)?(location.search?'&':'?')+window.name.slice(7):'')"
+SIMJS = ("<script id=\"hubsim\">/* the hub's demo names its frame \"shpsim&sim=phone&ua=i&scr=393,852&safe=top,right,bottom,left\": the device the app should believe it is on */"
+         "try{(function(){var q=/^shpsim&.*ua=([ip]).*scr=(\\d+),(\\d+)/.exec(window.name),d=function(o,k,v){Object.defineProperty(o,k,{configurable:true,get:function(){return v}})};"
+         "if(q){d(navigator,'userAgent',q[1]=='i'?'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'"
+         ":'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15');d(navigator,'maxTouchPoints',5);d(navigator,'platform',q[1]=='i'?'iPhone':'MacIntel');d(screen,'width',+q[2]);d(screen,'height',+q[3])}"
+         "var m=/^shpsim&.*safe=([\\d.,]+)/.exec(window.name);if(m)m[1].split(',').forEach(function(v,i){document.documentElement.style.setProperty('--sim'+'trbl'[i],v+'px')})})()}catch(e){}</script>")
+
+
+def art(d, name, ref=None):
+    """tools/art.py's packed copy of one version, in WORK/art-<name>, ready to be framed at any device size."""
+    out = WORK / ('art-' + name)
+    env = {'SHPC_ROOT': str(d), 'SHPC_ART': str(out)}
+    if ref: env.update(SHPC_VAR=name, SHPC_REF=str(ref))
+    sh(sys.executable, ROOT / 'tools' / 'art.py', env=env)
+    for f in sorted(files(out), key=lambda f: f == 'pitch/index.html'):   # (Fast Pitch's page last: it joins files done before it)
+        p = out / f
+        if DROP.search(f) or f.startswith(SITE): p.unlink(); continue
+        if not f.endswith(('.html', '.css', '.js')): continue
+        s = o = p.read_text(encoding='utf-8')
+        s = SAFE.sub(lambda m: 'var(--sim%s,%s)' % (m.group(1)[0], m.group(0)), s)   # (a desktop browser reports no margins: the hub gives them)
+        if f == 'recruit/index.html': s = s.replace('new URLSearchParams(location.search)', 'new URLSearchParams(%s)' % SIMQ)
+        if f == 'dock.js': s = s.replace('/[?&]sim=/.test(location.search)', '(/^shpsim/.test(window.name)||/[?&]sim=/.test(location.search))')
+        if f == 'pitch/index.html': s = join(out, s)
+        if f in PAGES or f == 'recruit/social.html': s = re.sub(r'(<head>\s*(?:<meta charset=[^>]*>)?)', lambda m: m.group(1) + SIMJS, s, count=1)
+        if s != o: p.write_text(s, encoding='utf-8')
+    return out
+
+
+def join(out, s):
+    """Fast Pitch's upright layouts are 24 small files loaded one after the other: here one .css and one .js per layout (the artifact holds 512 files)."""
+    for k in ('pp', 'ipp'):
+        for rx, ext, tag in ((r'<link rel="stylesheet" href="%s/(\w+)\.css[^"]*">' % k, 'css', '<link rel="stylesheet" href="%s/all.css">'), (r'<script src="%s/(\w+)\.js[^"]*" defer></script>' % k, 'js', '<script src="%s/all.js" defer></script>')):
+            ns = re.findall(rx, s)
+            if len(ns) < 2: continue
+            ps = [out / 'pitch' / k / ('%s.%s' % (n, ext)) for n in ns]
+            (out / 'pitch' / k / ('all.' + ext)).write_text('\n;\n'.join(p.read_text(encoding='utf-8') for p in ps) if ext == 'js' else '\n'.join(p.read_text(encoding='utf-8') for p in ps), encoding='utf-8')
+            for p in ps: p.unlink()
+            it = iter(range(len(ns))); s = re.sub(rx, lambda m: tag % k if next(it) == 0 else '', s)
+    return s
+
+
+def files(d):
+    d = str(d)
+    for dp, _, fs in os.walk(d):
+        for f in fs:
+            if f != '.DS_Store': yield os.path.relpath(os.path.join(dp, f), d)
+
+
+# names put together while the app runs ('boards_' + page + '.json'): the whole family is copied, and the ending in the code changes
+FAMILY = (('recruit/boards_', '.json'), ('recruit/pv_', '.webp'))
+FAM_RX = re.compile(r"((?:boards_|pv_)' \+ [\w.]+(?:\('\.dc\.html', ''\))? \+ ')(\.(?:json|webp))")
+REF = re.compile(r'(?<![\w.\-])((?:\.{1,2}/)*(?:[\w\-]+/)*)([\w\-]+)(\\?\.)([a-z0-9]{2,11})(?![\w.])')
+
+
+NOTES = re.compile(r'(?:(?<=[\s;{}(),>])|^)/\*.*?\*/|<!--.*?-->|(?:(?<=\s)|^)//[^\n]*', re.S | re.M)   # (a file named in a comment does not make a copy needed)
+
+
+def variant(live, d, name, out):
+    """Adds one version to the artifact: only the files that differ from live's, under their own names. Returns (files added, warnings)."""
+    L, V = set(files(live)), set(files(d))
+    same = lambda f: f in L and os.path.getsize(live / f) == os.path.getsize(d / f) and (live / f).read_bytes() == (d / f).read_bytes()
+    diff = {f for f in V if not same(f)}
+    if not diff: return [], []
+    for pre, ext in FAMILY:
+        fam = {f for f in V if f.startswith(pre) and f.endswith(ext)}
+        if fam & diff: diff |= fam
+    new = {f for f in diff if f not in L and not (out / f).exists() and not f.endswith(TEXT)}   # a picture only this version has keeps its name
+    ren = {f: re.sub(r'(\.[^./]+)$', '.' + name + r'\1', f) for f in (diff - new) | set(PAGES)}
+    texts = {f: (d / f).read_text(encoding='utf-8') for f in V if f.endswith(TEXT)}
+    code = {f: NOTES.sub(' ', s) for f, s in texts.items()}
+    by = collections.defaultdict(list); hit = set()
+    def rewrite(f, s):
+        def sub(m):
+            base = m.group(2) + '.' + m.group(4)
+            if base not in by: return m.group(0)
+            for at in dict.fromkeys((os.path.dirname(f), '', 'pitch', 'recruit')):
+                t = os.path.normpath(os.path.join(at, m.group(1) + base))
+                if t in ren: hit.add(t); return m.group(1) + m.group(2) + m.group(3) + name + m.group(3) + m.group(4)
+            return m.group(0)
+        s = REF.sub(sub, s)
+        if f == 'recruit/index.html':
+            def fam(m):
+                k = 'recruit/' + m.group(1).split("'")[0]
+                mine = [x for x in ren if x.startswith(k)]
+                hit.update(mine); return m.group(1) + ('.' + name if mine else '') + m.group(2)
+            s = FAM_RX.sub(fam, s)
+        return s
+    while True:   # a file that points to a renamed one is a copy too, and so is what points to that
+        by.clear()
+        for f in ren: by[os.path.basename(f)].append(f)
+        more = {f for f, s in code.items() if f not in ren and rewrite(f, s) != s}
+        if not more: break
+        for f in more: ren[f] = re.sub(r'(\.[^./]+)$', '.' + name + r'\1', f)
+    hit.clear(); added = []
+    for f in sorted(new | set(ren)):
+        to = out / ren.get(f, f); to.parent.mkdir(parents=True, exist_ok=True)
+        if f in texts: to.write_text(rewrite(f, texts[f]), encoding='utf-8')
+        else: shutil.copyfile(d / f, to)
+        added.append(ren.get(f, f))
+    return added, sorted(f for f in ren if f not in hit)
+
+
+# ---- what the artifact leaves out --------------------------------------------------------------------------------------------------
+GAPS = (   # (which files, what they are, what you see instead); a file no line covers is listed by name
+    (r'^pitch/assets/vl/', 'Product commercials in Fast Pitch', 'The Video Library and the product pages show the still picture.'),
+    (r'^pitch/assets/oc/', 'Outdoor camera comparison clips', 'Compare shows a still frame of each clip.'),
+    (r'^pitch/assets/db/seasons', 'Doorbell seasons loop', 'The page shows a still picture.'),
+    (r'^pitch/assets/db/', 'Doorbell comparison clips', 'Compare shows a still frame of each clip.'),
+    (r'^recruit/vid_bg_', 'Extra shapes of the Opportunity background clips', 'Those sections play the nearest shape, cropped.'),
+    (r'^recruit/vid_', 'Fast Recruit’s full commercials', 'Their buttons open the YouTube link.'),
+    (r'^recruit/social_', 'Second copies of the recruiting stories', 'Nothing is missing on screen: the Dashboard’s copies are used.'),
+    (r'^connect/vcf/', 'Contact cards', 'Contacts shows Copy instead of saving the card.'),
+    (r'^connect/ocr/', 'The scanner that reads text from a photo', 'Scanning a card works on the live link only.'),
+    (r'^pitch/assets/ar/', 'Product files for Apple’s own AR viewer', 'Nothing is missing on screen: PreView draws the products itself.'),
+    (r'^nav/(comments|editmode)\.js$', 'Page feedback', 'Tapping a spot to leave feedback works on the live link only.'),
+    (r'^connect/site/', 'The public recruiting site people see before they sign in', 'You are always signed in here, so it never shows.'),
+)
+
+
+JOINED = re.compile(r'^pitch/i?pp/\w+\.(css|js)$')   # (in the artifact as one file each: join)
+
+
+def missing(tree_, art_):
+    have = set(files(art_)); packed = set()
+    for a in ('pitch', 'recruit'): packed |= {a + '/' + k for k in json.load(open(str(art_) + '.%s.packs.json' % a))}
+    served = {'index.html', 'dock.js', 'manifest.webmanifest'}
+    gone = collections.OrderedDict()
+    for f in git('ls-files', '-z', cwd=tree_).split('\0'):
+        if not (f in served or f.startswith(('pitch/', 'recruit/', 'connect/', 'nav/'))) or f.startswith('recruit/src/'): continue
+        if f in have or f in packed or DROP.search(f) or JOINED.search(f) or f.endswith('.nojekyll') or re.search(r' \d+\.[^.]+$', f): continue
+        g = next((g for g in GAPS if re.search(g[0], f)), None) or ('', 'Other files', 'Works on the live link only.')
+        e = gone.setdefault(g[1], {'t': g[1], 's': g[2], 'n': 0, 'b': 0, 'f': []})
+        e['n'] += 1; e['b'] += os.path.getsize(tree_ / f); e['f'].append(f)
+    return sorted(gone.values(), key=lambda e: -e['b'])
+
+
+# ---- the hub's own page ------------------------------------------------------------------------------------------------------------
+def page():
+    """tools/hub/ -> the artifact's root (index.html, hub/...)."""
+    (OUT / 'hub').mkdir(parents=True, exist_ok=True)
+    for f in files(SRC):
+        if f.endswith('handoffs.json'): continue
+        t = OUT / ('index.html' if f == 'index.html' else 'hub/' + f); t.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(SRC / f, t)
+    priv = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')) / 'shp-hub-private'
+    if priv.is_dir():
+        p = {'person': '', 'plans': []}
+        if (priv / 'person.txt').exists(): p['person'] = (priv / 'person.txt').read_text().strip()
+        for f in sorted(priv.glob('*.md')): p['plans'].append({'k': f.stem, 'md': f.read_text(encoding='utf-8')})
+        (OUT / 'hub' / 'private.json').write_text(json.dumps(p, ensure_ascii=False), encoding='utf-8')
+
+
+def main():
+    if '--quick' in sys.argv: page(); return
+    git('fetch', '-q', 'origin', 'main'); live = git('rev-parse', 'origin/main')
+    hand = json.load(open(SRC / 'handoffs.json'))['handoffs']; given = git('rev-parse', hand[0]['commit'])
+    warn = []
+    try:
+        on = re.search(r"SHP_VER = '([\d.]+)'", fetch(LIVE_URL + 'nav/ver.js')).group(1)
+        if on != ver(live): warn.append('the live link serves v%s while main is v%s (GitHub is still publishing, or it failed)' % (on, ver(live)))
+    except Exception: on = None; warn.append('could not reach the live link to compare its version')
+    tl = tree('live', live); tn, todo = build_next(live); tg = tree('given', given)
+    al = art(tl, 'live')
+    with ThreadPoolExecutor(2) as ex: an, ag = ex.map(lambda a: art(*a, al), ((tn, 'next'), (tg, 'given')))
+    if OUT.exists(): shutil.rmtree(OUT)
+    app = OUT / 'app'; shutil.copytree(al, app)
+    res = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')) / 'shp-artifact-resources.json'
+    if res.exists(): (app / 'connect' / 'res').mkdir(parents=True, exist_ok=True); shutil.copyfile(res, app / 'connect/res/resources.json')
+    count = {}
+    for name, d in (('next', an), ('given', ag)):
+        added, lost = variant(al, d, name, app); count[name] = len(added)
+        lost = [f for f in lost if f not in PAGES]
+        if lost: warn.append('%s: nothing points to the changed copy of %s' % (name, ', '.join(lost)))
+    page()
+    names = git('diff', '--name-status', '--no-renames', given, live, '--', 'index.html', 'dock.js', 'sw.js', 'manifest.webmanifest', 'nav', 'connect', 'pitch', 'recruit', 'supabase', 'port').splitlines()
+    data = {
+        'live': {'v': ver(live), 'c': live[:8], 'd': git('log', '-1', '--format=%cs', live), 'on': on},
+        'next': {'n': sum(i['shown'] for i in todo), 'has': count['next'] > 0},
+        'given': {'v': ver(given), 'c': given[:8], 'd': hand[0]['date'], 'history': hand},
+        'unreleased': todo,
+        'since': history(given, live),
+        'files': {k: [l.split('\t', 1)[1] for l in names if l[0] == c] for k, c in (('added', 'A'), ('changed', 'M'), ('deleted', 'D'))},
+        'missing': missing(tl, al),
+        'built': sh('date', '+%Y-%m-%dT%H:%M:%S%z'),
+    }
+    (OUT / 'hub' / 'data.json').write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    fs = list(files(OUT)); size = sum(os.path.getsize(OUT / f) for f in fs)
+    print('hub: live v%s, %d of %d not released shown, given v%s | %d files (next +%d, given +%d), %.1f MiB' % (ver(live), data['next']['n'], len(todo), ver(given), len(fs), count['next'], count['given'], size / MB))
+    for w in warn: print('note:', w)
+    if len(fs) > 512 or size > 256 * MB: raise SystemExit('hub: over the artifact cap (512 files, 256 MiB)')
+
+
+if __name__ == '__main__': main()

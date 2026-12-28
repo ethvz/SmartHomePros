@@ -3,15 +3,18 @@
 An artifact version holds at most 512 files, so both apps' images ship as bundles (tools/pack.py).
   python3 tools/art.py
 """
-import json, os, re, shutil, sys
+import hashlib, json, os, re, shutil, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from pack import transform, write_packs, IMG
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# tools/hub.py builds other versions of the app too: SHPC_ROOT = that version's files, SHPC_VAR = its short name, SHPC_REF = the live copy
+# already built (pictures that are the same there are read from the live copy's bundles, only the different ones go in a bundle of their own)
+ROOT = os.path.realpath(os.environ.get('SHPC_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+VAR, REF = os.environ.get('SHPC_VAR') or '', os.environ.get('SHPC_REF') or ''
 OUT = os.environ.get('SHPC_ART') or os.path.join(os.path.dirname(ROOT), 'shpc-art')
 SERVED = set('htm html css cjs js jsx mjs wasm csv cts geojson json map md mts ts tsx txt webmanifest xml avif gif ico jpeg jpg png svg webp otf ttf woff woff2 mp3 mp4 ogg wav webm pdf'.split())
 LANDING_KEEP = {'pitch/assets/home2.webp', 'pitch/assets/vl/imagine.webp', 'pitch/assets/icon-192.png', 'recruit/a_470ace19f4f41e262a08af30291d0034.webp', 'recruit/icon.png', 'connect/bg.webp'}
-PACK_MAX = 7_000_000
+PACK_MAX = 5_400_000
 # the SHP page's own pictures (connect/: background, announcements) ship as plain files
 LANDING_KEEP |= {os.path.relpath(_f, ROOT) for _f in __import__('glob').glob(os.path.join(ROOT, 'connect', '**', '*.*'), recursive=True) if ' 2.' not in os.path.basename(_f)}   # skip iCloud conflict copies
 # images that the iPhone-portrait stylesheets (pitch/pp/*.css) reference with url(): those files are not run through the
@@ -56,7 +59,7 @@ def split(groups, base):
     for g, fs in groups.items():
         part, size, n = [], 0, 1
         for f in sorted(fs):
-            sz = os.path.getsize(os.path.join(base, f)) * 4 // 3
+            sz = os.path.getsize(os.path.join(base, f))
             if part and size + sz > PACK_MAX:
                 out[g if n == 1 else '%s-%d' % (g, n)] = part; part, size, n = [], 0, n + 1
             part.append(f); size += sz
@@ -64,20 +67,40 @@ def split(groups, base):
     return out
 
 
+def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()[:20]
+
+
+# the artifact copy of Fast Recruit reads Fast Pitch's pictures out of the same binary bundles (its own reader expects the old text ones)
+RP_OLD = re.compile(r"packs\[p\] = packs\[p\] \|\| fetch\('\.\./pitch/packs/' \+ p \+ '\.json'\)\.then\(r => r\.json\(\)\);\s*const f = \(await packs\[p\]\)\.files\[k\]; if \(!f\) return u;\s*const bin = atob\(.*?return URL\.createObjectURL\(new Blob\(\[a\], \{ type: f\[0\] \}\)\);", re.S)
+RP_NEW = "packs[p] = packs[p] || PK_OPEN('../pitch/packs/' + p + '.jpg'); const f = (await packs[p])[k]; return f ? URL.createObjectURL(f) : u;"
+
+
 def app(name, prefix_js, prefix_re, groups, first, strip=()):
     base = os.path.join(ROOT, name)
     packed = {f for fs in groups.values() for f in fs}
+    shas, shared = {f: sha(os.path.join(base, f)) for f in packed}, {}
+    if REF:
+        live = json.load(open(REF + '.' + name + '.packs.json'))
+        shared = {f: live[f][0] for f in packed if live.get(f, [0, 0])[1] == shas[f]}
+        own = [f for f in packed if f not in shared]
+        groups = {VAR + ('-clips' if f.endswith('.mp4') else ''): [g for g in own if g.endswith('.mp4') == f.endswith('.mp4')] for f in own}
+    else:   # small groups travel together (fewer files; the artifact holds 512)
+        small = [g for g, fs in groups.items() if g not in first and not g.startswith('oppv') and sum(os.path.getsize(os.path.join(base, f)) for f in fs) < 1_500_000]
+        if len(small) > 1: groups['more'] = [f for g in small for f in groups.pop(g)]
     packs = split(groups, base)
-    pmap = {f: p for p, fs in packs.items() for f in fs}
-    first = [p for p in packs if p.split('-')[0] in first]
+    pmap = {**shared, **{f: p for p, fs in packs.items() for f in fs}}
+    first = [p for p in dict.fromkeys(pmap[f] for f in sorted(pmap)) if p.split('-')[0] in first + [VAR]]
     html = open(os.path.join(base, 'index.html'), encoding='utf-8').read()
     for s in strip:
         html = html.replace(s, '')
-    ver = str(int(os.path.getmtime(os.path.join(base, 'index.html'))))
+    if name == 'recruit' and RP_OLD.search(html): html = RP_OLD.sub(lambda m: RP_NEW, html)
+    assert "packs/' + p + '.json'" not in html, "Fast Recruit's reader of Fast Pitch's bundles changed: update RP_OLD in tools/art.py"
+    ver = hashlib.sha256(json.dumps(sorted(shas.items())).encode()).hexdigest()[:10]   # (the same pictures give the same page)
     html = transform(html, pmap, prefix_re, first, ver, prefix_js)
     os.makedirs(os.path.join(OUT, name), exist_ok=True)
     open(os.path.join(OUT, name, 'index.html'), 'w', encoding='utf-8').write(html)
     write_packs(base, packs, os.path.join(OUT, name, 'packs'))
+    json.dump({f: [pmap[f], shas[f]] for f in sorted(packed)}, open(OUT + '.' + name + '.packs.json', 'w'))
     if name == 'pitch':   # (Fast Recruit's Products pop-up shows Pitch's pictures: it finds them in Pitch's packs through this list)
         json.dump(pmap, open(os.path.join(OUT, name, 'packs', 'index.json'), 'w'), separators=(',', ':'))
     for f in files_under(base):
@@ -141,5 +164,5 @@ if __name__ == '__main__':
         if os.path.exists(os.path.join(ROOT, f)):
             copy(f)
     n = sum(1 for _ in files_under(OUT))
-    print('artifact files:', n, '(pitch packs %d, recruit packs %d)' % (np, nr))
-    assert n <= 512, 'too many files for one artifact version: %d, the cap is 512 (leave some out in ART_SKIP or pack them)' % n   # over the cap a publish is refused
+    print('app files:', n, '(pitch packs %d, recruit packs %d)' % (np, nr))
+    assert VAR or n <= 512, 'too many files for one artifact version: %d, the cap is 512 (leave some out in ART_SKIP or pack them)' % n   # over the cap a publish is refused

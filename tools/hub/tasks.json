@@ -1,0 +1,434 @@
+{
+ "about": "The hub's task list. A task never says it is done by itself: v = the version it shipped in, or pr = the pull request (the build looks up whether that is live and in which version), sim = tested in simulation, doc = nothing to try on a device (says where the proof is), hub = part of the hub itself. Done = live and checked on a real device by Ethan (kept in the artifact), or doc. wait = needs something first, ask = Ethan's to answer, p = 1 first. follow = from this pull request on, everything that goes live waits here for Ethan's check.",
+ "areas": [
+  "Waiting on you",
+  "Design system",
+  "Dashboard",
+  "Apps",
+  "Every size",
+  "First open",
+  "Release checks",
+  "The hub"
+ ],
+ "skipped": [
+  {
+   "t": "The rep list",
+   "s": "The app has People in Admin and no list of reps with sales numbers. The part that carries over, telling apart numbers that look alike, is in “Year to date against goal”."
+  },
+  {
+   "t": "Rep details",
+   "s": "There is no such screen here."
+  },
+  {
+   "t": "Candidate list and candidate details",
+   "s": "There is no such screen here."
+  },
+  {
+   "t": "Two design directions to choose from",
+   "s": "You already set the look of this app, so the list starts from it."
+  },
+  {
+   "t": "Review and approval steps",
+   "s": "You work on this alone. Your own check on a real device takes their place."
+  }
+ ],
+ "tasks": [
+  {
+   "id": "ds-audit",
+   "a": "Design system",
+   "t": "Write down the look the app already has",
+   "s": "Colors, type, spacing, corners, shadows, motion and the rules, taken from the running app.",
+   "doc": "Design system page, written from v12.14.6 on December 15."
+  },
+  {
+   "id": "ds-brand",
+   "a": "Design system",
+   "t": "Check it against Vivint’s official brand guide",
+   "s": "Logos, green, lime and type compared with the guide itself, not only with the app."
+  },
+  {
+   "id": "ds-parts",
+   "a": "Design system",
+   "t": "Library of the pieces every screen is built from",
+   "s": "Twelve pieces, each with its rules.",
+   "doc": "Design system page, twelve pieces."
+  },
+  {
+   "id": "ds-states",
+   "a": "Design system",
+   "t": "Show every state of every piece",
+   "s": "Normal, pressed, turned off, loading, empty and error."
+  },
+  {
+   "id": "ds-tokens",
+   "a": "Design system",
+   "t": "One shared list of colors and sizes in the code",
+   "s": "Each app still names its own, so a change has to be made in several places.",
+   "p": 1
+  },
+  {
+   "id": "ds-greys",
+   "a": "Design system",
+   "t": "Three dark greys instead of dozens",
+   "s": "About 45 near-black shades are in the code today."
+  },
+  {
+   "id": "ds-green",
+   "a": "Design system",
+   "t": "One Vivint green",
+   "s": "Four uses of other greens are left, counted December 28."
+  },
+  {
+   "id": "ds-red",
+   "a": "Design system",
+   "t": "One red for delete and errors",
+   "s": "Three different reds are left, counted December 28."
+  },
+  {
+   "id": "ds-weight",
+   "a": "Design system",
+   "t": "Drop the in-between text weight",
+   "s": "It draws bolder on the Dashboard than in the other apps. About 330 uses."
+  },
+  {
+   "id": "ds-sizes",
+   "a": "Design system",
+   "t": "A short list of text sizes",
+   "s": "85 sizes are in use. The design system asks for 13."
+  },
+  {
+   "id": "ds-corners",
+   "a": "Design system",
+   "t": "A short list of corner sizes",
+   "s": "48 are in use. The design system asks for 8."
+  },
+  {
+   "id": "ds-motion",
+   "a": "Design system",
+   "t": "Two motion curves everywhere",
+   "s": "34 are in use."
+  },
+  {
+   "id": "ds-ring",
+   "a": "Design system",
+   "t": "Light look: no thin ring around cards",
+   "s": "The Light Dashboard’s cards still have a fill and a ring, which breaks your rule."
+  },
+  {
+   "id": "ds-icons",
+   "a": "Design system",
+   "t": "One icon style, with a line icon for every tool",
+   "s": "Go through every icon in the three apps."
+  },
+  {
+   "id": "ds-proof",
+   "a": "Design system",
+   "t": "Build two real screens from the library only",
+   "s": "Proof that the library covers what a screen needs."
+  },
+  {
+   "id": "ds-grade",
+   "a": "Design system",
+   "t": "Grade every screen and set the order to fix them",
+   "s": "Each screen against the design system, worst first.",
+   "p": 1
+  },
+  {
+   "id": "ds-light",
+   "a": "Design system",
+   "t": "Decide on a light look for Fast Pitch and Fast Recruit",
+   "s": "Only the Dashboard has one. Your rule today is that the two apps stay dark.",
+   "ask": 1
+  },
+  {
+   "id": "ac-contrast",
+   "a": "Design system",
+   "t": "Text is dark or light enough to read everywhere",
+   "s": "The Light look’s small green text measures 3.4 to 1. The floor is 4.5 to 1.",
+   "p": 1
+  },
+  {
+   "id": "ac-touch",
+   "a": "Design system",
+   "t": "Every button is at least 44 points",
+   "s": "Measure every control on every screen."
+  },
+  {
+   "id": "ac-large",
+   "a": "Design system",
+   "t": "Larger text setting on iPhone and iPad",
+   "s": "See what the app does with it, then decide how far it follows."
+  },
+  {
+   "id": "dash-bar",
+   "a": "Dashboard",
+   "t": "Side bar you can arrange",
+   "s": "Hold an icon to reorder it or take it off. More brings it back.",
+   "v": "12.15.6",
+   "sim": 1
+  },
+  {
+   "id": "dash-widgets",
+   "a": "Dashboard",
+   "t": "Widgets you can add, remove and move",
+   "v": "12.15.6",
+   "sim": 1
+  },
+  {
+   "id": "dash-fit",
+   "a": "Dashboard",
+   "t": "Widgets, Contacts and Forum hold their words",
+   "s": "Checked in simulation only.",
+   "pr": 451,
+   "sim": 1
+  },
+  {
+   "id": "dash-todo",
+   "a": "Dashboard",
+   "t": "What to do today, first on the page",
+   "s": "Needs company data.",
+   "wait": "Pulse"
+  },
+  {
+   "id": "dash-goals",
+   "a": "Dashboard",
+   "t": "Year to date against goal",
+   "s": "The four numbers, each with one color, its exact name and what it covers. Needs company data.",
+   "wait": "Pulse"
+  },
+  {
+   "id": "dash-growth",
+   "a": "Dashboard",
+   "t": "Goal by date, and growth over last year",
+   "s": "Needs company data.",
+   "wait": "Pulse"
+  },
+  {
+   "id": "dash-empty",
+   "a": "Dashboard",
+   "t": "A number with no data stays hidden",
+   "s": "Never an empty bar or a zero that is not real. Needs company data.",
+   "wait": "Pulse"
+  },
+  {
+   "id": "dash-eye",
+   "a": "Dashboard",
+   "t": "An eye icon that explains each number"
+  },
+  {
+   "id": "dash-ring",
+   "a": "Dashboard",
+   "t": "Tapping a ring opens its details"
+  },
+  {
+   "id": "dash-counter",
+   "a": "Dashboard",
+   "t": "Door counter stays put when you switch apps",
+   "s": "Seen in simulation, never on a real iPad.",
+   "pr": 340,
+   "sim": 1
+  },
+  {
+   "id": "fp-compat",
+   "a": "Apps",
+   "t": "Fast Pitch: Compatibility for every brand",
+   "s": "Checked in simulation only.",
+   "pr": 466,
+   "sim": 1
+  },
+  {
+   "id": "fp-live",
+   "a": "Apps",
+   "t": "Fast Pitch: screenshot pages rebuilt from live pieces",
+   "s": "Checked in simulation only.",
+   "pr": 463,
+   "sim": 1
+  },
+  {
+   "id": "fp-hist",
+   "a": "Apps",
+   "t": "Fast Pitch: every product comparison on one page",
+   "s": "Checked in simulation only.",
+   "pr": 464,
+   "sim": 1
+  },
+  {
+   "id": "fp-memory",
+   "a": "Apps",
+   "t": "Fast Pitch: half the memory at launch",
+   "s": "The biggest problem in the field. Only real iPads can prove it.",
+   "pr": 469,
+   "sim": 1,
+   "p": 1
+  },
+  {
+   "id": "fr-phone",
+   "a": "Apps",
+   "t": "Fast Recruit: readable on iPhone without zooming",
+   "s": "Checked in simulation only.",
+   "v": "12.22.8",
+   "sim": 1
+  },
+  {
+   "id": "fr-products",
+   "a": "Apps",
+   "t": "Fast Recruit: products like Fast Pitch",
+   "s": "Checked in simulation only.",
+   "pr": 384,
+   "sim": 1
+  },
+  {
+   "id": "in-code",
+   "a": "Apps",
+   "t": "Sign in with an emailed code",
+   "s": "Checked in simulation only.",
+   "pr": 349,
+   "sim": 1
+  },
+  {
+   "id": "in-home",
+   "a": "Apps",
+   "t": "Sign-in asks for the Home Screen app first",
+   "s": "Never seen on a real device.",
+   "pr": 386,
+   "sim": 1
+  },
+  {
+   "id": "side-still",
+   "a": "Apps",
+   "t": "Side bar stays still when you pinch back",
+   "s": "Seen in simulation, never on a real iPad.",
+   "pr": 391,
+   "sim": 1
+  },
+  {
+   "id": "sz-iphone",
+   "a": "Every size",
+   "t": "Every screen on a real iPhone, upright and sideways"
+  },
+  {
+   "id": "sz-notch",
+   "a": "Every size",
+   "t": "Fast Pitch sideways on iPhone: keep the tiles clear of the notch",
+   "s": "In simulation the left tiles run under the camera cutout. Found while testing this hub."
+  },
+  {
+   "id": "sz-duo",
+   "a": "Every size",
+   "t": "Every screen on your iPhone Duo, closed and open",
+   "s": "Closed, open sideways, open upright.",
+   "p": 1
+  },
+  {
+   "id": "sz-ipad",
+   "a": "Every size",
+   "t": "Every screen on a real iPad, side bar open and hidden"
+  },
+  {
+   "id": "sz-split",
+   "a": "Every size",
+   "t": "Two apps side by side on iPad and Duo",
+   "s": "How each screen holds up in half a window."
+  },
+  {
+   "id": "sz-desktop",
+   "a": "Every size",
+   "t": "Every screen on a computer"
+  },
+  {
+   "id": "fo-welcome",
+   "a": "First open",
+   "t": "Welcome card the first time you sign in",
+   "v": "12.15.6",
+   "sim": 1
+  },
+  {
+   "id": "fo-tour",
+   "a": "First open",
+   "t": "A short walkthrough after a big update",
+   "s": "Propose it, build it, show it once."
+  },
+  {
+   "id": "rc-shots",
+   "a": "Release checks",
+   "t": "Every release compared screen by screen with what is live",
+   "s": "A screen that changed without being asked for stops the release.",
+   "doc": "Runs on every release: the screenshot check, the guards and the side bar check."
+  },
+  {
+   "id": "rc-breaks",
+   "a": "Release checks",
+   "t": "Every break you report stays fixed",
+   "s": "Each one gets its own check that runs before every release.",
+   "doc": "About 170 checks run before a release."
+  },
+  {
+   "id": "rc-all",
+   "a": "Release checks",
+   "t": "Try every section and tool, and log what does not work",
+   "s": "Each problem becomes its own task here.",
+   "p": 1
+  },
+  {
+   "id": "rc-look",
+   "a": "Release checks",
+   "t": "Design check before a release",
+   "s": "A look at each changed screen against the design system, not only for breaks."
+  },
+  {
+   "id": "hub-compare",
+   "a": "The hub",
+   "t": "Compare what is live, not released and handed over",
+   "hub": "2026-12-28",
+   "sim": 1
+  },
+  {
+   "id": "hub-sizes",
+   "a": "The hub",
+   "t": "Every screen size in the demo",
+   "hub": "2026-12-28",
+   "sim": 1
+  },
+  {
+   "id": "hub-missing",
+   "a": "The hub",
+   "t": "Say what the demo leaves out",
+   "hub": "2026-12-28",
+   "sim": 1
+  },
+  {
+   "id": "hub-one",
+   "a": "The hub",
+   "t": "Design system and plans in one place",
+   "hub": "2026-12-28",
+   "sim": 1
+  },
+  {
+   "id": "you-stories",
+   "a": "Waiting on you",
+   "t": "Confirm the story wording",
+   "s": "Promo amounts, Fast Start tiers, drug-screen steps, Constructors Race.",
+   "ask": 1
+  },
+  {
+   "id": "you-season",
+   "a": "Waiting on you",
+   "t": "The 2027 season calendar",
+   "ask": 1
+  },
+  {
+   "id": "you-photo",
+   "a": "Waiting on you",
+   "t": "A sharp photo of a rep knocking on a door",
+   "s": "For the Dashboard background.",
+   "ask": 1
+  },
+  {
+   "id": "you-hr",
+   "a": "Waiting on you",
+   "t": "HR contact details for Resources",
+   "ask": 1
+  }
+ ],
+ "follow": 470
+}

@@ -1,11 +1,12 @@
 """Pack form for the claude.ai artifact (an artifact version holds at most 512 files).
 
-Images are bundled into packs/<app>-<group>.json ({files: {path: [mime, base64]}}); a small loader injected at the top of
+Images are bundled into packs/<group>.jpg: 4 bytes (length of the list, little-endian), the list ({path: [start, length, mime]}) and
+then the pictures' bytes. The artifact serves only known file types, so the bundle carries a picture's ending. A small loader injected at the top of
 the page resolves every image URL the app sets (src, poster, inline style, innerHTML, fetch) to a blob URL from its bundle.
 Static <img src> in the page's markup waits in data-pk-src until its bundle has arrived. Videos, fonts, JSON, CSS and
 scripts stay as plain files. GitHub Pages serves the normal form, unpacked.
 """
-import base64, json, mimetypes, os, re
+import json, mimetypes, os, re
 
 LOADER = open(os.path.join(os.path.dirname(__file__), 'pack_loader.js')).read()
 IMG = ('.webp', '.png', '.jpg', '.jpeg', '.gif', '.svg')
@@ -39,8 +40,9 @@ def transform(html, packmap, prefix_re, first, ver, prefix_js):
 def write_packs(root, files_by_pack, outdir):
     os.makedirs(outdir, exist_ok=True)
     for p, fs in files_by_pack.items():
-        j = {'files': {}}
+        idx, body = {}, b''
         for f in fs:
             t = mimetypes.guess_type(f)[0] or ('image/webp' if f.endswith('.webp') else 'application/octet-stream')
-            j['files'][f] = [t, base64.b64encode(open(os.path.join(root, f), 'rb').read()).decode()]
-        json.dump(j, open(os.path.join(outdir, p + '.json'), 'w'), separators=(',', ':'))
+            b = open(os.path.join(root, f), 'rb').read(); idx[f] = [len(body), len(b), t]; body += b
+        h = json.dumps(idx, separators=(',', ':')).encode()
+        open(os.path.join(outdir, p + '.jpg'), 'wb').write(len(h).to_bytes(4, 'little') + h + body)

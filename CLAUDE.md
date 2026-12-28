@@ -158,8 +158,7 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   and the Admins column: owners only) unless Settings > Feedback is off (`shpc_fbpush` '0', synced); a tap opens Settings > Feedback
   (`shp:feedback`) or Notifications > Feedback (`shp:cm`).
 - `dock.js` - shared editor pill (Edit layout + Screens), draggable, shown to editors.
-- `screens.html` - device-size simulator for the dock's Screens button (gitignored; artifact-only, so Screens
-  404s on GitHub Pages - un-ignore it if wanted there).
+- `screens.html` - the older device-size simulator for the dock's Screens button (gitignored, local only; the SHP Design Hub's Demo replaced it in the artifact).
 - `sw.js` - offline cache for the SHP page only (bump `CACHE` when its FILES change). Each app has its own worker.
 - `connect/` - SHP page assets.
 - `connect/poc/` - accounts on the SHP page (on for everyone): no passwords (Ethan 2026-12-17): sign-up and every sign-in are the Vivint email + a 6-digit code emailed to that inbox (Supabase /otp then /verify, `SB.signUp` / `SB.signIn` / `verify`; guard `sign_in_is_vivint_email_and_a_code_no_passwords`; sender = a Gmail made for the app, ~500 emails a day; nobody is signed out automatically (Ethan 2026-12-20: no 3-day / 30-day rule, never add one unasked); only the server ending a sign-in signs a device out, never lost signal or a 5xx; sign-up asks name, phone, division Evolution /
@@ -260,14 +259,20 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   public, verify_jwt off; `?div=` adds that division's events) = the announcements' dates in `connect/cal-base.json` (there are no other built-in events) + events admins
   add in the app, minus ones removed there (rpc `shp_cal_feed`). After editing EVENTS in `index.html` run `python3 tools/ics.py`
   (writes cal-base.json and the old static `connect/shp.ics`).
-- `tools/art.py` - builds the packed copy published as the private claude.ai artifact "Smart Home Pros App" (titled from <title>)
-  (https://claude.ai/artifact/Te4syByxZ1wBLsGHmGYf63; images are bundled into packs/*.json). The owner wants every change
-  mirrored there: `tools/artifact-sync.sh` (a Stop hook in `.claude/settings.json`) blocks the end of a turn while the
-  artifact is out of date. Then: `bash tools/artifact-sync.sh build` (builds `_artifact/`, lists changed files), publish
-  those files with the Artifact tool (page `_artifact/index.html`, root `_artifact`), `bash tools/artifact-sync.sh mark`.
-  Resources there reads `connect/res/resources.json`, a copy of the `resources` table's text that `artifact-sync.sh build` takes from
-  `.git/shp-artifact-resources.json` (Ethan's Mac only, never in this public repo; made 2026-12-27, redo it when Resources changes).
-  Publish only changed files (the artifact keeps the rest and its stored layouts) and never pass `capabilities`.
+- `tools/hub.py` + `tools/hub/` - the private claude.ai artifact **"SHP Design Hub"** (was "Smart Home Pros";
+  https://claude.ai/artifact/Te4syByxZ1wBLsGHmGYf63): one page (`tools/hub/index.html`) with a Demo at every iPhone / Duo / iPad / computer size, Tasks,
+  Released and not, the next hand-over package, the design system, Plans and About (what is left out for space). The app sits in `app/` in three
+  versions: live (origin/main), not released (`*.next.*`: main + every open pull request that merges cleanly) and last package (`*.given.*`).
+  `tools/art.py` packs each one (pictures in `packs/*.jpg`; caps 512 files / 256 MiB, the build stops above them). hub.py works in `~/.shp-hub/`.
+  What shipped, what is waiting, what changed since the package and what is missing are worked out at each build: never type them in.
+  **When Ethan says he shared new files:** add an entry at the top of `tools/hub/handoffs.json` (commit, version, date), build, publish.
+  `tools/hub/tasks.json`: a task is live by its `pr` / `v`, done only by Ethan's own check in the hub (kept in the artifact's db, collection `hub`).
+  New hub features go at the top of `tools/hub/log.json`.
+  Private text (who the package went to, plans, Resources) comes from `.git/shp-hub-private/` and `.git/shp-artifact-resources.json` on Ethan's Mac:
+  never in this public repo, and publish from the Mac so it stays in.
+  The owner wants every change mirrored there: `tools/artifact-sync.sh` (a Stop hook in `.claude/settings.json`) blocks the end of a turn while it is
+  out of date. Then: `bash tools/artifact-sync.sh build` (about 40 s, lists changed files), publish those files, `bash tools/artifact-sync.sh mark`.
+  Publish only changed files and never pass `capabilities`.
 - `tools/house/` - Blender + bake pipeline for the 3D Home house.
 - `port/pulse/` - kit for moving the app onto Snowflake (built with Coco), one part at a time; the Dashboard first. Since 2026-12-11 it is its own
   app, "SmartHome Pros", in its own repo (D2H_PROS_APP) as its own SPCS service behind Snowflake/Okta sign-in, not inside Pulse (the Pulse tile still links out). The page goes over

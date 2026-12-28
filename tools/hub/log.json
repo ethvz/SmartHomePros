@@ -1,0 +1,47 @@
+{
+ "about": "What is new in the hub, newest first. p = the page it is on.",
+ "log": [
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "One demo, three versions",
+   "s": "Switch between what is live, what is not released and the last package handed over. You stay on the same page of the app."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Every screen size",
+   "s": "iPhone, iPhone Duo closed and open, iPad and computer, or fill the window."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "tasks",
+   "t": "The task list",
+   "s": "A task shows done only with proof: live, and checked by you on a real device."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "Released and not released",
+   "s": "Built from GitHub each time the hub is published, so it cannot fall behind by hand."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "package",
+   "t": "What to send next",
+   "s": "Everything that changed since the last package, with the list of files."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "design",
+   "t": "The design system moved in",
+   "s": "Rules, colors, pieces and clean-ups in one page."
+  },
+  {
+   "d": "2026-12-28",
+   "p": "plans",
+   "t": "The role tiers plan moved in",
+   "s": "Same text as the original."
+  }
+ ]
+}

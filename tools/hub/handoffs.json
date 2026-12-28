@@ -1,0 +1,6 @@
+{
+  "about": "Packages handed over for the company app, newest first. The first one is the hub's \"given\" version. To move it: add a line on top with the date, the version and the commit that was live when the package was made, then build.",
+  "handoffs": [
+    { "date": "2026-12-15", "v": "12.15.6", "commit": "95299c3", "apps": ["Fast Pitch", "Fast Recruit", "Dashboard"] }
+  ]
+}
