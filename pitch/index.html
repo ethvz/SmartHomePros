@@ -5365,7 +5365,8 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
    sensor, no old DSC 900 MHz, no smoke or CO. The cards never name the translator, its signals or how many: the tech
    handles that and customers are not charged for it (Ethan 2026-12-27). Our techs use the Alula RE524X
    (Ethan's head tech, 2026-12-27; replaces both): GE / Qolsys 319.5 and DSC 433 to 345, up to 128 sensors, one sensor brand per box (a dial;
-   manual 47-0014-00). Qolsys S sensors pass through it unencrypted (Alarm Grid). Never mark a sensor ok without a source. ===== */
+   manual 47-0014-00). Qolsys S sensors pass through it unencrypted (Alarm Grid). More GE / Qolsys 319.5 MHz sensors from
+   Alarm Grid's product pages (2026-12-27); the S / TX-E231 models share the case, so the picture, of the plain ones. Never mark a sensor ok without a source. ===== */
 { const ST={ok:'Compatible',tr:'Translator',hw:'Takeover module',no:'Not compatible'};
   const TY=[['d','Door and window','<path d="M6 21V4.5A1.5 1.5 0 0 1 7.500 3h9A1.500 1.500 0 0 1 18 4.500V21M3 21h18M14.500 12v.6"/>'],['m','Motion','<circle cx="13" cy="4.500" r="1.800"/><path d="M8 21l3-6-2.500-3 1-5 4 1.500 2 3 3 .5M13 15l2.500 6M7 12l1-3.500 1.500-1.500"/>'],['g','Glass break','<rect x="3.500" y="3.500" width="17" height="17" rx="2.500"/><path d="M12 12l-3-8.500M12 12l8.500-3M12 12l4 8.500M12 12l-8.500 3"/>']];
   /* id: type, name, brand, status, why (optional) */
@@ -5374,22 +5375,22 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
     vdw:['d','Door and window','Vivint','ok','Made for our panel.'],vmo:['m','Motion','Vivint','ok','Made for our panel.'],vgb:['g','Glass break','Vivint','ok','Made for our panel.'],
     s_dw10:['d','DW10','2GIG','ok'],s_dw20r:['d','DW20R recessed','2GIG','ok'],s_5816:['d','5816','Honeywell','ok'],
     s_ws4945:['d','WS4945','DSC','tr'],s_dw4975:['d','EV-DW4975 slim','DSC','tr'],s_dw4917:['d','EV-DW4917 recessed','DSC','tr'],
-    s_60362:['d','60-362N','GE / Interlogix','tr'],s_txe201:['d','TX-E201','GE / Interlogix','tr'],
+    s_60362:['d','60-362N','GE / Interlogix','tr'],s_txe201:['d','TX-E201','GE / Interlogix','tr'],s_txe231:['d','TX-E231','GE / Interlogix','tr'],s_nx458:['d','NX-458 recessed','GE / Interlogix','tr'],
     s_hwdw:['d','Wired contact','Any brand','hw'],
     s_5811:['d','5811 slim','Honeywell','ok','Same Honeywell 345 MHz signal as the 5816. Enroll it on loop 1.'],s_5800mini:['d','5800MINI','Honeywell','ok',HW],
-    s_iqmini:['d','IQ Mini','Qolsys','tr'],s_iqdws:['d','IQ Door S','Qolsys','tr'],
+    s_iqmini:['d','IQ Mini','Qolsys','tr'],s_iqminis:['d','IQ Mini S','Qolsys','tr'],s_iqdwst:['d','IQ Door','Qolsys','tr'],s_iqdws:['d','IQ Door S','Qolsys','tr'],s_iqrecs:['d','IQ Recessed S','Qolsys','tr'],
     s_covedw:['d','Door sensor','Cove','no','It only works with a Cove panel.'],
     s_dw10e:['d','DW10e','2GIG eSeries','no',E],s_sixct:['d','SiXCT','Honeywell / ADT','no',E],s_prosixct:['d','ProSiXCT','Honeywell Home','no',E],
     s_pg9303:['d','PG9303','DSC PowerG','no',E],s_pg9945:['d','PG9945','DSC PowerG','no',E],s_ringdw:['d','Contact sensor','Ring','no','It only works with a Ring base station.'],
     s_ssen:['d','Entry sensor','SimpliSafe','no','SimpliSafe says it cannot be used with other systems.'],s_xfdw:['d','Door sensor','Xfinity','no','Zigbee signal. Our panel does not use Zigbee.'],s_adtpdw:['d','Door sensor','ADT+','no',AP],s_adtpdwx:['d','Premium door','ADT+','no',AP],s_arlodw:['d','All-in-One','Arlo','no',AR],s_wyzedw:['d','Entry sensor','Wyze','no',WZ],s_abdw:['d','Mini door sensor','abode','no','It uses abode’s own signal.'],
     s_pir1:['m','PIR1','2GIG','ok'],s_ws4904p:['m','WS4904P','DSC','tr'],s_wls914:['m','WLS914','DSC','tr'],
-    s_60807:['m','60-807','GE / Interlogix','tr'],s_60511:['m','60-511','GE / Interlogix','tr'],
+    s_60807:['m','60-807','GE / Interlogix','tr'],s_60511:['m','60-511','GE / Interlogix','tr'],s_txe721:['m','TX-E721','GE / Interlogix','tr'],s_tx2810:['m','TX-2810 outdoor','GE / Interlogix','tr'],
     s_hwmo:['m','Wired motion','Honeywell','hw'],s_hwmo2:['m','Wired LC-100','DSC','hw'],
-    s_5800pir:['m','5800PIR','Honeywell','ok',HW],s_5898:['m','5898','Honeywell','ok',HW],s_iqmotion:['m','IQ Motion','Qolsys','tr'],
+    s_5800pir:['m','5800PIR','Honeywell','ok',HW],s_5898:['m','5898','Honeywell','ok',HW],s_iqmotion:['m','IQ Motion','Qolsys','tr'],s_iqmotions:['m','IQ Motion S','Qolsys','tr'],
     s_covemo:['m','Motion','Cove','no','It only works with a Cove panel.'],
     s_pir1e:['m','PIR1e','2GIG eSeries','no',E],s_sixpir:['m','SiXPIR','Honeywell / ADT','no',E],s_prosixpir:['m','ProSiXPIR','Honeywell Home','no',E],s_pg9914:['m','PG9914','DSC PowerG','no',E],
     s_ringmo:['m','Motion','Ring','no','It only works with a Ring base station.'],s_ssmo:['m','Motion','SimpliSafe','no','SimpliSafe says it cannot be used with other systems.'],s_xfmo:['m','Motion','Xfinity','no','Zigbee signal. Our panel does not use Zigbee.'],s_adtpmo:['m','Motion','ADT+','no',AP],s_arlomo:['m','All-in-One','Arlo','no',AR],s_wyzemo:['m','Motion','Wyze','no',WZ],s_abmo:['m','Motion','abode','no','It uses abode’s own signal.'],
-    s_gb1:['g','GB1','2GIG','ok'],s_5853:['g','5853','Honeywell','ok'],s_wls912l:['g','WLS912L','DSC','tr'],s_60873:['g','ShatterPro 60-873','GE / Interlogix','tr'],
+    s_gb1:['g','GB1','2GIG','ok'],s_5853:['g','5853','Honeywell','ok'],s_wls912l:['g','WLS912L','DSC','tr'],s_60873:['g','ShatterPro 60-873','GE / Interlogix','tr'],s_nx488:['g','ShatterPro NX-488','GE / Interlogix','tr'],
     s_hwgb:['g','Wired FG1625','Honeywell','hw'],s_hwgb2:['g','Wired AC-100','DSC','hw'],
     s_iqglass:['g','IQ Glass','Qolsys','tr'],s_iqglasss:['g','IQ Glass S','Qolsys','tr'],s_covegb:['g','Glass break','Cove','no','It only works with a Cove panel.'],
     s_adtpgb:['g','Glass break','ADT+','no',AP],s_gb1e:['g','GB1e','2GIG eSeries','no',E],s_sixgb:['g','SiXGB','Honeywell / ADT','no',E],s_prosixgb:['g','ProSiXGB','Honeywell Home','no',E],s_pg9922:['g','PG9922','DSC PowerG','no',E],
@@ -5398,7 +5399,7 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
   const NOTE='Compatibility is not guaranteed. Some providers encrypt their sensors, and some sensors may not pair even when they should.';
   const say=k=>{ const [,,,st,w]=S[k]; return st==='ok'?(w||WHY.ok):WHY[st]||w; };
   const V='vdw vmo vgb', G2='s_dw10 s_dw20r s_pir1 s_gb1', G2E=G2+' s_dw10e s_pir1e s_gb1e', HWH='s_hwdw s_hwmo s_hwgb', HWD='s_hwdw s_hwmo2 s_hwgb2', H58='s_5816 s_5811 s_5800mini s_5800pir s_5898 s_5853',
-    D4='s_ws4945 s_dw4975 s_dw4917 s_ws4904p s_wls914 s_wls912l', PG='s_pg9303 s_pg9945 s_pg9914 s_pg9922', SX='s_sixct s_sixpir s_sixgb', IQ='s_iqmini s_iqmotion s_iqglass', IQS='s_iqdws s_iqglasss', GE='s_60362 s_txe201 s_60807 s_60511 s_60873';
+    D4='s_ws4945 s_dw4975 s_dw4917 s_ws4904p s_wls914 s_wls912l', PG='s_pg9303 s_pg9945 s_pg9914 s_pg9922', SX='s_sixct s_sixpir s_sixgb', IQ='s_iqmini s_iqdwst s_iqmotion s_iqglass', IQS='s_iqminis s_iqdws s_iqrecs s_iqmotions s_iqglasss', GE='s_60362 s_txe201 s_txe231 s_nx458 s_60807 s_60511 s_txe721 s_tx2810 s_60873 s_nx488';
   /* brand, columns it takes on an upright iPhone, panels per row there, panels (id, name, the sensors that usually come with it), then its
      columns on a sideways (of 10) and an upright iPad (of 6) where that is not its number of panels. In this order every row comes out full */
   const B=[['Vivint',4,3,[['shp2','Smart Hub Pro 2',V],['p_smarthub','Smart Hub',V],['p_sky','Sky Control',V]]],
@@ -5415,7 +5416,7 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
     ['abode',1,1,[['p_abode','Keypad 2','s_abdw s_abmo']],1,2],
     ['Arlo',2,1,[['p_arlo','Keypad hub','s_arlodw s_arlomo']],1,2],
     ['Wyze',2,1,[['p_wyze','Keypad','s_wyzedw s_wyzemo']],1,2]];
-  const PIC={shp2:'cat/shp2_home',vdw:'cat/window',vmo:'cat/motion',vgb:'cat/glass',s_arlodw:'cmp/s_arlo',s_arlomo:'cmp/s_arlo'}, KS=Object.keys(ST), P={}; B.forEach(([b,,,l])=>l.forEach(([k,n,x])=>P[k]={b,n,x:x.split(' ')}));
+  const PIC={shp2:'cat/shp2_home',vdw:'cat/window',vmo:'cat/motion',vgb:'cat/glass',s_arlodw:'cmp/s_arlo',s_arlomo:'cmp/s_arlo',s_iqminis:'cmp/s_iqmini',s_iqmotions:'cmp/s_iqmotion',s_txe231:'cmp/s_txe201'}, KS=Object.keys(ST), P={}; B.forEach(([b,,,l])=>l.forEach(([k,n,x])=>P[k]={b,n,x:x.split(' ')}));
   const svg=(p,w=1.8)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const pic=k=>`<span class="cmp-i">${k==='s_60873'?svg(TY[2][2],1.2):`<img src="assets/${PIC[k]||'cmp/'+k}.webp?v=2" alt="" draggable="false">`}</span>`, dot='<i class="cmp-d"></i>';
   const tile=(k,sub=1)=>{ const [,n,b,st]=S[k]; return `<button class="cmp-t" data-cm="${k}" data-c="${st}">${pic(k)}<b>${n}</b>${sub?`<small>${b}</small>`:''}<em>${dot}${ST[st]}</em></button>`; };
@@ -7703,11 +7704,11 @@ html.pp .cmx-pc b,#stage.phl .cmx-pc b{font-size:26px}html.pp .cmx-pc p,#stage.p
   .cmx-win button.cmx-li:active,button.cmx-fb:active,.cmx-pg button:active{transform:none}.cmx-pc{transform:none}}
 </style>
 <link rel="stylesheet" href="pp/shell.css?v=32"><script src="pp/shell.js?v=13" defer></script>
-<link rel="stylesheet" href="pp/prodA.css?v=11"><script src="pp/prodA.js?v=5" defer></script>
-<link rel="stylesheet" href="pp/prodB.css?v=29"><script src="pp/prodB.js?v=8" defer></script>
-<link rel="stylesheet" href="pp/sales.css?v=5"><script src="pp/sales.js?v=1" defer></script>
-<link rel="stylesheet" href="pp/protect.css?v=5"><script src="pp/protect.js?v=2" defer></script>
-<link rel="stylesheet" href="pp/brand.css?v=5"><script src="pp/brand.js?v=1" defer></script>
+<link rel="stylesheet" href="pp/prodA.css?v=11"><script src="pp/prodA.js?v=6" defer></script>
+<link rel="stylesheet" href="pp/prodB.css?v=30"><script src="pp/prodB.js?v=9" defer></script>
+<link rel="stylesheet" href="pp/sales.css?v=6"><script src="pp/sales.js?v=2" defer></script>
+<link rel="stylesheet" href="pp/protect.css?v=6"><script src="pp/protect.js?v=3" defer></script>
+<link rel="stylesheet" href="pp/brand.css?v=6"><script src="pp/brand.js?v=2" defer></script>
 <!-- iPhone portrait top bar (after the pp files so it wins): the page eyebrow sits in the top-RIGHT corner, centred on the Vivint
      logo, right edge on the 28px content margin (x 572). Page headlines start below the bar, left edge on the logo wordmark (x 94).
      Stage px: the logo image (#barlogo content box) spans x 94-, y 29-60 (middle 44.5). -->
@@ -7746,11 +7747,11 @@ html.pp #p-monitoring .ppg[data-k=mon_hero]>.ppc.tx{left:var(--ppLx)!important}
 </style>
 <!-- iPad portrait layouts (html.ipp), one file per section group -->
 <link rel="stylesheet" href="ipp/shell.css?v=5"><script src="ipp/shell.js?v=6" defer></script>
-<link rel="stylesheet" href="ipp/brand.css?v=5"><script src="ipp/brand.js?v=1" defer></script>
-<link rel="stylesheet" href="ipp/prodA.css?v=5"><script src="ipp/prodA.js?v=3" defer></script>
-<link rel="stylesheet" href="ipp/prodB.css?v=10"><script src="ipp/prodB.js?v=3" defer></script>
-<link rel="stylesheet" href="ipp/protect.css?v=3"><script src="ipp/protect.js?v=1" defer></script>
-<link rel="stylesheet" href="ipp/sales.css?v=5"><script src="ipp/sales.js?v=1" defer></script>
+<link rel="stylesheet" href="ipp/brand.css?v=6"><script src="ipp/brand.js?v=2" defer></script>
+<link rel="stylesheet" href="ipp/prodA.css?v=5"><script src="ipp/prodA.js?v=4" defer></script>
+<link rel="stylesheet" href="ipp/prodB.css?v=11"><script src="ipp/prodB.js?v=4" defer></script>
+<link rel="stylesheet" href="ipp/protect.css?v=4"><script src="ipp/protect.js?v=2" defer></script>
+<link rel="stylesheet" href="ipp/sales.css?v=6"><script src="ipp/sales.js?v=2" defer></script>
 <style id="fpPress">
 /* every tappable thing answers: pressed states for the controls that had none. Transform / opacity only, one short ease-out. */
 :root{--fpP:.14s cubic-bezier(.22,1,.36,1)}
