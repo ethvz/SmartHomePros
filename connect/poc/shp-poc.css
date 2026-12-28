@@ -651,6 +651,8 @@ html.lt .pz-ier { border-top-color: rgba(14,18,22,.08); color: rgba(14,18,22,.7)
 .pz-fbm { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 12px; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.05); font-size: 13.5px; line-height: 1.35; }
 .pz-fbm dt { color: rgba(255,255,255,.5); } .pz-fbm dd { margin: 0; color: rgba(255,255,255,.88); overflow-wrap: anywhere; }
 .pz-fbt { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin: 4px 0 14px; }
+.pz-fbkf button { white-space: nowrap; }
+@media (max-width: 600px) { .pz-fbkf button { padding-left: 4px; padding-right: 4px; } }
 .pz-fbkf button i { font-style: normal; opacity: .75; font-weight: 500; margin-left: 2px; }
 .pz-fbl2 { display: flex; flex-direction: column; gap: 10px; min-height: 160px; }
 .pz-fbc { border-radius: 20px; background: rgba(255,255,255,.04); transition: background .25s; } .pz-fbc.on { background: rgba(255,255,255,.07); }
