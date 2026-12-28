@@ -400,3 +400,4 @@ html.lt .mc-trr { color: rgb(0,130,100); }
 /* desktop hover (nav/shpnav.js, mouse only): the card grows as one piece and its header row stays still inside it; each button grows on its own (Ethan 2026-12-16) */
 .mc-c, .pc-c { --shp-hover: grow; }
 .mc-h, .pc-h { --shp-hover: none; }
+.pc-lh h2.ask { color: #ff453a; } html.lt .pc-lh h2.ask { color: #c83228; }   /* Tap again to discard */
