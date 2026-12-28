@@ -70,8 +70,8 @@ The database enforces these rules too (row level security in `supabase.sql`), no
 
 ## Sample numbers
 
-FP+ (My FP+, watch list, team board) are sample numbers made up per person per day until Pulse / Snowflake is
-connected. Swap `stats()` in `shp-data.js` for the real source then.
+The FP+ widgets (My FP+, watch list, team board) left the live app Dec 28 2026; they are only in the Design Hub's Not published
+version. `stats()` still makes sample numbers per person per day until Pulse / Snowflake is connected. Swap `stats()` in `shp-data.js` for the real source then.
 
 ## Calendar
 

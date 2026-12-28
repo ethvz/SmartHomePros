@@ -88,7 +88,7 @@
   function load() {
     if (loading) return loading;
     loading = Promise.all([
-      fetch('connect/search.json?v=1').then(function (r) { return r.json(); }).catch(function () { return { items: [] }; }),
+      fetch('connect/search.json?v=2').then(function (r) { return r.json(); }).catch(function () { return { items: [] }; }),
       window.__contacts ? null : fetch('connect/contacts.json').then(function (r) { return r.json(); }).then(function (d) { window.__contacts = d.contacts || []; }).catch(function () {})
     ]).then(function (r) { build(r[0]); });
     return loading;
