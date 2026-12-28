@@ -165,7 +165,7 @@
 #stage.phl #p-home .ht .cl{font-size:20px!important;line-height:1.15}
 #stage.phl #allTiles .ht .cl,#stage.phl #allTiles .ht .tl-lb,#stage.phl #p-home .sm .cl{font-size:18px!important;letter-spacing:-.2px;white-space:nowrap;bottom:6%!important}
 #stage.phl #allTiles .ht.abs img.cp,#stage.phl #p-home .sm img.cp{height:50%;top:40%}
-#stage.phl #allTiles .ht:is([data-k=motion],[data-k=glass],[data-k=window],[data-k=water],[data-k=smokeco],[data-k=fire],[data-k=pendant],[data-k=fob],[data-k=chime]) .cl{font-size:14.5px!important;letter-spacing:-.3px}
+#stage.phl #allTiles .ht:is([data-k=motion],[data-k=glass],[data-k=window],[data-k=water],[data-k=smokeco],[data-k=fire],[data-k=pendant],[data-k=fob],[data-k=chime]) .cl{font-size:13px!important;letter-spacing:-.3px}
 #stage.phl #allTiles .ht[data-k=shp2]::after{font-size:16px}
 #stage.phl #allTiles .ht img.cp.big{height:64%!important;top:41%!important}
 #stage.phl #allTiles .ht[data-k=ocp]>img:not(.cp){height:84%!important;object-fit:contain!important}
@@ -201,6 +201,9 @@
 #stage.phl #p-hub .hbmodes.al .hbm{width:auto!important;min-width:76px;height:68px!important;padding:0 14px;font-size:18px;gap:5px}
 #stage.phl #p-hub .hbmodes.al .hbm .mic{width:24px;height:24px}
 #stage.phl #allTiles .ht:is([data-k=ocp],[data-k=dbcp],[data-k=icp],[data-k=ocspot],[data-k=lock],[data-k=garage]) .cl,#stage.phl #allTiles .ht[data-k=shp2]::after{font-size:20px!important}
+#stage.phl #allTiles .ht:is([data-k=dbcp],[data-k=icp]) .cl{font-size:17px!important}
+/* the category pages' tiles stay clear of the camera cutout too (the All grid: allGrid's lp) */
+#stage.phl #homeTrack .hcat{padding-left:calc(20.6px + var(--lpx,0px))!important;padding-right:calc(20.6px + var(--lpx,0px))!important}
 /* Spotlight tile: the whole product (cut-out) instead of the cropped photo */
 #stage.phl #allTiles .ht[data-k=ocspot]>img:not(.cp){display:none!important}
 #stage.phl #allTiles .ht[data-k=ocspot]>img.cp.ppalt{display:block!important;height:76%!important;top:44%!important;max-width:90%}

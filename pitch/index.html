@@ -3149,14 +3149,14 @@ function fit(){ const st=$('#stage'), sb=safeBox(), vw=sb.w, vh=sb.h; window.__f
      canvas 660 tall, so everything shows ~1.6x larger than the iPad layout fitted to the height; at least 1420 wide for the 1376 layouts */
   let bx=sb.x, bw=vw, LW=0, LH=0; if(phl){ bx=0; bw=innerWidth; const r=bw/vh; LW=Math.round(660*r); LH=660; if(LW<1420){ LW=1420; LH=Math.round(LW/r); } }
   const W=pp?600:ipp?1032:tablet?Math.round(Math.min(1600,Math.max(1376,1032*vw/vh))):phl?LW:1376, SH=pp?Math.round(600*vh/vw):ipp?Math.round(1032*vh/vw):phl?LH:tablet&&(['home','monitoring','prod','ocp','dbcp','hub','therm'].includes(pg)||pg==='sign'&&document.documentElement.classList.contains('shp-duo'))?Math.max(1032,Math.round(W*vh/vw)):1032;   /* the home page (tiles / 3D Home) on a landscape screen narrower than 4:3 beside the side bar (iPhone Duo): the stage grows taller instead of black bands above and below */
-  st.classList.toggle('phl',phl); st.classList.toggle('tallH',SH>1032&&!pp&&!ipp&&!phl); st.style.width=W+'px'; st.style.height=SH+'px'; st.style.setProperty('--H',SH+'px'); window.SH=SH; { const S2=Math.min(.96,(W/2-102)/616.5); st.style.setProperty('--S2',S2.toFixed(4)); st.style.setProperty('--SX',(W/2-742.5*S2).toFixed(1)+'px'); } st.style.setProperty('--gx',((W-1376)/2)+'px'); st.style.setProperty('--W',W+'px'); HW=W; if(window.homeLayout) homeLayout(); { const b=$('#bar'); if(b) st.style.setProperty('--barT',b.offsetTop+'px'); }
+  st.classList.toggle('phl',phl); st.classList.toggle('tallH',SH>1032&&!pp&&!ipp&&!phl); st.style.width=W+'px'; st.style.height=SH+'px'; st.style.setProperty('--H',SH+'px'); window.SH=SH; { const S2=Math.min(.96,(W/2-102)/616.5); st.style.setProperty('--S2',S2.toFixed(4)); st.style.setProperty('--SX',(W/2-742.5*S2).toFixed(1)+'px'); } st.style.setProperty('--gx',((W-1376)/2)+'px'); st.style.setProperty('--W',W+'px'); HW=W; window.HLP=phl?Math.ceil(sb.x/Math.min(bw/W,vh/SH)):0; st.style.setProperty('--lpx',HLP+'px'); if(window.homeLayout) homeLayout(); { const b=$('#bar'); if(b) st.style.setProperty('--barT',b.offsetTop+'px'); }
   const sc=Math.min(bw/W,vh/SH), Z=window.LYZ||{z:1,x:0,y:0}; st.style.setProperty('--sc',sc.toFixed(5)); { /* top band (iPads): pages with their headline at the top step down + shrink a touch (bottom stays put) to clear the status bar
      (--tbY0) or, with the side bar hidden, the show / Back / Vivint row (--tbY1). Stage px. */
     const t=window.__satPx||0, rt=Math.max(14,t+8), y0=t/sc, y1=Math.max(y0,(rt+58)/sc-66);
     st.style.setProperty('--tbY0',y0.toFixed(1)+'px'); st.style.setProperty('--tbS0',(1-y0/SH).toFixed(4));
     st.style.setProperty('--tbY1',y1.toFixed(1)+'px'); st.style.setProperty('--tbS1',(1-y1/SH).toFixed(4));
     st.style.setProperty('--ippTd',Math.max(96,Math.round((rt+54)/sc))+'px');   /* upright Duo: the product pages' top reserve, under the show / Back row and the Tiles | 3D Home menu on it (duoFix) */
-    { const y2=y1;   /* (Back sits right of the show button now, in the same row: no deeper step) */ st.style.setProperty('--tbY2',y2.toFixed(1)+'px'); st.style.setProperty('--tbS2',(1-y2/SH).toFixed(4)); }   /* (and the round Back button under the show button, when there is somewhere to go back to) */ requestAnimationFrame(()=>{ window.gtPlace&&gtPlace(); window.duoHome&&duoHome(); }); } st.style.setProperty('--fsat',((window.__satPx||0)/sc).toFixed(1)+'px'); window.LYB={sc,cx:bx+bw/2,cy:sb.y+vh/2}; st.style.setProperty('--lpx',phl?Math.ceil(sb.x/sc)+'px':'0px'); if(window.lpFloor) lpFloor(lps);
+    { const y2=y1;   /* (Back sits right of the show button now, in the same row: no deeper step) */ st.style.setProperty('--tbY2',y2.toFixed(1)+'px'); st.style.setProperty('--tbS2',(1-y2/SH).toFixed(4)); }   /* (and the round Back button under the show button, when there is somewhere to go back to) */ requestAnimationFrame(()=>{ window.gtPlace&&gtPlace(); window.duoHome&&duoHome(); }); } st.style.setProperty('--fsat',((window.__satPx||0)/sc).toFixed(1)+'px'); window.LYB={sc,cx:bx+bw/2,cy:sb.y+vh/2}; if(window.lpFloor) lpFloor(lps);
   st.style.left=(bx+bw/2+Z.x)+'px'; st.style.top=(sb.y+vh/2+Z.y)+'px'; st.style.transformOrigin='50% 50%'; st.style.transform=`translate(-50%,-50%) scale(${sc*Z.z})`;
   /* side bar hidden (iPads): the footer wordmark steps right of the bar's menu button in the bottom left corner (--fpLgL, stage px:
      viewport x 66; nav/shpnav.css puts the button on the wordmark's middle line) */
@@ -3957,9 +3957,10 @@ function hmGeo(){ const R=document.documentElement, st=$('#stage'), b=$('#bar'),
   if(fit){ const sc=+st.style.getPropertyValue('--sc')||1, y0=st.getBoundingClientRect().top, K=R.classList.contains('shp-duo-in')?1.4:1;   /* (K: the Duo's bigger menus, #bar.home --hmk) */
     T=Math.max(20,Math.round((hmRow().bottom-y0)/sc+14)); B=Math.min(bt,Math.round(SHv-12-44*K-12)); }   /* under the top row; above the category menu (12 from the bottom, 44 tall) */
   window.HMT=T; window.HMB=B; if(st){ st.style.setProperty('--hmT',T+'px'); st.style.setProperty('--hmB',B+'px'); } }
-function allGrid(Wt){ hmGeo(); const G=14, X0=20.6, Y0=window.HMT, Y1=window.HMB, top=Math.round((Y1-Y0)*0.40), cw=(Wt-2*G)/3, cx=[X0,X0+cw+G,X0+2*(cw+G)], half=(cw-G)/2, y2=Y0+top+G, rest=Y1-y2, P={};
-  P.ocp=[cx[0],Y0,cw,top]; P.dbcp=[cx[1],Y0,half,top]; P.icp=[cx[1]+half+G,Y0,half,top]; P.ocspot=[cx[2],Y0,cw,top];
-  const sh=(rest-2*G)/3, sw=(cw-2*G)/3; [['motion','glass','window'],['water','smokeco','fire'],['pendant','fob','chime']].forEach((r,ri)=>r.forEach((k,ci)=>P[k]=[cx[0]+ci*(sw+G),y2+ri*(sh+G),sw,sh]));
+function allGrid(Wt,lp=0){ hmGeo(); const G=14, X0=20.6+lp, cf=lp?1.12:1,   /* lp: an iPhone held sideways keeps the tiles clear of the camera cutout; its first column (three small sensor tiles across) is a little wider, so their names fit */
+   Y0=window.HMT, Y1=window.HMB, top=Math.round((Y1-Y0)*0.40), cw=(Wt-2*G-2*lp)/(2+cf), c1=cw*cf, cx=[X0,X0+c1+G,X0+c1+cw+2*G], half=(cw-G)/2, y2=Y0+top+G, rest=Y1-y2, P={};
+  P.ocp=[cx[0],Y0,c1,top]; P.dbcp=[cx[1],Y0,half,top]; P.icp=[cx[1]+half+G,Y0,half,top]; P.ocspot=[cx[2],Y0,cw,top];
+  const sh=(rest-2*G)/3, sw=(c1-2*G)/3; [['motion','glass','window'],['water','smokeco','fire'],['pendant','fob','chime']].forEach((r,ri)=>r.forEach((k,ci)=>P[k]=[cx[0]+ci*(sw+G),y2+ri*(sh+G),sw,sh]));
   const kh=Math.round(rest*0.43), hh=rest-G-kh; P.shp2=[cx[1],y2,cw,hh]; P.keypad=[cx[1],y2+hh+G,half,kh]; P.app=[cx[1]+half+G,y2+hh+G,half,kh];   /* hub a little shorter, Keypad + App taller */
   const rh=(rest-G)/2; P.lock=[cx[2],y2,half,rh]; P.garage=[cx[2]+half+G,y2,half,rh]; P.therm=[cx[2],y2+rh+G,half,rh]; P.plug=[cx[2]+half+G,y2+rh+G,half,rh];
   return tileClose(P,G); }
@@ -3975,7 +3976,7 @@ function tileClose(P,G){ const off=Object.keys(P).filter(tileOff); if(!off.lengt
     delete Q[h]; });
   return Q; }
 window.tileClose=tileClose;
-window.homeLayout=function(){ const P=allGrid(HW-41.2);
+window.homeLayout=function(){ const P=allGrid(HW-41.2,window.HLP||0);
   $$('#allTiles .ht[data-k]').forEach(el=>{ const r=P[el.dataset.k]; if(!r) return; const [x,y,w,h]=r; Object.assign(el.style,{left:x.toFixed(1)+'px',top:y.toFixed(1)+'px',width:w.toFixed(1)+'px',height:h.toFixed(1)+'px'}); });
   $$('#homeTrack .hcat').forEach(pn=>pn.style.left=(HW*HORD.indexOf(pn.dataset.c))+'px');
   if(typeof hcat!=='undefined') trackSet(HORD.indexOf(hcat),false); };
@@ -8819,5 +8820,5 @@ new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var v=ms[i].tar
 })();
 </script>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
-<link rel="stylesheet" href="lp/lp.css?v=17">
+<link rel="stylesheet" href="lp/lp.css?v=18">
 <link rel="stylesheet" href="rb/rb.css?v=5">

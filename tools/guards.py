@@ -53,6 +53,21 @@ def pitch_back_returns_to_the_product_you_left(page):
     return None
 
 
+@guard('iphone-landscape')
+def pitch_home_tiles_clear_the_notch_sideways(page):
+    """2026-12-28: on an iPhone held sideways Fast Pitch's home tiles ran 12px from the edge, under the camera cutout. Every tile of the
+    All grid and of the three category pages must start and end inside the safe margin, with its name inside the tile."""
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3000)
+    for c in ('all', 'sensors', 'smart', 'cams'):
+        page.evaluate("c => { if (c !== 'all') flipTo(c); }", c); page.wait_for_timeout(1000)
+        bad = page.evaluate("""c => { const box = c === 'all' ? document.getElementById('allTiles') : document.querySelector('#homeTrack .hcat[data-c=' + c + ']');
+          const ts = [...box.querySelectorAll('.ht[data-k]')].filter(t => t.offsetWidth); if (ts.length < 4) return 'no tiles'; const L = 50, R = innerWidth - 50;
+          for (const t of ts) { const r = t.getBoundingClientRect(); if (r.left < L || r.right > R) return t.dataset.k + ' runs from ' + Math.round(r.left) + ' to ' + Math.round(r.right);
+            const n = t.querySelector('.cl'); if (n && n.offsetWidth) { const g = document.createRange(); g.selectNodeContents(n); const q = g.getBoundingClientRect(); if (q.width && (q.left < r.left + 1 || q.right > r.right - 1)) return 'the name of ' + t.dataset.k + ' leaves its tile'; } } }""", c)
+        if bad: return f'{c}: {bad}'
+    return None
+
+
 # ---- (end of the 2026-12-28 Fast Pitch guards) ----
 
 @guard('ipad ipad-portrait iphone')
