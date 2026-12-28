@@ -2964,8 +2964,8 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   /* ---------- story viewer: one announcement at a time, full screen ----------
      the progress bar is a CSS animation (9 s); it pauses while held, zoomed or loading, and its end moves on */
   var st = $('.story'), stage = $('.stage', st), bars = $('.bars', st), pic = $('.pic', st), view = $('.view', st), sbg = $('.sbg', st), zb = $('.zb', st), oncal = $('.oncal', st);
-  var seq = [], cur = 0, held = false, loading = false, tok = 0, opener = null, zoomed = false;
-  function hold() { st.classList.toggle('paused', held || loading || zoomed); }
+  var seq = [], cur = 0, held = false, loading = false, tok = 0, opener = null, zoomed = false, reading = false;   /* (reading: a post longer than its card, or one you touched to read: it waits for you) */
+  function hold() { st.classList.toggle('paused', held || loading || zoomed || reading); }
   function runBar() { var b = $('b.run', bars); if (!b) return; b.classList.remove('run'); void b.offsetWidth; b.classList.add('run'); }
   var foot = $('.foot', st), cap = $('.cap', st), shr = $('.shr', st), edB = $('.foot .ed', st), rmB = $('.foot .rm', st), more = false, shareF = null;
   /* the row of buttons sits right under the picture (or the posted card); the picture is sized so the row and caption always fit,
@@ -2993,6 +2993,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
     crop($('.who .av', st), p); $('.who b', st).textContent = p.t;
     $('.who small', st).textContent = [p.db ? p.sub : when(p), few ? '' : (cur + 1) + ' of ' + seq.length].filter(Boolean).join(' · ');
     sbg.style.backgroundImage = small(p) ? 'url(' + small(p) + ')' : 'none';
+    reading = false;
     var tx = $('.stxt', st), photo = p.db ? (p.photos[0] && p.photos[0].u) : big(p), card = p.db && (!photo || more);
     tx.classList.remove('go'); tx.hidden = !card; pic.style.display = card ? 'none' : ''; zb.style.display = card ? 'none' : '';
     oncal.style.display = p.cal ? '' : 'none'; $('.pnote', st).style.display = p.part && !card ? '' : 'none';
@@ -3014,7 +3015,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
         (a.fromRole ? '<div class="by">' + esc(a.fromName + (a.audName ? ' · ' + a.audName : '')) + '</div>' : '');
       tx.scrollTop = 0;
       loading = false; hold(); if (!more) runBar(); void tx.offsetWidth; tx.classList.add('go'); markSeen(p);
-      requestAnimationFrame(function () { placeFoot(); foot.style.visibility = ''; }); return;
+      requestAnimationFrame(function () { placeFoot(); foot.style.visibility = ''; if (tx.scrollHeight > tx.clientHeight + 2) { reading = true; hold(); } }); return;
     }
     pic.classList.remove('go'); pic.style.opacity = '0'; loading = true; hold(); pic.alt = p.t; pic.src = photo;
     var go = function () { if (my !== tok) return; loading = false; hold(); runBar(); pic.style.setProperty('--dx', (dir || 0) * 34 + 'px'); pic.style.opacity = ''; void pic.offsetWidth; pic.classList.add('go'); placeFoot(); foot.style.visibility = ''; };
@@ -3038,7 +3039,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
     /* a built-in one is edited into a posted copy (same picture) that takes its place */
     if (window.shpcAnnEdit) shpcAnnEdit(p.db ? p.db : { title: p.t, body: '', stat: p.id, img: new URL(big(p), location.href).href }); });
   rmB.addEventListener('click', function () { var p = POSTS[seq[cur]]; if (!p) return; held = true; hold(); if (window.shpcAnnDel) shpcAnnDel(p.db ? p.db : { title: p.t, key: 'annr:' + p.id, id: p.id }, function (gone) { held = false; hold(); if (gone) closeStory(); }); });
-  $('.stxt', st).addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  $('.stxt', st).addEventListener('pointerdown', function (e) { e.stopPropagation(); reading = true; hold(); });
   bars.addEventListener('animationend', function (e) { if (e.target.classList.contains('run') && st.classList.contains('on')) next(); });
   function next() { more = false; if (cur < seq.length - 1) { cur++; render(1); } else closeStory(); }
   function prev() { more = false; if (cur > 0) { cur--; render(-1); } else runBar(); }
