@@ -6062,9 +6062,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       const [a, b] = z, L = Math.min(b - a, z[2] || (b - a));   // (a quarter of one screen, even when the gap skips placeholder sections)
       // iPhones: sections are taller than the screen, so a flick that starts inside one stops at its edge (nothing below the fold is
       // skipped unseen); the next flick, from the edge, changes sections
-      if (PHONE && from != null && Math.abs(v) > 0.4) { const near = 0.1 * H, at = sc.scrollTop;
-        if (v > 0 && from < a - near && at - a < 0.25 * L) return a;
-        if (v < 0 && from > b + near && b - at < 0.25 * L) return b; }
+      if (PHONE && from != null && Math.abs(v) > 0.4) { const near = 8 / (scale || 1);   // (8 screen pixels: resting that close to the edge counts as being at it)
+        if (v > 0 && from < a - near) return a;   // (however hard the flick: a section only a few lines taller than the screen counts too)
+        if (v < 0 && from > b + near) return b; }
       // a quick flick changes sections, or dragging about a quarter of the way; anything less springs back
       if (Math.abs(v) > 0.4) return v > 0 ? b : a;
       // (a mouse wheel on a computer: one or two notches are enough, not a quarter screen, and the wheel's own direction counts:

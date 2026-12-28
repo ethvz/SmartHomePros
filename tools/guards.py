@@ -3871,20 +3871,26 @@ def recruit_phone_section_jumps_land_on_their_section(page):
 def recruit_phone_flick_stops_at_the_end_of_a_long_section(page):
     """2026-12-22: with text at a readable size, iPhone sections are taller than the screen. One flick inside Keys to success went
     straight to Growth, so its last card was never seen. A flick that starts inside a long section must stop at that section's end
-    (its bottom at the bottom of the screen); the next flick, from the end, must go on to the next section."""
-    page.set_viewport_size({'width': 390, 'height': 660})   # (an iPhone in Safari, its bars showing)
-    page.goto(sweep.BASE + 'recruit/index.html?art#keys-to-success'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(3500)
-    return page.evaluate("""async () => { const s = document.getElementById('sec-matts-big-3'); if (!s) return 'no Keys section';
+    (its bottom at the bottom of the screen); the next flick, from the end, must go on to the next section.
+    2026-12-28: still skipped where the section was only a few lines taller than the screen (390x844), and on a hard flick."""
+    for w, h in ((390, 660), (390, 844), (844, 390)):   # (the first: an iPhone in Safari, its bars showing)
+        page.set_viewport_size({'width': w, 'height': h})
+        for hard in (0, 300, 700):
+            if (w, h, hard) != (390, 660, 0): page.goto(sweep.BASE + 'nav/ver.js'); page.evaluate("() => sessionStorage.clear()")   # (or it reopens where the last flick ended)
+            page.goto(sweep.BASE + 'recruit/index.html?art#keys-to-success'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(3500)
+            m = page.evaluate("""async hard => { const s = document.getElementById('sec-matts-big-3'); if (!s) return 'no Keys section';
       let q = s.parentElement; while (q && !/auto|scroll/.test(getComputedStyle(q).overflowY)) q = q.parentElement; if (!q) return 'no scroller';
       const k = q.getBoundingClientRect().height / q.clientHeight, wait = ms => new Promise(r => setTimeout(r, ms));
       const touch = (t, y) => { const e = new Event(t, { bubbles: true, cancelable: true }); e.touches = t === 'touchend' ? [] : [{ clientX: 195, clientY: y }]; s.dispatchEvent(e); };
-      const flick = async px => { touch('touchstart', 600); const y0 = q.scrollTop; for (let i = 1; i <= 8; i++) { q.scrollTop = y0 + px / k * i / 8; await new Promise(r => requestAnimationFrame(r)); } touch('touchend', 0); await wait(1800); };
+      const flick = async (px, n) => { touch('touchstart', 600); const y0 = q.scrollTop; for (let i = 1; i <= n; i++) { q.scrollTop = y0 + px / k * i / n; await new Promise(r => requestAnimationFrame(r)); } touch('touchend', 0); await wait(1800); };
       const r0 = s.getBoundingClientRect(); if (Math.abs(r0.top) > 4) return 'did not open on Keys (' + Math.round(r0.top) + ')';
-      const H = r0.height - innerHeight; if (H < 120) return 'Keys to success is no longer taller than the screen: point this guard at a longer section'; await flick(H * 0.6);
+      const H = r0.height - innerHeight; if (H < 16) return 'Keys to success is no longer taller than the screen: point this guard at a longer section'; await flick(hard ? Math.min(hard, H + innerHeight - 40) : Math.max(H * 0.6, 60), 8);
       const r1 = s.getBoundingClientRect(); if (r1.bottom < innerHeight - 6) return 'one flick skipped the end of the section (its bottom ended ' + Math.round(innerHeight - r1.bottom) + 'px up the screen)';
-      if (r1.top > -20) return 'the flick sprang back to the top';
-      await flick(150); const n = document.getElementById('sec-growth').getBoundingClientRect();
-      return Math.abs(n.top) > 6 ? 'a flick from the end of the section did not go on to the next one (' + Math.round(n.top) + 'px)' : null; }""")
+      if (r1.top > -Math.min(20, H / 2)) return 'the flick sprang back to the top';
+      if (r1.bottom > innerHeight + 6) await flick(150, 4);   // (a slow machine: the short flick ended before the end)
+      await flick(150, 4); const n = document.getElementById('sec-growth').getBoundingClientRect();
+      return Math.abs(n.top) > 6 ? 'a flick from the end of the section did not go on to the next one (' + Math.round(n.top) + 'px)' : null; }""", hard)
+            if m: return f'{w}x{h}, ' + (f'{hard}px flick' if hard else 'short flick') + ': ' + m
 
 
 @guard('iphone')
