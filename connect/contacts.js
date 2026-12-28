@@ -84,7 +84,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
       '<div class="mc-f" role="tablist" aria-label="Show"><i class="mc-th"></i>' +
         [['', 'All'], ['c', 'Call'], ['t', 'Text'], ['e', 'Email']].map(function (f) { return '<button type="button" role="tab" data-f="' + f[0] + '" aria-selected="' + (f[0] ? 'false' : 'true') + '">' + f[1] + '</button>'; }).join('') +
       '</div></div>' +
-    '<div class="mc-ls"><div class="mc-gr">' + DEPTS.map(cardHtml).join('') + '</div><p class="mc-no" hidden>No match</p>' +
+    '<div class="mc-ls"><div class="mc-gr">' + DEPTS.map(cardHtml).join('') + '</div><p class="mc-no" hidden>No matches</p>' +
     '<p class="mc-ft">Call numbers are call only. Text numbers are text only.</p></div></div>';
   document.body.appendChild(el);
   var $ = function (s) { return el.querySelector(s); };
@@ -809,7 +809,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     '<div class="pc-fl"><span>Emails</span><div class="cc-ls cc-mails"></div><button class="cc-addl" type="button" data-add="mail">' + svg('plus') + '<span>Add an email</span></button></div>' +
     '<label class="pc-fl"><span>Website</span><input name="w" type="url" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="300" placeholder="Optional"></label>' +
     '<button class="cc-vis" type="button" role="switch" aria-checked="true"><span><b>Show to everyone</b><small>Off: only admins see this team, in Edit</small></span><i></i></button>' +
-    '<p class="pc-err" role="alert" hidden></p><button class="pc-del" type="button">' + svg('trash') + '<span>Remove team</span></button>',
+    '<p class="pc-err" role="alert" hidden></p><button class="pc-del" type="button">' + svg('trash') + '<span>Delete team</span></button>',
     '<button class="pc-save" type="button">Save</button>');
   var CE = {}; ['n', 'd', 'p', 'w'].forEach(function (k) { CE[k] = ce.querySelector('[name="' + k + '"]'); });
   var nums = ce.querySelector('.cc-nums'), mails = ce.querySelector('.cc-mails'), ceSaveB = ce.querySelector('.pc-save'), ceDel = ce.querySelector('.pc-del');
@@ -842,7 +842,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     if (d) { d.c.forEach(function (p) { addNum(showPh(p), 'c'); }); d.t.forEach(function (p) { addNum(showPh(p), 't'); }); d.e.forEach(function (m) { addMail(m); }); }
     if (!nums.children.length) addNum('', 'c'); if (!mails.children.length) addMail(''); visSet(d ? d.x : 0);
     var ttl = d ? d.n : 'New team'; ce.querySelector('h2').textContent = ttl; ce.setAttribute('aria-label', ttl);
-    ceDel.hidden = !d; ceArm = 0; ceDel.classList.remove('arm'); ceDel.querySelector('span').textContent = 'Remove team'; ceErr('');
+    ceDel.hidden = !d; ceArm = 0; ceDel.classList.remove('arm'); ceDel.querySelector('span').textContent = 'Delete team'; ceErr('');
     ceBase = ceRaw(); ceAsk = 0; pcLay(ce);
   }
   /* a team with changes not saved yet: leaving asks once, in the title (true = stay) */
@@ -881,14 +881,14 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   });
   ceDel.addEventListener('click', function () {
     if (!ceF || ceBusy) return; var b = ceDel, D = window.SHPData;
-    if (!ceArm) { ceArm = 1; b.classList.add('arm'); b.querySelector('span').textContent = 'Tap again to delete it for everyone'; clearTimeout(b._t);
-      b._t = setTimeout(function () { ceArm = 0; b.classList.remove('arm'); b.querySelector('span').textContent = 'Remove team'; }, 3000); return; }
+    if (!ceArm) { ceArm = 1; b.classList.add('arm'); b.querySelector('span').textContent = 'Tap again to delete'; clearTimeout(b._t);
+      b._t = setTimeout(function () { ceArm = 0; b.classList.remove('arm'); b.querySelector('span').textContent = 'Delete team'; }, 3000); return; }
     var old = ALLD.filter(function (x) { return x.f === ceF; })[0]; if (!old || !D || !D.ccTrash) return;
     var row = { id: old.f, data: dataOf(old), ord: old.o, hidden: false, del: Date.now() };
     ceBusySet(1); clearTimeout(b._t);
     /* to Recently deleted: restorable for 30 days, then erased (the nightly clean-up, supabase/recently-deleted.sql) */
     D.ccTrash(row, true).then(function () { rowsPut([row]); build(); corpRender(true); pcLay(null); toast('Deleted · in Recently deleted for 30 days'); },
-      function (e) { ceErr(D.say(e, 'Couldn’t remove it')); }).then(function () { ceBusySet(0); ceArm = 0; b.classList.remove('arm'); b.querySelector('span').textContent = 'Remove team'; });
+      function (e) { ceErr(D.say(e, 'Couldn’t delete it')); }).then(function () { ceBusySet(0); ceArm = 0; b.classList.remove('arm'); b.querySelector('span').textContent = 'Delete team'; });
   });
   ce.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); var all = [].slice.call(ce.querySelectorAll('input, textarea')), i = all.indexOf(e.target); if (all[i + 1]) all[i + 1].focus(); else e.target.blur(); } });
 

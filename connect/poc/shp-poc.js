@@ -371,14 +371,14 @@
       function (x) { if (window.__annArc) __annArc(p.id, !on); toast(D.say(x, 'Couldn’t ' + (on ? 'hide' : 'unhide') + ' it')); });
   };
   window.shpcAnnDel = function (a, done) {
-    var s = sheet('Remove announcement', '<p class="pz-note" style="margin-top:0">“' + esc(a.title) + '” will be removed for everyone. You can restore it from Recently deleted for 30 days.</p><p class="pz-err" role="alert"></p>' +
-      '<div class="pz-nfr" style="gap:10px"><button type="button" class="pz-alt" data-no style="flex:1">Keep it</button><button type="button" class="pz-go2 red" data-yes style="flex:1">Remove</button></div>', 'sm');
+    var s = sheet('Delete announcement', '<p class="pz-note" style="margin-top:0">“' + esc(a.title) + '” will be deleted for everyone. You can restore it from Recently deleted for 30 days.</p><p class="pz-err" role="alert"></p>' +
+      '<div class="pz-nfr" style="gap:10px"><button type="button" class="pz-alt" data-no style="flex:1">Keep it</button><button type="button" class="pz-go2 red" data-yes style="flex:1">Delete</button></div>', 'sm');
     var fin = false, end = function (g) { if (fin) return; fin = true; if (done) done(g); };
     $('[data-no]', s).addEventListener('click', function () { closeSheet(s); end(false); });
-    $('[data-yes]', s).addEventListener('click', function () { var b = this; if (b.getAttribute('aria-busy')) return; b.setAttribute('aria-busy', 'true'); b.textContent = 'Removing…';
+    $('[data-yes]', s).addEventListener('click', function () { var b = this; if (b.getAttribute('aria-busy')) return; b.setAttribute('aria-busy', 'true'); b.textContent = 'Deleting…';
       (a.key ? D.calRemove({ key: a.key }).then(function () { closeSheet(s); end(true); if (window.__annRem) __annRem(a.id, true); return calLoad(); })
         : D.removeAnn(a.id).then(function () { closeSheet(s); end(true); return reload(); })).then(function () { toast('Deleted · in Recently deleted', 'Undo', function () { shpcAnnRestore(a.key ? { key: a.key, sid: a.id } : { id: a.id }); }); },
-        function (x) { b.removeAttribute('aria-busy'); b.textContent = 'Remove'; var e = $('.pz-err', s); e.textContent = D.say(x, 'Couldn’t remove it'); e.classList.add('on'); }); });
+        function (x) { b.removeAttribute('aria-busy'); b.textContent = 'Delete'; var e = $('.pz-err', s); e.textContent = D.say(x, 'Couldn’t delete it'); e.classList.add('on'); }); });
     setTimeout(function () { if (!s.isConnected) end(false); }, 600000);
   };
   /* Recently deleted announcements (admins): posted ones from the database (deleted_at), built-in ones from their 'annr:' hides rows
@@ -1951,7 +1951,7 @@
       '<div class="soc-act"><button type="button" class="pz-go2" data-sa="share">' + ic('send') + '<span>Share</span></button>' +
       '<a class="pz-chip" data-sa="save" href="' + esc(x.u) + '" download="' + esc(x.n) + '">' + ic('down') + '<span>Save</span></a>' +
       (x.cap ? '<button type="button" class="pz-chip" data-sa="copy">' + ic('copy') + '<span>Copy caption</span></button>' : '') +
-      (x.id && (x.mine || D.isOwner()) ? '<button type="button" class="pz-chip soc-rm" data-sa="rm">' + ic('trash') + '<span>Remove</span></button>' : '') + '</div></div></div>';
+      (x.id && (x.mine || D.isOwner()) ? '<button type="button" class="pz-chip soc-rm" data-sa="rm">' + ic('trash') + '<span>Delete</span></button>' : '') + '</div></div></div>';
     body.appendChild(v); requestAnimationFrame(function () { v.classList.add('on'); });
     /* the file is fetched now so Share opens straight from the tap (iOS only allows sharing right after a tap) */
     fetch(x.u).then(function (r) { return r.blob(); }).then(function (b) { blob = b; }, function () { failed = 1; });
@@ -1977,7 +1977,7 @@
       function logged(act) { try { D.socialShare(act, x, lib); } catch (er) {} }
       if (k === 'copy') { logged('copy'); return copy(); }
       if (k === 'save') { saveIt(e); return; }
-      if (k === 'rm') { a.setAttribute('aria-busy', 'true'); D.socialDel(x.id).then(function () { close(); toast('Removed from the library'); changed(); }, function (er) { a.removeAttribute('aria-busy'); toast(D.say(er, 'Couldn’t remove it')); }); return; }
+      if (k === 'rm') { a.setAttribute('aria-busy', 'true'); D.socialDel(x.id).then(function () { close(); toast('Deleted'); changed(); }, function (er) { a.removeAttribute('aria-busy'); toast(D.say(er, 'Couldn’t delete it')); }); return; }
       if (k === 'share') {
         var file = blob ? new File([blob], x.n, { type: blob.type || 'image/jpeg' }) : null;
         if (!file && blob === null && x.vid) { toast('Still loading the video. Try again in a moment'); return; }
@@ -2274,7 +2274,7 @@
     window.shpcCalAdd = function (day, ev) { D.orgReady().then(function () { calAdd(day, ev); }); };   /* (first: who is under me, for "My organization") */
     window.shpcCalRemove = function (o) {
       D.calRemove(o).then(function () { calLoad(); toast('Deleted · in Recently deleted', 'Undo', function () { (o.id == null ? D.calRestore(o.key) : D.trash('cal', o.id, false)).then(calLoad); }); },
-        function (er) { toast(D.say(er, 'Couldn’t remove it')); });
+        function (er) { toast(D.say(er, 'Couldn’t delete it')); });
     };
   }
   /* Calendar > Recently deleted (the bin button beside +): events removed in the last 30 days, newest first, with Restore.

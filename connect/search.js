@@ -179,7 +179,7 @@
     }
     var pl = r.places.filter(function (p) { return !r.ans || p.it !== r.ans.it || p.name > 0; });
     if (pl.length) h += '<div class="sr-h">' + (r.ans ? 'Places' : 'Results') + '</div><div class="sr-list">' + pl.map(function (p) { res.push(p.it); return row(p.it, res.length - 1); }).join('') + '</div>';
-    if (!h) h = '<div class="sr-none"><b>Nothing found</b><span>Try other words, or a product, section or person’s name.</span></div>';
+    if (!h) h = '<div class="sr-none"><b>No matches</b><span>Try other words, or a product, section or person’s name.</span></div>';
     body.innerHTML = h; body.scrollTop = 0;
   }
   function openIt(it) {
