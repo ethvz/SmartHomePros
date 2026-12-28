@@ -6265,6 +6265,13 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       else { b.style.top = 'auto'; b.style.bottom = pphOn() ? 'calc(max(8px, calc(4px + var(--sab, 0px) * .42)) + 66px)' : 'calc(env(safe-area-inset-bottom) + 22px)'; }
     };
     // the footer strip: between the two page arrows, from a little above them to the bottom of the screen
+    // iPhone upright: the arrow stands over the page, so once the page rests it steps aside if there are words behind it
+    let ov = false, ovT = 0;
+    const words = () => { const n = b.offsetWidth; if (!n) return ov; const l = b.offsetLeft + 6, t = b.offsetTop + 8, r = l + n - 12, d = t + n - 16, on = q => q.right > l && q.left < r && q.bottom > t && q.top < d, rg = document.createRange();
+      for (const s of secs) { if (!s.isConnected || !on(s.getBoundingClientRect())) continue;
+        const w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT); let x;
+        while ((x = w.nextNode())) { if (!x.data.trim() || !on(x.parentElement.getBoundingClientRect())) continue; rg.selectNodeContents(x); if ([].some.call(rg.getClientRects(), on)) return true; } }
+      return false; };
     const inStrip = (x, y) => {
       if (pphOn()) { const q = b.getBoundingClientRect(); return q.width > 0 && x > q.left - 36 && x < q.right + 36 && y > q.top - 26 && y < q.bottom + 18; }   // phone portrait: the page arrows are hidden, the arrow sits above the footer pill
       // (pages list their two arrows in either order, so sort them left to right)
@@ -6285,7 +6292,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (!layer.isConnected) { b.remove(); DN.delete(upd); return; }
       const mine = current && current.layer === layer && !layer.__gone;
       b.classList.toggle('gone', !mine); if (!mine) return;
-      place(); b.classList.toggle('off', target() == null || layer.classList.contains('fav-idle') || uiTop() !== 'none'); };
+      place(); if (pphOn()) { clearTimeout(ovT); ovT = setTimeout(() => { const v = words(); if (v !== ov) { ov = v; upd(); } }, 140); } else ov = false;
+      b.classList.toggle('off', ov || target() == null || layer.classList.contains('fav-idle') || uiTop() !== 'none'); };
     DN.add(upd);
     sc.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
     // every window listener of this page goes when the page closes; left behind they kept each visited page in memory (the leak that crashed iPads)

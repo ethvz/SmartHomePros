@@ -379,6 +379,19 @@ def recruit_home_menu_opens_from_a_keyboard(page):
     return 'Enter on Opportunity did not open it'
 
 
+@guard('iphone')
+def recruit_phone_arrow_and_message_stay_off_the_words(page):
+    """2026-12-28: the blinking down arrow rested on top of a line of text, and "Added to My flow" covered the tab bar's names"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#freedom', timeout=60000); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(4000)
+    for y in (0, 40, 80, 120, 160, 200):
+        page.evaluate("y => { const s = document.getElementById('sec-freedom').closest('.stk-sc') || document.querySelector('.stk-sc'); if (y) s.scrollTop += 40; }", y); page.wait_for_timeout(1100)
+        m = page.evaluate("""() => { const b = [...document.querySelectorAll('.secdn')].find(e => !e.classList.contains('gone')); if (!b || b.classList.contains('off')) return null; const l = b.offsetLeft + 8, t = b.offsetTop + 10, r = l + b.offsetWidth - 16, d = t + b.offsetHeight - 20, g = document.createRange();
+          const w = document.createTreeWalker(document.getElementById('sec-freedom'), NodeFilter.SHOW_TEXT); let x; while ((x = w.nextNode())) { if (!x.data.trim()) continue; g.selectNodeContents(x); for (const q of g.getClientRects()) if (q.right > l && q.left < r && q.bottom > t && q.top < d) return 'the arrow sits on "' + x.data.trim().slice(0, 30) + '"'; } return null; }""")
+        if m: return m
+    page.evaluate("() => document.querySelector('#phdr .ph-fav .fstar').click()"); page.wait_for_timeout(700)
+    return page.evaluate("""() => { const t = document.querySelector('.ftoast.on'), f = document.getElementById('pfoot'); if (!t) return 'no message after a star'; const gap = f.getBoundingClientRect().top - t.getBoundingClientRect().bottom; return gap < 2 ? 'the message covers the tab bar (' + gap.toFixed(0) + ')' : null; }""")
+
+
 @guard('iphone-landscape')
 def recruit_half_photos_fade_in_on_sideways_iphones(page):
     """2026-12-17: Fast Recruit > Environment on an iPhone held sideways: the team photo on the right half began in a hard straight
