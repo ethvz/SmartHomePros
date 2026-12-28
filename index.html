@@ -1822,32 +1822,29 @@ html.lt #shpnFoot { background: linear-gradient(180deg, rgba(14,18,22,.03) 0, rg
 html.lt.pp #stage #ppTopShade { background: linear-gradient(180deg, rgba(10,14,18,.35) 0, rgba(14,18,22,.066) 55%, rgba(14,18,22,.03) 100%) !important; }
 html.lt.shpn-home.shpn-float.shpn-scrolled .hero .brand { background-color: rgba(8, 10, 12, .86); box-shadow: 0 1px 0 rgba(255, 255, 255, .06); }
 html.lt.shpn-hasrail .shpn-rail { background: #000; box-shadow: inset -1px 0 0 rgba(255, 255, 255, .08); }
-html.lt .shpn-rb, html.lt .shpn-ra, html.lt .shpn-rme { color: rgb(14,18,22); }
+/* the side bar stays black in Light, so its words and icons keep the dark look's own colours */
 html.lt .shpn-rtg { color: #fff; }
-html.lt .shpn-rb { background: none; color: rgba(14,18,22,.82); }
+html.lt .shpn-rb { background: none; color: rgba(255, 255, 255, .82); }
 html.lt .shpn-rb svg { fill: none; stroke: currentColor; }
 html.lt .shpn-rtg svg { fill: none; stroke: currentColor; }
 html.lt .shpn-rb .shpn-rh { fill: currentColor; stroke: none; }
-html.lt .shpn-rhome { color: rgb(14,18,22); }
-html.lt .shpn-rb:active, html.lt .shpn-rb.pressed, html.lt .shpn-ra:active, html.lt .shpn-ra.pressed { background-color: rgba(14,18,22,.07); }
-html.lt .shpn-rtg:active, html.lt .shpn-rtg.pressed { background-color: rgba(255, 255, 255, .1); }
-html.lt .shpn-rme { background: rgba(var(--shpn-g), .16); color: rgb(0,150,118); box-shadow: 0 0 0 3.5px rgba(16,24,32,.12); }
-html.lt .shpn-rme.shpn-rph { background: rgba(14,18,22,.057); }
+html.lt :is(.shpn-rb, .shpn-ra, .shpn-rtg):is(:active, .pressed) { background-color: rgba(255, 255, 255, .1); }
+html.lt .shpn-rme { background: rgba(var(--shpn-g), .16); color: rgb(var(--shpn-g)); }
+html.lt .shpn-rme.shpn-rph { background: #222; }
 html.lt .shpn-rme svg { fill: none; stroke: currentColor; }
-html.lt .shpn-ra { background: none; color: rgba(14,18,22,.66); }
+html.lt .shpn-ra { background: none; color: rgba(255, 255, 255, .66); }
 html.lt .shpn-ra svg { fill: none; stroke: currentColor; }
 html.lt .shpn-ra svg .f { fill: currentColor; stroke: none; }
-html.lt .shpn-ra.shpn-ron { color: rgb(0,150,118); background: rgba(var(--shpn-g), .14); box-shadow: none; }
-@media (hover: hover) { html.lt .shpn-rb:hover, html.lt .shpn-ra:not(.shpn-ron):hover { background-color: rgba(14,18,22,.049); color: rgb(14,18,22); } }
-html.lt .shpn-rb:focus-visible, html.lt .shpn-ra:focus-visible, html.lt .shpn-rme:focus-visible { outline: 2px solid rgb(0,150,118); }
-html.lt .shpn-rtg:focus-visible { outline: 2px solid rgb(var(--shpn-g)); }
+html.lt .shpn-ra:is(.shpn-ron, .shpn-rmlit, .shpn-rlit) { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); box-shadow: none; }
+@media (hover: hover) { html.lt .shpn-rb:hover, html.lt .shpn-ra:not(.shpn-ron, .shpn-rmlit, .shpn-rlit):hover { background-color: rgba(255, 255, 255, .07); color: #fff; } }
+html.lt :is(.shpn-rb, .shpn-ra, .shpn-rme, .shpn-rtg):focus-visible { outline: 2px solid rgb(var(--shpn-g)); }
 html.lt.shpn-hasrail .shpn-rtg { background: transparent; color: rgba(255, 255, 255, .82); }
 html.lt .shpn-rtg svg .rf { fill: currentColor; stroke: none; }
 html.lt.shpn-hasrail:not(.shpn-railon) .shpn-rtg { background: rgba(10, 12, 14, .62); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
 html.lt.shpn-railon:not(.shpn-rbuilt):not(.shpn-rpre)::after { box-shadow: inset -1px 0 0 rgba(255, 255, 255, .08); }
 html.lt .shpn-asmc { background: rgb(255,255,255); }
 html.lt .shpn-emb { background: transparent; }
-html.lt.shpn-hasrail:is(.shpn-open, :has(body.menu)) .shpn-rmenu { background-color: rgba(14,18,22,.098); }
+html.lt.shpn-hasrail:is(.shpn-open, :has(body.menu)) .shpn-rmenu { background-color: rgba(255, 255, 255, .14); }
 html.lt.shpn-hasrail #stage #drawer { background: rgb(255,255,255) !important; box-shadow: 1px 0 0 rgba(16,24,32,.072), 30px 0 70px rgba(16,24,32,.138) !important; }
 html.lt.shpn-hasrail #stage #scrim { background: rgba(10,14,18,.35) !important; }
 html.lt .dw.shpn-dwc .shpn-dwb .lg { fill: #fff; }
@@ -1875,7 +1872,7 @@ html.lt.shpn-hasrail #drawer :is(.m2-t, .m2-s):active { background: rgba(14,18,2
 html.lt.shpn-hasrail #drawer :is(.m2-wn, .m2-x) { background: rgba(14,18,22,.076); }
 html.lt.shpn-recruit .dw.shpn.shpn-dock .dw-panel { background: var(--shpn-mbg) !important; }
 html.lt.shpn-recruit .dw.shpn-dock .dw-head .dw-pill { background: #262629; }
-html.lt .shpn-ra.shpn-rlift { background-color: rgba(14,18,22,.084); box-shadow: 0 12px 26px rgba(16,24,32,.138); }
+html.lt .shpn-ra.shpn-rlift { background-color: rgba(255, 255, 255, .12); box-shadow: 0 12px 26px rgba(0, 0, 0, .55); }
 html.lt .shpn-pdash { background: radial-gradient(70% 45% at 50% 0%, rgba(5, 229, 175, .16), rgba(5, 229, 175, 0) 75%), rgb(255,255,255); }
 html.lt .shpn-pdash svg { fill: rgb(0,150,118); }
 html.lt .shpn-pdash svg * { fill: rgb(0,150,118); }
