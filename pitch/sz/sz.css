@@ -142,7 +142,7 @@ html.sz.pp #stage:not(:has(#p-compat.on)) #bar:not(.home) #barRight.pnav.pph .bb
 #stage.phl .hg-dots{bottom:calc(var(--phA) + 62px)!important}
 /* a squarer phone on its side (the closed Duo): Tiles | 3D Home | PreView in words alone, so the section menu has the room */
 @media (max-aspect-ratio:8/5){
-#stage.phl{--phB:36;--phG:.8}
+#stage.phl{--phB:40.6;--phG:1.6}
 #stage.phl #bar :is(#hmode,#tourBack.fm) button svg{display:none!important}
 #stage.phl #bar :is(#hmode,#tourBack.fm) button{padding:0 calc(4.5*var(--g))!important}
 #stage.phl #bar:not(.home) #barRight.pnav{padding:0 calc(2*var(--g))!important}}
