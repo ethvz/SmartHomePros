@@ -8836,6 +8836,7 @@ function run(){ var css=''; if(!on()) R={}; else SEC.forEach(function(q){ var L=
         if(tb&&/spotv|ocmSvw/.test(e[0])){ if(pr.top-8-lim>40){ var ra=16/9; h=(pr.top-8-lim)/.66; w=h*ra; y=lim-.13*h; x=pr.left+pr.width/2-w/2; } }   /* (Spotlight Tracking: the whole camera, its light bar just above the phone) */
         else if(tb&&cy<lim-(e[0].indexOf('ocm/sensor')>0?0:30)&&cy+ch>lim+40){   /* (a photo whose faded top edge just touches the words keeps its iPad size) */ var by=cy+ch, f=(by-lim)/ch, sw=document.getElementById('stage').getBoundingClientRect(), ax=(Math.max(x,sw.left)+Math.min(x+w,sw.right))/2;
           if(!document.documentElement.classList.contains('pp')&&e[0].indexOf('sd2')>0){ f=Math.max(.3,Math.min(f,(pr.top-14-lim)/(.56*ch))); x=ax+(x-ax)*f; y=lim-(cy-y)*f; w*=f; h*=f; }   /* (upright iPad: and the card itself, 56% down the picture, stays clear above the phone) */
+          else if(f>.86&&e[0].indexOf('ocm/sensor')>0){ f=Math.max(.955,f); x=ax+(x-ax)*f; y=Math.min(lim-(cy-y)*f,y+.055*pr.width); w*=f; h*=f; }   /* (4K sensor: its foot is behind the phone, so it keeps its size and moves down below the words) */
           else { x=ax+(x-ax)*f; y=by+(y-by)*f; w*=f; h*=f; } } }
       var L0=(x-orr.left)/k-op.clientLeft, T0=(y-orr.top)/k-op.clientTop, W=w/k, H=h/k;
       var s='html #stage '+q[3]+':not(#hlz0)'+(el.parentElement===C?'>':' ')+e[0];

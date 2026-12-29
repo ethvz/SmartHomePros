@@ -2137,7 +2137,7 @@ def camera_history_swipes_between_features_and_footage(page):
     pitch(page, 'ocp/hist', 4000)
     return page.evaluate(r"""async () => { const box = document.getElementById('ocHist'); if (!box || !box.querySelector('.hxs')) return 'History has no Features | Footage strip';
       if (/notifications yet/.test(box.textContent)) return 'Smart Notifications still says "notifications yet"';
-      const W = box.getBoundingClientRect(), y = W.top + W.height * .6, on = () => (box.querySelector('.htog button.on') || {}).textContent;
+      const W = box.getBoundingClientRect(), y = Math.min(W.top + W.height * .6, innerHeight * .6), on = () => (box.querySelector('.htog button.on') || {}).textContent;
       const drag = async (x0, x1) => { const t = document.elementFromPoint(x0, y) || box, o = { bubbles: true, isPrimary: true, pointerId: 7, pointerType: 'touch', clientY: y };
         t.dispatchEvent(new PointerEvent('pointerdown', { ...o, clientX: x0 }));
         for (let i = 1; i <= 8; i++) { document.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: x0 + (x1 - x0) * i / 8 })); await new Promise(r => setTimeout(r, 20)); }
