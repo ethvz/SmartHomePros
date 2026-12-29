@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "b3a30f2f7fb7",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "1 change done, not published",
+   "s": "3D Home: day and night, and a new outside."
+  },
+  {
+   "k": "b4f0be6e52e0",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "1 change added to Not published",
+   "s": "3D Home: day and night, and a new outside."
+  },
+  {
    "k": "193c15096dbe",
    "d": "2026-12-29",
    "p": "changes",
@@ -458,14 +472,6 @@
    "at": "cmp;el=#tools #al"
   },
   {
-   "k": "59b80bf4da39",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "A screen that doesn't open says so",
-   "s": "It gets a Try again button, and the other screens carry on without it. On an iPad the demo always starts with the device drawn around the screen.",
-   "at": "el=.dev"
-  },
-  {
    "k": "626604e9653e",
    "d": "2026-12-28",
    "p": "about",
@@ -575,13 +581,6 @@
    "p": "changes",
    "t": "1 change done, not published",
    "s": "Contacts and pay scale pages load from the account."
-  },
-  {
-   "k": "0049db766723",
-   "d": "2026-12-28",
-   "p": "changes",
-   "t": "1 change done, not published",
-   "s": "Take unreleased and placeholder pages off the live app."
   },
   {
    "k": "63e5a9d7c143",
@@ -722,6 +721,7 @@
    "bedc530a": "3D Home: countertop veins drawn sharp at any distance, so they are no longer jagged behind the phone",
    "4f21e822": "3D Home: the cameras always keep their new look",
    "d7ae464c": "3D Home: six products shaped like the real ones",
+   "ad637dba": "3D Home: day and night, and a new outside",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
    "6c734f91": "Works With: Smart Actions on every product, behind its own green button",
    "001e4197": "Fast Pitch home on iPhone: no more skinny tiles",
@@ -751,6 +751,7 @@
    "bedc530a": "3D Home: countertop veins drawn sharp at any distance, so they are no longer jagged behind the phone",
    "4f21e822": "3D Home: the cameras always keep their new look",
    "d7ae464c": "3D Home: six products shaped like the real ones",
+   "ad637dba": "3D Home: day and night, and a new outside",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
    "6c734f91": "Works With: Smart Actions on every product, behind its own green button",
    "001e4197": "Fast Pitch home on iPhone: no more skinny tiles",
