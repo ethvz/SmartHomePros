@@ -4826,6 +4826,11 @@ def recruit_product_popup_has_no_cut_words_around_it(page):
     if r: return r
     page.evaluate("() => document.querySelector('#frpd .fd-x').click()"); page.wait_for_timeout(1200)
     return page.evaluate("() => { const t = [...document.querySelectorAll('#sec-products > .pcont')].find(e => e.offsetWidth); return t && +getComputedStyle(t).opacity < .95 ? 'the page did not come back after closing' : null; }")
+def experience_words_have_a_shade_behind_them(page):
+    """Fast Recruit Experience: the trophy shone through the small green name and the line under the title (nightly design sweep 2026-12-29)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#experience', timeout=60000); page.wait_for_timeout(5000)
+    return page.evaluate("""() => { const b = [...document.querySelectorAll(':is(#sec-experience, .pbsec[data-sid="sec-experience"]) > [data-name^="Background"]')].filter(e => e.offsetWidth); if (!b.length) return 'no photo';
+      return b.some(e => /radial-gradient/.test(getComputedStyle(e, '::before').backgroundImage)) ? null : 'no shade behind the words'; }""")
 
 
 @guard('iphone-landscape')
