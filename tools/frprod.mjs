@@ -36,7 +36,13 @@ hero('shp2', { h: 'Your home’s<br>command center.', p: 'Security, cameras, loc
 hero('window', { h: 'Every door<br>and window<br>protected.', p: 'Surface mount or recessed, so it disappears into the frame.', img: `${P}ph/dws_surf.webp?v=1` });
 hero('therm', { h: 'Smart &amp;<br>comfortable.', p: 'The thermostat that works with your whole system to keep you comfortable and save you money.', img: `${P}ph/therm2.webp?v=209`, pos: '50% 40%' });
 hero('app', { h: 'One smart system.<br>One smart app.', p: 'Rated 4.6 on the App Store and 4.3 on Google Play, with over 1 million downloads.', prod: `${P}p/apphv_day.webp?v=1` });
-/* Highlights: [icon, label, headline, line, picture, [app clip, its poster, 'l' = sideways, 'h' = Smart Hub screen (no phone)] | null] */
+/* Highlights: [icon, label, headline, line, picture, [app clip, its poster, 'l' = sideways, 'q' = a short upright clip (the phone fades out
+   below it), 'h' = Smart Hub screen (no phone)] | null, where the picture goes: [left, top, width, height] from the phone's corner in phone
+   widths (Pitch's own, measured by tools/frplace.py), 'b' = the photo fills the whole side, a number = alone in
+   the middle at that share of the room (Pitch gives it that much), or null = alone and as large as fits] */
+const PLACE = JSON.parse(fs.readFileSync(new URL('./frplace.json', import.meta.url), 'utf8')), BLEED = /\/(ocm\/rain|icm\/life|th\/life_half)\./, ALONE = [[/\/th\/l45\./, 0.77], [/\/dbr\/speaker\./, 0.85]];
+const place = k => { const f = items[k].hl.f; if (PLACE[k] && PLACE[k].length !== f.length) throw new Error(k + ': Highlights changed in Pitch, run tools/frplace.py');
+  f.forEach((r, i) => { const v = PLACE[k] && PLACE[k][i]; if (r[5] && r[5][2] !== 'h' && !v) throw new Error(`${k} ${r[1]}: no place measured, run tools/frplace.py`); r[6] = r[5] ? v : BLEED.test(r[4]) ? 'b' : (ALONE.find(([x]) => x.test(r[4])) || [0, null])[1]; }); };
 /* a picture's size from its file header (WebP or JPEG), so a sideways clip gets a sideways phone, as in Pitch */
 function dims(u) {
   const b = fs.readFileSync(new URL('../recruit/' + u.split('?')[0], import.meta.url));
@@ -47,7 +53,7 @@ function dims(u) {
   for (let i = 2; i < b.length;) { const m = b[i + 1], len = b.readUInt16BE(i + 2); if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; i += 2 + len; }
   throw new Error('size? ' + u);
 }
-const cl = (b, v, po) => { const c = [`${b}.mp4?v=${v}`, po || `${b}_s.webp?v=${v}`]; const [w, h] = dims(c[1]); return w > h ? [...c, 'l'] : c; };   /* [clip, its first-frame picture, 'l' when sideways] */
+const cl = (b, v, po) => { const c = [`${b}.mp4?v=${v}`, po || `${b}_s.webp?v=${v}`]; const [w, h] = dims(c[1]); return w > h ? [...c, 'l'] : h / w < 1.6 ? [...c, 'q'] : c; };   /* [clip, its first-frame picture, 'l' when sideways] */
 const clipOc = c => c == null ? null : cl(`${P}oc/ph${c === 1 ? '1u' : c}`, 65);
 items.ocp.hl = { t: 'list', f: OCM.map(([i, t, h, p, im, c]) => [ic(LI, i[0]), t, h, p, `${P}${im}.webp?v=4`, clipOc(c)]) };
 items.ocspot.hl = items.ocp.hl;
@@ -56,6 +62,7 @@ items.dbcp.hl = { t: 'list', f: DBM.map(([i, t, h, p, fv, c]) => [ic(LI, i[0]), 
 items.icp.hl = { t: 'list', f: ICM.map(([i, t, h, p, im, c]) => [ic(LI, i[0]), t, h, p, `${P}${im}.webp?v=4`, c == null ? null : cl(`${P}p/icph${c}`, 65)]) };
 const THP = { duo: 'duo2', save: 'life_half', simple: 'l45', ciq: 'l45', sys: 'sys_end', a_ctrl2: 'ctrl2', a_stay: 'stay', a_zone2: 'zone2', smoke: 'smoke2', only: 'only2' };
 items.therm.hl = { t: 'list', f: THF.map(([i, t, h, p, k]) => [ic(IP, i), t, h, p, `${P}th/${THP[k]}.webp?v=211`, null]) };
+for (const k of ['ocp', 'dbcp', 'icp', 'therm']) place(k);
 /* Smart Lock and Vivint App: Pitch's own section pictures (1376 x 964), the feature buttons at the same spots */
 items.lock.pos = '80% 50%'; items.lock.up = 1;   /* (upright cards crop the photo's sides: keep the lock, on its right, whole) */
 items.lock.hl = { t: 'stage', img: [0, 1, 2, 3, 4].map(i => `${P}p/l${i}.webp?v=176`), hot: [368, 528, 688, 848, 1006].map(x => [x - 70, 795, 140, 146]),
