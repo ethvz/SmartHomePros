@@ -145,7 +145,8 @@
   }
   /* the part of a passage that answers: the sentence (or ~22 words) with the most question words, and the next one */
   function snip(x, uq, wantP) {
-    var parts = x.split(/(?<=[.!?:])\s+(?=[A-Z0-9$])/), bi = 0, bs = -1;
+    /* no look-behind pattern here: iPads before iOS 16.4 cannot read a file that has one, so all of Search was missing there */
+    var parts = x.replace(/([.!?:])\s+(?=[A-Z0-9$])/g, '$1\u0001').split('\u0001'), bi = 0, bs = -1;
     if (parts.length < 2) { var w = x.split(' '); parts = []; for (var k = 0; k < w.length; k += 11) parts.push(w.slice(k, k + 11).join(' ')); }
     parts.forEach(function (s, k) { var t = toks(s), n = 0; uq.forEach(function (q) { if (t.indexOf(q) >= 0) n += q === 'price' ? (wantP ? 1.5 : 0) : 1; }); if (n > bs) { bs = n; bi = k; } });
     var out = parts[bi]; if (out.split(' ').length < 18 && parts[bi + 1]) out += ' ' + parts[bi + 1];
