@@ -38,15 +38,17 @@ WORK = Path(os.environ.get('SHPC_HUB_WORK') or Path.home() / '.shp-hub')   # the
 OWNER = WORK / 'owner'   # plans, decisions and their news: never a file of the artifact. They go in its database under owner/ (only Ethan reads it)
 OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
-BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'), ('claude/highlights-clear-of-menu', 'Fast Pitch Highlights'), ('claude/smart-actions-highlights', 'Fast Pitch Highlights'), ('claude/project-thread-hmed8m', 'Wider product tiles'), ('claude/specs-3d-view', 'Specs in 3D'))   # shown in the demo before they are live
-SAY = {'claude/specs-3d-view': 'Drag a product in Specs to turn it, on iPads and computers. iPhones start on the still photo. The cameras, Chime and Water Sensor turn all the way round; the rest turn to show the front and sides.', 'claude/project-thread-42zz2x': 'Ready to look at: the Indoor, Outdoor and Doorbell cameras, Spotlight Pro, the Smart Lock, and every room of the house.'}   # what to say about a branch, in place of its own notes
-PIN = {'claude/project-thread-42zz2x': '4f21e822', 'claude/project-thread-jqh2lv': '5598f063', 'claude/smart-actions-highlights': '6c734f91', 'claude/project-thread-hmed8m': '35639dcc', 'claude/specs-3d-view': '46264336'}   # a branch shown only up to this commit: what came after is not ready to look at
+BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'), ('claude/product-shapes-round', 'New 3D Home'), ('claude/highlights-clear-of-menu', 'Fast Pitch Highlights'), ('claude/smart-actions-highlights', 'Fast Pitch Highlights'), ('claude/project-thread-hmed8m', 'Wider product tiles'), ('claude/specs-3d-view', 'Specs in 3D'))   # shown in the demo before they are live
+SAY = {'claude/product-shapes-round': 'Waiting for Ethan\u2019s look. The Motion Sensor, Indoor Camera, myQ, Key Fob, Panic Pendant and Firefighter, reshaped from photos of the real ones. Open each one in the 3D Home.', 'claude/specs-3d-view': 'Drag a product in Specs to turn it, on iPads and computers. iPhones start on the still photo. The cameras, Chime and Water Sensor turn all the way round; the rest turn to show the front and sides.', 'claude/project-thread-42zz2x': 'Ready to look at: the Indoor, Outdoor and Doorbell cameras, Spotlight Pro, the Smart Lock, and every room of the house.'}   # what to say about a branch, in place of its own notes
+PIN = {'claude/product-shapes-round': 'd7ae464c', 'claude/project-thread-42zz2x': '4f21e822', 'claude/project-thread-jqh2lv': '5598f063', 'claude/smart-actions-highlights': '6c734f91', 'claude/project-thread-hmed8m': '35639dcc', 'claude/specs-3d-view': '46264336'}   # a branch shown only up to this commit: what came after is not ready to look at
+# a branch that is only on this Mac so far, and the commit of another shown branch it stands on (its own work is what comes after that)
+LOCAL = {'claude/product-shapes-round': '4f21e822'}
 # a version number on a line both sides changed: the demo's copy takes the branch's number for the merge, and its own again after it
 STAMP = {'claude/specs-3d-view': ('pitch/index.html', r'(assets/tour/index\.html\?v=)(\d+)')}
 # clearer words for a change whose own title is out of date ('' = not listed: another entry says it)
-TITLE = {'4f21e822': '3D Home: the cameras always keep their new look', 490: 'Fast Pitch section menu: even spacing and new icons', '7f43adbd': '', 'd71d36e0': '',
+TITLE = {'d7ae464c': '3D Home: six products shaped like the real ones', '4f21e822': '3D Home: the cameras always keep their new look', 490: 'Fast Pitch section menu: even spacing and new icons', '7f43adbd': '', 'd71d36e0': '',
          'd44b8b98': '', '6c734f91': 'Works With: Smart Actions on every product, behind its own green button', '46264336': 'Specs: turn each product in 3D', 'f4511fab': 'Fast Pitch: a link to a section lands on it even when the page above is still loading'}
-GOES = {'6c734f91': 'pitch:ocp/act', '46264336': 'pitch:ocp/specs', 490: 'pitch:history', 493: 'pitch:sign', 494: 'pitch:chime', 495: 'pitch:reviews', 496: 'recruit:products', 497: 'recruit:experience', 498: 'recruit:housing'}   # where a tap on one of them goes, when the words point elsewhere
+GOES = {'d7ae464c': 'pitch:3d', '6c734f91': 'pitch:ocp/act', '46264336': 'pitch:ocp/specs', 490: 'pitch:history', 493: 'pitch:sign', 494: 'pitch:chime', 495: 'pitch:reviews', 496: 'recruit:products', 497: 'recruit:experience', 498: 'recruit:housing'}   # where a tap on one of them goes, when the words point elsewhere
 # open pull requests the demo leaves out, and why
 LEAVE_OUT = {501: 'Not in the demo yet: it is about crash reports, with nothing to look at.'}
 # a second thing in the same pull request that gets a line of its own on the list
@@ -253,8 +255,8 @@ def build_next(live, warn):
         if why: warn.append('unreleased pages are NOT in Not published: ' + why)
         kept += [{'c': c + '-' + str(i), 'b': 'Unreleased pages', 't': t, 's': 'Unreleased. Taken off the GitHub link and kept here.', 'd': day, 'a': [t.split(':')[0].replace('Notifications', 'Dashboard')], 'go': go, 'shown': not why, 'kept': 1, **({'why': why} if why else {})} for i, (t, go) in enumerate(names)]
     for b, name in BRANCHES:
-        ref = 'origin/' + b
-        if git('fetch', '-q', 'origin', '+refs/heads/%s:refs/remotes/%s' % (b, ref), check=False).returncode:
+        ref = 'refs/heads/' + b if b in LOCAL else 'origin/' + b
+        if b not in LOCAL and git('fetch', '-q', 'origin', '+refs/heads/%s:refs/remotes/%s' % (b, ref), check=False).returncode:
             if git('ls-remote', '--heads', 'origin', b): raise SystemExit('hub: could not read the branch ' + b)
             git('update-ref', '-d', 'refs/remotes/' + ref, check=False); continue   # (not started yet, or gone after it went live)
         if b in PIN:
@@ -268,7 +270,7 @@ def build_next(live, warn):
         why = merge(d, ref)
         if mine: num(mine[2])
         if why: warn.append('%s is NOT in the demo: %s' % (b, why))
-        for rec in git('log', '--reverse', '--no-merges', '--first-parent', '--format=%H%x1f%cs%x1f%s%x1f%b%x1e', '%s..%s' % (live, ref)).split('\x1e'):
+        for rec in git('log', '--reverse', '--no-merges', '--first-parent', '--format=%H%x1f%cs%x1f%s%x1f%b%x1e', '%s..%s' % (LOCAL.get(b, live), ref)).split('\x1e'):
             if not rec.strip(): continue
             h, day, t, body = rec.strip('\n').split('\x1f'); ar = areas(real_files(h + '^', h))
             t = TITLE.get(h[:8], t)

@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "193c15096dbe",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "1 change done, not published",
+   "s": "3D Home: six products shaped like the real ones."
+  },
+  {
+   "k": "eb856a421766",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "1 change added to Not published",
+   "s": "3D Home: six products shaped like the real ones."
+  },
+  {
    "k": "348799ccea13",
    "d": "2026-12-29",
    "p": "changes",
@@ -452,14 +466,6 @@
    "at": "el=.dev"
   },
   {
-   "k": "1f570926fe6f",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "Flag and Rotate stay in reach",
-   "s": "Beside a big device they sat behind the two lists. They now sit just below them.",
-   "at": "lists;el=[data-tb=flag0]"
-  },
-  {
    "k": "626604e9653e",
    "d": "2026-12-28",
    "p": "about",
@@ -594,13 +600,6 @@
    "at": "part=rec;row;el=[data-cp]"
   },
   {
-   "k": "403718fd10c9",
-   "d": "2026-12-28",
-   "p": "changes",
-   "t": "1 change done, not published",
-   "s": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)."
-  },
-  {
    "k": "56c7bed94248",
    "d": "2026-12-28",
    "p": "design",
@@ -722,6 +721,7 @@
    "d998a08d": "3D Home: thermostat numbers, keypad emergency icons, chime fabric and window sensor corners redrawn from the photos",
    "bedc530a": "3D Home: countertop veins drawn sharp at any distance, so they are no longer jagged behind the phone",
    "4f21e822": "3D Home: the cameras always keep their new look",
+   "d7ae464c": "3D Home: six products shaped like the real ones",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
    "6c734f91": "Works With: Smart Actions on every product, behind its own green button",
    "001e4197": "Fast Pitch home on iPhone: no more skinny tiles",
@@ -750,6 +750,7 @@
    "d998a08d": "3D Home: thermostat numbers, keypad emergency icons, chime fabric and window sensor corners redrawn from the photos",
    "bedc530a": "3D Home: countertop veins drawn sharp at any distance, so they are no longer jagged behind the phone",
    "4f21e822": "3D Home: the cameras always keep their new look",
+   "d7ae464c": "3D Home: six products shaped like the real ones",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
    "6c734f91": "Works With: Smart Actions on every product, behind its own green button",
    "001e4197": "Fast Pitch home on iPhone: no more skinny tiles",
