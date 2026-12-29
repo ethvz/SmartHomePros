@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "06739aff26e0",
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "3 changes done, not published",
+   "s": "3D Home: true colours on the thermostat, plug, fire sensor, keyfob, pendant, motion, glass break, chime, keypad and lock; pendant width and motion window edge from the photos; 3D Home: independent check's fixes: plug outlet and seams, fuller corners and bolder logos on the key fob and pendant, thermostat edge, glass break button, keypad emergency buttons, lock inside; Side menu on a computer: no blink going to the Dashboard."
+  },
+  {
+   "k": "6f38658ed05d",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "3 changes added to Not published",
+   "s": "3D Home: true colours on the thermostat, plug, fire sensor, keyfob, pendant, motion, glass break, chime, keypad and lock; pendant width and motion window edge from the photos; 3D Home: independent check's fixes: plug outlet and seams, fuller corners and bolder logos on the key fob and pendant, thermostat edge, glass break button, keypad emergency buttons, lock inside; Side menu on a computer: no blink going to the Dashboard."
+  },
+  {
    "k": "777633e6185d",
    "d": "2026-12-28",
    "p": "about",
@@ -439,14 +453,6 @@
    "at": "cmp=s;el=#same"
   },
   {
-   "k": "c7856ac5454c",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "Full screen",
-   "s": "The button at the top right shows the app alone, as big as your window. Move the mouse to the top right corner for the X and the version menu.",
-   "at": "el=#full"
-  },
-  {
    "k": "63e5a9d7c143",
    "d": "2026-12-28",
    "p": "tasks",
@@ -606,15 +612,20 @@
    "4527c970": "3D Home: Indoor, Outdoor and Spotlight cameras rebuilt from the Gen 3 pictures",
    "742b96d0": "3D Home: Outdoor and Spotlight cameras, second round of fixes; fair camera distance in the match tool",
    "87521747": "3D Home: thin back layer on both outdoor cameras, head's lower back corner and Spotlight glass corners measured off the photos; Smart Lock details",
+   "ee9faace": "3D Home: true colours on the thermostat, plug, fire sensor, keyfob, pendant, motion, glass break, chime, keypad and lock; pendant width and motion window edge from the photos",
+   "e12236ec": "3D Home: independent check's fixes: plug outlet and seams, fuller corners and bolder logos on the key fob and pendant, thermostat edge, glass break button, keypad emergency buttons, lock inside",
    "efdf8f2c": "Highlights: the Indoor Camera's phone sits where the Outdoor Camera's does, and the page never stays scrolled sideways",
    "5b95516a": "Highlights: on a sideways iPhone the Indoor Camera's phone sits at the Outdoor Camera's height too",
-   "487": "Fast Recruit Products: pictures match Fast Pitch's size"
+   "487": "Fast Recruit Products: pictures match Fast Pitch's size",
+   "489": "Side menu on a computer: no blink going to the Dashboard"
   },
   "waiting": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
    "4527c970": "3D Home: Indoor, Outdoor and Spotlight cameras rebuilt from the Gen 3 pictures",
    "742b96d0": "3D Home: Outdoor and Spotlight cameras, second round of fixes; fair camera distance in the match tool",
    "87521747": "3D Home: thin back layer on both outdoor cameras, head's lower back corner and Spotlight glass corners measured off the photos; Smart Lock details",
+   "ee9faace": "3D Home: true colours on the thermostat, plug, fire sensor, keyfob, pendant, motion, glass break, chime, keypad and lock; pendant width and motion window edge from the photos",
+   "e12236ec": "3D Home: independent check's fixes: plug outlet and seams, fuller corners and bolder logos on the key fob and pendant, thermostat edge, glass break button, keypad emergency buttons, lock inside",
    "efdf8f2c": "Highlights: the Indoor Camera's phone sits where the Outdoor Camera's does, and the page never stays scrolled sideways",
    "5b95516a": "Highlights: on a sideways iPhone the Indoor Camera's phone sits at the Outdoor Camera's height too",
    "154": "Screenshot tool: side bar on/off, Duo, layout check",
@@ -622,7 +633,8 @@
    "296": "Side bar: half of the next button peeks out when the app list scrolls",
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
    "480": "SHP Design Hub: build tools and artifact sync",
-   "487": "Fast Recruit Products: pictures match Fast Pitch's size"
+   "487": "Fast Recruit Products: pictures match Fast Pitch's size",
+   "489": "Side menu on a computer: no blink going to the Dashboard"
   },
   "since": [
    "c5d9c56d",

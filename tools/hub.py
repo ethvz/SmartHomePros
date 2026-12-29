@@ -40,7 +40,7 @@ OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
 BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'), ('claude/highlights-clear-of-menu', 'Fast Pitch Highlights'))   # shown in the demo before they are live
 SAY = {'claude/project-thread-42zz2x': 'Ready to look at: the Indoor, Outdoor and Doorbell cameras, Spotlight Pro, the Smart Lock, and the great room and kitchen.'}   # what to say about a branch, in place of its own notes
-PIN = {'claude/project-thread-42zz2x': '87521747'}   # a branch shown only up to this commit: what came after is not ready to look at
+PIN = {'claude/project-thread-42zz2x': 'e12236ec'}   # a branch shown only up to this commit: what came after is not ready to look at
 # open pull requests the demo leaves out, and why
 LEAVE_OUT = {}
 # unreleased pages Ethan took off the GitHub link but keeps here (2026-12-28): the merge that removed them is undone in Not published.
