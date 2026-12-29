@@ -100,21 +100,26 @@ export default H => {
         x.beginPath(); x.moveTo(X(cx), Y(cy)); x.lineTo(X(cx + ca*r*.72), Y(cy + sa*r*.72)); x.stroke();
         for(const f of [.7]) for(const sg of [-1, 1]){ const bx = cx + ca*r*f, by = cy + sa*r*f, b = a + sg*.75, L = r*.36;
           x.beginPath(); x.moveTo(X(bx), Y(by)); x.lineTo(X(bx + Math.cos(b)*L), Y(by + Math.sin(b)*L)); x.stroke(); } } };
+    const own = c => c === '7' || c === '3', digit = (c, px, y0, H) => { const w = H*.72, l = H*.115; x.save(); x.lineCap = 'butt'; x.lineJoin = 'miter'; x.miterLimit = 6; x.lineWidth = l; x.beginPath();      // the display's own 7 and 3
+      if(c === '7'){ x.moveTo(px, y0 + l/2); x.lineTo(px + w - l*.62, y0 + l/2); x.quadraticCurveTo(px + w*.36, y0 + H*.42, px + w*.32, y0 + H); }
+      else { x.moveTo(px + w*.03, y0 + l/2); x.lineTo(px + w*.86, y0 + l/2); x.lineTo(px + w*.33, y0 + H*.47); x.stroke(); x.beginPath(); x.ellipse(px + w/2, y0 + H*.7, w/2 - l/2, H*.3 - l/2, 0, -1.95, Math.PI*1.02); }
+      x.stroke(); x.restore(); };
     const num = (s, cx, cy, capH, wT, wt) => {            // digits sized by cap height and total ink width, tight tracking
       x.font = `${wt} 100px ${F}`; const asc = x.measureText('7').actualBoundingBoxAscent || 70, fs = 100*capH*10/asc; x.font = `${wt} ${fs}px ${F}`;
-      x.textAlign = 'left'; x.textBaseline = 'alphabetic'; const ms = [...s].map(c => x.measureText(c)), iw = ms.map(m => m.actualBoundingBoxLeft + m.actualBoundingBoxRight);
+      x.textAlign = 'left'; x.textBaseline = 'alphabetic'; const ms = [...s].map(c => x.measureText(c)), iw = ms.map((m, i) => own(s[i]) ? capH*7.2 : m.actualBoundingBoxLeft + m.actualBoundingBoxRight);
       const gap = s.length > 1 ? Math.max(capH*1.6, (wT*10 - iw.reduce((a, b) => a+b, 0))/(s.length-1)) : 0, wI = iw.reduce((a, b) => a+b, 0) + gap*(s.length-1); let px = X(cx) - wI/2;
-      [...s].forEach((c, i) => { x.fillText(c, px + ms[i].actualBoundingBoxLeft, Y(cy) + capH*5); px += iw[i] + gap; }); };
+      const H = capH*10, y0 = Y(cy) - H/2;
+      [...s].forEach((c, i) => { if(own(c)) digit(c, px, y0, H); else x.fillText(c, px + ms[i].actualBoundingBoxLeft, Y(cy) + capH*5); px += iw[i] + gap; }); };
     const flame = (cx, cy, h) => { const s2 = h/7.7; x.beginPath(); x.moveTo(X(cx), Y(cy - 3.85*s2));
       x.bezierCurveTo(X(cx - 3.2*s2), Y(cy - 3.6*s2), X(cx - 3*s2), Y(cy + .4*s2), X(cx - .6*s2), Y(cy + 3.85*s2));
       x.bezierCurveTo(X(cx - .5*s2), Y(cy + 1.6*s2), X(cx + .9*s2), Y(cy + 1.4*s2), X(cx + 1.2*s2), Y(cy + 2.2*s2));
       x.bezierCurveTo(X(cx + 3.4*s2), Y(cy - .2*s2), X(cx + 3*s2), Y(cy - 3.6*s2), X(cx), Y(cy - 3.85*s2)); x.stroke(); };
     const ST = {mode:'cool', current:73, setpoint:75, display:true};
     const big = () => { x.strokeStyle = x.fillStyle = '#fff'; x.lineCap = x.lineJoin = 'round';
-      x.lineWidth = 13; chev(46.5, true); chev(-46.5, false); num(String(Math.round(ST.current)), 0, 2.4, 15.6, String(Math.round(ST.current)).length > 1 ? 23.7 : 11, 300); };
+      x.lineWidth = 13; chev(46.5, true); chev(-46.5, false); num(String(Math.round(ST.current)), 0, 2.4, 15.6, String(Math.round(ST.current)).length > 1 ? 23.7 : 11, 400); };
     const small = () => { x.strokeStyle = x.fillStyle = '#fff'; x.lineCap = x.lineJoin = 'round';
       x.lineWidth = 3; if(ST.mode === 'cool') flake(0, 18.3, 3.85); else if(ST.mode === 'heat') flame(0, 18.3, 7.7);
-      if(ST.mode !== 'off') num(String(Math.round(ST.setpoint)), 0, -13.2, 6.0, 9.4, 500); };
+      if(ST.mode !== 'off') num(String(Math.round(ST.setpoint)), 0, -13.2, 6.0, 9.2, 400); };
     const draw = () => { x.clearRect(0, 0, N, N); x.fillStyle = 'rgba(255,255,255,0.004)'; x.fillRect(0, 0, N, N);   // white (near-zero alpha) under everything so edge texels filter to white, not grey
       if(!ST.display){ t && (t.needsUpdate = true); return; }
       const halo = (fn, blur, col) => { x.save(); x.translate(-4000, 0); x.shadowOffsetX = 4096; x.shadowColor = col; x.shadowBlur = blur; fn(); x.restore(); };   // shadow only, glyphs stay thin

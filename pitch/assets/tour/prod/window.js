@@ -1,7 +1,7 @@
 // Vivint Door & Window Sensor + magnet, install pose on the window sash's bottom rail (back at z=0, face +z, long axis along x).
 // Sensor 68.6 x 27.9 x 12.7 mm, magnet 47.5 x 14.2 x 12.7 mm (as deep as the sensor, as the official renders and photos show; the
 // website's 7.1 mm does not match them): satin grey bases and white caps on ONE continuous wall each (flush hairline splits at the
-// same height, 9.7), R8.3 / R4.7 plan corners, R2.6 front rolls into faces with a 0.3 mm crown. The sensor's alignment notch is a
+// same height, 9.7), R9.6 / R5.4 eased (superellipse) plan corners, R2.6 front rolls into faces with a 0.3 mm crown. The sensor's alignment notch is a
 // dark 2.9 mm slot up the full grey side facing the magnet, which sits centred below it with a 2.8 mm gap.
 // Built in millimetres inside a 0.001-scaled group.
 export default H => {
@@ -13,7 +13,7 @@ export default H => {
 
   /* one two-tone part: plan L x Wd, corner R, back edge rb, split at zs, front roll rf, 0.3 mm crown, total depth D */
   const part = (L, Wd, R, D, rb, zs, rf, cut, extra = []) => {
-    const ring = (d, z) => K.rr(L - 2 * d, Wd - 2 * d, R - d, { nc: 16, ns: 10 }).map(([x, y]) => [x, y, z]);
+    const ring = (d, z) => K.rr(L - 2 * d, Wd - 2 * d, R - d, { nc: 20, ns: 10, p: 2.3 }).map(([x, y]) => [x, y, z]);
     const prof = [], DF = D - .3;
     for (let i = 0; i <= 5; i++){ const a = i / 5 * Math.PI / 2; prof.push([rb * (1 - Math.sin(a)), rb * (1 - Math.cos(a))]); }
     for (const z of [...extra, zs, DF - rf]) prof.push([0, z]);
@@ -30,12 +30,12 @@ export default H => {
      surface, running up the whole grey side to a rounded end just under the cap seam */
   const NW = 1.45, ZS = 9.7, ZC = ZS - NW, SW = 27.9;
   const cut = `vOP.y < -${(SW / 2 - 1).toFixed(3)} && ((abs(vOP.x) < ${NW} && vOP.z < ${ZC.toFixed(3)}) || length(vec2(vOP.x, vOP.z - ${ZC.toFixed(3)})) < ${NW})`;
-  add(u, part(68.6, SW, 8.3, 12.7, .8, ZS, 2.6, cut, [2.5, 6]));
+  add(u, part(68.6, SW, 9.6, 12.7, .8, ZS, 2.6, cut, [2.5, 6]));
   const U = new THREE.Shape(); U.moveTo(-NW, -.5); U.lineTo(-NW, ZC); U.absarc(0, ZC, NW, Math.PI, 0, true); U.lineTo(NW, -.5); U.lineTo(-NW, -.5);
   K.pocket(u, U, 1.3, '-y', -SW / 2, 0, 0, 0x808285);
 
   /* magnet right below (centred on the sensor, 2.8 mm gap), its long side facing the notch */
-  add(u, part(47.5, 14.2, 4.7, 12.7, .6, ZS, 2.6, null, [2.5, 6]), 0, -(SW / 2 + 2.8 + 7.1), 0);
+  add(u, part(47.5, 14.2, 5.4, 12.7, .6, ZS, 2.6, null, [2.5, 6]), 0, -(SW / 2 + 2.8 + 7.1), 0);
   return g;
 };
 
