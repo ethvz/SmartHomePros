@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three';
 /* ?k product, d how many screen dots per page dot (the parent already counted its own zoom and the cap), ly / lp how far it may turn from the
    front (0 = all the way round). Where it stands and which way it faces comes from the page, every frame it moves: SP3I.put. */
-const SP3V = 3, Q = new URLSearchParams(location.search), num = (k, d) => { const v = parseFloat(Q.get(k)); return isFinite(v) ? v : d; }, RAD = Math.PI / 180;
+const SP3V = 4, Q = new URLSearchParams(location.search), num = (k, d) => { const v = parseFloat(Q.get(k)); return isFinite(v) ? v : d; }, RAD = Math.PI / 180;
 const K = Q.get('k'), LY = num('ly', 0) * RAD, LP = num('lp', 60) * RAD;
 const tell = (ph, o) => { try { parent.postMessage(Object.assign({ fpSp3: ph, k: K }, o), '*'); } catch (e) {} };
 let R = null, freed = false, raf = 0;
@@ -35,6 +35,24 @@ async function load() { const r = await fetch(`./${K}.l.jpg?v=${SP3V}`);
     g.setIndex(new THREE.BufferAttribute(at(p.w === 2 ? Uint16Array : Uint32Array, p.I), 1)); o.frustumCulled = false; o.renderOrder = p.ro; inner.add(o); }
   return J; }
 
+/* ---------- the photo studio (the Outdoor Cameras; the other products follow): light like Vivint's own renders ----------
+   One reflection picture: a dark room with a big soft light above, and a tall one on each side with a slanted edge, so the glossy face carries a
+   grey sweep that moves as it turns and the dark edges get a bright rim. A key light throws one soft shadow, so the head shades the mount. */
+const STUDIO = K === 'ocp' || K === 'ocspot';
+function studio() { const s = new THREE.Scene(); s.add(new THREE.Mesh(new THREE.SphereGeometry(10, 64, 48), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, toneMapped: false,
+  vertexShader: 'varying vec3 d; void main() { d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: `varying vec3 d; float s(float a, float b, float x) { return smoothstep(a, b, x); }
+void main() { vec3 n = normalize(d); float up = degrees(asin(n.y)), az = degrees(atan(n.x, n.z)), a = abs(az);
+  float room = mix(.03, .12, s(-60., 60., up));
+  float top = s(48., 75., up) * 1.5;
+  float t = a - up * .3 + (az < 0. ? 0. : 8.), side = s(107., 112., t) * (1. - s(128., 150., a)) * s(-75., -55., up) * (1. - s(44., 64., up)) * (az < 0. ? 2.6 : 2.3);
+  float front = s(-10., 25., up) * (1. - s(30., 70., a)) * .34;
+  gl_FragColor = vec4(vec3(room + top + side + front), 1.); }` }))); return s; }
+function stage(key, fill) { const r = Math.hypot(...size) / 2; scene.traverse(o => { if (o.isHemisphereLight) o.intensity = .12; if (o.isMesh) { o.castShadow = o.receiveShadow = true; const m = o.material;
+    if (m.color && m.roughness < .1 && m.color.getHex() === 0) { m.specularIntensity = 1; m.specularColor.set(0xffffff); m.envMapIntensity = 4; m.roughness = 0; } } });
+  key.intensity = 1.25; key.position.set(-1.1, 1.5, 1.5).multiplyScalar(r * 2); fill.intensity = .35; key.castShadow = true; key.shadow.mapSize.set(1024, 1024); const c = key.shadow.camera; c.left = c.bottom = -r * 1.02; c.right = c.top = r * 1.02; c.near = r * .5; c.far = r * 8; key.shadow.normalBias = r * .004; key.shadow.bias = -.0004; key.shadow.radius = 5;
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; }
+
 /* ---------- light, frame, turning ---------- */
 /* the product inside one square as wide as the ball it turns in, always seen from the same distance: its starting pictures and the iPhones' turn
    (tools/spec3d/turn.py) are drawn the same way, so one can take the other's place without anything moving */
@@ -63,7 +81,7 @@ window.SP3I = { reset,
      dy = (x - drag.x) * k, dp = (y - drag.y) * k; S.y = clampY(S.y + dy); S.p = clampP(S.p + dp); S.vy = .6 * dy / dt + .4 * S.vy; S.vp = .6 * dp / dt + .4 * S.vp; const top = 7; S.vy = Math.max(-top, Math.min(top, S.vy)); S.vp = Math.max(-top, Math.min(top, S.vp)); drag.x = x; drag.y = y; drag.t = now; if (Math.hypot(x - drag.x0, y - drag.y0) > 6) moved(true); kick(); },
   up() { if (!drag) return; const d = drag; drag = null; if (performance.now() - d.t > 90) S.vy = S.vp = 0; kick(); },
   /* an estimate of the graphics memory it holds, MB (tools/spec3d/memcheck.py) */
-  mem: () => { let g = 0, t = 0; const seen = new Set(); scene.traverse(o => { if (o.geometry) for (const a of [...Object.values(o.geometry.attributes), o.geometry.index]) if (a) g += a.array.byteLength; for (const m of [].concat(o.material || [])) for (const k in m) { const x = m[k]; if (x && x.isTexture && x.image && !seen.has(x.image)) { seen.add(x.image); t += x.image.width * x.image.height * 4 * 1.333; } } });
+  mem: () => { let g = 0, t = 0; const seen = new Set(); if (STUDIO) t += 1024 * 1024 * 8;   /* (the shadow: its picture and its depth) */ scene.traverse(o => { if (o.geometry) for (const a of [...Object.values(o.geometry.attributes), o.geometry.index]) if (a) g += a.array.byteLength; for (const m of [].concat(o.material || [])) for (const k in m) { const x = m[k]; if (x && x.isTexture && x.image && !seen.has(x.image)) { seen.add(x.image); t += x.image.width * x.image.height * 4 * 1.333; } } });
     const e = scene.environment; if (e && e.image) t += e.image.width * e.image.height * 8; const c = R.domElement, f = c.width * c.height * (4 * 2 + 4 + 32); return { shape: g / 1e6, pictures: t / 1e6, frame: f / 1e6, total: (g + t + f) / 1e6 }; },
   /* one picture at one angle, the square filling the frame (tools/spec3d/turn.py) */
   pose: (y, p, r = 0) => { if (!size || freed) return null; look(); cam.clearViewOffset(); cam.updateProjectionMatrix(); rig.rotation.set(p * RAD, y * RAD, r * RAD); R.render(scene, cam); return R.domElement; },
@@ -74,7 +92,7 @@ document.addEventListener('visibilitychange', kick); addEventListener('resize', 
   R = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'default', failIfMajorPerformanceCaveat: false }); document.body.appendChild(R.domElement);
   R.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!freed) fail('context lost'); });
   R.setClearColor(0, 0); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.outputColorSpace = THREE.SRGBColorSpace; R.debug.checkShaderErrors = false;
-  const pm = new THREE.PMREMGenerator(R), room = new RoomEnvironment(); scene.environment = pm.fromScene(room, .04).texture; pm.dispose(); room.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); scene.environmentIntensity = .5;
+  const pm = new THREE.PMREMGenerator(R), room = STUDIO ? studio() : new RoomEnvironment(); scene.environment = pm.fromScene(room, .04).texture; pm.dispose(); room.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); scene.environmentIntensity = STUDIO ? 1 : .5;
   scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3f44, .35)); const key = new THREE.DirectionalLight(0xffffff, 1.7); key.position.set(-1, 1.4, 1.2); const fill = new THREE.DirectionalLight(0xdfe8ff, .3); fill.position.set(1.2, .2, .8); scene.add(key, fill);
-  const J = await load(); if (freed || !J) return; size = J.size; fit(); tell('ready');
+  const J = await load(); if (freed || !J) return; size = J.size; if (STUDIO) stage(key, fill); fit(); tell('ready');
 } catch (e) { fail(e); } })();

@@ -2064,6 +2064,20 @@ def highlights_photos_keep_their_size_beside_the_phone(page):
     return None
 
 
+@guard('ipad ipad-portrait')
+def hardware_product_sits_mid_screen(page):
+    """2026-12-29: on Hardware the product stands in the middle of the screen, labels around it. The Outdoor Camera with + Spotlight Pro sat 40 px
+    to the right (switching never centered it again), and on upright iPads every product sat right of the middle by half the section menu."""
+    J = """() => { const s = document.querySelector('.page.on .lpage>[data-t=specs]'), im = [...s.querySelector('.strip').children[0].querySelectorAll(':scope>.fsp-im')].pop(), r = im.getBoundingClientRect(), b = s.parentElement.getBoundingClientRect(); return [im.naturalWidth, Math.round(r.left + r.width / 2 - b.left - b.width / 2)]; }"""
+    for go, spot in (('ocp', 0), ('ocp', 1), ('motion', 0)):
+        page.goto('about:blank'); page.goto(sweep.BASE + f'pitch/index.html?art&sp3=0#go={go}/specs'); page.wait_for_timeout(1800)
+        if spot: page.evaluate("() => [...document.querySelectorAll(`.page.on [data-specspot='1']`)].find(e => e.offsetWidth).click()"); page.wait_for_timeout(1200)
+        w, off = page.evaluate(J)
+        if not w: return f'{go}: the picture did not load'
+        if abs(off) > 3: return f'{go}{" with Spotlight" if spot else ""}: the product is {off} px off the middle'
+    return None
+
+
 @guard('ipad ipad-portrait iphone duo')
 def specs_3d_view_turns_and_shuts_down(page):
     """2026-12-29: each product stands in 3D in front of the booth on Hardware and Specs, one 3D product shared by both, like the Smart Hub's.

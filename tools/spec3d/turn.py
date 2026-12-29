@@ -17,7 +17,7 @@ REPO = pathlib.Path(__file__).resolve().parents[2]; OUT = REPO / 'pitch/assets/s
 import sweep
 STEPS, SQ, SHARP, SMALL = 15, 1600, 1200, 480
 # product: (Hardware: turn, tilt), (Specs: turn, tilt), roll. Hardware's labels point at spots on the product: change its angle and check them
-POSE = {'ocp': ((-47, 5), (-6, 8)), 'ocspot': ((-45, 6), (-4, 8)), 'dbcp': ((-9, 0), (32, 4)), 'icp': ((0, 0), (-28, 16)), 'lock': ((-8, 3), (-32, 6)), 'therm': ((0, 0), (32, -12)),
+POSE = {'ocp': ((-46, 5), (42, 5)), 'ocspot': ((-45, 6), (40, 8)), 'dbcp': ((-9, 0), (32, 4)), 'icp': ((0, 0), (-28, 16)), 'lock': ((-8, 3), (-32, 6)), 'therm': ((0, 0), (32, -12)),
         'plug': ((-40, 8), (28, 14)), 'keypad': ((0, 0), (-30, 6)), 'motion': ((0, 0), (-34, 8)), 'glass': ((0, 0), (-34, 6)), 'window': ((0, 0), (32, 6), 90), 'water': ((0, 88), (-30, 22)),
         'smokeco': ((0, 0), (-34, 14)), 'fire': ((0, 0), (-32, 8)), 'pendant': ((0, 0), (-32, 6)), 'fob': ((0, 0), (-32, 6)), 'chime': ((0, 0), (70, 6))}
 PACKS = [['ocp', 'ocspot'], ['dbcp', 'chime', 'icp', 'lock'], ['therm', 'plug', 'keypad', 'motion', 'glass', 'window'], ['water', 'smokeco', 'fire', 'pendant', 'fob']]

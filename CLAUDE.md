@@ -91,6 +91,8 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   one small frame (`index.html` + `spec3d.js`). **iPhones and the Duo**: never live 3D (Ethan), a ready-made turn of 15 small pictures
   (`turn_<n>.jpg`), nothing unpacked at rest. The pictures in the page (`pitch/assets/fs/t_<k>_<f|s>.webp`, `FST` in index.html) are drawn from the
   same model at the same angle, distance and light, so the 3D takes their place without a blink (never fade one into the other); no 3D = the picture.
+  The Outdoor Cameras are lit by `studio()` / `stage()` in spec3d.js (one drawn reflection picture, a key light with one soft shadow; `SHADE` in sp3.js =
+  the soft shadow on the wall) and their head looks down 16 degrees (`HEAD` in bake.py); Hardware centers the product on the screen, labels around it (`FSD`).
   Only while Specs is open, never two 3D scenes at once, and leaving takes everything away. The recessed door sensor and myQ keep their photos.
   The Door and Window Sensor always stands upright (Ethan 2026-12-29). When a model in `assets/tour` changes: `tools/spec3d/bake.py [k]` (writes
   `<k>.l.jpg`), then `tools/spec3d/turn.py` (stills, turns, the angles `POSE`, the `G` line in sp3.js), then bump SP3V, TV and FSTV; Hardware's dots
