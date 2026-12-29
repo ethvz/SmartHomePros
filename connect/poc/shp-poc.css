@@ -998,3 +998,8 @@ html.lt .pz-pc:not(.on, .some) { box-shadow: inset 0 0 0 2px rgba(14,18,22,.28);
 html.lt .pz-pc.some { box-shadow: inset 0 0 0 2px rgb(var(--gd)); } html.lt .pz-pc.some::after { background: rgb(var(--gd)); }
 html.lt .pz-pdd { color: rgb(14,18,22); background: rgba(14,18,22,.07); } html.lt .pz-pdd.on { color: rgb(var(--gd)); background: rgba(var(--g, 5,229,175), .22); }
 html.lt .pz-psoon { color: rgb(14,18,22); background: rgb(var(--y, 223,255,26)); }
+
+/* the switch rows in Settings > What's new, Notifications and Feedback */
+.fm-sw:first-child { box-shadow: none; }
+.fm-push[aria-disabled="true"] .tg { opacity: .4; } .fm-push[aria-busy="true"] { cursor: progress; } .fm-pt:disabled { opacity: .5; }
+.fm-pt .ot b { color: rgb(var(--g)); }

@@ -7,7 +7,7 @@ It holds three parts that share one sign-in and one iPad side bar:
 
 | Part | Where | What it is |
 |---|---|---|
-| **Dashboard** | `index.html` (+ `connect/`) | Home page: stories, app tiles, contacts, calendar, notifications, forum, settings, admin |
+| **Dashboard** | `index.html` (+ `connect/`) | Home page: stories, app tiles, contacts, calendar, notifications, settings, admin |
 | **Fast Pitch** | `pitch/` | Sales presentation: product pages, competitor comparisons, the 3D Home |
 | **Fast Recruit** | `recruit/` (source in `recruit/src/`) | Recruiting presentation |
 

@@ -1949,7 +1949,7 @@ def side_bar_list_shows_half_of_the_next_button(page):
     its visible end must show 35-65% of itself; at the end of the list the last button shows whole and nothing peeks below."""
     page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(800)
     page.evaluate("""() => { localStorage.setItem('shpc_rail', 'on');
-      localStorage.setItem('shpc_order', JSON.stringify({ rail: ['pitch', 'recruit', 'pulse', 'book', 'con', 'cal', 'forum', 'doors'], railoff: [] })); }""")
+      localStorage.setItem('shpc_order', JSON.stringify({ rail: ['pitch', 'recruit', 'pulse', 'book', 'con', 'cal', 'doors'], railoff: [] })); }""")
     page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3500)
     r = page.evaluate("""() => { const sc = document.querySelector('.shpn-rail .shpn-rscr');
       if (!sc || !document.documentElement.classList.contains('shpn-rlist')) return 'skip';
@@ -2685,7 +2685,7 @@ def dashboard_menu_lists_only_what_the_bar_lacks(page):
     the upright iPhone) the menu lists only the apps and Tools that are off the bar; search is a field at the top; Settings sits on the
     bottom line with no title over it. The menu button with the bar hidden brings the bar out with the menu (nav/shpnav.js shpFill)."""
     page.goto(sweep.BASE + 'index.html?pick&art', wait_until='domcontentloaded'); page.wait_for_timeout(2500)
-    page.evaluate("() => { localStorage.setItem('shpc_order', JSON.stringify({ rail: ['pitch', 'recruit', 'pulse', 'book', 'con', 'cal', 'forum', 'doors'], railoff: ['book', 'cal'] })); localStorage.setItem('shpc_rail', 'off'); }")
+    page.evaluate("() => { localStorage.setItem('shpc_order', JSON.stringify({ rail: ['pitch', 'recruit', 'pulse', 'book', 'con', 'cal', 'doors'], railoff: ['book', 'cal'] })); localStorage.setItem('shpc_rail', 'off'); }")
     page.goto(sweep.BASE + 'index.html?pick&art&m=1', wait_until='domcontentloaded'); page.wait_for_timeout(6000)
     page.evaluate("() => { document.querySelectorAll('.pz-sh.on').forEach(e => e.remove()); SHPNav.open(); }"); page.wait_for_timeout(1300)
     st = page.evaluate("""() => { const c = document.querySelector('.shpn-dw.on .shpn-card'); if (!c) return 'the menu did not open';
@@ -2693,7 +2693,7 @@ def dashboard_menu_lists_only_what_the_bar_lacks(page):
       if (H.classList.contains('shpn-hasrail') && !H.classList.contains('shpn-railon')) return 'the menu opened without the side bar';
       const first = c.querySelector('.shpn-mbody > *'); if (!first || !first.classList.contains('shpn-sb')) return 'search is not the field at the top of the menu';
       const apps = [...c.querySelectorAll('.shpn-ap span')].map(e => e.textContent), tools = [...c.querySelectorAll('.shpn-g .shpn-t span')].map(e => e.textContent);
-      const wa = bar ? ['Conveyour'] : ['Fast Pitch', 'Fast Recruit', 'Pulse', 'Conveyour'], wt = bar ? ['Calendar'] : ['Calendar', 'Contacts', 'Forum', 'Door counter'];
+      const wa = bar ? ['Conveyour'] : ['Fast Pitch', 'Fast Recruit', 'Pulse', 'Conveyour'], wt = bar ? ['Calendar'] : ['Calendar', 'Contacts', 'Door counter'];
       if (apps.join() !== wa.join()) return 'menu apps ' + apps.join(', ') + ', wanted ' + wa.join(', ');
       if (tools.join() !== wt.join()) return 'menu Tools ' + tools.join(', ') + ', wanted ' + wt.join(', ');
       const set = c.querySelector('.shpn-ft .shpn-set'); if (!set) return 'Settings is not on the bottom line';
@@ -3056,31 +3056,10 @@ def duo_recruit_star_stays_under_guide(page):
 
 
 @guard('iphone')
-def forum_topic_row_fades_where_it_has_more(page):
-    """2026-12-14 (design sweep): on an upright iPhone the Forum card's topic chips (All, General, Sales, Recruiting, Products...)
-    were cut mid-word at the card's right edge with a hard line, so the row looked broken, not scrollable. The row must fade out
-    softly at an end that has more chips (right at first, both ends mid-way, left at the end) and not where it has none."""
-    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
-    page.evaluate("() => window.shpcForum && shpcForum.open()"); page.wait_for_timeout(1500)
-    q = """() => { const t = document.querySelector('.fm-feed .fm-tp'); if (!t) return null;
-        const c = getComputedStyle(t), m = c.webkitMaskImage || c.maskImage || '';
-        return [t.scrollWidth - t.clientWidth, parseFloat(c.getPropertyValue('--fmFL')) || 0, parseFloat(c.getPropertyValue('--fmFR')) || 0, /gradient/.test(m)]; }"""
-    r = page.evaluate(q)
-    if not r: return 'no topic row in the Forum'
-    if r[0] <= 2: return 'the topic row fits on an iPhone (nothing to check: more topics?)'
-    if not r[3]: return 'the topic row has no fade mask'
-    if r[1] > 0 or r[2] <= 0: return 'at the start the row should fade on the right only (left %s px, right %s px)' % (r[1], r[2])
-    page.evaluate("() => { document.querySelector('.fm-feed .fm-tp').scrollLeft = 9999; }"); page.wait_for_timeout(600)
-    r = page.evaluate(q)
-    if r[1] <= 0 or r[2] > 0: return 'scrolled to the end the row should fade on the left only (left %s px, right %s px)' % (r[1], r[2])
-    return None
-
-
-@guard('iphone')
 def calendar_event_chips_fade_where_they_have_more(page):
     """2026-12-16 (design sweep): on an upright iPhone the Calendar Tool's running-now chips ("Fast Start: DTH to Dec 31",
     "Fast Start: G...") were cut mid-word at the card's right edge with a hard line. The row must fade out softly at an end that
-    has more chips (right at first, left once scrolled to the end) and not where it has none, like the Forum's topic row."""
+    has more chips (right at first, left once scrolled to the end) and not where it has none."""
     page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4000)
     page.evaluate("() => shpcGo('shp:cal')"); page.wait_for_timeout(2500)
     q = """() => { const t = document.querySelector('.wov .ongo'); if (!t || !t.offsetWidth) return null;
@@ -3354,30 +3333,12 @@ def recruiter_override_only_for_evolution_admins_owners(page):
 
 
 @guard('ipad')
-def forum_opens(page):
-    """Dec 13 2026: the Forum would not open for anyone. Permissions step 3 added SHPData.forumPost() (may this person post?) with the
-    same name as forumPost(a) (make a post); the second one won, so opening the Forum called it with nothing and threw. Opening the
-    Forum must show it, and the permission check must not share a name with another SHPData function."""
-    import re
-    src = (sweep.ROOT / 'connect/poc/shp-data.js').read_text()
-    names = re.findall(r'^    (\w+): function', src, re.M)
-    dup = sorted({n for n in names if names.count(n) > 1 and n.startswith('forum')})
-    if dup: return 'SHPData has two functions named %s' % ', '.join(dup)
-    page.goto(sweep.BASE + 'recruit/proto.json'); page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); }")
-    errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
-    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4000)
-    ok = page.evaluate("() => { if (!window.SHPData || !SHPData.me() || !window.shpcForum) return 'not ready'; try { shpcForum.open(); } catch (e) { return 'threw: ' + e.message; } return !!document.querySelector('.fm.on'); }")
-    if ok is not True: return 'the Forum did not open (%s)' % (ok if ok is not False else 'no .fm.on') + (' ' + errs[0] if errs else '')
-    return None
-
-
-@guard('ipad')
 def tools_follow_permissions(page):
     """Dec 13 2026: Ethan asked to open every Tool to check Permissions. With View as Rep every switched-off Tool still showed and
     opened: the Rank / App power split (v12.12.36) kept the owner's power under View as, so no rule applied. Each Tool must open with
     its switch on, and with it off for Reps be gone from the side bar and refuse to open; the switches inside Tools must follow too."""
-    T = {'con': 'calls', 'cal': 'cal', 'forum': 'forum', 'doors': 'doors'}   # (the Recorder was removed, PR 227)
-    vis = "() => ({ forum: !!document.querySelector('.fm.on'), calls: !!document.querySelector('.mc.on'), cal: !!document.querySelector('.wov.on[data-k=\"cal\"]'), doors: !!document.querySelector('.wov.on[data-k=\"doors\"]') })"
+    T = {'con': 'calls', 'cal': 'cal', 'doors': 'doors'}   # (the Recorder was removed, PR 227)
+    vis = "() => ({ calls: !!document.querySelector('.mc.on'), cal: !!document.querySelector('.wov.on[data-k=\"cal\"]'), doors: !!document.querySelector('.wov.on[data-k=\"doors\"]') })"
     page.goto(sweep.BASE + 'recruit/proto.json'); page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('shpc_order', JSON.stringify({ railoff: [] })); localStorage.setItem('shpc_rail', '1'); localStorage.setItem('shpc_pushask', '1'); localStorage.setItem('shpc_a2hs', '1'); }")
     page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4500)
     for ra, k in T.items():
@@ -3386,16 +3347,16 @@ def tools_follow_permissions(page):
         b.click(); page.wait_for_timeout(1300)
         if not page.evaluate(vis)[k]: return 'the %s Tool did not open from the side bar' % k
         b.click(); page.wait_for_timeout(900)
-    page.evaluate("async (T) => { for (const k of T) await SHPData.setPerm(k, 'role:rep', false); await SHPData.setPerm('fmpost', 'role:rep', false); await SHPData.setPerm('caladd', 'role:rep', false); SHPData.viewAs('rep'); }", list(T.values()))
+    page.evaluate("async (T) => { for (const k of T) await SHPData.setPerm(k, 'role:rep', false); await SHPData.setPerm('caladd', 'role:rep', false); SHPData.viewAs('rep'); }", list(T.values()))
     page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4500)
     left = page.evaluate("(T) => [...document.querySelectorAll('.shpn-rail .shpn-ra[data-ra]')].map(x => x.dataset.ra).filter(k => T.includes(k))", list(T.keys()))
     if left: return 'View as Rep with every Tool off still shows %s on the side bar' % ', '.join(left)
-    opened = page.evaluate("async () => { const r = []; const t = { forum: () => shpcForum.open(), calls: () => shpcContacts.open(), cal: () => shpcPage.open('cal'), doors: () => shpcDoors.open() };"
+    opened = page.evaluate("async () => { const r = []; const t = { calls: () => shpcContacts.open(), cal: () => shpcPage.open('cal'), doors: () => shpcDoors.open() };"
                            " for (const k in t) { try { t[k](); } catch (e) {} await new Promise(s => setTimeout(s, 800)); if ((" + vis + ")()[k]) r.push(k); } return r; }")
     if opened: return 'switched-off Tools still opened for a Rep: %s' % ', '.join(opened)
-    inner = page.evaluate("() => ({ fmpost: SHPData.forumCanPost(), fmdel: SHPData.forumDel(), annpost: !!window.shpcNewAnn, caladd: !document.documentElement.classList.contains('shp-nocaladd') })")
+    inner = page.evaluate("() => ({ annpost: !!window.shpcNewAnn, caladd: !document.documentElement.classList.contains('shp-nocaladd') })")
     on = [k for k, v in inner.items() if v]
-    page.evaluate("async (T) => { for (const k of T.concat(['fmpost', 'caladd'])) await SHPData.setPerm(k, 'role:rep', null); SHPData.viewAs('owner'); }", list(T.values()))
+    page.evaluate("async (T) => { for (const k of T.concat(['caladd'])) await SHPData.setPerm(k, 'role:rep', null); SHPData.viewAs('owner'); }", list(T.values()))
     if on: return 'switches inside Tools did not follow Permissions for a Rep: %s still on' % ', '.join(on)
     return None
 
@@ -3408,7 +3369,7 @@ def people_apps_switches_match_their_permissions(page):
     must show what the person really gets (SHPData.permEff) after every tap on either one, and so must the closed card's count."""
     page.goto(sweep.BASE + 'recruit/proto.json')
     page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('shpd_users', JSON.stringify({ t1: { id: 't1', email: 'pat@example.com', name: 'Pat Sample', phone: '', badge: '', division: 'puma', role: 'rep',"
-                  " apps: { home: true, pitch: true, recruit: true, pulse: true, book: true, cal: true, calls: true, forum: true, doors: true }, disabled: false, watch: [], created_at: new Date().toISOString(), last_seen: null } }));"
+                  " apps: { home: true, pitch: true, recruit: true, pulse: true, book: true, cal: true, calls: true, doors: true }, disabled: false, watch: [], created_at: new Date().toISOString(), last_seen: null } }));"
                   " localStorage.setItem('shpc_pushask', '1'); localStorage.setItem('shpc_a2hs', '1'); }")
     page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4500)
     page.evaluate("async () => { await SHPData.setPerm('pulse', 'role:rep', false); document.querySelectorAll('.pz-sh.on').forEach(e => e.remove()); shpcGo('shp:admin'); }"); page.wait_for_timeout(1800)
@@ -3418,10 +3379,10 @@ def people_apps_switches_match_their_permissions(page):
     page.evaluate("(C) => document.querySelector(C + '[data-ppd]').click()", C); page.wait_for_timeout(500)
     read = ("async (C) => { const c = document.querySelector(C), on = s => { const e = c.querySelector(s); return e ? e.getAttribute('aria-checked') === 'true' : null; },"
             " p = (await SHPData.allPeople()).find(x => x.id === 't1'), n = c.querySelector('.pz-apn').textContent;"
-            " return { pulse: [on('[data-app=\"pulse\"]'), on('[data-pk=\"pulse\"]'), SHPData.permEff(p, 'pulse')], forum: [on('[data-app=\"forum\"]'), on('[data-pk=\"forum\"]'), SHPData.permEff(p, 'forum')], n: n }; }")
-    def check(step, pulse, forum):
+            " return { pulse: [on('[data-app=\"pulse\"]'), on('[data-pk=\"pulse\"]'), SHPData.permEff(p, 'pulse')], calls: [on('[data-app=\"calls\"]'), on('[data-pk=\"calls\"]'), SHPData.permEff(p, 'calls')], n: n }; }")
+    def check(step, pulse, calls):
         page.wait_for_timeout(900); r = page.evaluate(read, C)
-        for k, want in (('pulse', pulse), ('forum', forum)):
+        for k, want in (('pulse', pulse), ('calls', calls)):
             if r[k] != [want, want, want]: return '%s: %s shows Apps/Tools %s, Permissions %s, and the person gets %s (all three should be %s)' % (step, k, r[k][0], r[k][1], r[k][2], want)
         return None
     tap = lambda sel: page.evaluate("(s) => document.querySelector(s).click()", C + sel)
@@ -3429,14 +3390,14 @@ def people_apps_switches_match_their_permissions(page):
         e = check('Pulse off for Reps', False, True)
         if e: return e
         if '4/5' not in page.evaluate(read, C)['n']: return 'the closed card does not count Pulse as off for a Rep whose rank has it off'
-        for step, sel, pulse, forum in (('Apps switch turned Pulse on', '[data-app="pulse"]', True, True), ('Permissions turned Pulse off', '[data-pk="pulse"]', False, True),
+        for step, sel, pulse, calls in (('Apps switch turned Pulse on', '[data-app="pulse"]', True, True), ('Permissions turned Pulse off', '[data-pk="pulse"]', False, True),
                                         ('Permissions turned Pulse on', '[data-pk="pulse"]', True, True), ('Apps switch turned Pulse off', '[data-app="pulse"]', False, True),
-                                        ('Permissions turned Forum off', '[data-pk="forum"]', False, False), ('Tools switch turned Forum on', '[data-app="forum"]', False, True),
-                                        ('Tools switch turned Forum off', '[data-app="forum"]', False, False), ('Permissions turned Forum on', '[data-pk="forum"]', False, True)):
-            tap(sel); e = check(step, pulse, forum)
+                                        ('Permissions turned Contacts off', '[data-pk="calls"]', False, False), ('Tools switch turned Contacts on', '[data-app="calls"]', False, True),
+                                        ('Tools switch turned Contacts off', '[data-app="calls"]', False, False), ('Permissions turned Contacts on', '[data-pk="calls"]', False, True)):
+            tap(sel); e = check(step, pulse, calls)
             if e: return e
     finally:
-        page.evaluate("async () => { for (const k of ['pulse', 'forum']) { await SHPData.setPerm(k, 'role:rep', null); await SHPData.setPerm(k, 'user:t1', null); } }")
+        page.evaluate("async () => { for (const k of ['pulse', 'calls']) { await SHPData.setPerm(k, 'role:rep', null); await SHPData.setPerm(k, 'user:t1', null); } }")
     return None
 
 
@@ -3546,6 +3507,61 @@ def unreleased_pages_stay_off_the_live_app(page):
     kept = page.evaluate("() => localStorage.getItem('fr_flows')")
     if 'Experience.dc.html#swag' not in kept or 'Opportunity.dc.html#pro-highlights' not in kept: return 'a saved Custom flow lost the sections that are not in this build: ' + kept[:160]
     return None
+
+
+@guard('ipad ipad-portrait iphone desktop')
+def the_forum_stays_off_the_live_app(page):
+    """2026-12-29, Ethan: "pull the forum from the GitHub and keep it just on the not published for now" (the Dev Branch in the Design Hub).
+    Nothing of it may show for anyone, owners too, and old links, saved bars, saved Dashboard orders and stored switches that name it are
+    skipped without a gap or an error, and stay stored so it can come back. (On the Dev Branch this guard does not apply.)"""
+    page.goto(sweep.BASE + 'recruit/proto.json')
+    page.evaluate("""() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('shpc_pushask', '1'); localStorage.setItem('shpc_a2hs', '1'); localStorage.setItem('shpc_betaok', 'art-owner'); localStorage.setItem('shpc_atab', 'rep');
+      localStorage.setItem('shpc_rail', '1'); localStorage.setItem('shpc_deskpin', JSON.stringify(['forum', 'cal']));
+      localStorage.setItem('shpc_order', JSON.stringify({ rail: ['pitch', 'recruit', 'forum', 'pulse', 'book', 'con', 'cal', 'doors'], railoff: [], secs: ['forum', 'doors', 'cal', 'calls'] }));
+      localStorage.setItem('shpd_permrules', JSON.stringify([{ feature: 'forum', scope: 'role:rep', allowed: false }])); }""")
+    errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
+    r = page.evaluate("""async () => { const bad = [], T = async f => (await fetch('../' + f)).text();
+      if (/forum\\.(js|css)/.test(await T('sw.js') + await T('index.html'))) bad.push('the page or its offline list still loads the Forum');
+      if ((await fetch('../connect/forum.js')).ok) bad.push('connect/forum.js is still in the live app');
+      if (/forum/i.test((await T('connect/whatsnew.js')).split('SHP_WN').slice(1).join(''))) bad.push("What's new still talks about the Forum");
+      if (/forum/i.test(await T('connect/search.js') + await T('connect/desk/pages.json'))) bad.push('Search or the desktop menu still knows the Forum');
+      return bad; }""")
+    if r: return '; '.join(r)
+    seen = r"""() => { const o = []; document.querySelectorAll('button, a, h1, h2, h3, .lb, .wg, [role=tab]').forEach(e => { const t = (e.getAttribute('aria-label') || '') + ' ' + (e.textContent || ''); if (/\bforum\b/i.test(t) || (e.dataset && e.dataset.k === 'forum')) o.push(t.trim().replace(/\s+/g, ' ').slice(0, 50)); }); return o; }"""
+    for q in ('?pick&art', '?pick&art&pg=forum', '?pick&art&fpost=1', '?pick&art&fgo=reports', '?pick&art#shp=forum'):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'index.html' + q); page.wait_for_timeout(4500)
+        s = page.evaluate(seen)
+        if s: return '%s still shows the Forum: %s' % (q, ', '.join(s[:3]))
+        w = page.evaluate("() => [[...document.querySelectorAll('.wg')].filter(e => e.getClientRects().length).map(e => e.dataset.k), !!document.querySelector('.wov.on, .mc.on, .pz-sh.on, .annx.on'), location.search]")
+        if not {'doors', 'cal', 'calls'} <= set(w[0]): return '%s: widgets are missing from the Dashboard: only %s' % (q, ', '.join(w[0]))
+        if q == '?pick&art':   # the usual set without the Forum: no empty half beside the last widget
+            e = page.evaluate("() => { const w = [...document.querySelectorAll('.wg')].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect()), R = Math.max(...w.map(r => r.right)), L = Math.min(...w.map(r => r.left)), B = Math.max(...w.map(r => r.bottom)); return w.filter(r => r.bottom > B - 4).reduce((n, r) => n + r.width, 0) / (R - L); }")
+            if e < .9: return 'the last row of widgets on the Dashboard is only %d%% filled' % (e * 100)
+        if w[1]: return '%s opens something instead of just the Dashboard' % q
+        if 'forum' in w[2] or 'fpost' in w[2] or 'fgo' in w[2]: return '%s: the old address is still there' % q
+    for p in ('settings', 'ann', 'admin'):
+        page.evaluate("p => shpcGo('shp:' + p)", p); page.wait_for_timeout(1500)
+        if p == 'admin':
+            if not page.evaluate("() => { const e = document.querySelector('.pz-sh.on [data-atab=people]'); return !!e && e.getAttribute('aria-checked') === 'true' && !document.querySelector('[data-atab=rep]'); }"): return 'Admin does not open on People for someone who last used Reports'
+            page.evaluate("() => document.querySelector('[data-atab=perm]').click()"); page.wait_for_timeout(1000)
+        s = page.evaluate(seen)
+        if s: return p + ' still shows the Forum: ' + ', '.join(s[:3])
+        for _ in range(2): page.keyboard.press('Escape'); page.wait_for_timeout(350)
+    k = page.evaluate("""async () => { await SHPData.refreshPerms(); const all = ['shp:forum', 'shp:reports'].map(g => SHPData.goOff(g)), rule = localStorage.getItem('shpd_permrules'), feats = SHPData.FEATS.filter(f => /^(forum|fmpost|fmdel)$/.test(f.k)).length;
+      return { all, rule, feats, o: JSON.parse(localStorage.getItem('shpc_order')) }; }""")
+    if k['feats']: return 'Permissions still lists the Forum'
+    if k['all'] != [True, True]: return 'links to the Forum are not switched off'
+    if 'forum' not in (k['rule'] or ''): return 'the stored Forum permission was thrown away'
+    if 'forum' not in k['o']['rail'] or 'forum' not in k['o']['secs']: return "the Forum's place in a saved order was thrown away"
+    # editing the bar keeps it too (hold, drag; here the same save the drag makes: taking Pulse off)
+    if page.evaluate("() => { const b = document.querySelector('.shpn-rail .shpn-ra[data-ra=pulse]'); return !!b && b.getBoundingClientRect().width > 0 && getComputedStyle(b).visibility !== 'hidden' && b.contains(document.elementFromPoint(b.getBoundingClientRect().x + 20, b.getBoundingClientRect().y + 20)) && !document.documentElement.classList.contains('shpn-desk'); }"):
+        page.evaluate("() => { const b = document.querySelector('.shpn-rail .shpn-ra[data-ra=pulse]'), r = b.getBoundingClientRect(); window.__b = [r.x + r.width / 2, r.y + r.height / 2]; }")
+        x, y = page.evaluate("() => __b"); page.mouse.move(x, y); page.mouse.down(); page.wait_for_timeout(2400); page.mouse.up(); page.wait_for_timeout(500)
+        if not page.evaluate("() => document.documentElement.classList.contains('shpn-redit') || !!document.querySelector('.shpn-redit')"): return 'holding a side bar icon did not start edit mode'
+        page.evaluate("() => { const b = document.querySelector('.shpn-rail .shpn-ra[data-ra=pulse]'), m = b.querySelector('.shpn-rdel'); if (m) m.click(); }"); page.wait_for_timeout(900)
+        o = page.evaluate("() => JSON.parse(localStorage.getItem('shpc_order'))")
+        if 'forum' not in (o.get('rail') or []) + (o.get('railoff') or []): return 'editing the side bar threw away the stored place of the Forum'
+    return 'script error: ' + errs[0][:160] if errs else None
 
 
 @guard('ipad iphone')
@@ -4458,15 +4474,6 @@ def dashboard_widgets_and_contacts_hold_their_words(page):
     return None if d < 2 else f'the Contacts tabs run {d:.0f} px past the cards'
 
 
-@guard('ipad')
-def forum_filters_start_under_the_title(page):
-    """Forum card, sideways iPad: Hot | New | Top started 32 px right of the title (nightly design sweep 2026-12-27)"""
-    page.goto(sweep.BASE + 'index.html?pick&art', timeout=60000); page.wait_for_timeout(3000)
-    page.evaluate("() => shpcGo('shp:forum')"); page.wait_for_timeout(2500)
-    d = page.evaluate("() => { const l = s => document.querySelector('.fm-feed ' + s).getBoundingClientRect().left; return l('.fm-seg') - l('h2'); }")
-    return None if abs(d) < 3 else f'the filters start {d:.0f} px off the title'
-
-
 @guard('iphone iphone-landscape')
 def recruit_phone_text_is_readable_without_zooming(page):
     """2026-12-22: Ethan: Fast Recruit on an iPhone needs "bigger text so its legible without the need to zoom in". Sections were the
@@ -5211,29 +5218,6 @@ def light_look_words_are_never_white_on_white(page):
 
 
 @guard('iphone')
-def forum_shows_the_post_you_tapped_and_keeps_your_words_with_it(page):
-    """2026-12-28: a slow post opened over the one tapped after it, a comment typed under one post was waiting under the next one, a post
-    being written was gone after a tap outside, and a list that could not load had no way to try again."""
-    mine(page); tool(page, 'forum')
-    op = "id => document.querySelector('.fm-feed .fm-c[data-id=\"' + id + '\"]').click()"; back = "() => document.querySelector('.fm-thread .fm-bk').click()"
-    title = "() => document.querySelector('.fm-thread h3').textContent"; box = "() => document.querySelector('.fm-cmp textarea').value"
-    page.evaluate("() => { __slow.th1 = 1500; }"); page.evaluate(op, 1); page.wait_for_timeout(300); page.evaluate(back); page.wait_for_timeout(300); page.evaluate(op, 2); page.wait_for_timeout(2200)
-    if page.evaluate(title) != 'Post B': return 'a slow post replaced the one tapped after it'
-    page.evaluate("() => { __slow.th1 = 0; }"); page.evaluate(back); page.wait_for_timeout(300); page.evaluate(op, 1); page.wait_for_timeout(600)
-    page.fill('.fm-cmp textarea', 'for A'); page.evaluate(back); page.wait_for_timeout(300); page.evaluate(op, 2); page.wait_for_timeout(600)
-    if page.evaluate(box): return 'a comment typed under one post shows under another'
-    page.evaluate(back); page.wait_for_timeout(300); page.evaluate(op, 1); page.wait_for_timeout(600)
-    if page.evaluate(box) != 'for A': return 'a half-written comment is gone when its post opens again'
-    page.evaluate(back); page.wait_for_timeout(300); page.evaluate("() => document.querySelector('.fm-new').click()"); page.wait_for_timeout(500); page.fill('.fm-ti', 'Half a post')
-    page.evaluate("() => document.querySelector('.fm-scrim').click()"); page.wait_for_timeout(600); tool(page, 'forum', 900); page.evaluate("() => document.querySelector('.fm-new').click()"); page.wait_for_timeout(500)
-    if page.evaluate("() => document.querySelector('.fm-ti').value") != 'Half a post': return 'a half-written post is gone after a tap outside'
-    mine(page, js='window.__fail.fmList = 1;'); tool(page, 'forum')
-    if not page.evaluate("() => { __fail.fmList = 0; const b = document.querySelector('.fm-again'); if (b) b.click(); return !!b; }"): return 'a Forum that could not load has no Try again'
-    page.wait_for_timeout(800)
-    return None if page.evaluate("() => !!document.querySelector('.fm-feed .fm-c')") else 'Try again does not load the Forum'
-
-
-@guard('iphone')
 def a_tap_outside_never_throws_typed_words_away(page):
     """2026-12-28: a tap just outside a form (new announcement, feedback) closed it and everything typed was lost. The first tap outside
     now keeps it open; an empty form still closes at once."""
@@ -5288,11 +5272,11 @@ def admin_without_signal_says_so_and_tries_again(page):
 
 @guard('ipad')
 def search_finds_the_tools_and_the_contacts_as_edited(page):
-    """2026-12-28: Search did not know the Forum, Resources or the Video library, and Search and the Who to call tile kept a team's old
+    """2026-12-28: Search did not know Resources or the Video library, and Search and the Who to call tile kept a team's old
     number after an admin changed it in Contacts."""
     mine(page, js="SHPBackend.ccList = function () { return Promise.resolve([{ id: '1stop', data: { n: '1Stop', d: 'New words', p: '9, 9', c: ['8005550123'], t: [], e: [], w: '', s: 0 }, ord: 1, hidden: false }]); };", wait=8000)
     page.evaluate('() => shpcSearch.open()'); page.wait_for_timeout(1500)
-    for q in ('Forum', 'Resources', 'Video library'):
+    for q in ('Resources', 'Video library'):
         page.evaluate("q => { const i = document.querySelector('.srch input'); i.value = q; i.dispatchEvent(new Event('input')); }", q); page.wait_for_timeout(350)
         t = page.evaluate("() => { const e = document.querySelector('.sr-r'); return e ? e.innerText.replace(/\\s+/g, ' ') : ''; }")
         if q.lower() not in t.lower(): return 'Search does not find ' + q + ' (first: ' + (t[:40] or 'nothing') + ')'
@@ -5306,7 +5290,7 @@ def pop_ups_take_the_keyboard_and_escape_closes_the_top_one(page):
     """2026-12-28: with a keyboard, a pop-up opened but the keys stayed on the page behind it, Escape on an open post closed the whole
     Shareable content page (or did nothing in the Dashboard menu), and the Insights bars had no names for a screen reader."""
     mine(page); inside = "q => { const d = document.querySelector(q); return !!d && d.contains(document.activeElement); }"
-    for p, q in (('account', '.pz-sh.on'), ('forum', '.fm.on')):
+    for p, q in (('account', '.pz-sh.on'), ('social', '.pz-sh.on')):
         page.evaluate("() => document.querySelector('.annb').focus()"); tool(page, p)
         if not page.evaluate(inside, q): return p + ': the keyboard stays on the page behind'
         for _ in range(4):
@@ -5328,20 +5312,18 @@ def pop_ups_take_the_keyboard_and_escape_closes_the_top_one(page):
 @guard('ipad iphone iphone-landscape')
 def small_controls_take_a_whole_fingertip(page):
     """2026-12-28: tab rows, topics and the Door counter's buttons were 28 to 34 px tall to a finger, and the Door counter tile cut its second
-    row in half. What a finger can hit is measured from each button's centre. The first fix pushed the Reports count off its word."""
+    row in half. What a finger can hit is measured from each button's centre."""
     hit = r"""q => { const out = []; document.querySelectorAll(q).forEach(b => { const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, on = y => { const e = document.elementFromPoint(x, y); return e && (e === b || b.contains(e)); };
       if (!r.width || !on(y)) return; let u = 0, d = 0; while (u < 60 && on(y - u - 1)) u++; while (d < 60 && on(y + d + 1)) d++; if (u + d + 1 < 40) out.push((b.getAttribute('aria-label') || b.innerText).trim().slice(0, 18) + ' ' + (u + d + 1)); }); return out; }"""
     mine(page)
     page.evaluate("() => document.querySelector('#secDoors').scrollIntoView({ block: 'center' })"); page.wait_for_timeout(600)
     c = page.evaluate("() => { const l = document.querySelector('#secDoors .dt-cl'); if (!l) return ''; const L = l.getBoundingClientRect(); return [...l.children].filter(e => { const r = e.getBoundingClientRect(); return r.top < L.bottom - 1 && r.bottom > L.bottom + 1; }).map(e => e.innerText.trim().slice(0, 20)).join(', '); }")
     if c: return 'the Door counter tile cuts a row in half: ' + c
-    for p, q in (('doors', '.wov.on button:not([aria-label^=Move])'), ('forum', '.fm-seg button, .fm-tp button'), ('calls', '.pc-sec button'), ('social', '.soc-tabs button')):
+    for p, q in (('doors', '.wov.on button:not([aria-label^=Move])'), ('calls', '.pc-sec button'), ('social', '.soc-tabs button')):
         tool(page, p); m = page.evaluate(hit, q)
         if m: return p + ': under 40 px to a finger: ' + ', '.join(m[:5])
         for _ in range(2): page.keyboard.press('Escape'); page.wait_for_timeout(400)
-    tool(page, 'admin', 1900)
-    b = page.evaluate("() => { const t = document.querySelector('[data-atab=rep]'); if (!t) return 'no Reports tab'; const s = getComputedStyle(t, '::after'); return s.content !== 'none' && s.position === 'absolute' && parseFloat(s.width) > 30 ? 'the Reports count is stretched over its tab' : ''; }")
-    return b or None
+    return None
 
 
 @guard('ipad ipad-portrait iphone iphone-landscape duo-up')
@@ -5356,7 +5338,6 @@ def choosing_in_a_menu_never_moves_its_buttons(page):
         if (a.length !== b.length) return where + ': ' + a.length + ' buttons became ' + b.length + ' on ' + name; let m = 0; b.forEach((r, j) => r.forEach((v, k) => { m = Math.max(m, Math.abs(v - a[j][k])); })); if (m > .5) return where + ': ' + name + ' moves the buttons by ' + m.toFixed(1) + ' px'; }
       return ''; }"""
     for p, menus in (('cal', [('Calendar', '.wov.on .seg button', '.wov.on .seg button')]), ('calls', [('Contacts', '.pc-sec button', '.pc-sec button')]),
-                     ('forum', [('Forum sort', '.fm-feed .fm-seg button', '.fm-feed .fm-seg button'), ('Forum topics', '.fm-feed .fm-tp button', '.fm-feed .fm-tp button')]),
                      ('ann', [('Notifications', '.annx [role=tab]', '.annx [role=tab]')]), ('social', [('Shareable content', '.soc-tabs button', '.soc-tabs button')]),
                      ('admin', [('Admin sort', '.pz-sortm [data-sort]', '.pz-srch, .pz-sortb, .pz-adiv button'), ('Admin', '.pz-sh.on [data-atab]', '.pz-sh.on [data-atab]')])):
         tool(page, p, 1900 if p == 'admin' else 1300)
