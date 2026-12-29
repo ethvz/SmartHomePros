@@ -38,11 +38,11 @@ WORK = Path(os.environ.get('SHPC_HUB_WORK') or Path.home() / '.shp-hub')   # the
 OWNER = WORK / 'owner'   # plans, decisions and their news: never a file of the artifact. They go in its database under owner/ (only Ethan reads it)
 OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
-BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'), ('claude/home-day-night-2', 'New 3D Home'), ('claude/smart-actions-highlights', 'Fast Pitch Works With'), ('claude/project-thread-hmed8m', 'Wider product tiles'), ('claude/specs-3d-view', 'Specs in 3D'))   # shown in the demo before they are live
+BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'), ('claude/home-sunset', 'New 3D Home'), ('claude/smart-actions-highlights', 'Fast Pitch Works With'), ('claude/project-thread-hmed8m', 'Wider product tiles'), ('claude/specs-3d-view', 'Specs in 3D'))   # shown in the demo before they are live
 SAY = {'claude/project-thread-jqh2lv': 'In Fast Pitch, the Overview button in each product\u2019s section menu shows that product instead of one shared icon. Approved, and waiting for its turn to go live.', '43b1d87e': 'Waiting for Ethan\u2019s look. Stone and vertical walnut on the outside, a day and night switch at the bottom right with menus that read clearly by day, closer Smart Hub screens, and a loading fix. The sunset and sunrise are not in it yet.', 'a302afa5': 'Waiting for Ethan\u2019s look. The Motion Sensor, Firefighter, myQ, Indoor Camera, Key Fob and Panic Pendant, corrected from the real pictures. The new shapes are in Specs too, except myQ, which has no 3D there.', 'claude/specs-3d-view': 'Every product turns as you go between Hardware and Specs, like the Smart Hub. On iPads and computers it is live 3D and you can drag it; iPhones and the Duo play a short ready-made turn to save memory. See inside is out for now.', 'claude/project-thread-42zz2x': 'Ready to look at: the Indoor, Outdoor and Doorbell cameras, Spotlight Pro, the Smart Lock, and every room of the house.'}   # what to say about a branch, in place of its own notes
-PIN = {'claude/home-day-night-2': 'af98435a', 'claude/project-thread-42zz2x': '4f21e822', 'claude/smart-actions-highlights': '1381b5f7', 'claude/project-thread-hmed8m': '35639dcc', 'claude/specs-3d-view': '46264336'}   # a branch shown only up to this commit: what came after is not ready to look at
+PIN = {'claude/home-sunset': '3cfd2995', 'claude/project-thread-42zz2x': '4f21e822', 'claude/smart-actions-highlights': '1381b5f7', 'claude/project-thread-hmed8m': '35639dcc', 'claude/specs-3d-view': '46264336'}   # a branch shown only up to this commit: what came after is not ready to look at
 # a branch that is only on this Mac so far, and the commit of another shown branch it stands on (its own work is what comes after that)
-LOCAL = {'claude/home-day-night-2': '4f21e822'}
+LOCAL = {'claude/home-sunset': '4f21e822'}
 # a version number on a line both sides changed: the demo's copy takes the branch's number for the merge, and its own again after it
 STAMP = {'claude/specs-3d-view': ('pitch/index.html', r'(assets/tour/index\.html\?v=)(\d+)')}
 # words main's side added to a line the branch changed too: out for the merge, back in after it, so the line keeps both
@@ -50,7 +50,7 @@ BOTH = {'claude/specs-3d-view': ('pitch/index.html', "accelerometer'); tourRdy=f
 # single commits taken from further up a pinned branch, without what lies between
 PICK = {'claude/specs-3d-view': ['61276a79', '90290ac9']}
 # clearer words for a change whose own title is out of date ('' = not listed: another entry says it)
-TITLE = {'43b1d87e': '3D Home: day and night, and a new outside', 'a302afa5': '3D Home: six products shaped like the real ones', '4f21e822': '3D Home: the cameras always keep their new look', '206bef60': 'Overview icon is the product itself', 'e55bafae': '', '1a9eb66b': '', '5598f063': '', '62f36b2c': '', '1381b5f7': 'Works With: the tiles stay still when you pick another product', '7f43adbd': '', 'd71d36e0': '',
+TITLE = {'4f2596b6': '3D Home: sunset and sunrise with a moving sun', 'cb8a4a86': '', 'd2a41e97': '', '3cfd2995': '3D Home: menus and buttons are readable by day', 'e3127791': '3D Home: the Outdoor Camera\u2019s light ring matches its frame', '5fe6d243': '3D Home: the phone and the Door Sensor corrected', 'e8f8161f': '3D Home: the light bars glow like the real ones', '43b1d87e': '3D Home: day and night, and a new outside', 'a302afa5': '3D Home: six products shaped like the real ones', '4f21e822': '3D Home: the cameras always keep their new look', '206bef60': 'Overview icon is the product itself', 'e55bafae': '', '1a9eb66b': '', '5598f063': '', '62f36b2c': '', '1381b5f7': 'Works With: the tiles stay still when you pick another product', '7f43adbd': '', 'd71d36e0': '',
          'd44b8b98': '', '6c734f91': 'Works With: Smart Actions on every product, behind its own green button', '46264336': 'Hardware and Specs: each product turns in 3D', 'f4511fab': 'Fast Pitch: a link to a section lands on it even when the page above is still loading'}
 GOES = {'206bef60': 'pitch:lock', '1381b5f7': 'pitch:ocp/with', '43b1d87e': 'pitch:3d', 'a302afa5': 'pitch:3d', '6c734f91': 'pitch:ocp/act', '46264336': 'pitch:ocp/specs'}   # where a tap on one of them goes, when the words point elsewhere
 # open pull requests the demo leaves out, and why
@@ -335,15 +335,60 @@ def points(todo, warn):
     left = {str(u.get('pr') or u['c']): u for u in todo if not u.get('kept')}; out = []
     for q in json.load(open(SRC / 'launch.json'))['points']:
         u = [left.pop(str(k)) for k in q['of'] if str(k) in left]
-        if not u and q['st'] != 'live': warn.append('launch.json: %s is not on the list any more (live? then st = live and its version)' % q['id']); continue
+        if not u and q['st'] != 'live' and not q.get('far'): raise SystemExit('hub: launch.json: %s is not in Not published any more (live? then st = live and its version)' % q['id'])
+        if q['st'] == 'live' and (u or not q.get('v')): raise SystemExit('hub: launch.json: %s says live, but %s' % (q['id'], 'it is still only in Not published' if u else 'has no version'))
         if q['st'] == 'ask' and not all(x['shown'] for x in u): raise SystemExit('hub: %s can be pushed but is not in the demo' % q['id'])
-        x = {k: v for k, v in q.items() if k != 'of'}
+        x = {k: v for k, v in q.items() if k not in ('of', 'far')}
         if u: x.update(s=q.get('s') or u[0]['s'], d=max(i['d'] for i in u), a=sorted({a for i in u for a in i['a']}), parts=[i['t'] for i in u] if len(u) > 1 else [])
+        g = next((i for i in u if i['shown'] and i.get('go', '-') != '-'), None)
+        if g and 'try' not in x: x['try'] = {k: g[k] for k in ('go', 'on') if g.get(k)}
         out.append(x)
-    for k, u in left.items():   # (not sorted into launch.json yet)
-        if not u['a']: continue
-        out.append({'id': ('pr' if u.get('pr') else 'c') + k, 'c': u.get('c') or u.get('h', ''), 'st': 'ask' if u['shown'] else 'hold', 't': u['t'], 's': u['s'], 'd': u['d'], 'a': u['a'], 'parts': [], **({} if u['shown'] else {'why': u['why']})}); warn.append('launch.json has no entry for ' + k)
+    miss = ['%s %s' % (k, u['t']) for k, u in left.items() if u['a']]
+    if miss: raise SystemExit('hub: in Not published, but not in launch.json: ' + '; '.join(miss))
+    kept = collections.OrderedDict()   # pages that stay in the hub: one entry for each app, its pages inside
+    for u in todo:
+        if u.get('kept'): kept.setdefault(u['a'][0], []).append(u)
+    for a, l in kept.items():
+        out.append({'id': 'kept-' + a.lower().replace(' ', '-'), 'c': '', 'st': 'off', 't': '%s: %s' % (a, 'pages that are not ready' if len(l) > 1 else l[0]['t'].split(': ', 1)[-1]), 's': 'Unfinished, or filled with sample content.' if len(l) > 1 else '', 'a': [a],
+                    'parts': [{'t': u['t'].split(': ', 1)[-1], 'go': u['go']} for u in l] if len(l) > 1 else [], **({'try': {'go': l[0]['go']}} if len(l) == 1 else {})})
+    if len({x['id'] for x in out}) != len(out): raise SystemExit('hub: launch.json: two points share an id')
+    pg = (SRC / 'index.html').read_text(encoding='utf-8')   # both places draw groups() and nothing of their own
+    for f in ('lists', 'changes'):
+        b = pg[pg.index('function %s() {' % f):]; b = b[:b.index('\n}\n')]
+        if b.count('groups()') != 1 or 'D.unreleased' in b or 'D.points' in b: raise SystemExit('hub: %s() no longer draws the one shared list (groups)' % f)
     return out
+
+
+def pictures(pts, live, warn):
+    """On GitHub now | Ready to push: one pair (or more: pics) for each point Ethan can push, all in one picture, hub/shots.webp. A picture belongs to the commit it was
+    taken of (before: the live version, after: the point's own commit) and to how it was taken; when one of them changes it is taken again."""
+    from PIL import Image
+    keep = WORK / 'shots'; keep.mkdir(parents=True, exist_ok=True); jobs = []; rows = []; how = hashlib.sha1((SRC / 'shoot.py').read_bytes()).hexdigest()[:8]; sheet = OUT / 'hub' / 'shots.webp'
+    for p in pts:
+        if p['st'] != 'ask': continue
+        for q in p.get('pics') or ([p['try']] if p.get('try') else []):
+            pair = []
+            for v, c in (('live', live[:8]), ('next', p['c'])):
+                if v == 'live' and q.get('new'): pair.append(None); continue
+                j = {'v': v, 'go': q['go'], 'on': q.get('on', 'pro side'), 'do': q.get('do', ''), 'wait': q.get('wait', 0)}
+                f = keep / (hashlib.sha1(json.dumps([c, how, j], sort_keys=True).encode()).hexdigest()[:16] + '.png'); pair.append(f)
+                if not f.exists() and not any(x['out'] == str(f) for x in jobs): jobs.append({**j, 'out': str(f)})
+            rows.append((p, q, pair))
+        if not p.get('pics') and not p.get('try'): warn.append('launch.json: %s has no screen for its before and after pictures' % p['id'])
+    if jobs: (WORK / 'jobs.json').write_text(json.dumps(jobs)); sh(Path.home() / '.shp-sweep/bin/python', SRC / 'shoot.py', OUT, WORK / 'jobs.json')
+    used = [f for _, _, pair in rows for f in pair if f]
+    for f in keep.glob('*.png'):
+        if f not in used: f.unlink()
+    for p in pts: p.pop('pics', None)
+    if not used:
+        if sheet.exists(): sheet.unlink()
+        return
+    ims = {f: Image.open(f) for f in used}; W = max(i.width for i in ims.values()); at = {}; y = 0
+    for f, i in ims.items(): at[f] = [0, y, i.width, i.height]; y += i.height
+    im = Image.new('RGB', (W, y))
+    for f, i in ims.items(): im.paste(i, (0, at[f][1]))
+    im.save(sheet, 'WEBP', quality=62, method=6)
+    for p, q, pair in rows: p.setdefault('shots', []).append({'a': at.get(pair[0]), 'b': at[pair[1]], 'z': [W, y], **({'move': q['move']} if q.get('move') else {})})
 
 
 # ---- tasks a commit finished -------------------------------------------------------------------------------------------------------
@@ -751,7 +796,7 @@ def page():
     """tools/hub/ -> the artifact's root (index.html, hub/...)."""
     (OUT / 'hub').mkdir(parents=True, exist_ok=True)
     for f in files(SRC):
-        if f.endswith(('handoffs.json', 'log.json', 'news.json', 'decisions.json', 'team.json', 'store.json', 'launch.json')): continue
+        if f.endswith(('handoffs.json', 'log.json', 'news.json', 'decisions.json', 'team.json', 'store.json', 'launch.json', 'shoot.py')): continue
         t = OUT / ('index.html' if f == 'index.html' else 'hub/' + f); t.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(SRC / f, t)
     priv = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')) / 'shp-hub-private'
     if priv.is_dir():
@@ -815,6 +860,7 @@ def main():
         'done': done, 'started': started,
         'built': sh('date', '+%Y-%m-%dT%H:%M:%S%z'),
     }
+    pictures(data['points'], live, warn)
     data['team'] = {k: v for k, v in json.load(open(SRC / 'team.json')).items() if k != 'about'}
     every = news(data); data['news'] = [x for x in every if x['p'] not in OWNP]
     (OWNER / 'news.json').write_text(json.dumps({'news': [x for x in every if x['p'] in OWNP]}, ensure_ascii=False), encoding='utf-8')
