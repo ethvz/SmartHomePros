@@ -165,7 +165,7 @@
 #stage.phl #p-home .ht .cl{font-size:20px!important;line-height:1.15}
 #stage.phl #allTiles .ht .cl,#stage.phl #allTiles .ht .tl-lb,#stage.phl #p-home .sm .cl{font-size:18px!important;letter-spacing:-.2px;white-space:nowrap;bottom:6%!important}
 #stage.phl #allTiles .ht.abs img.cp,#stage.phl #p-home .sm img.cp{height:50%;top:40%}
-#stage.phl #allTiles .ht:is([data-k=motion],[data-k=glass],[data-k=window],[data-k=water],[data-k=smokeco],[data-k=fire],[data-k=pendant],[data-k=fob],[data-k=chime]) .cl{font-size:14.5px!important;letter-spacing:-.3px}
+#stage.phl #allTiles .ht:is([data-k=motion],[data-k=glass],[data-k=window],[data-k=water],[data-k=smokeco],[data-k=fire],[data-k=pendant],[data-k=fob],[data-k=chime]) .cl{font-size:13px!important;letter-spacing:-.3px}
 #stage.phl #allTiles .ht[data-k=shp2]::after{font-size:16px}
 #stage.phl #allTiles .ht img.cp.big{height:64%!important;top:41%!important}
 #stage.phl #allTiles .ht[data-k=ocp]>img:not(.cp){height:84%!important;object-fit:contain!important}
@@ -201,6 +201,9 @@
 #stage.phl #p-hub .hbmodes.al .hbm{width:auto!important;min-width:76px;height:68px!important;padding:0 14px;font-size:18px;gap:5px}
 #stage.phl #p-hub .hbmodes.al .hbm .mic{width:24px;height:24px}
 #stage.phl #allTiles .ht:is([data-k=ocp],[data-k=dbcp],[data-k=icp],[data-k=ocspot],[data-k=lock],[data-k=garage]) .cl,#stage.phl #allTiles .ht[data-k=shp2]::after{font-size:20px!important}
+#stage.phl #allTiles .ht:is([data-k=dbcp],[data-k=icp]) .cl{font-size:17px!important}
+/* the category pages' tiles stay clear of the camera cutout too (the All grid: allGrid's lp) */
+#stage.phl #homeTrack .hcat{padding-left:calc(20.6px + var(--lpx,0px))!important;padding-right:calc(20.6px + var(--lpx,0px))!important}
 /* Spotlight tile: the whole product (cut-out) instead of the cropped photo */
 #stage.phl #allTiles .ht[data-k=ocspot]>img:not(.cp){display:none!important}
 #stage.phl #allTiles .ht[data-k=ocspot]>img.cp.ppalt{display:block!important;height:76%!important;top:44%!important;max-width:90%}
@@ -225,6 +228,12 @@
    layout and #screen scrolls it; a spacer keeps the last content above the bar */
 #stage.lps #screen{overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain}
 #stage.lps #screen::-webkit-scrollbar{display:none}
+/* the scroller is as wide as the phone and the 1376 page sits centred in it: at 1376 wide it cut full-screen photos 15px short of both edges */
+#stage.lps #screen{left:0!important;width:var(--W)!important}
+#stage.lps #screen>.page:not(#p-verify){left:var(--gx)!important;right:auto!important;width:1376px!important}
+#stage.lps #screen>#p-verify{left:0!important}
+#stage.lps #screen>.page.on{overflow:visible!important}
+#stage.lps #screen>:is(#gTitle,#bkPill){margin-left:var(--gx)}
 #stage.lps .page.on{--H:1032px;bottom:auto!important;height:1032px!important}
 #stage.lps #screen::after{content:'';display:block!important;position:absolute;left:0;right:auto;bottom:auto;top:var(--lpH,1032px);width:1px;height:var(--lpS,84px);background:none;pointer-events:none}
 #stage.lps .page.on{height:var(--lpH,1032px)!important}
@@ -254,6 +263,9 @@
 /* Reviews: taller cards for the bigger review text */
 #stage.lps #p-reviews .rv2-sc{height:372px!important}
 #stage.lps #p-reviews .rv2-sc .rc{height:auto!important}
+#stage.lps #p-reviews .rv2-hero{top:64px;height:496px}   /* under the page's name, not behind it */
+/* Map: the whole country fits the short screen */
+#stage.lps #p-map .usm{top:calc(50% - 20px);transform:translate(-50%,-50%) scale(.68)}
 /* Patents: two lines of title above a slimmer seal and abstract */
 #stage.lps #p-patents .pc h4{max-height:2.5em}
 #stage.lps #p-patents .pc .seal{width:34px;height:34px}

@@ -30,7 +30,6 @@ html.pp .cv2 .cv-card .hd{padding:14px 6px 12px;text-align:center;align-items:ce
 html.pp .cv2 .cv-card .hd:active{transform:scale(.96)}
 html.pp .cv2 .cv-card .hd b{font-size:15px;line-height:1.2}
 html.pp .cv2 .cv-card .hd .pr{font-size:30px;justify-content:center}
-html.pp .cv2 .cv-card .hd .ad{font-size:13px}
 html.pp .cv2 .cv-card .rl{grid-column:span 2;font-size:19px;line-height:1.2;display:flex;align-items:center}
 html.pp .cv2 .cv-card .hc:not(.on){display:none!important}
 html.pp .cv2 .cv-card .hc{min-height:52px!important;font-size:15px!important;line-height:1.25;text-align:center;padding:6px 8px!important;animation:ppHc .35s cubic-bezier(.22,1,.36,1)}
@@ -157,7 +156,7 @@ html.pp #p-nrg .ppw>.ng-src{font-size:13px;line-height:1.4}
   html.pp .ptab .lbl,html.pp .cvMorph .lbl{font-size:32px}
   html.pp .ptab>svg:first-child{top:calc(50% - 96px)!important}html.pp .ptab>svg:last-child{top:calc(50% + 50px)!important}
   html.pp #p-protection .cv2 .cv-card .hh h2{font-size:34px}
-  html.pp .cv2 .cv-card .hd{padding:10px 4px 8px}html.pp .cv2 .cv-card .hd .pr{font-size:26px}html.pp .cv2 .cv-card .hd .ad{display:none}
+  html.pp .cv2 .cv-card .hd{padding:10px 4px 8px}html.pp .cv2 .cv-card .hd .pr{font-size:26px}
   html.pp .cv2 .cv-card .hc{min-height:44px!important}
   html.pp .cv2 .cv-card .rl{font-size:17px}
   html.pp .pbx{padding-top:96px}

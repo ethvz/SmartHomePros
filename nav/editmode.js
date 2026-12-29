@@ -110,6 +110,11 @@
     mount(); on = !!v; H.classList.toggle('shpe-editing', on);
     if (!on) { closeCard(); hint(''); pinsEl.innerHTML = ''; } else { requestAnimationFrame(placeBar); pins(); if (window.SHPCm) SHPCm.refresh(); }
   }
+  /* Escape: the card first (never with words typed in it), then the same as Done; heard before the page's own Escape */
+  addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !on) return; e.preventDefault(); e.stopImmediatePropagation();
+    if (card.classList.contains('on')) { if (!(mode !== 'view' && ta && ta.value.trim())) closeCard(); } else setOn(false);
+  }, true);
   function hint(t, ms) { clearTimeout(tip._t); if (!t) { tip.classList.remove('on'); return; } tip.textContent = t;
     tip.style.top = Math.round((bar._b || (safeT + 50)) + 10) + 'px'; tip.classList.add('on');
     tip._t = setTimeout(function () { tip.classList.remove('on'); }, ms || 2600); }
@@ -268,7 +273,7 @@
     im.onload = function () { var k = Math.min(1, 1400 / Math.max(im.width, im.height)), c = D.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
       c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); var d = c.toDataURL('image/jpeg', .8); if (d.length > 880000) d = c.toDataURL('image/jpeg', .55);
       URL.revokeObjectURL(url); if (d.length > 880000) { hint('That picture is too big', 2200); return; } shot = d; picEl.querySelector('img').src = d; picEl.classList.add('on'); };
-    im.onerror = function () { URL.revokeObjectURL(url); hint('Could not read that picture', 2200); }; im.src = url;
+    im.onerror = function () { URL.revokeObjectURL(url); hint('Couldn’t read that picture. Try again.', 2200); }; im.src = url;
   }
   function api(path, body) {
     return SHPPrefs._tok().then(function (a) { if (!a) throw new Error('signed out'); return SHPPrefs._req(a, path, body ? { method: 'POST', body: body } : {}).then(function (r) { return { a: a, r: r }; }); });
@@ -278,7 +283,7 @@
       .then(function (r) { return r.json().catch(function () { return {}; }); }, function () { return {}; })
       .then(function (j) { return j && j.ok ? 'Sent. Claude is starting on it now.' : 'Saved. Claude starts on it within the hour.'; });
   }
-  function errMsg(err) { var s = String(err); return /signed out/.test(s) ? 'Sign in again on the Dashboard first' : /42501|403/.test(s) ? 'Feedback is off for your account' : /54000/.test(s) ? 'That is a lot this hour. Try again later.' : 'Could not send. Check your connection and try again.'; }
+  function errMsg(err) { var s = String(err); return /signed out/.test(s) ? 'Sign in again on the Dashboard first' : /42501|403/.test(s) ? 'Feedback is off for your account' : /54000/.test(s) ? 'That is a lot this hour. Try again later.' : navigator.onLine === false ? 'No signal. Try again.' : 'Couldn’t send. Try again.'; }
   function send(ai) {
     var body = ta.value.trim();
     /* (Ethan: tell people to be specific) a few words are not enough to act on */

@@ -1,6 +1,6 @@
 -- ---------- Contacts > Corporate: admin edits and order (Ethan, 2026-12-16) ----------
--- The built-in corporate list stays in the app (connect/contacts.js, made from connect/contacts.json). This table holds only what
--- admins change on top of it, so the app keeps working offline and before this runs:
+-- Since 2026-12-28 this table holds the whole corporate list (one row per team): the app's own files carry none, because the
+-- list is for signed-in people only. The app keeps the last copy it read on the device, so it still opens offline:
 --   id     the team's key: a built-in team's slug (e.g. '1stop') or 'x-<random>' for a team an admin added
 --   data   the team as the app shows it: { n name, d what they help with, p keys to press after dialing, w website,
 --          c [call-only numbers], t [text-only numbers], e [emails], s main line } (JSON, under 8 KB)

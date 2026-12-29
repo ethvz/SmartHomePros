@@ -9,6 +9,8 @@ use graphics. It must behave like an app, not a website: no text selection, imag
 Vivint no longer sells solar: never show solar panels or solar products.
 Never a fill and a border together: a filled shape (button, pill, tile, card, label, menu) has no outline or thin ring; outline-only
 shapes are fine. Soft glow halos are fine.
+Menu buttons stay put (Ethan 2026-12-28): choosing an option in a menu, tab row, switch or nav pill never moves or resizes any of its buttons
+(guards `*choosing*` measure it in all three apps; a new menu gets the same check).
 Mouse hover (desktop, Ethan 2026-12-17): text never grows or moves on a hover, except the names in Fast Recruit's home menu and section
 menu (`--shp-hover: title`; the section you are on gets none). Everywhere else a hover recolours: the tile behind the words turns lighter
 (lists, menus, pills, FAQ blades: `shade`), or the words / icon change colour when nothing is behind them (`tint`); outline-only buttons
@@ -139,6 +141,16 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Pinch in on Fast Pitch's or Fast Recruit's home screen (every size) to go to the Dashboard (`pinchHome` in shpnav.js: the app's
   #stage shrinks with `scale` + `translate` over the real Dashboard, `index.html?peek` in a frame loaded while on the home screen; Pitch's 3D Home and other pages keep their own pinch).
   On phones (no side bar) the Dashboard's header is menu (hamburger), title, stories, Notifications, settings, your photo.
+- `connect/desk/` - the app on a computer (Ethan, 2026-12-28): a mouse, no touch, 1000+ px wide (`deskOn` in nav/shpnav.js, `html.shpn-desk`); phones, iPads
+  and the Duo never load it. `desk.js` draws the side bar with words (`.shpd`, 232 px, 264 from 1680 px, 72 as icons: `shpc_deskmin`; the icon bar stays the
+  fallback when the file is missing): main pages 1-5 (the arrow opens an app's page list beside the bar), pinned Tools (`shpc_deskpin`), All tools, recents (`shpc_deskrec`, four fixed places), Settings; page
+  pictures under the mouse; Command+K; `?`; right-click menus (`SHPDesk.menu`). It follows `shp_gate` like every menu. Control+B = words or icons. **Picking something never moves or resizes a
+  menu's buttons** (Ethan, 2026-12-28): nothing opens inside the bar, Back keeps its space, icons and words share the same rows.
+  Menus over other content are frosted glass and a page picture is only the screen, its name top left over a fade (Ethan, 2026-12-28; Settings over an app gets
+  its glass from `glass()` in desk.js, under the frame). Playwright's WebKit draws no backdrop blur: look at glass in Chromium.
+  `pages.json` is written by `tools/desk_pages.py` (every build), the pictures `pv_*.webp` by `tools/desk_previews.py [main|tool|pitch|recruit]`: run it when a
+  page's look changes. `tools.js` / `tools.css` (`html.dkt`): Contacts as a list with the open team beside it (drag the edge, `shpc_deskcw`), large monitors.
+  Not in any offline list yet. Fast Pitch's section rail has no pictures (Ethan, 2026-12-16). Guards: `desktop_*`, `control_b_*`.
 - `nav/editmode.js` + `nav/comments.js` - Feedback on any spot (Ethan 2026-12-15; replaced the admins' floating Edit mode pill the same day).
   Who: managers and up, plus reps an owner switches on (FEATS `comments`, off for `role:rep`; server `shp_perm('comments', ['role:rep'])`).
   The Feedback button (speech bubble, `.shpn-rcm`) sits in the side bar above your photo; every menu's Feedback link (`SHPNav.feedback`,
@@ -241,11 +253,17 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   pg_cron `shp-wn-digest` calls shp-push `{t:'w'}` every 30 min, which reads the live `connect/whatsnew.js` as data (`wnlist.ts`, keep that
   file plain data) and asks rpc `shp_wn_digest`. Settings > What's new > Morning summary (`shpc_wnpush` '0' = off, follows the account).
   Its tap opens the one entry's place or Notifications > What's new (`shp:wn`). Tests: `node tools/tests/webpush_test.mjs`, `push_fn_test.mjs`.
-- Contacts (Tool): `connect/contacts.js` + `contacts.css` (`window.shpcContacts`). Corporate = the built-in list (`connect/contacts.json` -> `tools/vcf.py`)
-  with admins' changes laid over it from Supabase `corp_contacts` (`supabase/corp-contacts.sql`, `SHPData.corpContacts` / `ccSave`, cached in `shpd_cc`):
-  admins (FEATS `ccedit`) tap Edit to drag teams into the shared order, hide one from everyone else (data.x, the eye), and edit, add or remove a team; a changed team's Save card is made in the
-  page (`vcard()`), not the static .vcf. Everyone stars favorites, which float to the top (`shpc_ccfav_<uid>`, user_prefs `cc_fav`).
+- Contacts (Tool): `connect/contacts.js` + `contacts.css` (`window.shpcContacts`). Corporate = the rows of Supabase `corp_contacts` (`supabase/corp-contacts.sql`, `SHPData.corpContacts` / `ccSave`: only changed rows come down, kept in `shpd_cc`):
+  admins (FEATS `ccedit`) tap Edit to drag teams into the shared order, hide one from everyone else (data.x, the eye), and edit, add or remove a team; every Save card is made in the
+  page (`vcard()`). The Dashboard's Who to call and search read the same rows (`shp:cc` event). Everyone stars favorites, which float to the top (`shpc_ccfav_<uid>`, user_prefs `cc_fav`).
   Customers / Prospects / Recruits are each rep's own (`personal_contacts`).
+- Signed-in only content (Ethan 2026-12-28: "everything on the app requires a sign-in"): this repo and GitHub Pages are public, so anything only
+  signed-in people may have is never a file here. The corporate contacts are rows of `corp_contacts`; Fast Recruit's pay scale pages ("Save pay
+  scales") sit in the Supabase storage bucket `private` (`supabase/private-files.sql`: signed-in accounts read, admins/owners write) and come through
+  `SHPPrivate.get(path)` in nav/shpnav.js (once per device, kept in Cache Storage `shp-private-1`, removed on sign-out; Pulse: `SHPBackend.privateFile`).
+  Without a server (tests, `?art`) Contacts shows the placeholder list `connect/contacts-sample.json` and SHPPrivate reads the git-ignored folder `private/`;
+  the artifact build takes the real copies from `.git/shp-artifact-contacts.json` and `.git/shp-private/` on Ethan's Mac (`tools/artifact-sync.sh`).
+  Never commit real numbers, emails, pay pages or names. Guard `contacts_and_pay_scale_pages_come_from_the_account`.
 - Recently deleted (Ethan 2026-12-16): removing a corporate team, a calendar event or an announcement sets `deleted_at` (rpc `shp_trash`,
   `supabase/recently-deleted.sql`; `SHPData.trash` / `ccTrash` / `annTrash`); it shows for 30 days in that Tool's Recently deleted (Contacts > Edit's
   last row, the open Calendar's bin pill `shpcCalTrash`, Notifications > Announcements' grid section after Archive) with Restore, then pg_cron
@@ -303,7 +321,8 @@ listeners when they close (Recruit: `layer._off` / an AbortController), or every
 
 Ethan has had to re-fix side bar stutter many times. The bar must be pixel-identical in the Dashboard, Fast Pitch and Fast Recruit
 on every frame of every app switch, in both orientations, open and hidden: same box, same button spots (hide/show and the corner menu button too), same label font file, same zoom, never missing.
-- `tools/railcheck.py` checks exactly that in WebKit (6 iPad sizes + the opened iPhone Duo upright 604x859; `--quick` = 1180x820 + 820x1180 + 604x859). It runs from the git pre-push
+- `tools/railcheck.py` checks exactly that in WebKit (6 iPad sizes + the opened iPhone Duo upright 604x859; `--quick` = 1180x820 + 820x1180 + 604x859). It also checks the bar with words on a computer
+  (`--desk`: words, icons, a short scrolled window; WebKit as an Add to Dock web app, and Chromium; `DESK`). It runs from the git pre-push
   hook (`tools/githooks/pre-push`, `core.hooksPath` set by `tools/git-sync.sh`) whenever a push touches nav/, the app pages,
   connect/poc/ or build.py, and in the demo sweep. A failing check blocks the push: fix the bar, never bypass it
   (`SHP_SKIP_RAILCHECK=1` only if Ethan says so) and never loosen the check to make it pass.

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad / iPhone Duo: the side bar from the first frame (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');var bk=0;try{var s=sessionStorage,t=JSON.parse(s.getItem('shpn_trail')||'[]'),L=JSON.parse(s.getItem('shpn_last')||'null');bk=(t&&t.length)||(!s.getItem('shpn_viaback')&&L&&L.u&&L.a!==a&&Date.now()-(L.t||0)<12e4)}catch(e){}h.classList.add('shpn-'+a,'shpn-hasrail');if(!bk)h.classList.add('shpn-noback');var z=null;try{var m=JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{},bd=121;for(var k in m){var dd=Math.abs(k-innerWidth);if(dd<bd){bd=dd;z=m[k]}}}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;var q=sc.querySelector('.shpn-ron');if(q)sc.scrollTop=Math.max(0,q.offsetTop-(sc.clientHeight-q.offsetHeight)/2)};requestAnimationFrame(f)}})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><style id="shpvt">@view-transition{navigation:auto}::view-transition-group(root){animation-duration:.24s;animation-timing-function:ease-out}</style><script id="shpvtj">/* app switches (Ethan, Dec 13 2026: "the whole app stutters"): the old screen stays on until this one is drawn, then blends across (cross-document view transitions, Safari 18.2+) */try{addEventListener('pagereveal',function(e){if(e.viewTransition){var h=document.documentElement;h.classList.add('shpn-vt')}})}catch(e){}</script><script id="shpdp">/* switching apps: the Door counter dim backdrop (full counter open) and the minimized counter (tile or edge tab) from the first frame, a copy of the last page's (sessionStorage shpc_dpillc), so it stays put through the blend; nav/shpnav.js swaps in the live one */try{(function(){if(window.top!==window||/[?&](embed|peek)\b/.test(location.search))return;var t=+sessionStorage.getItem('shpn_dcopen')||0;if(t&&Date.now()-t<6e3){var m=document.createElement('div');m.className='shpn-dcdim';document.documentElement.appendChild(m)}var o=JSON.parse(localStorage.getItem('shpc_dpill')||'null'),c=JSON.parse(sessionStorage.getItem('shpc_dpillc')||'null');if(!o||!o.on||!c||c.w!==innerWidth||c.h!==innerHeight||Date.now()-c.t>6e4)return;var d=document.createElement('div');d.className=c.c+' shpn-dpre';d.setAttribute('aria-hidden','true');d.style.cssText=c.s;d.innerHTML=c.x;document.documentElement.appendChild(d)})()}catch(e){}</script>
+<head><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad / iPhone Duo: the side bar from the first frame (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');var bk=0;try{var s=sessionStorage,t=JSON.parse(s.getItem('shpn_trail')||'[]'),L=JSON.parse(s.getItem('shpn_last')||'null');bk=(t&&t.length)||(!s.getItem('shpn_viaback')&&L&&L.u&&L.a!==a&&Date.now()-(L.t||0)<12e4)}catch(e){}h.classList.add('shpn-'+a,'shpn-hasrail');if(!bk)h.classList.add('shpn-noback');if(!u&&!navigator.maxTouchPoints&&innerWidth>=1000&&matchMedia('(hover: hover) and (pointer: fine)').matches){/* a computer: the bar with words (connect/desk/desk.js) */var mn=localStorage.getItem('shpc_deskmin')==='1',w=(mn?72:innerWidth>=1680?264:232)+'px';h.classList.add('shpn-railon','shpn-desk');if(mn)h.classList.add('shpn-deskmin');h.style.setProperty('--shpn-rw',w);h.style.setProperty('--shpn-rx',w);var dc=localStorage.getItem('shpc_deskc');if(dc){var n=document.createElement('nav');n.className='shpd shpd-pre'+(bk?'':' noback');n.setAttribute('aria-hidden','true');n.innerHTML=dc;var q=n.querySelector('[data-k="'+a+'"]');if(q)q.classList.add('shpd-on');h.appendChild(n);var md=n.querySelector('.shpd-mid'),sy=0,k=0,fx=function(){if(!md||!n.parentNode)return;if(getComputedStyle(n).position!=='fixed'){if(++k<60)requestAnimationFrame(fx);return}try{sy=+sessionStorage.getItem('shpc_desksc')||0}catch(e){}md.scrollTop=sy;md.classList.toggle('up',md.scrollTop>1);md.classList.toggle('dn',md.scrollTop<md.scrollHeight-md.clientHeight-1)};requestAnimationFrame(fx)}return}var z=null;try{var m=JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{},bd=121;for(var k in m){var dd=Math.abs(k-innerWidth);if(dd<bd){bd=dd;z=m[k]}}}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;var q=sc.querySelector('.shpn-ron');if(q)sc.scrollTop=Math.max(0,q.offsetTop-(sc.clientHeight-q.offsetHeight)/2)};requestAnimationFrame(f)}})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><style id="shpvt">@view-transition{navigation:auto}::view-transition-group(root){animation-duration:.24s;animation-timing-function:ease-out}</style><script id="shpvtj">/* app switches (Ethan, Dec 13 2026: "the whole app stutters"): the old screen stays on until this one is drawn, then blends across (cross-document view transitions, Safari 18.2+) */try{addEventListener('pagereveal',function(e){if(e.viewTransition){var h=document.documentElement;h.classList.add('shpn-vt')}})}catch(e){}</script><script id="shpdp">/* switching apps: the Door counter dim backdrop (full counter open) and the minimized counter (tile or edge tab) from the first frame, a copy of the last page's (sessionStorage shpc_dpillc), so it stays put through the blend; nav/shpnav.js swaps in the live one */try{(function(){if(window.top!==window||/[?&](embed|peek)\b/.test(location.search))return;var t=+sessionStorage.getItem('shpn_dcopen')||0;if(t&&Date.now()-t<6e3){var m=document.createElement('div');m.className='shpn-dcdim';document.documentElement.appendChild(m)}var o=JSON.parse(localStorage.getItem('shpc_dpill')||'null'),c=JSON.parse(sessionStorage.getItem('shpc_dpillc')||'null');if(!o||!o.on||!c||c.w!==innerWidth||c.h!==innerHeight||Date.now()-c.t>6e4)return;var d=document.createElement('div');d.className=c.c+' shpn-dpre';d.setAttribute('aria-hidden','true');d.style.cssText=c.s;d.innerHTML=c.x;document.documentElement.appendChild(d)})()}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Fast Recruit</title>
@@ -473,6 +473,14 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* portrait: background photos keep only a short bottom blend into the black below (side and top fades go; a faint even dim stays for the text) */
   html.port:not(.pland) .board section[id^="sec-"] [data-name^="Background"] > :is([data-name="Blend to black"], [data-name="Fade to black"], [data-name="Scrim"], [data-name="Sky shade"], [data-name="Photo fade"]) {
     background: linear-gradient(180deg, rgba(0,0,0,.1) 0%, rgba(0,0,0,.1) 76%, rgba(0,0,0,.5) 92%, rgba(0,0,0,.85) 100%) !important; }
+  html.pph #sec-awards:not(#_) > [data-name^="Background"] > [data-name="Blend to black"] { background: linear-gradient(180deg, rgba(0,0,0,.42) 0%, rgba(0,0,0,.42) 76%, rgba(0,0,0,.6) 92%, rgba(0,0,0,.85) 100%) !important; }   /* (its bright window sits under the headline) */
+  /* upright iPad, Housing: a long name and the last pill were cut off at the narrower card's edge */
+  html.pstack:not(.pph) #sec-housing [data-name="Housing card"] > div:is([style*="top: 120px"], [style*="top: 152px"], [style*="top: 182px"]) { width: calc(100% - 38px) !important; }
+  html.pstack:not(.pph) #sec-housing [data-name="Housing card"] > div[style*="top: 120px"] { width: calc(100% - 32px) !important; font-size: 16px !important; }
+  html.pstack:not(.pph) #sec-housing [data-name="Housing card"] > div[style*="top: 152px"] { font-size: 13px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* sideways iPhone, Environment: the paragraph keeps to the dark left half, clear of the faces in the photo; a pill that reaches them is darker */
+  html.pland #sec-environment .pf > [data-name="Environment intro"] { width: 350px !important; max-width: 350px !important; padding-top: 14px !important; font-size: 16px !important; line-height: 23px !important; }
+  html.pland #sec-environment .pf > [data-name="Environment tags"] > span { background: rgba(10,14,13,.72) !important; }
   html.port:not(.pland) #sec-environment [data-name^="Background"] [data-name^="Photo"] { opacity: 1 !important; }
   html.port:not(.pland) #sec-environment [data-name^="Background"] > :is([data-name="Scrim"], [data-name="Fade to black"], [data-name="Blend to black"]) { background: linear-gradient(180deg, rgba(0,0,0,.06) 0%, rgba(0,0,0,.06) 76%, rgba(0,0,0,.45) 92%, rgba(0,0,0,.85) 100%) !important; }
   /* upright, Travel: the lines between "New cultures / environments / family" stayed where the sideways page has them, across the words and
@@ -538,15 +546,31 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.frrc:not(.pph) #sec-three-year-plan [data-name="Glass card"] > div:first-child { top: 16px !important; bottom: 16px !important; }
   /* iPads and the Duo, 3 Year Plan: a row is one line. The small note stands beside its amount (under it, it ran into the next row)
      and the row titles are a touch smaller so they no longer break in two */
-  html:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] > div:has(> div + div[style*="font-size: 10px"]) { flex-direction: row !important; align-items: baseline; align-content: center; justify-content: flex-start !important; gap: 7px; line-height: 28px; }
-  html:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] > div > div[style*="font-size: 10px"] { white-space: nowrap; }
-  html:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] > div:has(> div + div[style*="font-size: 10px"]) > div { line-height: 28px !important; }
-  html:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] > div > div > div:has(+ div[style*="font-size: 10px"]), html:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] > div > div > div + div[style*="font-size: 10px"] { display: inline-block; vertical-align: baseline; overflow: visible !important; }
-  html:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] > div > div > div + div[style*="font-size: 10px"] { margin-left: 7px; white-space: nowrap; }
-  html:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] > div > div:has(> div + div[style*="font-size: 10px"]) { white-space: nowrap; }
-  html:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Recruiter override row"] > div > div > div:has(+ div[style*="font-size: 10px"]), html:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Recruiter override row"] > div > div > div + div[style*="font-size: 10px"] { display: inline-block; overflow: visible !important; }
-  html:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Recruiter override row"] > div > div > div + div[style*="font-size: 10px"] { margin-left: 7px; }
+  html:not(.pph):not(.tport) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] > div:has(> div + div[style*="font-size: 10px"]) { flex-direction: row !important; align-items: baseline; align-content: center; justify-content: flex-start !important; gap: 7px; line-height: 28px; }
+  html:not(.pph):not(.tport) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] > div > div[style*="font-size: 10px"] { white-space: nowrap; }
+  html:not(.pph):not(.tport) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] > div:has(> div + div[style*="font-size: 10px"]) > div { line-height: 28px !important; }
+  html:not(.pph):not(.tport) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] > div > div > div:has(+ div[style*="font-size: 10px"]), html:not(.pph):not(.tport) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] > div > div > div + div[style*="font-size: 10px"] { display: inline-block; vertical-align: baseline; overflow: visible !important; }
+  html:not(.pph):not(.tport) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] > div > div > div + div[style*="font-size: 10px"] { margin-left: 7px; white-space: nowrap; }
+  html:not(.pph):not(.tport) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] > div > div:has(> div + div[style*="font-size: 10px"]) { white-space: nowrap; }
+  html:not(.pph):not(.tport) #sec-three-year-plan > .pcont:not(.pf) [data-name="Recruiter override row"] > div > div > div:has(+ div[style*="font-size: 10px"]), html:not(.pph):not(.tport) #sec-three-year-plan > .pcont:not(.pf) [data-name="Recruiter override row"] > div > div > div + div[style*="font-size: 10px"] { display: inline-block; overflow: visible !important; }
+  html:not(.pph):not(.tport) #sec-three-year-plan > .pcont:not(.pf) [data-name="Recruiter override row"] > div > div > div + div[style*="font-size: 10px"] { margin-left: 7px; }
   html:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Row labels"] > div > div { font-size: 11px !important; letter-spacing: .08em !important; white-space: nowrap; }
+  /* iPad upright, 3 Year Plan: every row about 33pt tall (they were 18pt and touching) and the words larger, using the empty half of the page under the table;
+     Save plan and its small print move down with it. The table is drawn at about .68, so 48 here is 33 on screen */
+  html.tport:not(.pph) #sec-three-year-plan > .pcont:not(.pf) :is([data-name="Row labels"], [data-name="Plan year"]) > div { height: 48px !important; }
+  html.tport:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Glass card"] { height: 896px !important; }
+  html.tport:not(.pph) #sec-three-year-plan > .pcont:not(.pf) :is(button[data-name="Save plan"], [data-name="Plan disclaimer"], [data-name="Glass card"] ~ button) { margin-top: 356px; }
+  html.tport:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Row labels"] > div > div { font-size: 16px !important; line-height: 17px !important; letter-spacing: 0 !important; text-transform: none !important; white-space: nowrap; }
+  html.tport:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] :is(input, select) { height: 44px !important; font-size: 19px !important; border-radius: 13px !important; }
+  html.tport:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] select { font-size: 15.5px !important; letter-spacing: -.02em; padding-right: 22px !important; }
+  html.tport:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] select + svg { top: 50% !important; margin-top: -4px; right: 8px !important; }
+  html.tport:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] :is(input ~ span, span:has(~ input)) { height: 44px !important; }
+  html.tport:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] input ~ span { font-size: 13px !important; }
+  html.tport:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] > div:last-child [style*="font-variant-numeric"] { font-size: 22px !important; line-height: 24px !important; }
+  html.tport:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] [style*="font-variant-numeric"] { font-size: 19px !important; line-height: 21px !important; }
+  html.tport:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] [style*="font-size: 10px"] { font-size: 13px !important; line-height: 15px !important; }
+  html.tport:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan year"] > div:first-child > div > div { font-size: 16px !important; }
+  html.tport:not(.pph) #sec-three-year-plan > .pcont:not(.pf) [data-name="Plan note"] { left: 926px !important; width: 420px !important; font-size: 15px !important; line-height: 19px !important; }
   /* Commission / Override / Retirement calculators: glass cards, switch track, pills and number boxes keep their fill but lose the light 1px rim
      (never a fill and a border on one shape): the gradient no longer repeats under the clear border, the inset edge highlights go (outer shadows stay),
      and the inputs drop WebKit's own text-field bezel */
@@ -1024,11 +1048,13 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .pf > [data-name="Plan PRMR"] { justify-content: flex-start !important; }
   .pf > [data-name="Plan note"] { text-align: left !important; line-height: 17px !important; }
   #sec-three-year-plan .pf > [data-name="Glass card"] > div { padding: 12px 0 !important; }
-  #sec-three-year-plan .pf [data-name="Row labels"] { width: 114px !important; }
+  #sec-three-year-plan .pf [data-name="Row labels"] { width: 108px !important; padding-left: 12px !important; }
   #sec-three-year-plan .pf :is([data-name="Row labels"], [data-name="Plan year"]) > div { height: 40px !important; }
   #sec-three-year-plan .pf [data-name="Row labels"] > div > div { letter-spacing: 0 !important; text-transform: none !important; font-size: 13px !important; line-height: 15px !important; }
-  #sec-three-year-plan .pf [data-name="Plan year"] { width: 122px !important; letter-spacing: -.02em; }
-  #sec-three-year-plan .pf [data-name="Plan year"] select { font-size: 13px !important; white-space: nowrap !important; text-overflow: ellipsis; padding-right: 22px !important; }
+  #sec-three-year-plan .pf [data-name="Plan year"] { width: 130px !important; letter-spacing: -.02em; }
+  #sec-three-year-plan .pf [data-name="Plan year"] > div { padding-left: 6px !important; padding-right: 6px !important; }
+  #sec-three-year-plan .pf [data-name="Plan year"] select { font-size: 12.5px !important; white-space: nowrap !important; text-overflow: ellipsis; padding-left: 8px !important; padding-right: 20px !important; }   /* (the widest position, MGMT Leader, fits whole) */
+  #sec-three-year-plan .pf [data-name="Plan year"] select + svg { right: 7px !important; }
   html.pland #sec-three-year-plan .pf [data-name="Row labels"] { width: 150px !important; }
   html.pland #sec-three-year-plan .pf [data-name="Plan year"] { width: 164px !important; }
   #sec-three-year-plan .pf [data-name="Plan year"] :is(input, select) { height: 32px !important; min-width: 0; max-width: 100%; }
@@ -1120,7 +1146,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   #pfoot button:active { transform: scale(.92); }
   #pfoot button.cur { background: rgba(0,0,0,.075); }
   #pfoot button.cur span { opacity: 1; font-weight: 700; }
-  #pfoot button.cur :is(svg, .vh) { color: #00c493; }   /* (Vivint green, a shade deeper so it reads on the white bar) */
+  #pfoot button.cur :is(svg, .vh) { color: rgb(0,118,92); }   /* (Vivint's deep green for white: it reads on the white bar) */
   /* Summer job comparison: the dashed average line ran through the pay of the jobs below it. Those numbers stand in a column just past the
      line, so the gap up to it shows how far each job falls short; the average's label is centred under its line (nightly design sweep 2026-12-24) */
   html:not(.phone) #sec-summer-jobs [data-name="Summer chart"] > div[style*="left: 214px"][style*="display: flex"]:is([style*="top: 218.2px"], [style*="top: 240.8px"], [style*="top: 263.4px"], [style*="top: 286.0px"], [style*="top: 308.6px"], [style*="top: 331.2px"], [style*="top: 353.8px"], [style*="top: 376.4px"], [style*="top: 399.0px"], [style*="top: 421.6px"], [style*="top: 444.2px"]) > div:last-child { position: absolute; left: 416px; }
@@ -1151,7 +1177,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   #phdr .ph-fav button svg { width: 15px; height: 15px; display: block; overflow: visible; flex: none; }
   #phdr .ph-fav button.ffp svg { width: 16px; height: 16px; }
   #phdr .ph-fav button svg path { fill: none; stroke: #fff; stroke-width: 1.7; }
-  #phdr .ph-fav button.on { border-color: rgba(var(--acr, 5,229,175),.8); background: rgba(var(--acr, 5,229,175),.2); color: rgb(var(--acr, 5,229,175)); }
+  #phdr .ph-fav button.on { background: rgba(var(--acr, 5,229,175),.2); color: rgb(var(--acr, 5,229,175)); }
   #phdr .ph-fav button.on svg path { fill: rgb(var(--acr, 5,229,175)); stroke: rgb(var(--acr, 5,229,175)); }
   #phdr .ph-fav button:active { transform: scale(.9); }
   html.pph .layer .board .favw { visibility: hidden !important; }
@@ -1608,11 +1634,12 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .pg-rail .pg-ln, .pg-rail .pg-fl { position: absolute; left: 13px; width: 2px; border-radius: 1px; background: rgba(255,255,255,.18); }
   .pg-rail .pg-fl { background: #05E5AF; box-shadow: 0 0 10px rgba(5,229,175,.65); height: 0; transition: height .12s linear; }
   .pg-rail a { position: relative; display: flex; align-items: center; gap: 12px; min-height: 40px; color: #fff; text-decoration: none; font: 400 13px/1.2 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
-  .pg-rail a b { flex: none; width: 14px; height: 14px; margin-left: 7px; box-sizing: border-box; border-radius: 50%; background: rgba(11,15,14,.95); border: 2px solid transparent; transition: background .35s ease, border-color .35s ease, box-shadow .35s ease, transform .35s ease; }
+  .pg-rail a b { flex: none; width: 14px; height: 14px; margin-left: 7px; box-sizing: border-box; border-radius: 50%; background: #CDD2D0; border: 0; transform: scale(.75); transition: background .35s ease, border-color .35s ease, box-shadow .35s ease, transform .35s ease; }
   .pg-rail a span { opacity: .75; transition: opacity .3s ease; }
-  .pg-rail a.done b { background: #05E5AF; border-color: #05E5AF; }
-  .pg-rail a.on b { background: #05E5AF; border-color: #05E5AF; box-shadow: 0 0 0 5px rgba(5,229,175,.18), 0 0 18px rgba(5,229,175,.6); transform: scale(1.15); }
-  .pg-rail a.on span { opacity: 1; font-weight: 600; font-size: 15px; }
+  .pg-rail a.done b { background: #05E5AF; }
+  .pg-rail a.on b { background: #05E5AF; box-shadow: 0 0 0 5px rgba(5,229,175,.18), 0 0 18px rgba(5,229,175,.6); transform: scale(1.15); }
+  .pg-rail a.on span { opacity: 1; font-weight: 600; }
+  .pg-rail a span::after { content: attr(data-l); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }   /* (keeps room for the bolder name, so choosing a step never moves the others) */
   .pguide .pg-main .pg-body { position: relative; margin: 0; padding: 0 4px 0 0; }
   .pg-main .pg-step { padding-bottom: 34px; margin-bottom: 30px; border-bottom: 1px solid rgba(255,255,255,.1); animation: none; }
   .pg-main .pg-step:last-child { border-bottom: 0; margin-bottom: 0; min-height: 100%; }
@@ -1622,7 +1649,6 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
     .pg-rail { width: auto; display: flex; flex-direction: row; gap: 4px; overflow-x: auto; overflow-y: hidden; margin: 0 -18px; padding: 9px 18px 12px; flex: none; }   /* (room above the dots so the current one's glow isn't cut off) */
     .pg-rail a { flex: none; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 0; padding: 0 10px 0 0; font-size: 11px; white-space: nowrap; }
     .pg-rail a b { margin-left: 0; }
-    .pg-rail a.on span { font-size: 12px; }
     .pg-rail .pg-ln, .pg-rail .pg-fl { left: auto; top: 15px !important; height: 2px !important; width: 0; }
     .pg-rail .pg-fl { transition: width .12s linear; }
   }
@@ -1731,7 +1757,14 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
     border: 1.5px solid transparent; background: rgba(255,255,255,0.1); box-shadow: none; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
     transition: transform .18s ease, background .25s ease, border-color .25s ease; -webkit-tap-highlight-color: transparent; }
   /* bigger touch areas, same look: the small round buttons and the header pills take taps a little outside their edge (neighbours never overlap) */
-  .fav::after { content: ''; position: absolute; inset: -8px -4px; }
+  .fav::after { content: ''; position: absolute; inset: -12px -4px; } .fstar::after { right: -12px; }
+  /* sideways iPhone: these buttons are drawn at a little over half size, so their touch areas reach further to be a finger tall */
+  html.pland .fav::after { inset: -19px -4px; } html.pland .fstar::after { right: -4px; }
+  html.pland .board .pgflow::after { content: ''; position: absolute; inset: -20px 0; }
+  html.pland .board [aria-label="Open the recruiting guide"]::after { content: ''; position: absolute; inset: -19px -8px; }
+  html.pland .board button[aria-label$="section menu"]::after { content: ''; position: absolute; inset: -10px -10px 0; }
+  .board :is(#sec-pay-scales, #sec-override-calculator) button[style*="right: 121px"]::after { content: ''; position: absolute; inset: -7px 0; }   /* (How it's calculated) */
+  .pguide .nm-x, .dw-u { position: relative; } .pguide .nm-x::after { content: ''; position: absolute; inset: -3px; } .dw-u::after { content: ''; position: absolute; inset: -3px 0; }
   html:not(.pph):not(.pland) .board [aria-label="Open the recruiting guide"]::after { content: ''; position: absolute; inset: -22px -6px -14px -20px; }
   html:not(.pph):not(.pland) .board [aria-label="Open the onboarding tool"]::after { content: ''; position: absolute; inset: -22px -20px -14px -6px; }
   html:not(.pph):not(.pland) .board button[aria-label$="section menu"]::after { content: ''; position: absolute; inset: -10px; }
@@ -1750,8 +1783,11 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html:not(.phone) .board section[id^="sec-"] > [data-name^="Background"] > :is([data-name="Blend to black"], [data-name="Scrim"]) { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; background: rgba(0,0,0,.5) !important; -webkit-mask-image: none !important; mask-image: none !important; }
   html:not(.phone) .board section[id^="sec-"] > [data-name^="Background"] > [data-name="Scrim"] { background: rgba(0,0,0,.42) !important; }
   /* Travel, Freedom, Housing: that even shade was hidden along with the fades (.lbg-ov), so their green and grey words sat on bright sky, road
-     and palms. It is back, edge to edge, in the section and in its pinned copy (nightly design sweep 2026-12-23) */
-  html:not(.phone) .board :is(#sec-travel, #sec-freedom, #sec-housing, .pbsec:is([data-sid="sec-travel"], [data-sid="sec-freedom"], [data-sid="sec-housing"])):not(#_) > [data-name^="Background"] > [data-name="Blend to black"] {
+     and palms. It is back, edge to edge, in the section and in its pinned copy (nightly design sweep 2026-12-23).
+     Awards and Keys to Success too, and Travel on a sideways iPhone (2026-12-28) */
+  html:not(.phone) .board :is(#sec-travel, #sec-freedom, #sec-housing, #sec-awards, .pbsec:is([data-sid="sec-travel"], [data-sid="sec-freedom"], [data-sid="sec-housing"], [data-sid="sec-awards"])):not(#_) > [data-name^="Background"] > [data-name="Blend to black"],
+  html:not(.phone) .board :is(#sec-matts-big-3, .pbsec[data-sid="sec-matts-big-3"]):not(#_) > [data-name^="Background"] > [data-name="Scrim"],
+  html.pland .board :is(#sec-travel, .pbsec[data-sid="sec-travel"]):not(#_) > [data-name^="Background"] > [data-name="Blend to black"] {
     display: block !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; background: rgba(0,0,0,.45) !important; -webkit-mask-image: none !important; mask-image: none !important; }
   /* Environment: the same, where its photo fills the screen (its shade layer is called Sky shade): the words sat on white clouds (nightly design sweep 2026-12-24) */
   html.port:not(.phone) .board :is(#sec-environment, .pbsec[data-sid="sec-environment"]):not(#_) > [data-name^="Background"] > [data-name="Sky shade"] {
@@ -1849,7 +1885,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
     font: 600 13px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .01em; color: #fff; }
   html:not(.pph) .fav.ffp span { display: inline; }
   .fav svg path { fill: none; stroke: #fff; stroke-width: 1.7; transition: fill .25s ease, stroke .25s ease; }
-  .fav.on { border: 1.5px solid transparent,0.8); background: rgba(var(--acr),0.2); color: rgb(var(--acr)); box-shadow: none; }
+  .fav.on { background: rgba(var(--acr),0.2); color: rgb(var(--acr)); box-shadow: none; }
   .fav.on svg path { fill: rgb(var(--acr)); stroke: rgb(var(--acr)); }
   .fav:active { transform: scale(0.88); }
 
@@ -1857,6 +1893,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
     padding: 11px 18px; border-radius: 22px; background: rgba(14,18,17,0.9); border: 1px solid transparent; color: #fff; font: 600 14px/1.2 'Vivint Sans', Helvetica, Arial, sans-serif;
     box-shadow: 0 12px 30px rgba(0,0,0,0.45); transition: opacity .2s ease, translate .25s ease; white-space: nowrap; }
   .ftoast.on { opacity: 1; translate: -50% 0; }
+  html.pph .ftoast { bottom: calc(max(8px, calc(4px + var(--sab, 0px) * .42)) + 78px); }   /* (above the tab bar, never on its words) */
   /* ---- custom flow: only the starred sections; the page's own arrows + section rail give way to the flow bar ---- */
   html.flow .layer[data-flow] .flowhide { display: none !important; }
   .fexit { cursor: pointer; pointer-events: auto !important; color: rgb(var(--acr)) !important; }
@@ -1989,8 +2026,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   @container (max-aspect-ratio: 3/4) { .frpt[data-pk="ocspot"]{left:51.06%;top:0%;width:48.94%;height:28.97%}.frpt[data-pk="ocp"]{left:0%;top:0%;width:48.94%;height:28.97%}.frpt[data-pk="dbcp"]{left:0%;top:30.04%;width:23.42%;height:28.97%}.frpt[data-pk="icp"]{left:25.53%;top:30.04%;width:23.42%;height:28.97%}.frpt[data-pk="shp2"]{left:51.06%;top:30.04%;width:48.94%;height:28.97%}.frpt[data-pk="motion"]{left:20.42%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="glass"]{left:40.85%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="window"]{left:61.27%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="lock"]{left:40.85%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="garage"]{left:61.27%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="water"]{left:81.69%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="smokeco"]{left:0%;top:87.41%;width:18.31%;height:12.59%}.frpt[data-pk="fire"]{left:20.42%;top:87.41%;width:18.31%;height:12.59%}.frpt[data-pk="keypad"]{left:0%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="app"]{left:20.42%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="therm"]{left:81.69%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="plug"]{left:0%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="pendant"]{left:40.85%;top:87.41%;width:18.31%;height:12.59%}.frpt[data-pk="fob"]{left:61.27%;top:87.41%;width:18.31%;height:12.59%}.frpt[data-pk="chime"]{left:81.69%;top:87.41%;width:18.31%;height:12.59%} .frpt[data-pk="keypad"] img.pk, .frpt[data-pk="app"] img.pk { display: none; } .frpt .ph { display: block; } .frpt { border-radius: 16px; } }
 </style>
 <script src="../nav/ver.js" defer></script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=f1487411">
-<script src="../nav/shpnav.js?v=f1487411" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=6f4d819e">
+<script src="../nav/shpnav.js?v=6f4d819e" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -3965,6 +4002,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (b.__held) { b.__held = false; return; }   // (the end of a hold, which opened Edit: not a tap)
     haptic('select'); const m = b.dataset.m;
     if (m === 'create') newFlowSheet(); else if (m === 'home' && !e.target.closest('.pgf-dd')) { closeFlowMenu(); playFlow(SEL); } else flowMenu(b); }, true);
+  addEventListener('keydown', e => { const h = e.target; if (h.matches && h.matches('.board .hot[role="button"]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); h.click(); } }, true);
   addEventListener('keydown', e => { const b = e.target.closest && e.target.closest('.pgflow'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); (e.target.closest('.pgf-dd') || b).click(); } }, true);
   function updateFlowCount(root) {
     const n = validFavs().length; try { syncPgFlow(); } catch (e) {}
@@ -4686,7 +4724,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const g = document.createElement('div'); g.className = 'pguide';
     g.innerHTML = '<div class="pg-scrim"></div><div class="pg-panel"><div class="nm-top"><div><div class="nm-eye">Recruiting guide</div><div class="nm-title">Run the meeting.</div></div>'
       + '<button type="button" class="nm-x" aria-label="Close recruiting guide"><svg width="16" height="16" viewBox="0 0 14 14" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>'
-      + '<div class="pg-main"><nav class="pg-rail" aria-label="Guide steps"><i class="pg-ln"></i><i class="pg-fl"></i>' + labs.map((l, i) => '<a href="#" data-i="' + i + '"><b></b><span>' + l.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span></a>').join('') + '</nav>'
+      + '<div class="pg-main"><nav class="pg-rail" aria-label="Guide steps"><i class="pg-ln"></i><i class="pg-fl"></i>' + labs.map((l, i) => '<a href="#" data-i="' + i + '"><b></b><span data-l="' + l.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">' + l.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span></a>').join('') + '</nav>'
       + '<div class="pg-body">' + html.map((h, i) => '<div class="pg-step" data-i="' + i + '">' + h + '</div>').join('') + '</div></div>'
       + '<div class="pg-nav"><button type="button" class="pg-prev" aria-label="Previous step"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M13 7H2M6 3L2 7l4 4"/></svg></button><button type="button" class="pg-next"></button></div></div>';
     // the steps run down one scrolling column; the rail on the left works like a page's section menu (line, green fill, dots)
@@ -4701,18 +4739,19 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       T.forEach((t, k) => { if (t - T[0] <= y) i = k; });
       if (maxY > 0 && body.scrollTop >= maxY - 2) { i = els.length - 1; f = 1; }
       else { const a0 = T[i] - T[0], a1 = T[i + 1] != null ? T[i + 1] - T[0] : a0 + els[i].getBoundingClientRect().height; f = Math.max(0, Math.min(1, (y - a0) / Math.max(1, a1 - a0))); }
-      const hz = getComputedStyle(rail).flexDirection === 'row';   // (iPhone upright: the steps run across the top)
+      const hz = getComputedStyle(rail).display === 'flex';   // (iPhone upright: the steps run across the top)
       const mid = a => hz ? a.offsetLeft + 7 : a.offsetTop + a.offsetHeight / 2;
       const d0 = mid(as[0]), di = mid(as[i]), dn = as[i + 1] ? mid(as[i + 1]) : di, len = Math.max(0, di + (dn - di) * f - d0);
       if (hz) { fl.style.height = ''; fl.style.width = len + 'px'; fl.style.left = ln.style.left = d0 + 'px'; ln.style.width = (mid(as[as.length - 1]) - d0) + 'px'; }
       else fl.style.height = len + 'px';
       if (i === cur) return; cur = i;
       if (hz) rail.scrollTo({ left: Math.max(0, rail.scrollLeft + as[i].getBoundingClientRect().left - rail.getBoundingClientRect().left - 26), behavior: 'smooth' });
+      else if (rail.scrollHeight > rail.clientHeight + 2) rail.scrollTo({ top: Math.max(0, as[i].offsetTop + as[i].offsetHeight / 2 - rail.clientHeight / 2), behavior: 'smooth' });   // (sideways iPhone: keep the current step in view)
       as.forEach((a, k) => { a.classList.toggle('on', k === i); a.classList.toggle('done', k < i); });
       prev.disabled = i === 0; next.disabled = i === els.length - 1;
       next.innerHTML = i < els.length - 1 ? 'Next: ' + esc(labs[i + 1]) : 'Last step'; };
     const go = i => { i = Math.max(0, Math.min(els.length - 1, i)); const T = tops(); body.scrollTo({ top: T[i] - T[0], behavior: 'smooth' }); };
-    { const d0 = as[0], dl = as[as.length - 1]; requestAnimationFrame(() => { if (getComputedStyle(rail).flexDirection !== 'row') { const t = d0.offsetTop + d0.offsetHeight / 2, b = dl.offsetTop + dl.offsetHeight / 2; [ln, fl].forEach(x => x.style.top = t + 'px'); ln.style.height = (b - t) + 'px'; } upd(); }); }
+    { const d0 = as[0], dl = as[as.length - 1]; requestAnimationFrame(() => { if (getComputedStyle(rail).display !== 'flex') { const t = d0.offsetTop + d0.offsetHeight / 2, b = dl.offsetTop + dl.offsetHeight / 2; [ln, fl].forEach(x => x.style.top = t + 'px'); ln.style.height = (b - t) + 'px'; } upd(); }); }
     body.addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true });
     g.addEventListener('click', e => { e.stopPropagation(); const t = e.target.closest('a[data-i], button, .pg-scrim'); if (!t) return; if (t.tagName === 'A') e.preventDefault();
       if (t.dataset.i != null) go(+t.dataset.i); else if (t === prev) go(cur - 1); else if (t === next) go(cur + 1); else if (t.classList.contains('nm-x') || t.classList.contains('pg-scrim')) closeOverlay(); });
@@ -5259,6 +5298,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // unseen, so nothing is added, hidden or moved once it is on screen). Copy already on screen is marked shown at once.
   function prepScreen(layer, unseen) {
     if (!layer || layer.__prepped) return; layer.__prepped = true;
+    layer.querySelectorAll('.board .hot[data-name^="("]:not([role])').forEach(e => { e.setAttribute('role', 'button'); e.tabIndex = 0; });   // (home menu and header page names: Tab reaches them, Enter or Space opens them)
     try { landBg(layer); } catch (e) {} try { syncPgFlow(); } catch (e) {}
     if (layer.dataset && layer.dataset.fn === 'Main.dc.html') { try { homeFade(); phHome(); } catch (e) {} }
     setupReveal(layer);
@@ -6040,7 +6080,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
         const a = -K * x - C * v; v += a * dt; const x0 = x; x += v * dt;
         if (x0 !== 0 && Math.sign(x) !== Math.sign(x0)) { x = 0; v = 0; }   // (never past the section edge: a flick's carry-over used to swing the page past it and back)
         sc.scrollTop = to + x;
-        if (Math.abs(x) < Math.max(0.5, tol() * 0.4) && Math.abs(v) < 8) { sc.scrollTop = to; sc.style.overflowY = ''; sc.style.scrollBehavior = ''; springing = false; anim = 0; sc.__springTgt = null; sc.__retarget = null; landed = to; landT = performance.now(); return; }
+        if (Math.abs(x) < Math.max(0.5, tol() * 0.4) && Math.abs(v) < 8) { sc.scrollTop = to;
+          if (PHONE) { const px = 1 / (scale || 1), g = sc.scrollTop; if (to - g > 1.5 * px) { sc.scrollTop = to + .6 * px; if (Math.abs(sc.scrollTop - to) > to - g) sc.scrollTop = to; } }   // (Safari rounds a scaled page's scroll down, up to 5 screen pixels: a strip of the section above stayed in view)
+          sc.style.overflowY = ''; sc.style.scrollBehavior = ''; springing = false; anim = 0; sc.__springTgt = null; sc.__retarget = null; landed = to; landT = performance.now(); return; }
         anim = requestAnimationFrame(step);
       };
       // (scrolling stays locked until the spring lands, so leftover momentum can't push it past the section edge afterwards)
@@ -6056,9 +6098,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       const [a, b] = z, L = Math.min(b - a, z[2] || (b - a));   // (a quarter of one screen, even when the gap skips placeholder sections)
       // iPhones: sections are taller than the screen, so a flick that starts inside one stops at its edge (nothing below the fold is
       // skipped unseen); the next flick, from the edge, changes sections
-      if (PHONE && from != null && Math.abs(v) > 0.4) { const near = 0.1 * H, at = sc.scrollTop;
-        if (v > 0 && from < a - near && at - a < 0.25 * L) return a;
-        if (v < 0 && from > b + near && b - at < 0.25 * L) return b; }
+      if (PHONE && from != null && Math.abs(v) > 0.4) { const near = 8 / (scale || 1);   // (8 screen pixels: resting that close to the edge counts as being at it)
+        if (v > 0 && from < a - near) return a;   // (however hard the flick: a section only a few lines taller than the screen counts too)
+        if (v < 0 && from > b + near) return b; }
       // a quick flick changes sections, or dragging about a quarter of the way; anything less springs back
       if (Math.abs(v) > 0.4) return v > 0 ? b : a;
       // (a mouse wheel on a computer: one or two notches are enough, not a quarter screen, and the wheel's own direction counts:
@@ -6230,6 +6272,13 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       else { b.style.top = 'auto'; b.style.bottom = pphOn() ? 'calc(max(8px, calc(4px + var(--sab, 0px) * .42)) + 66px)' : 'calc(env(safe-area-inset-bottom) + 22px)'; }
     };
     // the footer strip: between the two page arrows, from a little above them to the bottom of the screen
+    // iPhone upright: the arrow stands over the page, so once the page rests it steps aside if there are words behind it
+    let ov = false, ovT = 0;
+    const words = () => { const n = b.offsetWidth; if (!n) return ov; const l = b.offsetLeft + 6, t = b.offsetTop + 8, r = l + n - 12, d = t + n - 16, on = q => q.right > l && q.left < r && q.bottom > t && q.top < d, rg = document.createRange();
+      for (const s of secs) { if (!s.isConnected || !on(s.getBoundingClientRect())) continue;
+        const w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT); let x;
+        while ((x = w.nextNode())) { if (!x.data.trim() || !on(x.parentElement.getBoundingClientRect())) continue; rg.selectNodeContents(x); if ([].some.call(rg.getClientRects(), on)) return true; } }
+      return false; };
     const inStrip = (x, y) => {
       if (pphOn()) { const q = b.getBoundingClientRect(); return q.width > 0 && x > q.left - 36 && x < q.right + 36 && y > q.top - 26 && y < q.bottom + 18; }   // phone portrait: the page arrows are hidden, the arrow sits above the footer pill
       // (pages list their two arrows in either order, so sort them left to right)
@@ -6250,7 +6299,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (!layer.isConnected) { b.remove(); DN.delete(upd); return; }
       const mine = current && current.layer === layer && !layer.__gone;
       b.classList.toggle('gone', !mine); if (!mine) return;
-      place(); b.classList.toggle('off', target() == null || layer.classList.contains('fav-idle') || uiTop() !== 'none'); };
+      place(); if (pphOn()) { clearTimeout(ovT); ovT = setTimeout(() => { const v = words(); if (v !== ov) { ov = v; upd(); } }, 140); } else ov = false;
+      b.classList.toggle('off', ov || target() == null || layer.classList.contains('fav-idle') || uiTop() !== 'none'); };
     DN.add(upd);
     sc.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
     // every window listener of this page goes when the page closes; left behind they kept each visited page in memory (the leak that crashed iPads)
@@ -7498,6 +7548,8 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   #frpd.on { opacity: 1; }
   .pnavw { transition: opacity 0.3s ease; }
   html.frpd-on .pnavw { opacity: 0; pointer-events: none; }   /* (the section menu steps out while the pop-up is open: the card would cut its names) */
+  /* big screens: the page's own words and tiles step out too, only its photo stays (the card cut them: half a letter showed beside it) */
+  @media (min-width: 1280px) and (orientation: landscape) { html.frpd-on .board section[id^="sec-"] > .pcont { opacity: 0; transition: opacity 0.3s ease; } }
   #frpd .fd-sc { position: absolute; inset: 0; background: rgba(0,0,0,0.38); }   /* (light dim, no blur: the page stays in view around the card) */
   #frpd .fd-cd { position: relative; width: min(86%, 1180px); height: 84%; border-radius: 28px; overflow: hidden; background: #000; container-type: size;
     box-shadow: 0 30px 90px rgba(0,0,0,0.55); transform: translate3d(0, 40px, 0) scale(0.94); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -7526,7 +7578,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   @keyframes fdbob { 50% { transform: translateY(5px); } }
   /* Highlights, list: headline + feature buttons on the left, the product picture with the app clip in a phone on the right */
   #frpd .hl { background: #000; }   /* (plain black, like Pitch: the product renders' own black backgrounds disappear into it) */
-  #frpd .hl-l { position: absolute; left: 5cqw; top: 9cqh; bottom: 6cqh; width: 40cqw; display: flex; flex-direction: column; }
+  #frpd .hl-l { position: absolute; left: 5cqw; top: 9cqh; bottom: 6cqh; width: 38cqw; display: flex; flex-direction: column; }
   #frpd .hl-h { margin: 0; font-size: clamp(24px, 3.4cqw, 42px); line-height: 1.08; font-weight: 600; letter-spacing: -0.015em; color: #fff; transition: opacity 0.18s ease; }
   #frpd .hl-p { margin: 1.4cqh 0 0; font-size: clamp(13px, 1.3cqw, 17px); line-height: 1.4; color: rgba(255,255,255,0.68); min-height: 2.8em; transition: opacity 0.18s ease; }
   #frpd .hl.sw .hl-h, #frpd .hl.sw .hl-p { opacity: 0; }
@@ -7536,20 +7588,32 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     -webkit-tap-highlight-color: transparent; transition: background-color 0.2s, color 0.2s; --shp-hover: shade; }
   #frpd .hl-b button svg { width: 24px; height: 24px; flex: none; }
   #frpd .hl-b button.on { background: rgba(5,229,175,0.18); color: #05E5AF; }
-  #frpd .hl-r { position: absolute; left: 47cqw; right: 2cqw; top: 6cqh; bottom: 6cqh; }
-  /* the product picture sits in the space the phone leaves (beside an upright phone, above a sideways one); the picture's box is the
-     picture itself, so its edges fade out softly (no hard crop lines, no visible box) */
-  #frpd .hl-pa { position: absolute; inset: 0; transition: left 0.35s ease, bottom 0.35s ease; }
-  #frpd .hl-r.ph-p .hl-pa { left: 34%; }
-  #frpd .hl-r.ph-l .hl-pa { left: 16%; bottom: 42%; }
-  #frpd .hl-pic { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; width: auto; height: auto; opacity: 0; transition: opacity 0.35s ease;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(0deg, transparent, #000 9%, #000 91%, transparent);
-    -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(0deg, transparent, #000 9%, #000 91%, transparent); mask-composite: intersect; }
+  /* The product and its app clip keep Fast Pitch's proportions at every size (Ethan 2026-12-29): the picture is placed from the phone's own
+     corner in phone widths (--l --t --w --h, frprod.json, measured in Pitch by tools/frplace.py), so only the phone is sized here
+     (--pw wide, --pl / --pt its corner). What doesn't fit runs off the card's edge; toward the words it fades out.
+     Sideways, tiles + phone sit evenly left to right: the same margin on both sides (--g = gap after the tiles, --s = room for the phone). */
+  #frpd .hl-r { position: absolute; left: 43cqw; right: 0; top: 0; bottom: 0; overflow: hidden; --g: 2.5cqw; --s: 49.5cqw; --pw: 0px; --pl: 0px; --pt: 0px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 2cqw); mask-image: linear-gradient(90deg, transparent, #000 2cqw); }
+  #frpd .hl-r.ph-l { --pw: min(var(--s), 94cqh); --pl: calc(var(--g) + (var(--s) - var(--pw)) / 2); --pt: calc(100cqh - 0.4935 * var(--pw) - max(4cqh, 0.4 * (100cqh - 1.03 * var(--pw)))); }
+  #frpd .hl-r.ph-p { --pw: min(var(--s) / 1.95, 42cqh); --pl: calc(var(--g) + (var(--s) - 1.95 * var(--pw)) / 2); --pt: calc((100cqh - 2.011 * var(--pw)) / 2); }
+  #frpd .hl-r.ph-q { --pw: min(var(--s) / 1.675, 60cqh); --pl: calc(var(--g) + (var(--s) - 1.675 * var(--pw)) / 2); --pt: calc((100cqh - 1.317 * var(--pw)) / 2); }
+  #frpd .hl-r.ph-h { --pw: min(var(--s), 120cqh); --pl: calc(var(--g) + (var(--s) - var(--pw)) / 2); --pt: calc((100cqh - 0.703 * var(--pw)) / 2); }
+  #frpd .hl-pa { position: absolute; inset: 0; }
+  #frpd .hl-pic { position: absolute; left: calc(var(--pl) + var(--l) * var(--pw)); top: calc(var(--pt) + var(--t) * var(--pw)); width: calc(var(--w) * var(--pw)); height: calc(var(--h) * var(--pw));
+    max-width: none; opacity: 0; transition: opacity 0.35s ease;   /* (its edges fade out over 7%, as in Pitch: no hard crop lines, no visible box) */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(0deg, transparent, #000 7%, #000 93%, transparent);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(0deg, transparent, #000 7%, #000 93%, transparent); mask-composite: intersect; }
+  #frpd .hl-pic:is([data-u*="/th/duo2."], [data-u*="/th/l45."], [data-u*="/th/smoke2."], [data-u*="/th/zone2."]) { -webkit-mask-image: none; mask-image: none; }   /* cut-outs keep their real edges, as in Pitch */
+  #frpd .hl-pic[data-u*="/th/ctrl2."] { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent 99%); mask-image: linear-gradient(90deg, #000 88%, transparent 99%); }
+  /* no phone on this feature: the picture alone in the middle, or a photo that fills the whole side (.bl) */
+  #frpd .hl-pic.so { left: var(--g); top: 6cqh; right: calc(57cqw - var(--g) - var(--s)); bottom: 6cqh; width: auto; height: auto; margin: auto; max-width: calc(var(--s) * var(--z, 1)); max-height: calc(88cqh * var(--z, 1)); }
+  #frpd .hl-pic.bl { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 66% 50%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
   #frpd .hl-pic.on { opacity: 1; }
-  #frpd .hl-ph { position: absolute; z-index: 1; left: 3%; bottom: 0; height: 80%; aspect-ratio: 0.482; filter: drop-shadow(0 24px 40px rgba(0,0,0,0.6));
+  #frpd .hl-ph { position: absolute; z-index: 1; left: var(--pl); top: var(--pt); width: var(--pw); aspect-ratio: 372 / 748; filter: drop-shadow(0 24px 40px rgba(0,0,0,0.6));
     opacity: 0; transform: translateY(14px); transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  #frpd .hl-ph.ls { height: auto; width: 94%; left: 0; bottom: 4%; aspect-ratio: 2.09; }   /* sideways clip, sideways phone (as in Pitch) */
-  #frpd .hl-ph.hub { aspect-ratio: 1010 / 710; width: 78%; }   /* the Smart Hub clip shows as the hub's screen, not in a phone (as in Pitch) */
+  #frpd .hl-ph.ls { aspect-ratio: 920 / 454; }   /* sideways clip, sideways phone (as in Pitch) */
+  #frpd .hl-ph.cut { aspect-ratio: 556 / 732; -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, #000 78%, transparent 100%); }   /* a short upright clip: the phone fades out below it (as in Pitch) */
+  #frpd .hl-ph.hub { aspect-ratio: 1010 / 710; }   /* the Smart Hub clip shows as the hub's screen, not in a phone (as in Pitch) */
   #frpd .hl-ph.hub > i { display: none; }
   #frpd .hl-ph.hub > video { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; object-fit: contain !important; border-radius: 0 !important; }
   /* Fast Pitch's drawn iPhone (#iphCss in pitch/index.html, copied): the clips are cut to the phone's screen, so this is their only frame */
@@ -7582,6 +7646,9 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   #frpd .iph>.b1,#frpd .iph>.b2{right:-.55cqmin}#frpd .iph>.b1{top:27%;height:13%}#frpd .iph>.b2{top:58%;height:8%}
   #frpd .iph>.b3,#frpd .iph>.b4,#frpd .iph>.b5{left:-.55cqmin}#frpd .iph>.b3{top:18.5%;height:4%}#frpd .iph>.b4{top:26.5%;height:7%}#frpd .iph>.b5{top:35.5%;height:7%}
   }
+  #frpd .iph.cut>.iph-f{bottom:-60%}
+  #frpd .iph.cut>video{height:calc(100% - var(--iS))!important;border-radius:var(--iR) var(--iR) 0 0!important}
+  #frpd .iph.cut>.b2{display:none}
   #frpd .hl-ph.on { opacity: 1; transform: none; }
   #frpd .hl-ph video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   /* Highlights, stage: Fast Pitch's own section picture, its feature buttons at the same spots */
@@ -7589,6 +7656,8 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   #frpd .st-w img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.3s ease; }
   #frpd .st-w img.on { opacity: 1; }
   #frpd .st-w button { position: absolute; padding: 0; border: 0; background: none; border-radius: 16px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  #frpd .st-c { display: contents; }
+  #frpd .sth .hl-l { display: none; }
   /* Highlights, grid (Smart Hub): the What's New pictures */
   #frpd .gd-h { position: absolute; left: 5cqw; top: 9cqh; margin: 0; font-size: clamp(26px, 3.8cqw, 48px); font-weight: 600; letter-spacing: -0.015em; color: #fff; }
   #frpd .gd { position: absolute; left: 5cqw; right: 5cqw; top: 24cqh; bottom: 6cqh; display: grid; grid-template-columns: 1fr 1fr; gap: 0 4cqw; }
@@ -7600,6 +7669,44 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   #frpd .gd-pts img { width: 30px; height: 30px; flex: none; }
   #frpd .gd-pts b { display: block; font-size: clamp(13px, 1.4cqw, 18px); font-weight: 600; color: #fff; margin-bottom: 3px; }
   #frpd .gd-pts span { font-size: clamp(11px, 1.05cqw, 14px); color: rgba(255,255,255,0.6); }
+  /* sideways cards: the feature tiles sit in the middle of the pop-up, top to bottom (Ethan 2026-12-29), the words above them (--tt: band() below) */
+  @container (min-aspect-ratio: 1001 / 1000) {
+    #frpd .hl-l { top: 6cqh; }
+    #frpd .hl-h, #frpd .hl-p { margin-right: -2cqw; }   /* (the words may run a little past the tiles: fewer lines) */
+    #frpd .hl-b { position: absolute; left: 0; right: 0; top: var(--tt, 28cqh); margin: 0; }
+    #frpd .hl-b button { min-height: 72px; }
+  }
+  /* lower sideways cards (iPad mini, opened Duo, iPhone on its side): smaller tiles and words, so the tiles still fit in the middle */
+  @container (min-aspect-ratio: 1001 / 1000) and (max-height: 700px) {
+    #frpd .hl-l { top: 5cqh; }
+    #frpd .hl-l .eb { margin-bottom: 0.6cqh; }
+    #frpd .hl-p { margin-top: 0.8cqh; line-height: 1.3; }
+    #frpd .hl-b { gap: 6px; }
+    #frpd .hl-b button { min-height: 62px; padding: 5px 4px; gap: 5px; line-height: 1.15; }
+  }
+  @container (min-aspect-ratio: 1001 / 1000) and (max-height: 660px) {
+    #frpd .hl-h { font-size: clamp(20px, 3cqw, 30px); }
+    #frpd .hl-p { font-size: clamp(12px, 1.25cqw, 14px); }
+  }
+  @container (min-aspect-ratio: 1001 / 1000) and (max-height: 560px) {
+    #frpd .hl-l { top: 4cqh; }
+    #frpd .hl-b { gap: 5px; }
+    #frpd .hl-b button { min-height: 52px; padding: 4px 3px; gap: 3px; font-size: 11px; line-height: 1.1; }
+    #frpd .hl-b button svg { width: 19px; height: 19px; }
+  }
+  @container (min-aspect-ratio: 1001 / 1000) and (max-height: 400px) {
+    #frpd .hl-l { left: 4cqw; width: 41cqw; top: 4cqh; bottom: 4cqh; }
+    #frpd .hl-r { left: 45cqw; --g: 2cqw; --s: 49cqw; }
+    #frpd .hl-pic.so { right: 4cqw; }
+    #frpd .hl-l .eb { display: none; }
+    #frpd .hl-h, #frpd .hl-p { margin-right: 0; }
+    #frpd .hl-h { font-size: clamp(17px, 2.6cqw, 21px); }
+    #frpd .hl-h br { display: none; }
+    #frpd .hl-p { margin-top: 3px; font-size: 12px; line-height: 1.22; }
+    #frpd .hl-b { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    #frpd .hl-b button { min-height: 46px; padding: 3px 2px; font-size: 10.5px; line-height: 1.05; border-radius: 11px; }
+    #frpd .hl-b button svg { width: 16px; height: 16px; }
+  }
   /* upright card (iPad upright, phones): everything stacks */
   @container (max-aspect-ratio: 1 / 1) {
     #frpd .ov-t { width: auto; right: 6cqw; }
@@ -7613,11 +7720,15 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     #frpd .ov.pr { background: radial-gradient(70% 40% at 50% 66%, rgba(5,229,175,0.22), rgba(5,229,175,0) 70%), #000; }
     #frpd .hl-l { right: 5cqw; width: auto; top: 7cqh; bottom: 4cqh; }
     #frpd .hl-b { grid-template-columns: repeat(4, 1fr); }
-    #frpd .hl-r { left: 5cqw; right: 5cqw; top: 21cqh; bottom: auto; height: 46cqh; }
-    #frpd .hl-ph { height: 100%; left: 2%; }
-    #frpd .hl-ph.ls { width: 86%; bottom: 0; left: 0; }
-    #frpd .hl-r.ph-l .hl-pa { left: 8%; bottom: calc(36.3cqw + 10px); }   /* (right above the sideways phone: 86% of 90cqw wide, 9:19.2) */
-    #frpd .hl-r.ph-p .hl-pa { left: 30%; }
+    /* the band between the words and the buttons (--bt, --bh: measured on open, band() below), the card's full width */
+    #frpd .hl-r { left: 0; top: var(--bt, 21cqh); bottom: auto; height: var(--bh, 46cqh);
+      -webkit-mask-image: linear-gradient(180deg, transparent, #000 16px, #000 calc(100% - 12px), transparent); mask-image: linear-gradient(180deg, transparent, #000 16px, #000 calc(100% - 12px), transparent); }
+    #frpd .hl-r.ph-l { --pw: min(86cqw, var(--bh, 46cqh) / 0.95); --pl: calc((100cqw - var(--pw)) / 2); --pt: calc(var(--bh, 46cqh) - 14px - 0.4935 * var(--pw)); }
+    #frpd .hl-r.ph-p { --pw: min(40cqw, (var(--bh, 46cqh) - 28px) / 2.011); --pl: calc((100cqw - 1.95 * var(--pw)) / 2); --pt: calc((var(--bh, 46cqh) - 2.011 * var(--pw)) / 2); }
+    #frpd .hl-r.ph-q { --pw: min(50cqw, (var(--bh, 46cqh) - 28px) / 1.317); --pl: calc((100cqw - 1.675 * var(--pw)) / 2); --pt: calc((var(--bh, 46cqh) - 1.317 * var(--pw)) / 2); }
+    #frpd .hl-r.ph-h { --pw: min(90cqw, (var(--bh, 46cqh) - 28px) / 0.703); --pl: calc((100cqw - var(--pw)) / 2); --pt: calc((var(--bh, 46cqh) - 0.703 * var(--pw)) / 2); }
+    #frpd .hl-pic.so { left: 5cqw; right: 5cqw; top: 12px; bottom: 12px; max-width: 90cqw; max-height: calc((100% - 24px) * var(--z, 1)); }
+    #frpd .hl-pic.bl { -webkit-mask-image: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent); }
     #frpd .hl.gdw { height: auto; min-height: 100cqh; padding: 9cqh 5cqw 6cqh; box-sizing: border-box; }   /* (taller than the card: it scrolls) */
     #frpd .gdw .gd-h, #frpd .gdw .gd { position: static; }
     #frpd .gdw .gd { grid-template-columns: 1fr; gap: 4cqh; margin-top: 3cqh; }
@@ -7626,11 +7737,24 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     #frpd .hl-b { grid-template-columns: repeat(3, 1fr); gap: 6px; }
     #frpd .hl-b button { min-height: 58px; font-size: 10.5px; padding: 6px 4px; border-radius: 12px; }
     #frpd .hl-b button svg { width: 20px; height: 20px; }
-    #frpd .hl-r { top: 21cqh; height: 42cqh; }
     #frpd .in-hl { height: auto; min-height: 100cqh; }
   }
-  @container (max-aspect-ratio: 3 / 4) and (max-height: 780px) { #frpd .hl-r { height: 33cqh; } }   /* (smaller upright cards, e.g. the opened iPhone Duo: clear of the buttons) */
-  @container (max-aspect-ratio: 1 / 2) { #frpd .hl-r { top: 22cqh; height: 31cqh; } }   /* (phone upright: the feature buttons need the room) */
+  /* upright phones: the whole picture shrank to a strip nobody could read, so the product part fills the width and its features are real buttons */
+  @container (max-aspect-ratio: 3 / 4) and (max-width: 500px) {
+    #frpd .sth .hl-l { display: flex; }
+    #frpd .sth .hl-p { min-height: 0; }
+    #frpd .st-w { left: 5cqw; width: 90cqw; top: 21cqh; height: calc(73cqh - var(--stR) * 64px); aspect-ratio: auto; transform: none; }
+    #frpd .st-w button { display: none; }
+    #frpd .st-c { display: block; position: absolute; left: 50%; top: 50%; width: min(90cqw, calc((73cqh - var(--stR) * 64px) * var(--ar))); aspect-ratio: var(--ar); transform: translate(-50%, -50%); overflow: hidden; pointer-events: none; }
+    #frpd .st-c img { inset: auto; left: var(--ix); top: var(--iy); width: var(--iw); height: auto; }
+  }
+  /* sideways phones: the wide clip (Smart Hub) stands right of the headline instead of under it, fading into the card */
+  @container (min-aspect-ratio: 2 / 1) {
+    #frpd .ov.fw .ov-m { left: 32cqw; width: 68cqw; object-position: 50% 42%; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26%); mask-image: linear-gradient(90deg, transparent 0, #000 26%); }
+    #frpd .ov.fw .ov-t { width: 46cqw; }
+  }
+  /* big monitors: the pop-up stays wider than tall (it turned into the upright layout on a 1440-tall screen) */
+  @media (min-width: 1280px) and (orientation: landscape) { #frpd .fd-cd { height: min(84%, 920px); } }
   /* phones: nearly the whole screen, clear of the notch and the home bar */
   @media (max-width: 599px), (max-height: 499px) {
     /* (the card ends above Fast Recruit's tab bar / footer row, measured on open as --fdB, so their words never peek out under its edge) */
@@ -7674,7 +7798,9 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
         h.f.map((f, i) => `<button type="button" data-fdf="${i}">${ico(f[0])}<span>${f[1]}</span></button>`).join('') + `</div></div>` +
         `<div class="hl-r"><div class="hl-pa">${pics.map(u => `<img class="hl-pic" src="${u}" data-u="${u}" alt="" loading="lazy">`).join('')}</div><div class="hl-ph iph"><video muted playsinline loop preload="none"></video><i class="iph-b b1"></i><i class="iph-b b2"></i><i class="iph-b b3"></i><i class="iph-b b4"></i><i class="iph-b b5"></i><i class="iph-f"></i><i class="iph-di"></i></div></div></section>`;
     }
-    if (h.t === 'stage') return `<section class="hl"><div class="st-w">${h.img.map((u, i) => `<img src="${u}" alt=""${i ? ' loading="lazy"' : ' class="on"'}>`).join('')}` +
+    if (h.t === 'stage') return `<section class="hl sth" style="--stR:${Math.ceil(h.img.length / 3)}"><div class="hl-l"><div class="eb">Highlights</div><h2 class="hl-h"></h2><p class="hl-p"></p><div class="hl-b">` +
+        h.lab.map((t, i) => `<button type="button" data-fdf="${i}">${ico(h.ic[i])}<span>${t}</span></button>`).join('') + `</div></div>` +
+      `<div class="st-w">${h.img.map((u, i) => { const [x, y, w, ht] = h.crop[i]; return `<span class="st-c" style="--ar:${(w / ht).toFixed(4)};--iw:${(137600 / w).toFixed(2)}%;--ix:${(-100 * x / w).toFixed(2)}%;--iy:${(-100 * y / ht).toFixed(2)}%"><img src="${u}" alt=""${i ? ' loading="lazy"' : ' class="on"'}></span>`; }).join('')}` +
       h.hot.map(([x, y, w, ht], i) => `<button type="button" data-fds="${i}" aria-label="${h.lab ? esc(h.lab[i]) : 'Feature ' + (i + 1)}" style="left:${x / 13.76}%;top:${y / 9.64}%;width:${w / 13.76}%;height:${ht / 9.64}%"></button>`).join('') + `</div></section>`;
     return `<section class="hl gdw"><h2 class="gd-h">${h.h}</h2><div class="gd"><div class="gd-pics">${h.pics.map(([u, t]) => `<div><img src="${u}" alt="" loading="lazy">${t}</div>`).join('')}</div>` +
       `<div class="gd-pts">${h.pts.map(([u, t, d]) => `<div><img src="${u}" alt=""><span><b>${t}</b>${d}</span></div>`).join('')}</div></div></section>`;
@@ -7682,19 +7808,35 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   /* a feature button: its headline, its picture, its app clip */
   function pick(i, first) {
     const p = data.items[key], h = p.hl; if (!box) return;
-    if (h.t === 'stage') { box.querySelectorAll('.st-w img').forEach((im, j) => im.classList.toggle('on', j === i)); return; }
+    if (h.t === 'stage') { box.querySelectorAll('.st-w img').forEach((im, j) => im.classList.toggle('on', j === i)); box.querySelectorAll('.sth .hl-b button').forEach((b, j) => b.classList.toggle('on', j === i));
+      box.querySelector('.sth .hl-h').textContent = h.lab[i]; box.querySelector('.sth .hl-p').textContent = (h.note && h.note[i]) || ''; return; }
     if (h.t !== 'list') return; const f = h.f[i], sec = box.querySelector('.hl'); if (!f || !sec) return;
     sec.querySelectorAll('.hl-b button').forEach((b, j) => b.classList.toggle('on', j === i));
-    const txt = () => { sec.querySelector('.hl-h').innerHTML = f[2]; sec.querySelector('.hl-p').innerHTML = f[3]; sec.classList.remove('sw'); };
+    const txt = () => { sec.querySelector('.hl-h').innerHTML = f[2].replace(/<br>/g, ' <br>'); sec.querySelector('.hl-p').innerHTML = f[3]; sec.classList.remove('sw'); };
     if (first) txt(); else { sec.classList.add('sw'); setTimeout(txt, 170); }
-    sec.querySelectorAll('.hl-pic').forEach(im => im.classList.toggle('on', im.dataset.u === f[4]));
+    sec.querySelectorAll('.hl-pic').forEach(im => { const on = im.dataset.u === f[4]; im.classList.toggle('on', on && !(f[5] && !f[6])); if (!on) return;
+      const at = f[6]; im.classList.toggle('so', !at || at > 0); im.classList.toggle('bl', at === 'b'); im.style.setProperty('--z', at > 0 ? at : 1); if (Array.isArray(at)) ['l', 't', 'w', 'h'].forEach((n, j) => im.style.setProperty('--' + n, at[j])); });
     const ph = sec.querySelector('.hl-ph'), v = ph.querySelector('video'), r = sec.querySelector('.hl-r');
-    const o = f[5] && f[5][2]; r.classList.toggle('ph-p', !!f[5] && !o); r.classList.toggle('ph-l', !!o); ph.classList.toggle('ls', !!o); ph.classList.toggle('hub', o === 'h');
+    const o = f[5] && f[5][2]; ['p', 'l', 'q', 'h'].forEach(n => r.classList.toggle('ph-' + n, !!f[5] && (o || 'p') === n));
+    if (f[5]) { ph.classList.toggle('ls', o === 'l'); ph.classList.toggle('cut', o === 'q'); ph.classList.toggle('hub', o === 'h'); }
     if (f[5]) { if (v.getAttribute('src') !== f[5][0]) { v.setAttribute('poster', f[5][1]); v.src = f[5][0]; fix(ph); } ph.classList.add('on'); if (sec.__vis) v.play().catch(() => {}); }
     else { ph.classList.remove('on'); v.pause(); }
   }
+  /* Measured with this product's longest words, so nothing moves from one feature to the next. Sideways cards: the tiles go in the
+     middle of the card, or just under the words where those reach further down. Upright cards: the product and phone get the whole
+     band between the words and the buttons. */
+  function band() {
+    const sec = box && box.querySelector('.in-hl'); if (!sec) return; const h = data.items[key].hl, L = sec.querySelector('.hl-l'), t = L.cloneNode(true); let b = 0;
+    t.style.visibility = 'hidden'; t.querySelector('.hl-b').remove(); sec.appendChild(t); const p = t.querySelector('.hl-p');
+    for (const f of h.f) { t.querySelector('.hl-h').innerHTML = f[2]; p.innerHTML = f[3]; b = Math.max(b, t.offsetTop + p.offsetTop + p.offsetHeight); } t.remove();
+    const g = sec.querySelector('.hl-b'), H = sec.offsetHeight;
+    if (sec.offsetWidth > H) sec.style.setProperty('--tt', Math.max(b + 5, (H - g.offsetHeight) / 2) - L.offsetTop + 'px');
+    const y = L.offsetTop + g.offsetTop; sec.style.setProperty('--bt', b + 4 + 'px'); sec.style.setProperty('--bh', Math.max(120, y - b - 10) + 'px');
+  }
+  /* the page moved on under the pop-up (the browser's Back / Forward, Search): it closes, so it never sits over another section */
+  let gone = 0; const spot = () => { try { const a = window.FR.snapshot().at; return a.fn + '#' + a.sid; } catch (e) { return ''; } };
   function close() {
-    if (!box) return; const b = box; box = null; key = null; document.documentElement.classList.remove('frpd-on');
+    if (!box) return; const b = box; box = null; key = null; clearInterval(gone); document.documentElement.classList.remove('frpd-on');
     b.classList.remove('on'); setTimeout(() => { b.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); b.remove(); }, 320);
   }
   /* phones: how far up from the bottom Fast Recruit's tab bar / footer row reaches (the card stops above it) */
@@ -7706,6 +7848,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   }
   function open(k) {
     if (!k || box) return; key = k;
+    const from = spot(); gone = setInterval(() => { if (spot() !== from) close(); }, 250);
     box = document.createElement('div'); box.id = 'frpd'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
     box.innerHTML = `<div class="fd-sc"></div><div class="fd-cd"><div class="fd-in"></div><button type="button" class="fd-x" aria-label="Close">${X}</button></div>`;
     box.querySelector('.fd-sc').addEventListener('click', close);
@@ -7724,7 +7867,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
       const io = new IntersectionObserver(es => es.forEach(en => { en.target.__vis = en.isIntersecting;
         en.target.querySelectorAll('video').forEach(v => { if (en.isIntersecting && v.getAttribute('src') && (!v.closest('.hl-ph') || v.closest('.hl-ph.on'))) v.play().catch(() => {}); else v.pause(); }); }), { root: inn, threshold: 0.35 });
       inn.querySelectorAll('section').forEach(s => io.observe(s)); b.__io = io;
-      if (p.hl) pick(0, true);
+      band(); if (p.hl) pick(0, true);
     }).catch(e => { console.error('products pop-up', e); close(); });
   }
   document.addEventListener('click', e => {
@@ -7735,7 +7878,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   const prevEsc = window.__shpEsc; window.__shpEsc = function () { if (box) { close(); return true; } return prevEsc ? prevEsc.apply(this, arguments) : false; };
   addEventListener('keydown', e => { if (e.key === 'Escape' && box && !window.SHPNav) close(); });
   const nv = window.FRNAV; if (nv) window.FRNAV = { can: () => !!box || nv.can(), back: () => { if (box) { close(); return; } nv.back(); } };
-  addEventListener('resize', () => { if (box) foot(); });
+  addEventListener('resize', () => { if (box) { foot(); band(); } });
   window.FRPD = { open, close, isOpen: () => !!box };
 })();
 </script>
