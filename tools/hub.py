@@ -38,24 +38,27 @@ WORK = Path(os.environ.get('SHPC_HUB_WORK') or Path.home() / '.shp-hub')   # the
 OWNER = WORK / 'owner'   # plans, decisions and their news: never a file of the artifact. They go in its database under owner/ (only Ethan reads it)
 OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
-BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'), ('claude/product-shapes-round', 'New 3D Home'), ('claude/home-day-night', 'New 3D Home'), ('claude/highlights-clear-of-menu', 'Fast Pitch Highlights'), ('claude/smart-actions-highlights', 'Fast Pitch Highlights'), ('claude/project-thread-hmed8m', 'Wider product tiles'), ('claude/specs-3d-view', 'Specs in 3D'))   # shown in the demo before they are live
-SAY = {'claude/home-day-night': 'Waiting for Ethan\u2019s look. Stone and vertical walnut on the outside, a day and night switch at the bottom right, frosted glass menus, and Smart Hub screens and a package notification closer to the real ones.', 'claude/product-shapes-round': 'Waiting for Ethan\u2019s look. The Motion Sensor, Indoor Camera, myQ, Key Fob, Panic Pendant and Firefighter, reshaped from photos of the real ones. Open each one in the 3D Home.', 'claude/specs-3d-view': 'Drag a product in Specs to turn it, on iPads and computers. iPhones start on the still photo. The cameras, Chime and Water Sensor turn all the way round; the rest turn to show the front and sides.', 'claude/project-thread-42zz2x': 'Ready to look at: the Indoor, Outdoor and Doorbell cameras, Spotlight Pro, the Smart Lock, and every room of the house.'}   # what to say about a branch, in place of its own notes
-PIN = {'claude/home-day-night': 'ad637dba', 'claude/product-shapes-round': 'd7ae464c', 'claude/project-thread-42zz2x': '4f21e822', 'claude/project-thread-jqh2lv': '5598f063', 'claude/smart-actions-highlights': '6c734f91', 'claude/project-thread-hmed8m': '35639dcc', 'claude/specs-3d-view': '46264336'}   # a branch shown only up to this commit: what came after is not ready to look at
+BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'), ('claude/home-day-night-2', 'New 3D Home'), ('claude/project-thread-jqh2lv', 'New icons'), ('claude/smart-actions-highlights', 'Fast Pitch Works With'), ('claude/project-thread-hmed8m', 'Wider product tiles'), ('claude/specs-3d-view', 'Specs in 3D'))   # shown in the demo before they are live
+SAY = {'claude/project-thread-jqh2lv': 'In Fast Pitch, the Overview button in each product\u2019s section menu shows that product instead of one shared icon. Approved, and waiting for its turn to go live.', '43b1d87e': 'Waiting for Ethan\u2019s look. Stone and vertical walnut on the outside, a day and night switch at the bottom right with menus that read clearly by day, closer Smart Hub screens, and a loading fix. The sunset and sunrise are not in it yet.', 'a302afa5': 'Waiting for Ethan\u2019s look. The Motion Sensor, Firefighter, myQ, Indoor Camera, Key Fob and Panic Pendant, corrected from the real pictures. The new shapes are in Specs too, except myQ, which has no 3D there.', 'claude/specs-3d-view': 'Drag a product in Specs to turn it, on iPads and computers. iPhones start on the still photo. The cameras, Chime and Water Sensor turn all the way round; the rest turn to show the front and sides.', 'claude/project-thread-42zz2x': 'Ready to look at: the Indoor, Outdoor and Doorbell cameras, Spotlight Pro, the Smart Lock, and every room of the house.'}   # what to say about a branch, in place of its own notes
+PIN = {'claude/home-day-night-2': 'af98435a', 'claude/project-thread-42zz2x': '4f21e822', 'claude/project-thread-jqh2lv': '5598f063', 'claude/smart-actions-highlights': '1381b5f7', 'claude/project-thread-hmed8m': '35639dcc', 'claude/specs-3d-view': '46264336'}   # a branch shown only up to this commit: what came after is not ready to look at
 # a branch that is only on this Mac so far, and the commit of another shown branch it stands on (its own work is what comes after that)
-LOCAL = {'claude/home-day-night': 'd7ae464c', 'claude/product-shapes-round': '4f21e822'}
+LOCAL = {'claude/home-day-night-2': '4f21e822'}
 # a version number on a line both sides changed: the demo's copy takes the branch's number for the merge, and its own again after it
 STAMP = {'claude/specs-3d-view': ('pitch/index.html', r'(assets/tour/index\.html\?v=)(\d+)')}
+# words main's side added to a line the branch changed too: out for the merge, back in after it, so the line keeps both
+BOTH = {'claude/specs-3d-view': ('pitch/index.html', "accelerometer'); tourRdy=false; box.appendChild(f);", "accelerometer'); box.appendChild(f);")}
+# single commits taken from further up a pinned branch, without what lies between
+PICK = {'claude/specs-3d-view': ['61276a79']}
 # clearer words for a change whose own title is out of date ('' = not listed: another entry says it)
-TITLE = {'ad637dba': '3D Home: day and night, and a new outside', 'd7ae464c': '3D Home: six products shaped like the real ones', '4f21e822': '3D Home: the cameras always keep their new look', 490: 'Fast Pitch section menu: even spacing and new icons', '7f43adbd': '', 'd71d36e0': '',
+TITLE = {'43b1d87e': '3D Home: day and night, and a new outside', 'a302afa5': '3D Home: six products shaped like the real ones', '4f21e822': '3D Home: the cameras always keep their new look', '206bef60': 'Overview icon is the product itself', 'e55bafae': '', '1a9eb66b': '', '5598f063': '', '62f36b2c': '', '1381b5f7': 'Works With: the tiles stay still when you pick another product', '7f43adbd': '', 'd71d36e0': '',
          'd44b8b98': '', '6c734f91': 'Works With: Smart Actions on every product, behind its own green button', '46264336': 'Specs: turn each product in 3D', 'f4511fab': 'Fast Pitch: a link to a section lands on it even when the page above is still loading'}
-GOES = {'ad637dba': 'pitch:3d', 'd7ae464c': 'pitch:3d', '6c734f91': 'pitch:ocp/act', '46264336': 'pitch:ocp/specs', 490: 'pitch:history', 493: 'pitch:sign', 494: 'pitch:chime', 495: 'pitch:reviews', 496: 'recruit:products', 497: 'recruit:experience', 498: 'recruit:housing'}   # where a tap on one of them goes, when the words point elsewhere
+GOES = {'206bef60': 'pitch:lock', '1381b5f7': 'pitch:ocp/with', '43b1d87e': 'pitch:3d', 'a302afa5': 'pitch:3d', '6c734f91': 'pitch:ocp/act', '46264336': 'pitch:ocp/specs'}   # where a tap on one of them goes, when the words point elsewhere
 # open pull requests the demo leaves out, and why
-LEAVE_OUT = {501: 'Not in the demo yet: it is about crash reports, with nothing to look at.'}
+LEAVE_OUT = {}
 # a second thing in the same pull request that gets a line of its own on the list
-ALSO = {490: [{'c': '490-pill', 't': 'Fast Recruit on iPhone: the bottom menu looks like Fast Pitch’s', 's': 'Dark, with new icons, and green for the page you are on. On an upright iPhone and the closed Duo.', 'a': ['Fast Recruit'], 'go': 'recruit:experience', 'on': 'ip up'},
-              {'c': '490-overview', 'b': 'New icons', 't': 'Overview icon is the product itself', 's': 'In Fast Pitch, the Overview button in each product\u2019s section menu shows that product instead of one shared icon. Approved, and waiting for its turn to go live.', 'a': ['Fast Pitch'], 'go': 'pitch:lock', 'on': 'ip up'}]}
+ALSO = {}
 # one branch that holds several pull requests at once (they clash one by one): it goes in instead of them, they stay listed one by one
-TOGETHER = {500: ('claude/design-all-six-12291103', '4342d044', (493, 494, 495, 496, 497, 498))}
+TOGETHER = {}
 # unreleased pages Ethan took off the GitHub link but keeps here (2026-12-28): the merge that removed them is undone in Not published.
 # Bringing one back for real: put its parts back in the app and take its line out here (the whole entry once none is left)
 KEPT = {'2e06ebb6': [('Fast Recruit: %s section' % n, 'recruit:' + k) for n, k in (('Vs. Pest Control', 'vs-pest-control'), ('Vs. Solar', 'vs-solar'), ('Vs. Life Insurance', 'vs-life-insurance'),
@@ -267,14 +270,25 @@ def build_next(live, warn):
         def num(n):
             (d / f).write_text(re.sub(rx, lambda m: m[1] + n, (d / f).read_text(encoding='utf-8')), encoding='utf-8'); git('commit', '-qam', 'version number', cwd=d, check=False)
         if mine: num(re.search(rx, git('show', '%s:%s' % (ref, f)))[2])
+        bf, long, short = BOTH.get(b, ('', '', '')); two = bool(bf) and (d / bf).read_text(encoding='utf-8').count(long) == 1
+        def swap(x, y):
+            t = (d / bf).read_text(encoding='utf-8')
+            if t.count(x) != 1: raise SystemExit('hub: %s cannot keep both sides of a line in %s any more (BOTH)' % (b, bf))
+            (d / bf).write_text(t.replace(x, y), encoding='utf-8'); git('commit', '-qam', 'both sides of a line', cwd=d, check=False)
+        if two: swap(long, short)
         why = merge(d, ref)
+        if two: swap(short, long)
+        for c in PICK.get(b, []) if not why else []:
+            if git('merge-base', '--is-ancestor', c, live, check=False).returncode == 0: continue
+            w = settle(d, 'cherry-pick', git('cherry-pick', c, cwd=d, check=False))
+            if w: warn.append('%s from %s is NOT in the demo: %s' % (c, b, w))
         if mine: num(mine[2])
         if why: warn.append('%s is NOT in the demo: %s' % (b, why))
         for rec in git('log', '--reverse', '--no-merges', '--first-parent', '--format=%H%x1f%cs%x1f%s%x1f%b%x1e', '%s..%s' % (LOCAL.get(b, live), ref)).split('\x1e'):
             if not rec.strip(): continue
             h, day, t, body = rec.strip('\n').split('\x1f'); ar = areas(real_files(h + '^', h))
             t = TITLE.get(h[:8], t)
-            if ar and t: out.append(place({'c': h[:8], 'b': name, 't': tidy(t), 's': SAY.get(b) or what_changed(re.sub(r'^[A-Z][\w-]+: .*$', '', body, flags=re.M)), 'd': day, 'a': ar, 'shown': not why, **({'why': why} if why else {})}, body))
+            if ar and t: out.append(place({'c': h[:8], 'b': name, 't': tidy(t), 's': SAY.get(h[:8]) or SAY.get(b) or what_changed(re.sub(r'^[A-Z][\w-]+: .*$', '', body, flags=re.M)), 'd': day, 'a': ar, 'shown': not why, **({'why': why} if why else {})}, body))
             if ar and t and h[:8] in GOES: out[-1]['go'] = GOES[h[:8]]
     byone = {}
     for n, (b, c, has) in TOGETHER.items():

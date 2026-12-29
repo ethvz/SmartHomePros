@@ -2,6 +2,41 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "8f2b3a1ed78e",
+   "d": "2026-12-29",
+   "p": "package",
+   "t": "1 more change to send",
+   "s": "Design sweep fixes, new menu icons and crash recorder in one launch."
+  },
+  {
+   "k": "52dc449469ff",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "1 change published, now v12.29.3",
+   "s": "Design sweep fixes, new menu icons and crash recorder in one launch."
+  },
+  {
+   "k": "aa05a17d59c3",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "5 changes done, not published",
+   "s": "3D Home: six products shaped like the real ones; 3D Home: day and night, and a new outside; Overview icon is the product itself; Works With: the tiles stay still when you pick another product; and 1 more."
+  },
+  {
+   "k": "1842904a15ed",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "4 changes added to Not published",
+   "s": "3D Home: six products shaped like the real ones; 3D Home: day and night, and a new outside; Overview icon is the product itself; Works With: the tiles stay still when you pick another product."
+  },
+  {
+   "k": "9385c6816a1e",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "The GitHub link is now v12.29.3",
+   "s": "The version here moved with it."
+  },
+  {
    "k": "b3a30f2f7fb7",
    "d": "2026-12-29",
    "p": "changes",
@@ -456,22 +491,6 @@
    "at": "el=#pics"
   },
   {
-   "k": "545256aed3fe",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "The ultra-wide screen is now the Odyssey G9",
-   "s": "5120 × 1440 at its real 49-inch size, in place of 3440 × 1440.",
-   "at": "dev=wide;el=.dev"
-  },
-  {
-   "k": "1461587944b3",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "Devices can stand close on every side",
-   "s": "The same small gap above, below and beside, and Align uses one equal gap. A name or buttons another device covers fade out and come back when you point at that device, or tap it on a touch screen.",
-   "at": "cmp;el=#tools #al"
-  },
-  {
    "k": "626604e9653e",
    "d": "2026-12-28",
    "p": "about",
@@ -567,20 +586,6 @@
    "p": "changes",
    "t": "1 change published, now v12.28.5",
    "s": "Take unreleased and placeholder pages off the live app."
-  },
-  {
-   "k": "2e0f3f7d4d79",
-   "d": "2026-12-28",
-   "p": "changes",
-   "t": "3 changes done, not published",
-   "s": "Desktop: Contacts as a list with the open team beside it, right-click menus, large-monitor Dashboard; Desktop side bar: picking something never moves its buttons (page lists open beside it, recents keep their places); Desktop: menus over other content are frosted glass; page previews are only the screen with the name over a fade."
-  },
-  {
-   "k": "67cf4f33d0a2",
-   "d": "2026-12-28",
-   "p": "changes",
-   "t": "1 change done, not published",
-   "s": "Contacts and pay scale pages load from the account."
   },
   {
    "k": "63e5a9d7c143",
@@ -705,7 +710,7 @@
  ],
  "state": {
   "sent": 6,
-  "live": "12.29.2",
+  "live": "12.29.3",
   "given": "95299c31",
   "shown": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -720,22 +725,15 @@
    "d998a08d": "3D Home: thermostat numbers, keypad emergency icons, chime fabric and window sensor corners redrawn from the photos",
    "bedc530a": "3D Home: countertop veins drawn sharp at any distance, so they are no longer jagged behind the phone",
    "4f21e822": "3D Home: the cameras always keep their new look",
-   "d7ae464c": "3D Home: six products shaped like the real ones",
-   "ad637dba": "3D Home: day and night, and a new outside",
+   "a302afa5": "3D Home: six products shaped like the real ones",
+   "43b1d87e": "3D Home: day and night, and a new outside",
+   "206bef60": "Overview icon is the product itself",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
    "6c734f91": "Works With: Smart Actions on every product, behind its own green button",
+   "1381b5f7": "Works With: the tiles stay still when you pick another product",
    "001e4197": "Fast Pitch home on iPhone: no more skinny tiles",
    "35639dcc": "Fast Recruit Products on iPhone: no more skinny tiles, the Smart Hub has its name",
-   "46264336": "Specs: turn each product in 3D",
-   "490": "Fast Pitch section menu: even spacing and new icons",
-   "490-pill": "Fast Recruit on iPhone: the bottom menu looks like Fast Pitch’s",
-   "490-overview": "Overview icon is the product itself",
-   "493": "Fast Pitch: the yard sign post reaches the ground",
-   "494": "Fast Pitch: Chime Extender top row reads on the cream wall",
-   "495": "Fast Pitch: Reviews words move off the homeowner's face",
-   "496": "Fast Recruit: product pop-up without cut words around it",
-   "497": "Fast Recruit: Experience title words read over the trophy",
-   "498": "Fast Recruit: Housing city names read on their photos"
+   "46264336": "Specs: turn each product in 3D"
   },
   "waiting": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -750,10 +748,12 @@
    "d998a08d": "3D Home: thermostat numbers, keypad emergency icons, chime fabric and window sensor corners redrawn from the photos",
    "bedc530a": "3D Home: countertop veins drawn sharp at any distance, so they are no longer jagged behind the phone",
    "4f21e822": "3D Home: the cameras always keep their new look",
-   "d7ae464c": "3D Home: six products shaped like the real ones",
-   "ad637dba": "3D Home: day and night, and a new outside",
+   "a302afa5": "3D Home: six products shaped like the real ones",
+   "43b1d87e": "3D Home: day and night, and a new outside",
+   "206bef60": "Overview icon is the product itself",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
    "6c734f91": "Works With: Smart Actions on every product, behind its own green button",
+   "1381b5f7": "Works With: the tiles stay still when you pick another product",
    "001e4197": "Fast Pitch home on iPhone: no more skinny tiles",
    "35639dcc": "Fast Recruit Products on iPhone: no more skinny tiles, the Smart Hub has its name",
    "46264336": "Specs: turn each product in 3D",
@@ -762,18 +762,10 @@
    "296": "Side bar: half of the next button peeks out when the app list scrolls",
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
    "480": "SHP Design Hub: build tools and artifact sync",
-   "490": "Fast Pitch section menu: even spacing and new icons",
-   "490-pill": "Fast Recruit on iPhone: the bottom menu looks like Fast Pitch’s",
-   "490-overview": "Overview icon is the product itself",
-   "493": "Fast Pitch: the yard sign post reaches the ground",
-   "494": "Fast Pitch: Chime Extender top row reads on the cream wall",
-   "495": "Fast Pitch: Reviews words move off the homeowner's face",
-   "496": "Fast Recruit: product pop-up without cut words around it",
-   "497": "Fast Recruit: Experience title words read over the trophy",
-   "498": "Fast Recruit: Housing city names read on their photos",
-   "501": "Crash reports keep every hit, with what the live 3D was doing"
+   "503": "3D Home loading no longer freezes the app's buttons; recorder notes a load in progress"
   },
   "since": [
+   "7dda5b99",
    "f3d83529",
    "d25dac6c",
    "5fa826da",
