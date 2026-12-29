@@ -2548,7 +2548,9 @@ def birdseye_button_stays_centred_under_the_section_menu(page):
     SAMPLE = """(ms) => { window.__ftS = []; const t0 = performance.now(); const f = () => { const a = document.getElementById('fpTools'), p = document.getElementById('barRight');
         if (a && p && a.classList.contains('on') && +getComputedStyle(a).opacity > .05) { const A = a.firstChild.getBoundingClientRect(), P = p.getBoundingClientRect();
           let mv = false; try { mv = p.getAnimations().some(x => x.animationName === 'railIn' && x.playState === 'running'); } catch (e) {}
-          if (!mv && P.height > P.width) __ftS.push(+((A.left + A.width / 2) - (P.left + P.width / 2)).toFixed(1)); }
+          if (!mv && P.height > P.width) __ftS.push(+((A.left + A.width / 2) - (P.left + P.width / 2)).toFixed(1));
+          /* (2026-12-29: upright the menu is a footer pill; the button stands on the row above it, level with All Products and just left of it; its few px of rise while it fades in are its own) */
+          else if (!mv && P.height) { const Q = document.getElementById('prodBtn').getBoundingClientRect(); const own = new DOMMatrix(getComputedStyle(a).transform === 'none' ? '' : getComputedStyle(a).transform).f * Q.width / document.getElementById('prodBtn').offsetWidth, gap = Q.left - A.right; __ftS.push(+((A.top - own + A.height / 2) - (Q.top + Q.height / 2) + (gap < 6 || gap > 24 ? 99 : 0) + (A.bottom > P.top ? 99 : 0)).toFixed(1)); } }
         if (performance.now() - t0 < ms) requestAnimationFrame(f); }; requestAnimationFrame(f); }"""
     pitch(page, 'home', 3500)
     page.evaluate(SAMPLE, 5000); page.evaluate("() => { location.hash = '#go=ocp'; }"); page.wait_for_timeout(5300)
@@ -5393,6 +5395,126 @@ def tools_over_an_app_follow_its_look(page):
         _dash(page, '&embed=cal&gy=600' + q, 2500)
         if page.evaluate("() => document.documentElement.classList.contains('lt')") != want: return 'the Tool is ' + ('dark over a light app' if want else 'light over a dark app')
     return None
+
+
+@guard('ipad-portrait duo-up')
+def pitch_upright_section_menu_is_a_whole_footer_pill(page):
+    """2026-12-29: upright iPads and the open Duo had the section menu as a thin rail with 6 to 8 px names beside the page. It is a footer pill
+    now: one row, every section on screen, names of 11 px or more, 44 px to tap, clear of All Products, Bird's-eye view, the next-section
+    arrow, the side bar and the menu button, with the side bar shown and hidden."""
+    for rail in ('on', 'off'):
+        for where in ('ocp', 'hub', 'therm', 'compat', 'monitoring'):
+            page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail); page.goto('about:blank'); pitch(page, where, 6000)
+            m = page.evaluate("""() => { const R = e => e.getBoundingClientRect(), n = document.querySelector('#barRight'), P = R(n), W = innerWidth, H = innerHeight, k = P.width / n.offsetWidth;
+              if (P.width < P.height * 3) return 'the section menu is not a lying pill (' + Math.round(P.width) + ' x ' + Math.round(P.height) + ')'; if (P.top < H * .8 || P.bottom > H) return 'the menu is not in the footer';
+              const b = [...n.querySelectorAll('.bbtn')].filter(e => e.offsetWidth), y = R(b[0]).top; if (b.length < 4) return 'only ' + b.length + ' sections';
+              for (const e of b) { const q = R(e), s = e.querySelector('span'), t = R(s), nm = s.textContent, f = parseFloat(getComputedStyle(s).fontSize) * k; if (Math.abs(q.top - y) > 1) return nm + ' is on another row';
+                if (q.left < P.left - .5 || q.right > P.right + .5) return nm + ' is cut off by the pill'; if (f < 10.95) return nm + ' is ' + f.toFixed(1) + ' px'; if (t.left < q.left - 1.5 || t.right > q.right + 1.5) return nm + ' does not fit its button';
+                if (q.width < 43.5 || q.height < 43.5) return nm + ' is ' + Math.round(q.width) + ' x ' + Math.round(q.height) + ' to tap'; }
+              const vis = e => e && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > .05;
+              for (const [q, nm] of [['#prodBtn', 'All Products'], ['#fpTools.on button', 'Bird\u2019s-eye view'], ['.page.on .nxa', 'the arrow'], ['#barlogo', 'the wordmark'], ['body > .shpn-rmn', 'the menu button'], ['.shpn-rail', 'the side bar']])
+                for (const e of document.querySelectorAll(q)) { if (!vis(e)) continue; const a = R(e); if (a.right < 1 || a.left > W || a.top > H || a.bottom < 1) continue; if (a.left < P.right - 1 && a.right > P.left + 1 && a.top < P.bottom - 1 && a.bottom > P.top + 1) return nm + ' stands on the menu'; }
+              return null; }""")
+            if m: page.evaluate("() => localStorage.removeItem('shpc_rail')"); return f'{where}, side bar {rail}: {m}'
+    page.evaluate("() => localStorage.removeItem('shpc_rail')")
+
+
+@guard('ipad-portrait duo-up')
+def pitch_footer_section_menu_answers_a_sliding_finger(page):
+    """2026-12-29: the footer pill keeps the rail's finger slide (sideways): it runs through the sections and lands where the finger lets go;
+    turned sideways the menu is the left rail again, on the same section, and back."""
+    pitch(page, 'ocp', 6000)
+    page.evaluate("""async () => { const n = document.querySelector('#barRight'), b = [...n.querySelectorAll('.bbtn')], c = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, p = c(b[0]), q = c(b[4]);
+      const ev = (t, x) => { const o = { identifier: 1, target: b[0], clientX: x, clientY: p[1], pageX: x, pageY: p[1] }, up = t === 'end'; b[0].dispatchEvent(new PointerEvent('pointer' + ({ start: 'down', move: 'move', end: 'up' })[t], { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: p[1] }));
+        const T = new Event('touch' + t, { bubbles: true, cancelable: true }); T.touches = T.targetTouches = up ? [] : [o]; T.changedTouches = [o]; b[0].dispatchEvent(T); };
+      ev('start', p[0]); for (let i = 1; i <= 24; i++) { ev('move', p[0] + (q[0] - p[0]) * i / 24); await new Promise(r => setTimeout(r, 25)); } ev('end', q[0]); }"""); page.wait_for_timeout(2500)
+    on = "() => { const n = document.querySelector('#barRight'), r = n.getBoundingClientRect(); return [[...n.querySelectorAll('.bbtn')].findIndex(b => b.classList.contains('on')), r.width > r.height, document.querySelector('#ocScroll').scrollTop]; }"
+    a = page.evaluate(on)
+    if a[0] != 4 or a[2] < 500 or not a[1]: return 'the finger let go on section 5, the menu shows section %d (lying down: %s)' % (a[0] + 1, a[1])
+    vp = page.viewport_size; page.set_viewport_size({'width': vp['height'], 'height': vp['width']}); page.wait_for_timeout(2500); b = page.evaluate(on)
+    if b[1] or b[0] != 4: return 'turned sideways: section %d, lying down %s' % (b[0] + 1, b[1])
+    page.set_viewport_size(vp); page.wait_for_timeout(2500); c = page.evaluate(on)
+    if not c[1] or c[0] != 4: return 'turned back: section %d, lying down %s' % (c[0] + 1, c[1])
+
+
+@guard('duo duo-up iphone iphone-landscape duo-out')
+def pitch_home_and_outdoor_camera_text_is_11_px(page):
+    """2026-12-29: on the Duo and iPhones held sideways the home tiles' names were 6 to 8 px, the Outdoor Camera's switches 8, the section
+    rail's names 6. On the home tiles and the Outdoor Camera's Overview and Highlights, no text under 11 px on the glass, and the section
+    menu, the two switches and the enlarge button take a 44 px finger."""
+    for size in (None, {'width': 678, 'height': 466}) if page.viewport_size['width'] == 466 else (None,):
+        if size: page.set_viewport_size(size)
+        for where in ('home', 'ocp', 'ocp/feat'):
+            page.goto('about:blank'); pitch(page, where, 5500)
+            m = page.evaluate("""() => { const W = innerWidth, H = innerHeight, zoom = e => { let z = 1; for (let a = e; a && a.nodeType === 1; a = a.parentElement) { const c = getComputedStyle(a); if (c.scale !== 'none') z *= parseFloat(c.scale); if (c.transform !== 'none') { const t = new DOMMatrix(c.transform); z *= Math.hypot(t.a, t.b); } } return z; };
+              const see = e => { const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.right < 1 || r.left > W - 1 || r.bottom < 1 || r.top > H - 1) return 0; for (let a = e; a; a = a.parentElement) { const c = getComputedStyle(a); if (+c.opacity < .05 || c.visibility === 'hidden') return 0; } return r; };
+              const w = document.createTreeWalker(document.querySelector('#stage'), 4); let n; while (n = w.nextNode()) { const t = n.textContent.trim(), e = n.parentElement; if (!t || e.closest('svg,.pt-out') || !see(e)) continue; const f0 = parseFloat(getComputedStyle(e).fontSize); if (!f0) continue; const f = f0 * zoom(e); if (f < 10.9) return '"' + t.slice(0, 24) + '" is ' + f.toFixed(1) + ' px'; }
+              for (const e of document.querySelectorAll('#barRight .bbtn, #ocHeroHot .htog button, #ocmPhone .hlz')) { const r = see(e); if (!r) continue; const z = zoom(e), a = getComputedStyle(e, '::after'), on = a.content !== 'none' && a.position === 'absolute', h = Math.max(r.height, on ? parseFloat(a.height) * z || 0 : 0), x = Math.max(r.width, on ? parseFloat(a.width) * z || 0 : 0);
+                if (h < 43 || x < 40) return (e.textContent.trim() || e.ariaLabel) + ' is ' + Math.round(x) + ' x ' + Math.round(h) + ' to tap'; } return null; }""")
+            if m: return where + (' (closed Duo sideways)' if size else '') + ': ' + m
+
+
+@guard('duo')
+def pitch_sideways_duo_section_rail_is_readable(page):
+    """2026-12-29: the open Duo on its side: all nine sections in the left rail with names of 11 px, 44 px rows, on screen, Bird's-eye view under it."""
+    pitch(page, 'ocp', 6000)
+    return page.evaluate("""() => { const n = document.querySelector('#barRight'), P = n.getBoundingClientRect(), k = P.width / n.offsetWidth, b = [...n.querySelectorAll('.bbtn')], f = document.querySelector('#fpTools button').getBoundingClientRect(); if (P.height < P.width) return 'not a rail'; if (P.top < 0 || f.bottom > innerHeight - 4) return 'the rail or the button under it leaves the screen'; if (f.top < P.bottom) return 'Bird\u2019s-eye view is on the rail';
+      for (const e of b) { const s = e.querySelector('span'), r = e.getBoundingClientRect(), t = s.getBoundingClientRect(), z = parseFloat(getComputedStyle(s).fontSize) * k; if (z < 10.95) return s.textContent + ' is ' + z.toFixed(1) + ' px'; if (r.height < 43.5) return s.textContent + ' is ' + r.height.toFixed(0) + ' px tall'; if (t.left < P.left || t.right > P.right || r.bottom > P.bottom + 1 || r.top < P.top - 1) return s.textContent + ' leaves the rail'; } return null; }""")
+
+
+@guard('iphone-landscape duo-out')
+def pitch_home_tiles_are_not_skinny_sideways(page):
+    """2026-12-29: phones held sideways: no home tile narrower than 3/4 of its height, each name inside its tile, every tile on screen."""
+    if page.viewport_size['width'] == 466: page.set_viewport_size({'width': 678, 'height': 466})
+    pitch(page, 'home', 6000)
+    return page.evaluate("""() => { const T = [...document.querySelectorAll('#allTiles .ht[data-k]')].filter(t => t.offsetWidth); if (T.length < 20) return 'only ' + T.length + ' tiles'; for (const t of T) { const r = t.getBoundingClientRect(), k = t.dataset.k; if (r.width / r.height < (/^(dbcp|icp|keypad|app)$/.test(k) ? .6 : .75)) return k + ' is ' + Math.round(r.width) + ' x ' + Math.round(r.height); if (r.right > innerWidth || r.bottom > innerHeight || r.top < 0) return k + ' leaves the screen';
+      const n = [...t.querySelectorAll('.cl,.ppcl')].filter(e => e.offsetHeight); if (k !== 'shp2' && !n.length && !t.querySelector('.tl-lb')) return k + ' has no name'; for (const e of n) { const q = e.getBoundingClientRect(); if (e.scrollWidth > e.clientWidth + 1 || q.bottom > r.bottom + .5) return 'the name of ' + k + ' leaves its tile'; } } return null; }""")
+
+
+@guard('desktop')
+def pitch_home_and_outdoor_camera_use_a_monitor(page):
+    """2026-12-29: on an ultra-wide monitor Fast Pitch's home stood as a 4:3 island in the middle, and the Outdoor Camera's pictures ended in a
+    straight line at the island's edge. The tiles reach across the room beside the side bar in fewer rows, and the Outdoor Camera's page
+    reaches the edge."""
+    for w, h, rows in ((3840, 1080, 2), (5120, 1440, 2), (2560, 1440, 9)):
+        page.set_viewport_size({'width': w, 'height': h}); page.goto('about:blank'); pitch(page, 'home', 5000)
+        m = page.evaluate("""rows => { const T = [...document.querySelectorAll('#allTiles .ht[data-k]')].map(t => t.getBoundingClientRect()), l = Math.min(...T.map(r => r.left)), r = Math.max(...T.map(r => r.right)), n = new Set(T.map(r => Math.round(r.top))).size;
+          if (r < innerWidth - 90 || l > 400) return 'the tiles span ' + Math.round(l) + ' to ' + Math.round(r) + ' of ' + innerWidth; if (rows < 9 && n !== rows) return n + ' rows'; if (T.some(r => r.bottom > innerHeight)) return 'a tile leaves the screen'; return null; }""", rows)
+        if m: return f'{w} x {h}: {m}'
+        page.goto('about:blank'); pitch(page, 'ocp/feat', 5000)
+        m = page.evaluate("() => { const p = document.querySelector('#ocScroll').getBoundingClientRect(), b = document.querySelector('#barRight').getBoundingClientRect(), l = document.querySelector('#ocmList').getBoundingClientRect(); return p.right < innerWidth - 24 ? 'the Outdoor Camera ends at ' + Math.round(p.right) + ' of ' + innerWidth : b.right > l.left ? 'the section menu is on the list' : null; }")
+        if m: return f'{w} x {h}: {m}'
+
+
+@guard('ipad ipad-portrait iphone')
+def pitch_light_look_is_whole_or_not_there(page):
+    """2026-12-29: Fast Pitch follows Settings > Appearance on its home and the Outdoor Camera, the pages whose light look is ready. There the
+    page is light before anything is drawn and every word reads (4.5:1, the resting section menu too); every other page and the 3D Home stay
+    dark from edge to edge, never half and half. Dark stays the default."""
+    read = """() => { const P = s => { const m = s.match(/[\\d.]+/g).map(Number); return [m[0], m[1], m[2], m[3] === undefined ? 1 : m[3]]; }, mix = (a, z) => [0, 1, 2].map(i => a[i] * a[3] + z[i] * (1 - a[3])).concat(1),
+      L = k => { const f = k.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; }, bad = [];
+      for (const b of document.querySelectorAll('#barRight.pnav .bbtn, #hmode button, #prodBtn, #allTiles .ht[data-k] .cl, .otab.in h1, .otab.in p')) for (const e of [b, ...b.querySelectorAll('*')]) {
+        if (![...e.childNodes].some(t => t.nodeType === 3 && t.data.trim()) || e.closest('svg')) continue;
+        const r = e.getBoundingClientRect(); if (r.width < 4 || r.right < 1 || r.left > innerWidth || r.top > innerHeight || r.bottom < 1) continue;
+        let o = 1, st = [], solid = 0; for (let a = e; a; a = a.parentElement) { const c = getComputedStyle(a); if (c.visibility === 'hidden') o = 0; o *= +c.opacity; if (!solid) { const g = c.backgroundImage.match(/rgba?\\([^)]*\\)/), k = P(g ? g[0] : c.backgroundColor); if (k[3]) st.push(k); solid = k[3] === 1; } }
+        if (o < .1) continue; let z = [246, 246, 248, 1]; for (const k of st.reverse()) z = mix(k, z); const f = P(getComputedStyle(e).color); f[3] *= o; const a = L(mix(f, z)), y = L(z), q = (Math.max(a, y) + .05) / (Math.min(a, y) + .05);
+        if (q < 4.5) bad.push(e.textContent.trim().slice(0, 20) + ' ' + q.toFixed(1)); }
+      return bad.length ? 'hard to read: ' + bad.slice(0, 4).join(', ') : null; }"""
+    page.add_init_script("""new MutationObserver((_, o) => { if (document.body) { window.__first = document.documentElement.classList.contains('lt'); o.disconnect(); } }).observe(document, { childList: true, subtree: true })""")
+    lum = "() => { const m = getComputedStyle(document.documentElement).colorScheme, q = document.documentElement.classList.contains('lt'); return [q, /light/.test(m), window.__first]; }"
+    pitch(page, 'home', 3500); page.evaluate("localStorage.removeItem('shpc_theme')"); page.goto('about:blank'); pitch(page, 'home', 3500)
+    if page.evaluate(lum)[0]: return 'light although nobody chose it'
+    page.evaluate("localStorage.setItem('shpc_theme', 'light')")
+    for p in ('home', 'ocp'):
+        page.goto('about:blank'); pitch(page, p, 5000); m = page.evaluate(lum)
+        if not m[0]: return f'{p}: dark although Light is chosen'
+        if not m[1]: return f'{p}: the light look has the dark colour scheme'
+        if not m[2]: return f'{p}: dark first, then light'
+        m = page.evaluate(read)
+        if m: return f'{p}: {m}'
+    for p, want in (('therm', False), ('home', True), ('hub', False), ('ocp', True)):
+        page.evaluate("p => go(p)", p); page.wait_for_timeout(2600)
+        if page.evaluate(lum)[0] is not want: return f"{p} is {'dark' if want else 'light'}"
 
 
 def main():

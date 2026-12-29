@@ -45,6 +45,17 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark only">
+<script id="fpTheme">/* light / dark (Settings > Appearance, the Dashboard's shpc_theme: dark by default | auto | light). html.lt before the first paint, and only
+   while the page showing has a light look (READY: home's tiles and the Outdoor Camera, sz/lt.css); every other page is dark from edge to edge. show() asks again at each page change */
+(function(){var d=document.documentElement,mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null,READY={home:1,ocp:1},
+ pg=(/[#&]go=([\w-]+)/.exec(location.hash)||[])[1]||'home',m=function(n,v){var e=document.querySelector('meta[name="'+n+'"]');if(e)e.setAttribute('content',v)};
+function apply(){var v='dark',b=document.body;try{v=localStorage.getItem('shpc_theme')||'dark'}catch(e){}
+ var lt=READY[pg]===1&&(v==='light'||(v==='auto'&&!!(mq&&mq.matches)))&&!(b&&pg==='home'&&(b.classList.contains('hd3')||b.classList.contains('hpv')));
+ if(lt===d.classList.contains('lt'))return;d.classList.toggle('lt',lt);d.style.colorScheme=lt?'light only':'';m('theme-color',lt?'#f6f6f8':'#000000');m('color-scheme',lt?'light only':'dark only')}
+window.fpLook=function(p){if(p)pg=p;apply()};apply();
+if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply)}
+addEventListener('storage',function(e){if(e.key==='shpc_theme')apply()});
+document.addEventListener('DOMContentLoaded',function(){new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:['class']})})})();</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Fast Pitch 2027">
 <meta property="og:description" content="Vivint Smart Home: one system, every corner of your home.">
@@ -1561,7 +1572,7 @@ body.psopen #prodBtn{opacity:0}
 /* product page Videos section (Outdoor Camera Pro 3, Smart Hub Pro 2) */
 .xvid{container-type:size}
 .xv-card{position:absolute;left:72px;right:72px;top:250px;aspect-ratio:16/9;max-height:calc(100% - 300px);margin:0 auto;border-radius:32px;overflow:hidden;background:#111;cursor:pointer;opacity:0;transform:translateY(24px) scale(.98);transition:opacity .6s ease .1s,transform .7s cubic-bezier(.22,.9,.2,1) .1s}
-html.ipp .xvid .xv-card{left:124px}   /* upright iPad: clear of the section menu, on the headline's line */
+html.ipp .xvid .xv-card{left:56px}   /* upright iPad: clear of the section menu, on the headline's line */
 .xvid[data-vis="1"] .xv-card{opacity:1;transform:none}
 .xv-card:active{transform:scale(.985)!important;transition:transform .15s}
 .xv-card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -1919,8 +1930,8 @@ html.pp .cmp-card button.cmp-t{height:214px}html.pp .cmp-f{font-size:18px;margin
 #stage.phl .cpw li,#stage.phl .cpt b{font-size:22px}#stage.phl .cpt small{font-size:19px}#stage.phl .cpb-p{font-size:24px}
 #stage.phl #p-compat{--cpl:60px}
 html.shpn-hasrail:not(.shpn-railon):not(.pp):not(.ipp) .cpb{padding-top:40px}
-html.ipp #p-compat{--cpl:112px}
-html.ipp .cpb{padding:calc(var(--ippT,96px) - 14px) 40px calc(var(--ippFoot,84px) + 24px) 112px}
+html.ipp #p-compat{--cpl:48px}
+html.ipp .cpb{padding:calc(var(--ippT,96px) - 14px) 40px calc(var(--ippFoot,84px) + 24px) 48px}
 html.ipp .cpt{grid-template-columns:repeat(var(--ki),minmax(0,1fr));flex:none;max-height:none;grid-auto-rows:300px}
 html.ipp .cpw{grid-template-columns:minmax(0,1fr);gap:30px;margin-top:34px}html.ipp .cpw li{font-size:22px}html.ipp .cpw h4{font-size:22px}
 html.ipp .cpb-h{flex-wrap:wrap}
@@ -2378,8 +2389,8 @@ html.shpn-hasrail:not(.shpn-railon):not(.pp) .hyS{--hyt:54px}
 /* upright iPad / Duo: the page is already the screen's width */
 html:is(.ipp,.pp) .hyS{left:0;width:100%}
 html:is(.ipp,.pp) :is(.hyT,.hyP){width:100%;margin-left:0}
-html.ipp #stage.lnav #p-history .hy2-h{left:112px}
-html.ipp .hyP{padding:96px 40px 130px 112px}
+html.ipp #stage.lnav #p-history .hy2-h{left:48px}
+html.ipp .hyP{padding:96px 40px calc(var(--ippFoot,84px) + 26px) 48px}
 html.ipp .hyP .hgrid{grid-template-columns:132px repeat(var(--n),minmax(0,1fr));column-gap:10px;row-gap:12px;margin-top:24px}
 html.ipp .hyP .hc{font-size:16px;line-height:1.3;padding:10px 12px;min-height:80px}
 html.ipp .hyP .hgrid.many .hc{min-height:52px;font-size:15px}html.ipp .hyP .hgrid.many .rl{font-size:15.5px}
@@ -3135,6 +3146,10 @@ function safeBox(){ let pr=document.getElementById('safeProbe'); if(!pr){ pr=doc
   /* status bar: keep content below it. The stage runs all the way to the bottom edge (under the thin home-indicator strip)
      so there is no black band; the footer's controls sit well above that strip. */
   return box; }
+/* upright iPad / Duo (html.ipp), pages with a section menu: what the footer takes (the pill, then All Products / arrow / Bird's-eye on a row above it),
+   in glass px over the scale; every upright layout already ends above --ippFoot (sz/sz.css) */
+window.secFoot=function(){ const st=$('#stage'), on=document.documentElement.classList.contains('ipp'), sc=parseFloat(st.style.getPropertyValue('--sc'))||1;
+  const v=!on?'':st.classList.contains('lnav')?Math.round(124/sc)+'px':'104px'; if(st.style.getPropertyValue('--ippFoot')!==v) v?st.style.setProperty('--ippFoot',v):st.style.removeProperty('--ippFoot'); };
 function fit(){ const st=$('#stage'), sb=safeBox(), vw=sb.w, vh=sb.h; window.__fitSig=[innerWidth,innerHeight,screen.width,screen.height,Math.round(sb.w),Math.round(sb.h),Math.round(sb.y)].join(',');
   /* iPads in landscape (aspect 4:3 up to ~1.55): widen the stage so the screen fills edge to edge; phones and portrait keep the fixed 4:3 stage */
   const tablet=vw>vh && Math.min(vw,vh)>=500; /* 500 not 600: the iPhone Duo can hand the app a ~587pt-tall window */
@@ -3149,9 +3164,14 @@ function fit(){ const st=$('#stage'), sb=safeBox(), vw=sb.w, vh=sb.h; window.__f
   /* iPhone landscape (#stage.phl): edge to edge (backgrounds run under the side margins; lp/lp.css keeps content inside --lpx) on a
      canvas 660 tall, so everything shows ~1.6x larger than the iPad layout fitted to the height; at least 1420 wide for the 1376 layouts */
   let bx=sb.x, bw=vw, LW=0, LH=0; if(phl){ bx=0; bw=innerWidth; const r=bw/vh; LW=Math.round(660*r); LH=660; if(LW<1420){ LW=1420; LH=Math.round(LW/r); } }
-  const W=pp?600:ipp?1032:tablet?Math.round(Math.min(1600,Math.max(1376,1032*vw/vh))):phl?LW:1376, SH=pp?Math.round(600*vh/vw):ipp?Math.round(1032*vh/vw):phl?LH:tablet&&(['home','monitoring','prod','ocp','dbcp','hub','therm'].includes(pg)||pg==='sign'&&document.documentElement.classList.contains('shp-duo'))?Math.max(1032,Math.round(W*vh/vw)):1032;   /* the home page (tiles / 3D Home) on a landscape screen narrower than 4:3 beside the side bar (iPhone Duo): the stage grows taller instead of black bands above and below */
-  st.classList.toggle('phl',phl); st.classList.toggle('tallH',SH>1032&&!pp&&!ipp&&!phl); st.style.width=W+'px'; st.style.height=SH+'px'; st.style.setProperty('--H',SH+'px'); window.SH=SH; { const S2=Math.min(.96,(W/2-102)/616.5); st.style.setProperty('--S2',S2.toFixed(4)); st.style.setProperty('--SX',(W/2-742.5*S2).toFixed(1)+'px'); } st.style.setProperty('--gx',((W-1376)/2)+'px'); st.style.setProperty('--W',W+'px'); HW=W; window.HLP=phl?Math.ceil(sb.x/Math.min(bw/W,vh/SH)):0; st.style.setProperty('--lpx',HLP+'px'); if(window.homeLayout) homeLayout(); { const b=$('#bar'); if(b) st.style.setProperty('--barT',b.offsetTop+'px'); }
-  const sc=Math.min(bw/W,vh/SH), Z=window.LYZ||{z:1,x:0,y:0}; st.style.setProperty('--sc',sc.toFixed(5)); { /* top band (iPads): pages with their headline at the top step down + shrink a touch (bottom stays put) to clear the status bar
+  /* html.sz: a screen that is not the reference (iPad sideways, laptops): sz/sz.css holds its text and tap floors there. html.wide: a monitor
+     wider than the widened iPad stage: home and the Outdoor Camera take the whole width (--wc: how far in the Outdoor Camera's menus stand,
+     so they stay near what they belong to) */
+  const wide=tablet&&innerWidth>=1600&&vw/vh>1.55&&['home','ocp'].includes(pg);
+  document.documentElement.classList.toggle('sz',pp||ipp||phl||innerWidth<1000); document.documentElement.classList.toggle('wide',wide);
+  const W=pp?600:ipp?1032:wide?Math.round(1032*vw/vh):tablet?Math.round(Math.min(1600,Math.max(1376,1032*vw/vh))):phl?LW:1376, SH=wide?1032:pp?Math.round(600*vh/vw):ipp?Math.round(1032*vh/vw):phl?LH:tablet&&(['home','monitoring','prod','ocp','dbcp','hub','therm'].includes(pg)||pg==='sign'&&document.documentElement.classList.contains('shp-duo'))?Math.max(1032,Math.round(W*vh/vw)):1032;   /* the home page (tiles / 3D Home) on a landscape screen narrower than 4:3 beside the side bar (iPhone Duo): the stage grows taller instead of black bands above and below */
+  st.classList.toggle('phl',phl); st.classList.toggle('tallH',SH>1032&&!pp&&!ipp&&!phl); st.style.width=W+'px'; st.style.height=SH+'px'; st.style.setProperty('--H',SH+'px'); window.SH=SH; { const S2=Math.min(.96,(W/2-102)/616.5); st.style.setProperty('--S2',S2.toFixed(4)); st.style.setProperty('--SX',(W/2-742.5*S2).toFixed(1)+'px'); } st.style.setProperty('--gx',((W-1376)/2)+'px'); st.style.setProperty('--W',W+'px'); st.style.setProperty('--wc',(wide?Math.max(0,(W-2064)/2):0)+'px'); HW=W; window.HLP=phl?Math.ceil(sb.x/Math.min(bw/W,vh/SH)):0; st.style.setProperty('--lpx',HLP+'px'); if(window.homeLayout) homeLayout(); { const b=$('#bar'); if(b) st.style.setProperty('--barT',b.offsetTop+'px'); }
+  const sc=Math.min(bw/W,vh/SH), Z=window.LYZ||{z:1,x:0,y:0}; st.style.setProperty('--sc',sc.toFixed(5)); secFoot(); { /* top band (iPads): pages with their headline at the top step down + shrink a touch (bottom stays put) to clear the status bar
      (--tbY0) or, with the side bar hidden, the show / Back / Vivint row (--tbY1). Stage px. */
     const t=window.__satPx||0, rt=Math.max(14,t+8), y0=t/sc, y1=Math.max(y0,(rt+58)/sc-66);
     st.style.setProperty('--tbY0',y0.toFixed(1)+'px'); st.style.setProperty('--tbS0',(1-y0/SH).toFixed(4));
@@ -3328,7 +3348,7 @@ function show(p){ document.body.classList.toggle('ishome',p==='home'); try{ if(p
   if(el.classList.contains('fpf')){ if(!el.firstChild){ const f=document.createElement('iframe'); f.src=el.dataset.src; f.title=p; f.setAttribute('allow','geolocation; fullscreen'); f.addEventListener('load',fpfFit); el.appendChild(f); } requestAnimationFrame(fpfFit); }   /* PreView (AR) and Bird’s-eye view: pages of their own (assets/ar, assets/cover) */
   /* ...and let go of their frame a few seconds after you leave (memory on iPads); Bird's-eye view opens on your last plan again */
   $$('.page.fpf').forEach(g=>{ if(g===el){ clearTimeout(g.__free); g.__free=0; return; } if(g.firstChild&&!g.__free) g.__free=setTimeout(()=>{ g.__free=0; if(!g.classList.contains('on')&&g.firstChild) g.firstChild.remove(); },4000); });
-  el.classList.add('on'); cur=p; barFor(p);
+  el.classList.add('on'); cur=p; window.fpLook&&fpLook(p); barFor(p);
   if(p==='playback') el.className='page on'+(el.classList.contains('pt-prep')?' pt-prep':'');   /* (keeps the page-change's unseen prep: it showed half-built at once) */
   if(p==='protection') cov(false);
   if(p==='monitoring') monSpy();
@@ -3961,8 +3981,9 @@ function hmGeo(){ const R=document.documentElement, st=$('#stage'), b=$('#bar'),
   const fit=!!(window.homeFitOn&&homeFitOn()); R.classList.toggle('shp-hfit',fit);
   if(fit){ const sc=+st.style.getPropertyValue('--sc')||1, y0=st.getBoundingClientRect().top, K=R.classList.contains('shp-duo-in')?1.4:1;   /* (K: the Duo's bigger menus, #bar.home --hmk) */
     T=Math.max(20,Math.round((hmRow().bottom-y0)/sc+14)); B=Math.min(bt,Math.round(SHv-12-44*K-12)); }   /* under the top row; above the category menu (12 from the bottom, 44 tall) */
+  if(R.classList.contains('ipp')&&R.classList.contains('shp-duo-in')){ const x=$('#homeX'); if(x&&x.offsetHeight) B=Math.min(B,Math.round((b.offsetTop+x.offsetTop+x.offsetHeight)-x.offsetHeight*1.4-22)); }   /* (upright Duo: its 1.4x footer pill stood over the last row) */
   window.HMT=T; window.HMB=B; if(st){ st.style.setProperty('--hmT',T+'px'); st.style.setProperty('--hmB',B+'px'); } }
-function allGrid(Wt,lp=0){ hmGeo(); const G=14, X0=20.6+lp, cf=lp?1.12:1,   /* lp: an iPhone held sideways keeps the tiles clear of the camera cutout; its first column (three small sensor tiles across) is a little wider, so their names fit */
+function allGrid(Wt,lp=0){ hmGeo(); { const q=window.szGrid&&szGrid(Wt,lp); document.documentElement.classList.toggle('szr',!!q); if(q) return tileClose(q,14); } const G=14, X0=20.6+lp, cf=lp?1.12:1,   /* lp: an iPhone held sideways keeps the tiles clear of the camera cutout; its first column (three small sensor tiles across) is a little wider, so their names fit */
    Y0=window.HMT, Y1=window.HMB, top=Math.round((Y1-Y0)*0.40), cw=(Wt-2*G-2*lp)/(2+cf), c1=cw*cf, cx=[X0,X0+c1+G,X0+c1+cw+2*G], half=(cw-G)/2, y2=Y0+top+G, rest=Y1-y2, P={};
   P.ocp=[cx[0],Y0,c1,top]; P.dbcp=[cx[1],Y0,half,top]; P.icp=[cx[1]+half+G,Y0,half,top]; P.ocspot=[cx[2],Y0,cw,top];
   const sh=(rest-2*G)/3, sw=(c1-2*G)/3; [['motion','glass','window'],['water','smokeco','fire'],['pendant','fob','chime']].forEach((r,ri)=>r.forEach((k,ci)=>P[k]=[cx[0]+ci*(sw+G),y2+ri*(sh+G),sw,sh]));
@@ -3981,6 +4002,16 @@ function tileClose(P,G){ const off=Object.keys(P).filter(tileOff); if(!off.lengt
     delete Q[h]; });
   return Q; }
 window.tileClose=tileClose;
+/* the home tiles in full rows, the same products in the same order: iPhone and closed Duo sideways (the small tiles got too small three across
+   under a wide camera) and monitors (more columns, fewer rows). Null: the iPad's own grid above */
+function szGrid(Wt,lp){ const st=$('#stage'), phl=st.classList.contains('phl'), wide=document.documentElement.classList.contains('wide'); if(!phl&&!wide) return null;
+  const G=14, X0=20.6+lp, W=Wt-2*lp, Y0=window.HMT, Y1=window.HMB-(phl?8:0), H=Y1-Y0, sm=['motion','glass','window','water','smokeco','fire','pendant','fob','chime','keypad','app','lock','garage','therm','plug'], big=[['ocp',2],['dbcp',1],['icp',1],['ocspot',2],['shp2',2]];
+  const cut=(top,s,n,f)=>{ const R=[[top,f]]; for(let i=0;i<s.length;i+=n) R.push([s.slice(i,i+n).map(k=>[k,1]),1]); const u=(H-(R.length-1)*G)/R.reduce((a,r)=>a+r[1],0), P={}; let y=Y0, w0=0;
+    R.forEach(([r,q])=>{ const c=r.reduce((a,t)=>a+t[1],0), cw=(W-(c-1)*G)/c; let x=X0; r.forEach(([k,m])=>{ const w=m*cw+(m-1)*G; P[k]=[x,y,w,u*q]; x+=w+G; }); if(r.length===n) w0=cw/u; y+=u*q+G; });
+    return [Math.abs(Math.log(w0/1.1)),P]; };
+  if(phl) return [[5,1.2],[8,1.45]].map(([n,f])=>cut(n===5?big.map(([k,m])=>[k,k==='ocp'?1.6:m>1?1.36:1.2]):big,sm,n,f)).sort((a,b)=>a[0]-b[0])[0][1];
+  if(W/H<1.95) return null;
+  return W/H>2.9?cut([...big,['keypad',1],['app',1]],sm.filter(k=>k!=='keypad'&&k!=='app'),13,1.35)[1]:cut(big,sm,8,1.25)[1]; }
 window.homeLayout=function(){ const P=allGrid(HW-41.2,window.HLP||0);
   $$('#allTiles .ht[data-k]').forEach(el=>{ const r=P[el.dataset.k]; if(!r) return; const [x,y,w,h]=r; Object.assign(el.style,{left:x.toFixed(1)+'px',top:y.toFixed(1)+'px',width:w.toFixed(1)+'px',height:h.toFixed(1)+'px'}); });
   $$('#homeTrack .hcat').forEach(pn=>pn.style.left=(HW*HORD.indexOf(pn.dataset.c))+'px');
@@ -4422,7 +4453,7 @@ fpDock($('#barRight'),{ items:'.bbtn', active:()=>{ const rail=$('#barRight'), r
     const hc=$('#hbCall'), hs=$('#hbSpec'); if(hc) hc.style.transform=`translate(${h.tx.toFixed(1)}px,${h.ty.toFixed(1)}px) scale(${h.sc.toFixed(4)})`; if(hs) hs.style.transform=`translate(${sp.tx.toFixed(1)}px,${sp.ty.toFixed(1)}px) scale(${sp.sc.toFixed(4)})`;
     if(phl){ const s=Math.min((B-T)/600,.66), hx=(parseFloat(getComputedStyle($('#stage')).getPropertyValue('--lpx'))||0)+40+s*351, hy=(T+B)/2; Object.assign(h,{sc:s,tx:hx-s*686,ty:hy-s*498}); const q=s*.8; Object.assign(sp,{sc:q,tx:hx-q*372,ty:hy-q*450});   /* phone landscape: Hub on the left, text as a list beside it at full size */
       [hc,hs].forEach(e=>{ if(e){ e.style.transform='none'; e.style.setProperty('--hbx',Math.round(hx+s*351+50)+'px'); } }); }
-    const hm=$('#hbModes'), PP=document.documentElement.classList.contains('pp'), mph=hm&&hm.offsetHeight||76, mtop=Hl-(phl?80:104)-mph, MT=phl?112:190;
+    const hm=$('#hbModes'), PP=document.documentElement.classList.contains('pp'), mph=hm&&hm.offsetHeight||76, mtop=Hl-(phl?80:document.documentElement.classList.contains('ipp')?(parseFloat($('#stage').style.getPropertyValue('--ippFoot'))||104)+6:104)-mph, MT=phl?112:190;
     if(hm&&rr&&rr.height){ hm.classList.add('al'); hm.style.setProperty('--mt',mtop+'px'); hm.style.setProperty('--mcx',(Wl/2)+'px');   /* one row, centred under the Hub */
       hm.querySelectorAll('.hbm').forEach(b=>{ const im=b.querySelector(':scope>img'); if(im){ const i=document.createElement('i'); i.className='mic'; i.style.setProperty('--m',`url("${im.getAttribute('src')}")`); im.replaceWith(i); }
         [...b.childNodes].forEach(n=>{ if(n.nodeType===3&&n.textContent.trim()){ const sp=document.createElement('span'); sp.textContent=n.textContent.trim(); n.replaceWith(sp); } }); });
@@ -6460,23 +6491,23 @@ html.ipp #p-monitoring .mz{width:1032px!important;margin-left:0!important;height
 html.ipp #p-monitoring .mz-bg{left:0;width:1032px}
 html.ipp .mz0 .mz-bg img{object-position:66% 40%}
 html.ipp .mz0 .mz-bg img,html.ipp .mz2 .mz-bg img{--mk:linear-gradient(0deg,rgba(0,0,0,.08) 0,rgba(0,0,0,.4) 42%,#000 70%)}
-html.ipp .mz0 .mz-c{top:auto;bottom:calc(var(--ippFoot,84px) + 250px);left:124px;width:800px}
-html.ipp .mz-chips{top:auto;bottom:calc(var(--ippFoot,84px) + 70px);left:124px}
+html.ipp .mz0 .mz-c{top:auto;bottom:calc(var(--ippFoot,84px) + 250px);left:56px;width:840px}
+html.ipp .mz-chips{top:auto;bottom:calc(var(--ippFoot,84px) + 70px);left:56px}
 html.ipp .mz-chips div{width:256px}
 html.ipp .mz-split .mz-v{left:0;top:0;width:1032px;height:calc(var(--ippT,96px) + (var(--H,1485px) - var(--ippT,96px) - var(--ippFoot,84px)) * .44)}
 html.ipp .mz-split .mz-v::after,html.pp .mz-split .mz-v::after{background:linear-gradient(0deg,#000 0,rgba(0,0,0,0) 32%),linear-gradient(180deg,rgba(0,0,0,.6) 0,rgba(0,0,0,0) 24%)}
-html.ipp .mz3 .mz-v img:not(.ph){top:calc(var(--ippT,96px) + 10px);left:124px;width:calc(100% - 196px);height:calc(100% - var(--ippT,96px) - 40px)}
-html.ipp .mz-split .mz-c{left:124px;width:836px;top:calc(var(--ippT,96px) + 10px + (var(--H,1485px) - var(--ippT,96px) - var(--ippFoot,84px)) * .44);height:auto;bottom:calc(var(--ippFoot,84px) + 70px)}
+html.ipp .mz3 .mz-v img:not(.ph){top:calc(var(--ippT,96px) + 10px);left:56px;width:calc(100% - 112px);height:calc(100% - var(--ippT,96px) - 40px)}
+html.ipp .mz-split .mz-c{left:56px;width:920px;top:calc(var(--ippT,96px) + 10px + (var(--H,1485px) - var(--ippT,96px) - var(--ippFoot,84px)) * .44);height:auto;bottom:calc(var(--ippFoot,84px) + 70px)}
 html.ipp .mz-ps{height:calc(100% - 110px)}
 html.ipp .mz-tabs{gap:10px}
 html.ipp .mz-tabs button{width:120px}
 html.ipp .mz-prot{grid-template-columns:1fr 1fr 1fr}
-html.ipp .mz3 .mz-v img[data-i="0"]{left:124px;width:calc(100% - 124px)}
+html.ipp .mz3 .mz-v img[data-i="0"]{left:56px;width:calc(100% - 56px)}
 html.ipp .mz2 .mz-bg img{object-position:50% 40%}
-html.ipp .mz2 .mz-c{top:auto;bottom:calc(var(--ippFoot,84px) + 90px);left:124px}
-html.ipp .mz4 .mz-h{top:calc(var(--ippT,96px) + 40px);left:124px;width:836px}
-html.ipp .mz-aw{top:calc(var(--ippT,96px) + 300px);left:124px;width:836px;grid-template-columns:1fr 1fr}
-html.ipp .mz-play{top:auto;left:124px;bottom:calc(var(--ippFoot,84px) + 70px)}
+html.ipp .mz2 .mz-c{top:auto;bottom:calc(var(--ippFoot,84px) + 90px);left:56px}
+html.ipp .mz4 .mz-h{top:calc(var(--ippT,96px) + 40px);left:56px;width:920px}
+html.ipp .mz-aw{top:calc(var(--ippT,96px) + 300px);left:56px;width:920px;grid-template-columns:1fr 1fr}
+html.ipp .mz-play{top:auto;left:56px;bottom:calc(var(--ippFoot,84px) + 70px)}
 
 /* ---------- iPhone portrait (html.pp): 600 wide ---------- */
 html.pp #p-monitoring .mz{width:600px!important;margin-left:0!important;height:var(--H,1300px)}
@@ -6535,14 +6566,14 @@ html.ipp #p-monitoring .mz-split .mz-v,html.pp #p-monitoring .mz-split .mz-v{-we
 #p-monitoring .mz5 .xv-card{left:24px;right:auto;width:calc(var(--W,1376px) - var(--gx,0px) - 48px);top:28px;bottom:28px;height:auto;aspect-ratio:auto;max-height:none;border-radius:34px}
 #p-monitoring .mz5 .xv-card img.xv-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #p-monitoring .mz5 .xv-card .pl{transform:scale(1.3)}
-html.ipp #p-monitoring .mz5 .xv-card{left:124px;width:auto;right:28px;top:calc(var(--ippT,96px) + 6px);bottom:calc(var(--ippFoot,84px) + 20px)}
+html.ipp #p-monitoring .mz5 .xv-card{left:56px;width:auto;right:56px;top:calc(var(--ippT,96px) + 6px);bottom:calc(var(--ippFoot,84px) + 20px)}
 html.pp #p-monitoring .mz5 .xv-card{left:20px;width:auto;right:20px;top:calc(var(--prT,96px) + 4px);bottom:calc(var(--prB,76px) + 16px);border-radius:28px}
 html.pp #p-monitoring .mz.xvid .xeb{left:40px;top:calc(var(--prT,96px) + 16px)}
 html.pp #p-monitoring .mz.xvid .xh{left:40px;right:40px;top:calc(var(--prT,96px) + 42px);font-size:44px}
 html.pp #p-monitoring .mz.xvid .xv-card{left:28px;right:28px;top:calc(var(--prT,96px) + 130px)}
-html.ipp #p-monitoring .mz.xvid .xeb{left:124px;top:calc(var(--ippT,96px) + 40px)}
-html.ipp #p-monitoring .mz.xvid .xh{left:124px;top:calc(var(--ippT,96px) + 68px)}
-html.ipp #p-monitoring .mz.xvid .xv-card{left:124px;right:72px;top:calc(var(--ippT,96px) + 170px)}
+html.ipp #p-monitoring .mz.xvid .xeb{left:56px;top:calc(var(--ippT,96px) + 40px)}
+html.ipp #p-monitoring .mz.xvid .xh{left:56px;top:calc(var(--ippT,96px) + 68px)}
+html.ipp #p-monitoring .mz.xvid .xv-card{left:56px;right:56px;top:calc(var(--ippT,96px) + 170px)}
 
 /* product pages beside the open side bar, on a screen narrower than 4:3: the stage grows taller (fit, #stage.tallH) instead of black bands;
    the full-picture sections stretch to the new height, and the card sections keep one section per screen (black space under each card) */
@@ -6980,7 +7011,8 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
 
 /* product pages: section rail on the LEFT edge; page content shifts right just enough to clear it */
 { const PRODP=['prod','ocp','dbcp','hub','therm','monitoring','history','compat'], st=$('#stage');
-  const setVars=()=>{ const gx=parseFloat(getComputedStyle(st).getPropertyValue('--gx'))||0, S=Math.max(0,96-gx); st.style.setProperty('--lns',S+'px'); st.style.setProperty('--gxl',(gx+S)+'px');
+  const setVars=()=>{ const up=document.documentElement.classList.contains('ipp'), gx=parseFloat(getComputedStyle(st).getPropertyValue('--gx'))||0, md=!up&&innerWidth<1000&&!st.classList.contains('phl')&&!document.documentElement.classList.contains('pp'), S=Math.max(0,(up?0:md?Math.round(74/(parseFloat(st.style.getPropertyValue('--sc'))||1)):96)-gx);   /* (upright iPad / Duo: the section menu is a footer pill, sz/sz.css, so nothing is kept clear at the left; an open Duo on its side: its wider rail) */
+    window.secFoot&&secFoot(); st.style.setProperty('--lns',S+'px'); st.style.setProperty('--gxl',(gx+S)+'px');
     };
   const apply=p=>{ st.classList.toggle('lnav',PRODP.includes(p)); setVars(); requestAnimationFrame(setVars); setTimeout(setVars,300); $$('.page.on .fsp-pane,.page.on .hbpane').forEach(x=>x.__fit=null); };
   const _bfb=barFor; barFor=function(p){ _bfb.apply(this,arguments); apply(p); if(window.__ptPrep) window.__ptResize=1; else requestAnimationFrame(()=>window.dispatchEvent(new Event('resize'))); };   /* (during a page change: once the page is built, while it is unseen) */
@@ -8045,9 +8077,9 @@ html.pp #p-monitoring .ppg[data-k=mon_hero]>.ppc.tx{left:var(--ppLx)!important}
 <!-- iPad portrait layouts (html.ipp), one file per section group -->
 <link rel="stylesheet" href="ipp/shell.css?v=5"><script src="ipp/shell.js?v=6" defer></script>
 <link rel="stylesheet" href="ipp/brand.css?v=6"><script src="ipp/brand.js?v=2" defer></script>
-<link rel="stylesheet" href="ipp/prodA.css?v=6"><script src="ipp/prodA.js?v=4" defer></script>
-<link rel="stylesheet" href="ipp/prodB.css?v=11"><script src="ipp/prodB.js?v=4" defer></script>
-<link rel="stylesheet" href="ipp/protect.css?v=4"><script src="ipp/protect.js?v=2" defer></script>
+<link rel="stylesheet" href="ipp/prodA.css?v=7"><script src="ipp/prodA.js?v=5" defer></script>
+<link rel="stylesheet" href="ipp/prodB.css?v=12"><script src="ipp/prodB.js?v=4" defer></script>
+<link rel="stylesheet" href="ipp/protect.css?v=5"><script src="ipp/protect.js?v=2" defer></script>
 <link rel="stylesheet" href="ipp/sales.css?v=7"><script src="ipp/sales.js?v=2" defer></script>
 <style id="fpPress">
 /* every tappable thing answers: pressed states for the controls that had none. Transform / opacity only, one short ease-out. */
@@ -8304,7 +8336,7 @@ html.pp #stage #thScroll .thc .thc-col:has(#thfL) h2{padding:calc(var(--ppNavT,8
 html.pp #stage #thScroll .thc .thc-col:has(#thfL) .sub{height:calc(2 * 1.4em)!important;overflow:hidden}
 html.pp #stage #thScroll .thc #thfL{margin-top:auto!important}
 html.pp #stage #thScroll .thc .th-media{top:var(--thT,96px)!important}
-html.ipp #stage :is(#ocScroll,#dbScroll)>.dbm .dbm-col:has(.dbm-list){left:128px!important;right:56px!important}   /* the same edges as the Indoor Camera and Thermostat tiles */
+html.ipp #stage :is(#ocScroll,#dbScroll)>.dbm .dbm-col:has(.dbm-list){left:56px!important;right:56px!important}   /* the same edges as the Indoor Camera and Thermostat tiles */
 html.ipp #stage #prScroll .icm .ocm-col:has(#icmList){bottom:calc(var(--ipBot) + 18px)!important;justify-content:space-between!important}
 html.ipp #stage #prScroll .icm #icmCap{top:calc(var(--ipTop) + 190px)!important}
 html.ipp #stage #prScroll .icm #icmCard{top:calc(var(--ipTop) + 290px)!important;height:calc(var(--H) - var(--ipTop) - var(--ipBot) - 814px)!important}
@@ -8886,3 +8918,5 @@ addEventListener('keydown',function(k){ if(k.key==='Tab'){ tag(); return; }
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
 <link rel="stylesheet" href="lp/lp.css?v=20">
 <link rel="stylesheet" href="rb/rb.css?v=5">
+<!-- screen sizes: the upright iPad / Duo footer pill, text floors, wide screens, the light look (after everything else) -->
+<link rel="stylesheet" href="sz/sz.css?v=1"><link rel="stylesheet" href="sz/lt.css?v=1"><script src="sz/sz.js?v=1"></script>
