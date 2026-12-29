@@ -5367,9 +5367,10 @@ def calendar_buttons_and_bars_take_a_finger(page):
 def contacts_title_is_clear_of_its_buttons(page):
     """2026-12-29: on the closed Duo (84 px of the screen is the clock column) Save all covered the Contacts title. Also with the largest text size."""
     for fs in ('', '23px', '28px'):
-        _dash(page, '&pg=calls'); page.evaluate("f => { document.documentElement.style.fontSize = f; if (innerWidth === 466) document.querySelector('.mc-top').parentElement.style.maxWidth = '340px'; }", fs); page.wait_for_timeout(400)
+        _dash(page, '&pg=calls'); page.viewport_size['width'] == 466 and page.add_style_tag(content='.mc-pn { right: 96px !important; }')   # (contacts.css reads the clock column's 84 px itself, which WebKit here says is 0)
+        page.evaluate("f => { document.documentElement.style.fontSize = f; }", fs); page.wait_for_timeout(400)
         bad = page.evaluate("""() => { const h = document.querySelector('.mc-top h2'), g = document.createRange(); g.selectNodeContents(h.firstChild); const r = g.getBoundingClientRect();
-          for (const b of document.querySelectorAll('.mc-top button')) { const q = b.getBoundingClientRect(); if (q.width && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top) return (b.getAttribute('aria-label') || b.textContent.trim()) + ' covers the title'; } return null; }""")
+          for (const b of document.querySelectorAll('.mc-top > :not(h2)')) { const q = b.getBoundingClientRect(); if (q.width && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top) return (b.getAttribute('aria-label') || b.textContent.trim()) + ' covers the title'; } return null; }""")
         if bad: return f'text size {fs or "normal"}: {bad}'
     return None
 

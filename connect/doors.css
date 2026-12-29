@@ -303,6 +303,7 @@ html.lt .wov .dt-rsz svg { stroke: rgba(0, 0, 0, .3); }
   .dt-ring .rv small, .dt-rr .dt-ring .rv small { font-size: min(.6875rem, 13.75px); color: color-mix(in srgb, currentColor 66%, transparent); }
   .dt-fp i { color: inherit; } .dt-fp { color: color-mix(in srgb, currentColor 68%, transparent); }
   .dt-gl::after { inset: -9px -4px; } .dt-rows .dt-pb::after { inset: -6px; } .dt-pb::after { inset: -4px; } .dt-ibl::after { inset: -3px; }
+  .dt-wtb .dt-ib::after { inset: -8px -8px -8px -8px; }
   .dt-kn::after { content: ''; position: absolute; inset: -4px 0; }
   .wov .dt-grab { width: 96px; } .wov .dt-grab::before { inset: 0 0 -28px; }
 }

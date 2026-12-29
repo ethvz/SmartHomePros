@@ -1567,7 +1567,7 @@ html.lt .annx .wnp .grp { background: rgba(14,18,22,.042); }
 html.lt .ac { background: none; color: rgb(14,18,22); }
 html.lt .ac .im { background: rgba(14,18,22,.053) center / cover no-repeat; box-shadow: 0 18px 40px -22px rgba(16,24,32,.2); }
 html.lt .ac .im em { background: rgb(var(--g)); box-shadow: none; }
-html.lt .ac .im u { color: rgba(14,18,22,.85); background: rgba(10,14,18,.35); }
+html.lt .ac .im u { color: #fff; background: rgba(10,14,18,.72); }
 html.lt .ac small { color: rgba(18,18,20,.7); }
 html.lt .toast { background: rgba(255,255,255,.9); box-shadow: none; }
 html.lt .annb { color: #fff; background: rgba(255,255,255,.1); box-shadow: none; }
@@ -2331,7 +2331,7 @@ html.shp-ft:not(.shpn-hasrail) .hstrip { background: #000; } html.lt.shp-ft:not(
 }
 /* ---- touch sizes: 44 px to tap, 11 px the smallest text, 4.5 : 1 for quiet words. Small and Medium screens only (under 1000 wide, or a short phone) ---- */
 @media (max-width: 999px), (max-height: 599px) {
-  .hfeat .fdots { top: calc(var(--ft, 60%) - 42px); } .hfeat .fdots button { display: grid; place-items: center; min-width: 27px; height: 44px; padding: 0 10px; }
+  .hfeat .fdots { top: calc(var(--ft, 60%) - 46px); } .hfeat .fdots button { display: grid; place-items: center; min-width: 27px; height: 44px; padding: 0 10px; }
   /* the month: a day's number and the bar under it each their own 44 px */
   .dc.out .n { color: rgba(255,255,255,.5); } .tdy.on { opacity: .6; } .wd .none { color: rgba(255,255,255,.5); }
   .bar::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 44px; }
@@ -2340,6 +2340,7 @@ html.shp-ft:not(.shpn-hasrail) .hstrip { background: #000; } html.lt.shp-ft:not(
   .wg[data-k="cal"][data-sz="l"] { grid-row: span 5; }   /* (the small month's days are 44 px tall) */
   .more .in:has(> #secCal[data-sz="l"]) > #secCalls[data-sz="m"] { grid-row-end: auto; }
   .ac b { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .nl .ne { min-height: 44px; }
   .wmore.sm { position: relative; } .wmore.sm::after { content: ''; position: absolute; inset: -5px 0; }
   .cc span, .ne small, .c1 small, .cc small, .ct small, .ct span, .cd1 small { font-size: min(max(.71875rem, 4.4cqmin), 14.38px); }
   .brand .t .beta { font-size: 11px; }
@@ -2347,8 +2348,8 @@ html.shp-ft:not(.shpn-hasrail) .hstrip { background: #000; } html.lt.shp-ft:not(
   .toast .tu, .story .stxt .fl a { height: 44px; border-radius: 22px; }
 }
 @media (max-width: 999px) and (min-height: 600px) {
-  html .dc, html .wov .dc { min-height: 88px; padding: calc(44px + var(--ln) * 25px) 3px 4px; } html .dc .n, html .wov .dc .n { top: 6px; }
-  html .bar, html .wov .bar { top: calc(43px + var(--l) * 25px); height: 22px; line-height: 22px; font-size: min(.75rem, 13.44px); padding: 0 5px; border-radius: 7px; }
+  html .dc, html .wov .dc { min-height: 88px; padding: calc(46px + var(--ln) * 25px) 3px 4px; } html .dc .n, html .wov .dc .n { top: 6px; }
+  html .bar, html .wov .bar { top: calc(45px + var(--l) * 25px); height: 22px; line-height: 22px; font-size: min(.75rem, 13.44px); padding: 0 5px; border-radius: 7px; }
 }
 @media (max-height: 599px), (max-width: 999px) and (orientation: landscape) and (max-height: 640px) {
   .wov .dc { min-height: 56px; padding: calc(30px + var(--ln) * 21px) 2px 3px; } .wov .dc .n { top: 3px; width: 25px; height: 25px; margin-left: -12.5px; font-size: min(.875rem, 17.5px); }
