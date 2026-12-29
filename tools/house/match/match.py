@@ -9,7 +9,8 @@ import sys, os, glob, json, base64, io, argparse, functools, http.server, thread
 import numpy as np
 from PIL import Image, ImageDraw, ImageChops
 from playwright.sync_api import sync_playwright
-A = argparse.ArgumentParser(); A.add_argument('product'); A.add_argument('refs'); A.add_argument('out'); A.add_argument('--only'); A.add_argument('--query', default='');   # e.g. '&ocppitch=10': pose a moving part like the picture
+A = argparse.ArgumentParser(); A.add_argument('product'); A.add_argument('refs'); A.add_argument('out'); A.add_argument('--only'); A.add_argument('--near', type=float, default=1.0); A.add_argument('--query', default='');   # --near: closest the camera may stand, in model sizes (a series is shot from one distance; too close fakes depth)
+#   # e.g. '&ocppitch=10': pose a moving part like the picture
 A.add_argument('--fresh', action='store_true'); A.add_argument('--hints', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hints.json')); A = A.parse_args()
 os.makedirs(A.out, exist_ok=True)
 FIT = 128; SHOW = 900
@@ -30,7 +31,7 @@ with sync_playwright() as pw:
     pg.on('pageerror', lambda e: print('page error', e)); pg.goto(BASE + '/index.html?art', wait_until='domcontentloaded')   # the checks' demo account
     pg.wait_for_function("localStorage.getItem('shp_gate')", polling=300, timeout=45000)
     pg.goto(f'{BASE}/pitch/assets/tour/index.html?studio={A.product}{A.query}', timeout=45000)
-    pg.wait_for_function('window.__studioReady', timeout=60000); pg.evaluate(JS); print('gpu', pg.evaluate('__match.gpu()'), 'size', pg.title())
+    pg.wait_for_function('window.__studioReady', timeout=60000); pg.evaluate(f'window.__near = {float(np.log(A.near))}'); pg.evaluate(JS); print('gpu', pg.evaluate('__match.gpu()'), 'size', pg.title())
     rows = []
     for f in sorted(glob.glob(os.path.join(A.refs, '*.png'))):
         nm = os.path.basename(f)[:-4]
@@ -38,7 +39,7 @@ with sync_playwright() as pw:
         ref = Image.open(f).convert('RGBA'); bb = ref.getchannel('A').point(lambda v: 255 if v > 100 else 0).getbbox(); mg = round(max(bb[2] - bb[0], bb[3] - bb[1])*.05)
         ref = ref.crop((max(0, bb[0] - mg), max(0, bb[1] - mg), min(ref.width, bb[2] + mg), min(ref.height, bb[3] + mg))); ref.thumbnail((SHOW, SHOW), Image.LANCZOS)
         (w, h), c = classes(ref, FIT)
-        r = pg.evaluate('([w,h,c,s,q]) => __match.fit(w,h,c,s,q)', [w, h, c.ravel().tolist(), cams.get(nm), next((v for k, v in HINTS.items() if k in nm), None)])
+        r = pg.evaluate('([w,h,c,s,q]) => __match.fit(w,h,c,s,q)', [w, h, c.ravel().tolist(), cams[nm] if nm in cams and cams[nm][3] >= np.log(A.near) else None, next((v for k, v in HINTS.items() if k in nm), None)])
         if os.environ.get('MAPS'):
             pal = np.array([[0,0,0],[90,90,90],[255,255,255],[255,0,0],[0,90,200]], np.uint8); m = np.array(pg.evaluate('([w,h,p]) => __match.map(w,h,p)', [w, h, r['p']])).reshape(h, w)
             Image.fromarray(np.hstack([pal[c], pal[m]])).resize((w*8, h*4), 0).save(os.path.join(A.out, nm + '_map.png'))
