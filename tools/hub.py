@@ -48,7 +48,7 @@ GOES = {'d44b8b98': 'pitch:hub/act', '7f43adbd': 'pitch:ocp/act', 490: 'pitch:hi
 # open pull requests the demo leaves out, and why
 LEAVE_OUT = {}
 # a second thing in the same pull request that gets a line of its own on the list
-ALSO = {490: {'c': '490-pill', 't': 'Fast Recruit on iPhone: the bottom menu looks like Fast Pitch’s', 's': 'Dark, with line icons, and green for the page you are on. On an upright iPhone and the closed Duo.', 'a': ['Fast Recruit'], 'go': 'recruit:experience', 'on': 'ip up'}}
+ALSO = {490: {'c': '490-pill', 't': 'Fast Recruit on iPhone: the bottom menu looks like Fast Pitch’s', 's': 'Dark, with new icons, and green for the page you are on. On an upright iPhone and the closed Duo.', 'a': ['Fast Recruit'], 'go': 'recruit:experience', 'on': 'ip up'}}
 # one branch that holds several pull requests at once (they clash one by one): it goes in instead of them, they stay listed one by one
 TOGETHER = {500: ('claude/design-all-six-12291103', '4342d044', (493, 494, 495, 496, 497, 498))}
 # unreleased pages Ethan took off the GitHub link but keeps here (2026-12-28): the merge that removed them is undone in Not published.
