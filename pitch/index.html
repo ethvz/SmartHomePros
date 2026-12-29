@@ -1198,6 +1198,7 @@ html.pp .xw-pick{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var
 .xw-why.sw div{animation:fadeUp .5s var(--ease) backwards;animation-delay:calc(var(--j)*.07s)}
 .xw-go{top:828px!important}
 /* landscape: five pairings (Doorbell) fit beside the headline */
+html.ipp .xw-pick:has(>button:nth-child(5)){gap:6px}html.ipp .xw-pick:has(>button:nth-child(5)) button{padding:0 12px 0 6px;gap:6px;font-size:15px}html.ipp .xw-pick:has(>button:nth-child(5)) :is(img,.xwa-b i){width:38px;height:38px}
 html:not(.pp):not(.ipp) .xw-pick:has(>button:nth-child(5)){gap:8px}html:not(.pp):not(.ipp) .xw-pick:has(>button:nth-child(5)) button{padding:0 16px 0 8px;gap:8px;font-size:16px}
 .xw-go:not(.on){display:none!important}
 .xw-foot{position:absolute;left:72px;top:846px;display:flex;align-items:center;gap:12px;font-size:18px;color:#8e8e93;opacity:0;transition:opacity .5s .6s}
@@ -3308,7 +3309,7 @@ function barFor(p){
   if(p==='monitoring') r.innerHTML=[0,1,2,3,4,5].map(i=>`<button class="bbtn${i===monTab?' on':''}" data-mon="${i}"><img src="assets/icons/mon${i}.png" alt=""></button>`).join('');
   if(p==='ocp') r.innerHTML=(OC.mode==='p3'?['hero','feat','specs','cmp','hist','with','faq','play']:['hero','feat']).map(k=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener" data-octab="cube"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===OC.tab||(k==='play'&&OC.tab==='videos')?' on':''}" data-octab="${k}">${k==='hist'?HISTICO:`<img src="assets/oc/i_${/^(act|with|faq)$/.test(k)?'hero':k}.png" alt="">`}</button>`).join(''); /* (act/with/faq: no artwork of their own; their icon is drawn over it) */
   if(p==='prod') r.innerHTML=prBar();
-  if(p==='hub') r.innerHTML=[['hero','i_hero'],['modes',HBICO],['feat','i_specs'],['hist',HISTICO],['cmp','i_cmp'],['act','i_hero'],['with','i_hero'],['faq','i_hero'],['play','i_play']].map(([k,ic])=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===HB.tab||(k==='play'&&HB.tab==='videos')?' on':''}" data-hbtab="${k}">${ic.startsWith('<')?ic:`<img src="assets/oc/${ic}.png" alt="">`}</button>`).join('');
+  if(p==='hub') r.innerHTML=[['hero','i_hero'],['modes',HBICO],['feat','i_specs'],['hist',HISTICO],['cmp','i_cmp'],['with','i_hero'],['faq','i_hero'],['play','i_play']].map(([k,ic])=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===HB.tab||(k==='play'&&HB.tab==='videos')?' on':''}" data-hbtab="${k}">${ic.startsWith('<')?ic:`<img src="assets/oc/${ic}.png" alt="">`}</button>`).join('');
   if(p==='dbcp') r.innerHTML=['hero','feat','specs','cmp','hist','with','faq','play'].map(k=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===DB.tab||(k==='play'&&DB.tab==='videos')?' on':''}" data-dbtab="${k}">${k==='feat'?DBICO:k==='hist'?HISTICO:`<img src="assets/oc/i_${/^(act|with|faq)$/.test(k)?'hero':k}.png" alt="">`}</button>`).join('');
   if(p==='sign') r.innerHTML=`<button class="bbtn${signHouse?'':' on'}" data-sign="0"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2"><circle cx="15" cy="15" r="13"/><path d="M8 15h14"/></svg></button><button class="bbtn${signHouse?' on':''}" data-sign="1"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="24" height="22" rx="2"/><path d="M3 21l7-7 6 6 4-4 7 7"/><circle cx="20" cy="10" r="2"/></svg></button>`;
 }
@@ -3344,8 +3345,8 @@ function go(p){ if(window.__fpOff&&__fpOff[p]) return; closeMenu(); closeModals(
 /* deep links from What's New (Settings): #go=<page>[/<tab>] opens that page (and tab); #go=3d the 3D Home */
 function deepGo(){ const m=/^#go=([\w-]+)(?:\/([\w-]+))?$/.exec(location.hash); if(!m) return; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
   closeMenu(); closeModals();
-  const hla=m[2]==='act'&&XHLA[m[1]]; if(hla){ m[2]=hla; }   /* (Smart Actions: a tile in Highlights) */
-  const tabGo=()=>{ const f=()=>{ if(hla&&window.HLA) HLA.open(m[1]); const b=[...document.querySelectorAll('#barRight button')].find(b=>Object.keys(b.dataset).some(k=>/tab$/i.test(k)&&b.dataset[k]===(m[1]==='garage'&&m[2]==='gphone'?'garage':m[2]))); if(b) b.click(); }; if(document.documentElement.classList.contains('booting')) f(); else setTimeout(f,650); };   /* (at launch, still hidden: at once) */
+  const hla=m[2]==='act'&&XHLA[m[1]]; sa=m[2]==='act'&&!hla; if(hla) m[2]=hla; else if(sa) m[2]='with';   /* (Smart Actions: a tile in Highlights, or a pill in Works With) */
+  const tabGo=()=>{ const f=()=>{ if(hla&&window.HLA) HLA.open(m[1]); if(sa) xwaOpen(); const b=[...document.querySelectorAll('#barRight button')].find(b=>Object.keys(b.dataset).some(k=>/tab$/i.test(k)&&b.dataset[k]===(m[1]==='garage'&&m[2]==='gphone'?'garage':m[2]))); if(b) b.click(); }; if(document.documentElement.classList.contains('booting')) f(); else setTimeout(f,650); };   /* (at launch, still hidden: at once) */
   if(m[1]==='home'||m[1]==='3d'){ if(cur!=='home'){ stack.length=0; stack.push('home'); show('home'); } if(window.HOMEVIEW) HOMEVIEW(m[1]==='3d'?'3d':'grid'); return; }
   { const pi=document.querySelector('#psheet .pi[data-pk="'+m[1]+'"]'); if(pi&&!document.getElementById('p-'+m[1])){ pi.click(); if(m[2]) tabGo(); return; } }   /* a product (Smart Lock, Keypad...): as if picked in All Products */
   go(m[1]); if(m[1]==='compat'){ setTimeout(()=>{ cm(m[2]==='s'?'s':'p'); if(m[2]&&m[2]!=='s') cpGo(m[2]); },0); return; } if(m[2]) tabGo(); }
@@ -4743,38 +4744,43 @@ const XW2={
  garage:[['lock',['Bedtime: doors lock, garage closes','Leaving: everything secures','One tap from the app']],['app',['Open or close from anywhere','Open or closed at a glance','Auto-close every night']]]};
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-xw]'); if(!b) return; const sec=b.closest('.xs'), i=b.dataset.xw;
   sec.querySelectorAll('[data-xw]').forEach(x=>x.classList.toggle('on',x===b));
+  sec.classList.toggle('xwa-on',i==='sa'); if(i==='sa'){ xwaFit(sec); return; }
   sec.querySelectorAll('.xw-p.b,.xw-why,.xw-go').forEach(x=>x.classList.toggle('on',x.dataset.i===i));
   const w=sec.querySelector('.xw-why.on'); if(w){ w.classList.remove('sw'); void w.offsetWidth; w.classList.add('sw'); } });
+/* Works With > Smart Actions: the actions take the place of the two cards and their reasons (on a phone down to the View button too; sideways, from right under the pills) */
+function xwaFit(sec){ const p=sec.querySelector('.xwa'), st=sec.querySelector('.xw-stage'), why=sec.querySelector('.xw-why.on'), go=sec.querySelector('.xw-go.on'); if(!p||!st.offsetHeight) return;
+  const pp=document.documentElement.classList.contains('pp'), phl=!!sec.closest('#stage.phl'), low=e=>e&&e.offsetHeight?e.offsetTop+e.offsetHeight:0, n=p.children.length, y=phl?low(sec.querySelector('.xw-pick'))+22:st.offsetTop, w=st.offsetWidth, H=Math.max(low(st),low(why),pp||phl?low(go):0)-y, gap=w<700?8:10;
+  const v={'--hx':st.offsetLeft,'--hy':y-(parseFloat(getComputedStyle(p).marginTop)||0),'--hw':w,'--hh':H,'--hg':gap,'--hr':Math.min(pp?140:170,Math.floor((H-gap*(n-1))/n))};
+  p.classList.toggle('st',w<700); for(const k in v) p.style.setProperty(k,v[k].toFixed(1)+'px'); }
+const xwaOpen=()=>{ const b=document.querySelector('.page.on .xs[data-t=with] .xwa-b'); if(b&&!b.classList.contains('on')){ b.click(); const t=b.parentElement; t.scrollLeft=t.scrollWidth; } };   /* (old #go=<product>/act links) */
+{ const re=()=>document.querySelectorAll('.xwa-on').forEach(xwaFit); addEventListener('resize',()=>{ re(); setTimeout(re,250); setTimeout(re,900); }); }
 /* the pairings row fades only at an end with more chips to scroll (upright iPhone, html.pp .xw-pick above) */
 { const xwFade=t=>{ const m=t.scrollWidth-t.clientWidth, l=t.scrollLeft>2?'56px':'0px', r=t.scrollLeft<m-2?'56px':'0px';
     if(t.style.getPropertyValue('--xwL')!==l) t.style.setProperty('--xwL',l); if(t.style.getPropertyValue('--xwR')!==r) t.style.setProperty('--xwR',r); };
   document.addEventListener('scroll',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('xw-pick')) xwFade(t); },{capture:true,passive:true});
   new MutationObserver(ms=>ms.forEach(m=>{ const t=m.target.dataset.vis==='1'&&m.target.querySelector(':scope>.xw-pick'); if(t) xwFade(t); })).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['data-vis']});
   addEventListener('resize',()=>requestAnimationFrame(()=>document.querySelectorAll('.xw-pick').forEach(xwFade))); }
+/* one smart action (when -> what happens, with its switch): in Highlights (hlaJs) or in Works With (xwaOn) */
+const xaRow=([c,w,th],i)=>`<button type="button" class="hla-r" data-xa aria-pressed="true" style="--i:${i}">${XI(XCAT[c][1],30)}<span><small>When</small><b>${w}</b></span><u>${XARR}</u><span class="t"><small>${XCAT[c][0]}</small><b>${th}</b></span><i></i></button>`;
 function xsHTML(k,t){
-  if(t==='act'){ const L=XACT[k]||[];
-    return `<div class="xeb">Smart Actions</div><h2 class="xh">Set it once.<br><span>It just happens.</span></h2>
-     <div class="xa-list">`+L.map(([c,w,th],i)=>`<div class="xa" data-xa style="--d:${.12+i*.09}s"><div class="xa-ic">${XI(XCAT[c][1],26)}</div>
-      <div class="xa-col"><div class="xa-k">When</div><div class="xa-v">${w}</div></div><div class="xa-ar">${XARR}</div>
-      <div class="xa-col t"><div class="xa-k">${XCAT[c][0]}</div><div class="xa-v">${th}</div></div><div class="xa-tog"><i></i></div></div>`).join('')+`</div>
-     <div class="xa-foot">${XI('<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',20)}<span>Tap any action to switch it. Build your own in the <b>Vivint app › Smart Actions</b>.</span></div>`; }
-  if(t==='with'){ const L=[XWITH[k]||['hub',[]]].concat(XW2[k]||[]);
+  if(t==='with'){ const L=[XWITH[k]||['hub',[]]].concat(XW2[k]||[]), sa=!XHLA[k]&&XACT[k];   /* (no Highlights to hold its Smart Actions: they are the last pill here) */
     return `<div class="xeb">Works With</div><h2 class="xh">Better<br><span>together.</span></h2>
-     <div class="xw-pick">`+L.map(([p],i)=>`<button class="${i?'':'on'}" data-xw="${i}"><img src="${XIMG(p)}" alt=""><span>${XSHORT[p]||XNAME[p]}</span></button>`).join('')+`</div>
+     <div class="xw-pick">`+L.map(([p],i)=>`<button class="${i?'':'on'}" data-xw="${i}"><img src="${XIMG(p)}" alt=""><span>${XSHORT[p]||XNAME[p]}</span></button>`).join('')+(sa?`<button class="xwa-b" data-xw="sa"><i>${XI('<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',24)}</i><span>Smart Actions</span></button>`:'')+`</div>
      <div class="xw-stage"><div class="xw-p a"><img src="${XIMG(k)}" alt=""><div class="nm"><small>This product</small>${XNAME[k]}</div></div>
       <div class="xw-link"><i></i></div><div class="xw-plus">${XI('<path d="M12 5v14M5 12h14"/>',26)}</div>`+
       L.map(([p],i)=>`<div class="xw-p b${i?'':' on'}" data-i="${i}" ${XGO(p)} style="cursor:pointer"><img src="${XIMG(p)}" alt=""><div class="nm"><small>Pairs with</small>${XNAME[p]}</div></div>`).join('')+`</div>`+
      L.map(([p,why],i)=>`<div class="xw-why${i?'':' on'}" data-i="${i}">`+why.map((w,j)=>`<div style="--d:${.55+j*.1}s;--j:${j}">${XCHK}<span>${w}</span></div>`).join('')+`</div>`).join('')+
      `<div class="xw-foot">${XI('<path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/>',20)}<span><b>One system. One app.</b> Every Vivint device works together.</span></div>`+
-     L.map(([p],i)=>`<button class="xw-go${i?'':' on'}" data-i="${i}" ${XGO(p)}>View ${XNAME[p]}${XI('<path d="M9 5l7 7-7 7"/>',20)}</button>`).join(''); }
+     L.map(([p],i)=>`<button class="xw-go${i?'':' on'}" data-i="${i}" ${XGO(p)}>View ${XNAME[p]}${XI('<path d="M9 5l7 7-7 7"/>',20)}</button>`).join('')+
+     (sa?`<div class="hla xwa">${sa.map(xaRow).join('')}</div><div class="xw-foot xwa-foot">${XI('<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',20)}<span>Tap any action to switch it. Build your own in the <b>Vivint app › Smart Actions</b>.</span></div>`:''); }
   if(t==='faq'){ const L=XFAQ[k]||[];
     return `<div class="xeb">FAQs</div><h2 class="xh">Questions,<br><span>answered.</span></h2>
      <div class="xf-src">${XI('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',18)}Based on vivint.com</div>
      <div class="xf-list">`+L.map(([q,a],i)=>`<div class="xf${i?'':' on'}" style="--d:${.1+i*.07}s"><div class="xf-q" data-xf><span>${q}</span><i>${XI('<path d="M12 6v12M6 12h12"/>',18)}</i></div><div class="xf-a"><p>${a}</p></div></div>`).join('')+`</div>`; }
   return ''; }
-const XS_TABS=['act','with','faq'];
-/* Products with a Highlights section: their Smart Actions are a tile in it (hlaJs, Ethan 2026-12-28), not a section of their own */
-const XHLA={ocp:'feat',dbcp:'feat',icp:'feat',therm:'feat',lock:'lock',garage:'garage'}, xsTabs=k=>XHLA[k]?XS_TABS.filter(t=>t!=='act'):XS_TABS;
+const XS_TABS=['with','faq'];
+/* Smart Actions are no section of their own (Ethan 2026-12-28): a tile in Highlights on these products (hlaJs), the last pill of Works With on the others */
+const XHLA={ocp:'feat',dbcp:'feat',icp:'feat',therm:'feat',lock:'lock',garage:'garage'};
 
 /* Outdoor Camera: Spotlight is implied, lead with the Smart Plug */
 if(XWITH.ocp&&XWITH.ocp[0]==='ocspot'&&XW2.ocp.length) XWITH.ocp=XW2.ocp.shift();
@@ -4794,9 +4800,9 @@ XW2.smokeco=XW2.smokeco.filter(x=>x[0]!=='icp');
 const xsSec=(k,t,cls)=>`<div class="${cls} xs" data-t="${t}" data-vis="0">${xsHTML(k,t)}</div>`;
 /* the three big product pages: add the sections just before Videos */
 [['#ocScroll','ocp'],['#dbScroll','dbcp'],['#hbScroll','hub']].forEach(([q,k])=>{ const box=$(q), v=box&&box.querySelector(':scope>[data-t=videos]');
-  if(v) v.insertAdjacentHTML('beforebegin',xsTabs(k).map(t=>xsSec(k,t,'otab')).join('')); });
+  if(v) v.insertAdjacentHTML('beforebegin',XS_TABS.map(t=>xsSec(k,t,'otab')).join('')); });
 /* generic product pages: add the three tabs before Videos (or at the end) */
-Object.entries(PRB).forEach(([k,set])=>{ if(set.some(x=>x[0]==='act')) return; const i=set.findIndex(x=>x[0]==='play'); set.splice(i<0?set.length:i,0,...xsTabs(k).map(t=>[t,'i_hero'])); });
+Object.entries(PRB).forEach(([k,set])=>{ if(set.some(x=>x[0]==='with')) return; const i=set.findIndex(x=>x[0]==='play'); set.splice(i<0?set.length:i,0,...XS_TABS.map(t=>[t,'i_hero'])); });
 /* tap a smart action to flip it; tap a question to open it */
 document.addEventListener('click',e=>{ const a=e.target.closest('[data-xa]'); if(a){ a.classList.add('tapped'); a.classList.toggle('off'); return; }
   const q=e.target.closest('[data-xf]'); if(q){ const f=q.parentElement, open=!f.classList.contains('on'); f.parentElement.querySelectorAll('.xf.on').forEach(x=>x.classList.remove('on')); f.classList.toggle('on',open); } });
@@ -5081,7 +5087,7 @@ const THI=k=>`assets/th/${k}.webp?v=93`;
    `<div class="thm" data-k="only"><img src="assets/th/only2.webp?v=210" alt="" style="left:0;top:40px;width:700px;height:401px"><div class="thm-pts row" style="left:0;top:470px;width:700px">${[['sensors','Uses occupancy, sensor and system data'],['smart','Responds to what’s actually happening'],['save','Saves more than a standalone thermostat*']].map(([i,t])=>`<p>${SVGI(i,22)}<span>${t}</span></p>`).join('')}</div><div class="thm-fn" style="top:600px;text-align:left">*2025 year-long study of 50,000 Vivint households.</div></div>`+
    `</div></div>`+
   `<div class="otab th" data-t="specs"><div class="strip"></div>${FSP(578,869,220,60)}<div class="hl"></div></div>`+
-  xsTabs('therm').map(t=>xsSec('therm',t,'otab')).join('')+
+  XS_TABS.map(t=>xsSec('therm',t,'otab')).join('')+
   `<div class="otab th xs xvid" data-t="videos" data-vis="0">${XVID('therm','Vivint Smart Thermostat','0:59')}</div>`;
   $$('#thScroll .xvid video').forEach(v=>{ v.__u=v.dataset.lsrc; });
   const thR=()=>{ const f=THF[TH.f]; $('#thfH').innerHTML=f[2]; $('#thfS').textContent=f[3];
@@ -8800,15 +8806,15 @@ setInterval(run,400);
 /* Smart Actions inside Highlights (Ethan 2026-12-28: it was a section of its own on every product). One more tile in the list; its actions
    (When -> what happens, with their switches) take the place of the phone and pictures. #hlaJs places the list (--hx/--hy/--hw/--hh). */
 .hla{position:absolute;z-index:7;left:var(--hx,452px);top:var(--hy,92px);width:var(--hw,880px);height:var(--hh,700px);display:flex;flex-direction:column;justify-content:center;gap:var(--hg,10px);opacity:0;visibility:hidden;pointer-events:none;margin:0!important}
-.hla-on>.hla{opacity:1;visibility:visible;pointer-events:auto}
+:is(.hla-on,.xwa-on)>.hla{opacity:1;visibility:visible;pointer-events:auto}
 .hla-on>:not(.hla):not(.dbm-col):not(.thc-col):not(.rb-col):not(.nxa):not(.hlbar){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 .hla-on>:not(.hla):not(.dbm-col):not(.thc-col):not(.rb-col):not(.nxa) *{visibility:hidden!important}
 #stage:not(#hl0):not(#hl1) .hla-on :is(.dbm-h,.rb-h,.thc-col>h2,.thc-col>.sub):not(.hla-h),#stage:not(#hl0):not(#hl1) :not(.hla-on)>:is(.dbm-col,.thc-col,.rb-col)>.hla-h{display:none!important}
 .hla-r{appearance:none;display:flex;align-items:center;gap:22px;width:100%;min-height:var(--hr,112px);margin:0;padding:14px 26px;border:0;border-radius:20px;background:rgba(255,255,255,.045);color:#fff;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .25s}
 .hla-r:active{background:rgba(255,255,255,.1)}
-.hla-on .hla-r{animation:hlaIn .5s cubic-bezier(.22,.9,.2,1) backwards;animation-delay:calc(var(--i)*60ms + 40ms)}
+:is(.hla-on,.xwa-on) .hla-r{animation:hlaIn .5s cubic-bezier(.22,.9,.2,1) backwards;animation-delay:calc(var(--i)*60ms + 40ms)}
 @keyframes hlaIn{from{opacity:0;transform:translateY(16px)}}
-@media (prefers-reduced-motion:reduce){.hla-on .hla-r{animation:none}}
+@media (prefers-reduced-motion:reduce){:is(.hla-on,.xwa-on) .hla-r{animation:none}}
 .hla-r>svg{flex:none;width:30px;height:30px;color:var(--vg);transition:color .3s}
 .hla-r>span{flex:1 1 0;min-width:0}.hla-r>span.t{flex:1.25 1 0}
 .hla-r small{display:block;margin-bottom:5px;font-size:14px;line-height:1.2;color:rgba(255,255,255,.5)}
@@ -8824,6 +8830,12 @@ setInterval(run,400);
 #stage:not(#hl0):not(#hl1) .hla-on :is(.dbm-list,#thfL,.rb-list) button:not(.hla-t) .lvi:not(.red){color:inherit!important}
 #stage:not(#hl0):not(#hl1) .hla-on #thfL button:not(.hla-t) *{color:inherit!important}
 #stage:not(#hl0):not(#hl1) .hla-on :is(.dbm-list,#thfL,.rb-list) button.hla-t{background:#1b2a26!important;color:var(--vg)!important;font-weight:500}
+/* the products without Highlights: the last pill of Works With */
+.xw-pick .xwa-b i{flex:none;width:46px;height:46px;border-radius:50%;background:#2c2c2e;display:grid;place-items:center}
+html.pp .xw-pick .xwa-b i{width:48px;height:48px}
+#stage:not(#hl0) .xwa-on>:is(.xw-stage,.xw-why,.xw-go,.xw-foot:not(.xwa-foot)),#stage:not(#hl0) .xs:not(.xwa-on)>.xwa-foot{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+#stage:not(#hl0) .xwa-on>.xw-stage *{visibility:hidden!important}
+.xwa{justify-content:flex-start}
 /* narrower screens: what happens goes under when */
 .hla.st .hla-r{display:grid;grid-template-columns:30px 1fr 56px;column-gap:20px;row-gap:4px;align-content:center;padding:10px 22px}
 .hla.st .hla-r>svg,.hla.st .hla-r>i{grid-row:1/3;align-self:center}.hla.st .hla-r>i{grid-column:3}
@@ -8858,13 +8870,12 @@ window.HLA=(()=>{
   const secOf=k=>k==='ocp'?$('#ocScroll>[data-t=feat]'):k==='dbcp'?$('#dbScroll>[data-t=feat]'):k==='therm'?$('#thScroll>[data-t=feat]'):PR.id===k?$('#prScroll>[data-t='+XHLA[k]+']'):null;
   const all=()=>Object.keys(XHLA).map(secOf).filter(Boolean);
   const colOf=s=>s.querySelector(':scope>:is(.dbm-col,.thc-col,.rb-col)');
-  const row=([c,w,th],i)=>`<button type="button" class="hla-r" data-xa aria-pressed="true" style="--i:${i}">${XI(XCAT[c][1],30)}<span><small>When</small><b>${w}</b></span><u>${XARR}</u><span class="t"><small>${XCAT[c][0]}</small><b>${th}</b></span><i></i></button>`;
   function ensure(k){ const s=secOf(k); if(!s||s.querySelector(':scope>.hla')) return s; const L=s.querySelector(LISTS), col=colOf(s); if(!L||!col||!XACT[k]) return null;
     L.insertAdjacentHTML('beforeend',`<button type="button" class="hla-t" aria-pressed="false">${XI(BOLT,28)}<span>Smart Actions</span></button>`);
     const H=col.querySelector(':scope>:is(.dbm-h,.rb-h,h2)'), sub=col.querySelector(':scope>.sub'), T='Set It Once. <br>It Just Happens.', P='Tap any action to switch it. Build your own in the Vivint app › Smart Actions.';
     const h=H.cloneNode(false); h.removeAttribute('id'); h.removeAttribute('data-i'); h.classList.remove('swap'); h.classList.add('hla-h'); h.innerHTML=sub?T:T+`<small>${P}</small>`; (sub||H).after(h);
     if(sub){ const p=sub.cloneNode(false); p.removeAttribute('id'); p.classList.add('hla-h'); p.textContent=P; h.after(p); }
-    s.insertAdjacentHTML('beforeend',`<div class="hla">${XACT[k].map(row).join('')}</div>`); return s; }
+    s.insertAdjacentHTML('beforeend',`<div class="hla">${XACT[k].map(xaRow).join('')}</div>`); return s; }
   /* where the actions go: right of the tiles, or (upright) between the heading and the tiles */
   function fit(s){ const p=s.querySelector(':scope>.hla'), L=s.querySelector(LISTS), h=[...s.querySelectorAll('.hla-h')].pop(), box=s.parentElement; if(!p||!L||!s.classList.contains('hla-on')) return;
     const sr=s.getBoundingClientRect(), k=sr.width/s.offsetWidth; if(!k) return; const lr=L.getBoundingClientRect(), hr=h.getBoundingClientRect(), br=box.getBoundingClientRect(), n=p.children.length, up=document.documentElement.matches('.pp,.ipp'), phl=!!s.closest('#stage.phl');

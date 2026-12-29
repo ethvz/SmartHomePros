@@ -4795,7 +4795,7 @@ def smart_actions_rows_hold_their_text(page):
     """Fast Pitch Smart Actions on a sideways iPhone: three-line rows touched the card's top and the lines between rows (nightly design sweep 2026-12-28)"""
     for go, box in (('hub/act', '#hbScroll'), ('motion/act', '#prScroll'), ('window/act', '#prScroll')):
         page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(4500)
-        r = page.evaluate("""b => { const l = [...document.querySelectorAll(b + ' .xa')]; if (!l.length) return 'no rows'; for (const x of l) for (const c of x.querySelectorAll('.xa-col')) if (c.offsetHeight > x.offsetHeight - 16) return c.innerText.replace(/\\n/g, ' ') + ' (' + c.offsetHeight + ' of ' + x.offsetHeight + ')'; return null; }""", box)
+        r = page.evaluate("""b => { const l = [...document.querySelectorAll(b + ' .xwa-on .hla-r')]; if (!l.length) return 'no rows'; for (const x of l) for (const c of x.querySelectorAll('span')) if (c.offsetHeight > x.offsetHeight - 6) return c.innerText.replace(/\\n/g, ' ') + ' (' + c.offsetHeight + ' of ' + x.offsetHeight + ')'; return null; }""", box)
         if r: return f'{go}: {r}'
 
 
@@ -4819,6 +4819,30 @@ def smart_actions_live_inside_highlights(page):
           const top = R(L).top; B[1].click(); await w(500); if (s.classList.contains('hla-on') || getComputedStyle(s.querySelector('.hla')).visibility !== 'hidden') return 'another tile leaves the actions open';
           if (!B[1].classList.contains('on') || heads().length !== 1 || heads()[0].matches('.hla-h')) return 'another tile does not bring its own highlight back'; if (Math.abs(R(L).top - top) > 1) return 'the tiles move'; return null; }""")
         if r: return k + ': ' + r
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape duo')
+def smart_actions_are_a_pill_in_works_with(page):
+    """Ethan 2026-12-28: products without Highlights show their Smart Actions as the last pill of Works With, not as a section. Old
+    #go=<product>/act links open it, the actions hold their text clear of the heading and pills, and another pill brings its pair back."""
+    for k in ('hub', 'motion', 'plug', 'smokeco', 'chime'):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=%s/act' % k, timeout=60000); page.wait_for_timeout(5000)
+        r = page.evaluate("""async () => { const w = t => new Promise(r => setTimeout(r, t)), pg = document.querySelector('.page.on'), R = e => e.getBoundingClientRect(), vis = e => getComputedStyle(e).visibility === 'visible';
+          if (pg.querySelector('[data-t=act]') || document.querySelector('#barRight :is([data-hbtab=act],[data-prtab=act])')) return 'Smart Actions is a section of its own again';
+          const s = pg.querySelector('.xs[data-t=with]'); if (!s || !s.classList.contains('xwa-on')) return 'an old Smart Actions link does not open them in Works With';
+          const P = [...s.querySelectorAll('.xw-pick button')], sa = P[P.length - 1], rows = [...s.querySelectorAll('.hla-r')], st = s.querySelector('.xw-stage'); if (!sa.matches('.xwa-b.on')) return 'its pill is not the lit last one';
+          const q = R(sa); if (q.left < 0 || q.right > innerWidth) return 'its pill is off the screen'; if (rows.length < 3) return 'only ' + rows.length + ' actions';
+          const pk = R(s.querySelector('.xw-pick')), g = document.createRange(); g.selectNodeContents(s.querySelector('.xh')); const h = g.getBoundingClientRect(), a = R(rows[0]), bar = R(document.getElementById('barRight'));
+          if (a.top < pk.bottom) return 'the actions sit on the pills'; if (h.bottom > a.top + 1 && h.right > a.left) return 'the actions sit on the heading'; if (h.right > pk.left && h.bottom > pk.top + 1 && pk.bottom > h.top) return 'the pills sit on the heading';
+          for (const e of rows) { const b = R(e); if (b.left < 0 || b.right > innerWidth || b.bottom > innerHeight) return 'an action runs off the screen'; if (e.scrollHeight > e.clientHeight + 1) return 'an action does not hold its text: ' + e.innerText;
+            if (b.right > bar.left && b.left < bar.right && b.bottom > bar.top + 1 && b.top < bar.bottom) return 'an action runs under the section menu'; }
+          if ([st, ...st.querySelectorAll('*'), ...s.querySelectorAll('.xw-go,.xw-why')].some(vis)) return 'the pairing still shows behind the actions';
+          rows[0].click(); if (!rows[0].classList.contains('off')) return 'a tap does not switch an action'; rows[0].click(); if (rows[0].classList.contains('off')) return 'a second tap does not switch it back';
+          const at = P.map(b => Math.round(b.offsetLeft) + ',' + b.offsetWidth).join(' '); P[1].click(); await w(700);
+          if (P.map(b => Math.round(b.offsetLeft) + ',' + b.offsetWidth).join(' ') !== at) return 'choosing a pill moves the pills'; if (rows.some(vis)) return 'another pill leaves the actions open'; if (!vis(st) || !s.querySelector('.xw-p.b.on')) return 'another pill does not bring its pair back'; return null; }""")
+        if r: return k + ': ' + r
+
+
 @guard('iphone duo-out')
 def section_pill_never_changes_size_while_scrolling(page):
     """Ethan 2026-12-28, closed Duo: on Compatibility the bottom pill's buttons jumped between four widths on every scroll, and myQ was cut
