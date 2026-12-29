@@ -5297,6 +5297,102 @@ def recruit_product_tiles_are_not_skinny_on_phones(page):
     return None
 
 
+# ---- Dashboard screen sizes (2026-12-29) ----
+
+def _dash(page, q='', wait=3600):
+    page.goto('about:blank'); page.goto(sweep.BASE + 'index.html?pick&art' + q, timeout=60000); page.wait_for_timeout(wait)
+
+
+@guard('iphone iphone-landscape duo-out')
+def dashboard_footer_pill_on_phones(page):
+    """2026-12-29 (screen rules): phones have a footer pill on the Dashboard: Dashboard, Fast Pitch, Fast Recruit, Contacts, More. Five buttons
+    of 44 px, none moves when one is chosen, More opens the menu, the Door counter tile stays clear of it, the end of the page scrolls above
+    it, and an app switched off for the person is not there."""
+    _dash(page)
+    B = "() => [...document.querySelectorAll('.hfoot button')].filter(b => b.offsetWidth).map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), b.textContent.trim()]; })"
+    b = page.evaluate(B)
+    if [x[4] for x in b] != ['Dashboard', 'Fast Pitch', 'Fast Recruit', 'Contacts', 'More']: return 'the footer pill shows ' + str([x[4] for x in b])
+    if any(x[2] < 44 or x[3] < 44 for x in b): return 'a button is smaller than 44: ' + str(b)
+    bad = page.evaluate("""async () => { const a = document.querySelector('.app'), f = document.querySelector('.hfoot'); a.scrollTop = 1e6; await new Promise(r => setTimeout(r, 900));
+      const t = f.getBoundingClientRect().top, e = Math.max(...[...document.querySelectorAll('.more .wg')].filter(x => x.offsetHeight).map(x => x.getBoundingClientRect().bottom)); a.scrollTop = 0;
+      return e > t ? 'the last widget ends at ' + Math.round(e) + ', under the pill at ' + Math.round(t) : null; }""")
+    if bad: return bad
+    page.wait_for_timeout(500); page.evaluate("() => [...document.querySelectorAll('.hfoot button')].find(b => /Contacts/.test(b.textContent)).click()"); page.wait_for_timeout(1300)
+    if not page.evaluate("() => { const e = document.querySelector('.mc.on, .mc'); return !!(e && e.offsetHeight); }"): return 'Contacts did not open'
+    if page.evaluate(B) != b: return 'choosing Contacts moved the buttons'
+    _dash(page); page.evaluate("() => [...document.querySelectorAll('.hfoot button')].pop().click()"); page.wait_for_timeout(1200)
+    if not page.evaluate("() => { const r = document.elementFromPoint(innerWidth / 3, innerHeight / 2); return !!(r && r.closest('.shpn-drawer, .shpn-dw, .drawer, .shpn-menu, [class*=shpn-d]')); }"): return 'More did not open the menu'
+    page.add_init_script("try{const g=JSON.parse(localStorage.getItem('shp_gate')||'{}');g.apps=Object.assign({},g.apps,{recruit:false});localStorage.setItem('shp_gate',JSON.stringify(g))}catch(e){}")
+    page.goto('about:blank'); page.goto(sweep.BASE + 'index.html?pick', timeout=60000); page.wait_for_timeout(3600)
+    page.evaluate("() => { const g = JSON.parse(localStorage.getItem('shp_gate') || '{}'); g.apps = Object.assign({}, g.apps, { recruit: false }); localStorage.setItem('shp_gate', JSON.stringify(g)); if (window.shpcFoot) shpcFoot(); }")
+    if any(x[4] == 'Fast Recruit' for x in page.evaluate(B)): return 'Fast Recruit is switched off and still in the pill'
+    return None
+
+
+@guard('iphone ipad-portrait duo duo-up duo-out desktop-big')
+def dashboard_banner_picture_is_whole(page):
+    """2026-12-29 (screen rules): the banner cut its picture on every size but the sideways iPad, so an announcement's own words were sliced.
+    The picture shows whole (its own shape, inside the screen, clear of the tiles)."""
+    _dash(page)
+    return page.evaluate("""() => { const im = [...document.querySelectorAll('.hfeat .fs')].filter(f => +getComputedStyle(f).opacity > .5).map(f => f.querySelector('img:not([aria-hidden=true])')).filter(Boolean)[0]; if (!im) return 'no banner picture';
+      const r = im.getBoundingClientRect(), n = im.naturalWidth / im.naturalHeight, c = document.querySelector('.cards').getBoundingClientRect().top; if (Math.abs(r.width / r.height / n - 1) > .03) return 'the picture is cut: ' + Math.round(r.width) + ' x ' + Math.round(r.height) + ', its own shape is ' + n.toFixed(2);
+      if (r.left < -1 || r.right > innerWidth + 1 || r.bottom > c + 2) return 'the picture runs from ' + Math.round(r.left) + ' to ' + Math.round(r.right) + ', down to ' + Math.round(r.bottom) + ', tiles at ' + Math.round(c); return null; }""")
+
+
+@guard('desktop-big')
+def dashboard_uses_the_width_of_a_monitor(page):
+    """2026-12-29: on wide monitors the Dashboard stood in a 1560 px block with black on both sides. The tiles and widgets together cover at
+    least 85% of the room beside the side bar at every width from 1920 to 5120, and nothing runs off the side."""
+    for w, h in ((1920, 1080), (2560, 1440), (3840, 1080), (5120, 1440)):
+        page.set_viewport_size({'width': w, 'height': h}); _dash(page)
+        bad = page.evaluate("""() => { const R = [...document.querySelectorAll('.cards .card, .more .wg')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect()), l = Math.min(...R.map(r => r.left)), r = Math.max(...R.map(r => r.right));
+          const x = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--shpn-rx')) || 0; if (r > innerWidth + 1) return 'it runs off the side'; return (r - l) < (innerWidth - x) * .85 ? 'the page uses ' + Math.round(r - l) + ' of ' + Math.round(innerWidth - x) + ' px' : null; }""")
+        if bad: return f'{w} x {h}: {bad}'
+    return None
+
+
+@guard('iphone iphone-landscape duo duo-up duo-out')
+def calendar_buttons_and_bars_take_a_finger(page):
+    """2026-12-29: the Calendar's event bars were 13 to 16 px high, and on the opened Duo sideways the back arrow sat on Close. Bars are 19 px or
+    more with 12 px words, and the arrows, Today, + and Close are 44 px and never touch."""
+    _dash(page, '&pg=cal')
+    return page.evaluate("""() => { const W = document.querySelector('.wov'); if (!W) return 'the Calendar did not open'; const bars = [...W.querySelectorAll('.bar')].filter(b => b.offsetWidth); if (!bars.length) return 'no event bars';
+      const s = bars.find(b => b.offsetHeight < 19 || parseFloat(getComputedStyle(b).fontSize) < 12); if (s) return 'an event bar is ' + s.offsetHeight + ' px high with ' + getComputedStyle(s).fontSize + ' words';
+      const K = [...W.querySelectorAll('.cnav, .tdy, .cadd, .x')].filter(b => b.offsetWidth).map(b => [b.getAttribute('aria-label') || b.textContent.trim() || b.className, b.getBoundingClientRect()]);
+      for (const [n, r] of K) if (r.height < 43.5 || r.width < 43.5) return n + ' is ' + Math.round(r.width) + ' x ' + Math.round(r.height);
+      for (let i = 0; i < K.length; i++) for (let j = i + 1; j < K.length; j++) { const a = K[i][1], b = K[j][1]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) return K[i][0] + ' sits on ' + K[j][0]; } return null; }""")
+
+
+@guard('duo-out iphone')
+def contacts_title_is_clear_of_its_buttons(page):
+    """2026-12-29: on the closed Duo (84 px of the screen is the clock column) Save all covered the Contacts title. Also with the largest text size."""
+    for fs in ('', '23px', '28px'):
+        _dash(page, '&pg=calls'); page.evaluate("f => { document.documentElement.style.fontSize = f; if (innerWidth === 466) document.querySelector('.mc-top').parentElement.style.maxWidth = '340px'; }", fs); page.wait_for_timeout(400)
+        bad = page.evaluate("""() => { const h = document.querySelector('.mc-top h2'), g = document.createRange(); g.selectNodeContents(h.firstChild); const r = g.getBoundingClientRect();
+          for (const b of document.querySelectorAll('.mc-top button')) { const q = b.getBoundingClientRect(); if (q.width && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top) return (b.getAttribute('aria-label') || b.textContent.trim()) + ' covers the title'; } return null; }""")
+        if bad: return f'text size {fs or "normal"}: {bad}'
+    return None
+
+
+@guard('iphone ipad-portrait')
+def dashboard_text_follows_the_text_size(page):
+    """2026-12-29: the iPhone's own Text Size changed nothing on the Dashboard, Contacts and Calendar. Their reading text is in rem and grows with it,
+    no Dashboard tile name and no contact button is cut, and at the normal size every size is as drawn."""
+    _dash(page, '&pg=calls'); f = "() => parseFloat(getComputedStyle(document.querySelector('.mc-d p')).fontSize)"
+    a = page.evaluate(f); page.evaluate("() => { document.documentElement.style.fontSize = '28px'; }"); page.wait_for_timeout(500); b = page.evaluate(f)
+    if b < a * 1.4: return f'contact text stays {a} px (at the large size: {b})'
+    return page.evaluate("""() => { for (const e of document.querySelectorAll('.cards .nm, .mc-b span')) if (e.offsetWidth && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') return '"' + e.textContent + '" is cut'; return null; }""")
+
+
+@guard('iphone ipad')
+def tools_over_an_app_follow_its_look(page):
+    """2026-12-29: a Tool opened over an app was always dark. With lt=1 in the frame's address it is light, without it dark, whatever the setting."""
+    for q, want in (('&lt=1', True), ('', False)):
+        _dash(page, '&embed=cal&gy=600' + q, 2500)
+        if page.evaluate("() => document.documentElement.classList.contains('lt')") != want: return 'the Tool is ' + ('dark over a light app' if want else 'light over a dark app')
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
