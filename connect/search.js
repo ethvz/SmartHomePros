@@ -94,6 +94,7 @@
      (after the panel is up, so opening never waits for it) */
   function sig() { try { return JSON.stringify([window.__shpSearch ? __shpSearch() : 0, window.shpcContacts && shpcContacts.list ? shpcContacts.list() : 0, window.SHPData && SHPData.me && SHPData.me() ? SHPData.me().access : 0]); } catch (e) { return ''; } }
   function fresh() { if (!JS || sig() === SIG) return; build(JS); if (ov.classList.contains('on')) draw(); }
+  addEventListener('shp:cc', function () { if (ov.classList.contains('on')) fresh(); });   /* (the teams arrive from the account a moment after the page, connect/contacts.js) */
   function load() {
     if (loading) return loading;
     loading = fetch('connect/search.json?v=3').then(function (r) { return r.json(); }).catch(function () { return { items: [] }; }).then(function (j) { JS = j; build(j); });

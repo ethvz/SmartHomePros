@@ -332,8 +332,13 @@
       if (o) { o.data = a.data; o.ord = a.ord; o.updated_at = new Date().toISOString(); } else { o = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), sec: a.sec, kind: a.kind, data: a.data, ord: a.ord, updated_at: new Date().toISOString() }; l.push(o); }
       put('resl', l); return Promise.resolve(o); },
     resDel: function (id) { put('resl', (get('resl', null) || get('res', [])).filter(function (x) { return x.id !== id; })); return Promise.resolve(); },
-    /* Contacts > Corporate edits (this device only without a server): [{ id, data, ord, hidden }] */
-    ccList: function () { return Promise.resolve(get('ccl', [])); },
+    /* Contacts > Corporate without a server: the teams come from a file beside the page with this device's edits ('ccl':
+       [{ id, data, ord, hidden }]) laid over them. The private claude.ai copy reads the list tools/artifact-sync.sh puts beside it
+       (connect/res/contacts.json); anywhere else (local testing) it is the placeholder list connect/contacts-sample.json. */
+    ccList: function () { var f = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); };
+      return (/(^|\.)claudeusercontent\.com$/.test(location.hostname) ? f('connect/res/contacts.json') : Promise.reject(0)).then(null, function () { return f('connect/contacts-sample.json'); })
+        .then(function (b) { return Array.isArray(b) ? b : []; }, function () { return []; }).then(function (b) { var by = {}, out = b.slice(); out.forEach(function (x, i) { by[x.id] = i; });
+          get('ccl', []).forEach(function (x) { if (x.id in by) { var o = out[by[x.id]]; out[by[x.id]] = Object.assign({}, x, { data: x.data && x.data.n ? x.data : o.data }); } else out.push(x); }); return out; }); },
     ccSave: function (rows) { var l = get('ccl', []), by = {}; l.forEach(function (x) { by[x.id] = x; });
       rows.forEach(function (r) { by[r.id] = { id: r.id, data: r.data, ord: r.ord, hidden: !!r.hidden, deleted_at: by[r.id] ? by[r.id].deleted_at || null : null, updated_at: new Date().toISOString() }; });
       put('ccl', Object.keys(by).map(function (k) { return by[k]; })); return Promise.resolve(); },
@@ -504,7 +509,7 @@
       }
       return SB.me();
     },
-    signOut: function () { var s = get('sb', null); put('sb', null); put('mecache', null); put('av', null); put('sync_people', null); if (s) SB.auth('logout', null, 'POST', s.at).catch(function () {}); return Promise.resolve(); },
+    signOut: function () { var s = get('sb', null); put('sb', null); put('mecache', null); put('av', null); put('sync_people', null); put('cc', null); put('sync_cc', null); try { if (window.SHPPrivate) SHPPrivate.clear(); } catch (e) {} if (s) SB.auth('logout', null, 'POST', s.at).catch(function () {}); return Promise.resolve(); },
     /* email check at sign-up: the 6-digit code from the email (works in the Home Screen app, where a link would open Safari) */
     verify: function (email, code) {
       var b = function (t) { return SB.auth('verify', { type: t, email: cleanEmail(email), token: String(code || '').replace(/\D/g, '') }); };
@@ -574,9 +579,9 @@
       return SB.rest('resources', { method: 'POST', body: { sec: a.sec, kind: a.kind, data: a.data, ord: a.ord }, prefer: 'return=representation' }).then(function (r) { return r && r[0]; }, miss); },
     resDel: function (id) { return SB.rest('resources?id=eq.' + encodeURIComponent(id), { method: 'DELETE', prefer: 'return=representation' }).then(function (r) { if (Array.isArray(r) && !r.length) throw err('Only admins can edit Resources'); }); },
     /* Contacts > Corporate (corp_contacts, supabase/corp-contacts.sql): everyone signed in reads, ccedit (admins and owners) writes.
-       null = no table yet or no connection (the sheet keeps this device's last copy, then the built-in list) */
-    ccList: function () { var q = function (c) { return SB.rest('corp_contacts?select=id,data,ord,hidden,updated_at' + c + '&order=ord.asc&limit=1000').then(function (r) { return r || []; }); };
-      return q(',deleted_at').then(null, function () { return q('').then(null, function () { return null; }); }); },   /* (before recently-deleted.sql: no deleted_at yet) */
+       null = no connection (the sheet keeps this device's last copy). The whole corporate list lives here: the app carries none. */
+    ccList: function () { return SB.sync('cc', '1', 'corp_contacts?select=id,data,ord,hidden,updated_at,deleted_at', '&order=ord.asc&limit=1000', function (r) { return r.id; }, function (a, b) { return a.ord - b.ord; })
+      .then(function (r) { return r || []; }, function () { return null; }); },   /* (only the rows changed since the last read come down: SB.sync) */
     /* Recently deleted (supabase/recently-deleted.sql): rpc shp_trash moves a row there (on) or back; null = not allowed */
     trash: function (t, id, on) { return SB.rest('rpc/shp_trash', { method: 'POST', body: { p_t: t, p_id: String(id), p_on: !!on } }).then(function (r) { if (r == null) throw err(on ? 'You can’t delete that one' : 'You can’t restore that one'); return r; },
       function (e) { if (/shp_trash|PGRST202|404/i.test(e.message)) throw err('Recently deleted needs the latest database update (recently-deleted.sql).'); throw e; }); },

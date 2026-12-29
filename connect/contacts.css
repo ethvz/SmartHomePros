@@ -122,7 +122,8 @@
 .mc-a small { font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.5); }
 .mc-a.k-t small::after { content: ' only'; }
 .mc-a b { font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mc-no { margin: 40px 0; text-align: center; font-size: 17px; color: rgba(255,255,255,.5); }
+.mc-no, .mc-wait { margin: 40px 0; text-align: center; font-size: 17px; color: rgba(255,255,255,.5); }
+.mc-wait { grid-column: 1 / -1; }
 .mc-ft { margin: 18px 4px 0; text-align: center; font-size: 13px; color: rgba(255,255,255,.5); }
 
 @media (prefers-reduced-motion: reduce) {

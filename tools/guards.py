@@ -1395,6 +1395,69 @@ def desktop_wheel_scrolls_wherever_the_mouse_is(page):
     return None
 
 
+@guard('desktop')
+def mouse_wheel_scrolls_over_buttons_on_devices_that_report_touch(page):
+    """2026-12-28: "on the iPad ... the scroll wheel on my mouse doesn't work if the mouse pointer is on top of a clickable object".
+    The Dec 17 wheel fix switched itself off on anything that reports a touch screen: an iPad with a mouse, and every iPad, iPhone
+    and Duo size in the Design Hub's demo (it tells the app it has 5 touch points). And even on a Mac the wheel did nothing over the
+    side bar (it stands beside the page) or the Dashboard's header (pinned to the screen). On a device that reports touch, at iPad
+    size, the wheel over a tile, a header button, the side bar and both apps' section menus must move the page; a pop-up that covers
+    the page must still keep it still; and after a finger touches, no box may keep the mouse's mark (finger scrolling as before)."""
+    page.add_init_script("Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, get: () => 5 })")
+    page.set_viewport_size({'width': 1180, 'height': 820})
+    def still(sel):   # (a page gliding to its next section takes a moment to stop, and turns of the wheel in its last moments are not counted)
+        last = None
+        for _ in range(16):
+            v = page.evaluate("s => document.querySelector(s).scrollTop", sel)
+            if v == last: return v
+            last = v; page.wait_for_timeout(400)
+        return last
+    def roll(sel, x, y, notches=3):
+        page.mouse.move(x - 4, y); page.mouse.move(x, y)
+        y0 = still(sel)
+        for _ in range(notches): page.mouse.wheel(0, 100); page.wait_for_timeout(60)
+        page.wait_for_timeout(1100)
+        return still(sel) - y0
+    def mid(sel):
+        return page.evaluate("s => { const e = [...document.querySelectorAll(s)].find(e => { const r = e.getBoundingClientRect(); if (r.width < 8 || r.top < 0 || r.bottom > innerHeight) return false; const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return t && e.contains(t); }); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }", sel)
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(5000)
+    if not page.evaluate("() => navigator.maxTouchPoints === 5"): return 'the check could not make the device report touch'
+    page.evaluate("() => { const x = document.querySelector('.pz-sh.on .x'); if (x) x.click(); }"); page.wait_for_timeout(700)
+    for sel, what in (('.cards .card.pitch', 'the Fast Pitch tile'), ('header.brand .news .sc', 'a story button in the header'), ('.shpn-rail .shpn-ra', 'a side bar button')):
+        xy = mid(sel)
+        if not xy: return 'Dashboard: no ' + what
+        if roll('main.app', xy[0], xy[1]) < 50: return 'Dashboard: the wheel over %s did not scroll the page' % what
+        page.evaluate("() => { const e = document.querySelector('main.app'); e.style.scrollBehavior = 'auto'; e.scrollTop = 0; e.style.scrollBehavior = ''; }"); page.wait_for_timeout(500)
+    # a pop-up that covers the page keeps the page behind it still
+    page.evaluate("() => { const d = document.createElement('div'); d.id = 'gwcover'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.4)'; document.body.appendChild(d); }")
+    if abs(roll('main.app', 700, 420)) > 5: return 'Dashboard: the wheel over a pop-up that covers the page scrolled the page behind it'
+    page.evaluate("() => document.getElementById('gwcover').remove()")
+    # a finger: the mouse's marks come off, and the mouseover a tap sends makes none
+    xy = mid('.cards .card.pitch'); page.mouse.move(xy[0] - 4, xy[1]); page.mouse.move(xy[0], xy[1]); page.wait_for_timeout(100)
+    if not page.evaluate("() => document.querySelectorAll('.shpwh').length"): return 'Dashboard: nothing under the mouse was marked to let the wheel through'
+    left = page.evaluate("""() => { const c = document.querySelector('.cards .card.pitch'), o = { bubbles: true, pointerType: 'touch', pointerId: 7 };
+      c.dispatchEvent(new PointerEvent('pointerover', o)); c.dispatchEvent(new PointerEvent('pointerdown', o)); c.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      return document.querySelectorAll('.shpwh').length; }""")
+    if left: return 'after a finger touched, %d boxes still carry the mouse wheel mark (finger scrolling must stay as it was)' % left
+    pitch(page, 'monitoring', 5000)
+    xy = mid('#barRight .bbtn')
+    if not xy: return 'Fast Pitch Monitoring has no section menu'
+    if roll('#monScroll', xy[0], xy[1]) < 300: return 'Fast Pitch Monitoring: a few wheel notches over the section menu did not move to the next section'
+    xy = mid('.shpn-rail .shpn-ra')
+    for i in (2, 3, 4):
+        if not xy or roll('#monScroll', xy[0], xy[1]) < 300: return 'Fast Pitch Monitoring: a few wheel notches over the side bar did not move on from section %d' % i
+    page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(5000)
+    sc = "[...document.querySelectorAll('.board .fx-full')].find(e => getComputedStyle(e).overflowY === 'auto' && e.scrollHeight > e.clientHeight + 100 && e.getBoundingClientRect().width > 0)"
+    page.evaluate("() => { window.__wsc = " + sc + "; if (window.__wsc) window.__wsc.id = window.__wsc.id || 'wsc'; }")
+    if not page.evaluate("() => !!window.__wsc"): return 'Fast Recruit Why Vivint has no scrolling page'
+    sid = '#' + page.evaluate("() => __wsc.id")
+    for sel, what in (('.board nav a[href^="#sec-"]', 'the section menu'), ('.shpn-rail .shpn-ra', 'the side bar')):
+        xy = mid(sel)
+        if not xy: return 'Fast Recruit: no ' + what
+        if roll(sid, xy[0], xy[1]) < 50: return 'Fast Recruit: the wheel over %s did not scroll the page' % what
+    return None
+
+
 @guard('desktop desktop-big')
 def recruit_hover_keeps_menu_dots_on_the_line_and_titles_boxless(page):
     """2026-12-17: on a Mac with a mouse, hovering a Fast Recruit section menu row moved its dot off the line: the row grew around
@@ -1737,6 +1800,18 @@ def recruit_section_previews_show_on_every_other_row(page):
       return dw(a) > Math.min(...[...a.parentElement.children].filter(y => y !== a && y.tagName === 'A' && y.getBoundingClientRect().width).map(dw)) * 1.25; }""", rows[3])
     if here is False and not page.evaluate(ON): return 'a scroll hid the preview and a mouse move on the row did not bring it back'
     return None
+
+
+@guard('desktop')
+def command_k_finds_the_corporate_teams(page):
+    """2026-12-28: the corporate teams left the app's files for the account, and Command K still looked for the file, so it found none of
+    them. It reads the list Contacts keeps on this device, also when that list arrives after the first search."""
+    mine(page, js="SHPBackend.ccList = function () { return new Promise(r => setTimeout(() => r([{ id: 'x-guard', data: { n: 'Guard Team Nine', d: 'Words', p: '', c: ['8005550123'], t: [], e: [], w: '', s: 0 }, ord: 1, hidden: false }]), 9000)); };", wait=4000)
+    ask = "() => { const i = document.querySelector('.shpd-find input'); i.value = 'guard team'; i.dispatchEvent(new Event('input', { bubbles: true })); }"; seen = "() => document.querySelector('.shpd-find').innerText.includes('Guard Team Nine')"
+    page.click('.shpd [data-a="find"]'); page.wait_for_timeout(500); page.evaluate(ask); page.wait_for_timeout(700)
+    page.keyboard.press('Escape'); page.wait_for_timeout(12000)
+    page.click('.shpd [data-a="find"]'); page.wait_for_timeout(500); page.evaluate(ask); page.wait_for_timeout(1200)
+    return None if page.evaluate(seen) else 'Command K does not find a corporate team'
 
 
 @guard('desktop')
@@ -4972,6 +5047,73 @@ def choosing_in_a_menu_never_moves_its_buttons(page):
             m = page.evaluate(run, [name, items, menu, 650])
             if m: return m
         for _ in range(3): page.keyboard.press('Escape'); page.wait_for_timeout(350)
+
+
+@guard('ipad')
+def contacts_and_pay_scale_pages_come_from_the_account(page):
+    """Ethan, Dec 28 2026: "everything on the app requires a sign-in". The corporate contacts and Fast Recruit's pay scale pages were
+    plain files of the app. Now the app carries neither: the teams are rows of the account (corp_contacts), read after sign-in and kept
+    on the device, and the pay scale pages come from the account's private store (nav/shpnav.js SHPPrivate), once per device. Signed
+    out there is nothing to show and nothing is asked for."""
+    import json, base64, re as _re
+    root = sweep.ROOT
+    for f in ('connect/contacts.json', 'connect/vcf', 'tools/vcf.py'):
+        if (root / f).exists(): return f + ' is among the app\'s files again'
+    if list((root / 'recruit').glob('ps-20*')): return 'a pay scale page is among Fast Recruit\'s files again'
+    for f in ('connect/contacts.js', 'index.html', 'connect/search.js', 'sw.js', 'recruit/sw.js'):
+        t = (root / f).read_text(encoding='utf-8')
+        if f in ('connect/contacts.js', 'connect/search.js') and _re.search(r'["\']\d{10}["\']', t): return f + ' carries phone numbers again'
+        if _re.search(r'\b(tel|sms): \'\d{10}\'', t): return f + ' carries phone numbers again'
+        if 'connect/vcf/' in t or 'ps-20' in t: return f + ' still points at a file that is not there'
+    me = '11111111-1111-4111-8111-111111111111'
+    jwt = 'x.' + base64.urlsafe_b64encode(json.dumps({'sub': me}).encode()).decode().rstrip('=') + '.y'
+    rows = [{'id': '1stop', 'data': {'n': 'Guard Team One', 'c': ['8015550141'], 't': ['8015550142'], 'e': ['one@example.com'], 'p': '1, 3, 1'}, 'ord': 0, 'hidden': False, 'updated_at': '2026-12-28T00:00:00+00:00', 'deleted_at': None},
+            {'id': 'x-two', 'data': {'n': 'Guard Team Two', 'c': ['8015550143'], 't': [], 'e': []}, 'ord': 1, 'hidden': False, 'updated_at': '2026-12-28T00:00:01+00:00', 'deleted_at': None}]
+    seen = {'cc': 0, 'file': 0, 'anon': 0}
+    def fake(r):
+        u = r.request.url; hd = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': '*'}
+        if r.request.method == 'OPTIONS': return r.fulfill(status=200, headers=hd)
+        auth = r.request.headers.get('authorization', '')
+        if '/storage/v1/object/' in u:
+            if '/object/authenticated/private/recruit/' not in u or jwt not in auth: seen['anon'] += 1; return r.fulfill(status=400, headers=hd, body='{}')
+            seen['file'] += 1; return r.fulfill(status=200, headers=hd, content_type='image/jpeg', body=b'\xff\xd8guard-page')
+        if '/rest/v1/corp_contacts' in u:
+            if jwt not in auth: seen['anon'] += 1; return r.fulfill(status=401, headers=hd, body='{}')
+            if r.request.method == 'HEAD': return r.fulfill(status=200, headers=dict(hd, **{'content-range': '0-1/2'}))
+            seen['cc'] += 1; return r.fulfill(status=200, headers=hd, content_type='application/json', body='[]' if 'updated_at=gt.' in u else json.dumps(rows))
+        if '/auth/v1/' in u: return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps({'access_token': jwt, 'refresh_token': 'r', 'expires_in': 3600, 'user': {'id': me}}))
+        if '/rest/v1/profiles' in u:
+            return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps([{'id': me, 'name': 'Test Rep', 'email': 'rep@vivint.com', 'division': 'evolution', 'role': 'rep', 'badge': 'A12345',
+                'disabled': False, 'apps': {}, 'watch': [], 'avatar_v': None, 'phone': '8015550123'}]))
+        return r.fulfill(status=200, headers=hd, content_type='application/json', body='true' if '/rpc/' in u else '[]')
+    page.context.route('https://*.supabase.co/**', fake)
+    sess = "() => { localStorage.clear(); localStorage.setItem('shpd_sb', JSON.stringify({ at: '%s', rt: 'r', exp: Date.now() + 3600e3, uid: '%s' })); }" % (jwt, me)
+    page.goto(sweep.BASE + 'index.html?pick'); page.wait_for_timeout(300); page.evaluate(sess)
+    page.goto(sweep.BASE + 'index.html?pick'); page.wait_for_timeout(7000)
+    st = page.evaluate("""async () => {
+      const cc = JSON.parse(localStorage.getItem('shpd_cc') || 'null');
+      if (!cc || cc.length !== 2) return 'the teams did not come down after sign-in (kept on the device: ' + (cc ? cc.length : 'none') + ')';
+      const w = document.querySelector('.calls a[href^="tel:"]'); if (!w || w.getAttribute('href') !== 'tel:+18015550141') return 'Who to call does not use the number from the account (' + (w && w.getAttribute('href')) + ')';
+      shpcContacts.open(); await new Promise(r => setTimeout(r, 900));
+      const n = [...document.querySelectorAll('.mc-c h3 span')].map(e => e.textContent);
+      if (n.join('|') !== 'Guard Team One|Guard Team Two') return 'Contacts shows ' + (n.join(', ') || 'no teams') + ', not the account\\'s two';
+      const a = await SHPPrivate.get('recruit/guard-page.jpg'), b = await SHPPrivate.get('recruit/guard-page.jpg');
+      if (!a || a.size !== 12 || !b || b.size !== 12) return 'a signed-in person does not get the private file';
+      return null; }""")
+    if st: return st
+    if seen['file'] != 1: return 'the private file was downloaded %d times for two reads: it must be kept on the device after the first' % seen['file']
+    if seen['anon']: return 'the account was asked for private things without the sign-in'
+    # signed out: nothing kept, nothing asked for, nothing shown
+    seen['cc'] = seen['file'] = 0
+    page.evaluate("() => SHPData.signOut()"); page.wait_for_timeout(600)
+    left = page.evaluate("async () => { const k = ['shpd_cc', 'shpd_sync_cc'].filter(x => localStorage.getItem(x)); let c = false; try { c = await caches.has('shp-private-1'); } catch (e) {} return k.concat(c ? ['saved private files'] : []).join(', '); }")
+    if left: return 'signing out leaves on the device: ' + left
+    page.goto(sweep.BASE + 'index.html?pick'); page.wait_for_timeout(4000)
+    st = page.evaluate("""async () => { const f = await SHPPrivate.get('recruit/guard-page.jpg'); if (f) return 'signed out, the private file still opens';
+      if (document.querySelector('.calls a[href^="tel:"], .calls a[href^="mailto:"]')) return 'signed out, Who to call still shows numbers';
+      return window.shpcContacts && shpcContacts.teams().length ? 'signed out, Contacts still has teams' : null; }""")
+    if st: return st
+    if seen['file'] or seen['cc'] or seen['anon']: return 'signed out, the app still asks the account for private things'
     return None
 
 

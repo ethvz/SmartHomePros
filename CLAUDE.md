@@ -253,11 +253,17 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   pg_cron `shp-wn-digest` calls shp-push `{t:'w'}` every 30 min, which reads the live `connect/whatsnew.js` as data (`wnlist.ts`, keep that
   file plain data) and asks rpc `shp_wn_digest`. Settings > What's new > Morning summary (`shpc_wnpush` '0' = off, follows the account).
   Its tap opens the one entry's place or Notifications > What's new (`shp:wn`). Tests: `node tools/tests/webpush_test.mjs`, `push_fn_test.mjs`.
-- Contacts (Tool): `connect/contacts.js` + `contacts.css` (`window.shpcContacts`). Corporate = the built-in list (`connect/contacts.json` -> `tools/vcf.py`)
-  with admins' changes laid over it from Supabase `corp_contacts` (`supabase/corp-contacts.sql`, `SHPData.corpContacts` / `ccSave`, cached in `shpd_cc`):
-  admins (FEATS `ccedit`) tap Edit to drag teams into the shared order, hide one from everyone else (data.x, the eye), and edit, add or remove a team; a changed team's Save card is made in the
-  page (`vcard()`), not the static .vcf. Everyone stars favorites, which float to the top (`shpc_ccfav_<uid>`, user_prefs `cc_fav`).
+- Contacts (Tool): `connect/contacts.js` + `contacts.css` (`window.shpcContacts`). Corporate = the rows of Supabase `corp_contacts` (`supabase/corp-contacts.sql`, `SHPData.corpContacts` / `ccSave`: only changed rows come down, kept in `shpd_cc`):
+  admins (FEATS `ccedit`) tap Edit to drag teams into the shared order, hide one from everyone else (data.x, the eye), and edit, add or remove a team; every Save card is made in the
+  page (`vcard()`). The Dashboard's Who to call and search read the same rows (`shp:cc` event). Everyone stars favorites, which float to the top (`shpc_ccfav_<uid>`, user_prefs `cc_fav`).
   Customers / Prospects / Recruits are each rep's own (`personal_contacts`).
+- Signed-in only content (Ethan 2026-12-28: "everything on the app requires a sign-in"): this repo and GitHub Pages are public, so anything only
+  signed-in people may have is never a file here. The corporate contacts are rows of `corp_contacts`; Fast Recruit's pay scale pages ("Save pay
+  scales") sit in the Supabase storage bucket `private` (`supabase/private-files.sql`: signed-in accounts read, admins/owners write) and come through
+  `SHPPrivate.get(path)` in nav/shpnav.js (once per device, kept in Cache Storage `shp-private-1`, removed on sign-out; Pulse: `SHPBackend.privateFile`).
+  Without a server (tests, `?art`) Contacts shows the placeholder list `connect/contacts-sample.json` and SHPPrivate reads the git-ignored folder `private/`;
+  the artifact build takes the real copies from `.git/shp-artifact-contacts.json` and `.git/shp-private/` on Ethan's Mac (`tools/artifact-sync.sh`).
+  Never commit real numbers, emails, pay pages or names. Guard `contacts_and_pay_scale_pages_come_from_the_account`.
 - Recently deleted (Ethan 2026-12-16): removing a corporate team, a calendar event or an announcement sets `deleted_at` (rpc `shp_trash`,
   `supabase/recently-deleted.sql`; `SHPData.trash` / `ccTrash` / `annTrash`); it shows for 30 days in that Tool's Recently deleted (Contacts > Edit's
   last row, the open Calendar's bin pill `shpcCalTrash`, Notifications > Announcements' grid section after Archive) with Restore, then pg_cron

@@ -73,7 +73,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="favicon-32.png?v=4">
-<link rel="stylesheet" href="connect/contacts.css?v=13">
+<link rel="stylesheet" href="connect/contacts.css?v=14">
 <link rel="stylesheet" href="connect/resources.css?v=7">
 <link rel="stylesheet" href="connect/forum.css?v=11">
 <link rel="stylesheet" href="connect/doors.css?v=13">
@@ -2216,7 +2216,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=3ff88661">
+<link rel="stylesheet" href="nav/shpnav.css?v=15ab958a">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=45">
 </head>
 <body>
@@ -3090,24 +3090,34 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   $$('[data-soon-link]').forEach(function (b) { b.addEventListener('click', function () { soon(b.dataset.soonLink); }); });
 
   /* ---------- who to call (from Communication > Corporate Contacts) ---------- */
+  /* the numbers and emails are not in this page: they come from the account's corporate contacts (corp_contacts, read after sign-in and
+     kept on this device in shpd_cc, see connect/contacts.js). id: the team's row; also: a second team whose email shows as "Also". */
   var CALLS = [
-    { f: '1stop', g: 'Rep support', n: '1Stop', p: 'Customer service credits, onboarding, I9 and tax documents, city licensing, Genie issues, account discrepancies, Insider, Workday and Salesforce support.', h: 'Mon–Fri 7am–8pm · Sat 8am–6pm · Sun closed', opt: '1, 3, 1', tel: '8883245771', sms: '8015099080', mail: ['1stop@vivint.com', 'SalesAssets@vivint.com'] },
-    { f: 'account-creation', g: 'In a home', n: 'Account Creation', p: 'Pre-install survey, customer qualification, special exceptions and approvals, scheduling work orders.', h: 'Mon–Fri 7am–11pm · Sat 7am–12am · Sun 9am–5:30pm', opt: '1, 1, 3', tel: '8883245771', sms: '4354667224', mail: ['acadvocates@vivint.com'] },
-    { f: 'sos', g: 'Post sale', n: 'SOS', p: 'Customer escalations, customer billing issues, paperwork issues (RIC and PSA), customer loyalty questions.', h: 'Mon–Fri 7am–6pm · Sat 8:30am–4:30pm, text or email only · Sun closed', opt: '1, 2', tel: '8883245771', sms: '8018234406', mail: ['sos@vivint.com'] }
+    { id: '1stop', also: 'assets', g: 'Rep support', n: '1Stop', p: 'Customer service credits, onboarding, I9 and tax documents, city licensing, Genie issues, account discrepancies, Insider, Workday and Salesforce support.', h: 'Mon–Fri 7am–8pm · Sat 8am–6pm · Sun closed', opt: '1, 3, 1' },
+    { id: 'account-creation', also: null, g: 'In a home', n: 'Account Creation', p: 'Pre-install survey, customer qualification, special exceptions and approvals, scheduling work orders.', h: 'Mon–Fri 7am–11pm · Sat 7am–12am · Sun 9am–5:30pm', opt: '1, 1, 3' },
+    { id: 'sos', also: null, g: 'Post sale', n: 'SOS', p: 'Customer escalations, customer billing issues, paperwork issues (RIC and PSA), customer loyalty questions.', h: 'Mon–Fri 7am–6pm · Sat 8:30am–4:30pm, text or email only · Sun closed', opt: '1, 2' }
   ];
-  /* admins changed, hid or removed one of these teams in Contacts (connect/contacts.js): its new numbers, or no row */
+  /* each team as the account has it now: its name, words, "then press" and numbers. Before the list has arrived (or signed out) the three
+     show without buttons; a team an admin hid or removed leaves. l: the list from Contacts, else this device's copy. */
   var CALLS0 = CALLS;
-  addEventListener('shpc:contacts', function (e) { var by = {}, cu = e.detail.cust; e.detail.list.forEach(function (d) { by[d.f] = d; });
-    CALLS = CALLS0.filter(function (c) { return by[c.f]; }).map(function (c) { var d = by[c.f]; return cu[c.f] ? { f: c.f, g: c.g, n: d.n, p: d.d, h: c.h, opt: d.p, tel: d.c[0], sms: d.t[0], mail: d.e } : c; });
-    callsDraw(); if (window.SHPW) SHPW.render($('#secCalls')); });
+  function callsFill(l) { var by = {};
+    if (l) l.forEach(function (d) { by[d.f] = d; });
+    else try { (JSON.parse(localStorage.getItem('shpd_cc') || '[]') || []).forEach(function (r) { if (r && r.id && !r.del && !r.hidden && r.data && !r.data.x) by[r.id] = r.data; }); } catch (e) {}
+    var any = Object.keys(by).length;
+    CALLS = CALLS0.filter(function (c) { return !any || by[c.id]; }).map(function (c) { var d = by[c.id] || {}, a = (c.also && by[c.also]) || {};
+      return { id: c.id, g: c.g, n: d.n || c.n, p: d.d || c.p, h: c.h, opt: any ? d.p || '' : c.opt, tel: (d.c || [])[0] || '', sms: (d.t || [])[0] || '', mail: [].concat((d.e || []).slice(0, 1), (a.e || []).slice(0, 1)) }; }); }
   function callsDraw() { $('.calls').innerHTML = CALLS.map(function (c) {
     return '<div class="call"><span class="grp">' + esc(c.g) + '</span><h3>' + esc(c.n) + '</h3><p>' + esc(c.p) + '</p><div class="hrs">' + esc(c.h) + '</div><div class="acts">' +
       (c.tel ? '<a class="ca pri" href="tel:+1' + c.tel + '" aria-label="Call ' + esc(c.n) + (c.opt ? ', then press ' + esc(c.opt) : '') + '">' + svg('phone') + 'Call' + (c.opt ? '<small>then ' + esc(c.opt) + '</small>' : '') + '</a>' : '') +
       (c.sms ? '<a class="ca" href="sms:+1' + c.sms + '">' + svg('text') + 'Text</a>' : '') +
-      (c.mail[0] ? '<a class="ca" href="mailto:' + c.mail[0] + '" aria-label="Email ' + c.mail[0] + '">' + svg('mail') + 'Email</a>' : '') +
-      '</div>' + (c.mail[1] ? '<a class="also" href="mailto:' + c.mail[1] + '">Also: ' + c.mail[1] + '</a>' : '') + '</div>';
+      (c.mail[0] ? '<a class="ca" href="mailto:' + esc(c.mail[0]) + '" aria-label="Email ' + esc(c.mail[0]) + '">' + svg('mail') + 'Email</a>' : '') +
+      '</div>' + (c.mail[1] ? '<a class="also" href="mailto:' + esc(c.mail[1]) + '">Also: ' + esc(c.mail[1]) + '</a>' : '') + '</div>';
   }).join(''); }
-  callsDraw();
+  callsFill(); callsDraw();
+  /* the list arrived or changed (connect/contacts.js): the three teams and the widget show it */
+  function callsNew(l) { callsFill(l); callsDraw(); var w = document.getElementById('secCalls'); if (w && window.SHPW) SHPW.render(w); }
+  addEventListener('shpc:contacts', function (e) { callsNew(e.detail.list.length ? e.detail.list : null); });
+  addEventListener('shp:cc', function () { callsNew(); });
 
   /* ---------- calendar: day / week / month ----------
      Add events to EVENTS: d one day, or s + e a range (YYYY-MM-DD); t title; k kind (one of KINDS).
@@ -3367,7 +3377,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
       var MC = function (sm) { return '<button class="wmore' + (sm ? ' sm' : '') + '" data-wa="mc">' + svg('ppl') + (sm ? 'More' : 'More contacts') + '</button>'; };   /* every size */
       var acts = function (c, all) {
         return (c.tel ? '<a class="cb pri" href="tel:+1' + c.tel + '" aria-label="Call ' + esc(c.n) + (c.opt ? ', then press ' + esc(c.opt) : '') + '">' + svg('phone') + '</a>' : '') + (c.sms ? '<a class="cb" href="sms:+1' + c.sms + '" aria-label="Text ' + esc(c.n) + '">' + svg('text') + '</a>' : '') +
-          (all && c.mail[0] ? '<a class="cb" href="mailto:' + c.mail[0] + '" aria-label="Email ' + esc(c.n) + '">' + svg('mail') + '</a>' : '');
+          (all && c.mail[0] ? '<a class="cb" href="mailto:' + esc(c.mail[0]) + '" aria-label="Email ' + esc(c.n) + '">' + svg('mail') + '</a>' : '');
       };
       var then = function (c) { return '<span>' + (c.opt ? 'then ' + esc(c.opt) : '') + '</span>'; };
       if (!CALLS.length) return wt('phone', 'Who to call') + MC();
@@ -3722,11 +3732,11 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 })();
 </script>
 <script src="connect/hero/hero.js?v=12" defer></script>
-<script src="connect/contacts.js?v=11" defer></script>
-<script src="connect/search.js?v=10" defer></script>
+<script src="connect/contacts.js?v=12" defer></script>
+<script src="connect/search.js?v=11" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
 <script src="connect/whatsnew.js?v=86" defer></script>
-<script src="connect/poc/shp-data.js?v=62" defer></script>
+<script src="connect/poc/shp-data.js?v=63" defer></script>
 <script src="connect/poc/shp-poc.js?v=83" defer></script>
 <script src="connect/forum.js?v=12" defer></script>
 <script src="connect/push.js?v=3" defer></script>
@@ -3734,7 +3744,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 <script src="connect/resources.js?v=8" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=3ff88661" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=15ab958a" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>
