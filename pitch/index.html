@@ -5905,10 +5905,11 @@ function fsSpec(d){ const im=d.im.map(([u,b,v])=>{ const [a,t,c,e]=b||[150,180,6
   const y0=(d.rows[0]?d.rows[0][2]:300)-14, kw=d.vx-d.kx;
   return `<div class="fsp-pane">${im}<div class="fst" style="left:${d.kx}px;top:${y0}px"><div class="fst-h">Specifications</div>${d.rows.map(([k,v])=>`<div class="r"><b style="width:${kw}px">${k}</b><span>${String(v).replace(/\n/g,'<br>')}</span></div>`).join('')}</div></div>`; }
 /* the product itself: pictures made from its 3D model, which stands in the same spot once it is ready (tools/spec3d/turn.py, assets/spec3d/sp3.js). No model: the photo */
-const FST={ocp0:'ocp',ocp1:'ocspot',ic:'icp'}, FSTV='?v=2'; ['dbcp','chime','water','lock','therm','plug','keypad','motion','glass','window','smokeco','fire','pendant','fob'].forEach(k=>FST[k]=k);
+const FST={ocp0:'ocp',ocp1:'ocspot',ic:'icp'}, FSTV='?v=3'; ['dbcp','chime','water','lock','therm','plug','keypad','motion','glass','window','smokeco','fire','pendant','fob'].forEach(k=>FST[k]=k);
 function fsHTML(k){ const d=FSD[k], m=FST[k]; if(!d) return ''; if(!m) return fsFeat(d.f)+fsSpec(d.s);
   const t=(p,n)=>({...p,im:p.im.map((x,i)=>i===p.im.length-1?[`t_${m}_${n}`,x[1],FSTV]:x)}); return fsFeat(t(d.f,'f'))+fsSpec(t(d.s,'s')); }
-function fsFill(strip,k){ if(!strip||strip.dataset.fs===k) return; if(window.SP3) SP3.drop(); strip.dataset.fs=k; strip.classList.add('fsx'); strip.innerHTML=fsHTML(k); const t=strip.closest('[data-t=specs]'); if(t&&window.__specFit) __specFit(t.parentElement,t); }   /* (another product in the same section, like + Spotlight Pro: centered on the screen again) */
+function fsFill(strip,k){ if(!strip||(strip.__want||strip.dataset.fs)===k) return; const put=()=>{ strip.__want=null; strip.dataset.fs=k; strip.classList.add('fsx'); strip.innerHTML=fsHTML(k); const t=strip.closest('[data-t=specs]'); if(t&&window.__specFit) __specFit(t.parentElement,t); };
+  if(window.SP3){ if(SP3.swap(strip,k,put)) return; SP3.drop(); } put(); }   /* (another product in the same section, like + Spotlight Pro: centered on the screen again) */
 window.fsFill=fsFill; fsFill($('#dbScroll [data-t=specs] .strip'),'dbcp'); fsFill($('#thScroll [data-t=specs] .strip'),'therm'); bindStrips($('#dbScroll')); bindStrips($('#thScroll')); fsFill($('#ocStrip'),'ocp'+(OC.specSpot?1:0)); if($('#prScroll').children.length) prRender('specs');
 
 /* product carousel: custom drag with 1.8x speed + momentum */
@@ -6686,7 +6687,7 @@ html:not(.pp) #bar:not(.home) #barRight.pnav{top:calc(var(--H,1032px)/2 - var(--
 
 /* Specs sections: center the body on the screen and keep it clear of the side nav (scales down only when it has to) */
 { let shownAt=0; const _sw=show; show=function(p){ shownAt=performance.now(); _sw(p); };
-  const leafs=pane=>[...pane.querySelectorAll('*')].filter(e=>{ if(e.closest('.fsp,.nxa,.sp3,.sp3s,.sp3-t,.sp3-r')) return false; const r=e.getBoundingClientRect(); if(r.width<2||r.height<2) return false; const cs=getComputedStyle(e); if(cs.visibility==='hidden'||cs.display==='none') return false;
+  const leafs=pane=>[...pane.querySelectorAll('*')].filter(e=>{ if(e.closest('.fsp,.nxa,.sp3,.sp3s,.sp3p,.sp3-t,.sp3-r')) return false; const r=e.getBoundingClientRect(); if(r.width<2||r.height<2) return false; const cs=getComputedStyle(e); if(cs.visibility==='hidden'||cs.display==='none') return false;
       if(/^svg$/i.test(e.tagName)&&r.width>pane.getBoundingClientRect().width*.8) return false; if(/^(line|circle)$/i.test(e.tagName)) return true;
       if(/^(IMG|VIDEO|CANVAS|svg)$/i.test(e.tagName)) return true; return [...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()); });
   const fit=(box,sec)=>{ try{ fit0(box,sec); }finally{ sec.classList.remove('sp3fit'); } };
@@ -8877,7 +8878,7 @@ addEventListener('keydown',function(k){ if(k.key==='Tab'){ tag(); return; }
 })();
 </script>
 <style>[data-kb]:focus-visible{outline:2px solid #fff!important;outline-offset:2px}:is(.ht,.vl2-c,.xv-card,.ab)[data-kb]:focus-visible{outline-offset:-3px}</style>
-<script src="assets/spec3d/sp3.js?v=3"></script>
+<script src="assets/spec3d/sp3.js?v=4"></script>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
 <link rel="stylesheet" href="lp/lp.css?v=20">
 <link rel="stylesheet" href="rb/rb.css?v=5">

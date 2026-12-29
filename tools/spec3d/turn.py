@@ -16,8 +16,9 @@ from PIL import Image
 REPO = pathlib.Path(__file__).resolve().parents[2]; OUT = REPO / 'pitch/assets/spec3d'; FS = REPO / 'pitch/assets/fs'; sys.path.insert(0, str(REPO / 'tools/sweep')); os.chdir(REPO)
 import sweep
 STEPS, SQ, SHARP, SMALL = 15, 1600, 1200, 480
+# (the Outdoor Camera has the same angles with and without the Spotlight: adding it only zooms)
 # product: (Hardware: turn, tilt), (Specs: turn, tilt), roll. Hardware's labels point at spots on the product: change its angle and check them
-POSE = {'ocp': ((-46, 5), (42, 5)), 'ocspot': ((-45, 6), (40, 8)), 'dbcp': ((-9, 0), (32, 4)), 'icp': ((0, 0), (-28, 16)), 'lock': ((-8, 3), (-32, 6)), 'therm': ((0, 0), (32, -12)),
+POSE = {'ocp': ((-46, 6), (41, 7)), 'ocspot': ((-46, 6), (41, 7)), 'dbcp': ((-9, 0), (32, 4)), 'icp': ((0, 0), (-28, 16)), 'lock': ((-8, 3), (-32, 6)), 'therm': ((0, 0), (32, -12)),
         'plug': ((-40, 8), (28, 14)), 'keypad': ((0, 0), (-30, 6)), 'motion': ((0, 0), (-34, 8)), 'glass': ((0, 0), (-34, 6)), 'window': ((0, 0), (32, 6), 90), 'water': ((0, 88), (-30, 22)),
         'smokeco': ((0, 0), (-34, 14)), 'fire': ((0, 0), (-32, 8)), 'pendant': ((0, 0), (-32, 6)), 'fob': ((0, 0), (-32, 6)), 'chime': ((0, 0), (70, 6))}
 PACKS = [['ocp', 'ocspot'], ['dbcp', 'chime', 'icp', 'lock'], ['therm', 'plug', 'keypad', 'motion', 'glass', 'window'], ['water', 'smokeco', 'fire', 'pendant', 'fob']]
@@ -33,10 +34,11 @@ def product(g, k):
     still = 0
     for n, m, b in (('f', ims[0], bb[0]), ('s', ims[-1], bb[-1])):
         w, h = b[2] - b[0], b[3] - b[1]; q = min(1, SHARP / max(w, h)); d = webp(m.crop(b).resize((round(w * q), round(h * q)), Image.LANCZOS), 84); (FS / f't_{k}_{n}.webp').write_bytes(d); still += len(d)
+    if k == 'ocspot': cam = [[round(v, 5) for v in g.evaluate('a => SP3I.where(...a)', list(a))] for a in ((y0, p0), (y1, p1))]
     q = SMALL / max(R - L, B - T); sz = (round((R - L) * q), round((B - T) * q)); f, body = [], b''
     for m in ims: d = webp(m.crop((L, T, R, B)).resize(sz, Image.LANCZOS), 74); f.append([len(body), len(d)]); body += d
     print(f'{k:8s} two stills {still / 1024:5.0f} KB   turn {len(body) / 1024:5.0f} KB', flush=True); fr = lambda b: [round(v / SQ, 5) for v in b]
-    return {'l': len(body), 'f': f, 'w': sz[0], 'h': sz[1]}, body, {'a': fr(bb[0]), 'b': fr(bb[-1]), 'u': fr((L, T, R, B)), 'p': [y0, p0, y1, p1, r]}, still
+    return {'l': len(body), 'f': f, 'w': sz[0], 'h': sz[1]}, body, {'a': fr(bb[0]), 'b': fr(bb[-1]), 'u': fr((L, T, R, B)), 'p': [y0, p0, y1, p1, r], **({'v': cam} if k == 'ocspot' else {})}, still
 
 def main():
     sweep.PORT = 0; srv = sweep.serve(); tot = stills = 0; G = {}

@@ -16,7 +16,7 @@ EDGES = {'motion', 'fire'}   # two surfaces meet along an open edge: its corners
 FOLDS = {'motion'}           # the lens opening is a hair wider than the flat face round it, so the face folds under itself there: dark specks
 HEAD = 16   # how far the Outdoor Camera's head looks down, degrees: as in Vivint's own renders (the 3D Home's looks down 30)
 WHOLE = {'ocp', 'ocspot', 'dbcp', 'icp'}   # glossy black glass: parts this small keep every triangle, thinning them out only leaves creases
-KEYS = ['ocp', 'ocspot', 'dbcp', 'icp', 'lock', 'therm', 'plug', 'keypad', 'motion', 'glass', 'window', 'water', 'smokeco', 'fire', 'pendant', 'fob', 'chime']
+KEYS = ['ocspot', 'dbcp', 'icp', 'lock', 'therm', 'plug', 'keypad', 'motion', 'glass', 'window', 'water', 'smokeco', 'fire', 'pendant', 'fob', 'chime']
 # tier: error (part of the product's size a surface may move), widest texture
 TIERS = {'l': (.00016, 1024)}
 JS = r"""
@@ -29,6 +29,8 @@ async ([k, err, TEX, lock, fold, whole]) => {
   if (k === 'lock') { const out = [], inn = []; for (const c of [...m.children]) { const b = new H.Box3().setFromObject(c); if (b.min.y < -.08 && b.max.y < -.02) { m.remove(c); continue; } (b.max.z < -.02 ? inn : out).push(c); }
     const g = new H.Group(); m.add(g); inn.forEach(c => g.add(c)); g.updateMatrixWorld(true); const c0 = new H.Box3().setFromObject(g), oc = new H.Group(); out.forEach(c => oc.add(c)); m.add(oc); oc.updateMatrixWorld(true); const o0 = new H.Box3().setFromObject(oc);
     g.rotation.y = Math.PI; g.updateMatrixWorld(true); const c1 = new H.Box3().setFromObject(g); g.position.x += o0.max.x - .022 - c1.min.x; g.position.y += o0.min.y + .012 - c1.min.y; g.position.z += o0.min.z - .004 - c1.max.z; }
+  /* the Outdoor Camera is this same model without the Spotlight (the parts added after the camera's own): one file for both, so the Spotlight can come and go */
+  const own = k === 'ocspot' ? T.MODELS.ocp().children.length : 0, extra = o => { if (!own) return false; while (o.parent !== m) { o = o.parent; if (!o) return false; } return m.children.indexOf(o) >= own; };
   root.updateMatrixWorld(true);
   const bin = [], J = { parts: [], mats: [], tex: [] }; let off = 0;
   const put = a => { const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); while (off % 4) { bin.push(new Uint8Array(1)); off++; } const o = off; bin.push(u); off += u.length; return [o, a.length]; };
@@ -48,7 +50,7 @@ async ([k, err, TEX, lock, fold, whole]) => {
     const u = {}; for (const n in sh.uniforms) { const v = sh.uniforms[n].value; if (v && v.isTexture) throw new Error(k + ': texture uniform ' + n); u[n] = v && v.isColor ? { c: v.toArray() } : v && v.toArray ? { v: v.toArray() } : { n: v }; }
     return { v: cut(sh.vertexShader), f: cut(sh.fragmentShader), u }; };
   const MT = new Map();
-  const mat = async a => { const D = DEF[a.type]; if (!D) throw new Error(k + ': ' + a.type); const o = { t: a.type, p: {} };
+  const mat = async (a, x) => { const D = DEF[a.type]; if (!D) throw new Error(k + ': ' + a.type); const o = { t: a.type, p: {} }; if (x) o.x = 1;
     for (const n in D) { const v = a[n], d = D[n]; if (['uuid', 'id', 'name', 'version', 'userData', 'defines', 'envMap', 'type', 'onBeforeCompile', 'customProgramCacheKey'].includes(n) || typeof v === 'function') continue;
       if (v && v.isTexture) { if (v.isRenderTargetTexture || !v.image || !v.image.width) continue; o.p[n] = { x: await tex(v) }; }
       else if (v && v.isColor) { if (!d || !v.equals(d)) o.p[n] = { c: v.toArray() }; }
@@ -63,14 +65,14 @@ async ([k, err, TEX, lock, fold, whole]) => {
   for (const o of all) { const g = o.geometry, ms = [].concat(o.material), n = g.index ? g.index.count : g.attributes.position.count, grp = Array.isArray(o.material) ? g.groups : [{ start: 0, count: n, materialIndex: 0 }];
     for (let inst = 0; inst < (o.isInstancedMesh ? o.count : 1); inst++) { const W = o.matrixWorld.clone(); if (o.isInstancedMesh) { const q = new H.Matrix4(); o.getMatrixAt(inst, q); W.multiply(q); }
       for (const gr of grp) { const a = ms[gr.materialIndex]; if (!a || a.visible === false || a.blending === H.AdditiveBlending || a.isShaderMaterial || (a.transparent && a.opacity < .02)) continue;
-        const mi = await mat(a), hk = !!J.mats[mi].h, id = hk ? mi + '/' + o.uuid + '/' + inst : mi + '/' + (g.attributes.color && a.vertexColors ? 'c' : '') + (o.renderOrder || 0);
+        const mi = await mat(a, extra(o)), hk = !!J.mats[mi].h, id = hk ? mi + '/' + o.uuid + '/' + inst : mi + '/' + (g.attributes.color && a.vertexColors ? 'c' : '') + (o.renderOrder || 0);
         if (!B.has(id)) B.set(id, { mi, ro: o.renderOrder || 0, M: hk ? W.toArray() : null, P: [], N: [], U: [], C: [], col: !!(g.attributes.color && a.vertexColors), uv: Object.values(J.mats[mi].p).some(v => v && v.x) }); const e = B.get(id);
         const NM = new H.Matrix3().getNormalMatrix(W), v = new H.Vector3(), A = g.attributes; if (!A.normal) g.computeVertexNormals(); const flip = !hk && W.determinant() < 0;
         const end = Math.min(n, gr.start + (gr.count === Infinity ? n : gr.count));
         for (let i = gr.start; i < end; i += 3) { tri0++; for (const j of flip ? [0, 2, 1] : [0, 1, 2]) { const q = g.index ? g.index.getX(i + j) : i + j;
           v.fromBufferAttribute(A.position, q); if (!hk) v.applyMatrix4(W); e.P.push(v.x, v.y, v.z); v.fromBufferAttribute(A.normal, q); if (!hk) v.applyMatrix3(NM); v.normalize(); e.N.push(v.x, v.y, v.z);
           if (e.uv) e.U.push(A.uv ? A.uv.getX(q) : 0, A.uv ? A.uv.getY(q) : 0); if (e.col) e.C.push(A.color.getX(q), A.color.getY(q), A.color.getZ(q)); } } } } }
-  const size = new H.Box3().setFromObject(m).getSize(new H.Vector3()), dia = size.length(); let tri1 = 0, verts = 0, bb = new H.Box3();
+  const size = new H.Box3().setFromObject(m).getSize(new H.Vector3()), dia = size.length(); let tri1 = 0, verts = 0, bb = new H.Box3(), cb = new H.Box3();
   for (const e of B.values()) { let n = e.P.length / 3; const sc = e.M ? new H.Vector3().setFromMatrixScale(new H.Matrix4().fromArray(e.M)).x : 1, q = dia / sc;
     /* a face that folds under itself: the turned-over slivers at the front go, and the surface is smoothed again without them */
     if (fold && e.M) { let zl = 1e9, zh = -1e9; for (let i = 2; i < e.P.length; i += 3) { zl = Math.min(zl, e.P[i]); zh = Math.max(zh, e.P[i]); } const zf = zh - (zh - zl) * .12, X = [], sum = new Map(), at = i => [0, 1, 2].map(c => Math.round(e.P[i*3+c] / q * 2e5)).join(), a = new H.Vector3(), b = new H.Vector3(), c = new H.Vector3(), g = i => new H.Vector3().fromArray(e.P, i * 3);
@@ -94,10 +96,10 @@ async ([k, err, TEX, lock, fold, whole]) => {
     const lo = [1e9,1e9,1e9], hi = [-1e9,-1e9,-1e9]; for (let a = 0; a < keep.length; a++) if (re[a] >= 0) for (let c = 0; c < 3; c++) { lo[c] = Math.min(lo[c], pos[a*3+c]); hi[c] = Math.max(hi[c], pos[a*3+c]); }
     const P = new Uint16Array(nv * 4), N = new Int8Array(nv * 4), U = e.uv ? new Float32Array(nv * 2) : null, C = e.col ? new Uint8Array(nv * 4) : null, span = Math.max(hi[0]-lo[0], hi[1]-lo[1], hi[2]-lo[2]) || 1, v = new H.Vector3();
     for (let a = 0; a < keep.length; a++) { const b = re[a]; if (b < 0) continue; const i = keep[a]; for (let c = 0; c < 3; c++) { P[b*4+c] = Math.round((pos[a*3+c] - lo[c]) / span * 65535); N[b*4+c] = Math.round(e.N[i*3+c] * 127); if (C) C[b*4+c] = Math.min(255, Math.round(e.C[i*3+c] * 255)); }
-      if (U) { U[b*2] = e.U[i*2]; U[b*2+1] = e.U[i*2+1]; } v.set(pos[a*3], pos[a*3+1], pos[a*3+2]); if (e.M) v.applyMatrix4(new H.Matrix4().fromArray(e.M)); bb.expandByPoint(v); }
+      if (U) { U[b*2] = e.U[i*2]; U[b*2+1] = e.U[i*2+1]; } v.set(pos[a*3], pos[a*3+1], pos[a*3+2]); if (e.M) v.applyMatrix4(new H.Matrix4().fromArray(e.M)); bb.expandByPoint(v); if (!J.mats[e.mi].x) cb.expandByPoint(v); }
     tri1 += ix.length / 3; verts += nv;
     J.parts.push({ m: e.mi, ro: e.ro, M: e.M, lo, span, P: put(P), N: put(N), U: U && put(U), C: C && put(C), I: put(nv < 65536 ? new Uint16Array(ix) : ix), w: nv < 65536 ? 2 : 4 }); }
-  J.c = bb.getCenter(new H.Vector3()).toArray(); J.size = bb.getSize(new H.Vector3()).toArray();
+  J.c = bb.getCenter(new H.Vector3()).toArray(); J.size = bb.getSize(new H.Vector3()).toArray(); if (own) J.cam = { c: cb.getCenter(new H.Vector3()).toArray(), size: cb.getSize(new H.Vector3()).toArray() };
   const js = new TextEncoder().encode(JSON.stringify(J)), pad = (4 - (js.length + 4) % 4) % 4, out = new Uint8Array(4 + js.length + pad + off); new DataView(out.buffer).setUint32(0, js.length + pad, true); out.set(js, 4); out.fill(32, 4 + js.length, 4 + js.length + pad);
   let q = 4 + js.length + pad; for (const b of bin) { out.set(b, q); q += b.length; } let s = ''; for (let i = 0; i < out.length; i += 0x8000) s += String.fromCharCode.apply(null, out.subarray(i, i + 0x8000));
   return { b: btoa(s), t0: Math.round(tri0), t1: tri1, verts, parts: J.parts.length, mats: J.mats.length, tex: J.tex.map(t => t.w + 'x' + t.h).join(' ') }; }"""

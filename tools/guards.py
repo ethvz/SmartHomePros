@@ -2079,6 +2079,30 @@ def hardware_product_sits_mid_screen(page):
 
 
 @guard('ipad ipad-portrait iphone duo')
+def spotlight_joins_the_camera_in_one_move(page):
+    """2026-12-29: adding or removing + Spotlight Pro in Specs switched to another product. Now the camera stays on screen, the view zooms out and the
+    Spotlight joins it (iPhones and the Duo: the same with two pictures), and a second tap on the way turns it round from where it is."""
+    phone = page.evaluate("() => /iPhone/.test(navigator.userAgent)"); pitch(page, 'ocp/specs', 2500)
+    page.wait_for_function("() => window.SP3 && " + ("SP3.turn()" if phone else "SP3.state()"), timeout=15000); page.wait_for_timeout(500)
+    tap = "n => [...document.querySelectorAll(`.page.on [data-specspot='${n}']`)].find(e => e.offsetWidth).click()"
+    page.evaluate("""() => { window.__sj = []; const v = e => !!e && getComputedStyle(e).visibility === 'visible', t0 = performance.now(); (function f() { const m = SP3.mix && SP3.mix(), im = [...document.querySelectorAll('.page.on [data-t=specs] .strip .fsp-im')].some(i => +getComputedStyle(i).opacity > .9);
+      __sj.push([m ? m.m : null, im || v(document.querySelector('.sp3')) || [...document.querySelectorAll('.sp3p')].some(i => +i.style.opacity > .9)]); if (performance.now() - t0 < 9000) requestAnimationFrame(f); })(); }""")
+    done = "n => { const m = SP3.mix && SP3.mix(); return !!m && m.m === n && !m.pend && !m.flat; }"
+    page.evaluate(tap, 1); page.wait_for_timeout(300)
+    try: page.wait_for_function(done, arg=1, timeout=8000)
+    except Exception: return 'the Spotlight never finished joining the camera'
+    page.evaluate(tap, 0); page.wait_for_timeout(420); page.evaluate(tap, 1); page.wait_for_timeout(300)
+    try: page.wait_for_function(done, arg=1, timeout=8000)
+    except Exception: return 'a second tap on the way did not turn the move round'
+    F = page.evaluate("() => __sj"); d = [f[0] for f in F if f[0] is not None]
+    if not all(f[1] for f in F): return 'a moment with no product on screen while the Spotlight comes or goes'
+    if sum(0.02 < m < .98 for m in d) < 12: return 'the Spotlight switches instead of joining in one move'
+    if max(abs(a - b) for a, b in zip(d, d[1:])) > .25: return 'the move jumps'
+    k = page.evaluate("() => document.querySelector('.page.on [data-t=specs] .strip').dataset.fs")
+    return None if k == 'ocp1' else f'the page ended on {k}'
+
+
+@guard('ipad ipad-portrait iphone duo')
 def specs_3d_view_turns_and_shuts_down(page):
     """2026-12-29: each product stands in 3D in front of the booth on Hardware and Specs, one 3D product shared by both, like the Smart Hub's.
     Ethan saw it start as a photo, blink and fade into the 3D: from the first moment to the last the product must be there, fully shown and in
