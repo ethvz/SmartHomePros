@@ -70,18 +70,20 @@
        The Outdoor Camera's table ends short of the round map button at its right */
     const pn = hx.querySelectorAll('.hxs > .hxp');
     if (pn.length) { const y0 = hx.querySelector('.hxs').offsetTop;
-      pn.forEach(p => { const ky = [H, y0, p.offsetWidth, document.fonts ? document.fonts.status : ''].join(); if (p.__fk === ky) return; p.__fk = ky;   /* (only when something changed: a new layout under way stops a jump to the section) */
+      pn.forEach(p => { const ky = [H, y0, p.offsetWidth, document.fonts ? document.fonts.status : ''].join(); if (p.__fk === ky && Math.abs(p.offsetHeight - p.__fh) < 2) return; p.__fk = ky;   /* (only when something changed: a new layout under way stops a jump to the section) */
         p.style.transform = ''; const r = p.getBoundingClientRect(), z = r.width / (p.offsetWidth || 1); if (!(z > 0)) return;
         let h = p.offsetHeight; const fn = p.querySelector('.fnote'); if (fn && fn.offsetParent) h = Math.max(h, (fn.getBoundingClientRect().bottom - r.top) / z);   /* (the footage notes hang below their grid) */
-        let k = (H - y0) / (h + 8); const tb = sel === '#ocHist' && p.querySelector('.hgrid'); if (tb) tb.style.width = '';
-        if (!(k > 0 && k < 1)) return;
+        let k = (H - y0) / (h + 8); const tb = sel === '#ocHist' && p.querySelector('.hgrid'); if (tb) { tb.style.transition = 'none'; tb.style.width = ''; h = p.offsetHeight; k = (H - y0) / (h + 8); }
+        p.__fh = h; if (!(k > 0 && k < 1)) return;
         if (tb) for (let n = 0; n < 4; n++) { tb.style.width = Math.round((p.offsetWidth - 62) / k) + 'px'; k = Math.min(1, (H - y0) / (p.offsetHeight + 8)); }   /* laid out wider as it shrinks, so it still fills the row up to the button */
-        p.style.transformOrigin = (tb ? '0' : '50%') + ' 0'; p.style.transform = `scale(${k.toFixed(4)})`; });
+        p.style.transformOrigin = (tb ? '0' : '50%') + ' 0'; p.style.transform = `scale(${k.toFixed(4)})`; p.__fh = p.offsetHeight; });
       return; }
     const last = hx.lastElementChild, h = last ? last.offsetTop + last.offsetHeight + 8 : 0;
     if (h > H && h > 0) { const k = H / h; hx.style.transformOrigin = '50% 0'; hx.style.transform = `scale(${k.toFixed(4)})`; }
   }
-  function histWatch() { ['#ocHist', '#dbHist', '#icHist'].forEach(sel => { const hx = Q(sel); if (!hx || hx.__ppw) return; hx.__ppw = 1; new MutationObserver(() => requestAnimationFrame(histFit)).observe(hx, { childList: true }); }); }
+  function histWatch() { ['#ocHist', '#dbHist', '#icHist'].forEach(sel => { const hx = Q(sel); if (!hx || hx.__ppw) return; hx.__ppw = 1; new MutationObserver(() => requestAnimationFrame(histFit)).observe(hx, { childList: true });
+      /* a picture or font that arrives late makes a table taller: fit it again, or its last line ends up under the tab bar */
+      if (window.ResizeObserver) { const ro = new ResizeObserver(() => requestAnimationFrame(histFit)), look = () => hx.querySelectorAll('.hxs > .hxp').forEach(p => { if (!p.__ro) { p.__ro = 1; ro.observe(p); } }); look(); new MutationObserver(look).observe(hx, { childList: true, subtree: true }); } }); }
 
 
   /* ---------- OCP vs Arlo: a second, synced copy of the split clip so each half gets its own full-width row ---------- */

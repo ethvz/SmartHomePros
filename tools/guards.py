@@ -150,10 +150,12 @@ def pitch_opens_products_from_a_keyboard(page):
 def pitch_nothing_overlaps_on_small_screens(page):
     """2026-12-28: iPhone upright: the round map button covered the last Compare pill of the Outdoor Camera's History, and the price pills
     of Moving Options touched the text. Sideways: the page name sat on the edge of the Reviews photo and the map lost the top of the
-    country. Upright iPad: two prices on the Pricing cards stood 11px apart and read as one number."""
+    country. Upright iPad: two prices on the Pricing cards stood 11px apart and read as one number. A History table that grew after it was
+    fitted (a picture that loads late) ended up under the iPhone's tab bar."""
     P, B = "const R = q => document.querySelector(q).getBoundingClientRect(); ", page.evaluate("() => innerWidth")
     if B < 500:
         T = [('ocp/hist', "const a = [...document.querySelectorAll('#ocHist .cpill')].pop().getBoundingClientRect(), b = R('#fpTools button'); if (b.width && a.right > b.left + 1 && a.bottom > b.top + 1) return 'the map button covers the last Compare pill'"),
+             ('ocp/hist', "const h = document.querySelector('#ocHist .hgrid .hd'); h.style.paddingBottom = '40px'; return new Promise(ok => setTimeout(() => { const n = R('#ocHist .dbhfn').bottom, t = R('#fpTools button').bottom; h.style.paddingBottom = ''; ok(n > t + 2 ? 'a picture that loads late pushes the last line of the History table under the tab bar' : null); }, 600))"),
              ('moves', "for (const c of document.querySelectorAll('#p-moves .mcard')) if (c.querySelector('p').getBoundingClientRect().top - c.querySelector('.price').getBoundingClientRect().bottom < 3) return 'a price pill touches the text'")]
     elif B < 1000 and page.evaluate("() => innerHeight < innerWidth"):
         T = [('reviews', "if (R('#gTitle span').bottom > R('#p-reviews .rv2-hero').top) return 'the page name sits on the photo'"),
