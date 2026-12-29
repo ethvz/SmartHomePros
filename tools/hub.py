@@ -497,7 +497,7 @@ def page():
     """tools/hub/ -> the artifact's root (index.html, hub/...)."""
     (OUT / 'hub').mkdir(parents=True, exist_ok=True)
     for f in files(SRC):
-        if f.endswith(('handoffs.json', 'log.json', 'news.json', 'decisions.json')): continue
+        if f.endswith(('handoffs.json', 'log.json', 'news.json', 'decisions.json', 'team.json')): continue
         t = OUT / ('index.html' if f == 'index.html' else 'hub/' + f); t.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(SRC / f, t)
     priv = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')) / 'shp-hub-private'
     if priv.is_dir():
@@ -548,6 +548,7 @@ def main():
         'done': done, 'started': started,
         'built': sh('date', '+%Y-%m-%dT%H:%M:%S%z'),
     }
+    data['team'] = {k: v for k, v in json.load(open(SRC / 'team.json')).items() if k != 'about'}
     every = news(data); data['news'] = [x for x in every if x['p'] not in OWNP]
     (OWNER / 'news.json').write_text(json.dumps({'news': [x for x in every if x['p'] in OWNP]}, ensure_ascii=False), encoding='utf-8')
     (OUT / 'hub' / 'data.json').write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

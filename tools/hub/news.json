@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "c3babb9710a0",
+   "d": "2026-12-28",
+   "p": "team",
+   "t": "A page for working together",
+   "s": "Requests, questions, a checklist to compare the company version piece by piece, and what waits for you."
+  },
+  {
+   "k": "45f7f8e497a4",
+   "d": "2026-12-28",
+   "p": "tasks",
+   "t": "Comments on every task and idea",
+   "s": "Open one to write or read. The newest ones also show on the Together page."
+  },
+  {
    "k": "86a5ab031379",
    "d": "2026-12-28",
    "p": "demo",
@@ -590,8 +604,10 @@
    "Contact cards",
    "Page feedback"
   ],
-  "page": "d71e9aed97ad",
+  "page": "d08891e67032",
   "log": [
+   "c3babb9710a0",
+   "45f7f8e497a4",
    "86a5ab031379",
    "0bb175b21fc7",
    "3ade27450f02",
