@@ -3153,7 +3153,11 @@ function fit(){ const st=$('#stage'), sb=safeBox(), vw=sb.w, vh=sb.h; window.__f
   /* iPhone landscape (#stage.phl): edge to edge (backgrounds run under the side margins; lp/lp.css keeps content inside --lpx) on a
      canvas 660 tall, so everything shows ~1.6x larger than the iPad layout fitted to the height; at least 1420 wide for the 1376 layouts */
   let bx=sb.x, bw=vw, LW=0, LH=0; if(phl){ bx=0; bw=innerWidth; const r=bw/vh; LW=Math.round(660*r); LH=660; if(LW<1420){ LW=1420; LH=Math.round(LW/r); } }
-  const W=pp?600:ipp?1032:tablet?Math.round(Math.min(1600,Math.max(1376,1032*vw/vh))):phl?LW:1376, SH=pp?Math.round(600*vh/vw):ipp?Math.round(1032*vh/vw):phl?LH:tablet&&(['home','monitoring','prod','ocp','dbcp','hub','therm'].includes(pg)||pg==='sign'&&document.documentElement.classList.contains('shp-duo'))?Math.max(1032,Math.round(W*vh/vw)):1032;   /* the home page (tiles / 3D Home) on a landscape screen narrower than 4:3 beside the side bar (iPhone Duo): the stage grows taller instead of black bands above and below */
+  /* html.sz: a screen that is not the reference (iPad sideways, laptops): sz/sz.css holds its text and tap floors there. html.wide: a monitor
+     wider than the widened iPad stage: the stage takes the whole width (home: at most 1.15x, so more fits instead of growing) */
+  const wide=tablet&&innerWidth>=1600&&vw/vh>1.55, wH=wide&&pg==='home'?Math.round(vh/Math.min(1.15,vh/1032)):1032;
+  document.documentElement.classList.toggle('sz',pp||ipp||phl||innerWidth<1000); document.documentElement.classList.toggle('wide',wide);
+  const W=pp?600:ipp?1032:wide?Math.round(wH*vw/vh):tablet?Math.round(Math.min(1600,Math.max(1376,1032*vw/vh))):phl?LW:1376, SH=wide?wH:pp?Math.round(600*vh/vw):ipp?Math.round(1032*vh/vw):phl?LH:tablet&&(['home','monitoring','prod','ocp','dbcp','hub','therm'].includes(pg)||pg==='sign'&&document.documentElement.classList.contains('shp-duo'))?Math.max(1032,Math.round(W*vh/vw)):1032;   /* the home page (tiles / 3D Home) on a landscape screen narrower than 4:3 beside the side bar (iPhone Duo): the stage grows taller instead of black bands above and below */
   st.classList.toggle('phl',phl); st.classList.toggle('tallH',SH>1032&&!pp&&!ipp&&!phl); st.style.width=W+'px'; st.style.height=SH+'px'; st.style.setProperty('--H',SH+'px'); window.SH=SH; { const S2=Math.min(.96,(W/2-102)/616.5); st.style.setProperty('--S2',S2.toFixed(4)); st.style.setProperty('--SX',(W/2-742.5*S2).toFixed(1)+'px'); } st.style.setProperty('--gx',((W-1376)/2)+'px'); st.style.setProperty('--W',W+'px'); HW=W; window.HLP=phl?Math.ceil(sb.x/Math.min(bw/W,vh/SH)):0; st.style.setProperty('--lpx',HLP+'px'); if(window.homeLayout) homeLayout(); { const b=$('#bar'); if(b) st.style.setProperty('--barT',b.offsetTop+'px'); }
   const sc=Math.min(bw/W,vh/SH), Z=window.LYZ||{z:1,x:0,y:0}; st.style.setProperty('--sc',sc.toFixed(5)); secFoot(); { /* top band (iPads): pages with their headline at the top step down + shrink a touch (bottom stays put) to clear the status bar
      (--tbY0) or, with the side bar hidden, the show / Back / Vivint row (--tbY1). Stage px. */
@@ -3965,8 +3969,9 @@ function hmGeo(){ const R=document.documentElement, st=$('#stage'), b=$('#bar'),
   const fit=!!(window.homeFitOn&&homeFitOn()); R.classList.toggle('shp-hfit',fit);
   if(fit){ const sc=+st.style.getPropertyValue('--sc')||1, y0=st.getBoundingClientRect().top, K=R.classList.contains('shp-duo-in')?1.4:1;   /* (K: the Duo's bigger menus, #bar.home --hmk) */
     T=Math.max(20,Math.round((hmRow().bottom-y0)/sc+14)); B=Math.min(bt,Math.round(SHv-12-44*K-12)); }   /* under the top row; above the category menu (12 from the bottom, 44 tall) */
+  if(R.classList.contains('ipp')&&R.classList.contains('shp-duo-in')){ const x=$('#homeX'); if(x&&x.offsetHeight) B=Math.min(B,Math.round((b.offsetTop+x.offsetTop+x.offsetHeight)-x.offsetHeight*1.4-22)); }   /* (upright Duo: its 1.4x footer pill stood over the last row) */
   window.HMT=T; window.HMB=B; if(st){ st.style.setProperty('--hmT',T+'px'); st.style.setProperty('--hmB',B+'px'); } }
-function allGrid(Wt,lp=0){ hmGeo(); const G=14, X0=20.6+lp, cf=lp?1.12:1,   /* lp: an iPhone held sideways keeps the tiles clear of the camera cutout; its first column (three small sensor tiles across) is a little wider, so their names fit */
+function allGrid(Wt,lp=0){ hmGeo(); { const q=window.szGrid&&szGrid(Wt,lp); if(q) return tileClose(q,14); } const G=14, X0=20.6+lp, cf=lp?1.12:1,   /* lp: an iPhone held sideways keeps the tiles clear of the camera cutout; its first column (three small sensor tiles across) is a little wider, so their names fit */
    Y0=window.HMT, Y1=window.HMB, top=Math.round((Y1-Y0)*0.40), cw=(Wt-2*G-2*lp)/(2+cf), c1=cw*cf, cx=[X0,X0+c1+G,X0+c1+cw+2*G], half=(cw-G)/2, y2=Y0+top+G, rest=Y1-y2, P={};
   P.ocp=[cx[0],Y0,c1,top]; P.dbcp=[cx[1],Y0,half,top]; P.icp=[cx[1]+half+G,Y0,half,top]; P.ocspot=[cx[2],Y0,cw,top];
   const sh=(rest-2*G)/3, sw=(c1-2*G)/3; [['motion','glass','window'],['water','smokeco','fire'],['pendant','fob','chime']].forEach((r,ri)=>r.forEach((k,ci)=>P[k]=[cx[0]+ci*(sw+G),y2+ri*(sh+G),sw,sh]));
@@ -3985,6 +3990,16 @@ function tileClose(P,G){ const off=Object.keys(P).filter(tileOff); if(!off.lengt
     delete Q[h]; });
   return Q; }
 window.tileClose=tileClose;
+/* the home tiles in full rows, the same products in the same order: iPhone and closed Duo sideways (the small tiles got too small three across
+   under a wide camera) and monitors (more columns, fewer rows). Null: the iPad's own grid above */
+function szGrid(Wt,lp){ const st=$('#stage'), phl=st.classList.contains('phl'), wide=document.documentElement.classList.contains('wide'); if(!phl&&!wide) return null;
+  const G=14, X0=20.6+lp, W=Wt-2*lp, Y0=window.HMT, Y1=window.HMB-(phl?8:0), H=Y1-Y0, sm=['motion','glass','window','water','smokeco','fire','pendant','fob','chime','keypad','app','lock','garage','therm','plug'], big=[['ocp',2],['dbcp',1],['icp',1],['ocspot',2],['shp2',2]];
+  const cut=(top,s,n,f)=>{ const R=[[top,f]]; for(let i=0;i<s.length;i+=n) R.push([s.slice(i,i+n).map(k=>[k,1]),1]); const u=(H-(R.length-1)*G)/R.reduce((a,r)=>a+r[1],0), P={}; let y=Y0, w0=0;
+    R.forEach(([r,q])=>{ const c=r.reduce((a,t)=>a+t[1],0), cw=(W-(c-1)*G)/c; let x=X0; r.forEach(([k,m])=>{ const w=m*cw+(m-1)*G; P[k]=[x,y,w,u*q]; x+=w+G; }); if(r.length===n) w0=cw/u; y+=u*q+G; });
+    return [Math.abs(Math.log(w0/1.1)),P]; };
+  if(phl) return [[5,1.2],[8,1.45]].map(([n,f])=>cut(n===5?big.map(([k,m])=>[k,k==='ocp'?1.6:m>1?1.36:1.2]):big,sm,n,f)).sort((a,b)=>a[0]-b[0])[0][1];
+  if(W/H<1.95) return null;
+  return W/H>2.9?cut([...big,['keypad',1],['app',1]],sm.filter(k=>k!=='keypad'&&k!=='app'),13,1.35)[1]:cut(big,sm,8,1.25)[1]; }
 window.homeLayout=function(){ const P=allGrid(HW-41.2,window.HLP||0);
   $$('#allTiles .ht[data-k]').forEach(el=>{ const r=P[el.dataset.k]; if(!r) return; const [x,y,w,h]=r; Object.assign(el.style,{left:x.toFixed(1)+'px',top:y.toFixed(1)+'px',width:w.toFixed(1)+'px',height:h.toFixed(1)+'px'}); });
   $$('#homeTrack .hcat').forEach(pn=>pn.style.left=(HW*HORD.indexOf(pn.dataset.c))+'px');
@@ -6984,7 +6999,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
 
 /* product pages: section rail on the LEFT edge; page content shifts right just enough to clear it */
 { const PRODP=['prod','ocp','dbcp','hub','therm','monitoring','history','compat'], st=$('#stage');
-  const setVars=()=>{ const up=document.documentElement.classList.contains('ipp'), gx=parseFloat(getComputedStyle(st).getPropertyValue('--gx'))||0, S=Math.max(0,(up?0:96)-gx);   /* (upright iPad / Duo: the section menu is a footer pill, sz/sz.css, so nothing is kept clear at the left) */
+  const setVars=()=>{ const up=document.documentElement.classList.contains('ipp'), gx=parseFloat(getComputedStyle(st).getPropertyValue('--gx'))||0, md=!up&&innerWidth<1000&&!st.classList.contains('phl')&&!document.documentElement.classList.contains('pp'), S=Math.max(0,(up?0:md?Math.round(74/(parseFloat(st.style.getPropertyValue('--sc'))||1)):96)-gx);   /* (upright iPad / Duo: the section menu is a footer pill, sz/sz.css, so nothing is kept clear at the left; an open Duo on its side: its wider rail) */
     window.secFoot&&secFoot(); st.style.setProperty('--lns',S+'px'); st.style.setProperty('--gxl',(gx+S)+'px');
     };
   const apply=p=>{ st.classList.toggle('lnav',PRODP.includes(p)); setVars(); requestAnimationFrame(setVars); setTimeout(setVars,300); $$('.page.on .fsp-pane,.page.on .hbpane').forEach(x=>x.__fit=null); };

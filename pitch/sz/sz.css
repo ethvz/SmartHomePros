@@ -56,3 +56,121 @@ html.ipp #stage .page.pt-out{--bF:var(--ippFoot,84px);--ipB:var(--ippFoot,84px);
 html.ipp #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){margin-bottom:0!important}
 html.ipp #stage :is(#ocScroll,#dbScroll) .hg-dots{bottom:calc(var(--bF) + 20px)!important}
 html.ipp #stage .nxa.ov{display:block}   /* (nothing else stands on that row) */
+
+/* ===== 2. open Duo on its side (any sideways screen under 1000 wide): the left rail with names to read and 44 px rows ===== */
+@media (max-width:999px){
+html:not(.pp):not(.ipp) #stage.lnav:not(.phl) #bar:not(.home) #barRight.pnav{width:calc(64*var(--g))!important;padding:calc(4*var(--g))!important;gap:0!important;border-radius:calc(32*var(--g))!important}
+html:not(.pp):not(.ipp) #stage.lnav:not(.phl) #bar:not(.home) #barRight.pnav .bbtn{width:calc(56*var(--g))!important;height:calc(min(46,(100vh - 116px)/1px/var(--sfN,9))*var(--g))!important;min-height:calc(44*var(--g));border-radius:calc(25*var(--g))!important;gap:calc(4*var(--g))!important}
+html:not(.pp):not(.ipp) #stage.lnav:not(.phl) #bar:not(.home) #barRight.pnav .bbtn span{font-size:calc(11*var(--g))!important;letter-spacing:-.02em!important}
+html:not(.pp):not(.ipp) #stage.lnav:not(.phl) #bar:not(.home) #barRight.pnav .bbtn .ic{width:calc(18*var(--g))!important;height:calc(18*var(--g))!important}
+html:not(.pp):not(.ipp) #stage.lnav:not(.phl) #bar:not(.home) #barRight.pnav .rdiv{display:none}
+html:not(.pp):not(.ipp) #stage.lnav:not(.phl) #bar:not(.home) #barRight.pnav.idle{opacity:1!important}
+html:not(.pp):not(.ipp) #stage.lnav:not(.phl) #barRight.pnav.idle:not(.scrub) .bbtn{color:rgba(255,255,255,.58)!important}
+html:not(.pp):not(.ipp) #stage.lnav:not(.phl) #barRight.pnav.idle .bbtn .ic{opacity:.72}
+html:not(.pp):not(.ipp) #stage.lnav:not(.phl) #barRight.pnav.idle:not(.scrub) .bbtn.on{background:rgba(5,229,175,.1)!important;color:rgba(5,229,175,.78)!important}
+}
+
+/* ===== 3. floors on every screen that is not the reference (html.sz): text 11 px on the glass, 44 px to tap: the home tiles, the Outdoor Camera's
+   Overview and Highlights, the menus around them ===== */
+/* Tiles | 3D Home | PreView */
+html.sz:not(.shp-duo-in):not(.pp) #stage #bar :is(#hmode,#tourBack.fm) button span{font-size:max(12px,11.5*var(--g))!important;line-height:1!important}
+html.sz.shp-duo-in:not(.pp) #stage:not(.phl) #bar :is(#hmode,#tourBack.fm) button span{font-size:calc(11.5*var(--g)/1.4)!important;line-height:1!important}
+html.sz #stage.phl #bar :is(#hmode,#tourBack.fm) button span{font-size:max(18px,11.2*var(--g))!important}
+html.sz.pp #stage #bar :is(#hmode,#tourBack.fm) button span{font-size:max(14px,11.2*var(--g))!important}
+html.sz.pp body #bar #hmode button span,html.sz.pp #tourBack.fm.tbTop button span{font-size:max(14px,11.1*var(--g))!important;letter-spacing:-.01em!important}
+html.sz:not(.pp) #stage #bar :is(#hmode,#tourBack.fm) button::after{inset:-11px 0!important;top:50%!important;bottom:auto!important;height:calc(44*var(--g));translate:0 -50%}
+html.sz.shp-duo-in:not(.pp) #stage:not(.phl) #bar :is(#hmode,#tourBack.fm) button::after{height:calc(44*var(--g)/1.4)}
+/* the home tiles' names */
+html.sz:not(.pp) #stage #allTiles .ht .cl:not(.top),html.sz:not(.pp) #stage #allTiles .ht[data-k=shp2]::after{font-size:max(15px,11.5*var(--g))!important}
+html.sz:not(.pp) #stage #allTiles .ht .cl{white-space:normal!important;line-height:1.12!important;padding:0 calc(3*var(--g));box-sizing:border-box;text-wrap:balance;letter-spacing:-.01em!important}
+html.sz:not(.pp):not(.ipp) #stage:not(.phl) #allTiles .ht .cl:not(.top),html.sz:not(.pp):not(.ipp) #stage:not(.phl) #allTiles .ht[data-k=shp2]::after{font-size:calc(11.2*var(--g))!important}
+html.sz.ipp.shp-duo-in #stage #allTiles .ht .cl:not(.top),html.sz.ipp.shp-duo-in #stage #allTiles .ht[data-k=shp2]::after{font-size:calc(11.2*var(--g))!important}
+:where(html.sz:not(.pp)) #allTiles .ht:is([data-k=motion],[data-k=glass],[data-k=window],[data-k=water],[data-k=smokeco],[data-k=fire],[data-k=pendant],[data-k=fob],[data-k=chime]) img.cp{height:50%!important;top:38%!important}
+/* full rows (iPhone and closed Duo sideways, monitors): the whole Keypad and phone, like every other tile */
+:is(html.wide,html:has(#stage.phl)) #stage #allTiles .ht:is([data-k=keypad],[data-k=app])>:is(img.ppalt,.cl.ppalt){display:block!important}
+:is(html.wide,html:has(#stage.phl)) #stage #allTiles .ht:is([data-k=keypad],[data-k=app])>:is(img:not(.ppalt),.tl-lb,.ppcl){display:none!important}
+#stage.phl #allTiles .ht:is([data-k=keypad],[data-k=app])>img.ppalt{height:56%!important;top:38%!important}
+#stage.phl #allTiles .ht.abs[data-k] img.cp:not(.big){height:54%!important;top:36%!important}
+#stage.phl #allTiles .ht[data-k] .cl{bottom:calc(6*var(--g))!important}
+#stage.phl #allTiles .ht[data-k] .cl,#stage.phl #allTiles .ht[data-k=shp2]::after{font-size:calc(11.2*var(--g))!important}
+#stage.phl #allTiles .ht:is([data-k=dbcp],[data-k=icp]) img.cp.big{top:40%!important;height:62%!important}
+#stage.phl #allTiles .ht[data-k=ocp]>.cl:not(.ppalt){translate:none!important}
+/* category names under the tiles */
+html.sz:not(.pp) #stage:not(.phl) #bar.home #barRight.pnav .bbtn span{font-size:max(14px,11.5*var(--g)/var(--hmk,1))!important}
+#stage.phl #bar.home #barRight.pnav .bbtn span{font-size:max(18px,11.2*var(--g))!important}
+#stage.phl #bar.home #barRight.pnav .bbtn{min-width:calc(44*var(--g))!important;padding:0 calc(9*var(--g))!important}
+#stage.phl #bar.home :is(#barRight.pnav .bbtn,#hmode button)::after{content:"";position:absolute;inset:auto 0!important;top:50%!important;height:calc(44*var(--g));translate:0 -50%}
+html.sz #stage #bar.home #homeX .bbtn span{font-size:calc(11*var(--g)/var(--lgk,1))!important;letter-spacing:-.01em!important}
+/* upright Duo: About | Videos | Yard Sign get room for their names, the categories sit in the middle of what is left */
+html.sz.ipp.shp-duo-in #stage:not(.phl) #bar #homeX .bbtn{width:66px!important}
+html.sz.ipp.shp-duo-in #stage:not(.phl) #homeX .hxi{width:66px;transform:translateX(calc(var(--hxi)*68px))}
+html.sz.ipp.shp-duo-in #stage:not(.phl) #bar #homeX{left:calc(100% - 20.6px + 210px*(var(--lgk,1) - 1))}
+html.sz.ipp.shp-duo-in #bar.home{--hcx:36%}
+html.sz.ipp.shp-duo-in.shpn-hasrail:not(.shpn-railon) #bar.home{--hcx:47%}
+/* menu button and wordmark, iPhone on its side */
+#stage.phl #bar #burger{position:relative}#stage.phl #bar #burger::after{content:"";position:absolute;inset:-12px}
+/* All Products, sideways Duo */
+html.sz:not(.pp):not(.ipp) #stage:not(.phl) #bar #prodBtn{font-size:calc(12.5*var(--g))!important;padding:0 calc(14*var(--g)) 0 calc(11*var(--g))}
+html.sz:not(.pp):not(.ipp) #stage:not(.phl) #bar #prodBtn::after{inset:auto 0;top:50%;height:calc(44*var(--g));translate:0 -50%}
+/* the section menu, iPhones: upright and sideways */
+html.sz.pp #stage #bar:not(.home) #barRight.pnav.pph .bbtn span{font-size:max(15px,11.05*var(--g))!important}
+#stage.phl #bar:not(.home) #barRight.pnav{bottom:calc(4*var(--g))!important;padding:calc(3*var(--g))!important;border-radius:calc(25*var(--g))!important}
+#stage.phl #bar:not(.home) #barRight.pnav .bbtn{height:calc(44*var(--g))!important;min-width:calc(44*var(--g))!important;border-radius:calc(22*var(--g))!important;padding:0 calc(6*var(--g))!important}
+#stage.phl #bar:not(.home) #barRight.pnav .bbtn span{font-size:max(18px,11.2*var(--g))!important}
+#stage.phl #bar:not(.home) #barRight.pnav .bbtn .ic{width:calc(16*var(--g))!important;height:calc(16*var(--g))!important}
+#stage.phl :is(.nxa,.nxa.sm){bottom:calc(50*var(--g))!important}
+#stage.phl .nxa::after{content:"";position:absolute;inset:auto 0 0;height:calc(44*var(--g))}
+#stage.phl #bar #fpTools button{position:relative}#stage.phl #bar #fpTools button::after{content:"";position:absolute;inset:-18px}
+html.sz.pp #stage #bar.home #barRight.pnav .bbtn span{font-size:max(16px,11.1*var(--g))!important}
+html.sz.pp #ocHeroHot .fsp.htog button::after{inset:calc(-5*var(--g)) 0!important}
+html.sz #stage #gTitle span{font-size:max(14px,11*var(--g))!important}
+/* Outdoor Camera, Overview */
+html.sz #ocScroll .och-txt .eb{font-size:max(14px,11.2*var(--g))!important;letter-spacing:.1em!important}
+html.sz:not(.pp) #ocScroll .och-sub{font-size:max(20px,14*var(--g))!important;max-width:none}
+html.sz #ocHeroHot .fsp.htog{--tw:calc(172*var(--g))}
+html.sz #ocHeroHot .fsp.htog~.fsp.htog{--tw:calc(214*var(--g))}
+html.sz:not(.pp) #ocHeroHot .fsp.htog{width:var(--tw)!important;height:calc(44*var(--g))!important}
+html.sz #ocHeroHot .fsp.htog button{font-size:max(17px,12*var(--g))!important;gap:calc(5*var(--g))!important;letter-spacing:-.01em!important}
+html.sz #ocHeroHot .fsp.htog button svg{width:calc(14*var(--g));height:calc(14*var(--g));flex:none}
+html.sz #ocHeroHot .fsp.htog button::after{inset:calc(-3*var(--g)) 0!important}
+html.sz.ipp #ocHeroHot .fsp.htog{top:calc(var(--H) - var(--bF) - 170px)!important;left:calc(516px - 199*var(--g))!important}
+html.sz.ipp #ocHeroHot .fsp.htog~.fsp.htog{left:calc(516px - 15*var(--g))!important}
+html.sz.ipp #ocScroll .och-prod{height:calc(var(--H) - var(--bT) - var(--bF) - 330px - 200px)!important}
+html.sz.ipp #ocScroll .och-glow{top:calc((var(--bT) + 330px + var(--H) - var(--bF) - 200px) / 2 - 470px)!important}
+html.sz:not(.pp):not(.ipp) #stage:not(.phl) #ocHeroHot .fsp.htog~.fsp.htog{left:calc(72px + 182*var(--g))!important}
+#stage.phl #ocHeroHot>.fsp.htog~.fsp.htog{left:calc(72px + 182*var(--g))!important}
+#stage.phl #ocHeroHot>.fsp.htog{top:calc(var(--H) - 126*var(--g))!important}
+#stage.phl #ocScroll .och-txt{bottom:calc(138*var(--g))!important}
+#stage.phl #ocScroll .hg-dots{bottom:calc(65*var(--g))!important}
+html.sz #ocHeroHot .aiorb .ait{font-size:max(19px,11*var(--g))!important}
+/* Outdoor Camera, Highlights */
+html.sz #stage #ocScroll :is(.dbm-list,#thfL){--hlf:max(17px,11.5*var(--g))}
+html.sz.shp-duo-in.ipp #stage #ocScroll :is(.dbm-list,#thfL){--hlh:calc(50*var(--g));--hli:calc(17*var(--g));--hlig:calc(4*var(--g))}
+html.sz #stage #ocScroll .ocm .dbm-h small{font-size:max(15px,13*var(--g))!important}
+html.sz #stage #ocScroll .dbm>.ocm-cap span{font-size:max(15px,11.5*var(--g))!important;line-height:1.25!important}
+html.sz.pp #stage #ocScroll>.dbm>.dbm-cap span{font-size:max(15px,11.05*var(--g))!important;line-height:1.2!important;letter-spacing:-.01em}
+html.sz #stage #ocScroll .ocm-cap em{font-size:max(13px,11*var(--g))!important}
+html.sz.ipp #stage #ocScroll>.dbm .dbm-cap{left:74px!important;right:56px!important;max-width:none!important}
+html.sz.ipp #stage #ocScroll>.dbm .dbm-cap>div{flex:1 1 0!important;max-width:none!important}
+html.sz.ipp #stage #ocScroll>.dbm .dbm-cap em{flex:0 1 24%!important}
+html.sz #stage #ocmPhone .hlz::after{content:"";position:absolute;inset:50%!important;width:calc(46*var(--g))!important;height:calc(46*var(--g))!important;translate:-50% -50%}
+/* (iPhone on its side: three rows clear of the menus) */
+#stage.phl #ocScroll :is(.dbm-list,#thfL){--hlf:calc(11.2*var(--g))!important;--hlh:calc(50*var(--g));--hli:calc(15*var(--g));--hlig:calc(3*var(--g))}
+#stage.phl #ocScroll :is(.dbm-list,#thfL) button{padding:3px 5px!important;line-height:1.1!important}
+#stage.phl #ocScroll :is(.dbm-list,#thfL){margin-top:calc(-16*var(--g))!important}
+#stage.phl #ocScroll .dbm-list button span{letter-spacing:-.02em!important;line-height:1.1!important}
+#stage.phl #ocScroll .ocm .dbm-h small{font-size:calc(12*var(--g))!important;line-height:1.25!important}
+/* (sideways Duo) */
+html.sz:not(.pp):not(.ipp) #stage:not(.phl) #ocScroll :is(.dbm-list,#thfL){--hlf:calc(11*var(--g))}
+html.sz:not(.pp):not(.ipp) #stage:not(.phl) #ocScroll :is(.dbm-list,#thfL) button{padding-left:2px!important;padding-right:2px!important}
+html.sz:not(.pp):not(.ipp) #stage:not(.phl) #ocScroll .dbm-list button span{letter-spacing:-.02em!important}
+html.sz:not(.pp):not(.ipp) #stage:not(.phl) #ocScroll .och-txt{translate:0 calc(-26*var(--g))}
+html.sz:not(.pp):not(.ipp) #stage:not(.phl) #bar #fpTools button{width:calc(48*var(--g))!important;height:calc(48*var(--g))!important;margin-left:calc(8*var(--g))}
+html.sz:not(.pp):not(.ipp) #stage:not(.phl) #bar #fpTools button svg{width:calc(20*var(--g))!important;height:calc(20*var(--g))!important}
+html.sz.pp #stage #ocmPhone .hlz{width:66px;height:66px}
+html.sz.pp #stage #ocmPhone .hlz svg{width:30px;height:30px}
+html.sz.pp #stage #ocmPhone .hlz::after{width:calc(92*var(--g))!important;height:calc(92*var(--g))!important}
+/* (short iPhones: the picture on a tile and the names under it both fit; the closed Duo upright: four across, or the phone stood under the tiles) */
+@media (min-aspect-ratio:10/19){html.sz.pp #stage #ocScroll :is(.dbm-list,#thfL){--hli:20px;--hlig:5px}
+html.sz.pp #stage #ocScroll :is(.dbm-list,#thfL) button{padding:4px 5px!important;line-height:1.1!important}}
+@media (min-aspect-ratio:10/16){html.sz.pp #stage #ocScroll :is(.dbm-list,#thfL){--hlc:4;--hlh:76px;--hlf:calc(11.5*var(--g));min-height:calc(3*var(--hlh) + 16px)!important;grid-template-rows:repeat(3,var(--hlh))!important}}
