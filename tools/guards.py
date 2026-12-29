@@ -5357,6 +5357,7 @@ def calendar_buttons_and_bars_take_a_finger(page):
     more with 12 px words, and the arrows, Today, + and Close are 44 px and never touch."""
     _dash(page, '&pg=cal')
     return page.evaluate("""() => { const W = document.querySelector('.wov'); if (!W) return 'the Calendar did not open'; const bars = [...W.querySelectorAll('.bar')].filter(b => b.offsetWidth); if (!bars.length) return 'no event bars';
+      const v = W.querySelector('.calv'); v.style.maxHeight = '200px'; v.dispatchEvent(new Event('scroll')); const bg = getComputedStyle(v).backgroundColor, pd = parseFloat(getComputedStyle(v).paddingLeft); v.style.maxHeight = ''; v.dispatchEvent(new Event('scroll')); if (bg === 'rgb(0, 0, 0)' || pd > 2) return 'a month taller than its room turns into a black box';
       const s = bars.find(b => b.offsetHeight < 19 || parseFloat(getComputedStyle(b).fontSize) < 12); if (s) return 'an event bar is ' + s.offsetHeight + ' px high with ' + getComputedStyle(s).fontSize + ' words';
       const K = [...W.querySelectorAll('.cnav, .tdy, .cadd, .x')].filter(b => b.offsetWidth).map(b => [b.getAttribute('aria-label') || b.textContent.trim() || b.className, b.getBoundingClientRect()]);
       for (const [n, r] of K) if (r.height < 43.5 || r.width < 43.5) return n + ' is ' + Math.round(r.width) + ' x ' + Math.round(r.height);
