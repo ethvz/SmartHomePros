@@ -3348,7 +3348,7 @@ function show(p){ document.body.classList.toggle('ishome',p==='home'); try{ if(p
   if(el.classList.contains('fpf')){ if(!el.firstChild){ const f=document.createElement('iframe'); f.src=el.dataset.src; f.title=p; f.setAttribute('allow','geolocation; fullscreen'); f.addEventListener('load',fpfFit); el.appendChild(f); } requestAnimationFrame(fpfFit); }   /* PreView (AR) and Bird’s-eye view: pages of their own (assets/ar, assets/cover) */
   /* ...and let go of their frame a few seconds after you leave (memory on iPads); Bird's-eye view opens on your last plan again */
   $$('.page.fpf').forEach(g=>{ if(g===el){ clearTimeout(g.__free); g.__free=0; return; } if(g.firstChild&&!g.__free) g.__free=setTimeout(()=>{ g.__free=0; if(!g.classList.contains('on')&&g.firstChild) g.firstChild.remove(); },4000); });
-  el.classList.add('on'); cur=p; window.fpLook&&fpLook(p); barFor(p);
+  el.classList.add('on'); cur=p; if(window.__ptPrep) window.__ptLook=p; else window.fpLook&&fpLook(p); barFor(p);   /* (a page change turns light / dark as the new page comes in, go2) */
   if(p==='playback') el.className='page on'+(el.classList.contains('pt-prep')?' pt-prep':'');   /* (keeps the page-change's unseen prep: it showed half-built at once) */
   if(p==='protection') cov(false);
   if(p==='monitoring') monSpy();
@@ -4875,7 +4875,8 @@ navify=function(){ const r=$('#barRight'); if(!r) return;
   const hold=()=>[$('#barRight'),$('#bkPill')].filter(Boolean);
   /* shown again with no CSS opacity transition of its own starting (its fade-in is the page change's; a .6s one left it dipping after) */
   const unhold=e=>{ if(!e.classList.contains('pt-hold')) return; const tr=e.style.transition; e.style.transition='none'; e.classList.remove('pt-hold'); void getComputedStyle(e).opacity; e.style.transition=tr; };
-  const done=()=>{ const t=T; if(!t) return; T=null; landing=null; t.anims.forEach(a=>{ try{ a.cancel(); }catch(e){} }); clearTimeout(t.cap); cancelAnimationFrame(t.raf); if(t.mo) t.mo.disconnect();
+  const look=t=>{ const p=t.look; t.look=null; if(!p||!window.fpLook) return false; const C=document.documentElement.classList, w=C.contains('lt'); fpLook(p); return w!==C.contains('lt'); };
+  const done=()=>{ const t=T; if(!t) return; T=null; landing=null; look(t); t.anims.forEach(a=>{ try{ a.cancel(); }catch(e){} }); clearTimeout(t.cap); cancelAnimationFrame(t.raf); if(t.mo) t.mo.disconnect();
     if(t.old){ t.old.classList.remove('pt-out','pt-lnav'); (t.frz||[]).forEach(k=>t.old.style.removeProperty(k)); } t.nx.classList.remove('pt-prep'); t.nx.style.willChange=''; if(t.old) t.old.style.willChange=''; hold().forEach(unhold);
     document.documentElement.classList.remove('pt-busy'); };
   window.__ptDone=done;
@@ -4899,14 +4900,14 @@ navify=function(){ const r=$('#barRight'); if(!r) return;
     try{ window.__riseDone&&__riseDone(el); }catch(e){} };
   const go2=t=>{ if(T!==t) return; clearTimeout(t.cap); cancelAnimationFrame(t.raf); if(t.mo){ t.mo.disconnect(); t.mo=null; }
     const {nx,old,dir}=t; try{ window.__pnavX&&__pnavX(); window.gtPlace&&gtPlace(); }catch(e){}   /* (the section pill takes its spot by the show button now, unseen, not ~half a second after it appears) */ try{ window.__imgFade&&__imgFade(nx); }catch(e){} land(nx); try{ window.__pEb&&__pEb(true); }catch(e){}
-    const still=RM.matches, D=still?220:400;
+    const still=RM.matches, D=still?220:400, lk=look(t);   /* (from a light page to a dark one or back: the old page goes at that moment, never dark words on a dark page) */
     nx.style.willChange='transform,opacity'; if(old) old.style.willChange='transform,opacity';
     /* the old page is (nearly) gone before the new one shows through, so two layouts never sit on top of each other
        (owner: All Products' grid over the last page's headline); the slide keeps its own, longer curve */
     const a=nx.animate(still?[{opacity:1},{opacity:1}]:[{transform:`translate3d(${dir*34}px,0,0) scale(.985)`},{transform:'none'}],{duration:D,easing:EZ,fill:'both'});
     t.anims.push(a); a.__end=D-.5; landing=a;
     t.anims.push(nx.animate([{opacity:0},{opacity:1}],{duration:still?180:300,delay:40,easing:'ease',fill:'both'}));
-    if(old&&old!==nx) t.anims.push(old.animate(still?[{opacity:0}]:[{opacity:0,transform:`translate3d(${-dir*22}px,0,0) scale(.985)`}],{duration:150,easing:'cubic-bezier(0,0,.4,1)',fill:'forwards'}));   /* (from wherever it has got to) */
+    if(old&&old!==nx) t.anims.push(old.animate(still?[{opacity:0}]:[{opacity:0,transform:`translate3d(${-dir*22}px,0,0) scale(.985)`}],{duration:lk?1:150,easing:'cubic-bezier(0,0,.4,1)',fill:'forwards'}));   /* (from wherever it has got to) */
     hold().forEach(e=>{ unhold(e); if((t.keep||[]).includes(e)) return; t.anims.push(e.animate([{opacity:0},{opacity:0,offset:.12},{opacity:1}],{duration:Math.round(D*.8),easing:'ease-out'})); });   /* (a bar whose buttons did not change stays as it was: no blink) */
     nx.classList.remove('pt-prep');
     a.finished.then(()=>{ if(T===t) done(); },()=>{}); };
@@ -4917,7 +4918,7 @@ navify=function(){ const r=$('#barRight'); if(!r) return;
       const st=$('#stage'); if(st.classList.contains('lnav')) old.classList.add('pt-lnav'); t.frz=[...st.style].filter(k=>k.startsWith('--')&&!old.style.getPropertyValue(k)); const cs=getComputedStyle(st); t.frz.forEach(k=>old.style.setProperty(k,cs.getPropertyValue(k))); } hold().forEach(e=>e.classList.add('pt-hold')); document.documentElement.classList.add('pt-busy');
     const sig=e=>e.className.replace(/\b(pt-hold|idle)\b/g,'').replace(/\s+/g,' ').trim()+'|'+(e.getAttribute('style')||'')+'|'+e.innerHTML, hs=hold().map(e=>[e,sig(e)]);
     const at=e=>{ const q=restRect(e); return q.width&&q.height?Math.round(q.left*2)+','+Math.round(q.top*2)+','+Math.round(q.width*2):'-'; }, ps=new Map(hs.map(([e])=>[e,at(e)]));   /* ('-': not on screen yet, e.g. the section pill on Home: it is filled in for the new page later, so it is held and arrives with the page) */
-    window.__ptPrep=1; let r; try{ r=build(); } finally{ window.__ptPrep=0; }
+    window.__ptPrep=1; window.__ptLook=null; let r; try{ r=build(); } finally{ window.__ptPrep=0; t.look=window.__ptLook; if(T!==t) look(t); }
     if(window.__ptResize){ window.__ptResize=0; window.dispatchEvent(new Event('resize')); }   /* the page fitters (barFor) run now, while it is unseen */
     try{ window.__pnavX&&__pnavX(); }catch(e){}   /* (the section pill's spot for the new page, settled now) */
     t.keep=hs.filter(([e,h])=>e.isConnected&&sig(e)===h&&ps.get(e)!=='-'&&at(e)===ps.get(e)).map(([e])=>e); t.keep.forEach(unhold);   /* (a bar that would move stays held and arrives with the page, in place: it shifted 3-4px after showing) */
@@ -8717,11 +8718,12 @@ function hlFade(){ document.querySelectorAll(FADE).forEach(function(im){ if(im.c
   var pl=parseFloat(cs.paddingLeft)||0, pr=parseFloat(cs.paddingRight)||0, pt=parseFloat(cs.paddingTop)||0, pb=parseFloat(cs.paddingBottom)||0, iw=w-pl-pr, ih=h-pt-pb;
   if(f==='contain'||f==='scale-down'){ sc=Math.min(iw/nw,ih/nh); if(f==='scale-down') sc=Math.min(sc,1); cw=nw*sc; ch=nh*sc; } else if(f!=='none'){ cw=iw; ch=ih; }
   var x0=pl+(iw-cw)*pc(cs.objectPosition,0), y0=pt+(ih-ch)*pc(cs.objectPosition,1), x1=Math.min(w,x0+cw), y1=Math.min(h,y0+ch); x0=Math.max(0,x0); y0=Math.max(0,y0);
-  var P=im.parentElement; var fol=P&&document.querySelector('html.pp,html.ipp,#stage.phl'), fph=fol&&(P.closest('.psec')||P.parentElement).querySelector('#ocmPhone,#dbmPhone,#icmPhone');
+  var P=im.parentElement; var fol=P&&document.querySelector('html.pp,html.ipp,#stage.phl'), fph=fol&&!(fol.id==='stage'&&P.closest('.solo,.bleed'))&&(P.closest('.psec')||P.parentElement).querySelector('#ocmPhone,#dbmPhone,#icmPhone');
   if(fph&&fph.offsetWidth&&!P.closest('.solo')){ var r2=im.getBoundingClientRect(), k2=r2.height/h||1; y1=Math.min(y1,(fph.getBoundingClientRect().bottom-r2.top)/k2-4); }   /* other screens: photos end behind the phone (hlFolJs) */
+  if(document.documentElement.classList.contains('lt')&&!fol&&im.parentElement.id==='ocmCard'&&!P.closest('.solo,.bleed')){ var lp=document.getElementById('ocmPhone').getBoundingClientRect(), ll=document.getElementById('ocmList').getBoundingClientRect(), r4=im.getBoundingClientRect(), k4=r4.height/h||1; if(lp.width){ y1=Math.min(y1,(lp.bottom-r4.top)/k4-4); x0=Math.max(x0,(ll.right+4-r4.left)/k4); } }   /* (light: nothing shows under the phone or over the tiles) */
   /* iPad landscape: the tilted microSD camera fills the top right corner, so it fades in below the Tiles | 3D Home | PreView row too
      (white under the labels made them unreadable, nightly sweep 2026-12-15) */
-  if(fph||(!fol&&im.matches('#ocmCard>img[data-im="ocm/sd2"]'))){ var hm=document.getElementById('hmode'), hr=hm&&hm.getBoundingClientRect(); if(hr&&hr.height){ var r3=im.getBoundingClientRect(), k3=r3.height/h||1; var yh=(hr.bottom-r3.top)/k3; y0=Math.max(y0,Math.min(y1-40,yh)); if(fph&&yh>y1-40) y0=y1; } }   /* and fade in below the Tiles | 3D Home row */   /* (iPhone on its side: that row is at the bottom, below the phone, so nothing is left to show: no 40px strip of photo with a hard edge, design sweep 2026-12-18) */
+  var lt=document.documentElement.classList.contains('lt')&&!fol&&im.matches('#ocmCard>img'); if(fph||lt||(!fol&&im.matches('#ocmCard>img[data-im="ocm/sd2"]'))){ var hm=document.getElementById('hmode'), hr=hm&&hm.getBoundingClientRect(); if(lt&&!(hr&&hr.height)){ hm=document.getElementById('tourBack'); hr=hm&&hm.getBoundingClientRect(); } if(hr&&hr.height){ var r3=im.getBoundingClientRect(), k3=r3.height/h||1; var yh=(hr.bottom-r3.top)/k3; y0=Math.max(y0,Math.min(y1-40,yh)); if(fph&&yh>y1-40) y0=y1; } }   /* and fade in below the Tiles | 3D Home row */   /* (iPhone on its side: that row is at the bottom, below the phone, so nothing is left to show: no 40px strip of photo with a hard edge, design sweep 2026-12-18) */
   else if(P&&getComputedStyle(P).getPropertyValue('--hlfl').trim()==='1'){ var r=im.getBoundingClientRect(), k=r.height/h||1; y1=Math.min(y1,(P.getBoundingClientRect().bottom-r.top)/k); }   /* fade out at the card's bottom */
   var v={'--fa':x0.toFixed(0)+'px','--fb':x1.toFixed(0)+'px','--fc':y0.toFixed(0)+'px','--fd':y1.toFixed(0)+'px','--fw':Math.max(18,(x1-x0)*.07).toFixed(0)+'px','--fh':(y1>y0?Math.max(18,(y1-y0)*(!document.documentElement.classList.contains('sz')||document.documentElement.classList.contains('pp')&&innerWidth/innerHeight>=.625?.07:im.dataset.im==='ocm/sd2'?.26:.14)):0).toFixed(0)+'px'};
   for(var k in v) if(im.style.getPropertyValue(k)!==v[k]) im.style.setProperty(k,v[k]); }); }
@@ -8825,11 +8827,12 @@ function run(){ var css=''; if(!on()) R={}; else SEC.forEach(function(q){ var L=
       if(sq){ var t1=pr.top-12, hq=L.closest('.otab'), hn=hq&&hq.querySelector('.dbm-h'), cq=hq&&hq.querySelector('.dbm-cap.on'); [hn,cq&&cq.offsetWidth?cq:null].forEach(function(n){ if(!n) return; var g=document.createRange(); g.selectNodeContents(n); t1=Math.max(t1,g.getBoundingClientRect().bottom+6); });
         var B=CAMB[e[0].replace(/^img.*="|"\]$/g,'')]||[0,0,1,1], s0=document.getElementById('stage').getBoundingClientRect(), x1=pr.right-4, x2=s0.right-(B[4]?0:10), ar=e[3]/e[4], nW=el.naturalWidth||1600, nH=el.naturalHeight||900; ar=nW/nH;
         h=Math.min((pr.bottom-t1)/(B[3]-B[1]),(x2-x1)/((B[2]-B[0])*ar)); w=h*ar; x=(x1+x2)/2-(B[0]+B[2])/2*w; y=(t1+pr.bottom)/2-(B[1]+B[3])/2*h; }
-      else if(document.documentElement.classList.contains('pp')||(document.documentElement.classList.contains('ipp')&&/^img\[data-(im="ocm\/sd2|fv="sdz)"\]$/.test(e[0]))){ var tb=0, ts=L.closest('.otab'), tx=function(n){ if(!n||!n.offsetWidth) return; var g=document.createRange(); g.selectNodeContents(n); var q=g.getBoundingClientRect(); if(q.height) tb=Math.max(tb,q.bottom); };
+      else if(document.documentElement.classList.contains('pp')||(document.documentElement.classList.contains('ipp')&&/^img\[data-(im="ocm\/sd2|im="ocm\/spotv|fv="sdz)"\]$|^#ocmSvw$/.test(e[0]))){ var tb=0, ts=L.closest('.otab'), tx=function(n){ if(!n||!n.offsetWidth) return; var g=document.createRange(); g.selectNodeContents(n); var q=g.getBoundingClientRect(); if(q.height) tb=Math.max(tb,q.bottom); };
         if(ts){ tx(ts.querySelector('.dbm-h')); var cp=ts.querySelector('.dbm-cap.on'); if(cp&&getComputedStyle(cp).display!=='none') tx(cp); }
         var nw=el.naturalWidth||0, nh=el.naturalHeight||0, sc=nw&&nh?Math.min(w/nw,h/nh):0, ch=sc?nh*sc:h, cy=y+(h-ch)/2, lim=tb+10;
-        if(tb&&cy<lim-(e[0].indexOf('ocm/sensor')>0?0:30)&&cy+ch>lim+40){   /* (a photo whose faded top edge just touches the words keeps its iPad size) */ var by=cy+ch, f=(by-lim)/ch, sw=document.getElementById('stage').getBoundingClientRect(), ax=(Math.max(x,sw.left)+Math.min(x+w,sw.right))/2;
-          if(!document.documentElement.classList.contains('pp')&&e[0].indexOf('sdz')<0){ f=Math.max(.3,Math.min(f,(pr.top-14-lim)/(.56*ch))); x=ax+(x-ax)*f; y=lim-(cy-y)*f; w*=f; h*=f; }   /* (upright iPad: and the card itself, 56% down the picture, stays clear above the phone) */
+        if(tb&&/spotv|ocmSvw/.test(e[0])){ if(pr.top-8-lim>40){ var ra=16/9; h=(pr.top-8-lim)/.66; w=h*ra; y=lim-.13*h; x=pr.left+pr.width/2-w/2; } }   /* (Spotlight Tracking: the whole camera, its light bar just above the phone) */
+        else if(tb&&cy<lim-(e[0].indexOf('ocm/sensor')>0?0:30)&&cy+ch>lim+40){   /* (a photo whose faded top edge just touches the words keeps its iPad size) */ var by=cy+ch, f=(by-lim)/ch, sw=document.getElementById('stage').getBoundingClientRect(), ax=(Math.max(x,sw.left)+Math.min(x+w,sw.right))/2;
+          if(!document.documentElement.classList.contains('pp')&&e[0].indexOf('sd2')>0){ f=Math.max(.3,Math.min(f,(pr.top-14-lim)/(.56*ch))); x=ax+(x-ax)*f; y=lim-(cy-y)*f; w*=f; h*=f; }   /* (upright iPad: and the card itself, 56% down the picture, stays clear above the phone) */
           else { x=ax+(x-ax)*f; y=by+(y-by)*f; w*=f; h*=f; } } }
       var L0=(x-orr.left)/k-op.clientLeft, T0=(y-orr.top)/k-op.clientTop, W=w/k, H=h/k;
       var s='html #stage '+q[3]+':not(#hlz0)'+(el.parentElement===C?'>':' ')+e[0];

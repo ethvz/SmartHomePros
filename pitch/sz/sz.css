@@ -234,3 +234,8 @@ html.sz.shp-duo-in.ipp #stage #screen #prScroll .icm .dbm-h small{max-width:calc
 /* Deter On, upright phones: the sound button stands beside the AI orb, clear of the headline's end */
 html.sz.pp #ocHeroHot .ocb[data-go=ai]{right:9px!important}
 html.sz.pp #ocHeroHot .ocb[data-whistle]{right:82px!important}
+/* Spotlight Tracking upright: the camera above the phone is whole (the cut that keeps it off the list is the sideways layout's) */
+html.sz:is(.pp,.ipp) #stage :is(#ocmSv,#ocmCard>img[data-im="ocm/spotv"]){clip-path:none!important;-webkit-clip-path:none!important}
+/* iPhone on its side: Online and Weather had no picture at all (it ran on below the screen): it ends above the menus */
+#stage.phl #ocScroll .ocm:is(.solo,.bleed) #ocmCard>img:not(#hlz0){height:calc(var(--H) - 82px)!important;padding:16px 112px 16px 20px!important}
+#stage.phl #ocScroll .ocm.bleed #ocmCard>img.bleedim:not(#hlz0){padding:0!important;left:52%!important;width:48%!important}
