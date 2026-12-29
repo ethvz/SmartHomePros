@@ -757,13 +757,17 @@
       var A = 'shpf_alive', prev = lsg(A), T0 = Date.now();
       var SA = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
       var same = false; try { same = !!sessionStorage.getItem('shpf_s'); sessionStorage.setItem('shpf_s', String(T0)); } catch (e) {}
+      /* a second window of the same app (a computer, two tabs) shares this note: the first one, still open, looked like a page that
+         died to the second (Dec 29 2026). Each page answers a new one that asks, and one that gets an answer reports nothing. */
+      var twin = false, bc = null; try { bc = new BroadcastChannel('shpf_alive'); bc.onmessage = function (e) { var d = e.data || {}; if (d.q === APP && d.id !== T0) bc.postMessage({ a: APP, to: d.id }); else if (d.a === APP && d.to === T0) twin = true; }; } catch (e) { bc = null; }
       if (APP !== 'recruit' && prev && prev.ok === false && prev.app === APP && Date.now() - prev.t < 25e3 && (prev.sa == null || prev.sa === SA) && (prev.s == null || prev.t - prev.s >= 3000))   /* (open under 3 s: a reload or redirect as the page opened, not a crash - report #9; iOS reloads a page that ran out of memory at once, so one that comes back later than 25 s was closed in the background or by hand - reports #17, #31) */
         (function () {
           var nav = '', t0 = T0; try { nav = (performance.getEntriesByType('navigation')[0] || {}).type || ''; if (performance.timeOrigin) t0 = performance.timeOrigin; } catch (e) {}
           var hit = { t: prev.t, gap: Math.round(t0 - prev.t), nav: nav, same: same, up: Math.round((prev.t - (prev.s || prev.t)) / 1000), p: prev.p, ps: prev.ps == null ? null : Math.round((prev.t - prev.ps) / 1000), vs: prev.vs == null ? null : Math.round((prev.t - prev.vs) / 1000),
             gl: prev.g || null, lag: prev.lag || 0, lost: prev.lost || null, m: prev.m || null, d: model(), scr: innerWidth + 'x' + innerHeight + '@' + (window.devicePixelRatio || 1), sa: SA, u: me() };
           try { hit.v = version(); hit.emu = localStorage.getItem('fpEmuDied'); hit.lite = localStorage.getItem('fpTourLite'); } catch (e) {}
-          setTimeout(function () { crash('The app closed by itself and reopened (likely out of memory)', prev.app + ':reload', { place: prev.p, closedAt: new Date(prev.t).toISOString(), trail: prev.tr, mediaBefore: prev.m || null, hit: hit }); }, 3000);
+          try { if (bc) bc.postMessage({ q: APP, id: T0 }); } catch (e) {}
+          setTimeout(function () { if (twin) return; crash('The app closed by itself and reopened (likely out of memory)', prev.app + ':reload', { place: prev.p, closedAt: new Date(prev.t).toISOString(), trail: prev.tr, mediaBefore: prev.m || null, hit: hit }); }, 3000);
         })();
       var held = function () { var g = function (t) { return document.getElementsByTagName(t).length; }, v = document.getElementsByTagName('video'), pl = 0, ld = 0;
         for (var i = 0; i < v.length; i++) { if (!v[i].paused) pl++; if (v[i].readyState > 0) ld++; } return { video: v.length, loaded: ld, playing: pl, img: g('img'), iframe: g('iframe'), canvas: g('canvas') }; };
