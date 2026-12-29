@@ -84,6 +84,13 @@ html.sz #ocScroll .xvid :is(.mt em,.xv-snd){font-size:calc(11.2*var(--q))!import
 html.sz #ocScroll .xvid .xv-snd{height:calc(36*var(--q))!important}
 html.sz:not(.pp) #ocHist h2{white-space:nowrap}
 html.sz #ocHist .hd{text-wrap:balance}
+/* phones upright: the table is taller than the screen, so its Compare buttons stand right under the camera names and its note above them,
+   not at the far end under the round button and the menu */
+html.sz.pp #ocHist .hgrid .hd{order:-3}
+html.sz.pp #ocHist .hgrid .hcmp{order:-2}
+html.sz.pp #ocHist .hgrid>.hcmp:nth-last-child(3){grid-column:2}
+html.sz.pp #ocHist .hxp:has(>.dbhfn){display:flex;flex-direction:column}
+html.sz.pp #ocHist .hxp>.dbhfn{order:-1;margin:10px 6px 4px!important}
 /* what scrolls under the footer (History) fades out before its words */
 html.ipp #stage.lnav:has(#p-ocp.on [data-t=hist][data-vis="1"]) #bar:not(.home)::after{content:"";position:absolute;left:0;right:0;bottom:calc(-1*var(--sfO));height:calc(var(--sfRow) + 70*var(--g));z-index:-2;pointer-events:none;background:linear-gradient(0deg,var(--flr,#000) 0,var(--flr,#000) 45%,transparent 100%)}
 html.sz.pp #stage:has(#p-ocp.on [data-t=hist][data-vis="1"]) #bar:not(.home)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--pf,170px) + 90px);z-index:-2;pointer-events:none;background:linear-gradient(0deg,var(--flr,#000) 0,var(--flr,#000) 50%,transparent 100%)}
