@@ -3398,8 +3398,9 @@ def recruit_product_phones_wear_one_drawn_iphone(page):
 def recruit_product_popup_closes_when_the_page_changes(page):
     """2026-12-29: the browser's Forward with a product pop-up open changed the page behind it and left the pop-up over History."""
     page.goto(sweep.BASE + 'recruit/index.html?art#products'); page.wait_for_timeout(4500)
-    page.evaluate("() => { location.hash = '#history'; }"); page.wait_for_timeout(2000); page.go_back(); page.wait_for_timeout(2000)
-    page.locator('.frpt[data-pk="ocp"]:visible').first.click(timeout=5000); page.wait_for_timeout(1500)
+    sec = lambda i: (page.wait_for_function("i => FR.snapshot().at.sid === i", arg=i, timeout=15000), page.wait_for_timeout(1500))
+    sec('products'); page.evaluate("() => { location.hash = '#history'; }"); sec('history'); page.go_back(); sec('products')
+    page.locator('.frpt[data-pk="ocp"]:visible').first.click(timeout=15000); page.wait_for_timeout(1500)
     if not page.evaluate("() => FRPD.isOpen()"): return 'a tap on the camera tile did not keep its pop-up open'
     page.go_forward(); page.wait_for_timeout(2500)
     at, up = page.evaluate("() => [FR.snapshot().at.sid, FRPD.isOpen() || !!document.getElementById('frpd')]")
