@@ -2,6 +2,13 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "732cede24df8",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "The hub always opens on Demo",
+   "s": "For everyone, on every device. A link to another page still goes there."
+  },
+  {
    "k": "06739aff26e0",
    "d": "2026-12-28",
    "p": "changes",
@@ -445,14 +452,6 @@
    "at": "cmp;el=.tt"
   },
   {
-   "k": "465abd96a588",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "Devices at their real size",
-   "s": "Side by side, an iPhone looks as small beside an iPad as it is. Switch to Same height under them. The buttons beside each device flag, turn and open it.",
-   "at": "cmp=s;el=#same"
-  },
-  {
    "k": "63e5a9d7c143",
    "d": "2026-12-28",
    "p": "tasks",
@@ -843,8 +842,9 @@
    "Other files",
    "Page feedback"
   ],
-  "page": "354c429e49b9",
+  "page": "f0cfb049f1df",
   "log": [
+   "732cede24df8",
    "3139a9175d8c",
    "d3d17ebe5ea5",
    "ed9dacbea930",

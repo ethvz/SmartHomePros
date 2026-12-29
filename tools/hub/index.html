@@ -257,10 +257,10 @@ function ring(find, p) {
 function open(k, keep, tap) {
   if (!PAGES().some(p => p[0] === k)) k = 'demo';
   if (k !== cur) { NW[k] = NW[cur] = false; delete fresh[k]; }
-  cur = k; ls.s('page', k); $$('.pg').forEach(p => p.classList.toggle('on', p.id === k)); $('#demo').classList.toggle('on', k === 'demo'); document.body.classList.toggle('demo', k === 'demo'); closePop(); closeFlag(); read(k);
+  cur = k; $$('.pg').forEach(p => p.classList.toggle('on', p.id === k)); $('#demo').classList.toggle('on', k === 'demo'); document.body.classList.toggle('demo', k === 'demo'); closePop(); closeFlag(); read(k);
   if (!keep) scrollTo(0, 0); slim(); const sx = $('#nav .its').scrollLeft; menu(); $('#nav .its').scrollLeft = sx; const b = $('#nav [aria-current]'); if (b && !tap) b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   if (k === 'demo') { if (!frames.length) build(); else size(); } if (k === 'design') design();
-  if (location.hash.slice(1) !== k) try { history.replaceState(null, '', '#' + k); } catch (e) {}
+  if (location.hash) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}   /* (a link has done its work: the next time the hub opens on Demo) */
 }
 let byHand = ls.g('shut', false);
 const shut = v => { document.body.classList.toggle('shut', v); $('#pull').setAttribute('aria-expanded', String(!v)); setTimeout(size, 380); };
@@ -982,7 +982,8 @@ function about() {
   try { [D, TK, P] = await Promise.all([get('data.json'), get('tasks.json'), get('private.json', P)]); P.plans = []; BASE = D.news; }
   catch (e) { $('#about').classList.add('on'); $('#about').innerHTML = '<h1>The hub could not load</h1><p class="lead">Check your connection, then open it again.</p>'; return; }
   document.body.classList.toggle('shut', byHand); try { localStorage.setItem('shpc_betaok', 'art-owner'); } catch (e) {}   /* (the practice account has seen the welcome card) */
-  tasks(); decide(); team(); changes(); pack(); plans(); about(); lists(); bar(); open(location.hash.slice(1) || ls.g('page', 'demo')); connect();
+  tasks(); decide(); team(); changes(); pack(); plans(); about(); lists(); bar(); open(location.hash.slice(1) || 'demo');   /* always Demo first (Ethan 2026-12-28); a link to a page still goes there */
+  connect();
 })();
 }
 </script>
