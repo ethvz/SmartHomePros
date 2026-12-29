@@ -609,6 +609,7 @@ end $$;
 drop trigger if exists feedback_guard on public.feedback;
 create trigger feedback_guard before update on public.feedback for each row execute function public.feedback_guard();
 -- sending: everyone signed in, through this function (a crash already reported and not yet fixed just counts up)
+-- (2026-12-29, supabase/crash-hits.sql: a repeated crash also keeps its small 'hit' record, the last 40 in info->'hits')
 create or replace function public.shp_feedback(f jsonb) returns bigint language plpgsql security definer set search_path = public as $$
 declare k text := f->>'kind'; s text := left(f->>'sig', 300); rid bigint; me public.profiles;
 begin
@@ -618,6 +619,9 @@ begin
   if (select count(*) from public.feedback where author = auth.uid() and created_at > now() - interval '1 hour') >= 30 then return null; end if;
   if k = 'crash' and s is not null then
     update public.feedback set n = n + 1, last_at = now(), info = info || jsonb_build_object('people', (select jsonb_agg(distinct v) from jsonb_array_elements(coalesce(info->'people', '[]'::jsonb) || to_jsonb(coalesce(nullif(me.name, ''), me.email))) v)) || jsonb_build_object('last', case when length((f->'info')::text) > 12000 then to_jsonb(left((f->'info')::text, 12000)) else f->'info' end)
+      || jsonb_build_object('hits', (select coalesce(jsonb_agg(h order by o), '[]'::jsonb) from (select h, o from jsonb_array_elements(
+           coalesce(info->'hits', '[]'::jsonb) || case when jsonb_typeof(f->'info'->'hit') = 'object' and length((f->'info'->'hit')::text) < 2500 then jsonb_build_array((f->'info'->'hit') || jsonb_build_object('at', now())) else '[]'::jsonb end
+         ) with ordinality x(h, o) order by o desc limit 40) y))
       where id = (select id from public.feedback where kind = 'crash' and sig = s and status in ('new','working') order by id desc limit 1) returning id into rid;
     if rid is not null then return rid; end if;
   end if;

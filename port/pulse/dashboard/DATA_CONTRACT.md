@@ -259,6 +259,9 @@ takes it as `?k=` and then also lists the `org` events of every leader above tha
 - At most 30 per person per hour; drop the rest quietly.
 - A `crash` with the same `sig` as a `new` or `working` row adds 1 to that row's `n` and updates `last_at` instead of
   inserting.
+  It also replaces `info.last` with the new report's `info` and, when that has an object `info.hit` under 2.5 KB (the app
+  closing by itself: when, device, page, how the page came back, what the live 3D held), appends it with `at` (server time) to
+  `info.hits`, keeping the newest 40 (2026-12-29, `supabase/crash-hits.sql`).
 
 ## 6. Forum
 

@@ -935,6 +935,69 @@ def view_transition_skips_are_not_crash_reports(page):
     return 'a skipped view transition was sent as a crash report' if 'Skipping view transition' in seen else None
 
 
+@guard('iphone')
+def an_app_that_closes_by_itself_reports_what_it_was_doing(page):
+    """2026-12-29 (crash report #37, Ethan: crashes are the #1 priority): "The app closed by itself" came back after four memory
+    fixes, and the report kept too little to say why (no timing, nothing about the live 3D, one report per 6 hours). Every one
+    must now carry a "hit": how the page came back (gap, nav, same session), how long the page had been open, the place, the
+    big canvases and the longest stall, and a second one from the same device must be sent too."""
+    page.add_init_script("""(() => { try { const a = sessionStorage.getItem('gd_alive'); if (a && window.top === window) { const o = JSON.parse(a); o.t = Date.now() - 1500; o.s = o.t - 60000; o.ok = false;
+      localStorage.setItem('shpf_alive', JSON.stringify(o)); } } catch (e) {} })()""")
+    pitch(page, 'home', 6500)
+    a = page.evaluate("() => JSON.parse(localStorage.getItem('shpf_alive') || 'null')")
+    if not a or a.get('app') != 'pitch': return 'Fast Pitch left no sign-of-life note (shpf_alive): ' + json.dumps(a)[:120]
+    miss = [k for k in ('ps', 'vs', 'lag') if k not in a]
+    if miss: return 'the sign-of-life note lacks ' + ', '.join(miss) + ' (how long the place and this time on screen lasted, the longest stall)'
+    for turn in (1, 2):
+        page.evaluate("() => { sessionStorage.setItem('gd_alive', localStorage.getItem('shpf_alive')); if (" + str(turn) + " === 1) { localStorage.removeItem('shpf_local'); localStorage.removeItem('shpf_seen'); } }")
+        page.reload(); page.wait_for_timeout(5000)
+        rows = page.evaluate("() => (JSON.parse(localStorage.getItem('shpf_local') || '[]')).filter(r => r.kind === 'crash' && /closed by itself/.test(r.body))")
+        if not rows: return 'a page that died on screen and came back 1.5 s later sent no "closed by itself" report'
+        if turn == 1:
+            h = (rows[0].get('info') or {}).get('hit')
+            if not h: return 'the "closed by itself" report carries no hit record'
+            miss = [k for k in ('t', 'gap', 'nav', 'same', 'up', 'p', 'd', 'scr') if h.get(k) is None]
+            if miss: return 'the hit record lacks ' + ', '.join(miss)
+            if not (500 <= h['gap'] <= 9000): return 'the hit says the page came back after %s ms, the check made it about 1500' % h['gap']
+            if not (55 <= h['up'] <= 65): return 'the hit says the page had been open %s s, the check made it 60' % h['up']
+        elif (rows[0].get('n') or 1) < 2: return 'a second close on the same device was held back (one per 6 hours): every one must be sent'
+    return None
+
+
+@guard('desktop')
+def a_second_window_is_not_a_closed_by_itself_report(page):
+    """2026-12-29 (crash report #37, the Computer rows): two windows of Fast Pitch in one browser share the sign-of-life note, so
+    the second one took the first, still open, for a page that had died and reported "The app closed by itself". A page that
+    another open window answers must report nothing; a page that really died (no window left to answer) still reports."""
+    pitch(page, 'home', 9000)
+    page.evaluate("() => { localStorage.removeItem('shpf_local'); localStorage.removeItem('shpf_seen'); }")
+    two = page.context.new_page(); two.goto(sweep.BASE + 'pitch/index.html?art#go=home'); two.wait_for_timeout(6000)
+    rows = two.evaluate("() => (JSON.parse(localStorage.getItem('shpf_local') || '[]')).filter(r => r.kind === 'crash' && /closed by itself/.test(r.body)).length")
+    if rows: two.close(); return 'opening Fast Pitch in a second window while the first is open sent a "closed by itself" report'
+    note = two.evaluate("() => localStorage.getItem('shpf_alive')"); two.close(); page.goto('about:blank')
+    page.wait_for_timeout(3000)   # the window just closed writes its own "closed properly" note up to a second late: planted earlier, the dead note below was overwritten by it one run in three (traced 2026-12-29: the test's timing, not the recorder)
+    page.add_init_script("""(() => { try { const a = sessionStorage.getItem('gd_alive2') || %s; if (window.top === window && /pitch/.test(location.pathname)) { const o = JSON.parse(a); o.t = Date.now() - 1500; o.s = o.t - 60000; o.ok = false;
+      localStorage.setItem('shpf_alive', JSON.stringify(o)); } } catch (e) {} })()""" % json.dumps(note))
+    pitch(page, 'home', 6000)
+    rows = page.evaluate("() => (JSON.parse(localStorage.getItem('shpf_local') || '[]')).filter(r => r.kind === 'crash' && /closed by itself/.test(r.body)).length")
+    return None if rows else 'with no other window open, a page that died on screen sent no report: the second-window rule hides real crashes'
+
+
+@guard('iphone')
+def the_app_reloading_itself_is_not_a_closed_by_itself_report(page):
+    """2026-12-29 (crash reports #35, #37): the app reloads itself for a new version and for Back to another place on the same
+    page. Those must say goodbye first (SHPFeedback.bye), so the next page never reports "The app closed by itself", and no later
+    sign-of-life note may undo it while the reload is on its way."""
+    src = (sweep.ROOT / 'nav' / 'shpnav.js').read_text(encoding='utf8')
+    for m in re.finditer(r'location\.reload\(\)', src):
+        if 'SHPFeedback.bye()' not in src[max(0, m.start() - 220):m.start()]: return 'nav/shpnav.js reloads the page without SHPFeedback.bye() first: ' + src[max(0, m.start() - 90):m.end()].strip()[:130]
+    pitch(page, 'home', 5500)
+    if not page.evaluate("() => !!(window.SHPFeedback && SHPFeedback.bye)"): return 'SHPFeedback.bye is missing'
+    page.evaluate("() => SHPFeedback.bye()"); page.wait_for_timeout(6000)
+    a = page.evaluate("() => JSON.parse(localStorage.getItem('shpf_alive') || 'null')")
+    return None if a and a.get('ok') is True else 'after the goodbye the sign-of-life note says the page is still open (ok: %s), so its own reload would be reported as a crash' % (a and a.get('ok'))
+
+
 @guard('ipad ipad-portrait')
 def door_counter_button_lit_while_small(page):
     """2026-12-17 (Ethan): the side bar's Counter button stays lit while the counter is shrunk to its small tile, as it is while the
@@ -3569,13 +3632,13 @@ def smart_hub_tab_headlines_pin_to_the_top_on_upright_ipad(page):
     down) than the same tab on Doorbell Camera Pro (about 130 px): product pages keep the headline in one spot per size. The Smart
     Hub's tabs pin to the top like the camera pages (pitch/ipp/prodA.css #hbScroll)."""
     y = "() => { const e = [...document.querySelectorAll('.page.on .otab.in .xh')].find(x => { const t = x.getBoundingClientRect().top; return x.offsetParent && t >= 0 && t < innerHeight; }); return e ? Math.round(e.getBoundingClientRect().top) : null; }"
-    # (the camera pages pin every tab's headline at one spot, so Doorbell Smart Actions is the yardstick; a fresh load per tab, since a
+    # (the camera pages pin every tab's headline at one spot, so Doorbell FAQs is the yardstick (its Smart Actions moved into Works With 2026-12-29); a fresh load per tab, since a
     #  hash change mid-scroll reads the wrong spot, and Doorbell Works With alone takes minutes to load headless)
     at = lambda p, t: (page.goto(sweep.BASE + 'pitch/index.html?art&g=%s%s#go=%s/%s' % (p, t, p, t)), page.wait_for_timeout(5000), page.evaluate(y))[2]
-    d = at('dbcp', 'act')
+    d = at('dbcp', 'faq')
     for t in ('act', 'with', 'play'):
         h = at('hub', t)
-        if d is None or h is None: return 'the %s tab headline was not found (Doorbell %s, Smart Hub %s)' % (t, d, h)
+        if d is None or h is None: return 'the %s tab headline was not found (Doorbell FAQs %s, Smart Hub %s)' % (t, d, h)
         if abs(d - h) > 6: return 'the Smart Hub %s headline sits at %d px, the Doorbell Camera Pro one at %d px' % (t, h, d)
 @guard('ipad-portrait')
 def thermostat_and_product_tab_headlines_pin_to_the_top_on_upright_ipad(page):
@@ -3584,8 +3647,8 @@ def thermostat_and_product_tab_headlines_pin_to_the_top_on_upright_ipad(page):
     every product. Their tabs pin to the top like the cameras and the Smart Hub (pitch/ipp/prodA.css #prScroll / #thScroll)."""
     y = "() => { const e = [...document.querySelectorAll('.page.on .xh')].find(x => { const t = x.getBoundingClientRect().top; return x.offsetParent && t >= 0 && t < innerHeight; }); return e ? Math.round(e.getBoundingClientRect().top) : null; }"   # (the product page has no .otab: its tabs are one scroll)
     at = lambda p, t: (page.goto(sweep.BASE + 'pitch/index.html?art&g=%s%s#go=%s/%s' % (p, t, p, t)), page.wait_for_timeout(5000), page.evaluate(y))[2]
-    d = at('dbcp', 'act')
-    for p, t in (('therm', 'with'), ('therm', 'videos'), ('therm', 'act'), ('prod', 'with'), ('prod', 'play'), ('prod', 'act')):
+    d = at('dbcp', 'faq')
+    for p, t in (('therm', 'with'), ('therm', 'videos'), ('therm', 'faq'), ('prod', 'with'), ('prod', 'play'), ('prod', 'act')):
         h = at(p, t)
         if d is None or h is None: return 'the %s/%s headline was not found (Doorbell %s, here %s)' % (p, t, d, h)
         if abs(d - h) > 6: return 'the %s/%s headline sits at %d px, the Doorbell Camera Pro one at %d px' % (p, t, h, d)
@@ -4838,13 +4901,122 @@ def page_names_read_on_pale_photos(page):
         if c != 'rgb(255, 255, 255)': return f'{go}: the page name is {c}'
 
 
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def yard_sign_post_reaches_the_ground_and_its_name_reads(page):
+    """Fast Pitch Yard Sign: the post stopped in mid-air on upright screens, and the green page name was lost on the green grass (nightly design sweep 2026-12-29)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=sign', timeout=60000); page.wait_for_timeout(4500)
+    return page.evaluate("""() => { const t = [...document.querySelectorAll('#gTitle span')].pop(), c = t && getComputedStyle(t).color; if (c !== 'rgb(255, 255, 255)') return 'the page name is ' + c;
+      if (innerHeight < innerWidth) return null; const s = document.querySelector('#p-sign .sgn-s'), a = getComputedStyle(s, '::after'), i = document.querySelector('#p-sign .sgn-pp');
+      if (a.content === 'none' || !(parseFloat(a.width) > 10)) return 'the post stops above the bottom of the screen'; if (parseFloat(a.bottom) > 1) return 'the post ends ' + a.bottom + ' above the bottom';
+      const top = parseFloat(a.top), end = i.offsetTop + i.offsetWidth * 1735 / 995, mid = parseFloat(a.left) + parseFloat(a.width) / 2, want = i.offsetLeft + i.offsetWidth * 499.5 / 995;
+      return top > end ? 'a gap in the post' : Math.abs(mid - want) > 2 ? 'the post is bent (' + mid + ', ' + want + ')' : null; }""")
+
+
+@guard('ipad-portrait iphone-landscape')
+def chime_top_row_reads_on_the_cream_wall(page):
+    """Fast Pitch Chime Extender: Tiles | 3D Home | PreView could not be read on the cream wall (upright iPad), nor the green page name (sideways iPhone) (nightly design sweep 2026-12-29)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=chime', timeout=60000); page.wait_for_timeout(4500)
+    if page.viewport_size['height'] < 500:
+        c = page.evaluate("() => { const t = [...document.querySelectorAll('#gTitle span')].pop(); return t && getComputedStyle(t).color; }")
+        return None if c == 'rgb(255, 255, 255)' else f'the page name is {c}'
+    bg = page.evaluate("() => getComputedStyle(document.querySelector('#prScroll .lhero .lh-scrim')).backgroundImage")
+    a = re.search(r'linear-gradient\((?:180deg, )?rgba\(0, 0, 0, ([.\d]+)\) 0', bg)
+    if not a or float(a.group(1)) < .7: return f'the shade behind the top row is too light ({bg[:70]})'
+
+
+@guard('ipad-portrait')
+def reviews_words_stay_off_the_faces(page):
+    """Fast Pitch Reviews, upright iPad: "Real homeowners. Real peace of mind." ran across the homeowner's head (nightly design sweep 2026-12-29)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=reviews', timeout=60000); page.wait_for_timeout(4500)
+    return page.evaluate("""() => { const h = document.querySelector('#p-reviews .rv2-hero').getBoundingClientRect(), t = document.querySelector('#p-reviews .rv2-hero .tx').getBoundingClientRect();
+      return t.top < h.top + h.height * .72 ? 'the words start ' + Math.round((t.top - h.top) / h.height * 100) + '% down the photo, on the faces' : t.bottom > h.bottom - 8 ? 'the words run off the photo' : null; }""")
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def recruit_product_popup_has_no_cut_words_around_it(page):
+    """Fast Recruit product pop-up: half letters and slivers of the page behind (and on iPhones of the header) showed around the card (nightly design sweep 2026-12-29)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#products', timeout=60000); page.wait_for_timeout(6000)
+    page.evaluate("() => FRPD.open('lock')"); page.wait_for_timeout(1500)
+    r = page.evaluate("""() => { const seen = e => { for (let o = 1, n = e; n && n.nodeType === 1; n = n.parentElement) { const c = getComputedStyle(n); if (c.visibility === 'hidden' || c.display === 'none') return 0; o *= +c.opacity; if (o < .05) return 0; } return 1; };
+      if (!document.querySelector('#frpd.on')) return 'the pop-up did not open';
+      const t = [...document.querySelectorAll('.board section[id="sec-products"] .frpt')].find(e => e.offsetWidth && seen(e)); if (t) return 'the product tiles still show around the card';
+      if (document.documentElement.matches('.pph')) for (const s of ['#phdr', '.shpn-corner']) { const e = document.querySelector(s); if (e && e.offsetWidth && seen(e)) return s + ' still shows, cut by the card'; } return null; }""")
+    if r: return r
+    page.evaluate("() => document.querySelector('#frpd .fd-x').click()"); page.wait_for_timeout(1200)
+    return page.evaluate("() => { const t = [...document.querySelectorAll('#sec-products > .pcont')].find(e => e.offsetWidth); return t && +getComputedStyle(t).opacity < .95 ? 'the page did not come back after closing' : null; }")
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def experience_words_have_a_shade_behind_them(page):
+    """Fast Recruit Experience: the trophy shone through the small green name and the line under the title (nightly design sweep 2026-12-29)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#experience', timeout=60000); page.wait_for_timeout(5000)
+    return page.evaluate("""() => { const b = [...document.querySelectorAll(':is(#sec-experience, .pbsec[data-sid="sec-experience"]) > [data-name^="Background"]')].filter(e => e.offsetWidth); if (!b.length) return 'no photo';
+      return b.some(e => /radial-gradient/.test(getComputedStyle(e, '::before').backgroundImage)) ? null : 'no shade behind the words'; }""")
+
+
+@guard('ipad ipad-portrait iphone')
+def housing_place_names_sit_on_a_shade(page):
+    """Fast Recruit Housing: the small green place name was lost on bright roofs and sky (nightly design sweep 2026-12-29)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#housing', timeout=60000); page.wait_for_timeout(5000)
+    bg = page.evaluate("""() => { const e = document.querySelector('#sec-housing [data-name="Housing card"] > div[aria-hidden="true"]'); return e ? getComputedStyle(e).backgroundImage : 'missing'; }""")
+    a = re.search(r'rgba\(8, 10, 10, ([.\d]+)\) 3[0-9]%', bg)
+    if not a or float(a.group(1)) < .7: return f'the shade behind the place name is too light ({bg[:110]})'
+
+
 @guard('iphone-landscape')
 def smart_actions_rows_hold_their_text(page):
     """Fast Pitch Smart Actions on a sideways iPhone: three-line rows touched the card's top and the lines between rows (nightly design sweep 2026-12-28)"""
-    for go, box in (('hub/act', '#hbScroll'), ('ocp/act', '#ocScroll'), ('therm/act', '#thScroll')):
+    for go, box in (('hub/act', '#hbScroll'), ('motion/act', '#prScroll'), ('window/act', '#prScroll')):
         page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(4500)
-        r = page.evaluate("""b => { const l = [...document.querySelectorAll(b + ' .xa')]; if (!l.length) return 'no rows'; for (const x of l) for (const c of x.querySelectorAll('.xa-col')) if (c.offsetHeight > x.offsetHeight - 16) return c.innerText.replace(/\\n/g, ' ') + ' (' + c.offsetHeight + ' of ' + x.offsetHeight + ')'; return null; }""", box)
+        r = page.evaluate("""b => { const l = [...document.querySelectorAll(b + ' .xwa-on .hla-r')]; if (!l.length) return 'no rows'; for (const x of l) for (const c of x.querySelectorAll('span')) if (c.offsetHeight > x.offsetHeight - 6) return c.innerText.replace(/\\n/g, ' ') + ' (' + c.offsetHeight + ' of ' + x.offsetHeight + ')'; return null; }""", box)
         if r: return f'{go}: {r}'
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape duo')
+def smart_actions_live_in_works_with(page):
+    """Ethan 2026-12-28 and 12-29: every product's Smart Actions sit in its Works With (no section of their own, no Highlights tile), behind a
+    button that never looks like one more product: brand green, its own shape, no product picture. Old #go=<product>/act links open it, the
+    actions hold their text clear of the heading, pills and button, choosing moves nothing, and a product pill brings its pair back."""
+    for k in ('ocp', 'dbcp', 'icp', 'therm', 'lock', 'garage', 'hub', 'motion', 'plug', 'chime'):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=%s/act' % k, timeout=60000); page.wait_for_timeout(5000)
+        r = page.evaluate("""async () => { const w = t => new Promise(r => setTimeout(r, t)), pg = document.querySelector('.page.on'), R = e => e.getBoundingClientRect(), vis = e => getComputedStyle(e).visibility === 'visible';
+          if (pg.querySelector('[data-t=act]') || document.querySelector('#barRight :is([data-octab=act],[data-dbtab=act],[data-thtab=act],[data-hbtab=act],[data-prtab=act])')) return 'Smart Actions is a section of its own again';
+          const s = pg.querySelector('.xs[data-t=with]'); if (!s || !s.classList.contains('xwa-on')) return 'an old Smart Actions link does not open them in Works With';
+          const P = [...s.querySelectorAll('.xw-pick button')], sa = s.querySelector('.xwa-b'), rows = [...s.querySelectorAll('.hla-r')], st = s.querySelector('.xw-stage'); if (!sa || !sa.matches('.on')) return 'its button is not lit'; if ([...pg.querySelectorAll('.dbm-list button,#thfL button,.rb-list button')].some(b => /smart\\s*actions/i.test(b.innerText))) return 'Smart Actions is a Highlights tile again';
+          if (sa.closest('.xw-pick') || sa.querySelector('img') || P.some(b => getComputedStyle(b).borderRadius === getComputedStyle(sa).borderRadius)) return 'its button looks like one more product';
+          const q = R(sa); if (q.left < 0 || q.right > innerWidth) return 'its button is off the screen'; if (rows.length < 3) return 'only ' + rows.length + ' actions';
+          const pk = R(s.querySelector('.xw-pick')), g = document.createRange(); g.selectNodeContents(s.querySelector('.xh')); const h = g.getBoundingClientRect(), a = R(rows[0]), bar = R(document.getElementById('barRight'));
+          if (a.top < pk.bottom) return 'the actions sit on the pills'; for (const [n, b] of [['the heading', h], ...P.map(b => ['a product pill', R(b)]), ['the actions', a], ['the section menu', bar]]) if (q.left < b.right - 1 && q.right > b.left + 1 && q.top < b.bottom - 1 && q.bottom > b.top + 1) return 'its button sits on ' + n; if (h.bottom > a.top + 1 && h.right > a.left) return 'the actions sit on the heading'; if (h.right > pk.left && h.bottom > pk.top + 1 && pk.bottom > h.top) return 'the pills sit on the heading';
+          for (const e of rows) { const b = R(e); if (b.left < 0 || b.right > innerWidth || b.bottom > innerHeight) return 'an action runs off the screen'; if (e.scrollHeight > e.clientHeight + 1) return 'an action does not hold its text: ' + e.innerText;
+            if (b.right > bar.left && b.left < bar.right && b.bottom > bar.top + 1 && b.top < bar.bottom) return 'an action runs under the section menu'; }
+          if ([st, ...st.querySelectorAll('*'), ...s.querySelectorAll('.xw-go,.xw-why')].some(vis)) return 'the pairing still shows behind the actions';
+          rows[0].click(); if (!rows[0].classList.contains('off')) return 'a tap does not switch an action'; rows[0].click(); if (rows[0].classList.contains('off')) return 'a second tap does not switch it back';
+          const at = [...P, sa].map(b => Math.round(b.offsetLeft) + ',' + b.offsetWidth).join(' '); P[1].click(); await w(700);
+          if ([...P, sa].map(b => Math.round(b.offsetLeft) + ',' + b.offsetWidth).join(' ') !== at) return 'choosing a pill moves the pills'; if (rows.some(vis)) return 'another pill leaves the actions open'; if (!vis(st) || !s.querySelector('.xw-p.b.on')) return 'another pill does not bring its pair back'; return null; }""")
+        if r: return k + ': ' + r
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape duo')
+def works_with_boxes_stay_still_when_switching(page):
+    """Ethan 2026-12-29: choosing another product in Works With slid the pairing card in from the side, floated the reasons up and resized the
+    View button, though they are the same boxes every time. On every product each box (both cards, the reasons, the View button, the product
+    pills, the green Smart Actions button) is measured on every frame of every switch, to Smart Actions and back too: nothing may move."""
+    for k in ('ocp', 'dbcp', 'icp', 'hub', 'lock', 'garage', 'therm', 'plug', 'keypad', 'motion', 'glass', 'window', 'water', 'smokeco', 'fire', 'pendant', 'fob', 'chime'):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=%s/with' % k, timeout=60000); page.wait_for_timeout(4300)
+        r = page.evaluate("""async () => { const w = t => new Promise(r => setTimeout(r, t)), f = () => new Promise(r => requestAnimationFrame(r)), s = document.querySelector('.page.on .xs[data-t=with]'); if (!s) return 'no Works With section';
+          const one = (n, e) => { const r = e.getBoundingClientRect(); return [n, r.left, r.top, r.width, r.height]; }, P = [...s.querySelectorAll('.xw-pick button')], sa = s.querySelector('.xwa-b'), open = () => s.classList.contains('xwa-on');
+          const look = () => { const o = [...P.map((e, i) => one('product pill ' + (i + 1), e)), one('the picture card on the left', s.querySelector('.xw-p.a')), ...[...s.querySelectorAll('.xw-p.b')].map(e => one('the card of the product it works with', e))]; if (sa) o.push(one('the Smart Actions button', sa));
+            const y = s.querySelector('.xw-why.on'), g = s.querySelector('.xw-go.on'); if (y) [...y.children].filter(e => e.offsetWidth).forEach((e, i) => o.push(one('reason ' + (i + 1), e))); if (g) o.push(one('the View button', g)); return o; };
+          const same = (a, b) => { for (const x of b) { const y = a.find(z => z[0] === x[0]); if (!y) return x[0] + ' appears'; const d = Math.max(...[1, 2, 3, 4].map(i => Math.abs(x[i] - y[i]))); if (d > .6) return x[0] + ' moves ' + d.toFixed(1) + ' px'; } return a.length === b.length ? null : 'a box comes or goes'; };
+          const paints = () => [...s.querySelectorAll('.xw-p.b')].filter(e => +getComputedStyle(e).opacity > .99 && getComputedStyle(e).backgroundColor === 'rgb(28, 28, 28)').length;
+          const row = s.querySelector('.xw-pick'), at = look(), sl = row.scrollLeft; let rows = null;
+          for (const b of [...P.slice(1), P[0], ...(sa ? [sa, P[1], sa, P[0]] : [])]) { b.click();
+            for (let t = performance.now(); performance.now() - t < 620;) { const bad = same(at, look()); if (bad) return bad + ' on choosing ' + b.innerText.trim(); if (row.scrollLeft !== sl) return 'the row of products scrolls by itself';
+              if (!open() && paints() !== 1) return 'the card of the product it works with is not a solid box on choosing ' + b.innerText.trim();
+              if (open()) { const q = [...s.querySelectorAll('.hla-r')].map((e, i) => one('action ' + (i + 1), e)); if (rows) { const z = same(rows, q); if (z) return z + ' as Smart Actions open'; } else rows = q; } await f(); }
+            if (b !== sa) { const c = s.querySelector('.xw-p.b.on'); if (c.dataset.i !== b.dataset.xw || +getComputedStyle(c.querySelector('img')).opacity < .99) return 'the chosen product does not show'; } }
+          return null; }""")
+        if r: return k + ': ' + r
 
 
 @guard('iphone duo-out')
@@ -4865,6 +5037,27 @@ def section_pill_never_changes_size_while_scrolling(page):
           return null; }""", go)
         if r: return go + ': ' + r
     return None
+
+
+@guard('iphone duo-out iphone-landscape')
+def section_pill_names_keep_the_same_room_and_size(page):
+    """Ethan 2026-12-28: "a lot of the spacing looks off" in the iPhone section pill. Names stood 9 to 19 px apart from page to page, the pages with few
+    sections had 7 px names, and icons came in two sizes. Every page: one name size, one icon size, at least 11 px between two names, nothing
+    spilling out of its button, and each icon from the menu's own set (NVI) or a partner's mark."""
+    seen = {}
+    for go in ('ocp', 'icp', 'hub', 'app', 'keypad', 'sign', 'compat', 'monitoring', 'history'):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(3500)
+        r = page.evaluate("""() => { const T = [...document.querySelectorAll('#barRight .bbtn')].filter(b => b.offsetWidth), k = document.getElementById('barRight').getBoundingClientRect().width / document.getElementById('barRight').offsetWidth;
+          if (T.length < 2) return 'no section pill'; let last = null; const S = new Set();
+          for (const b of T) { const s = b.querySelector('span'), i = b.querySelector('.ic'); if (!s || !i) return 'a button without its icon or name'; const n = s.textContent, q = s.getBoundingClientRect(), B = b.getBoundingClientRect();
+            if (q.left < B.left + 2 || q.right > B.right - 2) return n + ' spills out of its button';
+            if (last && q.left - last.r < 11) return n + ' stands ' + (q.left - last.r).toFixed(1) + ' px from ' + last.n;
+            if (!i.querySelector('.nk') && !i.matches('.nlogo')) return n + ' has no icon from the menu set';
+            last = { n, r: q.right }; S.add(getComputedStyle(s).fontSize + ' / ' + getComputedStyle(i).width); }
+          return S.size > 1 ? 'names or icons of ' + S.size + ' sizes: ' + [...S].join(' | ') : { z: [...S][0] }; }""")
+        if isinstance(r, str): return go + ': ' + r
+        seen.setdefault(r['z'], go)
+    return None if len(seen) == 1 else 'the pill changes size between pages: ' + str(seen)
 
 
 @guard('iphone-landscape ipad duo')
@@ -5330,6 +5523,54 @@ def a_section_that_grows_late_keeps_the_open_one_in_place(page):
         page.evaluate("() => { document.querySelector('#prScroll>[data-t=specs]').style.minHeight = '900px'; }"); page.wait_for_timeout(500)
         d = page.evaluate("t => { const x = document.querySelector('#prScroll>[data-t=' + t + ']'); return Math.round(x.offsetTop - x.parentElement.scrollTop); }", t)
         if abs(d) > 4: return f'a section above grew and pushed Firefighter {t} {d}px away'
+
+
+@guard('iphone duo-out')
+def recruit_page_pill_matches_fast_pitch_and_never_moves(page):
+    """Ethan 2026-12-29: Fast Recruit's bottom pill and icons follow Fast Pitch's section pill: dark, icons of one size, green for the page
+    you are on. Why Vivint is the Vivint house exactly as the logo file draws it ("should not be altered or changed"). Choosing a page changes colours only (a bolder name used to change its width), and a Custom flow with fewer pages gets a
+    shorter, centred pill instead of stretched buttons."""
+    url = 'recruit/index.html?art#growth'
+    if page.viewport_size['width'] == 466: duo_out(page, url)
+    else: page.goto(sweep.BASE + url, timeout=60000)
+    page.wait_for_selector('#pfoot.on button.cur', timeout=30000); page.wait_for_timeout(2500)
+    house = [re.sub(r'\s+', '', d) for d in re.findall(r'<path d="([^"]+)"', (sweep.ROOT / 'pitch/assets/logo.svg').read_text())[:2]]
+    if page.evaluate("() => [...document.querySelectorAll('#pfoot button:first-child svg path')].map(p => p.getAttribute('d'))") != house: return 'Why Vivint is not the Vivint logo as the logo file draws it'
+    return page.evaluate("""() => { const f = document.getElementById('pfoot'), T = [...f.children], cs = getComputedStyle; if (T.length !== 4) return T.length + ' page buttons';
+      if (!/^rgba?\\(28, 28, 28/.test(cs(f).backgroundColor)) return 'the pill is not the dark one: ' + cs(f).backgroundColor;
+      if (cs(f.querySelector('.cur')).color !== 'rgb(5, 229, 175)') return 'the current page is not green';
+      let last = null; for (const b of T) { const i = b.querySelector('svg'), s = b.querySelector('span'), n = s.textContent; if (!i) return n + ' has no icon'; if (i.getBoundingClientRect().width < 20 || parseFloat(cs(s).fontSize) < 11) return n + ' is too small';
+        const g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(); if (last && q.left - last.r < 11) return n + ' stands ' + (q.left - last.r).toFixed(1) + ' px from ' + last.n; last = { n, r: q.right }; }
+      f.querySelectorAll('*').forEach(e => { e.style.transition = 'none'; });
+      const R = () => [...f.querySelectorAll('button, svg, span')].map(e => { const r = e.getBoundingClientRect(); const g = document.createRange(); g.selectNodeContents(e); return [r.left, r.top, r.width, r.height, g.getBoundingClientRect().width]; }), a = R();
+      for (const b of T) { T.forEach(x => x.classList.toggle('cur', x === b)); const c = R(); if (a.some((r, i) => r.some((v, k) => Math.abs(v - c[i][k]) > .3))) return 'choosing ' + b.textContent + ' moves or resizes the pill'; }
+      for (const n of [3, 2, 1]) { f.lastElementChild.remove(); f.dataset.n = n; const r = f.getBoundingClientRect(), w = f.firstElementChild.getBoundingClientRect().width; if (w < 80 || w > 112) return n + ' pages: buttons ' + Math.round(w) + ' px wide'; if (Math.abs(r.left - (innerWidth - r.right)) > 1) return n + ' pages: the pill is not centred'; }
+      return null; }""")
+
+
+@guard('iphone ipad')
+def product_overview_icon_is_the_product(page):
+    """Ethan 2026-12-29: the Overview button in each product's section menu shows that product itself, never the shared picture frame, and no two
+    products look the same (Door and Window are one product)."""
+    pitch(page, 'hub', 4000)
+    return page.evaluate("""() => { const seen = {}, box = document.createElement('div'); box.innerHTML = NSVG('mon0'); const frame = box.firstElementChild.innerHTML;
+      const L = [['hub'], ['ocp'], ['dbcp'], ['therm'], ...['icp', 'app', 'lock', 'garage', 'plug', ...SENS].map(k => ['prod', k])];
+      for (const [p, id] of L) { cur = p; if (id) PR.id = id; barFor(p); const n = id || p, b = [...document.querySelectorAll('#barRight .bbtn')].find(x => x.textContent.trim() === 'Overview'), s = b && b.querySelector('svg');
+        if (!s) return n + ' has no Overview icon'; if (s.innerHTML === frame) return n + ' shows the picture frame, not the product';
+        const k = n === 'door' ? 'window' : n; if (seen[s.innerHTML] && seen[s.innerHTML] !== k) return n + ' has the same icon as ' + seen[s.innerHTML]; seen[s.innerHTML] = k; }
+      const c = Object.keys(seen).length; return c < 19 ? 'only ' + c + ' different product icons' : null; }""")
+
+
+@guard('iphone')
+def a_close_while_the_3d_home_loads_says_it_was_loading(page):
+    """2026-12-29 (Ethan: the 3D Home sometimes sticks while loading and nothing works): a rep then swipes the app shut and reopens
+    it, which is reported as "closed by itself". The report's 3D note must say the home was still loading and for how long
+    (gl.ld, seconds; 0 once it has finished), so stuck loads can be told from real crashes."""
+    page.route('**/pack.jpg*', lambda route: None)   # never answered: the home stays on its loading screen
+    pitch(page, '3d', 9000)
+    a = page.evaluate("() => { try { return JSON.parse(localStorage.getItem('shpf_alive') || 'null'); } catch (e) { return null; } }")
+    if not a or not a.get('g'): return 'the heartbeat note carries no 3D note'
+    if not a['g'].get('ld') or a['g']['ld'] < 2: return f"the 3D note does not say the home was still loading ({a['g']})"
 
 
 @guard('iphone')
