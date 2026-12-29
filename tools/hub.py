@@ -48,7 +48,7 @@ STAMP = {'claude/specs-3d-view': ('pitch/index.html', r'(assets/tour/index\.html
 # words main's side added to a line the branch changed too: out for the merge, back in after it, so the line keeps both
 BOTH = {'claude/specs-3d-view': ('pitch/index.html', "accelerometer'); tourRdy=false; box.appendChild(f);", "accelerometer'); box.appendChild(f);")}
 # single commits taken from further up a pinned branch, without what lies between
-PICK = {'claude/specs-3d-view': ['61276a79', '90290ac9']}
+PICK = {'claude/specs-3d-view': ['61276a79', '90290ac9', '66ee3bfa']}
 # clearer words for a change whose own title is out of date ('' = not listed: another entry says it)
 TITLE = {'4f2596b6': '3D Home: sunset and sunrise with a moving sun', 'cb8a4a86': '', 'd2a41e97': '', '3cfd2995': '3D Home: menus and buttons are readable by day', 'e3127791': '3D Home: the Outdoor Camera\u2019s light ring matches its frame', '5fe6d243': '3D Home: the phone and the Door Sensor corrected', 'e8f8161f': '3D Home: the light bars glow like the real ones', '43b1d87e': '3D Home: day and night, and a new outside', 'a302afa5': '3D Home: six products shaped like the real ones', '4f21e822': '3D Home: the cameras always keep their new look', '206bef60': 'Overview icon is the product itself', 'e55bafae': '', '1a9eb66b': '', '5598f063': '', '62f36b2c': '', '1381b5f7': 'Works With: the tiles stay still when you pick another product', '7f43adbd': '', 'd71d36e0': '',
          'd44b8b98': '', '6c734f91': 'Works With: Smart Actions on every product, behind its own green button', '46264336': 'Hardware and Specs: each product turns in 3D', 'f4511fab': 'Fast Pitch: a link to a section lands on it even when the page above is still loading'}
@@ -841,6 +841,12 @@ def main():
             c = app / re.sub(r'(\.\w+)$', r'.%s\1' % name, f)
             if c.exists(): c.unlink(); count[name] -= 1
         if lost: warn.append('%s: nothing points to the changed copy of %s' % (name, ', '.join(lost)))
+    bo = app / 'recruit/boards_Opportunity.given.json'; tw = [p for p in sorted((app / 'recruit').glob('ps-*.jpg')) if (app / 'private/recruit' / p.name).exists() and (app / 'private/recruit' / p.name).read_bytes() == p.read_bytes()]
+    if tw and bo.exists():   # the handed-over version kept its pay scale pages beside Fast Recruit; the very same files are in private/ for the other two, so it reads those
+        bs = bo.read_text(encoding='utf-8'); a = 'const r = await fetch(f); if (!r.ok) throw new Error(f);'
+        if bs.count(a) != 1: raise SystemExit('hub: the handed-over version opens its pay scale pages another way now')
+        bo.write_text(bs.replace(a, a.replace('fetch(f)', "fetch((/^(%s)$/.test(f) ? '../private/recruit/' : '') + f)" % '|'.join(p.stem + '.jpg' for p in tw))), encoding='utf-8')
+        for p in tw: p.unlink(); count['given'] -= 1
     for a in ('pitch', 'recruit'):   # the two versions can carry the very same pack: kept once, under the handed-over one's name
         for x in sorted((app / a / 'packs').glob('next*.jpg')):
             y = x.with_name('given' + x.name[4:]); pg = app / a / 'index.next.html'
@@ -865,6 +871,8 @@ def main():
     every = news(data); data['news'] = [x for x in every if x['p'] not in OWNP]
     (OWNER / 'news.json').write_text(json.dumps({'news': [x for x in every if x['p'] in OWNP]}, ensure_ascii=False), encoding='utf-8')
     (OUT / 'hub' / 'data.json').write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    for p in list(OUT.rglob('* [0-9]*.*')):   # iCloud's own copies of files this build just replaced ("name 2.ext"): no file of the app is named like that
+        if p.is_file() and re.search(r' \d+\.[^/]+$', p.name) and p.with_name(re.sub(r' \d+(\.[^/]+)$', r'\1', p.name)).exists(): p.unlink()
     fs = list(files(OUT)); size = sum(os.path.getsize(OUT / f) for f in fs)
     print('hub: live v%s, %d of %d not released shown, given v%s | %d files (next +%d, given +%d), %.1f MiB' % (ver(live), data['next']['n'], len(todo), ver(given), len(fs), count['next'], count['given'], size / MB))
     print('owner only: copy %s into the database (owner/plans, owner/decisions, owner/news) if they changed' % OWNER)

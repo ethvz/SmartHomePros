@@ -2,6 +2,43 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "381e04540214",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "5 changes done, not published",
+   "s": "3D Home: sunset and sunrise with a moving sun; 3D Home: the Outdoor Camera’s light ring matches its frame; 3D Home: the phone and the Door Sensor corrected; 3D Home: the light bars glow like the real ones; and 1 more."
+  },
+  {
+   "k": "012ec6850837",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "5 changes added to Not published",
+   "s": "3D Home: sunset and sunrise with a moving sun; 3D Home: the Outdoor Camera’s light ring matches its frame; 3D Home: the phone and the Door Sensor corrected; 3D Home: the light bars glow like the real ones; and 1 more."
+  },
+  {
+   "k": "d32aa0c1c971",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "A calmer top row, with a Light and Dark switch",
+   "s": "Everything is on one row, smaller, with the five pills centered. What’s new, Lists, About and Full screen are plain text, and the rest is frosted glass. Two versions next to each other share one highlight.",
+   "at": "el=#lt"
+  },
+  {
+   "k": "1e6cb339d62b",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "See it before you push it",
+   "s": "Each change that is ready shows the same screen on GitHub now and ready to push. Tap a picture to see it larger. Try it opens the change in the demo, with a way back."
+  },
+  {
+   "k": "7acc02489b67",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "The two lists are now one",
+   "s": "Not on GitHub yet shows the same changes, in the same order, as the Not published page. Open one to see its pictures, try it or push it.",
+   "at": "el=#sl"
+  },
+  {
    "k": "01ec146d4632",
    "d": "2026-12-29",
    "p": "package",
@@ -430,24 +467,10 @@
    "s": "3D Home: Indoor, Outdoor and Spotlight cameras rebuilt from the Gen 3 pictures; 3D Home: Outdoor and Spotlight cameras, second round of fixes; fair camera distance in the match tool; 3D Home: thin back layer on both outdoor cameras, head's lower back corner and Spotlight glass corners measured off the photos; Smart Lock details; Highlights: on a sideways iPhone the Indoor Camera's phone sits at the Outdoor Camera's height too."
   },
   {
-   "k": "e890eccc22ff",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "4 changes added to Not published",
-   "s": "3D Home: Indoor, Outdoor and Spotlight cameras rebuilt from the Gen 3 pictures; 3D Home: Outdoor and Spotlight cameras, second round of fixes; fair camera distance in the match tool; 3D Home: thin back layer on both outdoor cameras, head's lower back corner and Spotlight glass corners measured off the photos; Smart Lock details; Highlights: on a sideways iPhone the Indoor Camera's phone sits at the Outdoor Camera's height too."
-  },
-  {
    "k": "8dfcc6071695",
    "d": "2026-12-28",
    "p": "changes",
    "t": "1 change done, not published",
-   "s": "Highlights: the Indoor Camera's phone sits where the Outdoor Camera's does, and the page never stays scrolled sideways."
-  },
-  {
-   "k": "78601e3e9492",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "1 change added to Not published",
    "s": "Highlights: the Indoor Camera's phone sits where the Outdoor Camera's does, and the page never stays scrolled sideways."
   },
   {
@@ -463,13 +486,6 @@
    "d": "2026-12-28",
    "p": "changes",
    "t": "1 change done, not published",
-   "s": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory."
-  },
-  {
-   "k": "467efe80d95d",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "1 change added to Not published",
    "s": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory."
   },
   {
@@ -530,20 +546,6 @@
    "p": "package",
    "t": "1 more change to send",
    "s": "Desktop version: a side bar with words, page previews and Command K."
-  },
-  {
-   "k": "a40050c6009f",
-   "d": "2026-12-28",
-   "p": "changes",
-   "t": "1 change published, now v12.28.6",
-   "s": "Desktop version: a side bar with words, page previews and Command K."
-  },
-  {
-   "k": "c14be4a8d0ad",
-   "d": "2026-12-28",
-   "p": "changes",
-   "t": "1 change done, not published",
-   "s": "App-wide fixes: about 75 small ones, and menus that never shift."
   },
   {
    "k": "38719506a84b",
@@ -732,6 +734,11 @@
    "4f21e822": "3D Home: the cameras always keep their new look",
    "a302afa5": "3D Home: six products shaped like the real ones",
    "43b1d87e": "3D Home: day and night, and a new outside",
+   "4f2596b6": "3D Home: sunset and sunrise with a moving sun",
+   "e3127791": "3D Home: the Outdoor Camera’s light ring matches its frame",
+   "5fe6d243": "3D Home: the phone and the Door Sensor corrected",
+   "e8f8161f": "3D Home: the light bars glow like the real ones",
+   "3cfd2995": "3D Home: menus and buttons are readable by day",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
    "6c734f91": "Works With: Smart Actions on every product, behind its own green button",
    "1381b5f7": "Works With: the tiles stay still when you pick another product",
@@ -754,6 +761,11 @@
    "4f21e822": "3D Home: the cameras always keep their new look",
    "a302afa5": "3D Home: six products shaped like the real ones",
    "43b1d87e": "3D Home: day and night, and a new outside",
+   "4f2596b6": "3D Home: sunset and sunrise with a moving sun",
+   "e3127791": "3D Home: the Outdoor Camera’s light ring matches its frame",
+   "5fe6d243": "3D Home: the phone and the Door Sensor corrected",
+   "e8f8161f": "3D Home: the light bars glow like the real ones",
+   "3cfd2995": "3D Home: menus and buttons are readable by day",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
    "6c734f91": "Works With: Smart Actions on every product, behind its own green button",
    "1381b5f7": "Works With: the tiles stay still when you pick another product",
@@ -980,8 +992,11 @@
    "Other files",
    "Page feedback"
   ],
-  "page": "c532ddb6117b",
+  "page": "1736e0278737",
   "log": [
+   "d32aa0c1c971",
+   "1e6cb339d62b",
+   "7acc02489b67",
    "ec9e3b085035",
    "ac29d91e9f1f",
    "6fc8c337718f",
