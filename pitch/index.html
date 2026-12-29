@@ -7144,6 +7144,11 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   const _sh=setHcat; setHcat=function(){ const r=_sh.apply(this,arguments); sendCat(); return r; };
   addEventListener('message',e=>{ if(e.data&&e.data.fpTour==='ready') sendCat(); }); }
 
+/* where a camera's sideways phone sits on Highlights, in the section's own pixels: the Outdoor Camera's rule, shared with the Indoor Camera */
+window.ocmSpot=(sec,L)=>{ const br=sec.parentElement.getBoundingClientRect(), sr=sec.getBoundingClientRect(), k=sr.width/sec.offsetWidth, S=sec.closest('#stage.phl')?.62:1, w=920*S, hh=454*S,
+    lr=(L.getBoundingClientRect().right-sr.left)/k, right0=(br.right-sr.left)/k, cx0=(br.left+br.width/2-sr.left)/k+70, lb=L.lastElementChild&&L.lastElementChild.getBoundingClientRect();
+  const pl=Math.max(lr+6,Math.min(Math.max(cx0-w/2,lr+28),right0-w-10)-30), foot=sec.offsetHeight-120, bot=lb&&lb.height?Math.max((lb.bottom-sr.top)/k,foot):foot;
+  return {pl,left:Math.max(pl,Math.min(pl+168.5,right0-w-40)),top:Math.max(20,bot-hh)}; };
 /* Indoor Camera Highlights: features + app clips in one list, the same layout as Outdoor Camera Highlights (list left, app video in a phone, camera photo behind it) */
 window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…), app clip (p/icph#) | null, caption]
    [['hd'],'1080p HDR Camera','See Clearly','Crisp 1080p HDR video keeps every room clear, day or night.','icm/front',0],
@@ -7173,8 +7178,9 @@ window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…),
   /* phone centered in the space right of the list, its bottom level with the last list item; photo starts behind the phone and runs off the right edge */
   const balance=()=>{ if(!S) return; const {sec,L,card,ph,cap}=S, box=sec.parentElement, br=box.getBoundingClientRect(), sr=sec.getBoundingClientRect(); if(!sr.width) return; const k=sr.width/sec.offsetWidth;
     const port=ph.classList.contains('port'), w=port?556:920, hh=port?732:454, lr=(L.getBoundingClientRect().right-sr.left)/k, right0=(br.right-sr.left)/k, cx0=(br.left+br.width/2-sr.left)/k+70;
-    let pl=port?cx0-w/2+40:Math.min(Math.max(cx0-w/2,lr+28),right0-w-10); if(!port&&sec.closest('#stage.phl')) pl=Math.max(lr+20,right0-ph.offsetWidth-30);   /* iPhone on its side: its smaller phone sits right of the tiles */ ph.style.left=pl.toFixed(1)+'px';
-    const lb=L.lastElementChild&&L.lastElementChild.getBoundingClientRect(); /* list sits high, so the phone sits low and the camera render gets the space above it */ const ptop=port?150:(sec.closest('#stage.phl')&&lb)?Math.round((lb.bottom-sr.top)/k-ph.offsetHeight):Math.max(300,964-hh-60);   /* iPhone on its side: bottom level with the tiles, as on the Outdoor Camera */ ph.style.top=ptop+'px';
+    /* sideways phone: exactly where the Outdoor Camera's sits, on every screen (ocmSpot; Ethan 2026-12-28) */
+    const lb=L.lastElementChild&&L.lastElementChild.getBoundingClientRect(), sp=!port&&window.ocmSpot(sec,L);
+    const pl=port?cx0-w/2+40:sp.left, ptop=port?150:sp.top; ph.style.left=pl.toFixed(1)+'px'; ph.style.top=ptop.toFixed(1)+'px';
     const sc=w/(port?504:1152), ins=port?[6,10,23,9]:[3,5,7,4], cp=`inset(${ins.map(v=>(v*sc).toFixed(1)+'px').join(' ')} round ${(85*sc).toFixed(1)}px)`; ph.querySelectorAll('video').forEach(v=>{ v.style.clipPath=cp; v.style.webkitClipPath=cp; });
     let cl=pl+w/2-120; if(sec.classList.contains('solo')) cl=lr+30; card.style.left=cl.toFixed(1)+'px'; card.style.width=Math.max(600,right0-cl).toFixed(1)+'px';
     /* product renders: centered over the phone with the base tucked behind its top edge (upright phone: beside it) */
