@@ -54,6 +54,10 @@ html.ipp #p-sign .sgn-s:first-child>img:first-child{object-position:0 0!importan
 html.ipp #p-sign .sgn-s>img.sgn-pp{display:block;inset:auto!important;top:60px!important;left:96px!important;width:840px!important;
   height:calc(var(--H,1485px) - 60px)!important;object-fit:contain!important;object-position:50% 0!important;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))}
 html.ipp #p-sign.on .sgn-pp{animation:sgnUp .9s cubic-bezier(.22,1,.36,1) backwards}
+/* the post runs on to the bottom of the screen (it stopped in mid-air above it; nightly design sweep 2026-12-29) */
+html.ipp #p-sign .sgn-s>img.sgn-pp{-webkit-mask-image:linear-gradient(#000 1385px,transparent 1465px);mask-image:linear-gradient(#000 1385px,transparent 1465px)}
+html.ipp #p-sign .sgn-s:first-child::after{content:'';position:absolute;left:498.7px;width:38.3px;top:1445px;bottom:0;background:linear-gradient(90deg,#262626 0,#303030 3%,#979797 11%,#a1a1a1 20%,#a8a8a8 48%,#acacac 82%,#c6c6c6 91%,#b4b4b4 96%,#4a4a4a 100%);pointer-events:none}
+html.ipp #p-sign.on .sgn-s:first-child::after{animation:sgnUp .9s cubic-bezier(.22,1,.36,1) backwards}
 @keyframes sgnUp{from{opacity:0;transform:translateY(60px)}}
 html.ipp #p-sign .sgn-s:nth-child(2) img{inset:auto!important;object-fit:fill!important;max-width:none!important;
   height:calc(var(--H,1485px)*1.15)!important;width:calc(var(--H,1485px)*1.6415)!important;top:calc(var(--H,1485px)*-.15)!important;left:calc(516px - var(--H,1485px)*.509)!important}

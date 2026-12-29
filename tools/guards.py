@@ -4790,6 +4790,17 @@ def page_names_read_on_pale_photos(page):
         if c != 'rgb(255, 255, 255)': return f'{go}: the page name is {c}'
 
 
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def yard_sign_post_reaches_the_ground_and_its_name_reads(page):
+    """Fast Pitch Yard Sign: the post stopped in mid-air on upright screens, and the green page name was lost on the green grass (nightly design sweep 2026-12-29)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=sign', timeout=60000); page.wait_for_timeout(4500)
+    return page.evaluate("""() => { const t = [...document.querySelectorAll('#gTitle span')].pop(), c = t && getComputedStyle(t).color; if (c !== 'rgb(255, 255, 255)') return 'the page name is ' + c;
+      if (innerHeight < innerWidth) return null; const s = document.querySelector('#p-sign .sgn-s'), a = getComputedStyle(s, '::after'), i = document.querySelector('#p-sign .sgn-pp');
+      if (a.content === 'none' || !(parseFloat(a.width) > 10)) return 'the post stops above the bottom of the screen'; if (parseFloat(a.bottom) > 1) return 'the post ends ' + a.bottom + ' above the bottom';
+      const top = parseFloat(a.top), end = i.offsetTop + i.offsetWidth * 1735 / 995, mid = parseFloat(a.left) + parseFloat(a.width) / 2, want = i.offsetLeft + i.offsetWidth * 499.5 / 995;
+      return top > end ? 'a gap in the post' : Math.abs(mid - want) > 2 ? 'the post is bent (' + mid + ', ' + want + ')' : null; }""")
+
+
 @guard('iphone-landscape')
 def smart_actions_rows_hold_their_text(page):
     """Fast Pitch Smart Actions on a sideways iPhone: three-line rows touched the card's top and the lines between rows (nightly design sweep 2026-12-28)"""
