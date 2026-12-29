@@ -852,7 +852,7 @@ const mine = () => { if (down || typing()) { late = true; return; } late = false
 const ONLY = ['pick', 'want', 'yes', 'no', 'why'];
 function join() { MINE = {}; for (const [k, v] of Object.entries(HUB)) if (!k.startsWith('read-')) { MINE[k] = { ...v }; for (const o of ONLY) delete MINE[k][o]; } for (const [k, v] of Object.entries(ANS)) MINE[k] = { ...MINE[k], ...v }; }
 async function put(set, path, id, m) { if (!DB) return toast('Can’t save in this view'); const was = set[id]; set[id] = m; join(); mine(); try { await DB.doc(path + '/' + id).set(m); } catch (e) { if (was) set[id] = was; else delete set[id]; join(); mine(); toast('Not saved. Try again.'); } }
-const save = (id, m) => { const o = { ...m }; for (const k of ONLY) delete o[k]; if (!o.by && ME) o.by = ME; if (ME) o.ed = ME; o.ts = Date.now(); return put(HUB, 'hub', id, o); }, answer = (id, m) => put(ANS, 'answers', id, { ...m, ts: Date.now() });
+const save = (id, m) => { const o = { ...m }; for (const k of ONLY) delete o[k]; if (!o.by && ME) o.by = ME; if (ME) o.ed = ME; else delete o.ed; o.ts = Date.now(); return put(HUB, 'hub', id, o); }, answer = (id, m) => put(ANS, 'answers', id, { ...m, ts: Date.now() });
 const keepSeen = (id, m) => { SEEN[id] = m; if (DB && ME) DB.doc('data/users/' + ME + '/' + id).set(m).catch(() => {}); };
 function own(o) {
   OW = !!(o && o.decisions); Q = (o?.decisions?.decisions || []).filter(q => !q.hold); P.plans = o?.plans?.plans || []; X = { tasks: [], hide: [], have: [], ...(o?.lists || {}) }; D.news = [...BASE, ...(o?.news?.news || [])]; plans(); decide(); tasks();

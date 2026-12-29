@@ -27,7 +27,7 @@ not in the artifact, so a new gap shows up by itself).
 Private things never go in this public repo. They sit in git's shared folder on Ethan's Mac, shp-hub-private/ (person.txt: who gets the
 packages; *.md: plans), and are published in hub/private.json. A copy built elsewhere leaves the published one in place.
 """
-import base64, collections, datetime, hashlib, json, os, re, shutil, subprocess, sys, urllib.request
+import base64, collections, datetime, gzip, hashlib, json, os, re, shutil, struct, subprocess, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -524,6 +524,36 @@ def inline(app):
     json.loads(t); p.write_text(t, encoding='utf-8')
 
 
+# ---- packed tighter ------------------------------------------------------------------------------------------------------------------
+UNZIP = "new Response(%s.stream().pipeThrough(new DecompressionStream('gzip'))%s)"
+TOUR_OLD = "const [o2,l,t] = idx[k]; m[k] = URL.createObjectURL(new Blob([new Uint8Array(buf,base+o2,l)],{type:t}));"
+TOUR_NEW = "const [o2,l,t,z] = idx[k], b = new Blob([new Uint8Array(buf,base+o2,l)],{type:t}); m[k] = URL.createObjectURL(z ? await " + UNZIP % ('b', ',{headers:{\'content-type\':t}}') + ".blob() : b);"
+BOARD_RX = re.compile(r"(fetch\('boards_'[^\n]{0,200}?)'\.json', \{ cache: 'no-cache' \}\)\.then\(r => r\.json\(\)\)")
+
+
+def squeeze(app):
+    """The 3D Home's models and Fast Recruit's page files are plain data: here they are gzipped and the pages unpack them (byte for byte the
+    same once open). Pictures and videos are not touched. Saves about 16 MB of the 256."""
+    gz = lambda b: gzip.compress(b, 9, mtime=0)
+    tour = app / 'pitch/assets/tour'
+    for p in sorted(q for q in tour.glob('*.jpg') if re.match(r'(pack|ktx|house)(\.\w+)?\.jpg$', q.name)):
+        b = p.read_bytes(); n = struct.unpack('<I', b[:4])[0]; idx = json.loads(b[4:4 + n]); out, at, new = [], 0, {}
+        for k, (o, l, t) in idx.items():
+            x = b[4 + n + o:4 + n + o + l]; z = gz(x); own = len(z) < len(x) * .97
+            if own: x = z
+            new[k] = [at, len(x), t] + ([1] if own else []); out.append(x); at += len(x)
+        head = json.dumps(new, separators=(',', ':')).encode(); p.write_bytes(struct.pack('<I', len(head)) + head + b''.join(out))
+    for p in sorted(tour.glob('index*.html')):
+        s = p.read_text(encoding='utf-8')
+        if s.count(TOUR_OLD) != 1: raise SystemExit('hub: %s opens its bundles another way now (squeeze)' % p.name)
+        p.write_text(s.replace(TOUR_OLD, TOUR_NEW), encoding='utf-8')
+    for p in sorted((app / 'recruit').glob('index*.html')):
+        s, n = BOARD_RX.subn(lambda m: m.group(1) + "'.jpg', { cache: 'no-cache' }).then(r => r.blob()).then(b => " + UNZIP % ('b', '') + ".json())", p.read_text(encoding='utf-8'))
+        if n != 1 or len(re.findall(r"fetch\('boards_", s)) != 1: raise SystemExit('hub: %s reads its pages another way now (squeeze)' % p.name)
+        p.write_text(s, encoding='utf-8')
+    for p in sorted((app / 'recruit').glob('boards_*.json')): p.with_suffix('.jpg').write_bytes(gz(p.read_bytes())); p.unlink()
+
+
 # ---- the hub's own page ------------------------------------------------------------------------------------------------------------
 def page():
     """tools/hub/ -> the artifact's root (index.html, hub/...)."""
@@ -573,6 +603,7 @@ def main():
         for x in sorted((app / a / 'packs').glob('next*.jpg')):
             y = x.with_name('given' + x.name[4:]); pg = app / a / 'index.next.html'
             if y.exists() and x.read_bytes() == y.read_bytes(): pg.write_text(pg.read_text(encoding='utf-8').replace('"%s"' % x.stem, '"%s"' % y.stem), encoding='utf-8'); x.unlink(); count['next'] -= 1
+    squeeze(app)
     page()
     names = git('diff', '--name-status', '--no-renames', given, live, '--', 'index.html', 'dock.js', 'sw.js', 'manifest.webmanifest', 'nav', 'connect', 'pitch', 'recruit', 'supabase', 'port').splitlines()
     done, started = finished(given, live, refs, warn)
