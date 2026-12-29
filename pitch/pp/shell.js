@@ -20,9 +20,9 @@
   }
 
   /* ---- Home: All Products grid re-cut for an upright screen ----
-     Outdoor Camera | Spotlight, then Doorbell, Indoor, Smart Hub, then the 15 smaller products in rows of 3, 4 or 5.
+     Outdoor Camera | Spotlight, then Doorbell, Indoor, Smart Hub, then the 15 smaller products in rows of 3 or 5 (even rows: 4 left three wide ones over).
      Ethan 2026-12-29: "a lot of them are too skinny". The number in a row follows the room, not the device: each choice is laid out and
-     the one whose tiles come closest to a little wider than tall wins (a tall iPhone gets 3, a short one or the closed Duo gets 4) */
+     the one whose tiles come closest to a little wider than tall wins (a tall iPhone gets 3, the closed Duo gets 5) */
   function ppGrid(Wd, Ht) {
     /* built from rows, so a tile of a page switched off on Admin > Permissions (tileOff, index.html) just isn't in its row: the row's
        other tiles share it, and an empty row goes */
@@ -35,7 +35,7 @@
       R.forEach(([r, f]) => { const c = r.reduce((a, t) => a + t[1], 0), cw = (w - (c - 1) * G) / c, h = u * f; let x = X0;
         r.forEach(([k, s]) => { const wd = s * cw + (s - 1) * G; P[k] = [x, y, wd, h]; x += wd + G; if (sm.includes(k) && r.length === n) worst = Math.max(worst, Math.abs(Math.log(wd / h / 1.15))); }); y += h + G; });
       return [worst + ((P.app || P.lock || [0, 0, 999])[2] < 128 ? .15 : 0), P, n]; };   /* (under about 100 px on the glass the longer names take two lines) */
-    const best = [3, 4, 5].map(cut).sort((a, b) => a[0] - b[0])[0]; ppGrid.n = best[2]; return best[1];
+    const best = [3, 5].map(cut).sort((a, b) => a[0] - b[0])[0]; ppGrid.n = best[2]; return best[1];
   }
   function ppHome() {
     if (!PP()) return;

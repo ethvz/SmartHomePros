@@ -2137,7 +2137,7 @@ def camera_history_swipes_between_features_and_footage(page):
     pitch(page, 'ocp/hist', 4000)
     return page.evaluate(r"""async () => { const box = document.getElementById('ocHist'); if (!box || !box.querySelector('.hxs')) return 'History has no Features | Footage strip';
       if (/notifications yet/.test(box.textContent)) return 'Smart Notifications still says "notifications yet"';
-      const W = box.getBoundingClientRect(), y = W.top + W.height * .6, on = () => (box.querySelector('.htog button.on') || {}).textContent;
+      const W = box.getBoundingClientRect(), y = Math.min(W.top + W.height * .6, innerHeight * .6), on = () => (box.querySelector('.htog button.on') || {}).textContent;
       const drag = async (x0, x1) => { const t = document.elementFromPoint(x0, y) || box, o = { bubbles: true, isPrimary: true, pointerId: 7, pointerType: 'touch', clientY: y };
         t.dispatchEvent(new PointerEvent('pointerdown', { ...o, clientX: x0 }));
         for (let i = 1; i <= 8; i++) { document.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: x0 + (x1 - x0) * i / 8 })); await new Promise(r => setTimeout(r, 20)); }
@@ -5744,6 +5744,105 @@ def settings_switches_that_are_on_are_green_in_light(page):
     r = page.evaluate("() => [...document.querySelectorAll('.sheet .dlauto[aria-checked=\"true\"] .tg')].map(e => getComputedStyle(e).backgroundColor)"); page.evaluate("() => localStorage.removeItem('shpc_theme')")
     if not r: return 'no switch is on'
     if any(c != 'rgb(5, 229, 175)' for c in r): return 'an on switch is ' + r[0]
+
+
+_SEC = "i => { const b = [...document.querySelectorAll('#barRight.pnav .bbtn')].filter(e => e.offsetWidth); if (b[i]) b[i].click(); return !!b[i]; }"
+
+
+@guard('iphone duo-out')
+def pitch_section_menu_survives_a_turn(page):
+    """2026-12-29: an iPhone or closed Duo turned sideways and back on a product page kept the sideways spot of the section menu: it stood off
+    the right edge. Turned sideways, the Overview's next photo lay over half of it.
+    Back upright the whole pill is on screen again; on its side the next-section arrow is there."""
+    w, h = page.viewport_size['width'], page.viewport_size['height']; pitch(page, 'ocp', 5000)
+    box = "() => { const r = document.querySelector('#barRight').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.top), Math.round(r.bottom)]; }"
+    a = page.evaluate(box); page.set_viewport_size({'width': h, 'height': w}); page.wait_for_timeout(2500)
+    if not page.evaluate("() => { const e = [...document.querySelectorAll('.page.on .lpage>*>.nxa')].find(e => { const r = e.getBoundingClientRect(); return r.width && r.top >= 0 && r.bottom <= innerHeight; }); return !!e && getComputedStyle(e).display !== 'none' && +getComputedStyle(e).opacity > .1; }"): return 'sideways: no arrow to the next section'
+    if page.evaluate("() => { const f = document.querySelector('#ocScroll .hgl-tr>figure'); return !!f && f.getBoundingClientRect().left < innerWidth - 4; }"): return 'sideways: the next photo lies over the page'
+    n = page.evaluate("() => { const R = document.querySelector('#barRight').getBoundingClientRect(), M = document.querySelector('#burger').getBoundingClientRect(), k = [...document.querySelectorAll('#barRight .bbtn')].filter(b => { const r = b.getBoundingClientRect(); return r.left >= R.left - 1 && r.right <= R.right + 1; }).length; return k < 7 ? 'sideways: ' + k + ' sections in view' : Math.abs((R.top + R.bottom) / 2 - (M.top + M.bottom) / 2) > 2.5 ? 'sideways: the section menu is off the menu button\\u2019s line' : null; }")
+    if n: return n
+    page.set_viewport_size({'width': w, 'height': h}); page.wait_for_timeout(2500); b = page.evaluate(box)
+    if b[0] < -1 or b[1] > w + 1: return f'turned back, the section menu runs from {b[0]} to {b[1]} of {w}'
+    return f'turned back, the section menu is at {b}, it was at {a}' if max(abs(x - y) for x, y in zip(a, b)) > 3 else None
+
+
+@guard('desktop')
+def pitch_monitor_pages_keep_their_menus_and_products(page):
+    """2026-12-29: on wide monitors Specs shrank the product and then turned it upside down (Outdoor and Doorbell Camera), and the section menu,
+    Tiles switch and All Products stood in from the edges on some pages and at them on others, so they jumped at every page change."""
+    for w, h in ((2560, 1440), (3840, 1080)):
+        at = {}
+        for p in ('ocp', 'dbcp'):
+            page.set_viewport_size({'width': w, 'height': h}); page.goto('about:blank'); pitch(page, p, 4500)
+            at[p] = page.evaluate("() => ['#barRight', '#tourBack', '#prodBtn'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return s === '#barRight' ? r.left : r.right; })")
+            page.evaluate(_SEC, 2); page.wait_for_timeout(2500)
+            m = page.evaluate("""() => { const s = document.querySelector('.page.on [data-t=specs]'); for (const i of s.querySelectorAll('img')) { let k = 1; for (let a = i; a && a !== s; a = a.parentElement) { const c = getComputedStyle(a); if (c.transform !== 'none') { const t = new DOMMatrix(c.transform); k *= Math.sign(t.d) * Math.hypot(t.a, t.b); } if (c.scale !== 'none') k *= parseFloat(c.scale); }
+              const r = i.getBoundingClientRect(); if (r.width < 4 || r.right < 0 || r.left > innerWidth || +getComputedStyle(i).opacity < .1) continue; if (k < 0) return 'the product is upside down'; window.__sh = Math.max(window.__sh || 0, r.height); } return (window.__sh || 0) < innerHeight * .3 ? 'the product is ' + Math.round(window.__sh || 0) + ' px tall' : null; }""")
+            if m: return f'{w} x {h} {p} Specs: {m}'
+        if any(abs(x - y) > 2 for x, y in zip(*at.values())): return f'{w} x {h}: the menus jump between products: {at}'
+        if at['ocp'][2] < w - 60: return f"{w} x {h}: All Products stands {w - at['ocp'][2]:.0f} px in from the edge"
+
+
+@guard('duo duo-up iphone iphone-landscape duo-out ipad-portrait')
+def pitch_outdoor_camera_sections_read_on_small_screens(page):
+    """2026-12-29: Specs, Compare, History, Actions, Works With, FAQs and Videos had words of 4 to 10 px on the Duo, iPhones and upright iPads:
+    11 px and up in every section, and in Compare with a brand open."""
+    small = """() => { const W = innerWidth, H = innerHeight, zoom = e => { let z = 1; for (let a = e; a && a.nodeType === 1; a = a.parentElement) { const c = getComputedStyle(a); if (c.scale !== 'none') z *= parseFloat(c.scale); if (c.transform !== 'none') { const t = new DOMMatrix(c.transform); z *= Math.hypot(t.a, t.b); } } return z; };
+      const w = document.createTreeWalker(document.querySelector('.page.on'), 4); let n; while (n = w.nextNode()) { const t = n.textContent.trim(), e = n.parentElement; if (!t || e.closest('svg,style,script')) continue; const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.right < 1 || r.left > W - 1 || r.bottom < 1 || r.top > H - 1) continue;
+        let o = 1; for (let a = e; a; a = a.parentElement) { const c = getComputedStyle(a); if (c.visibility === 'hidden') o = 0; o *= +c.opacity; } const f0 = parseFloat(getComputedStyle(e).fontSize); if (o < .05 || !f0) continue; const f = f0 * zoom(e); if (f < 10.9) return '"' + t.slice(0, 24) + '" is ' + f.toFixed(1) + ' px'; } return null; }"""
+    pitch(page, 'ocp', 5000)
+    for i, name in enumerate(('Specs', 'Compare', 'History', 'Actions', 'Works With', 'FAQs', 'Videos'), 2):
+        if not page.evaluate(_SEC, i): return f'no {name}'
+        page.wait_for_timeout(1900); m = page.evaluate(small)
+        if m: return f'{name}: {m}'
+    page.evaluate(_SEC, 3); page.wait_for_timeout(1500); page.evaluate("document.querySelector('#ocPick .dbcard:not(.me)').click()"); page.wait_for_timeout(2200); m = page.evaluate(small)
+    return 'Compare, one brand: ' + m if m else None
+
+
+@guard('iphone')
+def pitch_in_between_widths_are_phones_or_tablets_whole(page):
+    """2026-12-29: upright screens 500 to 599 wide drew the tablet layout in too little room (the section menu on the menu button and wordmark);
+    at 601 x 900 and 900 x 700 About, Videos and Yard Sign ran together out of their pill; the home tiles ended in a row of other widths."""
+    page.set_viewport_size({'width': 550, 'height': 800}); pitch(page, 'ocp', 4500)
+    if not page.evaluate("document.documentElement.classList.contains('pp')"): return '550 x 800 is not the phone layout'
+    for w, h in ((601, 900), (900, 700)):
+        page.set_viewport_size({'width': w, 'height': h}); page.goto('about:blank'); pitch(page, 'home', 4500)
+        m = page.evaluate("""() => { const p = document.querySelector('#homeX').getBoundingClientRect(), b = [...document.querySelectorAll('#homeX .bbtn')].map(e => { const g = document.createRange(); g.selectNodeContents(e.querySelector('span') || e); return g.getBoundingClientRect(); }); if (b.length < 3) return 'no About, Videos, Yard Sign';
+          for (let i = 0; i < b.length; i++) { if (b[i].left < p.left + 1 || b[i].right > p.right - 1) return 'a name leaves the pill'; if (i && b[i].left < b[i - 1].right + 4) return 'the names run together'; } return null; }""")
+        if m: return f'{w} x {h}: {m}'
+    for w, h in ((390, 844), (466, 678)):
+        page.set_viewport_size({'width': w, 'height': h}); page.goto('about:blank'); pitch(page, 'home', 4500)
+        m = page.evaluate("() => { const R = {}; document.querySelectorAll('#allTiles .ht[data-k]').forEach(t => { const r = t.getBoundingClientRect(); (R[Math.round(r.top)] = R[Math.round(r.top)] || []).push(r.width); }); const k = Object.keys(R).map(Number).sort((a, b) => a - b).map(t => R[t].length), s = k.slice(-3); return s.some(n => n !== s[0]) ? 'the last rows hold ' + s.join(', ') + ' tiles' : null; }")
+        if m: return f'{w} x {h} home: {m}'
+
+
+@guard('iphone iphone-landscape duo duo-out ipad ipad-portrait')
+def pitch_highlights_pictures_stand_clear(page):
+    """2026-12-29: in the Outdoor Camera's Highlights, Online and Weather ran through the first row of tiles upright and had no picture at all on a
+    sideways iPhone; Spotlight Tracking lost its camera upright. In Light the pictures made for black stand on one dark card with round
+    corners, clear of every word and tile."""
+    for look in ('dark', 'light'):
+        if look == 'light': page.evaluate("localStorage.setItem('shpc_theme', 'light')"); page.goto('about:blank')
+        pitch(page, 'ocp/feat', 5000)
+        for i in (1, 5, 10, 11):
+            page.evaluate("i => document.querySelectorAll('#ocmList button')[i].click()", i); page.wait_for_timeout(2200)
+            m = page.evaluate("""([i, look]) => { const L = document.querySelector('#ocmList').getBoundingClientRect(), up = document.documentElement.matches('.pp,.ipp'), g = document.createRange(); g.selectNodeContents(document.querySelector('.page.on .ocm .dbm-h')); const h = g.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+              if (look === 'light') { const c = document.querySelector('#ltCard.on'), r = c && c.getBoundingClientRect(); if (!r || r.width < 100) return 'no dark card'; if (hit(r, L)) return 'the card is on the tiles'; if (hit(r, h)) return 'the card is on the words'; if (parseFloat(getComputedStyle(c).borderTopLeftRadius) < 16) return 'square corners'; if (r.right > innerWidth + 1 || r.bottom > innerHeight) return 'the card leaves the screen'; return null; }
+              const m = document.querySelector('#ocmCard>img.on'); if (i >= 10) { const r = m.getBoundingClientRect(), s = getComputedStyle(m), d = parseFloat(s.getPropertyValue('--fd')), c = parseFloat(s.getPropertyValue('--fc')); if (d - c < 80) return 'no picture'; if (up && r.top + (d / m.offsetHeight) * r.height > L.top + 2) return 'the picture runs under the tiles'; if (r.top + (c / m.offsetHeight) * r.height > innerHeight * .6) return 'the picture is off the screen'; }
+              if (i === 1 && up) { const c = getComputedStyle(m).clipPath, k = /inset\\(0(?:px)? 0(?:px)? 0(?:px)? ([\\d.]+)px/.exec(c); if (k && +k[1] > m.offsetWidth * .4) return 'the camera is cut away'; } return null; }""", [i, look])
+            if m: return f'{look}, item {i + 1}: {m}'
+
+
+@guard('ipad iphone')
+def pitch_light_tiles_are_round_and_the_look_turns_with_the_page(page):
+    """2026-12-29: in Light the home tiles had square corners where Dark has round ones; the Outdoor Camera went dark while its page still
+    showed when the Doorbell Camera was opened."""
+    pitch(page, 'home', 3000); page.evaluate("localStorage.setItem('shpc_theme', 'light')"); page.goto('about:blank'); pitch(page, 'home', 4500)
+    m = page.evaluate("() => { for (const t of document.querySelectorAll('#allTiles .ht[data-k]')) { const c = getComputedStyle(t), g = t.querySelector('.lg'); if ((c.backgroundImage !== 'none' || !/, 0\\)$|transparent/.test(c.backgroundColor)) && parseFloat(c.borderTopLeftRadius) < 10) return t.dataset.k + ' is a square tile'; if (!g || parseFloat(getComputedStyle(g).borderTopLeftRadius) < 10) return t.dataset.k + ' has no round corners'; } return null; }")
+    if m: return m
+    page.goto('about:blank'); pitch(page, 'ocp', 4500)
+    return page.evaluate("""async () => { const D = document.documentElement, o = document.querySelector('#p-ocp'), n = document.querySelector('#p-dbcp'); if (!D.classList.contains('lt')) return 'the Outdoor Camera is dark'; let bad = null; const look = () => { if (!D.classList.contains('lt') && n.classList.contains('pt-prep')) bad = 'dark before the new page shows'; };
+      const w = new MutationObserver(look); w.observe(D, { attributes: true, attributeFilter: ['class'] }); go('dbcp'); look(); await new Promise(r => setTimeout(r, 1800)); w.disconnect(); return bad || (D.classList.contains('lt') ? 'the Doorbell Camera stays light' : null); }""")
 
 
 def main():

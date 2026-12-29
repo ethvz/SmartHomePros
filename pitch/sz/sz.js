@@ -37,4 +37,40 @@
   addEventListener('pointerup',up,true); rail.addEventListener('touchend',up); rail.addEventListener('touchcancel',up);
   addEventListener('pointercancel',()=>{ if(S&&!S.on&&S.id==null) S=null; },true);   /* (iPad Safari cancels the pointer when it hands over to touch events: they carry the slide on) */
   addEventListener('click',e=>{ if(e.isTrusted&&Date.now()-last<450&&e.target.closest&&rail.contains(e.target)){ e.stopPropagation(); e.preventDefault(); } },true);
+
+  /* ---- the Outdoor Camera's sections (sec.css): History is as tall as the table shown (it scrolls), the note under Actions follows its list ---- */
+  const oc=$('#ocScroll');
+  function secs(){ if(!oc||!D.classList.contains('sz')){ if(oc) { ['--hxH','--xaE'].forEach(k=>oc.style.removeProperty(k)); oc.classList.remove('hxtop'); } return; }
+    const put=(k,v)=>{ v=Math.round(v)+'px'; if(oc.style.getPropertyValue(k)!==v) oc.style.setProperty(k,v); };
+    const hx=$('#ocHist'), pn=hx&&hx.querySelectorAll('.hxs>.hxp'), sec=hx&&hx.closest('.otab');
+    if(pn&&pn.length&&sec&&sec.offsetHeight){ const p=pn[hx.__p>.5?1:0]||pn[0], z=p.getBoundingClientRect().width/(p.offsetWidth||1)||1, top=(p.getBoundingClientRect().top-sec.getBoundingClientRect().top)/z, fn=p.querySelector('.fnote');
+      let h=p.offsetHeight; if(fn&&fn.offsetParent) h=Math.max(h,(fn.getBoundingClientRect().bottom-p.getBoundingClientRect().top)/z);
+      const c=getComputedStyle(oc), f=D.classList.contains('ipp')?parseFloat(getComputedStyle(st).getPropertyValue('--ippFoot'))||104:D.classList.contains('pp')?170:128; put('--hxH',top+h+f+24);
+      oc.classList.toggle('hxtop',top+pn[0].offsetHeight+f>oc.clientHeight); }   /* (a table taller than the screen: its Compare buttons and note go on top) */
+    const l=oc.querySelector('.xa-list'); if(l&&l.offsetHeight) put('--xaE',l.offsetTop+l.offsetHeight); }
+  if(oc){ let q=0; const soon=()=>{ if(!q) q=requestAnimationFrame(()=>{ q=0; secs(); }); }, ro=window.ResizeObserver&&new ResizeObserver(soon),
+      watch=()=>{ if(ro) oc.querySelectorAll('#ocHist .hxp,.xa-list').forEach(e=>{ if(!e.__sz){ e.__sz=1; ro.observe(e); } }); soon(); };
+    watch(); new MutationObserver(watch).observe(oc,{childList:true,subtree:true}); new MutationObserver(soon).observe(D,{attributes:true,attributeFilter:['class']}); addEventListener('resize',()=>setTimeout(soon,60)); }
+
+  /* ---- light look, Outdoor Camera > Highlights: pictures made for black stand on one dark card with round corners (lt.css). From the tiles (or the
+     words, upright) to the menus round it; the phone stands inside it, the pictures are cut to it ---- */
+  const DK=[1,2,4,5,10,11], om=$('.ocm:not(.icm)'), L=$('#ocmList');
+  if(om&&L){ const cd=document.createElement('div'); cd.id='ltCard'; cd.setAttribute('aria-hidden','true'); om.prepend(cd);
+    const parts=()=>[$('#ocmCard'),$('#ocmSvw'),$('#ocmBv')].filter(Boolean), R=e=>e&&e.offsetWidth?e.getBoundingClientRect():null;
+    let was=false;
+    const ltCard=()=>{ const i=[...L.children].findIndex(b=>b.classList.contains('on')), on=D.classList.contains('lt')&&DK.includes(i)&&!!L.offsetParent&&!(st.classList.contains('phl')&&(i===2||i===4));   /* (iPhone on its side: those two show the phone alone) */
+      if(!on){ if(was){ was=false; cd.classList.remove('on'); om.classList.remove('ltc'); parts().forEach(e=>{ e.style.removeProperty('clip-path'); }); } return; }
+      const o=om.getBoundingClientRect(), k=o.width/om.offsetWidth||1, s=st.getBoundingClientRect(), l=L.getBoundingClientRect(), ph=R($('#ocmPhone')), solo=om.classList.contains('solo')||om.classList.contains('vidm'), up=D.classList.contains('pp')||D.classList.contains('ipp');
+      let x0,y0,x1,y1;
+      if(up){ const t=document.createRange(); t.selectNodeContents(om.querySelector('.dbm-h')); x0=l.left; x1=l.right; y0=t.getBoundingClientRect().bottom+12; y1=l.top-10; if(ph){ x0=Math.min(x0,ph.left-6); x1=Math.max(x1,ph.right+6); } }
+      else { const a=R($('#tourBack')), b=R($('#prodBtn')), m=R($('#fpTools button')), foot=st.classList.contains('phl'); x0=l.right+14; x1=s.right-10; y0=!foot&&a&&a.top<s.top+s.height/2?a.bottom+8:s.top+12; y1=foot?Math.min(a?a.top:1e9,R(rail)?R(rail).top:1e9)-26:(b?b.top:s.bottom-20)-12;
+        if(m&&m.left>s.left+s.width/2&&m.top<y1) x1=Math.min(x1,m.left-10); if(ph&&!solo){ x0=Math.min(x0,ph.left-6); x1=Math.max(x1,Math.min(s.right-3,ph.right+4)); y1=Math.max(y1,ph.bottom+8); } }
+      if(i===11){ const im=$('#ocmCard>img.on'); if(im){ const q=im.getBoundingClientRect(); y0=Math.max(y0,q.top); y1=Math.min(y1,q.bottom); x0=Math.max(x0,q.left); x1=Math.min(x1,q.right); } }
+      const px=v=>v.toFixed(1)+'px', rad=28; cd.style.left=px((x0-o.left)/k-om.clientLeft); cd.style.top=px((y0-o.top)/k); cd.style.width=px((x1-x0)/k); cd.style.height=px((y1-y0)/k);
+      parts().forEach(e=>{ const q=e.getBoundingClientRect(), z=q.width/e.offsetWidth||k, c='inset('+[y0-q.top,q.right-x1,q.bottom-y1,x0-q.left].map(v=>px(v/z)).join(' ')+' round '+rad+'px)'; if(e.__lc!==c||!e.style.clipPath){ e.__lc=c; e.style.setProperty('clip-path',c,'important'); } });
+      if(!was){ was=true; cd.classList.add('on'); om.classList.add('ltc'); } };
+    let t=0; const soon=()=>{ if(!t) t=requestAnimationFrame(()=>{ t=0; ltCard(); }); }, later=()=>{ soon(); [60,350,700,1100].forEach(d=>setTimeout(soon,d)); };
+    new MutationObserver(later).observe(L,{subtree:true,attributes:true,attributeFilter:['class']}); new MutationObserver(later).observe(D,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(soon).observe(om,{attributes:true,attributeFilter:['class','style']}); const p=$('#ocmPhone'); if(p) new MutationObserver(later).observe(p,{attributes:true,attributeFilter:['class','style']});
+    addEventListener('resize',later); if(window.ResizeObserver) new ResizeObserver(later).observe(L); later(); }
 })();
