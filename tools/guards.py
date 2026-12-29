@@ -887,6 +887,50 @@ def view_transition_skips_are_not_crash_reports(page):
     return 'a skipped view transition was sent as a crash report' if 'Skipping view transition' in seen else None
 
 
+@guard('iphone')
+def an_app_that_closes_by_itself_reports_what_it_was_doing(page):
+    """2026-12-29 (crash report #37, Ethan: crashes are the #1 priority): "The app closed by itself" came back after four memory
+    fixes, and the report kept too little to say why (no timing, nothing about the live 3D, one report per 6 hours). Every one
+    must now carry a "hit": how the page came back (gap, nav, same session), how long the page had been open, the place, the
+    big canvases and the longest stall, and a second one from the same device must be sent too."""
+    page.add_init_script("""(() => { try { const a = sessionStorage.getItem('gd_alive'); if (a && window.top === window) { const o = JSON.parse(a); o.t = Date.now() - 1500; o.s = o.t - 60000; o.ok = false;
+      localStorage.setItem('shpf_alive', JSON.stringify(o)); } } catch (e) {} })()""")
+    pitch(page, 'home', 6500)
+    a = page.evaluate("() => JSON.parse(localStorage.getItem('shpf_alive') || 'null')")
+    if not a or a.get('app') != 'pitch': return 'Fast Pitch left no sign-of-life note (shpf_alive): ' + json.dumps(a)[:120]
+    miss = [k for k in ('ps', 'vs', 'lag') if k not in a]
+    if miss: return 'the sign-of-life note lacks ' + ', '.join(miss) + ' (how long the place and this time on screen lasted, the longest stall)'
+    for turn in (1, 2):
+        page.evaluate("() => { sessionStorage.setItem('gd_alive', localStorage.getItem('shpf_alive')); if (" + str(turn) + " === 1) { localStorage.removeItem('shpf_local'); localStorage.removeItem('shpf_seen'); } }")
+        page.reload(); page.wait_for_timeout(5000)
+        rows = page.evaluate("() => (JSON.parse(localStorage.getItem('shpf_local') || '[]')).filter(r => r.kind === 'crash' && /closed by itself/.test(r.body))")
+        if not rows: return 'a page that died on screen and came back 1.5 s later sent no "closed by itself" report'
+        if turn == 1:
+            h = (rows[0].get('info') or {}).get('hit')
+            if not h: return 'the "closed by itself" report carries no hit record'
+            miss = [k for k in ('t', 'gap', 'nav', 'same', 'up', 'p', 'd', 'scr') if h.get(k) is None]
+            if miss: return 'the hit record lacks ' + ', '.join(miss)
+            if not (500 <= h['gap'] <= 9000): return 'the hit says the page came back after %s ms, the check made it about 1500' % h['gap']
+            if not (55 <= h['up'] <= 65): return 'the hit says the page had been open %s s, the check made it 60' % h['up']
+        elif (rows[0].get('n') or 1) < 2: return 'a second close on the same device was held back (one per 6 hours): every one must be sent'
+    return None
+
+
+@guard('iphone')
+def the_app_reloading_itself_is_not_a_closed_by_itself_report(page):
+    """2026-12-29 (crash reports #35, #37): the app reloads itself for a new version and for Back to another place on the same
+    page. Those must say goodbye first (SHPFeedback.bye), so the next page never reports "The app closed by itself", and no later
+    sign-of-life note may undo it while the reload is on its way."""
+    src = (sweep.ROOT / 'nav' / 'shpnav.js').read_text(encoding='utf8')
+    for m in re.finditer(r'location\.reload\(\)', src):
+        if 'SHPFeedback.bye()' not in src[max(0, m.start() - 220):m.start()]: return 'nav/shpnav.js reloads the page without SHPFeedback.bye() first: ' + src[max(0, m.start() - 90):m.end()].strip()[:130]
+    pitch(page, 'home', 5500)
+    if not page.evaluate("() => !!(window.SHPFeedback && SHPFeedback.bye)"): return 'SHPFeedback.bye is missing'
+    page.evaluate("() => SHPFeedback.bye()"); page.wait_for_timeout(6000)
+    a = page.evaluate("() => JSON.parse(localStorage.getItem('shpf_alive') || 'null')")
+    return None if a and a.get('ok') is True else 'after the goodbye the sign-of-life note says the page is still open (ok: %s), so its own reload would be reported as a crash' % (a and a.get('ok'))
+
+
 @guard('ipad ipad-portrait')
 def door_counter_button_lit_while_small(page):
     """2026-12-17 (Ethan): the side bar's Counter button stays lit while the counter is shrunk to its small tile, as it is while the
