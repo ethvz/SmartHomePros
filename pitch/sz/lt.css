@@ -156,3 +156,5 @@ html.lt.sz #stage.phl:has(#p-ocp.on .ocm.ltc[data-vis="1"]) #bar:not(.home)::aft
 html.lt #stage.phl #ocScroll .ocm.bleed #ocmCard>img.bleedim:not(#hlz0){width:42%!important}
 html.lt #p-ocp .dbback{background:var(--lb)!important;color:var(--li)!important;box-shadow:none!important}
 html.lt #p-ocp .dbback svg{stroke:var(--li)}
+/* upright iPhone: the 4K sensor picture ends behind the phone, or its black speaker box stood beside the phone as a dark block */
+@media (max-aspect-ratio:62/100){html.lt.pp #stage #ocmCard>img[data-im="ocm/sensor"]{--fd:70%!important}}
