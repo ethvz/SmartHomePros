@@ -4425,7 +4425,7 @@ def indoor_highlights_match_outdoor_upright(page):
     if max(abs(r[v] - a[v]) for v in 'xyw') > 4: return f"the Indoor Camera's phone is not where the Outdoor Camera's is ({r} / {a})"
 
 
-@guard('ipad desktop desktop-big')
+@guard('ipad desktop desktop-big iphone-landscape')
 def camera_highlights_share_one_phone_spot(page):
     """Ethan 2026-12-28: the Outdoor and Indoor Camera's phone sits in the same spot in Highlights, the same small gap from the tiles, and
     the section menu never covers the title or the tiles, even when something scrolls the page sideways (a picture showed it 130 px over)."""
@@ -4436,7 +4436,7 @@ def camera_highlights_share_one_phone_spot(page):
         for n in (0, 1):
             page.evaluate("([m, n]) => document.querySelectorAll(m + ' button')[n].click()", [m, n]); page.wait_for_timeout(1200)
             r = page.evaluate("""m => { const R = e => e.getBoundingClientRect(), L = document.querySelector(m), s = L.closest('.otab,.psec'), p = R(s.querySelector('.ocm-phone')), t = R(L), b = R(document.getElementById('barRight')), h = R(s.querySelector('.dbm-h'));
-              return { menu: Math.min(t.left, h.left) - b.right, gap: p.left - t.right, x: p.left, y: p.top, w: p.width }; }""", m)
+              return { menu: b.height > b.width ? Math.min(t.left, h.left) - b.right : 99, gap: p.left - t.right, x: p.left, y: p.top, w: p.width }; }""", m)
             if r['menu'] < 8: return f'{k}: the section menu covers the tiles or the title ({r["menu"]:.0f}px)'
             if not 6 <= r['gap'] <= 40: return f'{k}: the phone is {r["gap"]:.0f}px from the tiles'
             at[k, n] = r

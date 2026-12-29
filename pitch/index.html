@@ -7153,7 +7153,7 @@ window.ocmSpot=(sec,L,ph)=>{ const R=document.documentElement.classList, phl=!!s
   const br=sec.parentElement.getBoundingClientRect(), sr=sec.getBoundingClientRect(), k=sr.width/sec.offsetWidth, lb=L.lastElementChild.getBoundingClientRect(), W=phl?570:920, H=phl?281:454,
     left=(L.getBoundingClientRect().right-sr.left)/k+28, w=Math.min(W,Math.max(W*.8,(br.right-sr.left)/k-10-left)), h=H*w/W;
   ph.style.width=w<W?w.toFixed(1)+'px':''; ph.style.height=w<W?h.toFixed(1)+'px':'';
-  return {left,w,h,top:Math.max(20,Math.max(lb.height?(lb.bottom-sr.top)/k:0,phl?0:sec.offsetHeight-120)-h)}; };
+  return {left,w,h,top:Math.max(20,Math.max(lb.height?(lb.bottom-sr.top)/k:0,sec.offsetHeight-(phl?112:120))-h)}; };
 /* Indoor Camera Highlights: features + app clips in one list, the same layout as Outdoor Camera Highlights (list left, app video in a phone, camera photo behind it) */
 window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…), app clip (p/icph#) | null, caption]
    [['hd'],'1080p HDR Camera','See Clearly','Crisp 1080p HDR video keeps every room clear, day or night.','icm/front',0],
@@ -7243,7 +7243,7 @@ window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…),
     const port=ph.classList.contains('port'), S=sec.closest('#stage.phl')?(port?.6:.62):1, cx0=(br.left+br.width/2-sr.left)/k+70, sp=ocmSpot(sec,L,ph), w=sp?sp.w:(port?556:920)*S, hh=sp?sp.h:(port?732:454)*S;   /* iPhone landscape: a smaller phone (lp/lp.css) */ const lrr=L.getBoundingClientRect(), lr=(lrr.right-sr.left)/k; const right0=(br.right-sr.left)/k;
     let pl=cx0-w/2; if(!port) pl=Math.min(Math.max(pl,lr+28),right0-w-10); pl=port?pl+40:Math.max(lr+6,pl-30); /* phone sits a little further left on every tab */ if(sp) pl=sp.left; ph.style.left=(port||sp?pl:Math.max(pl,Math.min(pl+168.5,right0-w-40))).toFixed(1)+'px'; const cx=pl+w/2;
     { const bv=$('#ocmBv'), bl=lr-120; bv.style.left=bl.toFixed(1)+'px'; bv.style.width=(right0-bl).toFixed(1)+'px'; }
-    /* bottom of the phone lines up with the bottom of the menu, or sits near the screen's foot when the tiles end higher (it stays where the long list had it) */ const lb=L.lastElementChild&&L.lastElementChild.getBoundingClientRect(); if(lb&&lb.height){ const bot=Math.max((lb.bottom-sr.top)/k,sec.offsetHeight-120); ph.style.top=Math.max(20,bot-hh).toFixed(1)+'px'; }
+    /* bottom of the phone lines up with the bottom of the menu, or sits near the screen's foot when the tiles end higher (it stays where the long list had it) */ const lb=L.lastElementChild&&L.lastElementChild.getBoundingClientRect(); if(lb&&lb.height){ const bot=Math.max((lb.bottom-sr.top)/k,sec.offsetHeight-120); ph.style.top=(sp?Math.round(sp.top):Math.max(20,bot-hh)).toFixed(1)+'px'; }
     /* clip the recording's square corners to its own rounded phone frame */ const sc=w/(port?504:1152), ins=port?[6,10,23,9]:[3,5,7,4]; const cp=`inset(${ins.map(v=>(v*sc).toFixed(1)+'px').join(' ')} round ${(85*sc).toFixed(1)}px)`; ph.querySelectorAll('video').forEach(v=>{ v.style.clipPath=cp; v.style.webkitClipPath=cp; });
     const right=(br.right-sr.left)/k; let cl=cx-120;
     if(sec.classList.contains('bleed')) cl=(br.left-sr.left)/k; else if(sec.classList.contains('solo')){ const lr=L.getBoundingClientRect(); cl=(lr.right-sr.left)/k+30; } if(sec.classList.contains('spotm')) cl=(br.left-sr.left)/k; card.style.left=cl.toFixed(1)+'px'; card.style.width=Math.max(600,right-cl).toFixed(1)+'px';
