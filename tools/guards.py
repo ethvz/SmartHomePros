@@ -4745,6 +4745,26 @@ def smart_actions_rows_hold_their_text(page):
         if r: return f'{go}: {r}'
 
 
+@guard('iphone duo-out')
+def section_pill_never_changes_size_while_scrolling(page):
+    """Ethan 2026-12-28, closed Duo: on Compatibility the bottom pill's buttons jumped between four widths on every scroll, and myQ was cut
+    off. The spacing was worked out from the buttons' own widths, and a short name (Hue, myQ) sits at a minimum width, so each pass gave
+    another answer (pitch/pp/shell.js railPad). One layout per screen, whatever is scrolled, pinched or selected; Compatibility shows all."""
+    for go in ('compat', 'ocp', 'dbcp', 'hub', 'therm', 'icp', 'lock', 'garage'):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(4000)
+        r = page.evaluate("""async go => { const f = () => new Promise(r => requestAnimationFrame(r)), rail = document.getElementById('barRight'); if (!rail.matches('.pph')) return 'no section pill at the foot of the screen';
+          const T = [...rail.children].filter(b => b.matches('.bbtn') && b.offsetWidth), W = () => T.map(b => b.offsetWidth).join(' '), seen = new Set([W()]), look = async n => { for (let i = 0; i < n; i++) { await f(); seen.add(W()); } };
+          const pg = document.querySelector('#screen > .page.on'), S = [...pg.querySelectorAll('*')].filter(e => e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY)).slice(0, 4);
+          for (const s of S) { const t = s.scrollTop; for (let i = 1; i <= 12; i++) { s.scrollTop = t + i * 30; rail.classList.toggle('idle'); await look(1); } s.scrollTop = t; await look(3); }
+          for (const b of T) { T.forEach(x => x.classList.toggle('on', x === b)); await look(2); }
+          dispatchEvent(new Event('resize')); await look(20);
+          if (seen.size > 1) return 'the buttons take ' + seen.size + ' different sizes: ' + [...seen].slice(0, 3).join(' | ');
+          if (go === 'compat') { rail.scrollLeft = 0; const p = rail.getBoundingClientRect(), l = T[T.length - 1].getBoundingClientRect(); if (l.right > p.right + .5 || rail.scrollWidth > rail.clientWidth + 2) return 'the last button is cut off'; }
+          return null; }""", go)
+        if r: return go + ': ' + r
+    return None
+
+
 @guard('iphone-landscape ipad duo')
 def outdoor_camera_name_clears_the_camera(page):
     """Fast Recruit Products: "Outdoor Camera Pro 3" was printed across the camera's red ring (sideways iPhone) or its white mount (nightly design sweep 2026-12-28)"""
