@@ -2039,27 +2039,6 @@ def highlights_enlarged_next_steps_without_error(page):
     return r
 
 
-@guard('ipad')
-def preview_products_use_their_own_reflections(page):
-    """2026-12-11: reps saw black spots and missing parts on PreView's products. The products' glossy materials pointed at the 3D
-    Home's environment and room probes, textures that belong to the house's renderer (another WebGL context) and read as empty in
-    PreView's own renderer. Every product material must reflect a texture the house does not use."""
-    pitch(page, '3d', 9000)
-    fr = next((f for f in page.frames if '/assets/tour/' in f.url), None)
-    if not fr: return 'the 3D Home did not load'
-    fr.evaluate("() => window.postMessage({ fpTourCtl: 'pv', on: true, k: 'ocp' }, '*')")
-    fr.wait_for_function("() => window.__tour && window.__tour.pv && window.__tour.pv.state.P.model", timeout=40000)
-    page.wait_for_timeout(1500)
-    r = fr.evaluate("""() => { const T = window.__tour, house = new Set(), bad = [], m0 = T.pv.model; let n = 0;
-      if (T.scene.environment) house.add(T.scene.environment);
-      T.scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && m.envMap) house.add(m.envMap); });
-      if (!m0) return 'no model';
-      m0.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && m.isMeshStandardMaterial) { n++; if (!m.envMap || house.has(m.envMap)) bad.push(m.name || m.type); } });
-      return bad.length ? bad.length + ' of ' + n + ' materials' : ''; }""")
-    if r == 'no model': return 'PreView showed no product'
-    return f'PreView product parts still use the 3D Home reflections ({r})' if r else None
-
-
 @guard('ipad ipad-portrait iphone')
 def highlights_photos_keep_their_size_beside_the_phone(page):
     """2026-12-12: on iPad upright and iPhones the Highlights product photos were placed and sized on their own, so they no longer
@@ -2083,23 +2062,6 @@ def highlights_photos_keep_their_size_beside_the_phone(page):
         if abs(r['y'] - y0) > .06: return f'{go} item {i}: photo top is {r["y"]:.2f} phone widths from the phone top, the iPad on its side has {y0:.2f}'
         if r['solid']: return f'{go}: something solid behind the headline ({r["solid"][0]})'
     return None
-
-
-@guard('ipad ipad-portrait iphone duo')
-def preview_object_product_stays_in_front_of_the_booth(page):
-    """2026-12-12: in PreView > Object, pinching a product smaller pushed it back past the booth's foam wall and it disappeared
-    behind it. The booth is now drawn as a flat background with the product always on top: pushed back to 4x its start distance
-    (the pinch limit) and to 8x, the product must still change the pixels at its middle."""
-    pitch(page, '3d', 9000)
-    fr = next((f for f in page.frames if '/assets/tour/' in f.url), None)
-    if not fr: return 'the 3D Home did not load'
-    fr.evaluate("() => window.postMessage({ fpTourCtl: 'pv', on: true, k: 'hub' }, '*')")
-    fr.wait_for_function("() => window.__tour && window.__tour.pv && window.__tour.pv.state.P.model", timeout=40000)
-    fr.evaluate("() => window.__tour.pv.setMode('obj')")
-    page.wait_for_timeout(1500)
-    r = fr.evaluate("() => [1, 4, 8].map(m => window.__tour.pv.probe(m))")
-    bad = [f'{m}x' for m, d in zip((1, 4, 8), r) if d < 6]
-    return f'PreView Object: the product hides behind the booth when pushed back ({", ".join(bad)}; pixel change {r})' if bad else None
 
 
 @guard('ipad ipad-portrait iphone duo')
@@ -3487,7 +3449,7 @@ def permission_switches_sync_and_work(page):
 def unreleased_pages_stay_off_the_live_app(page):
     """2026-12-28, Ethan: unreleased, coming-soon and placeholder pages leave the GitHub link and live only in the Design Hub's Not published
     version. Off for everyone, owners too: seven Fast Recruit sections, the sample-number widgets (My FP+, Watch list, Team board),
-    Notifications > Activity and Fast Pitch's dead Privacy Policy link. An old link to a section opens the start of its page, a saved
+    Notifications > Activity, Fast Pitch's dead Privacy Policy link and (2026-12-29) PreView, whose AR only half works in a browser. An old link to a section opens the start of its page, a saved
     Custom flow that names one keeps it stored and just skips it, and an old permission rule for one changes nothing.
     (On the branch that keeps these pages on purpose this guard does not apply.)"""
     GONE = {'vs-pest-control': 'why', 'vs-solar': 'why', 'vs-life-insurance': 'why', 'swag': 'experience', 'competitions': 'experience', 'actual-earnings': 'opportunity', 'pro-spotlight': 'opportunity'}
@@ -3498,6 +3460,7 @@ def unreleased_pages_stay_off_the_live_app(page):
       for (const f of ['Why-Vivint', 'Experience', 'Opportunity']) { const d = await (await fetch('boards_' + f + '.json')).json(); gone.concat('pro-highlights').forEach(k => { if (d.markup.includes('id="sec-' + k + '"')) bad.push(f + ' still holds ' + k); }); }
       S.items.forEach(x => { if (gone.some(k => x.go === 'recruit:' + k)) bad.push('search still finds ' + x.t); });
       if (/>Privacy Policy</.test(await (await fetch('../pitch/index.html')).text())) bad.push('Fast Pitch still has the Privacy Policy link that opens nothing');
+      if (/data-hm="pv"|>PreView</.test(await (await fetch('../pitch/index.html')).text()) || (await fetch('../pitch/assets/tour/preview.js')).ok) bad.push('Fast Pitch still has PreView');
       return bad; }""", list(GONE))
     if r: return '; '.join(r[:4])
     # the Dashboard as the owner, with every widget switched on and an old saved order and rule that name the removed ones
@@ -4232,32 +4195,6 @@ def leaving_a_3d_scene_gives_its_memory_back(page):
     try: page.wait_for_function("() => { const f = document.querySelector('#tour3d iframe'); return !!(f && f.contentWindow && f.contentWindow.__booted && !f.contentWindow.__freed); }", timeout=90000)
     except Exception: return 'the 3D Home did not open again after its memory was given back'
     return None
-
-
-@guard('iphone')
-def preview_opens_after_the_graphics_chip_drops_out(page):
-    """2026-12-26, crash report #154 (an iPhone in the 3D Home): the phone dropped the graphics surface at the moment PreView was making
-    its own. PreView stopped half made and stayed dead, and when the surface came back three.js woke that half-made drawing engine and
-    threw "undefined is not an object (evaluating 'se.autoReset')". With the first surface lost and then given back, PreView must
-    still open on its product, with no script error."""
-    errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
-    pitch(page, '3d', 9000)
-    fr = next((f for f in page.frames if '/assets/tour/' in f.url), None)
-    if not fr: return 'the 3D Home did not load'
-    fr.wait_for_function("() => window.__tour && window.__tour.MODELS", timeout=40000)
-    fr.evaluate("""() => { const P = HTMLCanvasElement.prototype, get = P.getContext; window.__lost = 0;
-      P.getContext = function (t, a) { const c = get.call(this, t, a);
-        if (c && this.id === 'pvC' && /webgl/.test(t) && !window.__lost) { window.__lost = 1; const x = c.getExtension('WEBGL_lose_context'); x.loseContext();
-          setTimeout(() => { x.restoreContext(); window.__lost = 2; }, 1500); }
-        return c; };
-      window.postMessage({ fpTourCtl: 'pv', on: true, k: 'ocp' }, '*'); }""")
-    try: fr.wait_for_function("() => window.__lost === 2", timeout=30000)
-    except Exception: return 'PreView never asked for a drawing surface (the check needs one)'
-    page.wait_for_timeout(1500)
-    if errs: return 'script error when the graphics came back: ' + errs[0]
-    try: fr.wait_for_function("() => window.__tour.pv && window.__tour.pv.state.on && window.__tour.pv.state.P.model", timeout=30000)
-    except Exception: return 'PreView stayed dead after the graphics came back'
-    return 'script error: ' + errs[0] if errs else None
 
 
 @guard('iphone-landscape')

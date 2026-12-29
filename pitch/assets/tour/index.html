@@ -111,25 +111,6 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 #next b{display:flex;align-items:center;gap:4px;font-size:13.5px;letter-spacing:.04em;text-transform:uppercase}
 #prev{width:44px;padding:0;justify-content:center}
 
-/* PreView's own loading screen (html.pvld: the frame was opened for PreView, or PreView was picked while the house still loads):
-   the PreView mark draws itself, its viewfinder corners breathe in and out and a scan line sweeps over a turning product cube */
-.pvld #loading .ld-wrap,.pvld #loading:not(.fail) #loadMsg{display:none}
-#pvLd{display:none;flex-direction:column;align-items:center;gap:18px}
-.pvld #loading:not(.fail) #pvLd{display:flex}
-#pvLd svg{width:min(34vw,150px);height:auto;overflow:visible;color:var(--vg,#05E5AF);filter:drop-shadow(0 0 14px rgba(5,229,175,.35))}
-#pvLd .vf{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:pvDraw .7s cubic-bezier(.22,1,.36,1) forwards,pvBreathe 2.4s ease-in-out .7s infinite;transform-box:view-box;transform-origin:50% 50%}
-#pvLd .vf:nth-child(2){animation-delay:.08s,.7s} #pvLd .vf:nth-child(3){animation-delay:.16s,.7s} #pvLd .vf:nth-child(4){animation-delay:.24s,.7s}
-#pvLd .cube{transform-box:view-box;transform-origin:50% 50%;animation:pvFloat 2.4s ease-in-out infinite;opacity:0;animation-delay:.35s;animation-fill-mode:both}
-#pvLd .cube path{fill:none;stroke:#fff;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
-#pvLd .cube .top{fill:rgba(5,229,175,.22);stroke:none}
-#pvLd .scan{fill:url(#pvScanG);animation:pvScan 1.8s cubic-bezier(.45,0,.55,1) .5s infinite;opacity:0}
-#pvLd b{font-size:15px;font-weight:600;color:#fff;letter-spacing:.02em}
-#pvLd small{font-size:12.5px;color:var(--muted,rgba(255,255,255,.6));margin-top:-12px}
-@keyframes pvDraw{to{stroke-dashoffset:0}}
-@keyframes pvBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-@keyframes pvFloat{0%{opacity:0;transform:translateY(6px) rotate(0)}15%{opacity:1}50%{transform:translateY(-4px) rotate(0)}100%{opacity:1;transform:translateY(6px) rotate(0)}}
-@keyframes pvScan{0%{opacity:0;transform:translateY(0)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(76px)}}
-@media (prefers-reduced-motion:reduce){ #pvLd .vf{animation:none;stroke-dashoffset:0} #pvLd .cube{animation:none;opacity:1} #pvLd .scan{animation:none} }
 /* hint + loading */
 #hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 222px);transform:translateX(-50%);z-index:4;padding:9px 16px;border-radius:18px;font-size:13px;font-weight:500;color:var(--fg);white-space:nowrap;transition:opacity .5s}
 #hint.gone{opacity:0}
@@ -385,13 +366,6 @@ html:not(.wk) #railIn .pi,html:not(.wk) #cFeats.orb .feat{-webkit-backdrop-filte
 #card #cFull:active{transform:scale(.95);background:rgba(5,229,175,.28)}
 html.emb body:not([data-fk=app]):not([data-fk=ysign]) #card #cFull{display:inline-flex}
 @media (max-width:520px){ #card #cFull{width:40px;padding:0;justify-content:center} #card #cFull span{display:none} }
-/* AR: see the product life-size in the customer's own room (AR Quick Look on iPad / iPhone; files from tools/ar/export.py).
-   A pill like Full product's; tapping it opens Quick Look from code (AR.open) */
-#card #cAR{display:none;flex:none;align-items:center;gap:7px;height:40px;padding:0 15px 0 11px;border:0;border-radius:20px;background:rgba(5,229,175,.16);box-shadow:none;color:#fff;font:700 13.5px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer;transition:transform 120ms var(--ease),background 150ms}
-#card #cAR svg{width:20px;height:20px;color:rgb(5,229,175);flex:none}
-#card #cAR:active{transform:scale(.95);background:rgba(5,229,175,.28)}
-html.arok #card #cAR.on{display:inline-flex}
-@media (max-width:520px){ #card #cAR{width:40px;padding:0;justify-content:center} #card #cAR span{display:none} }
 </style>
 <script>
 (()=>{ if(window.parent===window) return; document.documentElement.classList.add('emb');
@@ -399,7 +373,7 @@ html.arok #card #cAR.on{display:inline-flex}
   document.head.appendChild(st);
   addEventListener('DOMContentLoaded',()=>{ const b=document.createElement('button'); b.id='cOpen'; b.textContent='See full product'; const body=document.querySelector('#card .c-body'); body&&body.appendChild(b);
     b.addEventListener('click',()=>{ const k=document.body.dataset.fk; if(k) parent.postMessage({fpTour:'open',k},'*'); });
-    const fb=document.getElementById('cFull'), nx=document.getElementById('next'), ar=document.getElementById('cAR'); if(ar&&nx) nx.parentNode.insertBefore(ar,nx); if(fb&&nx){ nx.parentNode.insertBefore(fb,nx); fb.addEventListener('click',e=>{ e.stopPropagation(); const k=document.body.dataset.fk; if(k) parent.postMessage({fpTour:'open',k},'*'); }); } });
+    const fb=document.getElementById('cFull'), nx=document.getElementById('next'); if(fb&&nx){ nx.parentNode.insertBefore(fb,nx); fb.addEventListener('click',e=>{ e.stopPropagation(); const k=document.body.dataset.fk; if(k) parent.postMessage({fpTour:'open',k},'*'); }); } });
 })();
 </script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lgLens" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
@@ -424,7 +398,7 @@ html body #card{background:none!important;border:0!important;box-shadow:none!imp
 html body #card{width:min(790px,calc(100vw - 24px))!important}
 #card #dmAct .t[data-o]{display:inline-block;text-align:left}#card #dmAct .t[data-o]::after{content:attr(data-o);display:block;height:0;overflow:hidden;visibility:hidden}
 html body #card #prev{margin-right:auto}html body #card #next{margin-left:auto}
-@media (max-width:700px){ html body #card,html body #card #dmAct{gap:4px} html body #card :is(#cAR,#cFull){width:44px;height:44px;border-radius:22px;padding:0;justify-content:center} html body #card :is(#cAR,#cFull) span{display:none} }
+@media (max-width:700px){ html body #card,html body #card #dmAct{gap:4px} html body #card #cFull{width:44px;height:44px;border-radius:22px;padding:0;justify-content:center} html body #card #cFull span{display:none} }
 html body #card>#dmAct{margin:0!important}   /* one 10px gap between every close-up control (it carried 2px side margins) */
 html body #card #prev,html body #card #next,html body #card #cX{background:none!important;box-shadow:none!important;border:0!important;width:44px;height:44px;color:#fff;filter:drop-shadow(0 1px 5px rgba(0,0,0,.75));transition:transform 120ms var(--ease),opacity 150ms}
 html body #card #prev:active,html body #card #next:active,html body #card #cX:active{transform:scale(.88);opacity:.7}
@@ -562,20 +536,13 @@ body.fxHub #dmHub,body.fxHub #dmTry{opacity:0!important;transition:opacity .25s!
   <div class="c-body"><div class="c-where" id="cWhere"></div><h2 class="c-name" id="cName"></h2></div>
   <button id="next" aria-label="Next product"><small>Next</small><b><span id="nextName"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></b></button>
   <button id="cFull" aria-label="Open the full product page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M10 14l5-5M11 9h4v4"/></svg><span>Full product</span></button>
-  <button id="cAR" aria-label="See it on the house (PreView)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M12 7.5l4 2.3v4.4l-4 2.3-4-2.3V9.8z"/><path d="M8 9.8l4 2.3 4-2.3M12 12.1v4.4"/></svg><span>See it here</span></button>
   <button id="cX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div hidden><div id="cHead"></div><img id="cImg" alt=""><span class="c-count" id="cCount"></span></div>
 </aside>
 
 <div id="hint" class="glass">Drag to look around · Pinch to zoom · Tap a ring</div>
 <nav id="rail" aria-label="Products"><div id="railIn"></div></nav>
-<div id="loading"><div class="ld-wrap"><svg id="ldHouse" aria-hidden="true"></svg></div><div id="loadMsg">Building the house…</div><div id="pvLd" aria-live="polite"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="pvScanG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05E5AF" stop-opacity="0"/><stop offset="1" stop-color="#05E5AF" stop-opacity=".55"/></linearGradient></defs>
-<g><path class="vf" d="M12 30V18a6 6 0 0 1 6-6h12"/><path class="vf" d="M70 12h12a6 6 0 0 1 6 6v12"/><path class="vf" d="M88 70v12a6 6 0 0 1-6 6H70"/><path class="vf" d="M30 88H18a6 6 0 0 1-6-6V70"/></g>
-<rect class="scan" x="20" y="12" width="60" height="6" rx="3"/>
-<g class="cube"><path class="top" d="M50 30l16 9-16 9-16-9z"/><path d="M50 30l16 9v19l-16 9-16-9V39z"/><path d="M34 39l16 9 16-9M50 48v19"/></g></svg><b>Opening PreView</b><small>Getting the products ready</small></div><i id="loadBar"><b></b></i></div>
-<script>/* PreView's own loading screen: on when the frame was opened for PreView (?pv=1) or PreView is picked while the house still loads */
-(function(){ var H=document.documentElement; if(/[?&]pv=1/.test(location.search)) H.classList.add('pvld');
-  addEventListener('message', function(e){ var d=e.data; if(d && d.fpTourCtl==='pv') H.classList.toggle('pvld', !!d.on); }); })();</script>
+<div id="loading"><div class="ld-wrap"><svg id="ldHouse" aria-hidden="true"></svg></div><div id="loadMsg">Building the house…</div><i id="loadBar"><b></b></i></div>
 <script id="ldJs">/* loading screen: an isometric house assembled piece by piece, driven by the real load progress.
    __ld.p(stage, frac): stage 0 = pack download, 1 = textures/models, 2 = shader compile. __ld.finish(cb) plays the last pieces, then cb().
    Cheap: one SVG built once, pieces animate with CSS transitions, a 20 Hz timer only eases a number; everything is removed once hidden.
@@ -2421,20 +2388,7 @@ function ficon(t){ t=t.toLowerCase();
     : /alert|alarm|chime|notif|audible|help/.test(t) ? 'bell' : /connect|cellular|wi-?fi/.test(t) ? 'wifi' : /schedul|night|time|auto/.test(t) ? 'clock'
     : /button|press|tap|touch|display/.test(t) ? 'tap' : 'home';
   return '<svg viewBox="0 0 24 24">'+FI[k]+'</svg>'; }
-/* AR: which products have a file (../ar/ar.json), and whether this device opens AR Quick Look (iPad / iPhone Safari).
-   Quick Look opens from a link with rel=ar whose only child is a picture: one is made in the top window (Fast Pitch, when the house is in
-   its frame) and clicked from code, the way <model-viewer> does it */
-const AR = (() => { const a = $('#cAR'); let cur = null;
-  /* "See it here" (admins and up for now, like Fast Pitch's PreView): opens PreView on this product. The tap also asks for the iPad's
-     motion sensors (iOS asks only on a tap), which PreView's AR uses to keep the product in place */
-  let ok = false; try { ok = window.parent !== window && parent.document.documentElement.classList.contains('fpadm'); } catch(_){}
-  if(ok) document.documentElement.classList.add('arok');
-  const set = k => { cur = k; if(a) a.classList.toggle('on', ok && !!(window.__tour && window.__tour.MODELS && window.__tour.MODELS[k])); };
-  const open = () => { if(!cur) return; try { const D = window.DeviceOrientationEvent; if(D && typeof D.requestPermission === 'function') D.requestPermission().catch(() => {}); } catch(_){}
-    parent.postMessage({ fpTour:'pv', k: cur }, '*'); };
-  if(a) a.addEventListener('click', e => { e.stopPropagation(); open(); });
-  return { set, open }; })();
-function fillCard(p){ document.body.dataset.fk=p.k; AR.set(p.k);
+function fillCard(p){ document.body.dataset.fk=p.k;
   const im = $('#cImg'); im.onerror = () => { im.onerror = null; im.src = PK('chip/'+p.img+'.webp'); }; im.src = __PK['cat/'+p.img+'.webp'] || PK('chip/'+p.img+'.webp'); im.alt = p.name;
   $('#cWhere').textContent = p.where; $('#cName').textContent = p.name; $('#cHead').textContent = p.name; { const ct = $('#cTitle'); ct.textContent = p.name; ct.classList.remove('on'); }
   fxStop(); const featH = ([t,b]) => { const fx = FXD[p.k] && FXD[p.k][t]; return `<div class="feat${fx ? ' fx' : ''}"${fx ? ` data-fx="${t}" role="button" aria-label="Show ${t}"` : ''}><i>${ficon(t+' '+b)}</i><b>${t}</b><p>${b}</p></div>`; };   /* a benefit with a demo is a button (play mark) */
@@ -3125,9 +3079,6 @@ window.__tour = { focus:k=>focus(byKey[k]), overview, state, camera, controls, s
   house: {clear, pull, hop, glide, glidePath, focusPose, garagePanels:GARAGE.panels, garageTrack:GARAGE.track, garageTrackY:GARAGE.track.yCeil, garageMats:GDM, frontDoor:FRONT_DOOR, lights:LIGHTS, plugLamp:PLUG_LAMP, RJ, NAV, setDH, setView, route, walk, inHouse, roomAt, EYE, FL} };
 Object.assign(window.__tour, { flyTo, byKey, PRODUCTS, setHint, homeView, dhView, poseFor, sheetMQ, TOURV, RANCH, DH, SPL, SLIM });   // for the live demo
 window.__tour.fx = Object.assign(POST.fx || {}, { env:ENV, contact:CONTACT });   // realism passes: bloom state (info(), bloom(on)), environments, contact-shadow planes
-/* PreView (preview.js, the AR mode): loaded only the first time Fast Pitch turns it on (admins and up for now) */
-addEventListener('message', e => { const d = e.data; if(!d || d.fpTourCtl !== 'pv' || window.__tour.pv) return;
-  import('./preview.js?v=' + TOURV).then(() => window.__tour.pv && window.__tour.pv.setOn(!!d.on, d.k)).catch(er => console.warn('preview.js', er)); });
 if(!/[?&](studio=|bakeexport)/.test(location.search)) import('./demo.js?v=' + TOURV).catch(e => console.warn('demo.js', e));
 /* dev studio: ?studio=<product>&az=<deg>&el=<deg>[&fill=<0..1>] shows one product alone on a light backdrop, lit like a
    product shot, from that angle (az 0 = straight at its face, + = from its right). Used to render review sheets. */

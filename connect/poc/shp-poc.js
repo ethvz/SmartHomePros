@@ -595,7 +595,7 @@
      recruit/proto.json (the same way recruit's FR.snapshot and favName name them), or this copy if that can't load */
   var FP_PAGES = ['Home', '3D Home', 'Outdoor Camera Pro', 'Doorbell Camera Pro', 'Smart Hub', 'Smart Thermostat', 'Indoor Camera Pro', 'Motion Sensor', 'Glass Break Detector', 'Door & Window Sensor', 'Water Sensor',
     'Smoke & CO Detector', 'Firefighter', 'Emergency Pendant', 'Key Fob', 'Chime Extender', 'Keypad', 'App', 'Smart Lock', 'Smart Plug', 'Smart Garage Door Controller', 'About Vivint', 'AI detection', 'Awards',
-    'Bird’s-eye view', 'Buyouts', 'Comparisons', 'Compatibility', 'Vivint Gives', 'History', 'Install', 'Map', 'Military', 'Monitoring', 'Moves', 'NRG', 'Packages', 'Patents', 'Playback', 'PreView',
+    'Bird’s-eye view', 'Buyouts', 'Comparisons', 'Compatibility', 'Vivint Gives', 'History', 'Install', 'Map', 'Military', 'Monitoring', 'Moves', 'NRG', 'Packages', 'Patents', 'Playback',
     'Protection', 'PSA', 'Reviews', 'Yard sign', 'Social', 'Verify', 'Videos', 'What’s New'];
   var FR_MENU = { 'Main.dc.html': 'Home', 'Why-Vivint.dc.html': 'Why Vivint', 'Experience.dc.html': 'Experience', 'Opportunity.dc.html': 'Opportunity', 'FAQs.dc.html': 'FAQs' };
   var FR_COPY = [['Main.dc.html', 'Recruiting Home'], ['Recruiting-Guide.dc.html', 'Recruiting Guide'], ['Snoop-Dogg-Video.dc.html', 'Snoop Dogg Video'], ['GotG-Video.dc.html', 'GotG Video'], ['Welcome-Video.dc.html', 'Welcome Video'],
