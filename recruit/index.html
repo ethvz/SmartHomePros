@@ -7498,6 +7498,8 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   #frpd.on { opacity: 1; }
   .pnavw { transition: opacity 0.3s ease; }
   html.frpd-on .pnavw { opacity: 0; pointer-events: none; }   /* (the section menu steps out while the pop-up is open: the card would cut its names) */
+  /* big screens: the page's own words and tiles step out too, only its photo stays (the card cut them: half a letter showed beside it) */
+  @media (min-width: 1280px) and (orientation: landscape) { html.frpd-on .layer:has(.frpt) .board section[id^="sec-"] > .pcont { opacity: 0; transition: opacity 0.3s ease; } }
   #frpd .fd-sc { position: absolute; inset: 0; background: rgba(0,0,0,0.38); }   /* (light dim, no blur: the page stays in view around the card) */
   #frpd .fd-cd { position: relative; width: min(86%, 1180px); height: 84%; border-radius: 28px; overflow: hidden; background: #000; container-type: size;
     box-shadow: 0 30px 90px rgba(0,0,0,0.55); transform: translate3d(0, 40px, 0) scale(0.94); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -7526,7 +7528,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   @keyframes fdbob { 50% { transform: translateY(5px); } }
   /* Highlights, list: headline + feature buttons on the left, the product picture with the app clip in a phone on the right */
   #frpd .hl { background: #000; }   /* (plain black, like Pitch: the product renders' own black backgrounds disappear into it) */
-  #frpd .hl-l { position: absolute; left: 5cqw; top: 9cqh; bottom: 6cqh; width: 40cqw; display: flex; flex-direction: column; }
+  #frpd .hl-l { position: absolute; left: 5cqw; top: 9cqh; bottom: 6cqh; width: 38cqw; display: flex; flex-direction: column; }
   #frpd .hl-h { margin: 0; font-size: clamp(24px, 3.4cqw, 42px); line-height: 1.08; font-weight: 600; letter-spacing: -0.015em; color: #fff; transition: opacity 0.18s ease; }
   #frpd .hl-p { margin: 1.4cqh 0 0; font-size: clamp(13px, 1.3cqw, 17px); line-height: 1.4; color: rgba(255,255,255,0.68); min-height: 2.8em; transition: opacity 0.18s ease; }
   #frpd .hl.sw .hl-h, #frpd .hl.sw .hl-p { opacity: 0; }
@@ -7538,13 +7540,14 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   #frpd .hl-b button.on { background: rgba(5,229,175,0.18); color: #05E5AF; }
   /* The product and its app clip keep Fast Pitch's proportions at every size (Ethan 2026-12-29): the picture is placed from the phone's own
      corner in phone widths (--l --t --w --h, frprod.json, measured in Pitch by tools/frplace.py), so only the phone is sized here
-     (--pw wide, --pl / --pt its corner). What doesn't fit runs off the card's edge; toward the words it fades out. */
-  #frpd .hl-r { position: absolute; left: 45cqw; right: 0; top: 0; bottom: 0; overflow: hidden; --pw: 0px; --pl: 0px; --pt: 0px;
+     (--pw wide, --pl / --pt its corner). What doesn't fit runs off the card's edge; toward the words it fades out.
+     Sideways, tiles + phone sit evenly left to right: the same margin on both sides (--g = gap after the tiles, --s = room for the phone). */
+  #frpd .hl-r { position: absolute; left: 43cqw; right: 0; top: 0; bottom: 0; overflow: hidden; --g: 2.5cqw; --s: 49.5cqw; --pw: 0px; --pl: 0px; --pt: 0px;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 2cqw); mask-image: linear-gradient(90deg, transparent, #000 2cqw); }
-  #frpd .hl-r.ph-l { --pw: min(51cqw, 94cqh); --pl: calc((55cqw - var(--pw)) / 2); --pt: calc(100cqh - 0.4935 * var(--pw) - max(4cqh, 0.4 * (100cqh - 1.03 * var(--pw)))); }
-  #frpd .hl-r.ph-p { --pw: min(27cqw, 42cqh); --pl: calc((55cqw - 1.95 * var(--pw)) / 2); --pt: calc((100cqh - 2.011 * var(--pw)) / 2); }
-  #frpd .hl-r.ph-q { --pw: min(31cqw, 60cqh); --pl: calc((55cqw - 1.675 * var(--pw)) / 2); --pt: calc((100cqh - 1.317 * var(--pw)) / 2); }
-  #frpd .hl-r.ph-h { --pw: min(51cqw, 120cqh); --pl: calc((55cqw - var(--pw)) / 2); --pt: calc((100cqh - 0.703 * var(--pw)) / 2); }
+  #frpd .hl-r.ph-l { --pw: min(var(--s), 94cqh); --pl: calc(var(--g) + (var(--s) - var(--pw)) / 2); --pt: calc(100cqh - 0.4935 * var(--pw) - max(4cqh, 0.4 * (100cqh - 1.03 * var(--pw)))); }
+  #frpd .hl-r.ph-p { --pw: min(var(--s) / 1.95, 42cqh); --pl: calc(var(--g) + (var(--s) - 1.95 * var(--pw)) / 2); --pt: calc((100cqh - 2.011 * var(--pw)) / 2); }
+  #frpd .hl-r.ph-q { --pw: min(var(--s) / 1.675, 60cqh); --pl: calc(var(--g) + (var(--s) - 1.675 * var(--pw)) / 2); --pt: calc((100cqh - 1.317 * var(--pw)) / 2); }
+  #frpd .hl-r.ph-h { --pw: min(var(--s), 120cqh); --pl: calc(var(--g) + (var(--s) - var(--pw)) / 2); --pt: calc((100cqh - 0.703 * var(--pw)) / 2); }
   #frpd .hl-pa { position: absolute; inset: 0; }
   #frpd .hl-pic { position: absolute; left: calc(var(--pl) + var(--l) * var(--pw)); top: calc(var(--pt) + var(--t) * var(--pw)); width: calc(var(--w) * var(--pw)); height: calc(var(--h) * var(--pw));
     max-width: none; opacity: 0; transition: opacity 0.35s ease;   /* (its edges fade out over 7%, as in Pitch: no hard crop lines, no visible box) */
@@ -7553,7 +7556,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   #frpd .hl-pic:is([data-u*="/th/duo2."], [data-u*="/th/l45."], [data-u*="/th/smoke2."], [data-u*="/th/zone2."]) { -webkit-mask-image: none; mask-image: none; }   /* cut-outs keep their real edges, as in Pitch */
   #frpd .hl-pic[data-u*="/th/ctrl2."] { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent 99%); mask-image: linear-gradient(90deg, #000 88%, transparent 99%); }
   /* no phone on this feature: the picture alone in the middle, or a photo that fills the whole side (.bl) */
-  #frpd .hl-pic.so { left: 2cqw; top: 6cqh; right: 2cqw; bottom: 6cqh; width: auto; height: auto; margin: auto; max-width: calc(51cqw * var(--z, 1)); max-height: calc(88cqh * var(--z, 1)); }
+  #frpd .hl-pic.so { left: var(--g); top: 6cqh; right: calc(57cqw - var(--g) - var(--s)); bottom: 6cqh; width: auto; height: auto; margin: auto; max-width: calc(var(--s) * var(--z, 1)); max-height: calc(88cqh * var(--z, 1)); }
   #frpd .hl-pic.bl { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 66% 50%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
   #frpd .hl-pic.on { opacity: 1; }
   #frpd .hl-ph { position: absolute; z-index: 1; left: var(--pl); top: var(--pt); width: var(--pw); aspect-ratio: 372 / 748; filter: drop-shadow(0 24px 40px rgba(0,0,0,0.6));
@@ -7617,6 +7620,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   /* sideways cards: the feature tiles sit in the middle of the pop-up, top to bottom (Ethan 2026-12-29), the words above them (--tt: band() below) */
   @container (min-aspect-ratio: 1001 / 1000) {
     #frpd .hl-l { top: 6cqh; }
+    #frpd .hl-h, #frpd .hl-p { margin-right: -2cqw; }   /* (the words may run a little past the tiles: fewer lines) */
     #frpd .hl-b { position: absolute; left: 0; right: 0; top: var(--tt, 28cqh); margin: 0; }
     #frpd .hl-b button { min-height: 72px; }
   }
@@ -7640,7 +7644,10 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   }
   @container (min-aspect-ratio: 1001 / 1000) and (max-height: 400px) {
     #frpd .hl-l { left: 4cqw; width: 41cqw; top: 4cqh; bottom: 4cqh; }
+    #frpd .hl-r { left: 45cqw; --g: 2cqw; --s: 49cqw; }
+    #frpd .hl-pic.so { right: 4cqw; }
     #frpd .hl-l .eb { display: none; }
+    #frpd .hl-h, #frpd .hl-p { margin-right: 0; }
     #frpd .hl-h { font-size: clamp(17px, 2.6cqw, 21px); }
     #frpd .hl-h br { display: none; }
     #frpd .hl-p { margin-top: 3px; font-size: 12px; line-height: 1.22; }
