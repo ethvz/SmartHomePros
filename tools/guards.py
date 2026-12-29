@@ -5480,6 +5480,26 @@ def dashboard_uses_the_width_of_a_monitor(page):
     return None
 
 
+@guard('desktop')
+def dashboard_shows_columns_of_widgets_on_a_computer(page):
+    """2026-12-29 (Ethan: "On desktop, I would like to have more columns of widgets on the dashboard"): with a mouse, the widgets stand in three
+    columns from 1280 wide and in four on a monitor when the Forum is there, on one screen with the banner and the app tiles; a widget keeps
+    about its size, nothing covers anything and the calls' buttons stay in their row. An iPad keeps its two columns."""
+    for w, h, n in ((1280, 720, 3), (1440, 900, 3), (1728, 1000, 3), (1920, 1080, 4), (2560, 1080, 4), (2560, 1440, 4)):
+        page.set_viewport_size({'width': w, 'height': h}); _dash(page)
+        bad = page.evaluate("""n => { const V = e => e.offsetWidth, q = s => [...document.querySelectorAll(s)].filter(V).map(e => [e.dataset.k, e.getBoundingClientRect()]), T = q('.cards .card'), G = q('.more .wg'), fo = G.some(g => g[0] === 'forum'), top = Math.min(...G.map(g => g[1].top));
+          if (!document.documentElement.classList.contains('shpn-desk')) return 'the desktop side bar is not there';
+          const want = n === 4 && !fo ? 3 : n, c = new Set(G.filter(g => g[1].top < top + 400).map(g => Math.round(g[1].left))).size; if (c !== want) return c + ' columns of widgets, not ' + want;
+          const A = T.concat(G), pic = document.querySelector('.hfeat .fs.on img, .hfeat .fs img').getBoundingClientRect();
+          for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) { const a = A[i][1], b = A[j][1]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) return A[i][0] + ' covers ' + A[j][0]; }
+          if (pic.bottom > T[0][1].top + 1) return 'the banner picture runs under the tiles';
+          const cal = G.find(g => g[0] === 'cal')[1]; if (innerHeight >= 900 && cal.bottom > innerHeight) return 'the calendar ends at ' + Math.round(cal.bottom) + ' of ' + innerHeight; if (cal.height > 520) return 'the calendar is ' + Math.round(cal.height) + ' high';
+          const C = document.getElementById('secCalls').getBoundingClientRect(); for (const b of document.querySelectorAll('#secCalls .cbs > *')) { const r = b.getBoundingClientRect(); if (r.right > C.right - 6 || r.bottom > C.bottom - 6) return 'a call button leaves Who to call'; }
+          for (const b of document.querySelectorAll('#secCalls .ct b')) if (b.scrollWidth > b.clientWidth + 1) return b.textContent + ' is cut'; return null; }""", n)
+        if bad: return f'{w} x {h}: {bad}'
+    return None
+
+
 @guard('iphone iphone-landscape duo duo-up duo-out')
 def calendar_buttons_and_bars_take_a_finger(page):
     """2026-12-29: the Calendar's event bars were 13 to 16 px high, and on the opened Duo sideways the back arrow sat on Close. Bars are 19 px or
