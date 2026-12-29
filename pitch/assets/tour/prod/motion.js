@@ -27,9 +27,9 @@ export default H => {
 
   /* face: from the edge of the flat to the lens opening (top R4, bottom R6), then the 1.5 mm recess wall */
   const outer = rings[rings.length - 1];
-  const LX = 54, LY0 = -10.5, LY1 = 27.7, LCY = (LY0 + LY1) / 2;
+  const LX = 53, LY0 = -10.5, LY1 = 27.7, LCY = (LY0 + LY1) / 2;
   const lensO = K.rr(LX, LY1 - LY0, [5, 5, 6.5, 6.5], { cy: LCY });
-  const LR = 1.7, lensG = K.rr(LX + 2 * LR, LY1 - LY0 + 2 * LR, [5 + LR, 5 + LR, 6.5 + LR, 6.5 + LR], { cy: LCY });   // opening lip rolls R1.4 into the recess
+  const LR = 1.1, lensG = K.rr(LX + 2 * LR, LY1 - LY0 + 2 * LR, [5 + LR, 5 + LR, 6.5 + LR, 6.5 + LR], { cy: LCY });   // opening lip rolls into the recess (55.2 wide: inside the 56 flat, or the face folds under itself)
   for (let k = 1; k <= 8; k++){ const t = k / 8;
     rings.push(outer.map(([x, y], i) => { const X = x + (lensG[i][0] - x) * t, Y = y + (lensG[i][1] - y) * t; return [X, Y, FZ + crown(X, Y)]; })); }
   for (let i = 1; i <= 6; i++){ const a = i / 6 * Math.PI / 2, f = Math.sin(a);
