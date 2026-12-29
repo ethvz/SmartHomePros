@@ -5307,17 +5307,19 @@ def a_section_that_grows_late_keeps_the_open_one_in_place(page):
 
 @guard('iphone duo-out')
 def recruit_page_pill_matches_fast_pitch_and_never_moves(page):
-    """Ethan 2026-12-29: Fast Recruit's bottom pill and icons follow Fast Pitch's section pill: dark, line icons of one size, green for the page
-    you are on. Choosing a page changes colours only (a bolder name used to change its width), and a Custom flow with fewer pages gets a
+    """Ethan 2026-12-29: Fast Recruit's bottom pill and icons follow Fast Pitch's section pill: dark, icons of one size, green for the page
+    you are on. Why Vivint is the Vivint house exactly as the logo file draws it ("should not be altered or changed"). Choosing a page changes colours only (a bolder name used to change its width), and a Custom flow with fewer pages gets a
     shorter, centred pill instead of stretched buttons."""
     url = 'recruit/index.html?art#growth'
     if page.viewport_size['width'] == 466: duo_out(page, url)
     else: page.goto(sweep.BASE + url, timeout=60000)
     page.wait_for_selector('#pfoot.on button.cur', timeout=30000); page.wait_for_timeout(2500)
+    house = [re.sub(r'\s+', '', d) for d in re.findall(r'<path d="([^"]+)"', (sweep.ROOT / 'pitch/assets/logo.svg').read_text())[:2]]
+    if page.evaluate("() => [...document.querySelectorAll('#pfoot button:first-child svg path')].map(p => p.getAttribute('d'))") != house: return 'Why Vivint is not the Vivint logo as the logo file draws it'
     return page.evaluate("""() => { const f = document.getElementById('pfoot'), T = [...f.children], cs = getComputedStyle; if (T.length !== 4) return T.length + ' page buttons';
       if (!/^rgba?\\(28, 28, 28/.test(cs(f).backgroundColor)) return 'the pill is not the dark one: ' + cs(f).backgroundColor;
       if (cs(f.querySelector('.cur')).color !== 'rgb(5, 229, 175)') return 'the current page is not green';
-      let last = null; for (const b of T) { const i = b.querySelector('svg'), s = b.querySelector('span'), n = s.textContent; if (!i || cs(i).fill !== 'none') return n + ' has no line icon'; if (i.getBoundingClientRect().width < 20 || parseFloat(cs(s).fontSize) < 11) return n + ' is too small';
+      let last = null; for (const b of T) { const i = b.querySelector('svg'), s = b.querySelector('span'), n = s.textContent; if (!i) return n + ' has no icon'; if (i.getBoundingClientRect().width < 20 || parseFloat(cs(s).fontSize) < 11) return n + ' is too small';
         const g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(); if (last && q.left - last.r < 11) return n + ' stands ' + (q.left - last.r).toFixed(1) + ' px from ' + last.n; last = { n, r: q.right }; }
       f.querySelectorAll('*').forEach(e => { e.style.transition = 'none'; });
       const R = () => [...f.querySelectorAll('button, svg, span')].map(e => { const r = e.getBoundingClientRect(); const g = document.createRange(); g.selectNodeContents(e); return [r.left, r.top, r.width, r.height, g.getBoundingClientRect().width]; }), a = R();
