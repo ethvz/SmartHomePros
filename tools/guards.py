@@ -21,7 +21,7 @@ SIZES = {'ipad': (1180, 820, False), 'ipad-portrait': (820, 1180, False), 'iphon
          'duo': (859, 604, True),
          'duo-up': (604, 859, True),
          'duo-out': (466, 678, True),   # (the iPhone Duo closed: its outer screen; duo_out() fakes its clock column)
-         'desktop': (1440, 900, False), 'desktop-big': (2560, 1440, False)}   # (a Mac with a mouse: no touch, so the desktop hover looks run)   # (the opened iPhone Duo held upright: guards for it fake its tall status bar with duo_up())   # (the opened iPhone Duo held sideways: an iPhone at iPad size, as on Ethan's screenshot of Dec 11 2026)
+         'desktop': (1440, 900, False), 'desktop-big': (2560, 1440, False), 'desktop-wide': (3840, 1080, False), 'desktop-ultrawide': (5120, 1440, False)}   # (a Mac with a mouse: no touch, so the desktop hover looks run)   # (the opened iPhone Duo held upright: guards for it fake its tall status bar with duo_up())   # (the opened iPhone Duo held sideways: an iPhone at iPad size, as on Ethan's screenshot of Dec 11 2026)
 GUARDS = []
 
 
@@ -5515,6 +5515,97 @@ def pitch_light_look_is_whole_or_not_there(page):
     for p, want in (('therm', False), ('home', True), ('hub', False), ('ocp', True)):
         page.evaluate("p => go(p)", p); page.wait_for_timeout(2600)
         if page.evaluate(lum)[0] is not want: return f"{p} is {'dark' if want else 'light'}"
+
+
+# ---- screen sizes and the light look (pilot, Dec 29 2026): Fast Recruit's Products, US salaries by age and the frame around them ----
+
+FRS_JS = """window.frs = { R: e => e.getBoundingClientRect(),
+  see: e => { if (!e || (e.checkVisibility && !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }))) return false; const r = frs.R(e); return r.width > 1 && r.height > 1 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight; },
+  px: e => { const r = document.createRange(); r.selectNodeContents(e); const h = e.offsetHeight || 0, k = h ? frs.R(e).height / h : 1; return parseFloat(getComputedStyle(e).fontSize) * k; },
+  lum: c => { const m = (c.match(/[\\d.]+/g) || []).map(Number); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; } };"""
+
+
+def frs_open(page, sec, look='dark', wait=2500):
+    page.goto(sweep.BASE + 'recruit/icon.png')   # (off the app first: leaving it saves the place it would open on again)
+    page.evaluate("l => { sessionStorage.clear(); localStorage.setItem('shpc_theme', l); localStorage.setItem('shpc_rail', 'on'); localStorage.setItem('fr_a2hs', 'never'); }", look)
+    page.goto(sweep.BASE + 'recruit/index.html?art' + sec, timeout=60000)
+    page.evaluate("async () => { await FR.whenIdle(); }"); page.wait_for_timeout(wait); page.evaluate(FRS_JS)
+
+
+@guard('ipad-portrait duo-up duo')
+def recruit_pilot_sections_read_on_medium_screens(page):
+    """2026-12-29: on an iPad held upright and the opened Duo, Products had names of 5 to 9 px and US salaries by age bars 4 to 7 px high
+    with 6 px labels. Every word in both sections and the page names on top is 11 px or more, and nothing runs off the screen."""
+    for sec, sid in (('#products', 'sec-products'), ('#us-salaries-by-age', 'sec-us-annual-salaries')):
+        frs_open(page, sec)
+        msg = page.evaluate("""sid => { const out = []; const it = [...document.querySelectorAll('#' + sid + ' .pcont *, .board [data-name="Header"] .hot, .board .pgflow .pgf-t')];
+          for (const e of it) { if (![...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) || !frs.see(e)) continue; const px = frs.px(e), r = frs.R(e);
+            if (px < 10.75) return '"' + e.textContent.trim().slice(0, 24) + '" is ' + px.toFixed(1) + ' px in ' + sid;
+            if (r.right > innerWidth + 1 && !e.matches('.hot')) return '"' + e.textContent.trim().slice(0, 24) + '" runs off the right edge in ' + sid; }
+          return null; }""", sid)
+        if msg: return msg
+    return page.evaluate("""() => { const c = document.querySelector('[data-name="Income chart"]'); if (!c) return 'the salaries chart is not there';
+      const b = c.querySelector('button[aria-label="Age 58"]') || [...c.querySelectorAll(':scope > button')][40], s = Math.max(...[...b.querySelectorAll('span')].map(x => frs.R(x).height)), w = Math.max(...[...b.querySelectorAll('span')].map(x => frs.R(x).width));
+      return s < 80 ? 'the tallest salary bar is only ' + Math.round(s) + ' px high' : w < 3 ? 'the salary bars are only ' + w.toFixed(1) + ' px wide' : null; }""")
+
+
+@guard('ipad-portrait duo-up duo iphone-landscape')
+def recruit_frame_buttons_take_a_finger_on_small_and_medium(page):
+    """2026-12-29: the section dots took 16x14 taps, Home's page names 18 px tall ones, and on the upright opened Duo the star was 28x22. A
+    tap 20 px from the middle of the last dot and of a Home name still lands on it (their drawn size stays), and the star is drawn 28 or more."""
+    hit = """([q, n]) => { const L = [...document.querySelectorAll(q)].filter(frs.see), e = n < 0 ? L[L.length - 1] : L[0]; if (!e) return null; const r = frs.R(e), x = r.left + Math.min(r.width / 2, 12), y = r.top + r.height / 2;
+      const to = n < 0 ? 20 : -20, h = document.elementFromPoint(x, y + to); return h && (h === e || e.contains(h) || h.closest(q) === e) ? '' : e.textContent.trim().slice(0, 20) || e.getAttribute('aria-label') || q; }"""
+    frs_open(page, '#products')
+    m = page.evaluate(hit, ['.board nav a[href^="#sec-"]', -1])   # (above the first dot is the button that opens the names)
+    if m is None: return 'no section dots'
+    if m: return f'a tap 20 px below the middle of the section dot "{m}" misses it'
+    if page.evaluate("() => document.documentElement.classList.contains('med')") or page.evaluate("() => Math.min(innerWidth, innerHeight) >= 600"):
+        s = page.evaluate("() => { const e = [...document.querySelectorAll('.board .favw .fstar')].filter(frs.see)[0]; if (!e) return 'no star'; const r = frs.R(e); if (r.width < 28 || r.height < 28) return 'the star is drawn ' + Math.round(r.width) + 'x' + Math.round(r.height); return null; }")
+        if s: return s
+    frs_open(page, '#home-page')
+    m = page.evaluate(hit, ['.board [data-name="Landing menu"] .hot', 0])
+    return 'no Home page names' if m is None else f'a tap 20 px above the Home name "{m}" misses it' if m else None
+
+
+@guard('duo-out')
+def recruit_closed_duo_guide_close_clear_of_the_clock(page):
+    """2026-12-29: on the closed Duo the Recruiting Guide's Close sat under the phone's clock column (x 390 to 446)."""
+    duo_out(page, 'recruit/index.html?art#products'); page.tap('#phdr .ph-p'); page.wait_for_timeout(2000)
+    return page.evaluate("""() => { const c = [...document.querySelectorAll('.pguide button')].filter(b => /close/i.test(b.getAttribute('aria-label') || '') && b.offsetWidth)[0]; if (!c) return "the guide's Close did not show";
+      const r = c.getBoundingClientRect(); return r.right > 388 && r.top < 170 ? "the guide's Close is under the clock (right edge at " + Math.round(r.right) + ')' : null; }""")
+
+
+@guard('desktop-wide desktop-ultrawide')
+def recruit_pilot_sections_use_a_wide_monitor(page):
+    """2026-12-29: on 3840x1080 and 5120x1440 both sections stood in the middle of the screen with the sides empty. They now span most of the
+    room beside the section names, and every age is in the list without scrolling."""
+    for sec, q in (('#products', '#sec-products .frpg'), ('#us-salaries-by-age', '[data-name="Income chart"]')):
+        frs_open(page, sec)
+        m = page.evaluate("""q => { const e = document.querySelector(q), r = frs.R(e), x = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--shpn-rx')) || 0; const s = r.width / (innerWidth - x);
+          return s < .78 ? q + ' uses ' + Math.round(s * 100) + '% of the width' : r.right > innerWidth ? q + ' runs off the screen' : null; }""", q)
+        if m: return m
+    return page.evaluate("""() => { const b = [...document.querySelectorAll('[data-name="Income rows"] button')], L = frs.R(document.querySelector('[data-name="Income rows"]')), n = b.filter(e => { const r = frs.R(e); return r.height > 4 && r.bottom <= L.bottom + 1 && r.top >= L.top - 1; }).length; return n < 58 ? 'only ' + n + ' of 58 ages show' : null; }""")
+
+
+@guard('ipad ipad-portrait iphone')
+def recruit_light_look_only_on_ready_sections(page):
+    """2026-12-29: with Light chosen in Settings, Products and US salaries by age are light, words dark on it and dark from the first frame;
+    any other section, and Home, is fully dark, never half. Dark stays dark, and the side bar is black in both."""
+    page.evaluate("() => localStorage.setItem('shpc_theme', 'light')"); page.goto('about:blank')
+    page.goto(sweep.BASE + 'recruit/index.html?art#products', wait_until='commit'); page.wait_for_function("() => document.body", timeout=15000)
+    if not page.evaluate("() => document.documentElement.classList.contains('lt')"): return 'Products does not start light (Light chosen)'
+    st = """sid => { const lt = document.documentElement.classList.contains('lt'), L = document.querySelector('.layer'), l2 = L.classList.contains('lt'), s = document.getElementById(sid), w = s && [...s.querySelectorAll('.pcont div')].filter(e => frs.see(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) > 24)[0];
+      const rail = document.querySelector('.shpn-rail'), rc = rail && frs.see(rail) ? frs.lum(getComputedStyle(rail).backgroundColor) : 0; return [lt, l2, w ? frs.lum(getComputedStyle(w).color) : null, rc]; }"""
+    for look, sec, sid, want in (('light', '#products', 'sec-products', True), ('light', '#us-salaries-by-age', 'sec-us-annual-salaries', True), ('light', '#career-comparison', 'sec-career-comparison', False), ('light', '#home-page', None, False), ('dark', '#products', 'sec-products', False)):
+        frs_open(page, sec, look); lt, l2, ink, rail = page.evaluate(st, sid or 'none')
+        if lt != want or l2 != want: return f'{sec} is {"light" if lt or l2 else "dark"} with {look} chosen'
+        if ink is not None and (ink < .35) != want: return f'the title of {sec} does not read on its background with {look} chosen'
+        if rail > .2: return 'the side bar is not black'
+    frs_open(page, '#products', 'light')
+    page.evaluate("() => document.querySelector('.board nav a[href=\"#sec-package-costs\"]').click()"); page.wait_for_timeout(2600)
+    if page.evaluate("() => document.documentElement.classList.contains('lt') || !!document.querySelector('.layer.lt')"): return 'Package Costs keeps the light page after leaving Products'
+    page.evaluate("() => document.querySelector('.board nav a[href=\"#sec-products\"]').click()"); page.wait_for_timeout(2600)
+    return None if page.evaluate("() => document.documentElement.classList.contains('lt') && !!document.querySelector('.layer.lt')") else 'Products does not turn light again after Package Costs'
 
 
 def main():

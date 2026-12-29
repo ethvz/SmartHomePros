@@ -51,3 +51,18 @@ An unknown state logs `[FR] unknown state` in the console. It never throws, so a
 - Menu sections: `src/sync_sections.py` (run by `rebuild_index.py`) rebuilds proto.json section lists from each page board's `this.sections`, so the hamburger menu follows added/removed/renamed/reordered sections.
 - iPhone sections at real phone size (Dec 22 2026): on iPhones, upright and sideways (never iPads or the opened Duo), the sections in `PFLOW` get class `pf`: laid out at the phone's own width with body text about 14-16px and labels 11px or more on screen, instead of the iPad design shrunk to fit. Sections grow as tall as they need and scroll; `flowMeasure` / `flowSize` set the height. Their CSS is the block "iPhones: sections at real phone size". A new section should be added to `PFLOW` (guard `recruit_phone_text_is_readable_without_zooming`). A flick inside a section taller than the screen stops at its end before the next one (`decide` in `setupSnap`; guard `recruit_phone_flick_stops_at_the_end_of_a_long_section`).
 - iPhone header while reading (Dec 23 2026): `hdrMove` in `setupSnap` calls `hdrUp(layer, true)` on the way down inside a section taller than the screen, and `false` on a scroll up, at a section's top, on a glide to one, and when a panel opens. Upright it moves `#phdr` and shpnav's `.shpn-corner` (class `up` / `frup`); sideways the page's own Header and the bottom row (class `hup` on the layer). Guard `recruit_phone_header_slides_away_while_reading_a_long_section`.
+
+## Screen sizes and the light look (pilot, Dec 29 2026)
+
+Two sections so far: Products and US salaries by age, plus the frame (page names, section menu, star, Sales rules, Create Custom Flow).
+- `fit()` sets `html.med` (shortest side 600+, under 1000 wide), `html.wide` (1600+ and the canvas wider than the 1466 design), `html.wide2`
+  (canvas 2250+). iPad sideways and laptops get none of them. All rules are in `<style id="frSize">`; `calc(11px * var(--isc))` = 11px on the glass.
+- Upright Medium lays these two sections out in screen px like phones do (`MFLOW`, `flowOn`, class `mf` on `.pcont`). Phone-only rules
+  therefore say `.pf:not(.mf)`. To add a section: put its id in `MFLOW` and write its `.pcont.mf` rules. Sideways Medium stays on the board.
+- `icxRules` / `icxSet`: the salaries chart in shares of its card instead of fixed px, 1, 2 or 4 columns of ages (`data-cols`).
+- Wide, in general: a section should not be widened by hand as these two are. The general way is to run the same flow layout on Wide
+  (`flowOn` + a Wide branch in `flowBox`, --isc 1.x), and let each section say how many columns it takes per 700px of room.
+- Section dots, Home names: 44px targets that overlap; a tap goes to the nearest one (the capture click listener before `frDock`).
+- Light: script `frLight` (head) reads `shpc_theme`; its `READY` list names the sections that have a light look. `ltSet` puts `.lt` on the page
+  with the background's crossfade, `html.lt` follows the page on screen. To make a section ready: write its `.layer.lt` rules in
+  `<style id="frLight">`, add it to `READY` and to the two `:not(#sec-...)` lists there. The menu, guide, sheets and pop-ups are still dark.

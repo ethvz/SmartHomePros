@@ -7,6 +7,21 @@
 <meta name="description" content="See why top reps choose Vivint: the experience, the culture, and the earning opportunity — in one interactive recruiting guide.">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark only">
+<script id="frLight">/* light / dark, the Dashboard's setting (shpTheme in the root index.html): shpc_theme = 'dark' (default) | 'auto' (Match system) | 'light'.
+   Light shows only on sections in READY; set before the first paint when the address names one. page(on) is called as sections change. */
+(function () {
+  var d = document.documentElement, mq = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null, READY = { 'products': 'sec-products', 'us-salaries-by-age': 'sec-us-annual-salaries' }, on = null;
+  function want() { var v = 'dark'; try { v = localStorage.getItem('shpc_theme') || 'dark'; } catch (e) {} return v === 'light' || (v === 'auto' && !!(mq && mq.matches)); }
+  function page(lt) { lt = !!lt; if (lt === on) return; if (on === null && !lt) { on = lt; return; } on = lt;
+    d.classList.toggle('lt', lt); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', lt ? '#f6f6f8' : '#000000');
+    var c = document.querySelector('meta[name="color-scheme"]'); if (c) c.setAttribute('content', lt ? 'light only' : 'dark only'); }
+  var L = window.__frLt = { want: want, page: page, ready: function (id) { for (var k in READY) if (READY[k] === id) return true; return false; }, on: null };
+  function set() { d.classList.toggle('ltw', want()); if (L.on) L.on(); }
+  set(); page(want() && READY.hasOwnProperty(location.hash.slice(1)));
+  if (mq) { if (mq.addEventListener) mq.addEventListener('change', set); else if (mq.addListener) mq.addListener(set); }
+  addEventListener('storage', function (e) { if (e.key === 'shpc_theme' || e.key === null) set(); });
+})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -746,27 +761,27 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* Products */
   /* (Ethan 2026-12-29, Fast Pitch's home tiles: "a lot of them are too skinny") as on Fast Pitch's iPhone home, in the same order: two outdoor
      cameras, then Doorbell, Indoor and the Smart Hub at one width, then the small products three to a row. Twelve columns */
-  #sec-products .pf .frpg { height: auto !important; container-type: normal; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 172px 142px; grid-auto-rows: 100px; gap: 8px; }
-  #sec-products .pf .frpt { position: relative; left: auto; top: auto; width: auto; height: auto; grid-column: span 4; border-radius: 18px; }
-  #sec-products .pf .frpt:is([data-pk="ocp"], [data-pk="ocspot"]) { grid-column: span 6; }
-  #sec-products .pf .frpt[data-pk="ocp"] { order: 1; } #sec-products .pf .frpt[data-pk="ocspot"] { order: 2; } #sec-products .pf .frpt[data-pk="dbcp"] { order: 3; } #sec-products .pf .frpt[data-pk="icp"] { order: 4; } #sec-products .pf .frpt[data-pk="shp2"] { order: 5; } #sec-products .pf .frpt[data-pk="keypad"] { order: 6; } #sec-products .pf .frpt[data-pk="app"] { order: 7; } #sec-products .pf .frpt[data-pk="lock"] { order: 8; } #sec-products .pf .frpt[data-pk="garage"] { order: 9; } #sec-products .pf .frpt[data-pk="therm"] { order: 10; } #sec-products .pf .frpt[data-pk="plug"] { order: 11; } #sec-products .pf .frpt[data-pk="motion"] { order: 12; } #sec-products .pf .frpt[data-pk="glass"] { order: 13; } #sec-products .pf .frpt[data-pk="window"] { order: 14; } #sec-products .pf .frpt[data-pk="water"] { order: 15; } #sec-products .pf .frpt[data-pk="smokeco"] { order: 16; } #sec-products .pf .frpt[data-pk="fire"] { order: 17; } #sec-products .pf .frpt[data-pk="pendant"] { order: 18; } #sec-products .pf .frpt[data-pk="fob"] { order: 19; } #sec-products .pf .frpt[data-pk="chime"] { order: 20; }
+  #sec-products .pf:not(.mf) .frpg { height: auto !important; container-type: normal; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 172px 142px; grid-auto-rows: 100px; gap: 8px; }
+  #sec-products .pf:not(.mf) .frpt { position: relative; left: auto; top: auto; width: auto; height: auto; grid-column: span 4; border-radius: 18px; }
+  #sec-products .pf:not(.mf) .frpt:is([data-pk="ocp"], [data-pk="ocspot"]) { grid-column: span 6; }
+  #sec-products .pf:not(.mf) .frpt[data-pk="ocp"] { order: 1; } #sec-products .pf:not(.mf) .frpt[data-pk="ocspot"] { order: 2; } #sec-products .pf:not(.mf) .frpt[data-pk="dbcp"] { order: 3; } #sec-products .pf:not(.mf) .frpt[data-pk="icp"] { order: 4; } #sec-products .pf:not(.mf) .frpt[data-pk="shp2"] { order: 5; } #sec-products .pf:not(.mf) .frpt[data-pk="keypad"] { order: 6; } #sec-products .pf:not(.mf) .frpt[data-pk="app"] { order: 7; } #sec-products .pf:not(.mf) .frpt[data-pk="lock"] { order: 8; } #sec-products .pf:not(.mf) .frpt[data-pk="garage"] { order: 9; } #sec-products .pf:not(.mf) .frpt[data-pk="therm"] { order: 10; } #sec-products .pf:not(.mf) .frpt[data-pk="plug"] { order: 11; } #sec-products .pf:not(.mf) .frpt[data-pk="motion"] { order: 12; } #sec-products .pf:not(.mf) .frpt[data-pk="glass"] { order: 13; } #sec-products .pf:not(.mf) .frpt[data-pk="window"] { order: 14; } #sec-products .pf:not(.mf) .frpt[data-pk="water"] { order: 15; } #sec-products .pf:not(.mf) .frpt[data-pk="smokeco"] { order: 16; } #sec-products .pf:not(.mf) .frpt[data-pk="fire"] { order: 17; } #sec-products .pf:not(.mf) .frpt[data-pk="pendant"] { order: 18; } #sec-products .pf:not(.mf) .frpt[data-pk="fob"] { order: 19; } #sec-products .pf:not(.mf) .frpt[data-pk="chime"] { order: 20; }
   /* sideways there is room for four small ones and for a bigger row of cameras; the wide iPhone also keeps its wide Smart Hub */
-  html.pland #sec-products .pf .frpg { grid-template-rows: 208px 208px; }
-  html.pland #sec-products .pf .frpt { grid-column: span 3; }
-  html.pland #sec-products .pf .frpt:is([data-pk="ocp"], [data-pk="ocspot"]) { grid-column: span 6; }
-  html.pland #sec-products .pf .frpt:is([data-pk="dbcp"], [data-pk="icp"], [data-pk="shp2"]) { grid-column: span 4; }
-  @media (min-width: 760px) { html.pland #sec-products .pf .frpt:is([data-pk="dbcp"], [data-pk="icp"]) { grid-column: span 3; } html.pland #sec-products .pf .frpt[data-pk="shp2"] { grid-column: span 6; } }
-  #sec-products .pf .frpt .ph { display: block; }
-  #sec-products .pf .frpt:is([data-pk="keypad"], [data-pk="app"]) img.pk { display: none; }   /* (the big picture showed behind the small one) */
-  #sec-products .pf .frpt[data-pk="ocspot"] img.pk { object-position: 50% 0; }   /* (the photo's cut edge sits on the tile's edge) */
-  #sec-products .pf .frpt[data-pk="ocp"] .pl { top: 7%; bottom: auto; translate: none; }   /* (its bigger name ran over the camera's light mount: the room is above it) */
-  html.pland #sec-products .pf .frpt[data-pk="ocp"] .pl { top: auto; bottom: 8px; translate: 23% 0 !important; }   /* (sideways iPhone: the wide tile has room beside the mount; on top the name ran across the red ring. Nightly design sweep 2026-12-28) */
-  html.pstack #sec-products .pf .frpt[data-pk="ocp"] img.pk { inset: 34px 0 auto; height: calc(100% - 34px); }   /* upright: the name above the camera, or under the spotlight, never on them */
-  html.pstack #sec-products .pf .frpt[data-pk="ocspot"] img.pk { inset: 0 0 auto; height: calc(100% - 40px); }
-  #sec-products .pf .frpt img.cp { top: calc(50% - 15px); height: calc(100% - 52px); }
-  #sec-products .pf .frpt[data-pk="shp2"] img.pk { inset: 8px 8px auto; width: calc(100% - 16px); height: calc(100% - 40px); }
-  #sec-products .pf .frpt[data-pk="shp2"]::after { content: "Smart Hub Pro 2"; position: absolute; left: 2px; right: 2px; bottom: 8px; text-align: center; font: 400 12.5px/14px 'Vivint Sans', Helvetica, Arial, sans-serif; color: rgba(255,255,255,.8); pointer-events: none; }
-  #sec-products .pf .frpt .pl { font-size: 12.5px; line-height: 14px; left: 2px; right: 2px; bottom: 8px; translate: none !important; color: rgba(255,255,255,.8); text-wrap: balance; }
+  html.pland #sec-products .pf:not(.mf) .frpg { grid-template-rows: 208px 208px; }
+  html.pland #sec-products .pf:not(.mf) .frpt { grid-column: span 3; }
+  html.pland #sec-products .pf:not(.mf) .frpt:is([data-pk="ocp"], [data-pk="ocspot"]) { grid-column: span 6; }
+  html.pland #sec-products .pf:not(.mf) .frpt:is([data-pk="dbcp"], [data-pk="icp"], [data-pk="shp2"]) { grid-column: span 4; }
+  @media (min-width: 760px) { html.pland #sec-products .pf:not(.mf) .frpt:is([data-pk="dbcp"], [data-pk="icp"]) { grid-column: span 3; } html.pland #sec-products .pf:not(.mf) .frpt[data-pk="shp2"] { grid-column: span 6; } }
+  #sec-products .pf:not(.mf) .frpt .ph { display: block; }
+  #sec-products .pf:not(.mf) .frpt:is([data-pk="keypad"], [data-pk="app"]) img.pk { display: none; }   /* (the big picture showed behind the small one) */
+  #sec-products .pf:not(.mf) .frpt[data-pk="ocspot"] img.pk { object-position: 50% 0; }   /* (the photo's cut edge sits on the tile's edge) */
+  #sec-products .pf:not(.mf) .frpt[data-pk="ocp"] .pl { top: 7%; bottom: auto; translate: none; }   /* (its bigger name ran over the camera's light mount: the room is above it) */
+  html.pland #sec-products .pf:not(.mf) .frpt[data-pk="ocp"] .pl { top: auto; bottom: 8px; translate: 23% 0 !important; }   /* (sideways iPhone: the wide tile has room beside the mount; on top the name ran across the red ring. Nightly design sweep 2026-12-28) */
+  html.pstack #sec-products .pf:not(.mf) .frpt[data-pk="ocp"] img.pk { inset: 34px 0 auto; height: calc(100% - 34px); }   /* upright: the name above the camera, or under the spotlight, never on them */
+  html.pstack #sec-products .pf:not(.mf) .frpt[data-pk="ocspot"] img.pk { inset: 0 0 auto; height: calc(100% - 40px); }
+  #sec-products .pf:not(.mf) .frpt img.cp { top: calc(50% - 15px); height: calc(100% - 52px); }
+  #sec-products .pf:not(.mf) .frpt[data-pk="shp2"] img.pk { inset: 8px 8px auto; width: calc(100% - 16px); height: calc(100% - 40px); }
+  #sec-products .pf:not(.mf) .frpt[data-pk="shp2"]::after { content: "Smart Hub Pro 2"; position: absolute; left: 2px; right: 2px; bottom: 8px; text-align: center; font: 400 12.5px/14px 'Vivint Sans', Helvetica, Arial, sans-serif; color: rgba(255,255,255,.8); pointer-events: none; }
+  #sec-products .pf:not(.mf) .frpt .pl { font-size: 12.5px; line-height: 14px; left: 2px; right: 2px; bottom: 8px; translate: none !important; color: rgba(255,255,255,.8); text-wrap: balance; }
   /* Package costs: name and price over the equipment */
   .pf [data-name="Package rows"] { display: flex; flex-direction: column; gap: 10px; flex: 1 0 auto; }
   .pf [data-name="Package rows"] > div { position: relative !important; left: auto !important; top: auto !important; width: auto !important; height: auto !important; flex: 1 0 auto; flex-wrap: wrap; align-content: center; padding: 14px 16px !important; row-gap: 10px; }
@@ -901,29 +916,29 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   #sec-amenities .pf > [data-name="Amenity tile"] > div:last-child > div:last-child { font-size: 19px !important; line-height: 22px !important; margin-top: 2px !important; letter-spacing: -.02em !important; }
 
   /* US salaries: the bars on top (drawn at 60%), the age list under them */
-  .pf > [data-name="Chart legend"] { justify-content: flex-start !important; gap: 18px !important; font-size: 14px !important; margin-top: 10px !important; }
-  .pf > [data-name="Income chart"] { padding: 336px 10px 12px; margin-top: 10px !important; }
-  .pf > [data-name="Income chart"] > :not([data-name="Income list"]) { zoom: .59; }
-  .pf > [data-name="Income chart"] > div[style*="font-size: 12.5px"] { font-size: 21px !important; }
-  .pf > [data-name="Income chart"] > div[style*="font-size: 13px"] { font-size: 21px !important; }
-  .pf > [data-name="Income chart"] > div[style*="font-size: 14px"] { font-size: 21px !important; }
-  .pf > [data-name="Income chart"] > div[style*="font-size: 15px"] { font-size: 24px !important; line-height: 32px !important; left: 14px !important; width: 540px !important; }
-  .pf > [data-name="Income chart"] > div[style*="width: 1px; height: 532px"] { display: none !important; }
-  .pf [data-name="Income list"] { position: relative !important; left: auto !important; top: auto !important; width: auto !important; height: 300px !important; }
-  html.pland .pf > [data-name="Income chart"] { padding: 14px 10px 12px 352px; min-height: 338px !important; }   /* (sideways: the ages beside the bars) */
+  .pf:not(.mf) > [data-name="Chart legend"] { justify-content: flex-start !important; gap: 18px !important; font-size: 14px !important; margin-top: 10px !important; }
+  .pf:not(.mf) > [data-name="Income chart"] { padding: 336px 10px 12px; margin-top: 10px !important; }
+  .pf:not(.mf) > [data-name="Income chart"] > :not([data-name="Income list"]) { zoom: .59; }
+  .pf:not(.mf) > [data-name="Income chart"] > div[style*="font-size: 12.5px"] { font-size: 21px !important; }
+  .pf:not(.mf) > [data-name="Income chart"] > div[style*="font-size: 13px"] { font-size: 21px !important; }
+  .pf:not(.mf) > [data-name="Income chart"] > div[style*="font-size: 14px"] { font-size: 21px !important; }
+  .pf:not(.mf) > [data-name="Income chart"] > div[style*="font-size: 15px"] { font-size: 24px !important; line-height: 32px !important; left: 14px !important; width: 540px !important; }
+  .pf:not(.mf) > [data-name="Income chart"] > div[style*="width: 1px; height: 532px"] { display: none !important; }
+  .pf:not(.mf) [data-name="Income list"] { position: relative !important; left: auto !important; top: auto !important; width: auto !important; height: 300px !important; }
+  html.pland .pf:not(.mf) > [data-name="Income chart"] { padding: 14px 10px 12px 352px; min-height: 338px !important; }   /* (sideways: the ages beside the bars) */
   @media (max-width: 740px) {
-    html.pland .pf > [data-name="Income chart"] { padding-left: 274px; min-height: 280px !important; }
-    html.pland .pf > [data-name="Income chart"] > :not([data-name="Income list"]) { zoom: .46; }
-    html.pland .pf > [data-name="Income chart"] > div:is([style*="font-size: 12.5px"], [style*="font-size: 13px"], [style*="font-size: 14px"], [style*="font-size: 15px"]) { font-size: 25px !important; letter-spacing: 0 !important; }
-    html.pland .pf [data-name="Income list"] { height: 252px !important; }
-    html.pland .pf [data-name="Income list"] :is(button, div) { padding-left: 4px !important; padding-right: 4px !important; }
-    html.pland .pf [data-name="Income list"] button { font-size: 13.5px !important; }
-    html.pland .pf [data-name="Income list"] > div:first-child > span { font-size: 11.5px !important; }
-    html.pland .pf [data-name="Income list"] :is(button, div) > span:first-child { width: 26px !important; }
+    html.pland .pf:not(.mf) > [data-name="Income chart"] { padding-left: 274px; min-height: 280px !important; }
+    html.pland .pf:not(.mf) > [data-name="Income chart"] > :not([data-name="Income list"]) { zoom: .46; }
+    html.pland .pf:not(.mf) > [data-name="Income chart"] > div:is([style*="font-size: 12.5px"], [style*="font-size: 13px"], [style*="font-size: 14px"], [style*="font-size: 15px"]) { font-size: 25px !important; letter-spacing: 0 !important; }
+    html.pland .pf:not(.mf) [data-name="Income list"] { height: 252px !important; }
+    html.pland .pf:not(.mf) [data-name="Income list"] :is(button, div) { padding-left: 4px !important; padding-right: 4px !important; }
+    html.pland .pf:not(.mf) [data-name="Income list"] button { font-size: 13.5px !important; }
+    html.pland .pf:not(.mf) [data-name="Income list"] > div:first-child > span { font-size: 11.5px !important; }
+    html.pland .pf:not(.mf) [data-name="Income list"] :is(button, div) > span:first-child { width: 26px !important; }
   }
-  .pf [data-name="Income list"] > div:first-child > span, .pf [data-name="Income list"] button { letter-spacing: 0 !important; }
-  .pf [data-name="Income list"] button { font-size: 15.5px !important; }
-  .pf [data-name="Income list"] > div:first-child > span:first-child { width: 40px !important; }
+  .pf:not(.mf) [data-name="Income list"] > div:first-child > span, .pf:not(.mf) [data-name="Income list"] button { letter-spacing: 0 !important; }
+  .pf:not(.mf) [data-name="Income list"] button { font-size: 15.5px !important; }
+  .pf:not(.mf) [data-name="Income list"] > div:first-child > span:first-child { width: 40px !important; }
   /* Career comparison: each major over its own bar */
   .pf > [data-name="Career chart"] > div { position: relative !important; inset: auto !important; padding: 16px !important; }
   .pf > [data-name="Career chart"] > div > div:first-child { flex-direction: column; gap: 10px; }
@@ -2038,6 +2053,267 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   @container (max-aspect-ratio: 1/1) { .frpt[data-pk="ocspot"]{left:50.71%;top:69.61%;width:49.29%;height:30.39%}.frpt[data-pk="ocp"]{left:0%;top:0%;width:49.29%;height:28.47%}.frpt[data-pk="dbcp"]{left:50.71%;top:0%;width:23.94%;height:28.47%}.frpt[data-pk="icp"]{left:76.06%;top:0%;width:23.94%;height:28.47%}.frpt[data-pk="shp2"]{left:50.71%;top:29.43%;width:49.29%;height:20.6%}.frpt[data-pk="motion"]{left:0%;top:29.43%;width:15.49%;height:12.44%}.frpt[data-pk="glass"]{left:16.91%;top:29.43%;width:15.49%;height:12.44%}.frpt[data-pk="window"]{left:33.8%;top:29.43%;width:15.49%;height:12.44%}.frpt[data-pk="lock"]{left:0%;top:69.61%;width:23.94%;height:14.72%}.frpt[data-pk="garage"]{left:25.35%;top:69.61%;width:23.94%;height:14.72%}.frpt[data-pk="water"]{left:0%;top:42.83%;width:15.49%;height:12.44%}.frpt[data-pk="smokeco"]{left:16.91%;top:42.83%;width:15.49%;height:12.44%}.frpt[data-pk="fire"]{left:33.8%;top:42.83%;width:15.49%;height:12.44%}.frpt[data-pk="keypad"]{left:50.71%;top:50.99%;width:23.94%;height:17.66%}.frpt[data-pk="app"]{left:76.06%;top:50.99%;width:23.94%;height:17.66%}.frpt[data-pk="therm"]{left:0%;top:85.28%;width:23.94%;height:14.72%}.frpt[data-pk="plug"]{left:25.35%;top:85.28%;width:23.94%;height:14.72%}.frpt[data-pk="pendant"]{left:0%;top:56.21%;width:15.49%;height:12.44%}.frpt[data-pk="fob"]{left:16.91%;top:56.21%;width:15.49%;height:12.44%}.frpt[data-pk="chime"]{left:33.8%;top:56.21%;width:15.49%;height:12.44%} }
   @container (max-aspect-ratio: 3/4) { .frpt[data-pk="ocspot"]{left:51.06%;top:0%;width:48.94%;height:28.97%}.frpt[data-pk="ocp"]{left:0%;top:0%;width:48.94%;height:28.97%}.frpt[data-pk="dbcp"]{left:0%;top:30.04%;width:23.42%;height:28.97%}.frpt[data-pk="icp"]{left:25.53%;top:30.04%;width:23.42%;height:28.97%}.frpt[data-pk="shp2"]{left:51.06%;top:30.04%;width:48.94%;height:28.97%}.frpt[data-pk="motion"]{left:20.42%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="glass"]{left:40.85%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="window"]{left:61.27%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="lock"]{left:40.85%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="garage"]{left:61.27%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="water"]{left:81.69%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="smokeco"]{left:0%;top:87.41%;width:18.31%;height:12.59%}.frpt[data-pk="fire"]{left:20.42%;top:87.41%;width:18.31%;height:12.59%}.frpt[data-pk="keypad"]{left:0%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="app"]{left:20.42%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="therm"]{left:81.69%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="plug"]{left:0%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="pendant"]{left:40.85%;top:87.41%;width:18.31%;height:12.59%}.frpt[data-pk="fob"]{left:61.27%;top:87.41%;width:18.31%;height:12.59%}.frpt[data-pk="chime"]{left:81.69%;top:87.41%;width:18.31%;height:12.59%} .frpt[data-pk="keypad"] img.pk, .frpt[data-pk="app"] img.pk { display: none; } .frpt .ph { display: block; } .frpt { border-radius: 16px; } }
 </style>
+<style id="frSize">
+  /* ================ Screen sizes (pilot, Dec 29 2026): Small, Medium and Wide, by the room there is ================
+     fit() sets html.med (600+ both ways, under 1000 wide) and html.wide (1600+, canvas wider than the design). iPad sideways and laptops get
+     neither class: nothing in this block may reach them. 1px * var(--isc) = one px on the glass, so the floors below hold at every shrink. */
+  html:is(.med, .pland, .pph) .board { --t44: calc(44px * var(--isc, 1)); }
+  /* the header's page names at 11px or more; Guide, the star and Sales rules at 30 drawn, 44 to the finger */
+  html.med.tport #frame { --TL: max(1.25, calc(.789 * var(--isc, 1))); --TLL: calc(24px * var(--isc, 1)); }
+  html.med:not(.tport) .board [data-name="Header"] p.hot[data-pc] { scale: max(1, calc(.74 * var(--isc, 1))); }
+  html.med .board section[id^="sec-"] > .favpin > .favw { --fvk: max(1, calc(.8333 * var(--isc, 1))); scale: var(--fvk) !important; }
+  html.med .fav::after { --fvi: min(-4px, calc((36px - var(--t44) / max(1, .8333 * var(--isc, 1))) / 2)); inset: var(--fvi) -4px; }
+  html.med .fav.fstar::after { left: -4px; right: min(-12px, calc(40px - var(--t44) / max(1, .8333 * var(--isc, 1)))); }
+  html.med .favw > .fstar:only-child::after { left: var(--fvi); right: var(--fvi); }
+  html.med .board .fav.ffp { font-size: 13.5px; padding: 0 11px 0 9px; gap: 5px; }
+  html.med:not(.tport) .board .pgflow .pgf-t { font-size: max(14px, calc(11px * var(--isc, 1))); }
+  html.shp-duo-in.med:not(.tport) .board .pgflow .pgf-t { font-size: max(14px, calc(8.9px * var(--isc, 1))); }
+  html.shp-duo-in.med.tport .board .pgflow .pgf-t { font-size: 16.9px; }
+  html.med.tport .layer[data-fn="Main.dc.html"] .board .pgflow .pgf-t { font-size: 15.9px; }
+  html.shp-duo-in.med.tport .layer[data-fn="Main.dc.html"] .board .pgflow .pgf-t { font-size: 23.6px; overflow: visible; }
+  html.shp-duo-in.med.tport .layer[data-fn="Main.dc.html"] .board .pgflow { justify-content: flex-end; }
+  html.med .board .pgflow::after { inset: min(-6px, calc((100% - var(--t44)) / 2)) -4px; }
+  html:is(.med, .pland, .pph) .board button[aria-label="Reveal"]::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, var(--t44)); translate: 0 -50%; }
+  /* section dots and the Home names: a finger-tall target around each, drawn sizes unchanged. Neighbours' targets overlap where the dots sit
+     closer than 44: the nearest one to the finger is the one that answers (nearTap in the script) */
+  html:is(.med, .pland) .board nav a[href^="#sec-"]::after { content: ''; position: absolute; left: calc(-18px); width: max(100%, calc(var(--t44) / var(--nvk, 1))); top: 50%; height: calc(var(--t44) / var(--nvk, 1)); translate: 0 -50%; }
+  html.med.tport .board nav { --nvk: .72; }
+  html.med.tport .layer:not(.pnav-open) .board nav a[href^="#sec-"]::after { width: calc(28px * var(--isc, 1) / .72); }
+  html:is(.med, .pland, .pph) .board [data-name="Landing menu"] .hot::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, var(--t44)); translate: 0 -50%; }
+  #phdr .ph-prog b::after { top: -19px; bottom: -19px; }
+  /* the closed Duo: its clock and camera stand in a column down the top right (reported as a right margin). The guide's Close and its row of
+     steps, and the sheets' Close, stay left of it */
+  @media (max-width: 599px) and (orientation: portrait) {
+    .pguide .nm-top, .pguide .pg-rail { margin-right: max(0px, calc(env(safe-area-inset-right, 0px) - 22px)) !important; }
+    .pguide .pg-rail { padding-right: 8px; }
+    .fsheet:not(.vl) .fs-card { right: env(safe-area-inset-right, 0px); width: min(380px, calc(100vw - 32px - max(0px, env(safe-area-inset-right, 0px) - 16px))); }
+    .fsheet:not(.vl):not(.fc) .fs-card { right: max(16px, env(safe-area-inset-right, 0px)); }
+  }
+  /* sideways Medium: section names at 11px */
+  html.med:not(.tport) .board nav a[href^="#sec-"] > span:last-child { font-size: max(16px, calc(11px * var(--isc, 1))) !important; letter-spacing: -.01em !important; }
+
+  /* ---- Products ---- */
+  .frpt img.pk { transition: none; }
+  html.med .frpt .pl { font-size: calc(11px * var(--isc, 1)); line-height: 1.1; left: 1px; right: 1px; bottom: calc(5px * var(--isc, 1)); letter-spacing: -.015em; color: rgba(255,255,255,.8); }
+  html.med .frpt img.cp { top: calc(50% - 13px * var(--isc, 1)); height: calc(100% - 42px * var(--isc, 1)); }
+  html.med .frpt img.cp.big { top: calc(50% - 13px * var(--isc, 1)); height: calc(100% - 44px * var(--isc, 1)); }
+  html.med:not(.tport) .frpt[data-pk="dbcp"] .pl { left: 6px; right: 6px; }
+  html.med:not(.tport) .frpt[data-pk="window"] .pl { letter-spacing: -.045em; }
+  html.med .frpt[data-pk="ocspot"] img.pk { inset: 0 0 auto; height: calc(100% - 26px * var(--isc, 1)); object-position: 50% 0; }
+  html.med:not(.tport) .board #sec-products > .pcont > [data-name="Section heading"], html.med:not(.tport) .board #sec-products > .pcont > .frpg { left: 262px !important; }
+  html.med:not(.tport) .board #sec-products > .pcont > .frpg { width: 1174px !important; height: 780px !important; }
+  html.med:not(.tport) .board #sec-products > .pcont > [data-name="Section heading"] > div:first-child, html.med:not(.tport) .board #sec-us-annual-salaries > .pcont > [data-name="Section eyebrow"] { font-size: calc(11.5px * var(--isc, 1)) !important; letter-spacing: .2em !important; }
+  /* upright: the same mosaic, as tall as the room under the title */
+  .pcont.mf > [data-name="Section heading"] > div:first-child:not(:last-child), .pcont.mf > [data-name="Section eyebrow"] { font-size: 12px !important; line-height: 16px !important; }
+  .pcont.mf > [data-name="Section heading"] > div:nth-child(2) { font-size: clamp(25px, 4.4vw, 36px) !important; line-height: 1.12 !important; }
+  .pcont.mf > .frpg { flex: 1 1 560px !important; min-height: 560px; height: auto !important; margin-top: 16px !important; }
+  /* (always the upright mosaic: a taller box would pick the iPhone's layout) */
+  .pcont.mf .frpt[data-pk="ocspot"]{left:50.71%;top:69.61%;width:49.29%;height:30.39%}
+  .pcont.mf .frpt[data-pk="ocp"]{left:0%;top:0%;width:49.29%;height:28.47%}
+  .pcont.mf .frpt[data-pk="dbcp"]{left:50.71%;top:0%;width:23.94%;height:28.47%}
+  .pcont.mf .frpt[data-pk="icp"]{left:76.06%;top:0%;width:23.94%;height:28.47%}
+  .pcont.mf .frpt[data-pk="shp2"]{left:50.71%;top:29.43%;width:49.29%;height:20.6%}
+  .pcont.mf .frpt[data-pk="motion"]{left:0%;top:29.43%;width:15.49%;height:12.44%}
+  .pcont.mf .frpt[data-pk="glass"]{left:16.91%;top:29.43%;width:15.49%;height:12.44%}
+  .pcont.mf .frpt[data-pk="window"]{left:33.8%;top:29.43%;width:15.49%;height:12.44%}
+  .pcont.mf .frpt[data-pk="lock"]{left:0%;top:69.61%;width:23.94%;height:14.72%}
+  .pcont.mf .frpt[data-pk="garage"]{left:25.35%;top:69.61%;width:23.94%;height:14.72%}
+  .pcont.mf .frpt[data-pk="water"]{left:0%;top:42.83%;width:15.49%;height:12.44%}
+  .pcont.mf .frpt[data-pk="smokeco"]{left:16.91%;top:42.83%;width:15.49%;height:12.44%}
+  .pcont.mf .frpt[data-pk="fire"]{left:33.8%;top:42.83%;width:15.49%;height:12.44%}
+  .pcont.mf .frpt[data-pk="keypad"]{left:50.71%;top:50.99%;width:23.94%;height:17.66%}
+  .pcont.mf .frpt[data-pk="app"]{left:76.06%;top:50.99%;width:23.94%;height:17.66%}
+  .pcont.mf .frpt[data-pk="therm"]{left:0%;top:85.28%;width:23.94%;height:14.72%}
+  .pcont.mf .frpt[data-pk="plug"]{left:25.35%;top:85.28%;width:23.94%;height:14.72%}
+  .pcont.mf .frpt[data-pk="pendant"]{left:0%;top:56.21%;width:15.49%;height:12.44%}
+  .pcont.mf .frpt[data-pk="fob"]{left:16.91%;top:56.21%;width:15.49%;height:12.44%}
+  .pcont.mf .frpt[data-pk="chime"]{left:33.8%;top:56.21%;width:15.49%;height:12.44%}
+  .pcont.mf .frpt { border-radius: 14px; }
+  .pcont.mf .frpt .pl { text-wrap: balance !important; font-size: clamp(11.5px, 1.6vw, 13px); bottom: 5px; line-height: 13px; }
+  .pcont.mf .frpt img.cp { top: calc(50% - 15px); height: calc(100% - 40px); max-width: 70%; }
+  .pcont.mf .frpt img.cp.big { top: calc(50% - 11px); height: calc(100% - 46px); }
+  .pcont.mf .frpt[data-pk="ocspot"] img.pk { height: calc(100% - 28px); }
+  /* the Keypad's and the app's names are part of their pictures, 5px tall here: that strip is cut off and the tile's own name takes its place */
+  html.med .frpt:is([data-pk="keypad"], [data-pk="app"]) .pl { display: block; bottom: auto; top: calc(4px * var(--isc, 1)); }
+  .pcont.mf .frpt:is([data-pk="keypad"], [data-pk="app"]) .pl { top: 4px !important; }
+  html.med .frpt:is([data-pk="keypad"], [data-pk="app"]) img.pk { height: calc(100% - 8px * var(--isc, 1)); top: calc(8px * var(--isc, 1)); clip-path: inset(9.2% 0 0 0); }
+
+  /* ---- US salaries ---- */
+  .icxh { display: none !important; } .icxr { position: absolute; left: 0; top: 0; width: 0; height: 430px; visibility: hidden; }
+  .icx { --cx: 96px; --cr: 410px; --cy: 40px; --cb: 114px; --fa: 14px; }
+  .icx [data-name="Income list"] > div:first-child > span, .icx .icxh > span { letter-spacing: .04em !important; }
+  .icx > div[style*="font-size: 12.5px"] { left: auto !important; right: var(--cr); top: calc(var(--cy) - 1.9em) !important; width: auto !important; }
+  .icx > div[style*="font-size: 15px"] { left: var(--cx) !important; width: auto !important; top: calc(100% - var(--cb) + 2.6em) !important; }
+  /* several columns of ages, top to bottom, each under its own header */
+  .icx:not([data-cols="1"]) .icxh { display: flex !important; position: absolute; top: 0; }
+  .icx:not([data-cols="1"]) [data-name="Income rows"] { display: grid; grid-auto-flow: column; column-gap: var(--lg); align-content: start; }
+  .icx[data-cols="2"] { --lg: 18px; --lw: calc((100% - var(--lg)) / 2); } .icx[data-cols="4"] { --lg: 34px; --lw: calc((100% - 3 * var(--lg)) / 4); }
+  .icx:not([data-cols="1"]) [data-name="Income list"] > div:first-child { width: var(--lw); box-sizing: border-box; }
+  .icx:not([data-cols="1"]) .icxh { width: var(--lw); box-sizing: border-box; left: calc(var(--k) * (var(--lw) + var(--lg))); }
+  .icx[data-cols="2"] .icxh:not([style*="--k: 1"]):not([style*="--k:1"]) { display: none !important; }
+  .icx[data-cols="2"] [data-name="Income rows"] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(29, 36px); }
+  .icx[data-cols="4"] [data-name="Income rows"] { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(15, 36px); overflow: hidden !important; }
+  html.wide .icx > button > span:nth-child(1) { left: 5.7% !important; width: 29% !important; } html.wide .icx > button > span:nth-child(2) { left: 35.9% !important; width: 29% !important; } html.wide .icx > button > span:nth-child(3) { left: 66.1% !important; width: 29% !important; }
+  /* Medium: the three bars of an age share its whole width (median in front of average in front of top 1%), so they are 3 times as wide */
+  html.med .icx > button > span { left: 6% !important; width: 88% !important; }
+  html.med .icx > button > span:nth-child(1) { z-index: 3; } html.med .icx > button > span:nth-child(2) { z-index: 2; }
+  html.med .icx > button > span:nth-child(1)[style*="rgba(223,255,26,0.45)"] { background: #98ad1f !important; }
+  html.med .icx > button > span:nth-child(2)[style*="rgba(255,255,255,0.42)"] { background: #a9adab !important; }
+  html.med .icx > button > span:nth-child(3)[style*="rgba(5,229,175,0.32)"] { background: rgba(5,229,175,.42) !important; }
+  html.med .icx { --fa: calc(11.5px * var(--isc, 1)); }
+  html.med .icx > div:not([data-name]) { color: rgba(255,255,255,.78); }
+  html.med:not(.tport) #sec-us-annual-salaries > .pcont > .icx { left: 352px !important; width: 1084px !important; height: 660px !important; --cx: 96px; --cr: 434px; --cy: 62px; --cb: 122px; }
+  html.med:not(.tport) #sec-us-annual-salaries > .pcont > :is([data-name="Section eyebrow"], [data-name="Headline line"], [data-name="Income source"]) { left: 352px !important; }
+  html.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Chart legend"] { left: 976px !important; width: 440px !important; font-size: calc(12px * var(--isc, 1)) !important; }
+  html.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Income source"] { top: 988px !important; font-size: calc(11.7px * var(--isc, 1)) !important; white-space: nowrap; letter-spacing: -.01em; }
+  html.med:not(.tport) .icx > div[style*="font-size: 12.5px"], html.med:not(.tport) .icx > div[style*="font-size: 15px"] { font-size: calc(12px * var(--isc, 1)) !important; letter-spacing: 0 !important; line-height: 1.2 !important; }
+  html.med:not(.tport) .icx > div[style*="width: 1px; height: 532px"] { left: calc(100% - 416px) !important; height: calc(100% - 52px) !important; }
+  html.med:not(.tport) .icx [data-name="Income list"] { left: auto !important; right: 14px; width: 390px !important; height: calc(100% - 36px) !important; }
+  html.med:not(.tport) .icx [data-name="Income list"] :is(button, div) { padding-left: 8px !important; padding-right: 8px !important; }
+  html.med:not(.tport) .icx [data-name="Income list"] [data-name="Income rows"] { padding: 0 !important; }
+  html.med:not(.tport) .icx [data-name="Income list"] button { font-size: calc(12px * var(--isc, 1)) !important; height: calc(28px * var(--isc, 1)) !important; letter-spacing: -.03em; }
+  html.med:not(.tport) .icx [data-name="Income list"] > div > span { font-size: calc(11px * var(--isc, 1)) !important; letter-spacing: -.02em !important; text-transform: none !important; }
+  html.med:not(.tport) .icx [data-name="Income list"] button > span:first-child { width: 34px !important; }
+  /* upright: bars across the whole width, the ages under them */
+  .pcont.mf > [data-name="Headline line"] > div { font-size: clamp(31px, 5.4vw, 44px) !important; line-height: 1.08 !important; }
+  .pcont.mf > [data-name="Chart legend"] { justify-content: flex-start !important; gap: 18px !important; font-size: 14px !important; margin-top: 12px !important; }
+  .pcont.mf > .icx { flex: 1 1 auto !important; min-height: 520px; margin-top: 12px !important; --cx: 52px; --cr: 18px; --cy: 40px; --cb: calc(48% + 62px); --fa: 11.5px; }
+  .pcont.mf > .icx > div[style*="font-size: 12.5px"] { font-size: 11.5px !important; letter-spacing: .14em !important; }
+  .pcont.mf > .icx > div[style*="font-size: 15px"] { font-size: 14px !important; line-height: 18px !important; top: calc(100% - var(--cb) + 28px) !important; }
+  .pcont.mf > .icx > div[style*="width: 1px; height: 532px"] { display: none !important; }
+  .pcont.mf .icx [data-name="Income list"] { left: 12px !important; right: 12px; top: auto !important; bottom: 8px; width: auto !important; height: 48% !important; }
+  .pcont.mf .icx [data-name="Income list"] > div > span { font-size: 11.5px !important; }
+  .pcont.mf .icx [data-name="Income list"] button { font-size: 15px !important; }
+  .pcont.mf > [data-name="Income source"] { font-size: 11px !important; line-height: 14px !important; margin-top: 8px !important; }
+
+  /* ================ Wide: the section takes the whole width ================
+     310 = clear of the section names, 60 from the right edge */
+  html.wide .board :is(#sec-products, #sec-us-annual-salaries) > .pcont { left: 0 !important; width: var(--FW) !important; }
+  html.wide .board #sec-products > .pcont > :is([data-name="Section heading"], .frpg), html.wide .board #sec-us-annual-salaries > .pcont > :is([data-name="Section eyebrow"], [data-name="Headline line"], .icx, [data-name="Income source"]) { left: 310px !important; }
+  html.wide .board #sec-products > .pcont > .frpg { width: calc(var(--FW) - 370px) !important; }
+  html.wide .board #sec-us-annual-salaries > .pcont > .icx { width: calc(var(--FW) - 370px) !important; }
+  html.wide .board #sec-us-annual-salaries > .pcont > [data-name="Chart legend"] { left: auto !important; right: 60px; }
+  html.wide .icx > div[style*="width: 1px; height: 532px"] { left: calc(100% - var(--cr) + 26px) !important; }
+  html.wide .icx [data-name="Income list"] { left: auto !important; right: 24px; width: calc(var(--cr) - 70px) !important; }
+  html.wide .icx[data-cols="4"] { --cr: 1580px; height: 604px !important; }
+  html.wide .icx[data-cols="4"] [data-name="Income list"] { top: 14px !important; height: 580px !important; }
+  html.wide .icx[data-cols="4"] [data-name="Income list"] :is(button, div) > span:first-child { width: 34px !important; }
+  html.wide #sec-us-annual-salaries > .pcont > .icx[data-cols="4"] + [data-name="Income source"] { top: 932px !important; }
+  html.wide .board #sec-products > .pcont > .frpg { height: 704px !important; }
+  html.wide .frpt[data-pk="ocspot"] img.pk { inset: 0 0 auto; height: calc(100% - 46px); object-position: 50% 0; }
+  /* the glow reaches the right edge and fades out well inside the screen */
+  html.wide .board :is(#sec-products, .pbsec[data-sid="sec-products"]) [data-name="Mint glow"], html.wide .board :is(#sec-products, .pbsec[data-sid="sec-products"]) [data-name="Mint glow"] ~ *, html.wide .board :is(#sec-products, .pbsec[data-sid="sec-products"]) [data-name^="Background"] > div { width: 100% !important; }
+  html.wide .board :is(#sec-products, .pbsec[data-sid="sec-products"]) [data-name="Mint glow"] > div { left: 38% !important; width: 78% !important; }
+  /* Products: two rows, the big products over the small ones, once there is room for thirteen across */
+  html.wide2 .board #sec-products > .pcont > .frpg { width: calc(var(--FW) - 356px) !important; }
+  html.wide2 .frpt[data-pk="ocp"] { left: 0.000%; width: calc(17.949% - 14px); top: 0; height: 57%; }
+  html.wide2 .frpt[data-pk="ocspot"] { left: 17.949%; width: calc(17.949% - 14px); top: 0; height: 57%; }
+  html.wide2 .frpt[data-pk="dbcp"] { left: 35.897%; width: calc(11.538% - 14px); top: 0; height: 57%; }
+  html.wide2 .frpt[data-pk="icp"] { left: 47.436%; width: calc(11.538% - 14px); top: 0; height: 57%; }
+  html.wide2 .frpt[data-pk="shp2"] { left: 58.974%; width: calc(20.513% - 14px); top: 0; height: 57%; }
+  html.wide2 .frpt[data-pk="keypad"] { left: 79.487%; width: calc(10.256% - 14px); top: 0; height: 57%; }
+  html.wide2 .frpt[data-pk="app"] { left: 89.744%; width: calc(10.256% - 14px); top: 0; height: 57%; }
+  html.wide2 .frpt[data-pk="motion"] { left: 0.000%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="glass"] { left: 7.692%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="window"] { left: 15.385%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="water"] { left: 23.077%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="smokeco"] { left: 30.769%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="fire"] { left: 38.462%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="pendant"] { left: 46.154%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="fob"] { left: 53.846%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="chime"] { left: 61.538%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="lock"] { left: 69.231%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="garage"] { left: 76.923%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="therm"] { left: 84.615%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="plug"] { left: 92.308%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+</style>
+<style id="frLight">
+  /* ================ Light look (pilot, Dec 29 2026) ================
+     Only when Settings asks for it (shpc_theme, script frLight in the head), and only on sections in its ready list: every other section,
+     Home, the guide and the pop-ups stay fully dark. html.ltw = light is wanted; .layer.lt = this page shows a ready section now (ltSet, called
+     with the background crossfade in setupPin); html.lt = the page on screen is one of those (the pieces outside the pages follow it). The side bar is black in both. */
+  html.lt { --bg: #F1F1F4; color-scheme: light only; }
+  html.ltw #viewport, html.ltw .layer .board > .fx-full, html.ltw .pinbg { transition: background-color .5s ease; }
+  html.lt #loading { background: linear-gradient(180deg, #F6F6F8, #EBEBEF); } html.lt #loading img { filter: brightness(0); opacity: .85; }
+  .layer.lt, .layer.lt .board > .fx-full, .layer.lt .pinbg { background-color: #F1F1F4 !important; }
+  .layer.lt { --lt-ink: #121214; --lt-q: #55555D; --lt-g: #00704F; }
+
+  /* the backgrounds: the products glow turns into the light page, the footage gets a pale veil so dark words read on it */
+  html.ltw .pbsec::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+  html.ltw .pbsec[data-sid="sec-products"]::after { background: linear-gradient(180deg, #FAFAFB, #F4F4F6); }
+  html.ltw .pbsec[data-sid="sec-us-annual-salaries"]::after { background: linear-gradient(180deg, rgba(247,247,249,.965), rgba(240,240,244,.95)); }
+  .layer.lt .pbsec:is([data-sid="sec-products"], [data-sid="sec-us-annual-salaries"])::after { opacity: 1; }
+  .layer.lt section:is(#sec-products, #sec-us-annual-salaries) > [data-name^="Background"] { opacity: 0 !important; }
+  /* a section that has no light look yet never shows its white words on the light page: they come in with their own dark background */
+  html.ltw .layer.pinon section[id^="sec-"] > :is(.pcont, .favpin) { transition: opacity .3s ease; }
+  .layer.lt section[id^="sec-"]:not(#sec-products):not(#sec-us-annual-salaries) > :not([data-name^="Background"]) { opacity: 0 !important; transition-duration: .12s !important; }
+
+  /* words and icons of the frame */
+  html.ltw .board :is([data-name="Header"] .hot, .pgflow, .pgflow svg path, nav a > span, nav > div, .fav, .fav svg path, .frpt .pl, .pcont > div, [data-name="Income chart"]:not(#_) div, [data-name="Income chart"]:not(#_) span, [data-name="Income chart"]:not(#_) button) { transition: color .45s ease, background-color .45s ease, border-color .45s ease, stroke .45s ease, box-shadow .45s ease, opacity .3s ease, transform .2s ease; }
+  .layer.lt .board [data-name="Header bar"], .layer.lt .board .frband { background: none !important; }
+  .layer.lt .board [data-name="Header"] .hot { color: var(--lt-ink) !important; text-shadow: none !important; }
+  .layer.lt .board [data-name="Header"] p.hot:is([style*="5, 229, 175"], [style*="5,229,175"], [style*="05E5AF"], [style*="--acr"]) { color: var(--lt-g) !important; }
+  .layer.lt .board [data-name="Header"] [aria-label*="guide"] { border-color: var(--lt-ink) !important; background: transparent !important; }
+  .layer.lt .board .pgflow { color: var(--lt-ink) !important; text-shadow: none !important; } .layer.lt .board .pgflow svg path { stroke: var(--lt-ink) !important; } .layer.lt .board .pgflow svg { filter: none !important; }
+  html.pland .layer.lt .board .pgflow { background: #E4E4E9 !important; box-shadow: none !important; }
+  .layer.lt .board .fav { background: #E4E4E9 !important; color: var(--lt-ink) !important; -webkit-backdrop-filter: none; backdrop-filter: none; } .layer.lt .board .fav svg path { stroke: var(--lt-ink); }
+  .layer.lt .board .fav.on { background: #C6EFE3 !important; color: var(--lt-g) !important; } .layer.lt .board .fav.on svg path { fill: var(--lt-g); stroke: var(--lt-g); }
+  .layer.lt .board nav a > span:last-child { color: var(--lt-ink) !important; text-shadow: none !important; }
+  .layer.lt .board nav > div[style*="rgba(255, 255, 255, 0.18)"] { background: rgba(18,18,20,.2) !important; }
+  .layer.lt .board nav > div[style*="5,229,175"], .layer.lt .board nav > div[style*="5, 229, 175"] { background: var(--lt-g) !important; box-shadow: none !important; }
+  .layer.lt .board nav a > span:first-child > span { background: #85888F !important; box-shadow: none !important; }
+  .layer.lt .board nav a > span:first-child > span:is([style*="05E5AF"], [style*="5, 229, 175"]) { background: var(--lt-g) !important; }
+  .layer.lt .board .pnavw button { color: var(--lt-g) !important; } .layer.lt .board .pnavw button > span { background: #E4E4E9 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } .layer.lt .board .pnavw button > span span { background: var(--lt-g) !important; } .layer.lt .board .pnavw button svg :is(path, line) { stroke: var(--lt-g) !important; }
+  .layer.lt .board nav.frscrub::before { background: rgba(255,255,255,.96) !important; box-shadow: 0 12px 36px rgba(18,20,28,.14) !important; }
+  html.pph .layer.lt.pnav-open .board nav::before { background: rgba(255,255,255,.98) !important; box-shadow: 0 16px 44px rgba(18,20,28,.18) !important; }
+
+  /* outside the pages: they follow the page on screen */
+  html.ltw :is(.shpn-corner svg, .shpn-corner svg path, .shpn-rlg, #phdr .ph-p, #phdr button, #phdr svg path) { transition: color .45s ease, fill .45s ease, stroke .45s ease, background-color .45s ease, border-color .45s ease; }
+  html.lt:not(.shpn-open):not(:has(body.menu)) .shpn-corner { color: #121214 !important; } html.lt:not(.shpn-open):not(:has(body.menu)) .shpn-corner .shpn-burger svg path { stroke: #121214 !important; } html.lt:not(.shpn-open):not(:has(body.menu)) .shpn-corner .shpn-logo svg path { fill: #121214 !important; }
+  html.lt .shpn-corner:not(#_) svg { filter: none; } html.lt .shpn-corner:not(#_)::before { background-image: none; } html.pland.lt .shpn-corner:not(#_)::before { background-color: #E4E4E9; box-shadow: none; }
+  html.lt.shpn-hasrail:not(.shpn-railon) :is(.shpn-rlg, .shpn-rmn) { color: #121214 !important; }
+  html.lt.shpn-hasrail:not(.shpn-railon) body > .shpn-rtg { background: #E4E4E9 !important; color: #121214 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html.lt .secdn svg { filter: none; } html.lt .secdn svg path { stroke: #00704F !important; }
+  html.lt #phdr .ph-p:not(.g) { border-color: #121214 !important; color: #121214 !important; }
+  html.lt #phdr .ph-prog i { background: rgba(18,18,20,.2); } html.lt #phdr .ph-prog b { background: #85888F; }
+  html.lt #phdr .ph-prog :is(i.f, b.f, b.c) { background: #00704F; box-shadow: none; }
+  html.lt #phdr :is(.ph-sec, .ph-fav button) { background: #E4E4E9; color: #121214; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  html.lt #phdr .ph-sec svg circle { fill: #00704F; } html.lt #phdr .ph-sec svg path { stroke: #00704F; } html.lt #phdr .ph-fav button svg path { stroke: #121214; }
+  html.lt #phdr .ph-fav button.on { background: #C6EFE3; } html.lt #phdr .ph-fav button.on svg path { fill: #00704F; stroke: #00704F; }
+  html.lt.pph :is(#phdr.on, #pfoot)::before { background: none !important; }
+
+  /* section titles */
+  .layer.lt section:is(#sec-products, #sec-us-annual-salaries) .pcont * { text-shadow: none !important; }
+  .layer.lt #sec-products > .pcont > [data-name="Section heading"] > div:first-child:not(:last-child), .layer.lt #sec-us-annual-salaries > .pcont > [data-name="Section eyebrow"] { color: var(--lt-g) !important; }
+  .layer.lt #sec-products > .pcont > [data-name="Section heading"] > div:last-child, .layer.lt #sec-us-annual-salaries > .pcont > [data-name="Headline line"] > div { color: var(--lt-ink) !important; text-shadow: none !important; }
+  .layer.lt #sec-products > .pcont > [data-name="Section heading"] span, .layer.lt #sec-us-annual-salaries > .pcont > [data-name="Headline line"] + [data-name="Headline line"] > div { color: var(--lt-q) !important; text-shadow: none !important; }
+
+  /* Products: every product on a soft grey tile, no outline */
+  .layer.lt .frpt { background: linear-gradient(160deg, #E9E9ED 0%, #E1E1E6 100%); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .layer.lt #sec-products .frpt .pl { color: #2C2C32 !important; } .layer.lt #sec-products .frpt[data-pk="shp2"]::after { color: #2C2C32 !important; }
+  .layer.lt .frpt img.cp { filter: drop-shadow(0 6px 12px rgba(18,20,28,.28)); }
+  /* (Keypad and Vivint App have their names drawn white into the picture: real words instead) */
+  html:not(.med):not(.phone) .layer.lt .frpt:is([data-pk="keypad"], [data-pk="app"]) .pl { display: block; bottom: auto; top: 4.4%; }
+  html:not(.med):not(.phone) .layer.lt .frpt:is([data-pk="keypad"], [data-pk="app"]) img.pk { clip-path: inset(12% 0 0 0); }
+
+  /* US salaries: a white card; the chart's three colours one step darker, so each reads on white */
+  .layer.lt [data-name="Income chart"]:not(#_) { background: #fff !important; box-shadow: 0 14px 44px rgba(18,20,28,.1) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .layer.lt #sec-us-annual-salaries [data-name="Chart legend"] > span { color: var(--lt-ink) !important; }
+  .layer.lt #sec-us-annual-salaries [data-name="Chart legend"] > span > span { box-shadow: none !important; background: #869D00 !important; }
+  .layer.lt #sec-us-annual-salaries [data-name="Chart legend"] > span:nth-child(2) > span { background: #85888F !important; } .layer.lt #sec-us-annual-salaries [data-name="Chart legend"] > span:nth-child(3) > span { background: #009B73 !important; }
+  .layer.lt #sec-us-annual-salaries > .pcont > [data-name="Income source"] { color: var(--lt-q) !important; text-shadow: none !important; }
+  .layer.lt [data-name="Income chart"]:not(#_) > div:not([data-name]) { color: var(--lt-q) !important; }
+  .layer.lt [data-name="Income chart"]:not(#_) > div[style*="background"] { background: rgba(18,18,20,.1) !important; }
+  .layer.lt [data-name="Income chart"]:not(#_) > div:is([style*="color: #05E5AF"], [style*="color: rgb(5, 229, 175)"]) { color: var(--lt-g) !important; }
+  .layer.lt [data-name="Income chart"]:not(#_) > button > span { box-shadow: none !important; }
+  .layer.lt [data-name="Income chart"]:not(#_) > button > span:nth-child(1) { background: #A5B93E !important; } .layer.lt [data-name="Income chart"]:not(#_) > button > span:nth-child(2) { background: #A6A9B1 !important; } .layer.lt [data-name="Income chart"]:not(#_) > button > span:nth-child(3) { background: #7CCDB6 !important; }
+  .layer.lt [data-name="Income chart"]:not(#_) > button > span:nth-child(1):is([style*="DFFF1A"], [style*="rgb(223, 255, 26)"]) { background: #869D00 !important; } .layer.lt [data-name="Income chart"]:not(#_) > button > span:nth-child(2):is([style*="#ffffff"], [style*="rgb(255, 255, 255)"]) { background: #6E717A !important; } .layer.lt [data-name="Income chart"]:not(#_) > button > span:nth-child(3)[style*="gradient"] { background: #007F5E !important; }
+  .layer.lt [data-name="Income chart"]:not(#_) :is(.icxh, [data-name="Income list"] > div) > span { color: var(--lt-q) !important; } .layer.lt [data-name="Income chart"]:not(#_) :is(.icxh, [data-name="Income list"] > div) > span:first-child { color: var(--lt-g) !important; }
+  .layer.lt [data-name="Income chart"]:not(#_) [data-name="Income list"] > div[style*="background"] { background: rgba(18,18,20,.14) !important; }
+  .layer.lt [data-name="Income chart"]:not(#_) [data-name="Income rows"] button, .layer.lt [data-name="Income chart"]:not(#_) [data-name="Income rows"] button > span { color: var(--lt-ink) !important; } .layer.lt [data-name="Income chart"]:not(#_) [data-name="Income rows"] button > span:first-child { color: var(--lt-q) !important; }
+  .layer.lt [data-name="Income chart"]:not(#_) [data-name="Income rows"] button:is([style*="5,229,175"], [style*="5, 229, 175"]) { background: #D3F3E9 !important; } .layer.lt [data-name="Income chart"]:not(#_) [data-name="Income rows"] button > span:is([style*="05E5AF"], [style*="5, 229, 175"]) { color: var(--lt-g) !important; }
+  @media (prefers-reduced-motion: reduce) { html.ltw .pbsec::after, html.ltw .layer.pinon section[id^="sec-"] > :is(.pcont, .favpin) { transition-duration: .2s; } }
+</style>
 <script src="../nav/ver.js" defer></script>
 <link rel="stylesheet" href="../nav/shpnav.css?v=6f4d819e">
 <script src="../nav/shpnav.js?v=6f4d819e" defer></script>
@@ -2048,7 +2324,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
 <script>
 (() => {
   'use strict';
-  const W = 1466; let H = 1024, FW = 1466, upright = false, stk = false, CS = 1, EDT = 0;
+  const W = 1466; let MED = false, WIDE = false, H = 1024, FW = 1466, upright = false, stk = false, CS = 1, EDT = 0;
   // ── crash recovery ── if Safari runs out of memory it reloads the page: come back to the same spot, and run lighter
   // from then on so it doesn't happen again. A page that errors, hangs while loading or comes back blank refreshes itself.
   const ssGet = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
@@ -2226,6 +2502,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     scale = Math.min(vw / FW, vh / H);
     EDT = edge && safeTop ? Math.round(safeTop / scale) : 0; frame.style.setProperty('--edgeT', EDT + 'px');   // (upright iPhone: each section's content starts below the clock, its photo runs to the top)
     st2pre(frame.style);
+    // how much room there is (screen-size rules): Medium = 600 or more both ways and under 1000 wide; Wide = 1600 or more, with a canvas wider than the design
+    { const iw = innerWidth, ih = innerHeight, R = document.documentElement; MED = !PHONE && Math.min(iw, ih) >= 600 && iw < 1000; WIDE = !PHONE && iw >= 1600 && FW > W + 20;
+      R.classList.toggle('med', MED); R.classList.toggle('wide', WIDE); R.classList.toggle('wide2', WIDE && FW >= 2250); }
     document.documentElement.classList.toggle('port', H !== 1024 && !stk);
     document.documentElement.classList.toggle('fill', (H !== 1024 && !stk) || FW !== W);
     document.documentElement.classList.toggle('stack', stk); document.documentElement.classList.toggle('phone', PHONE);
@@ -2246,6 +2525,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const relayout = oldH !== H && !(stk && wasStk);
     let hrCh = false; frame.querySelectorAll('section[id^="sec-"]').forEach(x => { const a = x.__hr || 0; applyHr(x); if (a !== (x.__hr || 0)) hrCh = true; });   // (a sideways iPhone keeps H at 1024 when Safari's bars come and go, but its phone-size sections still change height)
     if (relayout) frame.querySelectorAll('section[id^="sec-"]').forEach(x => { if (!x.__vout) fitSection(x); });
+    frame.querySelectorAll('#sec-us-annual-salaries').forEach(icxSet);
     if (relayout) frame.querySelectorAll('.layer').forEach(l => { navFor(l); if (l._sdim) l._sdim(); });
     if (relayout) setTimeout(() => frame.querySelectorAll('.layer').forEach(l => { if (l._pinReset) l._pinReset(); }), 0);   // (a new layout mode: the pinned photos are copied again with its crop)
     if (relayout || hrCh) saved.forEach(([l, sc, v, vt]) => { if (sc) { sc.__map = null; sc.style.scrollBehavior = 'auto'; sc.scrollTop = rScroll(sc, v); sc.style.scrollBehavior = ''; if (vt != null && sc.__retarget) sc.__retarget(Math.max(0, Math.min(rScroll(sc, vt), sc.scrollHeight - sc.clientHeight))); sc.dispatchEvent(new Event('scroll')); } if (l._vupdate) l._vupdate(true); });   // (a jump still gliding keeps its section: the side bar coming out with the menu and going away again re-sizes the page mid-glide, and the old pixel target then landed part-way into the next section)
@@ -2796,7 +3076,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     (sc.__in || sc).querySelectorAll(':scope > section[id^="sec-"]').forEach(sec => navSec(layer, sec));
   }
   function navSec(layer, sec) {
-    const w = sec.querySelector(':scope > .pcont'); if (!w || w.classList.contains('pf')) return;   // parked sections catch up when they load (iPhones: phone-size sections are already in place)
+    const w = sec.querySelector(':scope > .pcont'); if (!w || w.classList.contains('pf')) return;
+    if ((MED || WIDE) && MFLOW.has(sec.id)) { if (w.dataset.nx != null || w.style.scale) { w.style.translate = w.style.scale = w.style.transformOrigin = ''; delete w.dataset.nx; } return; }   // (sized for the room they have already: never drawn smaller or moved)
+      // parked sections catch up when they load (iPhones: phone-size sections are already in place)
     const on = !!layer._navc;
     {
       let pk = plandOn() ? plandBox(layer) : null; const key = pk ? pk.key : 'l';
@@ -3123,9 +3405,13 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // The section's content is one column as wide as the phone, measured once per width; the section is as tall as it needs, one
   // screen at least. Upright and sideways use the same rules. Everything here is in screen px; only __hr is in design px.
   const PFLOW = new Set('awards nrg marketing products package-costs sales-tools job-description matts-big-3 growth environment travel housing schedule freedom amenities us-annual-salaries career-comparison summer-jobs hourly-comparison rookie-scenarios preseason-projections averages six-streams pay-scales override-calculator wealth-multiplier three-year-plan positions'.split(' ').map(x => 'sec-' + x));
-  const flowOn = sec => PHONE && PFLOW.has(sec.id) && (pphOn() || plandOn());
+  // Medium screens (iPad upright, the opened Duo) lay out the sections in MFLOW the same way when upright (.pcont.pf.mf): decided by the
+  // room there is, not by the device. Sideways they keep the board, with its sizes set by the "Screen sizes" CSS block.
+  const MFLOW = new Set(['sec-products', 'sec-us-annual-salaries']);
+  const flowOn = sec => PHONE ? PFLOW.has(sec.id) && (pphOn() || plandOn()) : MED && MFLOW.has(sec.id) && pstackOn();
   function flowBox() {
     const sab = fit.sab || 0, vw = FW * scale, vh = H * scale;
+    if (!PHONE) { const k = Math.max(1, Math.min(1.25, vw / 600)); return { L: 14, W: Math.round(vw) - 28, H: Math.round(vh), T: Math.round(EDT * scale) + Math.round(60 + 18 * k), B: Math.round(vh * .058 + sab) + 18 }; }   // (Medium: right of the section dots, under the header, above the bottom row)
     if (plandOn()) { const l = (fit.sal || 0) + 56; return { L: l, W: Math.round(vw - l - (fit.sar || 0) - 8), H: Math.round(vh), T: 74, B: 58 }; }   // (right of the section dots, under the header, above the bottom row)
     return { L: 0, W: Math.round(vw), H: Math.round(vh), T: Math.round(EDT * scale) + 120, B: Math.round(Math.max(8, 4 + 0.42 * sab)) + 76 };
   }
@@ -3139,7 +3425,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     return h;
   }
   function flowDress(w, b) {
-    w.classList.add('pf'); w.style.setProperty('--pfu', b.W - 32); const V = { '--pfL': b.L, '--pfW': b.W, '--pfH': b.H, '--pfT': b.T, '--pfB': b.B };
+    w.classList.add('pf'); w.classList.toggle('mf', !PHONE); w.style.setProperty('--pfu', b.W - 32); const V = { '--pfL': b.L, '--pfW': b.W, '--pfH': b.H, '--pfT': b.T, '--pfB': b.B };
     Object.keys(V).forEach(k => { if (w.style.getPropertyValue(k) !== V[k] + 'px') w.style.setProperty(k, V[k] + 'px'); });
   }
   function flowSize(sec, again) {
@@ -3156,7 +3442,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   }
   function flowOff(sec) {
     if (!sec.__pfb) return; sec.__pfb = null; const w = (sec.__vout && sec.__frag ? sec.__frag : sec).querySelector('.pcont'); if (!w) return;
-    if (flowRO) flowRO.unobserve(w); w.classList.remove('pf'); ['--pfu', '--pfL', '--pfW', '--pfH', '--pfT', '--pfB'].forEach(k => w.style.removeProperty(k));
+    if (flowRO) flowRO.unobserve(w); w.classList.remove('pf', 'mf'); ['--pfu', '--pfL', '--pfW', '--pfH', '--pfT', '--pfB'].forEach(k => w.style.removeProperty(k));
   }
   function applyHr(sec) {
     if (flowOn(sec)) { flowSize(sec); return; }
@@ -3168,7 +3454,35 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     sec.__pty = res.ty;
     if (sec.__hr !== res.hr) { sec.__hr = res.hr; sec.style.height = res.hr + 'px'; if (sc) sc.__map = null; }
   }
+  // ---- US salaries on Medium and Wide: the chart is laid out by the room it has (.icx) ----
+  // The board gives every bar, line and label a place on a 460 x 430 plot. Here each one's place is turned into a share of the plot, once, as
+  // CSS; --cx / --cr / --cy / --cb (the room left around the plot) then size the whole chart. Bar heights stay the board's own numbers (of 430),
+  // stretched to the plot's real height by --ky (measured against a hidden 430px ruler, so no zoom or scale around it matters). The age list runs in data-cols columns, each under its own copy of the header.
+  let icxCss = null;
+  function icxRules(c) {
+    if (icxCss) return; const S = '[data-name="Income chart"].icx > ', pw = '(100% - var(--cx) - var(--cr))', ph = '(100% - var(--cy) - var(--cb))'; let o = '';
+    [...c.children].forEach((e, i) => { const l = parseFloat(e.style.left), t = parseFloat(e.style.top), w = parseFloat(e.style.width), sel = S + ':nth-child(' + (i + 1) + ')'; if (e.dataset.name) return;
+      if (e.tagName === 'BUTTON') o += sel + `{left:calc(var(--cx) + ${((l - 96) / 460).toFixed(5)} * ${pw}) !important}`;
+      else if (w === 460 && e.style.height === '1px') o += sel + `{left:var(--cx) !important;width:calc(${pw}) !important;top:calc(var(--cy) + ${((t - 40) / 430).toFixed(5)} * ${ph}) !important}`;
+      else if (w === 80) o += sel + `{left:0 !important;width:calc(var(--cx) - .6em) !important;top:calc(var(--cy) + ${((t - 32) / 430).toFixed(5)} * ${ph} - .62em) !important;font-size:var(--fa) !important;line-height:1.25 !important}`;
+      else if (w === 40) o += sel + `{left:calc(var(--cx) + ${((l + 20 - 96) / 460).toFixed(5)} * ${pw} - 20px) !important;top:calc(100% - var(--cb) + .5em) !important;font-size:var(--fa) !important;line-height:1.25 !important}`; });
+    o += S + `button{top:var(--cy) !important;width:calc(.01726 * ${pw}) !important;height:calc(${ph}) !important}` + S + 'button > span{transform:scaleY(var(--ky,1));transform-origin:50% 100%}';
+    icxCss = document.createElement('style'); icxCss.id = 'icxCss'; icxCss.textContent = o; document.head.appendChild(icxCss);
+  }
+  function icxSet(sec) {
+    const c = sec.querySelector(':scope > .pcont > [data-name="Income chart"]'); if (!c) return; const on = MED || WIDE;
+    if (on) { icxRules(c); const L = c.querySelector('[data-name="Income list"]');
+      if (!L.querySelector('.icxh')) { const h = L.firstElementChild; for (let k = 3; k >= 1; k--) { const d = h.cloneNode(true); d.classList.add('icxh'); d.setAttribute('aria-hidden', 'true'); d.style.setProperty('--k', k); h.after(d); } } }
+    if (c.classList.contains('icx') !== on) c.classList.toggle('icx', on);
+    const cols = String(!on ? 1 : WIDE ? (FW >= 2600 ? 4 : 1) : pstackOn() && FW * scale > 640 ? 2 : 1); if (c.dataset.cols !== cols) c.dataset.cols = cols;
+    if (!on) return;
+    const b = c.querySelector(':scope > button'); let ru = c.querySelector(':scope > .icxr'); if (!ru) { ru = document.createElement('i'); ru.className = 'icxr'; c.appendChild(ru); }
+    const ky = () => { const h = b.getBoundingClientRect().height, r = ru.getBoundingClientRect().height, v = h && r ? (h / r).toFixed(4) : ''; if (v && c.style.getPropertyValue('--ky') !== v) c.style.setProperty('--ky', v); };
+    ky(); requestAnimationFrame(ky); setTimeout(ky, 500);
+    if (!c.__icx && typeof ResizeObserver === 'function') { const ro = c.__icx = new ResizeObserver(ky); ro.observe(b); const l = sec.closest('.layer'); if (l) (l._off = l._off || []).push(() => ro.disconnect()); }
+  }
   function fitSection(sec) {
+    if (sec && sec.id === 'sec-us-annual-salaries') icxSet(sec);
     const wrap = sec && sec.querySelector(':scope > .pcont'); if (!wrap) return;
     if (pstackOn() && sec.querySelector('[data-cfst]')) { requestAnimationFrame(() => alignCarousel(sec)); setTimeout(() => alignCarousel(sec), 400); }
     if ((pstackOn() || PHONE) && !sec.__pf && sec.querySelector('[data-name^="Background"]')) { sec.__pf = 1; sec.querySelectorAll('[data-name^="Background"]').forEach(bg => { [...bg.children].forEach(c => { if (c.querySelector(':scope > img.pbgw, :scope > img.pbgimg')) c.dataset.pb = '1'; else if (!c.querySelector('img, video') && /^linear-gradient/.test(getComputedStyle(c).backgroundImage)) c.dataset.pf = 'g'; }); bg.querySelectorAll('*').forEach(el => {
@@ -3500,7 +3814,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       // laid out again now that it has settled (the side list centres once it can be measured), then everything the page sets up on
       // arrival (backgrounds, copy reveal, pinned header band, side-rail scrubber, down arrow), all before it is seen
       try { hdrRoom(layer); } catch (e) {} try { homeRight(layer); } catch (e) {} try { fitNavTrack(layer); } catch (e) {}
-      prepScreen(layer, true);
+      prepScreen(layer, true); ltPage();
       await pinPics(layer);   // (the pinned photo copy gets its picture in prepScreen: decoded before the page shows, never black then popping in)
       setHash(restore ? (currentAid() || aid) : aid);
       try { if (window.__hdrRow) window.__hdrRow(); } catch (e) {}   // header links on their line before the page shows (not on the next 1.5 s check)
@@ -5881,6 +6195,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     cl.querySelectorAll('img[data-ppl]').forEach(im => { try { fitPpl(im); } catch (e) {} });   // (Opportunity's people-centred crop set now, not when the photo loads: it jumped into place on screen)
     return slot;
   }
+  // Light look (frLight in the head): a page turns light while the section on screen is on the ready list, together with its background's
+  // crossfade; the menu, wordmark and iPhone header follow the page that is on screen
+  function ltSet(layer, sec) { const T = window.__frLt; if (!T) return; layer.__ltSec = sec; const on = !!(sec && T.want() && T.ready(sec.id)); if (layer.classList.contains('lt') !== on) layer.classList.toggle('lt', on); ltPage(); }
+  function ltPage() { if (current && current.layer && window.__frLt) window.__frLt.page(current.layer.classList.contains('lt')); }
+  if (window.__frLt) window.__frLt.on = () => { document.querySelectorAll('.layer').forEach(l => { if (l.__ltSec) ltSet(l, l.__ltSec); }); ltPage(); };
   function setupPin(layer) {
     if (layer.__pin || SAFE) return; const sc = scrollerOf(layer); if (!sc || !sc.parentElement) return;
     const secs = () => [...sc.querySelectorAll('section[id^="sec-"]')].filter(x => x.parentElement === (sc.__in || sc) && x.offsetHeight > 0);
@@ -5904,10 +6223,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (sec && !sc.__scrub) { try { navSec(layer, sec); } catch (e) {} }
       const L = secs(), i = L.indexOf(sec), nx = i >= 0 ? L[i + 1] : null; const nslot = nx ? pinSlot(P, nx) : null; P.next = nslot || null;
       if (nx && nslot === undefined && nx.__frag) [...nx.__frag.querySelectorAll('[data-name^="Background (stays"] img')].slice(0, 3).forEach(im => { const u = im.dataset.vsrc || im.getAttribute('src'); if (u && u !== BLANK) { const q = new Image(); q.decoding = 'async'; q.src = u; } });   // (next section still parked: warm its photo)
-      if (x === P.cur) { imgs(P.next, true); return true; }
+      if (x === P.cur) { imgs(P.next, true); ltSet(layer, sec); return true; }
       const prev = P.cur; P.cur = x; const tok = ++P.seq;
       if (x) imgs(x, true);
-      const go = () => { if (tok !== P.seq || !layer.isConnected) return;
+      const go = () => { if (tok !== P.seq || !layer.isConnected) return; ltSet(layer, sec);
         if (x) { x.style.zIndex = String(tok); x.classList.toggle('now', !!instant); x.classList.remove('was'); x.classList.add('on'); bgvPlay(x); }
         if (prev) { prev.classList.remove('on', 'now'); if (x && !instant) prev.classList.add('was'); bgvStop(prev, !x || instant); }
         clearTimeout(P.ft); P.ft = setTimeout(() => { P.box.querySelectorAll('.pbsec.was').forEach(w => { if (w !== P.cur) w.classList.remove('was'); }); imgs(P.next, true); trim(); }, instant ? 0 : 1250);
@@ -6020,6 +6339,13 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     addEventListener('pointermove', pm, { capture: true, passive: true }); addEventListener('pointerup', pu, true); addEventListener('pointercancel', pc, true); addEventListener('click', ck, true);
     return () => { removeEventListener('pointermove', pm, { capture: true }); removeEventListener('pointerup', pu, true); removeEventListener('pointercancel', pc, true); removeEventListener('click', ck, true); css.remove(); if (sc) sc.__scrub = false; };
   }
+  // Small and Medium: every section dot and Home name has a 44px tall target (::after), taller than the gap between them, so targets overlap:
+  // a tap belongs to the one whose middle is nearest the finger
+  document.addEventListener('click', e => { if (!e.isTrusted || !(MED || PHONE) || !e.target.closest) return;
+    const a = e.target.closest('.board nav a[href^="#sec-"], .board [data-name="Landing menu"] .hot'); if (!a) return;
+    const box = a.closest('nav, [data-name="Landing menu"]'); let best = a, bd = 1e9;
+    box.querySelectorAll(a.tagName === 'A' ? 'a[href^="#sec-"]' : '.hot').forEach(x => { const r = x.getBoundingClientRect(); if (!r.height) return; const d = Math.abs(r.top + r.height / 2 - e.clientY); if (d < bd - .5) { bd = d; best = x; } });
+    if (best !== a) { e.stopPropagation(); e.preventDefault(); best.click(); } }, true);
   // the page's own side rail (its section links)
   function frDock(layer) {
     const rail = layer.querySelector('.board nav'); if (!rail || rail.__dock) return;
@@ -7514,7 +7840,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   }
   function run() { run0(); try { duoFav(); } catch (e) {} }
   function run0() {
-    var els = [].slice.call(document.querySelectorAll(SEL)), on = R.classList.contains('tport') && R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon');
+    var els = [].slice.call(document.querySelectorAll(SEL)), on = R.classList.contains('tport') && R.classList.contains('shpn-hasrail') && (!R.classList.contains('shpn-railon') || R.classList.contains('med'));   /* (Medium: with the bar shown too, so the 11px names spread evenly between it and Guide) */
     /* the row's anchor: the show button plus the round Back button's place right of it (kept clear even while Back is hidden) */
     var tg0 = document.querySelector('body > .shpn-rtg:not(.shpn-rbk)');
     var lg = tg0 && tg0.getBoundingClientRect().height ? { getBoundingClientRect: function () { var q = tg0.getBoundingClientRect(); return { left: q.left, top: q.top, bottom: q.bottom, height: q.height, width: q.width + 54, right: q.right + 54 }; } } : null;
@@ -7524,7 +7850,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     if (!on || !lg) { var tg = document.querySelector('body > .shpn-rtg'), tq = tg && tg.getBoundingClientRect();
       vert(els, R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon') && lg ? (function (q) { return q.top + q.height / 2; })(lg.getBoundingClientRect()) : R.classList.contains('shpn-railon') && tq && tq.height ? tq.top + tq.height / 2 : null); return; }   /* (side bar shown: on the glass show / hide button's line, clear of the clock) */
     var layers = new Map(); els.forEach(function (e) { var L = e.closest('.layer') || document.body; if (!layers.has(L)) layers.set(L, []); layers.get(L).push(e); });
-    var lq = lg.getBoundingClientRect(), lx = lq.right, cy = lq.top + lq.height / 2, end = innerWidth - 14 - duoC();
+    var lq = lg.getBoundingClientRect(), lx = R.classList.contains('shpn-railon') ? (parseFloat(getComputedStyle(R).getPropertyValue('--shpn-rx')) || lq.right) + 12 : lq.right, cy = lq.top + lq.height / 2, end = innerWidth - 14 - duoC();
     layers.forEach(function (list, k) {
       if (busy(k, list)) return;
       list.forEach(function (e) { e.style.transition = 'none'; e.style.translate = '0px 0px'; e.style.scale = ''; e.style.transformOrigin = ''; });   /* (from no translate at all: the board's own one is replaced) */
