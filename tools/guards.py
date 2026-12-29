@@ -887,6 +887,68 @@ def view_transition_skips_are_not_crash_reports(page):
     return 'a skipped view transition was sent as a crash report' if 'Skipping view transition' in seen else None
 
 
+@guard('iphone')
+def an_app_that_closes_by_itself_reports_what_it_was_doing(page):
+    """2026-12-29 (crash report #37, Ethan: crashes are the #1 priority): "The app closed by itself" came back after four memory
+    fixes, and the report kept too little to say why (no timing, nothing about the live 3D, one report per 6 hours). Every one
+    must now carry a "hit": how the page came back (gap, nav, same session), how long the page had been open, the place, the
+    big canvases and the longest stall, and a second one from the same device must be sent too."""
+    page.add_init_script("""(() => { try { const a = sessionStorage.getItem('gd_alive'); if (a && window.top === window) { const o = JSON.parse(a); o.t = Date.now() - 1500; o.s = o.t - 60000; o.ok = false;
+      localStorage.setItem('shpf_alive', JSON.stringify(o)); } } catch (e) {} })()""")
+    pitch(page, 'home', 6500)
+    a = page.evaluate("() => JSON.parse(localStorage.getItem('shpf_alive') || 'null')")
+    if not a or a.get('app') != 'pitch': return 'Fast Pitch left no sign-of-life note (shpf_alive): ' + json.dumps(a)[:120]
+    miss = [k for k in ('ps', 'vs', 'lag') if k not in a]
+    if miss: return 'the sign-of-life note lacks ' + ', '.join(miss) + ' (how long the place and this time on screen lasted, the longest stall)'
+    for turn in (1, 2):
+        page.evaluate("() => { sessionStorage.setItem('gd_alive', localStorage.getItem('shpf_alive')); if (" + str(turn) + " === 1) { localStorage.removeItem('shpf_local'); localStorage.removeItem('shpf_seen'); } }")
+        page.reload(); page.wait_for_timeout(5000)
+        rows = page.evaluate("() => (JSON.parse(localStorage.getItem('shpf_local') || '[]')).filter(r => r.kind === 'crash' && /closed by itself/.test(r.body))")
+        if not rows: return 'a page that died on screen and came back 1.5 s later sent no "closed by itself" report'
+        if turn == 1:
+            h = (rows[0].get('info') or {}).get('hit')
+            if not h: return 'the "closed by itself" report carries no hit record'
+            miss = [k for k in ('t', 'gap', 'nav', 'same', 'up', 'p', 'd', 'scr') if h.get(k) is None]
+            if miss: return 'the hit record lacks ' + ', '.join(miss)
+            if not (500 <= h['gap'] <= 9000): return 'the hit says the page came back after %s ms, the check made it about 1500' % h['gap']
+            if not (55 <= h['up'] <= 65): return 'the hit says the page had been open %s s, the check made it 60' % h['up']
+        elif (rows[0].get('n') or 1) < 2: return 'a second close on the same device was held back (one per 6 hours): every one must be sent'
+    return None
+
+
+@guard('desktop')
+def a_second_window_is_not_a_closed_by_itself_report(page):
+    """2026-12-29 (crash report #37, the Computer rows): two windows of Fast Pitch in one browser share the sign-of-life note, so
+    the second one took the first, still open, for a page that had died and reported "The app closed by itself". A page that
+    another open window answers must report nothing; a page that really died (no window left to answer) still reports."""
+    pitch(page, 'home', 9000)
+    page.evaluate("() => { localStorage.removeItem('shpf_local'); localStorage.removeItem('shpf_seen'); }")
+    two = page.context.new_page(); two.goto(sweep.BASE + 'pitch/index.html?art#go=home'); two.wait_for_timeout(6000)
+    rows = two.evaluate("() => (JSON.parse(localStorage.getItem('shpf_local') || '[]')).filter(r => r.kind === 'crash' && /closed by itself/.test(r.body)).length")
+    if rows: two.close(); return 'opening Fast Pitch in a second window while the first is open sent a "closed by itself" report'
+    note = two.evaluate("() => localStorage.getItem('shpf_alive')"); two.close(); page.goto('about:blank')
+    page.add_init_script("""(() => { try { const a = sessionStorage.getItem('gd_alive2') || %s; if (window.top === window && /pitch/.test(location.pathname)) { const o = JSON.parse(a); o.t = Date.now() - 1500; o.s = o.t - 60000; o.ok = false;
+      localStorage.setItem('shpf_alive', JSON.stringify(o)); } } catch (e) {} })()""" % json.dumps(note))
+    pitch(page, 'home', 6000)
+    rows = page.evaluate("() => (JSON.parse(localStorage.getItem('shpf_local') || '[]')).filter(r => r.kind === 'crash' && /closed by itself/.test(r.body)).length")
+    return None if rows else 'with no other window open, a page that died on screen sent no report: the second-window rule hides real crashes'
+
+
+@guard('iphone')
+def the_app_reloading_itself_is_not_a_closed_by_itself_report(page):
+    """2026-12-29 (crash reports #35, #37): the app reloads itself for a new version and for Back to another place on the same
+    page. Those must say goodbye first (SHPFeedback.bye), so the next page never reports "The app closed by itself", and no later
+    sign-of-life note may undo it while the reload is on its way."""
+    src = (sweep.ROOT / 'nav' / 'shpnav.js').read_text(encoding='utf8')
+    for m in re.finditer(r'location\.reload\(\)', src):
+        if 'SHPFeedback.bye()' not in src[max(0, m.start() - 220):m.start()]: return 'nav/shpnav.js reloads the page without SHPFeedback.bye() first: ' + src[max(0, m.start() - 90):m.end()].strip()[:130]
+    pitch(page, 'home', 5500)
+    if not page.evaluate("() => !!(window.SHPFeedback && SHPFeedback.bye)"): return 'SHPFeedback.bye is missing'
+    page.evaluate("() => SHPFeedback.bye()"); page.wait_for_timeout(6000)
+    a = page.evaluate("() => JSON.parse(localStorage.getItem('shpf_alive') || 'null')")
+    return None if a and a.get('ok') is True else 'after the goodbye the sign-of-life note says the page is still open (ok: %s), so its own reload would be reported as a crash' % (a and a.get('ok'))
+
+
 @guard('ipad ipad-portrait')
 def door_counter_button_lit_while_small(page):
     """2026-12-17 (Ethan): the side bar's Counter button stays lit while the counter is shrunk to its small tile, as it is while the
@@ -4790,6 +4852,68 @@ def page_names_read_on_pale_photos(page):
         if c != 'rgb(255, 255, 255)': return f'{go}: the page name is {c}'
 
 
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def yard_sign_post_reaches_the_ground_and_its_name_reads(page):
+    """Fast Pitch Yard Sign: the post stopped in mid-air on upright screens, and the green page name was lost on the green grass (nightly design sweep 2026-12-29)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=sign', timeout=60000); page.wait_for_timeout(4500)
+    return page.evaluate("""() => { const t = [...document.querySelectorAll('#gTitle span')].pop(), c = t && getComputedStyle(t).color; if (c !== 'rgb(255, 255, 255)') return 'the page name is ' + c;
+      if (innerHeight < innerWidth) return null; const s = document.querySelector('#p-sign .sgn-s'), a = getComputedStyle(s, '::after'), i = document.querySelector('#p-sign .sgn-pp');
+      if (a.content === 'none' || !(parseFloat(a.width) > 10)) return 'the post stops above the bottom of the screen'; if (parseFloat(a.bottom) > 1) return 'the post ends ' + a.bottom + ' above the bottom';
+      const top = parseFloat(a.top), end = i.offsetTop + i.offsetWidth * 1735 / 995, mid = parseFloat(a.left) + parseFloat(a.width) / 2, want = i.offsetLeft + i.offsetWidth * 499.5 / 995;
+      return top > end ? 'a gap in the post' : Math.abs(mid - want) > 2 ? 'the post is bent (' + mid + ', ' + want + ')' : null; }""")
+
+
+@guard('ipad-portrait iphone-landscape')
+def chime_top_row_reads_on_the_cream_wall(page):
+    """Fast Pitch Chime Extender: Tiles | 3D Home | PreView could not be read on the cream wall (upright iPad), nor the green page name (sideways iPhone) (nightly design sweep 2026-12-29)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=chime', timeout=60000); page.wait_for_timeout(4500)
+    if page.viewport_size['height'] < 500:
+        c = page.evaluate("() => { const t = [...document.querySelectorAll('#gTitle span')].pop(); return t && getComputedStyle(t).color; }")
+        return None if c == 'rgb(255, 255, 255)' else f'the page name is {c}'
+    bg = page.evaluate("() => getComputedStyle(document.querySelector('#prScroll .lhero .lh-scrim')).backgroundImage")
+    a = re.search(r'linear-gradient\((?:180deg, )?rgba\(0, 0, 0, ([.\d]+)\) 0', bg)
+    if not a or float(a.group(1)) < .7: return f'the shade behind the top row is too light ({bg[:70]})'
+
+
+@guard('ipad-portrait')
+def reviews_words_stay_off_the_faces(page):
+    """Fast Pitch Reviews, upright iPad: "Real homeowners. Real peace of mind." ran across the homeowner's head (nightly design sweep 2026-12-29)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=reviews', timeout=60000); page.wait_for_timeout(4500)
+    return page.evaluate("""() => { const h = document.querySelector('#p-reviews .rv2-hero').getBoundingClientRect(), t = document.querySelector('#p-reviews .rv2-hero .tx').getBoundingClientRect();
+      return t.top < h.top + h.height * .72 ? 'the words start ' + Math.round((t.top - h.top) / h.height * 100) + '% down the photo, on the faces' : t.bottom > h.bottom - 8 ? 'the words run off the photo' : null; }""")
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def recruit_product_popup_has_no_cut_words_around_it(page):
+    """Fast Recruit product pop-up: half letters and slivers of the page behind (and on iPhones of the header) showed around the card (nightly design sweep 2026-12-29)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#products', timeout=60000); page.wait_for_timeout(6000)
+    page.evaluate("() => FRPD.open('lock')"); page.wait_for_timeout(1500)
+    r = page.evaluate("""() => { const seen = e => { for (let o = 1, n = e; n && n.nodeType === 1; n = n.parentElement) { const c = getComputedStyle(n); if (c.visibility === 'hidden' || c.display === 'none') return 0; o *= +c.opacity; if (o < .05) return 0; } return 1; };
+      if (!document.querySelector('#frpd.on')) return 'the pop-up did not open';
+      const t = [...document.querySelectorAll('.board section[id="sec-products"] .frpt')].find(e => e.offsetWidth && seen(e)); if (t) return 'the product tiles still show around the card';
+      if (document.documentElement.matches('.pph')) for (const s of ['#phdr', '.shpn-corner']) { const e = document.querySelector(s); if (e && e.offsetWidth && seen(e)) return s + ' still shows, cut by the card'; } return null; }""")
+    if r: return r
+    page.evaluate("() => document.querySelector('#frpd .fd-x').click()"); page.wait_for_timeout(1200)
+    return page.evaluate("() => { const t = [...document.querySelectorAll('#sec-products > .pcont')].find(e => e.offsetWidth); return t && +getComputedStyle(t).opacity < .95 ? 'the page did not come back after closing' : null; }")
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def experience_words_have_a_shade_behind_them(page):
+    """Fast Recruit Experience: the trophy shone through the small green name and the line under the title (nightly design sweep 2026-12-29)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#experience', timeout=60000); page.wait_for_timeout(5000)
+    return page.evaluate("""() => { const b = [...document.querySelectorAll(':is(#sec-experience, .pbsec[data-sid="sec-experience"]) > [data-name^="Background"]')].filter(e => e.offsetWidth); if (!b.length) return 'no photo';
+      return b.some(e => /radial-gradient/.test(getComputedStyle(e, '::before').backgroundImage)) ? null : 'no shade behind the words'; }""")
+
+
+@guard('ipad ipad-portrait iphone')
+def housing_place_names_sit_on_a_shade(page):
+    """Fast Recruit Housing: the small green place name was lost on bright roofs and sky (nightly design sweep 2026-12-29)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#housing', timeout=60000); page.wait_for_timeout(5000)
+    bg = page.evaluate("""() => { const e = document.querySelector('#sec-housing [data-name="Housing card"] > div[aria-hidden="true"]'); return e ? getComputedStyle(e).backgroundImage : 'missing'; }""")
+    a = re.search(r'rgba\(8, 10, 10, ([.\d]+)\) 3[0-9]%', bg)
+    if not a or float(a.group(1)) < .7: return f'the shade behind the place name is too light ({bg[:110]})'
+
+
 @guard('iphone-landscape')
 def smart_actions_rows_hold_their_text(page):
     """Fast Pitch Smart Actions on a sideways iPhone: three-line rows touched the card's top and the lines between rows (nightly design sweep 2026-12-28)"""
@@ -4864,6 +4988,27 @@ def section_pill_never_changes_size_while_scrolling(page):
           return null; }""", go)
         if r: return go + ': ' + r
     return None
+
+
+@guard('iphone duo-out iphone-landscape')
+def section_pill_names_keep_the_same_room_and_size(page):
+    """Ethan 2026-12-28: "a lot of the spacing looks off" in the iPhone section pill. Names stood 9 to 19 px apart from page to page, the pages with few
+    sections had 7 px names, and icons came in two sizes. Every page: one name size, one icon size, at least 11 px between two names, nothing
+    spilling out of its button, and each icon from the menu's own set (NVI) or a partner's mark."""
+    seen = {}
+    for go in ('ocp', 'icp', 'hub', 'app', 'keypad', 'sign', 'compat', 'monitoring', 'history'):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(3500)
+        r = page.evaluate("""() => { const T = [...document.querySelectorAll('#barRight .bbtn')].filter(b => b.offsetWidth), k = document.getElementById('barRight').getBoundingClientRect().width / document.getElementById('barRight').offsetWidth;
+          if (T.length < 2) return 'no section pill'; let last = null; const S = new Set();
+          for (const b of T) { const s = b.querySelector('span'), i = b.querySelector('.ic'); if (!s || !i) return 'a button without its icon or name'; const n = s.textContent, q = s.getBoundingClientRect(), B = b.getBoundingClientRect();
+            if (q.left < B.left + 2 || q.right > B.right - 2) return n + ' spills out of its button';
+            if (last && q.left - last.r < 11) return n + ' stands ' + (q.left - last.r).toFixed(1) + ' px from ' + last.n;
+            if (!i.querySelector('.nk') && !i.matches('.nlogo')) return n + ' has no icon from the menu set';
+            last = { n, r: q.right }; S.add(getComputedStyle(s).fontSize + ' / ' + getComputedStyle(i).width); }
+          return S.size > 1 ? 'names or icons of ' + S.size + ' sizes: ' + [...S].join(' | ') : { z: [...S][0] }; }""")
+        if isinstance(r, str): return go + ': ' + r
+        seen.setdefault(r['z'], go)
+    return None if len(seen) == 1 else 'the pill changes size between pages: ' + str(seen)
 
 
 @guard('iphone-landscape ipad duo')
@@ -5293,12 +5438,29 @@ def turning_the_device_keeps_the_section(page):
     """2026-12-28: Highlights opened from a link and then turned stood 377 px (iPhone) too far down, its title and first tiles cut off: the
     sections change height with the screen, the scroll position did not. Whatever section is open must stay at the top, turned either way."""
     vp = page.viewport_size; turned = {'width': vp['height'], 'height': vp['width']}
-    off = "k => { const p = document.querySelector('.page.on'), x = [...p.querySelectorAll('.lpage>*')].find(c => c.dataset.t === k && !c.hidden && c.offsetHeight); return x ? Math.round(x.offsetTop - (parseFloat(getComputedStyle(x).scrollMarginTop) || 0) - x.parentElement.scrollTop) : 9999; }"
-    for go, k in (('ocp', 'feat'), ('icp', 'feat'), ('icp', 'specs'), ('therm', 'feat')):
+    off = "k => { const p = document.querySelector('.page.on'), x = [...p.querySelectorAll('.lpage>*,.cpS>*,.hyS>*')].find(c => c.dataset.t === k && !c.hidden && c.offsetHeight); return x ? Math.round(x.offsetTop - (parseFloat(getComputedStyle(x).scrollMarginTop) || 0) - x.parentElement.scrollTop) : 9999; }"
+    pages = [('ocp', 'feat'), ('icp', 'feat'), ('icp', 'specs'), ('therm', 'feat'), ('compat', 'myq'), ('history', 'dbcp')]   # (Compatibility and History scroll with the same code; they were off by up to 5,400 px)
+    for go, k in pages:
         page.set_viewport_size(vp); page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=%s/%s' % (go, k), timeout=60000); page.wait_for_timeout(4500)
+        if go in ('compat', 'history'): page.evaluate("k => { const x = document.querySelector('.page.on :is(.cpS,.hyS)>[data-t=' + k + ']'); x.parentElement.scrollTop = x.offsetTop - (parseFloat(getComputedStyle(x).scrollMarginTop) || 0); }", k); page.wait_for_timeout(1500)
         for name, size in (('opened', vp), ('turned', turned), ('turned back', vp)):
             page.set_viewport_size(size); page.wait_for_timeout(2200); d = page.evaluate(off, k)
             if abs(d) > 4: return f'{go} {k}, {name}: the section stands {d}px off the top'
+
+
+@guard('ipad')
+def older_ipads_can_read_every_script(page):
+    """2026-12-29: a rep's iPad on iPadOS 15.5 had no Search at all: one look-behind pattern in connect/search.js, which Safari only
+    learned in iOS 16.4, made it refuse the whole file. No page or script the app runs may carry one, and Search still answers."""
+    import re as _re, subprocess
+    root = sweep.ROOT; bad = []
+    for f in subprocess.run(['git', 'ls-files', '*.js', '*.html'], cwd=root, capture_output=True, text=True).stdout.split():
+        if f.startswith(('tools/', 'port/')) or not (root / f).exists(): continue
+        if _re.search(r'\(\?<[=!]', (root / f).read_text(encoding='utf-8', errors='replace')): bad.append(f)
+    if bad: return 'older iPads (before iOS 16.4) cannot read ' + ', '.join(bad[:4]) + ': a look-behind pattern'
+    mine(page, wait=8000); page.evaluate('() => shpcSearch.open()'); page.wait_for_timeout(1500)
+    page.evaluate("() => { const i = document.querySelector('.srch input'); i.value = 'What is the Military policy?'; i.dispatchEvent(new Event('input')); }"); page.wait_for_timeout(700)
+    return None if page.evaluate("() => { const b = document.querySelector('.srch'); return !!b && !!b.querySelector('.sr-r') && /military/i.test(b.innerText); }") else 'Search no longer answers a question'
 
 
 @guard('iphone-landscape')
@@ -5312,6 +5474,42 @@ def a_section_that_grows_late_keeps_the_open_one_in_place(page):
         page.evaluate("() => { document.querySelector('#prScroll>[data-t=specs]').style.minHeight = '900px'; }"); page.wait_for_timeout(500)
         d = page.evaluate("t => { const x = document.querySelector('#prScroll>[data-t=' + t + ']'); return Math.round(x.offsetTop - x.parentElement.scrollTop); }", t)
         if abs(d) > 4: return f'a section above grew and pushed Firefighter {t} {d}px away'
+
+
+@guard('iphone duo-out')
+def recruit_page_pill_matches_fast_pitch_and_never_moves(page):
+    """Ethan 2026-12-29: Fast Recruit's bottom pill and icons follow Fast Pitch's section pill: dark, icons of one size, green for the page
+    you are on. Why Vivint is the Vivint house exactly as the logo file draws it ("should not be altered or changed"). Choosing a page changes colours only (a bolder name used to change its width), and a Custom flow with fewer pages gets a
+    shorter, centred pill instead of stretched buttons."""
+    url = 'recruit/index.html?art#growth'
+    if page.viewport_size['width'] == 466: duo_out(page, url)
+    else: page.goto(sweep.BASE + url, timeout=60000)
+    page.wait_for_selector('#pfoot.on button.cur', timeout=30000); page.wait_for_timeout(2500)
+    house = [re.sub(r'\s+', '', d) for d in re.findall(r'<path d="([^"]+)"', (sweep.ROOT / 'pitch/assets/logo.svg').read_text())[:2]]
+    if page.evaluate("() => [...document.querySelectorAll('#pfoot button:first-child svg path')].map(p => p.getAttribute('d'))") != house: return 'Why Vivint is not the Vivint logo as the logo file draws it'
+    return page.evaluate("""() => { const f = document.getElementById('pfoot'), T = [...f.children], cs = getComputedStyle; if (T.length !== 4) return T.length + ' page buttons';
+      if (!/^rgba?\\(28, 28, 28/.test(cs(f).backgroundColor)) return 'the pill is not the dark one: ' + cs(f).backgroundColor;
+      if (cs(f.querySelector('.cur')).color !== 'rgb(5, 229, 175)') return 'the current page is not green';
+      let last = null; for (const b of T) { const i = b.querySelector('svg'), s = b.querySelector('span'), n = s.textContent; if (!i) return n + ' has no icon'; if (i.getBoundingClientRect().width < 20 || parseFloat(cs(s).fontSize) < 11) return n + ' is too small';
+        const g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(); if (last && q.left - last.r < 11) return n + ' stands ' + (q.left - last.r).toFixed(1) + ' px from ' + last.n; last = { n, r: q.right }; }
+      f.querySelectorAll('*').forEach(e => { e.style.transition = 'none'; });
+      const R = () => [...f.querySelectorAll('button, svg, span')].map(e => { const r = e.getBoundingClientRect(); const g = document.createRange(); g.selectNodeContents(e); return [r.left, r.top, r.width, r.height, g.getBoundingClientRect().width]; }), a = R();
+      for (const b of T) { T.forEach(x => x.classList.toggle('cur', x === b)); const c = R(); if (a.some((r, i) => r.some((v, k) => Math.abs(v - c[i][k]) > .3))) return 'choosing ' + b.textContent + ' moves or resizes the pill'; }
+      for (const n of [3, 2, 1]) { f.lastElementChild.remove(); f.dataset.n = n; const r = f.getBoundingClientRect(), w = f.firstElementChild.getBoundingClientRect().width; if (w < 80 || w > 112) return n + ' pages: buttons ' + Math.round(w) + ' px wide'; if (Math.abs(r.left - (innerWidth - r.right)) > 1) return n + ' pages: the pill is not centred'; }
+      return null; }""")
+
+
+@guard('iphone ipad')
+def product_overview_icon_is_the_product(page):
+    """Ethan 2026-12-29: the Overview button in each product's section menu shows that product itself, never the shared picture frame, and no two
+    products look the same (Door and Window are one product)."""
+    pitch(page, 'hub', 4000)
+    return page.evaluate("""() => { const seen = {}, box = document.createElement('div'); box.innerHTML = NSVG('mon0'); const frame = box.firstElementChild.innerHTML;
+      const L = [['hub'], ['ocp'], ['dbcp'], ['therm'], ...['icp', 'app', 'lock', 'garage', 'plug', ...SENS].map(k => ['prod', k])];
+      for (const [p, id] of L) { cur = p; if (id) PR.id = id; barFor(p); const n = id || p, b = [...document.querySelectorAll('#barRight .bbtn')].find(x => x.textContent.trim() === 'Overview'), s = b && b.querySelector('svg');
+        if (!s) return n + ' has no Overview icon'; if (s.innerHTML === frame) return n + ' shows the picture frame, not the product';
+        const k = n === 'door' ? 'window' : n; if (seen[s.innerHTML] && seen[s.innerHTML] !== k) return n + ' has the same icon as ' + seen[s.innerHTML]; seen[s.innerHTML] = k; }
+      const c = Object.keys(seen).length; return c < 19 ? 'only ' + c + ' different product icons' : null; }""")
 
 
 def main():
