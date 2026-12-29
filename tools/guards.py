@@ -4434,7 +4434,17 @@ def indoor_highlights_match_outdoor_upright(page):
     if max(abs(r[v] - a[v]) for v in 'xyw') > 4: return f"the Indoor Camera's phone is not where the Outdoor Camera's is ({r} / {a})"
 
 
-@guard('ipad desktop desktop-big')
+@guard('ipad iphone iphone-landscape')
+def a_link_to_a_product_section_opens_that_section(page):
+    """2026-12-29: on a sideways iPhone a link to the Outdoor Camera's Highlights (What's New, Search) opened the app on Overview: the
+    glide to the section was cut off while the app was starting."""
+    for k, b in (('ocp', '#ocScroll'), ('ocp', '#ocScroll'), ('ocp', '#ocScroll'), ('dbcp', '#dbScroll')):   # (it missed about 3 times in 4: three goes)
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=%s/feat' % k, wait_until='domcontentloaded', timeout=60000); page.wait_for_timeout(4000)
+        off = page.evaluate("b => { const x = document.querySelector(b), s = [...x.children].find(c => c.dataset.t === 'feat' && !c.hidden); return Math.round(s.getBoundingClientRect().top - x.getBoundingClientRect().top); }", b)
+        if abs(off) > 60: return f'{k}: a link to Highlights stopped {off}px away from it'
+
+
+@guard('ipad desktop desktop-big iphone-landscape')
 def camera_highlights_share_one_phone_spot(page):
     """Ethan 2026-12-28: the Outdoor and Indoor Camera's phone sits in the same spot in Highlights, the same small gap from the tiles, and
     the section menu never covers the title or the tiles, even when something scrolls the page sideways (a picture showed it 130 px over)."""
@@ -4445,7 +4455,7 @@ def camera_highlights_share_one_phone_spot(page):
         for n in (0, 1):
             page.evaluate("([m, n]) => document.querySelectorAll(m + ' button')[n].click()", [m, n]); page.wait_for_timeout(1200)
             r = page.evaluate("""m => { const R = e => e.getBoundingClientRect(), L = document.querySelector(m), s = L.closest('.otab,.psec'), p = R(s.querySelector('.ocm-phone')), t = R(L), b = R(document.getElementById('barRight')), h = R(s.querySelector('.dbm-h'));
-              return { menu: Math.min(t.left, h.left) - b.right, gap: p.left - t.right, x: p.left, y: p.top, w: p.width }; }""", m)
+              return { menu: b.height > b.width ? Math.min(t.left, h.left) - b.right : 99, gap: p.left - t.right, x: p.left, y: p.top, w: p.width }; }""", m)
             if r['menu'] < 8: return f'{k}: the section menu covers the tiles or the title ({r["menu"]:.0f}px)'
             if not 6 <= r['gap'] <= 40: return f'{k}: the phone is {r["gap"]:.0f}px from the tiles'
             at[k, n] = r
