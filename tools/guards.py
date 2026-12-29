@@ -5384,6 +5384,67 @@ def a_3d_home_that_never_finishes_loading_leaves_a_way_out(page):
     return None
 
 
+def tour_ready(page):
+    """The 3D Home open and finished loading: its frame, or None."""
+    pitch(page, '3d', 7000)
+    for _ in range(60):
+        fr = next((f for f in page.frames if '/tour/' in f.url), None)
+        try:
+            if fr and fr.evaluate('!!(window.__warm && window.__demo && window.__tour)'): page.wait_for_timeout(1500); return fr
+        except Exception: pass
+        page.wait_for_timeout(1500)
+    return None
+
+
+@guard('ipad ipad-portrait duo duo-up')
+def the_3d_home_done_button_stays_clear_of_the_side_bar_buttons(page):
+    """2026-12-29 (Ethan): with the side bar hidden, Done in the iPhone emulator sat under the show button and Back. Done (and the hub's
+    Trigger alarm beside it) never touches a side bar button, and sits in the same spot with the bar hidden or open."""
+    page.add_init_script("try{ if(!sessionStorage.getItem('g_rl')){ sessionStorage.setItem('g_rl','1'); localStorage.setItem('shpc_rail','off'); sessionStorage.setItem('shpn_trail', JSON.stringify([{u:'../index.html?pick'}])); } }catch(e){}")
+    fr = tour_ready(page)
+    if not fr: return 'the 3D Home did not finish loading'
+    JS = """() => { const f = [...document.querySelectorAll('iframe')].find(f => f.src.includes('/tour/')), b = f.getBoundingClientRect(), k = b.width/f.offsetWidth, D = f.contentDocument;
+      const box = e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.right, r.bottom]; }, up = (e, w) => { for(let n = e; n; n = n.parentElement){ const c = w.getComputedStyle(n); if(c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .3) return false; } return true; };
+      const bar = [...document.querySelectorAll('button[class*=shpn-r]')].filter(e => up(e, window)).map(box).filter(r => r[2] - r[0] > 4);
+      const mine = ['dmDone', 'dmAlarmB'].map(i => D.getElementById(i)).filter(e => e && up(e, f.contentWindow)).map(e => { const r = box(e); return [e.id, r[0]*k + b.x, r[1]*k + b.y, r[2]*k + b.x, r[3]*k + b.y]; }).filter(r => r[3] - r[1] > 4);
+      const hit = mine.filter(m => bar.some(h => Math.min(m[3], h[2]) - Math.max(m[1], h[0]) > 1 && Math.min(m[4], h[3]) - Math.max(m[2], h[1]) > 1)).map(m => m[0]);
+      return { hit, bar:bar.length, done:(mine.find(m => m[0] === 'dmDone') || [0, null])[1] }; }"""
+    at = []
+    for rail in ('hidden', 'open'):
+        for what, js in (('iPhone', '__demo.enterApp()'), ('Smart Hub', '__demo.enterPanel()')):
+            fr.evaluate('() => { ' + js + ' }'); page.wait_for_timeout(4500); r = page.evaluate(JS)
+            if r['done'] is None: return f'no Done button in the {what} close-up (side bar {rail})'
+            if not r['bar']: return f'no side bar buttons found (side bar {rail})'
+            if r['hit']: return f"{' and '.join(r['hit'])} sits under a side bar button in the {what} close-up (side bar {rail})"
+            at.append(r['done']); fr.evaluate('() => { __demo.leaveMode() }'); page.wait_for_timeout(1800)
+        if rail == 'hidden': page.evaluate("() => document.querySelector('.shpn-rtg').click()"); page.wait_for_timeout(1500)
+    if max(at) - min(at) > 2: return f'Done moves when the side bar opens or hides ({[round(a) for a in at]})'
+    return None
+
+
+@guard('ipad')
+def the_door_sensor_stands_upright_across_the_gap_and_the_light_bars_shine(page):
+    """2026-12-29 (Ethan): the Door & Window Sensor lay sideways on the back slider, both pieces on one side. It stands upright, the magnet on the
+    frame, the sensor on the panel and moving with it. And the Thermostat, Keypad and Smart Hub each throw their light bar's cone, centred."""
+    fr = tour_ready(page)
+    if not fr: return 'the 3D Home did not finish loading'
+    r = fr.evaluate("""() => { const T = __tour, Z = T.SLIDER, V = T.THREE.Vector3, B = o => { o.updateWorldMatrix(true, true); return new T.THREE.Box3().setFromObject(o); };
+      const by = k => T.PRODUCTS.find(p => p.k === k).model; if(!Z || !by('window').userData.sensor) return { bad:'the sensor is not two pieces on a sliding panel' };
+      const g = by('window'), s = g.userData.sensor, mag = g.children.find(c => c !== s && c.type === 'Group') || g.children.find(c => c !== s), a = B(s), m = B(mag), z = a.getSize(new V());
+      const c0 = a.getCenter(new V()).x, m0 = m.getCenter(new V()).x; Z.open(.07); const c1 = B(s).getCenter(new V()).x, m1 = B(mag).getCenter(new V()).x; Z.open(0);
+      const cone = {}; for(const k of ['hub', 'keypad', 'therm']){ const P = __demo.parts(k), w = P.barWash || (P.led && P.led.meshes[2]); cone[k] = w ? { x:w.position.x, on:w.visible && w.material.opacity > .2 && !!w.parent } : null; }
+      return { tall:z.y > z.x*1.5, split:m0 < Z.seam && c0 > Z.seam, moves:Math.abs(c1 - c0 - .07) < .004 && Math.abs(m1 - m0) < .001, cone }; }""")
+    if r.get('bad'): return r['bad']
+    if not r['tall']: return 'the Door & Window Sensor is not upright'
+    if not r['split']: return 'the magnet and the sensor are not on either side of the gap'
+    if not r['moves']: return 'the sensor does not move with the sliding panel (or the magnet does)'
+    for k, c in r['cone'].items():
+        if not c: return f'{k} has no light under its bar'
+        if abs(c['x']) > .003: return f'the light under the {k} is off centre'
+        if k != 'therm' and not c['on']: return f'the light under the {k} is off'
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()

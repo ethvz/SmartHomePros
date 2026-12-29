@@ -143,25 +143,18 @@ export default H => {
       polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2})), 0, -36.6*k, (D + .02)*k); }
 
   /* ---- status light: blue glow out of the BOTTOM of the groove only, strongest over the central ~70 mm */
-  { const blue = new THREE.Color(0x2060ff), fall = x => { const a = Math.abs(x); return a < 30 ? 1 : a > 50 ? 0 : (t => 1 - t*t*(3-2*t))((a-30)/20); };
+  { const blue = new THREE.Color(0x6fb0ff), fall = x => { const a = Math.abs(x); return a < 30 ? 1 : a > 50 ? 0 : (t => 1 - t*t*(3-2*t))((a-30)/20); };
     const colFn = (xx, y) => { const f = y < -W/2 + 3 ? fall(xx) : 0; return [1, 1, 1, f]; };          // falloff as per-vertex alpha; the colour lives on the material
     const gm = new THREE.MeshBasicMaterial({color:blue, vertexColors:true, transparent:true, opacity:.95, depthWrite:false, toneMapped:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1});
     const bar = add(g, sweep(P, [[.98, 14.25], [.98, 15.85]], gm, (mx, my) => my > -W/2 + 3, colFn)); bar.castShadow = bar.receiveShadow = false;
     const lip = add(g, sweep(P, [[.3, 14.2], [.95, 14.2]], gm, (mx, my) => my > -W/2 + 3, colFn)); lip.material = gm.clone(); lip.material.opacity = .35; lip.castShadow = lip.receiveShadow = false;
-    // soft fan on the wall below
-    const c = document.createElement('canvas'), CW = 512, CH = 236; c.width = CW; c.height = CH; const x = c.getContext('2d'), id = x.createImageData(CW, CH);
-    const stops = [[0, .45], [.3, .25], [.65, .08], [1, 0]], I = yn => { for(let i=1;i<stops.length;i++) if(yn <= stops[i][0]){ const [a0, v0] = stops[i-1], [a1, v1] = stops[i], t = (yn - a0)/(a1 - a0); return v0 + (v1 - v0)*t*t*(3 - 2*t); } return 0; };
-    for(let py=0;py<CH;py++){ const yn = py/(CH-1), w = .55 + .7*yn, iv = I(yn);                 // soft downcast cone: widens as it falls, fades with distance
-      for(let px=0;px<CW;px++){ const xn = (px/(CW-1))*2 - 1, h = Math.exp(-2.1*(xn/w)**2)*(1 - xn**8), o = (py*CW + px)*4;
-        id.data[o] = id.data[o+1] = id.data[o+2] = 255; id.data[o+3] = Math.round(255*iv*h*(xn*xn < 1 ? 1 : 0)); } }
-    x.putImageData(id, 0, 0);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-    const wash = new THREE.Mesh(new THREE.PlaneGeometry(.13, .06), new THREE.MeshBasicMaterial({color:blue, map:t, transparent:true, depthWrite:false, toneMapped:false}));   // normal blend: tints the wall a saturated blue/orange (additive washes out to white on a light wall)
-    wash.position.set(0, (-W/2 + 2 - 30)*k, .4*k); wash.renderOrder = 2;
+    // the light on the wall below: a cone from the whole bar (measured off the official wall photos)
+    const wash = H.lightCone({ bar:66, w:170, h:58, spread:.5, soft:20, a:.4, near:5, far:24 }); wash.material.color.set(blue);
+    wash.position.set(0, (-W/2 + 1.2 - 29)*k, .4*k);
     bar.onBeforeRender = () => { if(!wash.parent) g.add(wash); };   // a wall effect: attached on the first frame so it stays out of the product's size/framing box
-    var led = { meshes:[bar, lip, wash], material:gm, washMaterial:wash.material, colors:{cool:0x2060ff, heat:0xff6a10},
+    var led = { meshes:[bar, lip, wash], material:gm, washMaterial:wash.material, colors:{cool:0x6fb0ff, heat:0xff9422},
       setColor(hex){ gm.color.set(hex); lip.material.color.set(hex); wash.material.color.set(hex); },
-      setIntensity(v){ gm.opacity = .95*v; lip.material.opacity = .35*v; wash.material.opacity = v; [bar, lip, wash].forEach(o => o.visible = v > 0); } };
+      setIntensity(v){ gm.opacity = .95*v; lip.material.opacity = .35*v; wash.material.opacity = .8*v; [bar, lip, wash].forEach(o => o.visible = v > 0); } };
   }
   /* ---- live state for the interactive demo: g.userData.parts.setState({mode:'cool'|'heat'|'off', setpoint, current, display}) */
   const setState = (o = {}) => { Object.assign(display.state, o); display.redraw();

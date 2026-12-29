@@ -2133,8 +2133,18 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 121;
-const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
+const TOURV = 124;
+/* the light a downcast status bar throws on the wall under it: it leaves the whole length of the bar and widens as it falls, a soft-edged cone.
+   Measured per device off the official photos (all in mm): bar = lit length, w x h = the picture's size on the wall, spread = how much each side
+   widens per mm of fall, soft = edge softness at the bar (it grows as the light falls), and the fade: a share `a` that dies within `near`, the rest by `far` */
+function lightCone({ bar, w, h, spread, soft, a, near, far }){
+  const W = 192, Hh = 96, c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d'), im = x.createImageData(W, Hh), ss = t => { t = Math.min(1, Math.max(0, t)); return t*t*(3 - 2*t); };
+  for(let py = 0; py < Hh; py++){ const d = (py + .5)/Hh*h, hw = bar/2 + spread*d, sf = soft + .55*d, I = (a*Math.exp(-d/near) + (1 - a)*Math.exp(-((d/far)**2)))*ss((1 - d/h)*4)*bar/2/hw;
+    for(let px = 0; px < W; px++){ const X = Math.abs((px + .5)/W - .5)*w, i = (py*W + px)*4;
+      im.data[i] = im.data[i+1] = im.data[i+2] = 255; im.data[i+3] = Math.round(255*Math.min(1, I*ss((hw + sf/2 - X)/sf)*ss((w/2 - X)/(.12*w)))); } }
+  x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w*.001, h*.001), new THREE.MeshBasicMaterial({ map:t, transparent:true, depthWrite:false, toneMapped:false })); m.renderOrder = 2; return m; }
+const H = { THREE, V, G, add, lightCone, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
 H.models = MODELS;                                     // so a product can build on another (the Spotlight Pro is the Outdoor Camera Pro plus its light bar)
@@ -3300,7 +3310,7 @@ const SPL = (() => {
     off(){ U.sN.value = 0; U.sK.value.fill(0); } }; })();
 
 // test hooks for review
-window.__tour = { near:tierNear, TIER, focus:k=>focus(byKey[k]), overview, state, camera, controls, scene, THREE, MODELS, renderer,
+window.__tour = { lightCone, SLIDER, near:tierNear, TIER, focus:k=>focus(byKey[k]), overview, state, camera, controls, scene, THREE, MODELS, renderer,
   house: {clear, pull, hop, glide, glidePath, focusPose, garagePanels:GARAGE.panels, garageTrack:GARAGE.track, garageTrackY:GARAGE.track.yCeil, garageMats:GDM, frontDoor:FRONT_DOOR, lights:LIGHTS, plugLamp:PLUG_LAMP, RJ, NAV, setDH, setView, route, walk, inHouse, roomAt, EYE, FL} };
 Object.assign(window.__tour, { flyTo, byKey, PRODUCTS, setHint, homeView, dhView, poseFor, sheetMQ, TOURV, RANCH, DH, SPL, SLIM });   // for the live demo
 window.__tour.fx = Object.assign(POST.fx || {}, { env:ENV, contact:CONTACT });   // realism passes: bloom state (info(), bloom(on)), environments, contact-shadow planes
