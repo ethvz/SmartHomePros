@@ -403,4 +403,4 @@ html.lt .mc-trr { color: rgb(0,130,100); }
 .mc-h, .pc-h { --shp-hover: none; }
 .pc-lh h2.ask { color: #ff453a; } html.lt .pc-lh h2.ask { color: #c83228; }   /* Tap again to discard */
 /* narrow cards (phones, upright iPads, the Duo): "Email" and the search hint stand whole */
-@media (max-width: 999px) { .mc-b { padding: 0 3px; gap: 5px; } .mc-b svg { width: 17px; height: 17px; } .mc-q input:placeholder-shown { padding-right: 8px; padding-left: 40px; } }
+@media (max-width: 999px) { .mc-b { padding: 0 3px; gap: 5px; flex: 1 1 auto; } .mc-b svg { width: 17px; height: 17px; } .mc-q input:placeholder-shown { padding-right: 8px; padding-left: 40px; } }

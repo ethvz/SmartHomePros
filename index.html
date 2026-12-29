@@ -61,6 +61,8 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
   /* the sign-in screen coming or going switches the look at once */
   var had = null; function watch() { if (!document.body || !window.MutationObserver) return; new MutationObserver(function () { var h = !!document.querySelector('.pz-in'); if (h !== had) { had = h; apply(); } }).observe(document.body, { childList: true }); }
   if (document.body) watch(); else document.addEventListener('DOMContentLoaded', watch);
+  /* the app under this frame says its look when it opens a Tool and whenever it changes (nav/shpnav.js embLook) */
+  if (emb) addEventListener('message', function (e) { if (e.origin === location.origin && e.source === parent && e.data && (e.data.shp === 'embed-look' || e.data.shp === 'embed-open') && typeof e.data.lt === 'boolean') { emLt = e.data.lt; apply(); } });
   window.shpcTheme = function (v) { if (v === undefined) return pref(); try { localStorage.setItem('shpc_theme', v); } catch (e) {} apply(); };
 })();
 </script>
@@ -684,7 +686,7 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .dlauto .tg::after { content: ''; position: absolute; left: 2px; top: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); transition: transform .3s var(--ease); }
 .dlauto[aria-checked="true"] .tg { background: rgb(var(--g)); } .dlauto[aria-checked="true"] .tg::after { transform: translateX(20px); }
 .dlauto:active .tg::after { width: 31px; } .dlauto[aria-checked="true"]:active .tg::after { transform: translateX(16px); }
-html.lt .dlauto { box-shadow: inset 0 1px 0 rgba(0,0,0,.07); } html.lt .dlauto .tg { background: rgba(0,0,0,.14); }
+html.lt .dlauto { box-shadow: inset 0 1px 0 rgba(0,0,0,.07); } html.lt .dlauto:not([aria-checked="true"]) .tg { background: rgba(0,0,0,.14); }
 @media (prefers-reduced-motion: reduce) { .dlauto .tg, .dlauto .tg::after { transition: none; } }
 .dlauto.lcsw, html.lt .dlauto.lcsw { box-shadow: none; }
 .dlrow .pct { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; color: rgba(255,255,255,.75); }
@@ -814,6 +816,7 @@ body.wedit .wg > .wx { pointer-events: none; }
 /* short tiles (iPad portrait, phone): the names get the room; the enlarge button still opens every contact */
 @container (max-height: 220px) { #secCalls .cg ~ .wmore { display: none; } .cc small { display: none; } .cc { padding: 6px; } .cc .cbs { margin-top: 4px; } }   /* two-line names fit above the 40px buttons */
 @container (max-height: 172px) { #secCalls .cc b { font-size: min(.8125rem, 16.25px); line-height: 1; margin: 0 !important; } #secCalls .cc span { font-size: min(.65625rem, 13.12px); line-height: 1.05; margin-bottom: 0; } #secCalls .cc .cbs { margin-top: auto; } }   /* (upright iPad: "Account Creation" was sliced through its second line) */
+@container (max-height: 150px) { #secCalls .cll { margin-top: 0; } #secCalls .cc { padding: 2px 5px; } #secCalls .cc .cbs { flex: none; } #secCalls .cc b { flex: none; font-size: min(.75rem, 15px); } }   /* (the smallest upright iPad: name on two lines, its keys and the buttons all clear of each other) */
 .cll { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: clamp(6px, 2.4cqmin, 10px); margin-top: 8px; }
 .crw { min-height: 0; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 clamp(10px, 3cqmin, 16px); border-radius: clamp(14px, 4cqmin, 20px); background: rgba(255,255,255,.05); }
 .ct { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -1814,7 +1817,6 @@ html.lt .shpn-corner .shpn-burger svg { fill: none; stroke: currentColor; filter
 html.lt .shpn-corner .shpn-logo svg { fill: #fff; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .55)); }
 html.lt .shpn-corner > button:active, html.lt .shpn-corner > button.pressed { background-color: rgba(255, 255, 255, .1); }
 html.lt .shpn-toast { background: rgba(255,255,255,.94); color: rgb(14,18,22); box-shadow: 0 10px 30px rgba(16,24,32,.1); }
-html.lt .shpn-leave { background: #000; }
 html.lt.shpn-recruit.shpn-pk .shpn-corner .shpn-burger svg { filter: var(--shpn-sh); }
 html.lt.shpn-recruit.shpn-pk .shpn-corner .shpn-logo svg { filter: var(--shpn-sh); }
 html.lt.shpn-recruit .dw.shpn .dw-panel { background: #121212; }
@@ -1848,7 +1850,6 @@ html.lt.shpn-hasrail .shpn-rtg { background: transparent; color: rgba(255, 255, 
 html.lt .shpn-rtg svg .rf { fill: currentColor; stroke: none; }
 html.lt.shpn-hasrail:not(.shpn-railon) .shpn-rtg { background: rgba(10, 12, 14, .62); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
 html.lt.shpn-railon:not(.shpn-rbuilt):not(.shpn-rpre)::after { box-shadow: inset -1px 0 0 rgba(255, 255, 255, .08); }
-html.lt .shpn-asmc { background: rgb(255,255,255); }
 html.lt .shpn-emb { background: transparent; }
 html.lt.shpn-hasrail:is(.shpn-open, :has(body.menu)) .shpn-rmenu { background-color: rgba(255, 255, 255, .14); }
 html.lt.shpn-hasrail #stage #drawer { background: rgb(255,255,255) !important; box-shadow: 1px 0 0 rgba(16,24,32,.072), 30px 0 70px rgba(16,24,32,.138) !important; }
@@ -2240,12 +2241,31 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 .hfeat .fh small { display: block; margin-top: 4px; font-size: min(.90625rem, 18.12px); font-weight: 500; letter-spacing: 0; line-height: 1.3; color: rgba(255,255,255,.8); }
 .hfeat.whl::after { top: calc(var(--ft, 60%) - 6px); }
 @media (prefers-reduced-motion: reduce) { .hfeat .fs:is(.wh, .sd).on img { animation: none; } }
+@media (max-width: 385px) { .hero .brand { gap: 7px !important; } .hero .brand .t { gap: 7px; } .hero .brand .t .beta { margin-left: 0; padding-left: 7px; padding-right: 7px; } .hero .brand .t { margin-right: 0; } } @media (max-width: 374px) { .hero .brand .t .beta { display: none; } }   /* (360 to 385: every header button stands whole) */
+@media (max-width: 999px) { html.shpn-home.shpn-hasrail:not(.shpn-railon):not(.shp-embed) :is(.hero, .more) { padding-left: calc(68px + env(safe-area-inset-left, 0px)); } }   /* side bar hidden: its two corner buttons keep a strip of their own, nothing scrolls under them */
+/* upright screens: the banner's picture is a card with the tile grid's own left and right edges, on every width; 16 : 9, whole; the dots have their
+   own row between it and the tiles, and from 700 wide the title stands in that row. Nothing is left empty above or below */
+@media (max-width: 999px) and (max-aspect-ratio: 999/1000) {
+  .hero > .spacer, html.shpn-turn .hero > .spacer { flex: none; box-sizing: border-box; width: 100%; height: auto; min-height: 0; aspect-ratio: 16 / 9; margin: 6px 0 30px; }
+  html.shp-nrow:not(.shpn-hasrail) .hero > .spacer { margin-top: 62px; }
+  .hfeat .fs.wh.cd img { object-fit: cover; border-radius: 20px; clip-path: inset(1px round 20px); -webkit-mask-image: none; mask-image: none; }
+  .hfeat.upr .fdots { top: calc(var(--ft) - 37px); }
+}
+@media (min-width: 700px) and (max-width: 999px) and (max-aspect-ratio: 999/1000) {
+  .hero, html.shpn-home.shpn-top .hero, html.shp-duo.shp-sa .hero { min-height: 0; }
+  .hero > .spacer, html.shpn-turn .hero > .spacer { margin-bottom: 52px; }
+  .hfeat.upr .fs.cd .fh { display: block; position: absolute; left: calc(var(--bx) + 2px); top: calc(var(--ft) - 38px); width: calc(var(--bw) - 170px); color: #fff; text-align: left; font-size: 17px; font-weight: 700; line-height: 24px; white-space: nowrap; }
+  .hfeat.upr .fs.cd .fh span { display: inline; } .hfeat.upr .fs.cd .fh small { display: inline; margin: 0 0 0 10px; font-size: 14.5px; line-height: 24px; }
+  .hfeat.upr .fdots { top: calc(var(--ft) - 48px); left: auto; right: calc(100% - var(--bx) - var(--bw) - 8px); translate: none; }
+}
 /* ---- wide (1600 and up): the whole width. The banner lists the five announcements beside the picture; more columns of widgets ---- */
 @media (min-width: 1600px) and (min-height: 600px) {
   .cards, .fbar { max-width: none; } .more .in { max-width: none; --cols: 12; }
   .cards { height: clamp(380px, 44vh, 520px); }
   .more .in > .wg[data-k="forum"][data-sz="l"] { grid-column: 1 / -1; grid-row: span 3; }   /* (three columns of widgets, then the Forum across) */
   .more .in:has(> #secCal[data-sz="l"]) > #secCalls[data-sz="m"] { grid-row: span 4; }   /* (as tall as the calendar beside it) */
+}
+@media (min-width: 1440px) and (min-height: 600px) {   /* the banner's list: every laptop from 1440 wide, and monitors */
   .hfeat .fs.sd .fh { font-size: min(1.75rem, 35px); }
   .hfeat .fs.sd img { box-shadow: 0 24px 60px -18px rgba(0,0,0,.8); }
   .hfeat.lst .fdots { left: var(--lx); top: var(--ly); width: var(--lw); translate: none; display: grid; grid-template-columns: repeat(var(--lc), minmax(0, 1fr)); gap: var(--lg); align-items: start; }
@@ -2262,15 +2282,14 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   .hfeat.lst.big .fdots button { position: relative; }
   .hfeat.lst.big .fdots i, .hfeat.lst.big .fdots .on i { position: absolute; left: 16px; right: 16px; width: auto; bottom: 40px; margin: 0; }
 }
-/* from 2200: the app tiles and the widgets stand side by side under the banner (2 x 2 tiles, then four in a row from 3000), so the whole
-   Dashboard is on one screen */
-@media (min-width: 2200px) and (min-height: 600px) {
-  .app { --aW: calc(100vw - var(--shpn-rx, 0px) - 2 * var(--pad)); --aMin: clamp(460px, 23vw, 690px); --aMax: 1000px; --aG: 28px; --aN: 12; --aK: 154px;   /* (--aN columns of widgets, --aK the gaps between them) */
+/* from 2400: the app tiles (always one row of four) and the widgets stand side by side under the banner, so the whole Dashboard is on one screen */
+@media (min-width: 2400px) and (min-height: 600px) {
+  .app { --aW: calc(100vw - var(--shpn-rx, 0px) - 2 * var(--pad)); --aMin: clamp(842px, 36vw, 2000px); --aMax: 2000px; --aG: 28px; --aN: 12; --aK: 154px;   /* (--aN columns of widgets, --aK the gaps between them) */
     --aU: min(clamp(84px, calc((100vh - 500px) / 4), 160px), calc((var(--aW) - var(--aMin) - var(--aG) - var(--aK)) / var(--aN))); --aWw: calc(var(--aN) * var(--aU) + var(--aK)); --aA: min(calc(var(--aW) - var(--aG) - var(--aWw)), var(--aMax));
     --aR: calc(4 * var(--aU) + 42px); --aL: calc((var(--aW) - var(--aA) - var(--aG) - var(--aWw)) / 2); }
   .hero, html.shpn-home.shpn-top .hero, html.shp-duo.shp-sa .hero { min-height: 0; padding-bottom: 0; pointer-events: none; } .hero > :not(.spacer) { pointer-events: auto; }
   .hero > .spacer { flex: none; min-height: 0; height: calc(clamp(300px, calc(100vh - var(--aR) - 40px), 600px) - var(--shpn-hh, 76px) + 10px); }
-  .cards, html:not(.shpn-turn) .cards { width: var(--aA); margin: 0 0 0 var(--aL); height: var(--aR); grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .cards, html:not(.shpn-turn) .cards { width: var(--aA); margin: 0 0 0 var(--aL); height: var(--aR); grid-template: minmax(0, 1fr) / repeat(4, minmax(0, 1fr)); gap: 14px; }
   .card .go { display: none; } .card .nm { font-size: min(1.625rem, 32.5px); white-space: nowrap; }   /* (narrower tiles: the whole tile is the button, as on upright iPads) */
   .more { margin-top: calc(-1 * var(--aR)); padding-top: 0; }
   .more .in { --cols: var(--aN); width: var(--aWw); margin: 0 0 0 calc(var(--aL) + var(--aA) + var(--aG)); padding-top: 0; min-height: var(--aR); align-content: start; }
@@ -2278,15 +2297,14 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   .hfeat, .hfeat.whl { height: var(--ft, 60%); } .hfeat::after { display: none; }
   .hfeat .fsl { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 44px), transparent); }
 }
-@media (min-width: 2200px) and (max-width: 2999px) and (min-height: 600px) { .card :is(.ln, .tag) { display: none; } }
-@media (min-width: 2500px) and (min-height: 600px) {   /* with the Forum: a fourth column, every widget in one row */
+@media (min-width: 3000px) and (min-height: 600px) {   /* with the Forum: a fourth column, every widget in one row */
   .app:has(.wg[data-k="forum"]) { --aN: 16; --aK: 210px; }
   .more .in > .wg[data-k="forum"][data-sz="l"] { grid-column: span 4; grid-row: span 4; }
   .more .in:has(> .wg[data-k="res"][data-sz="m"] + .wg[data-k="forum"]:nth-last-child(-n+2)) > .wg[data-k="res"] { order: 1; }   /* (the usual order: Resources fills the spot under the Door counter, the Forum takes the last column) */
 }
-@media (min-width: 3000px) and (min-height: 600px) {
-  .app { --aMin: clamp(900px, 27vw, 1560px); --aMax: 2000px; }
-  .cards, html:not(.shpn-turn) .cards { grid-template: minmax(0, 1fr) / repeat(4, minmax(0, 1fr)); }
+/* monitors: Settings keeps a switch near its name (two columns of rows up to 630 wide) */
+@media (min-width: 1600px) and (min-height: 600px) {
+  .sheet .panel { max-width: 1320px; margin: 0 auto; }
 }
 /* ---- phones and the closed Duo (html.shp-ft, set by the script under .hfoot): the main places in a pill along the bottom, Fast Recruit's
    page bar in look and size. It stays under every menu, Tool, story and the Door counter's tile; the page ends above it ---- */
@@ -2312,7 +2330,7 @@ html.shp-ft:not(.shpn-hasrail) .hstrip { height: calc(clamp(170px, 21vmin, 196px
 html.shp-ft:not(.shpn-hasrail) .hstrip { background: #000; } html.lt.shp-ft:not(.shpn-hasrail) .hstrip { background: none; }
 @media (max-aspect-ratio: 999/1000) {
   html.shpn-home.shp-ft:not(.shpn-hasrail) .hero { --peek: 0px; padding-bottom: var(--ftr); }
-  html.shp-ft:not(.shpn-hasrail):not(.shpn-turn) .cards { height: clamp(296px, calc(var(--shpn-wh, 100vh) * .41), 400px); }
+  html.shp-ft:not(.shpn-hasrail) .cards, html.shp-ft:not(.shpn-hasrail):not(.shpn-turn) .cards { flex: 1 1 auto; height: auto; min-height: 236px; }
 }
 @media (orientation: landscape) and (max-height: 599px) {
   html.shp-ft { --fth: 50px; }
@@ -2337,6 +2355,7 @@ html.shp-ft:not(.shpn-hasrail) .hstrip { background: #000; } html.lt.shp-ft:not(
   .bar::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 44px; }
   .bar { overflow: visible; overflow-x: clip; }
   .mm { grid-auto-rows: minmax(44px, 1fr); grid-template-rows: 24px; } .mm .mw { font-size: min(.75rem, 13.44px); }
+  @media (min-width: 600px) and (max-width: 800px) { .mm { grid-auto-rows: minmax(32px, 1fr); } }   /* (narrow tiles: the dates under the month stay clear of its last week) */
   .wg[data-k="cal"][data-sz="l"] { grid-row: span 5; }   /* (the small month's days are 44 px tall) */
   .more .in:has(> #secCal[data-sz="l"]) > #secCalls[data-sz="m"] { grid-row-end: auto; }
   .ac b { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
@@ -2347,7 +2366,7 @@ html.shp-ft:not(.shpn-hasrail) .hstrip { background: #000; } html.lt.shp-ft:not(
   .card .last, .card .tag, .ac .im u { font-size: 12px; }
   .toast .tu, .story .stxt .fl a { height: 44px; border-radius: 22px; }
 }
-@media (max-width: 999px) and (min-height: 600px) {
+@media (max-width: 999px) and (min-height: 641px) {
   html .dc, html .wov .dc { min-height: 88px; padding: calc(46px + var(--ln) * 25px) 3px 4px; } html .dc .n, html .wov .dc .n { top: 6px; }
   html .bar, html .wov .bar { top: calc(45px + var(--l) * 25px); height: 22px; line-height: 22px; font-size: min(.75rem, 13.44px); padding: 0 5px; border-radius: 7px; }
 }
@@ -2356,16 +2375,19 @@ html.shp-ft:not(.shpn-hasrail) .hstrip { background: #000; } html.lt.shp-ft:not(
   .wov .wx:has(> .calv) > .lg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); padding-right: 24px; } .wov .wx:has(> .calv) > .lg::-webkit-scrollbar { display: none; } .wov .wx:has(> .calv) > .lg > * { flex: none; }
 }
 @media (max-height: 599px), (max-width: 999px) and (orientation: landscape) and (max-height: 640px) {
-  .wov .dc { min-height: 56px; padding: calc(30px + var(--ln) * 21px) 2px 3px; } .wov .dc .n { top: 3px; width: 25px; height: 25px; margin-left: -12.5px; font-size: min(.875rem, 17.5px); }
-  .wov .bar { top: calc(30px + var(--l) * 21px); height: 19px; line-height: 19px; font-size: min(.75rem, 13.44px); padding: 0 6px; border-radius: 6px; }
+  /* the whole month stands in the card: a week is as low as its number and its bars, and taller only when there is room */
+  .wov .dc { min-height: 0; padding: calc(23px + var(--ln) * 20px) 2px 1px; } .wov .dc .n { top: 1px; width: 21px; height: 21px; margin-left: -10.5px; font-size: min(.875rem, 17.5px); }
+  .wov .bar { top: calc(23px + var(--l) * 20px); height: 19px; line-height: 19px; font-size: min(.75rem, 13.44px); padding: 0 6px; border-radius: 6px; }
   .wov .bar::after { height: 26px; }
   /* one header line: every button 44 px and clear of the X */
   .wov .wx:has(> .calv) :is(.cadd, .cnav, .tdy, .og), .wov .wx:has(> .calv) .seg button { height: 44px; } .wov .wx:has(> .calv) :is(.cadd, .cnav) { width: 44px; }
   .wov .wp:has(.wb > .wx > .calv) .x, .wov .wp:has(.wb > .wx > .calhd:first-child ~ .calv) .x { top: 11px; right: 12px; width: 44px; height: 44px; }
   .wov .wx:has(> .calv) .cnav.nx, html .wov .wx:has(> .calv) .cnav.nx { margin-right: 54px; }
   .wov .wx:has(> .calv) .calbar .ttl { width: 144px; font-size: min(1.0625rem, 21.25px); } .wov .wx:has(> .calv) .seg button { padding: 0 9px; } .wov .wx:has(> .calv) .tdy { padding: 0 10px; }
-  .wov .wb > .wx:has(> .calv) { column-gap: 6px; }
+  .wov .wb > .wx:has(> .calv) { column-gap: 6px; row-gap: 5px; } .wov .mh { padding: 2px 0; } .wov .wx:has(> .calv) > .calv { min-height: calc(100vh - 2 * max(var(--tlm), 8px) - 136px); }
+  .wov .pg:has(> .wk) { grid-template-rows: max-content; grid-auto-rows: auto; align-content: stretch; }   /* (spare height is shared between the weeks) */
 }
+@media (orientation: landscape) and (min-height: 501px) and (max-height: 640px) { .wov .wx:has(> .calv) > .calv { min-height: calc(100vh - 2 * var(--tlm) - 188px); } }
 /* ---- the Light look in the screen rules' colours ---- */
 html.lt.shp-embed, html.lt.shp-embed body { background: transparent !important; }
 html.lt body :is(.annx, .annx .pn) { background: linear-gradient(180deg, #f6f6f8, #ebebef); }
@@ -3066,20 +3088,25 @@ html.lt .dc.out .n { color: rgba(18,18,20,.62); font-weight: 400; } html.lt .bar
     /* the reference size (1000 to 1599 wide): pictures fill the banner, on their focus point, portrait flyers from near their top (Ethan's call).
        Every other size: the picture whole, so its own words are never sliced: over its soft copy, the title beside it (.sd) or under it (.wh);
        on a monitor the five announcements are listed beside it too (.lst) */
-    var W = innerWidth, ref = W >= 1000 && W < 1600 && innerHeight >= 600, wide = W >= 1600 && innerHeight >= 600, tight = ft - bb < 70, bw = hr.width, cr = c ? c.getBoundingClientRect() : hr, x0 = Math.max(16, cr.left - hr.left), px = function (el, o) { for (var k in o) el.style.setProperty('--' + k, Math.round(o[k]) + 'px'); };
-    var DE = document.documentElement, upr = innerWidth < innerHeight && Math.min(innerWidth, innerHeight) < 600 && !DE.classList.contains('shpn-hasrail');
-    var row = upr && innerWidth <= 700 && !!$('.brand .news .sc', heroEl) && ft - 30 - bb - 56 >= bw * 9 / 16 - 14; DE.classList.toggle('shp-nrow', row); if (row) bb += 56;   /* (the circles' row under the header, when the banner's picture still fits whole under it) */
+    var W = innerWidth, ref = W >= 1000 && W < 1440 && innerHeight >= 600, wide = W >= 1440 && innerHeight >= 600, tight = ft - bb < 70, bw = hr.width, cr = c ? c.getBoundingClientRect() : hr, x0 = Math.max(16, cr.left - hr.left), px = function (el, o) { for (var k in o) el.style.setProperty('--' + k, Math.round(o[k]) + 'px'); };
+    var DE = document.documentElement, up = W < 1000 && W < innerHeight, sp0 = $('.spacer', heroEl), box = up && sp0 && c ? sp0.getBoundingClientRect() : null;   /* upright: the picture is a card as wide as the tiles (the spacer is that card), its dots on their own row under it */
+    var row = !!box && W <= 700 && !DE.classList.contains('shpn-hasrail') && !!$('.brand .news .sc', heroEl) && innerHeight - bb - box.width * 9 / 16 - 56 - 30 - 84 >= 300; DE.classList.toggle('shp-nrow', row);   /* (the circles' row under the header, when the tiles keep their size) */
+    feat.classList.toggle('upr', !!box); if (box) { box = sp0.getBoundingClientRect(); ft = c.getBoundingClientRect().top - hr.top; feat.style.setProperty('--ft', Math.round(ft) + 'px'); }
     var y0 = bb + (wide ? 8 : 0), y1 = ft - (wide ? 22 : 30), H = y1 - y0, n = FE.length, lst = wide && n > 1 && H > 150;
     feat.classList.toggle('whl', !ref);
     var ppw = Math.min(bw * .5, H * 16 / 9), tx = x0 + ppw + 32, lx = tx, lw = bw - x0 - tx, big = lst && lw > 1500, tw = Math.min(lw, big ? 420 : 620);
     feat.classList.toggle('lst', lst); feat.classList.toggle('big', !!big);
     if (lst) { var lr = Math.max(44, Math.min(50, (H - 104) / n)), top = 104, lc = 1;
-      if (big) { lx = tx + tw + 32; lw = Math.min(bw - x0 - lx, n * Math.min(470, (H - 46) * 16 / 9 + 16)); lc = n; top = 0; }
+      if (big) { lx = tx + tw + 32; lw = Math.min(bw - x0 - lx, n * ((H - 46) * 16 / 9 + 16)); lc = n; top = 0; }
       else if (H - top < n * lr) { lc = lw > 560 ? 2 : 1; if (H - top < Math.ceil(n / lc) * lr) top = Math.max(0, H - Math.ceil(n / lc) * lr); }
       feat.style.setProperty('--lc', lc); px(feat, { lx: lx, lw: lw, lr: lr, lg: big ? 4 : 0, ly: y0 + (big ? Math.max(0, (H - ((lw / n - 16) * 9 / 16 + 46)) / 2) : top) }); }
+    if (box) { px(feat, { bx: box.left - hr.left, by: box.top - hr.top, bw: box.width, bh: box.height }); $$('.fs img', fsl).forEach(function (im) { var b = im.parentNode, r = im.naturalWidth / (im.naturalHeight || 1);
+      if (!im.naturalWidth) { if (!im.__fl) { im.__fl = 1; im.addEventListener('load', fLater); } return; }
+      var pw = Math.min(box.width, box.height * r), ph = pw / r; if (Math.abs(ph - box.height) < 14 && r > 1.6) ph = box.height;
+      ['ti', 'sd', 'pt', 'wt2', 'fl'].forEach(function (k) { b.classList.remove(k); }); b.classList.add('wh', 'cd'); px(b, { pw: pw + 2, ph: ph + 2, px: box.left - hr.left + (box.width - pw) / 2 - 1, py: box.top - hr.top + (box.height - ph) / 2 - 1 }); }); return; }   /* (1 px over on each side and clipped: some pictures end in a light line) */
     $$('.fs img', fsl).forEach(function (im) { var b = im.parentNode, r = im.naturalWidth / (im.naturalHeight || 1);
       if (!im.naturalWidth) { if (!im.__fl) { im.__fl = 1; im.addEventListener('load', fLater); } return; }
-      var m = ref ? '' : tight ? 'ti' : wide ? 'sd' : r < 1 && bw < innerHeight ? '' : bw / r <= H + 15 ? 'wh' : bw - H * r > 230 ? 'sd' : 'wh';
+      b.classList.remove('cd'); var m = ref ? '' : tight ? 'ti' : wide ? 'sd' : r < 1 && bw < innerHeight ? '' : bw / r <= H + 15 ? 'wh' : bw - H * r > 230 ? 'sd' : 'wh';
       b.classList.toggle('pt', r < 1 && !m); ['ti', 'wh', 'sd'].forEach(function (k) { b.classList.toggle(k, k === m); });
       var pw = m === 'sd' ? Math.min(ppw, H * r) : Math.min(bw, (H + 15) * r), ph = pw / r, sp = H - ph, fh = $('.fh', b), t2 = m === 'wh' && sp > 84; b.classList.toggle('wt2', t2); b.classList.toggle('fl', m === 'wh' && pw < bw - 2);
       if (m === 'sd') { px(b, { pw: pw, ph: ph, px: x0 + (ppw - pw) / 2, py: y0 + sp / 2, tx: tx, tw: tw, ty: y0 });

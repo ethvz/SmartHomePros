@@ -404,6 +404,7 @@ html.shpn-vuph .shpn-vu { height: calc(env(safe-area-inset-top, 0px) + 20px); pa
 
 /* leaving for another app: a quick fade to black so the switch reads as one app */
 .shpn-leave { position: fixed; inset: 0; z-index: 2147483000; background: #000; opacity: 0; pointer-events: none; transition: opacity .18s ease; }
+.shpn-leave.lt, html.lt .shpn-asmc { background: #f1f1f4; } html.lt.shpn-asm0::before { background: #f1f1f4 !important; }   /* (the look of the page that comes: nav/shpnav.js goLt) */
 .shpn-leave.on { opacity: 1; pointer-events: auto; }
 
 @media (prefers-reduced-motion: reduce) {

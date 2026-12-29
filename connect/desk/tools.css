@@ -35,3 +35,11 @@ html.dkt .mc:not(.cce) .mc-gr .mc-c:is(:hover, :focus-within) .mc-bs { visibilit
 html.dkt .mc:not(.cce) .mc-gr .mc-c .mc-b { flex: none; width: 36px; height: 36px; padding: 0; border-radius: 10px; } html.dkt .mc:not(.cce) .mc-gr .mc-c .mc-b :is(span, em) { display: none; }
 html.dkt .mc:not(.cce) .mc-gr .mc-c .mc-fav { top: 50%; right: 6px; margin-top: -18px; width: 36px; height: 36px; }
 html.dkt .mc:not(.cce) .mc-gr .mc-c:not(.fav):not(:hover):not(:focus-within) .mc-fav { visibility: hidden; }
+
+/* monitors: the card takes more of the screen and the list stands in columns of 380 px or more; the open team keeps a pane its text fills */
+@media (min-width: 2100px) {
+  html.dkt .mc-pn { max-width: clamp(1320px, 62vw, 2400px); }
+  html.dkt .mc:not(.pc):not(.cce) .mc-pn { grid-template-columns: var(--dkw, 66%) 0 minmax(0, 1fr); }
+  html.dkt .mc:not(.pc):not(.cce) .mc-gr { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 2px 12px; }
+}
+@media (min-width: 3000px) { html.dkt .mc:not(.pc):not(.cce) .mc-pn { grid-template-columns: var(--dkw, 76%) 0 minmax(0, 1fr); } }
