@@ -191,3 +191,4 @@ html.sz.shp-duo-in:not(.ipp):not(.pp) #stage.tallH #ocScroll .ocm-cap em{font-si
 html.sz.shp-duo-in:not(.ipp):not(.pp) #stage.tallH #ocScroll .dbm>.ocm-cap span{font-size:max(15px,12.15*var(--g))!important}
 html.sz.shp-duo-in:not(.ipp):not(.pp) #stage.tallH #ocScroll .ocm .dbm-h small{font-size:max(15px,11.75*var(--g))!important;line-height:1.22!important}   /* (the longest line under a headline stays clear of the tiles) */
 html.sz.shp-duo-in.ipp #stage #screen #prScroll .icm .dbm-h small{max-width:calc(126*var(--g))!important;display:block}   /* the Indoor Camera's line stands left of the camera */
+html.sz #stage.phl #bar:not(.home)::after{height:172px;background:linear-gradient(0deg,#000 0,#000 52px,rgba(0,0,0,.9) 76px,rgba(0,0,0,.6) 104px,rgba(0,0,0,.25) 132px,rgba(0,0,0,0) 172px)}   /* the soft floor reaches above the 44 px buttons */

@@ -131,7 +131,7 @@ html.lt #stage #burger svg,html.lt #stage #burger svg path{stroke:var(--li)!impo
 html.lt #stage.phl #bar::before{background:var(--lb);box-shadow:none}
 html.lt #stage.phl #p-ocp .ocm-cap.on{background:rgba(228,228,233,.94)}
 html.lt #stage.phl .ocm-cap.on::before{display:none}
-html.lt #stage.phl #bar:not(.home)::after{background:linear-gradient(0deg,#F6F6F8 0,#F6F6F8 52px,rgba(246,246,248,.9) 76px,rgba(246,246,248,.6) 104px,rgba(246,246,248,.25) 132px,rgba(246,246,248,0) 160px)}
+html.lt.sz #stage.phl #bar:not(.home)::after{background:linear-gradient(0deg,#F6F6F8 0,#F6F6F8 52px,rgba(246,246,248,.9) 76px,rgba(246,246,248,.6) 104px,rgba(246,246,248,.25) 132px,rgba(246,246,248,0) 172px)}
 html.lt:not(.pp) #stage.lnav:not(.phl) #bar:not(.home) #barRight.pnav.idle{background:#E9E9ED!important}
 /* the Products card */
 html.lt #psheet{color:var(--li)}
