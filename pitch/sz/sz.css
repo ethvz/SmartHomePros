@@ -87,8 +87,8 @@ html.sz:not(.pp):not(.ipp) #stage:not(.phl) #allTiles .ht .cl:not(.top),html.sz:
 html.sz.ipp.shp-duo-in #stage #allTiles .ht .cl:not(.top),html.sz.ipp.shp-duo-in #stage #allTiles .ht[data-k=shp2]::after{font-size:calc(11.2*var(--g))!important}
 :where(html.sz:not(.pp)) #allTiles .ht:is([data-k=motion],[data-k=glass],[data-k=window],[data-k=water],[data-k=smokeco],[data-k=fire],[data-k=pendant],[data-k=fob],[data-k=chime]) img.cp{height:50%!important;top:38%!important}
 /* full rows (iPhone and closed Duo sideways, monitors): the whole Keypad and phone, like every other tile */
-:is(html.wide,html:has(#stage.phl)) #stage #allTiles .ht:is([data-k=keypad],[data-k=app])>:is(img.ppalt,.cl.ppalt){display:block!important}
-:is(html.wide,html:has(#stage.phl)) #stage #allTiles .ht:is([data-k=keypad],[data-k=app])>:is(img:not(.ppalt),.tl-lb,.ppcl){display:none!important}
+html.szr:not(.pp):not(.ipp) #stage #allTiles .ht:is([data-k=keypad],[data-k=app])>:is(img.ppalt,.cl.ppalt){display:block!important}
+html.szr:not(.pp):not(.ipp) #stage #allTiles .ht:is([data-k=keypad],[data-k=app])>:is(img:not(.ppalt),.tl-lb,.ppcl){display:none!important}
 #stage.phl #allTiles .ht:is([data-k=keypad],[data-k=app])>img.ppalt{height:56%!important;top:38%!important}
 #stage.phl #allTiles .ht.abs[data-k] img.cp:not(.big){height:54%!important;top:36%!important}
 #stage.phl #allTiles .ht[data-k] .cl{bottom:calc(6*var(--g))!important}
@@ -174,3 +174,7 @@ html.sz.pp #stage #ocmPhone .hlz::after{width:calc(92*var(--g))!important;height
 @media (min-aspect-ratio:10/19){html.sz.pp #stage #ocScroll :is(.dbm-list,#thfL){--hli:20px;--hlig:5px}
 html.sz.pp #stage #ocScroll :is(.dbm-list,#thfL) button{padding:4px 5px!important;line-height:1.1!important}}
 @media (min-aspect-ratio:10/16){html.sz.pp #stage #ocScroll :is(.dbm-list,#thfL){--hlc:4;--hlh:76px;--hlf:calc(11.5*var(--g));min-height:calc(3*var(--hlh) + 16px)!important;grid-template-rows:repeat(3,var(--hlh))!important}}
+
+/* ===== 4. monitors (html.wide: home and the Outdoor Camera use the whole width) ===== */
+html.wide #stage.lnav #bar:not(.home){left:var(--wc,0px)!important;right:var(--wc,0px)!important;width:auto!important}
+html.wide #stage.lnav #p-ocp:not(.pt-out) .lpage,html.wide #p-ocp.pt-lnav .lpage{--SX:calc(var(--W)/2 + 56px - 688px*var(--S2,.96) - var(--gxl,0px))!important}
