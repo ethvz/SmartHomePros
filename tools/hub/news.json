@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "a2ca801afb0d",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "1 change done, not published",
+   "s": "3D Home: beds and plants rebuilt, house lit again at higher quality without smudges on walls, doors and trim, smooth car paint, brighter garage."
+  },
+  {
+   "k": "fc3f28f62068",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "1 change added to Not published",
+   "s": "3D Home: beds and plants rebuilt, house lit again at higher quality without smudges on walls, doors and trim, smooth car paint, brighter garage."
+  },
+  {
    "k": "65d2db01b3a9",
    "d": "2026-12-29",
    "p": "changes",
@@ -474,14 +488,6 @@
    "s": "The version here moved with it."
   },
   {
-   "k": "10a177876f00",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "Clock, signal and battery sit where iOS puts them",
-   "s": "Measured in Apple's simulator on the iPhone, the Duo open and closed, and both iPads, each way up.",
-   "at": "dev=ip;el=.dev"
-  },
-  {
    "k": "2e0f3f7d4d79",
    "d": "2026-12-28",
    "p": "changes",
@@ -664,6 +670,7 @@
    "87521747": "3D Home: thin back layer on both outdoor cameras, head's lower back corner and Spotlight glass corners measured off the photos; Smart Lock details",
    "ee9faace": "3D Home: true colours on the thermostat, plug, fire sensor, keyfob, pendant, motion, glass break, chime, keypad and lock; pendant width and motion window edge from the photos",
    "e12236ec": "3D Home: independent check's fixes: plug outlet and seams, fuller corners and bolder logos on the key fob and pendant, thermostat edge, glass break button, keypad emergency buttons, lock inside",
+   "3187a5cb": "3D Home: beds and plants rebuilt, house lit again at higher quality without smudges on walls, doors and trim, smooth car paint, brighter garage",
    "7f43adbd": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage",
    "d44b8b98": "Works With: Smart Actions is the last pill on the products without Highlights",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
@@ -678,6 +685,7 @@
    "87521747": "3D Home: thin back layer on both outdoor cameras, head's lower back corner and Spotlight glass corners measured off the photos; Smart Lock details",
    "ee9faace": "3D Home: true colours on the thermostat, plug, fire sensor, keyfob, pendant, motion, glass break, chime, keypad and lock; pendant width and motion window edge from the photos",
    "e12236ec": "3D Home: independent check's fixes: plug outlet and seams, fuller corners and bolder logos on the key fob and pendant, thermostat edge, glass break button, keypad emergency buttons, lock inside",
+   "3187a5cb": "3D Home: beds and plants rebuilt, house lit again at higher quality without smudges on walls, doors and trim, smooth car paint, brighter garage",
    "7f43adbd": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage",
    "d44b8b98": "Works With: Smart Actions is the last pill on the products without Highlights",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
