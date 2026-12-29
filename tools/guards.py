@@ -5845,6 +5845,94 @@ def pitch_light_tiles_are_round_and_the_look_turns_with_the_page(page):
       const w = new MutationObserver(look); w.observe(D, { attributes: true, attributeFilter: ['class'] }); go('dbcp'); look(); await new Promise(r => setTimeout(r, 1800)); w.disconnect(); return bad || (D.classList.contains('lt') ? 'the Doorbell Camera stays light' : null); }""")
 
 
+FRS_WHERE = """() => { const s = document.querySelector('.board section.frcur'), n = [...document.querySelectorAll('.board nav a')].filter(a => /1\\.15/.test((a.querySelector('span > span') || { style: {} }).style.transform || '')).map(a => a.getAttribute('href').slice(1)).join();
+  return [s && s.id, n, s ? Math.round(s.getBoundingClientRect().top) : null]; }"""
+
+
+@guard('ipad-portrait iphone')
+def recruit_turning_the_device_keeps_the_section(page):
+    """2026-12-29: turning the iPad or iPhone on Opportunity lost the section (US salaries by age went to the title, Career Comparison to US
+    salaries), the section menu marked the one before, and a section's link opened again in the same session landed on the section before it."""
+    vp = page.viewport_size
+    for sec, sid in (('#career-comparison', 'sec-career-comparison'), ('#products', 'sec-products')):
+        frs_open(page, sec)
+        for w, h, how in ((vp['height'], vp['width'], 'turned'), (vp['width'], vp['height'], 'turned back')):
+            page.set_viewport_size({'width': w, 'height': h}); page.wait_for_timeout(2600); on, lit, top = page.evaluate(FRS_WHERE)
+            if on != sid: return f'{how}, {sec} became {on}'
+            if lit and lit != sid: return f'{how} on {sec}, the section menu marks {lit}'
+            if abs(top) > 12: return f'{how}, {sec} stands {top} px off its place'
+    for sec, sid in (('#us-salaries-by-age', 'sec-us-annual-salaries'), ('#career-comparison', 'sec-career-comparison'), ('#products', 'sec-products'), ('#products', 'sec-products')):
+        page.goto(sweep.BASE + 'recruit/icon.png'); page.goto(sweep.BASE + 'recruit/index.html?art' + sec); page.evaluate("async () => { await FR.whenIdle(); }"); page.wait_for_timeout(1800)   # (same session: nothing cleared)
+        on, lit, top = page.evaluate(FRS_WHERE)
+        if on != sid: return f'the link to {sec} opened {on}'
+        if abs(top) > 12: return f'the link to {sec} landed {top} px off its place'
+
+
+@guard('iphone iphone-landscape')
+def recruit_small_screens_have_no_tiny_text(page):
+    """2026-12-29: on phones the page bar's names were 9.5 px, GUIDE 7.5 to 10, the sideways page names 9.3 and Create Custom Flow 6.9. 500 to
+    599 wide took the iPad's page at half size (names of 6 px): any window whose shortest side is under 600 is a phone's."""
+    vp = page.viewport_size; up = vp['height'] > vp['width']
+    for w, h in ((vp['width'], vp['height']), (560, 800) if up else (900, 590)):
+        page.set_viewport_size({'width': w, 'height': h}); frs_open(page, '#products')
+        m = page.evaluate("""up => { if (!document.documentElement.classList.contains(up ? 'pph' : 'pland')) return 'not the phone layout';
+          for (const e of document.querySelectorAll('#pfoot button span:not(.vh), #phdr .ph-p, .board [data-name="Header"] p.hot, .board [data-x="Guide button"], .board .pgflow .pgf-t, #sec-products .frpt .pl')) { if (!frs.see(e) || !e.textContent.trim()) continue;
+            const x = frs.px(e); if (x < 10.75) return '"' + e.textContent.trim().slice(0, 24) + '" is ' + x.toFixed(1) + ' px'; if (e.closest('#pfoot') && e.scrollWidth > e.clientWidth + 1) return '"' + e.textContent.trim() + '" is cut off in the page bar'; }
+          const t = document.querySelector('#sec-products .pcont [data-name="Section heading"] > div').getBoundingClientRect(), b = up && document.querySelector('#phdr .ph-sec').getBoundingClientRect(); if (b && t.top < b.bottom + 4) return 'the Products label touches the section list button'; return null; }""", up)
+        if m: return f'{m} ({w}x{h})'
+
+
+@guard('iphone iphone-landscape duo duo-up ipad-portrait')
+def recruit_pilot_sections_clear_of_the_controls(page):
+    """2026-12-29: in Products and US salaries by age, tiles, rows and the source line ran under the arrow, Create Custom Flow, the star, the
+    menu pill, the section dots (side bar hidden) and the opened Duo's clock column; the salary bars were hairlines on phones."""
+    vp = page.viewport_size; w, h = vp['width'], vp['height']; phone = min(w, h) < 600
+    for rail in (('on',) if phone else ('on', 'off')):
+        for sec, sid in (('#products', 'sec-products'), ('#us-salaries-by-age', 'sec-us-annual-salaries')):
+            frs_open(page, sec, wait=500); page.evaluate("r => { localStorage.setItem('shpc_rail', r); }", rail); page.reload(); page.evaluate("async () => { await FR.whenIdle(); }"); page.wait_for_timeout(2400); page.evaluate(FRS_JS)
+            m = page.evaluate("""([sid, duo, up, phone]) => { const S = document.getElementById(sid), words = [...S.querySelectorAll('.pcont *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && frs.see(e)).map(e => { const r = document.createRange(); r.selectNodeContents(e); let q = r.getBoundingClientRect(); const L = e.closest('[data-name="Income rows"]');
+                  if (L) { const l = frs.R(L); if (q.top > l.bottom - 8) return null; } return { t: e.textContent.trim().slice(0, 24), l: q.left, r: q.right, a: q.top, b: q.bottom }; }).filter(Boolean);
+              const over = (r, pad, what) => { const x = words.find(t => t.r > r.left + pad && t.l < r.right - pad && t.b > r.top + pad && t.a < r.bottom - pad); return x ? '"' + x.t + '" stands under ' + what : null; };
+              if (!(phone && up)) for (const [q, what] of [['.board .pgflow', 'Create Custom Flow'], ['.secdn svg', 'the arrow'], ['.shpn-corner', 'the menu button'], ['.favw .fstar', 'the star']]) for (const e of document.querySelectorAll(q)) { if (!e.getBoundingClientRect().width || (q === '.shpn-corner' && !phone)) continue; const m = over(frs.R(e), 3, what); if (m) return m; }
+              const box = [...S.querySelectorAll('.frpt, [data-name="Income chart"]')].map(frs.R), bot = Math.max(...box.map(r => r.bottom)), right = Math.max(...box.map(r => r.right)), left = Math.min(...box.map(r => r.left));
+              if (!phone) { const a = frs.R(document.querySelector('.secdn svg')); if (bot > a.top) return 'the content runs ' + Math.round(bot - a.top) + ' px into the arrow';
+                if (up) { const d = [...document.querySelectorAll('.board nav a > span:first-child')].filter(e => frs.see(e)).map(e => frs.R(e).right); if (d.length && Math.max(...d) > left + 1) return 'the section dots stand on the content'; } }
+              if (duo && right > innerWidth - 84) return "the content runs into the clock column (right edge at " + Math.round(right) + ')';
+              const src = S.querySelector('[data-name="Income source"]'); if (src && !(phone && up)) { const r = document.createRange(); r.selectNodeContents(src); if (r.getBoundingClientRect().height > 22) return 'the source line takes two lines'; }
+              const bar = S.querySelector('[data-name="Income chart"] > button > span'); if (bar && frs.R(bar).width < 2.5) return 'a salary bar is ' + frs.R(bar).width.toFixed(1) + ' px wide'; return null; }""", [sid, w == 859, h > w, phone])
+            if m: return f'{m} ({sec}, side bar {rail})'
+
+
+@guard('desktop')
+def recruit_salary_ages_take_more_columns_as_the_screen_widens(page):
+    """2026-12-29: the ages stood in one column at 3440 wide and in four at 3840. They go 1, 2, 3, 4; and a window made wider keeps its section
+    marked in the section menu."""
+    got = []; frs_open(page, '#us-salaries-by-age')
+    for w, h in ((1920, 1080), (2560, 1080), (3440, 1440), (3840, 1080)):
+        page.set_viewport_size({'width': w, 'height': h}); page.wait_for_timeout(4200); got.append(page.evaluate("""() => { const L = [...document.querySelectorAll('[data-name="Income rows"] button')].map(e => Math.round(e.getBoundingClientRect().left)); return new Set(L).size; }"""))
+        on, lit, top = page.evaluate(FRS_WHERE)
+        if on != 'sec-us-annual-salaries' or lit != on: return f'at {w} wide the section menu marks {lit or "nothing"} on {on}'
+    return None if got == [1, 2, 3, 4] else f'columns of ages at 1920, 2560, 3440, 3840: {got}'
+
+
+@guard('ipad iphone')
+def recruit_light_look_switches_in_one_go(page):
+    """2026-12-29, Light: the page names jumped to white while the background was still light, a page opened light through a grey dip of its dark
+    footage, and the Smart Hub, Smart Plug and MyQ Garage pictures had a white ring or dark edge lines made for the dark page."""
+    frs_open(page, '#products', 'light')
+    for k, q in (('shp2', 'img.pk'), ('plug', 'img.cp'), ('garage', 'img.cp')):
+        c = page.evaluate("([k, q]) => getComputedStyle(document.querySelector('.frpt[data-pk=\"' + k + '\"] ' + q)).content", [k, q])
+        if 'a_lt_' not in c: return f'the {k} tile shows its dark-page picture in Light'
+    m = page.evaluate("""() => { const g = (e, q) => getComputedStyle(e, q), ms = t => t.split(',').map(x => parseFloat(x) * (/ms/.test(x) ? 1 : 1000)); const veil = Math.max(...ms(g(document.querySelector('.pbsec[data-sid="sec-products"]'), '::after').transitionDuration));
+      for (const e of document.querySelectorAll('.board [data-name="Header"] p.hot, #phdr .ph-p')) { if (!frs.see(e)) continue; const c = g(e), P = c.transitionProperty.split(',').map(x => x.trim()), i = P.indexOf('color'); if (i < 0) return 'the page names change colour at once, before the background';
+        const D = ms(c.transitionDuration), W = ms(c.transitionDelay), a = W[i % W.length], z = a + D[i % D.length]; if (a < veil * .2 || z > veil) return 'the page names change colour from ' + a + ' to ' + z + ' ms, the background over ' + veil; }
+      return null; }""")
+    if m: return m
+    lo = page.evaluate("""() => new Promise(done => { let lo = 1; const t0 = performance.now(); location.hash = 'us-salaries-by-age'; const f = () => { const L = [...document.querySelectorAll('.layer')].find(l => l.querySelector('#sec-us-annual-salaries') && !l.classList.contains('fr-prep')), v = L && L.querySelector('.pbsec.on[data-sid="sec-us-annual-salaries"]');
+        if (v) lo = Math.min(lo, +getComputedStyle(v, '::after').opacity); if (performance.now() - t0 < 4500) requestAnimationFrame(f); else done(lo); }; f(); })""")
+    return None if lo > .95 else 'US salaries by age opens on its dark footage and fades to light'
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
