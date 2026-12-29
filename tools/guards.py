@@ -2549,8 +2549,8 @@ def birdseye_button_stays_centred_under_the_section_menu(page):
         if (a && p && a.classList.contains('on') && +getComputedStyle(a).opacity > .05) { const A = a.firstChild.getBoundingClientRect(), P = p.getBoundingClientRect();
           let mv = false; try { mv = p.getAnimations().some(x => x.animationName === 'railIn' && x.playState === 'running'); } catch (e) {}
           if (!mv && P.height > P.width) __ftS.push(+((A.left + A.width / 2) - (P.left + P.width / 2)).toFixed(1));
-          /* (2026-12-29: upright the menu is a footer pill; the button stands on the row above it, level with All Products and left of it) */
-          else if (!mv && P.height) { const Q = document.getElementById('prodBtn').getBoundingClientRect(); __ftS.push(+((A.top + A.height / 2) - (Q.top + Q.height / 2) + (A.right > Q.left ? 99 : 0) + (A.bottom > P.top ? 99 : 0)).toFixed(1)); } }
+          /* (2026-12-29: upright the menu is a footer pill; the button stands on the row above it, level with All Products and just left of it; its few px of rise while it fades in are its own) */
+          else if (!mv && P.height) { const Q = document.getElementById('prodBtn').getBoundingClientRect(); const own = new DOMMatrix(getComputedStyle(a).transform === 'none' ? '' : getComputedStyle(a).transform).f * Q.width / document.getElementById('prodBtn').offsetWidth, gap = Q.left - A.right; __ftS.push(+((A.top - own + A.height / 2) - (Q.top + Q.height / 2) + (gap < 6 || gap > 24 ? 99 : 0) + (A.bottom > P.top ? 99 : 0)).toFixed(1)); } }
         if (performance.now() - t0 < ms) requestAnimationFrame(f); }; requestAnimationFrame(f); }"""
     pitch(page, 'home', 3500)
     page.evaluate(SAMPLE, 5000); page.evaluate("() => { location.hash = '#go=ocp'; }"); page.wait_for_timeout(5300)
