@@ -38,9 +38,9 @@ WORK = Path(os.environ.get('SHPC_HUB_WORK') or Path.home() / '.shp-hub')   # the
 OWNER = WORK / 'owner'   # plans, decisions and their news: never a file of the artifact. They go in its database under owner/ (only Ethan reads it)
 OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
-BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'), ('claude/home-day-night-2', 'New 3D Home'), ('claude/project-thread-jqh2lv', 'New icons'), ('claude/smart-actions-highlights', 'Fast Pitch Works With'), ('claude/project-thread-hmed8m', 'Wider product tiles'), ('claude/specs-3d-view', 'Specs in 3D'))   # shown in the demo before they are live
+BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'), ('claude/home-day-night-2', 'New 3D Home'), ('claude/smart-actions-highlights', 'Fast Pitch Works With'), ('claude/project-thread-hmed8m', 'Wider product tiles'), ('claude/specs-3d-view', 'Specs in 3D'))   # shown in the demo before they are live
 SAY = {'claude/project-thread-jqh2lv': 'In Fast Pitch, the Overview button in each product\u2019s section menu shows that product instead of one shared icon. Approved, and waiting for its turn to go live.', '43b1d87e': 'Waiting for Ethan\u2019s look. Stone and vertical walnut on the outside, a day and night switch at the bottom right with menus that read clearly by day, closer Smart Hub screens, and a loading fix. The sunset and sunrise are not in it yet.', 'a302afa5': 'Waiting for Ethan\u2019s look. The Motion Sensor, Firefighter, myQ, Indoor Camera, Key Fob and Panic Pendant, corrected from the real pictures. The new shapes are in Specs too, except myQ, which has no 3D there.', 'claude/specs-3d-view': 'Every product turns as you go between Hardware and Specs, like the Smart Hub. On iPads and computers it is live 3D and you can drag it; iPhones and the Duo play a short ready-made turn to save memory. See inside is out for now.', 'claude/project-thread-42zz2x': 'Ready to look at: the Indoor, Outdoor and Doorbell cameras, Spotlight Pro, the Smart Lock, and every room of the house.'}   # what to say about a branch, in place of its own notes
-PIN = {'claude/home-day-night-2': 'af98435a', 'claude/project-thread-42zz2x': '4f21e822', 'claude/project-thread-jqh2lv': '5598f063', 'claude/smart-actions-highlights': '1381b5f7', 'claude/project-thread-hmed8m': '35639dcc', 'claude/specs-3d-view': '46264336'}   # a branch shown only up to this commit: what came after is not ready to look at
+PIN = {'claude/home-day-night-2': 'af98435a', 'claude/project-thread-42zz2x': '4f21e822', 'claude/smart-actions-highlights': '1381b5f7', 'claude/project-thread-hmed8m': '35639dcc', 'claude/specs-3d-view': '46264336'}   # a branch shown only up to this commit: what came after is not ready to look at
 # a branch that is only on this Mac so far, and the commit of another shown branch it stands on (its own work is what comes after that)
 LOCAL = {'claude/home-day-night-2': '4f21e822'}
 # a version number on a line both sides changed: the demo's copy takes the branch's number for the merge, and its own again after it
@@ -309,7 +309,7 @@ def build_next(live, warn):
             if c != git('rev-parse', ref): warn.append('%s has newer work that is not shown (PIN %s)' % (p['head']['ref'], c[:8]))
             ref = c
         base = git('merge-base', live, ref); fs = real_files(base, ref); ar = areas(fs)
-        item = {'pr': p['number'], 't': TITLE.get(p['number']) or tidy(p['title']), 's': what_changed(p.get('body')), 'd': p['updated_at'][:10], 'a': ar, 'draft': p['draft'], 'shown': False}; place(item, p.get('body'))
+        item = {'pr': p['number'], 't': TITLE.get(p['number']) or tidy(p['title']), 's': what_changed(p.get('body')), 'd': p['updated_at'][:10], 'a': ar, 'draft': p['draft'], 'h': p['head']['sha'][:8], 'shown': False}; place(item, p.get('body'))
         if p['number'] in GOES: item['go'] = GOES[p['number']]
         out.append(item)
         if not ar:
@@ -328,6 +328,22 @@ def build_next(live, warn):
         if ver(live) + ' preview' not in s: sys.exit('hub: could not mark the Not published version as a preview')
         f.write_text(s)
     return d, kept + out, refs
+
+
+def points(todo, warn):
+    """the Not published page's list: one entry per thing that can go live by itself (tools/hub/launch.json), each with its parts"""
+    left = {str(u.get('pr') or u['c']): u for u in todo if not u.get('kept')}; out = []
+    for q in json.load(open(SRC / 'launch.json'))['points']:
+        u = [left.pop(str(k)) for k in q['of'] if str(k) in left]
+        if not u and q['st'] != 'live': warn.append('launch.json: %s is not on the list any more (live? then st = live and its version)' % q['id']); continue
+        if q['st'] == 'ask' and not all(x['shown'] for x in u): raise SystemExit('hub: %s can be pushed but is not in the demo' % q['id'])
+        x = {k: v for k, v in q.items() if k != 'of'}
+        if u: x.update(s=q.get('s') or u[0]['s'], d=max(i['d'] for i in u), a=sorted({a for i in u for a in i['a']}), parts=[i['t'] for i in u] if len(u) > 1 else [])
+        out.append(x)
+    for k, u in left.items():   # (not sorted into launch.json yet)
+        if not u['a']: continue
+        out.append({'id': ('pr' if u.get('pr') else 'c') + k, 'c': u.get('c') or u.get('h', ''), 'st': 'ask' if u['shown'] else 'hold', 't': u['t'], 's': u['s'], 'd': u['d'], 'a': u['a'], 'parts': [], **({} if u['shown'] else {'why': u['why']})}); warn.append('launch.json has no entry for ' + k)
+    return out
 
 
 # ---- tasks a commit finished -------------------------------------------------------------------------------------------------------
@@ -735,7 +751,7 @@ def page():
     """tools/hub/ -> the artifact's root (index.html, hub/...)."""
     (OUT / 'hub').mkdir(parents=True, exist_ok=True)
     for f in files(SRC):
-        if f.endswith(('handoffs.json', 'log.json', 'news.json', 'decisions.json', 'team.json', 'store.json')): continue
+        if f.endswith(('handoffs.json', 'log.json', 'news.json', 'decisions.json', 'team.json', 'store.json', 'launch.json')): continue
         t = OUT / ('index.html' if f == 'index.html' else 'hub/' + f); t.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(SRC / f, t)
     priv = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')) / 'shp-hub-private'
     if priv.is_dir():
@@ -792,7 +808,7 @@ def main():
         'live': {'v': ver(live), 'c': live[:8], 'd': git('log', '-1', '--format=%cs', live), 'on': on},
         'next': {'n': sum(i['shown'] for i in todo), 'has': count['next'] > 0},
         'given': {'v': ver(given), 'c': given[:8], 'd': base['made'], 'history': hand, 'left': left},
-        'unreleased': todo,
+        'unreleased': todo, 'points': points(todo, warn),
         'since': history(given, live),
         'files': {k: [l.split('\t', 1)[1] for l in names if l[0] == c] for k, c in (('added', 'A'), ('changed', 'M'), ('deleted', 'D'))},
         'missing': missing(tl, al),

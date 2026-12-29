@@ -2,6 +2,12 @@
  "about": "What changed in the hub itself, newest first: d, p = the page it is on, t, s. The build stops if the hub's page changed and nothing was added here. What changed in the app is added by the build (news.json).",
  "log": [
   {
+   "p": "changes",
+   "d": "2026-12-29",
+   "t": "Push to GitHub, one change at a time",
+   "s": "Every change that is ready has a button. Press it when you want that change live, and press again to take it back. Each one shows whether it is waiting for you, in line or not ready yet."
+  },
+  {
    "p": "demo",
    "d": "2026-12-29",
    "t": "The 3D Home keeps its full quality",

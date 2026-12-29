@@ -2,6 +2,34 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "01ec146d4632",
+   "d": "2026-12-29",
+   "p": "package",
+   "t": "1 more change to send",
+   "s": "Each product's Overview icon is the product itself."
+  },
+  {
+   "k": "c7ba3b30cbfc",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "1 change published, now v12.29.4",
+   "s": "Each product's Overview icon is the product itself."
+  },
+  {
+   "k": "06a005762566",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "The GitHub link is now v12.29.4",
+   "s": "The version here moved with it."
+  },
+  {
+   "k": "ec9e3b085035",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "Push to GitHub, one change at a time",
+   "s": "Every change that is ready has a button. Press it when you want that change live, and press again to take it back. Each one shows whether it is waiting for you, in line or not ready yet."
+  },
+  {
    "k": "8f2b3a1ed78e",
    "d": "2026-12-29",
    "p": "package",
@@ -459,14 +487,6 @@
    "s": "Delete the two old artifacts?; A light look for Fast Pitch and Fast Recruit?; Send a sharp photo of a rep knocking on a door."
   },
   {
-   "k": "d3d17ebe5ea5",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "A tap on a What’s new item takes you there",
-   "s": "It opens the exact spot and puts a green outline around it for 3 seconds. On every page.",
-   "at": "el=#dnew"
-  },
-  {
    "k": "ed9dacbea930",
    "d": "2026-12-28",
    "p": "about",
@@ -566,25 +586,10 @@
    "at": "part=rec;el=[data-part=rec]"
   },
   {
-   "k": "3ade27450f02",
-   "d": "2026-12-28",
-   "p": "changes",
-   "t": "Unreleased pages stay in Not published",
-   "s": "Seven Fast Recruit sections, three Dashboard widgets, the Activity tab and the Privacy Policy link came off the GitHub link. They are kept here and listed as unreleased.",
-   "at": "txt=Unreleased pages"
-  },
-  {
    "k": "fc73c894e5ff",
    "d": "2026-12-28",
    "p": "package",
    "t": "1 more change to send",
-   "s": "Take unreleased and placeholder pages off the live app."
-  },
-  {
-   "k": "08d627d32a34",
-   "d": "2026-12-28",
-   "p": "changes",
-   "t": "1 change published, now v12.28.5",
    "s": "Take unreleased and placeholder pages off the live app."
   },
   {
@@ -710,7 +715,7 @@
  ],
  "state": {
   "sent": 6,
-  "live": "12.29.3",
+  "live": "12.29.4",
   "given": "95299c31",
   "shown": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -727,7 +732,6 @@
    "4f21e822": "3D Home: the cameras always keep their new look",
    "a302afa5": "3D Home: six products shaped like the real ones",
    "43b1d87e": "3D Home: day and night, and a new outside",
-   "206bef60": "Overview icon is the product itself",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
    "6c734f91": "Works With: Smart Actions on every product, behind its own green button",
    "1381b5f7": "Works With: the tiles stay still when you pick another product",
@@ -750,7 +754,6 @@
    "4f21e822": "3D Home: the cameras always keep their new look",
    "a302afa5": "3D Home: six products shaped like the real ones",
    "43b1d87e": "3D Home: day and night, and a new outside",
-   "206bef60": "Overview icon is the product itself",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
    "6c734f91": "Works With: Smart Actions on every product, behind its own green button",
    "1381b5f7": "Works With: the tiles stay still when you pick another product",
@@ -765,6 +768,7 @@
    "503": "3D Home loading no longer freezes the app's buttons; recorder notes a load in progress"
   },
   "since": [
+   "9cb662b7",
    "7dda5b99",
    "f3d83529",
    "d25dac6c",
@@ -976,8 +980,9 @@
    "Other files",
    "Page feedback"
   ],
-  "page": "964164fa892a",
+  "page": "c532ddb6117b",
   "log": [
+   "ec9e3b085035",
    "ac29d91e9f1f",
    "6fc8c337718f",
    "da9a74da012b",
