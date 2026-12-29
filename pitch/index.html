@@ -3984,6 +3984,7 @@ function hmGeo(){ const R=document.documentElement, st=$('#stage'), b=$('#bar'),
   if(fit){ const sc=+st.style.getPropertyValue('--sc')||1, y0=st.getBoundingClientRect().top, K=R.classList.contains('shp-duo-in')?1.4:1;   /* (K: the Duo's bigger menus, #bar.home --hmk) */
     T=Math.max(20,Math.round((hmRow().bottom-y0)/sc+14)); B=Math.min(bt,Math.round(SHv-12-44*K-12)); }   /* under the top row; above the category menu (12 from the bottom, 44 tall) */
   if(R.classList.contains('ipp')&&R.classList.contains('shp-duo-in')){ const x=$('#homeX'); if(x&&x.offsetHeight) B=Math.min(B,Math.round((b.offsetTop+x.offsetTop+x.offsetHeight)-x.offsetHeight*1.4-22)); }   /* (upright Duo: its 1.4x footer pill stood over the last row) */
+  if(!fit&&R.matches('.sz:not(.pp):not(.shp-duo-in)')&&!st.classList.contains('phl')){ const x=$('#homeX'); if(x&&x.offsetHeight) B=Math.min(B,b.offsetTop+x.offsetTop-10); }   /* (a small iPad: About | Videos | Yard Sign is as tall as its words need) */
   window.HMT=T; window.HMB=B; if(st){ st.style.setProperty('--hmT',T+'px'); st.style.setProperty('--hmB',B+'px'); } }
 function allGrid(Wt,lp=0){ hmGeo(); { const q=window.szGrid&&szGrid(Wt,lp); document.documentElement.classList.toggle('szr',!!q); if(q) return tileClose(q,14); } const G=14, X0=20.6+lp, cf=lp?1.12:1,   /* lp: an iPhone held sideways keeps the tiles clear of the camera cutout; its first column (three small sensor tiles across) is a little wider, so their names fit */
    Y0=window.HMT, Y1=window.HMB, top=Math.round((Y1-Y0)*0.40), cw=(Wt-2*G-2*lp)/(2+cf), c1=cw*cf, cx=[X0,X0+c1+G,X0+c1+cw+2*G], half=(cw-G)/2, y2=Y0+top+G, rest=Y1-y2, P={};
@@ -4007,7 +4008,8 @@ window.tileClose=tileClose;
 /* the home tiles in full rows, the same products in the same order: iPhone and closed Duo sideways (the small tiles got too small three across
    under a wide camera) and monitors (more columns, fewer rows). Null: the iPad's own grid above */
 function szGrid(Wt,lp){ const st=$('#stage'), phl=st.classList.contains('phl'), wide=document.documentElement.classList.contains('wide'); if(!phl&&!wide) return null;
-  const G=14, X0=20.6+lp, W=Wt-2*lp, Y0=window.HMT, Y1=window.HMB-(phl?8:0), H=Y1-Y0, sm=['motion','glass','window','water','smokeco','fire','pendant','fob','chime','keypad','app','lock','garage','therm','plug'], big=[['ocp',2],['dbcp',1],['icp',1],['ocspot',2],['shp2',2]];
+  const gp=1/(+st.style.getPropertyValue('--sc')||1), F=Math.max(62,35*gp), up=8+F/2-31+Math.max(0,F/2+3*gp-37);   /* (the sideways phone's footer row: --phF / --phL, sz/sz.css) */
+  const G=14, X0=20.6+lp, W=Wt-2*lp, Y0=window.HMT, Y1=window.HMB-(phl?up:0), H=Y1-Y0, sm=['motion','glass','window','water','smokeco','fire','pendant','fob','chime','keypad','app','lock','garage','therm','plug'], big=[['ocp',2],['dbcp',1],['icp',1],['ocspot',2],['shp2',2]];
   const cut=(top,s,n,f)=>{ const R=[[top,f]]; for(let i=0;i<s.length;i+=n) R.push([s.slice(i,i+n).map(k=>[k,1]),1]); const u=(H-(R.length-1)*G)/R.reduce((a,r)=>a+r[1],0), P={}; let y=Y0, w0=0;
     R.forEach(([r,q])=>{ const c=r.reduce((a,t)=>a+t[1],0), cw=(W-(c-1)*G)/c; let x=X0; r.forEach(([k,m])=>{ const w=m*cw+(m-1)*G; P[k]=[x,y,w,u*q]; x+=w+G; }); if(r.length===n) w0=cw/u; y+=u*q+G; });
     return [Math.abs(Math.log(w0/1.1)),P]; };
