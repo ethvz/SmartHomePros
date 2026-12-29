@@ -196,7 +196,7 @@ html.ipp #p-hub #hbScroll .hbnew .th span{font-size:19px}
 html.ipp #p-hub #hbScroll .hbnew .ft{gap:16px;margin-bottom:22px}
 html.ipp #p-hub #hbScroll .hbnew .ft img{width:36px;height:36px}
 html.ipp #p-hub #hbScroll .hbnew .ft b{font-size:19px}
-html.ipp #p-hub #hbScroll .hb3pill{top:auto!important;bottom:calc(var(--ipBot) + 40px)!important}
+html.ipp #p-hub #hbScroll .hb3pill{top:auto!important;bottom:calc(var(--ipBot) + 4px)!important}
 html.ipp #p-hub #hbOut .hbfoot{left:var(--ipL)!important;right:var(--ipR)}
 /* hero: the whole Hub in view (the landscape video at near its landscape size) over a soft copy of its wall; title on top */
 html.ipp #hbScroll [data-t=hero]{background:#000}   /* (black like the layer over it: brown showed as a band down the right side; nightly design sweep 2026-12-24) */
@@ -232,7 +232,7 @@ html.ipp #p-hub #hbScroll :is(#hbX,#hbCmp) .hbt{row-gap:8px!important}
 html.ipp #p-hub #hbScroll :is(#hbX,#hbCmp) .hbt .rl{font-size:17px!important}
 html.ipp #p-hub #hbScroll :is(#hbX,#hbCmp) .hbt .c{font-size:15px!important;min-height:44px!important}
 html.ipp #p-hub #hbScroll :is(#hbX,#hbCmp) .hbt .hd{font-size:16px}
-html.ipp #p-hub #hbScroll #hbHist .hbt .c{min-height:40px!important}
+html.ipp #p-hub #hbScroll #hbHist .hbt .c{min-height:32px!important}
 /* garage tip: stays at full size (ipp/prodA.js anchors it on the artwork) */
 html.ipp #prScroll .psec>.tip{z-index:7}
 /* Which smoke: on shorter iPads the cards drop the long description so the bullets and button keep clear */

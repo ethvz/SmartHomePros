@@ -78,7 +78,7 @@ html.pp #stage #bar:not(.home) #barRight.pnav.pph.ico{justify-content:flex-start
 /* the fade sits on the row inside the pill, not on the pill: the row is masked at each end where more tabs hide and the pill is drawn
    under it by #pnBack (pitch/index.html, script pnFade; Dec 13: the old sticky strips were too thin to read as a fade and drew a line mid-row) */
 html.pp #barRight.pnav.pph.ico::-webkit-scrollbar{display:none}
-html.pp #bar:not(.home) #barRight.pnav.pph.ico .bbtn{flex:0 0 auto!important;width:auto!important;min-width:64px;padding:0 var(--ppBP,11px)!important}   /* --ppBP: shell.js sizes the gaps so the tab at the right edge is cut in half */
+html.pp #bar:not(.home) #barRight.pnav.pph.ico .bbtn{flex:0 0 auto!important;width:auto!important;min-width:var(--ppBM,64px);padding:0 var(--ppBP,11px)!important}   /* --ppBP: shell.js sizes the gaps so the tab at the right edge is cut in half */
 html.pp #stage #bar:not(.home) #barRight.pnav.pph.ico .bbtn span{display:block;font-size:15px!important;line-height:1;letter-spacing:0!important;white-space:nowrap}
 html.pp #bar:not(.home) #barRight.pnav.pph.idle{opacity:1}
 /* the vertical rail that stays (Yard Sign's 2 buttons, next to the centred About/Videos/Yard Sign pill): lower right, just above the footer */

@@ -244,11 +244,14 @@
 
   /* ---------- Command K ---------- */
   var pal = null, IX = null, ixP = null, res = [], sel = 0, back = null;
+  addEventListener('shp:cc', function () { ixP = null; });   /* (the teams arrived or changed: read again at the next search) */
   function index() {
     if (ixP) return ixP; var j = function (u) { return fetch(K.home + u).then(function (r) { return r.json(); }).catch(function () { return {}; }); };
-    return ixP = Promise.all([j('connect/search.json?v=1'), j('connect/contacts.json')]).then(function (r) {
-      IX = (r[0].items || []).map(function (i) { return { t: i.t, s: (i.p ? i.p + ' \u00b7 ' : '') + i.g, go: i.go, x: i.x || '', ic: i.g === 'Fast Recruit' ? 'recruit' : 'pitch' }; });
-      (r[1].contacts || []).forEach(function (c) { IX.push({ t: c.name, s: [].concat(c.call || [], c.text || [])[0] || 'Contact', go: 'shp:calls', x: c.about || '', con: 1 }); }); });
+    return ixP = j('connect/search.json?v=3').then(function (r) {
+      IX = (r.items || []).map(function (i) { return { t: i.t, s: (i.p ? i.p + ' \u00b7 ' : '') + i.g, go: i.go, x: i.x || '', ic: i.g === 'Fast Recruit' ? 'recruit' : 'pitch' }; });
+      /* corporate teams: the account's list, kept on this device (shpd_cc, connect/contacts.js) */
+      try { (JSON.parse(localStorage.getItem('shpd_cc') || '[]') || []).forEach(function (r) { var c = r && r.data; if (!c || !c.n || c.x || r.del || r.hidden) return;
+        IX.push({ t: c.n, s: [].concat(c.c || [], c.t || [])[0] || 'Contact', go: 'shp:calls', x: c.d || '', con: 1 }); }); } catch (e) {} });
   }
   function base() { var l = mains().map(function (k, i) { var a = mainInfo(k); return { t: a.n, s: a.ext ? 'Opens in a new window' : '', main: k, svg: a.ic, key: String(i + 1), b: 30 }; });
     tools().forEach(function (t) { l.push({ t: t.n, s: t.x, tool: t.k, svg: t.ic, b: 20 }); });

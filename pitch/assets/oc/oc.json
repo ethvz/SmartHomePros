@@ -27,7 +27,7 @@
        "Optimized vertical view avoids wasted sky and preserves detail."
       ]
      ],
-     "foot": "Image quality has a direct inverse relationship with FOV– the wider the FOV, the lower the overall image quality. This is because a wider FOV has more space for the pixels to coverage, resulting in fewer pixels per square inch of an image. Remember, number of pixels in an image is directly related to resolution, which is one component of image quality. More pixels per square inch of an image = better detail in the square inch of the image.",
+     "foot": "Image quality has a direct inverse relationship with FOV: the wider the FOV, the lower the overall image quality. This is because a wider FOV has more space for the pixels to cover, resulting in fewer pixels per square inch of an image. Remember, number of pixels in an image is directly related to resolution, which is one component of image quality. More pixels per square inch of an image = better detail in the square inch of the image.",
      "footTitle": "More about FOV",
      "note": null,
      "ref": null,
@@ -59,7 +59,7 @@
        "You see how it started—not just what set it off."
       ]
      ],
-     "foot": "When our camera detects and records an event, we include footage in the clip from 8-10 second before the initial detection to ensure you have as much context as possible on what happened leading up to the event.",
+     "foot": "When our camera detects and records an event, we include footage in the clip from 8-10 seconds before the initial detection to ensure you have as much context as possible on what happened leading up to the event.",
      "footTitle": "What is pre-roll",
      "note": "The images to the left are the first frames of each of the videos with detection sensitivity set to medium on both devices, and no detection zone specified.",
      "ref": null,
@@ -149,7 +149,7 @@
      ],
      "foot": "There's a big difference between images meant for aesthetics and those meant for security. Aesthetic photos—like art on your wall—are edited to look bright and vibrant.\n\nSecurity images, however, need to be true-to-life, including accurate color. While these colors may look duller, they help you distinguish critical details—like whether a shirt was purple or blue—when reporting an incident.",
      "footTitle": "More about true-to-life color",
-     "note": "Iphone fidelity for comparison",
+     "note": "iPhone fidelity for comparison",
      "ref": "oc_arloe_ref.webp",
      "pages": [
       {
@@ -320,7 +320,7 @@
        "Optimized vertical view avoids wasted sky and preserves detail."
       ]
      ],
-     "foot": "Image quality has a direct inverse relationship with FOV– the wider the FOV, the lower the overall image quality. This is because a wider FOV has more space for the pixels to coverage, resulting in fewer pixels per square inch of an image. Remember, number of pixels in an image is directly related to resolution, which is one component of image quality. More pixels per square inch of an image = better detail in the square inch of the image.",
+     "foot": "Image quality has a direct inverse relationship with FOV: the wider the FOV, the lower the overall image quality. This is because a wider FOV has more space for the pixels to cover, resulting in fewer pixels per square inch of an image. Remember, number of pixels in an image is directly related to resolution, which is one component of image quality. More pixels per square inch of an image = better detail in the square inch of the image.",
      "footTitle": "More about FOV",
      "note": null,
      "ref": null,
@@ -352,7 +352,7 @@
        "You see how it started—not just what set it off. In this case, that’s the difference between capturing a license plate or not."
       ]
      ],
-     "foot": "When our camera detects and records an event, we include footage in the clip from 8-10 second before the initial detection to ensure you have as much context as possible on what happened leading up to the event.",
+     "foot": "When our camera detects and records an event, we include footage in the clip from 8-10 seconds before the initial detection to ensure you have as much context as possible on what happened leading up to the event.",
      "footTitle": "What is pre-roll",
      "note": "These images are the first frames of each of the videos with detection sensitivity set to medium on both devices, and no detection zone specified.\n\n*This scene was re-created twice, and the Arlo detection was consistent both times.",
      "ref": null,
@@ -585,7 +585,7 @@
        "You see how it started—not just what set it off. In this case, that’s the difference between capturing a license plate or not."
       ]
      ],
-     "foot": "When our camera detects and records an event, we include footage in the clip from 8-10 second before the initial detection to ensure you have as much context as possible on what happened leading up to the event.",
+     "foot": "When our camera detects and records an event, we include footage in the clip from 8-10 seconds before the initial detection to ensure you have as much context as possible on what happened leading up to the event.",
      "footTitle": "What is pre-roll",
      "note": null,
      "ref": null,
@@ -818,7 +818,7 @@
        "Optimized vertical view avoids wasted sky and preserves detail."
       ]
      ],
-     "foot": "Image quality has a direct inverse relationship with FOV– the wider the FOV, the lower the overall image quality. This is because a wider FOV has more space for the pixels to coverage, resulting in fewer pixels per square inch of an image. Remember, number of pixels in an image is directly related to resolution, which is one component of image quality. More pixels per square inch of an image = better detail in the square inch of the image.",
+     "foot": "Image quality has a direct inverse relationship with FOV: the wider the FOV, the lower the overall image quality. This is because a wider FOV has more space for the pixels to cover, resulting in fewer pixels per square inch of an image. Remember, number of pixels in an image is directly related to resolution, which is one component of image quality. More pixels per square inch of an image = better detail in the square inch of the image.",
      "footTitle": "More about FOV",
      "note": null,
      "ref": null,
@@ -850,7 +850,7 @@
        "You see how it started—not just what set it off."
       ]
      ],
-     "foot": "When our camera detects and records an event, we include footage in the clip from 8-10 second before the initial detection to ensure you have as much context as possible on what happened leading up to the event.",
+     "foot": "When our camera detects and records an event, we include footage in the clip from 8-10 seconds before the initial detection to ensure you have as much context as possible on what happened leading up to the event.",
      "footTitle": "What is pre-roll",
      "note": null,
      "ref": null,
@@ -1256,7 +1256,7 @@
        "You see how it started—not just what set it off."
       ]
      ],
-     "foot": "When our camera detects and records an event, we include footage in the clip from 8-10 second before the initial detection to ensure you have as much context as possible on what happened leading up to the event.",
+     "foot": "When our camera detects and records an event, we include footage in the clip from 8-10 seconds before the initial detection to ensure you have as much context as possible on what happened leading up to the event.",
      "footTitle": "What is pre-roll",
      "note": null,
      "ref": null,
@@ -1457,7 +1457,7 @@
        "Optimized vertical view avoids wasted sky and preserves detail."
       ]
      ],
-     "foot": "Image quality has a direct inverse relationship with FOV– the wider the FOV, the lower the overall image quality. This is because a wider FOV has more space for the pixels to coverage, resulting in fewer pixels per square inch of an image. Remember, number of pixels in an image is directly related to resolution, which is one component of image quality. More pixels per square inch of an image = better detail in the square inch of the image.",
+     "foot": "Image quality has a direct inverse relationship with FOV: the wider the FOV, the lower the overall image quality. This is because a wider FOV has more space for the pixels to cover, resulting in fewer pixels per square inch of an image. Remember, number of pixels in an image is directly related to resolution, which is one component of image quality. More pixels per square inch of an image = better detail in the square inch of the image.",
      "footTitle": "More about FOV",
      "note": null,
      "ref": null,
@@ -1489,7 +1489,7 @@
        "You see how it started—not just what set it off. In this case, that’s the difference between capturing a license plate or not."
       ]
      ],
-     "foot": "When our camera detects and records an event, we include footage in the clip from 8-10 second before the initial detection to ensure you have as much context as possible on what happened leading up to the event.",
+     "foot": "When our camera detects and records an event, we include footage in the clip from 8-10 seconds before the initial detection to ensure you have as much context as possible on what happened leading up to the event.",
      "footTitle": "What is pre-roll",
      "note": null,
      "ref": null,
@@ -1722,7 +1722,7 @@
        "Delivers wider FOV and strong detail through high-performance components and tuning."
       ]
      ],
-     "foot": "Image quality has a direct inverse relationship with FOV– the wider the FOV, the lower the overall image quality. This is because a wider FOV has more space for the pixels to coverage, resulting in fewer pixels per square inch of an image. Remember, number of pixels in an image is directly related to resolution, which is one component of image quality. More pixels per square inch of an image = better detail in the square inch of the image.",
+     "foot": "Image quality has a direct inverse relationship with FOV: the wider the FOV, the lower the overall image quality. This is because a wider FOV has more space for the pixels to cover, resulting in fewer pixels per square inch of an image. Remember, number of pixels in an image is directly related to resolution, which is one component of image quality. More pixels per square inch of an image = better detail in the square inch of the image.",
      "footTitle": "More about FOV",
      "note": null,
      "ref": null,
