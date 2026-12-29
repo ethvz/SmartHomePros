@@ -5271,6 +5271,19 @@ def older_ipads_can_read_every_script(page):
     return None if page.evaluate("() => { const b = document.querySelector('.srch'); return !!b && !!b.querySelector('.sr-r') && /military/i.test(b.innerText); }") else 'Search no longer answers a question'
 
 
+@guard('iphone-landscape')
+def a_section_that_grows_late_keeps_the_open_one_in_place(page):
+    """2026-12-28: a link to Firefighter's Works With or FAQs stood 79 px (47 on screen) off its spot on a sideways iPhone: its Specs section
+    grew right after the page had jumped, and Safari does not hold the place by itself. The open section stays at the top."""
+    for t in ('with', 'faq'):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=fire/' + t, timeout=60000); page.wait_for_timeout(4500)
+        d = page.evaluate("t => { const x = document.querySelector('#prScroll>[data-t=' + t + ']'); return Math.round(x.offsetTop - x.parentElement.scrollTop); }", t)
+        if abs(d) > 4: return f'Firefighter {t} stands {d}px off its spot'
+        page.evaluate("() => { document.querySelector('#prScroll>[data-t=specs]').style.minHeight = '900px'; }"); page.wait_for_timeout(500)
+        d = page.evaluate("t => { const x = document.querySelector('#prScroll>[data-t=' + t + ']'); return Math.round(x.offsetTop - x.parentElement.scrollTop); }", t)
+        if abs(d) > 4: return f'a section above grew and pushed Firefighter {t} {d}px away'
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
