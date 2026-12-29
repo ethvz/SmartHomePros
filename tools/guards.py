@@ -5460,6 +5460,8 @@ def dashboard_footer_pill_on_phones(page):
     b = page.evaluate(B)
     if [x[4] for x in b] != ['Dashboard', 'Fast Pitch', 'Fast Recruit', 'Contacts', 'More']: return 'the footer pill shows ' + str([x[4] for x in b])
     if any(x[2] < 44 or x[3] < 44 for x in b): return 'a button is smaller than 44: ' + str(b)
+    dim = page.evaluate("() => { const D = document.documentElement, was = D.classList.contains('lt'); D.classList.add('lt'); const c = [...document.querySelectorAll('.hfoot button')].map(b => { b.style.transition = 'none'; const v = getComputedStyle(b).color.match(/[\\d.]+/g).map(Number); return Math.max(v[0], v[1], v[2]); }); D.classList.toggle('lt', was); return Math.min(...c); }")
+    if dim < 150: return 'in the Light look the dark pill has dark words'
     bad = page.evaluate("""async () => { const a = document.querySelector('.app'), f = document.querySelector('.hfoot'); a.scrollTop = 1e6; await new Promise(r => setTimeout(r, 900));
       const t = f.getBoundingClientRect().top, e = Math.max(...[...document.querySelectorAll('.more .wg')].filter(x => x.offsetHeight).map(x => x.getBoundingClientRect().bottom)); a.scrollTop = 0;
       return e > t ? 'the last widget ends at ' + Math.round(e) + ', under the pill at ' + Math.round(t) : null; }""")
