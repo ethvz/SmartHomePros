@@ -38,7 +38,8 @@ WORK = Path(os.environ.get('SHPC_HUB_WORK') or Path.home() / '.shp-hub')   # the
 OWNER = WORK / 'owner'   # plans, decisions and their news: never a file of the artifact. They go in its database under owner/ (only Ethan reads it)
 OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
-BRANCHES = (('claude/artifact-next', 'Refinements'),)   # shown in the demo before they are live
+BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'))   # shown in the demo before they are live
+SAY = {'claude/project-thread-42zz2x': 'Ready to look at: Doorbell Camera Pro, and the great room and kitchen. In progress: Indoor Camera Pro, its last fixes are not checked yet.'}   # what to say about a branch, in place of its own notes
 # open pull requests the demo leaves out, and why
 LEAVE_OUT = {485: 'Waits for its database step. Until then its pages could come up empty here.'}
 # unreleased pages Ethan took off the GitHub link but keeps here (2026-12-28): the merge that removed them is undone in Not published.
@@ -231,7 +232,7 @@ def build_next(live, warn):
         for rec in git('log', '--reverse', '--no-merges', '--first-parent', '--format=%H%x1f%cs%x1f%s%x1f%b%x1e', '%s..%s' % (live, ref)).split('\x1e'):
             if not rec.strip(): continue
             h, day, t, body = rec.strip('\n').split('\x1f'); ar = areas(real_files(h + '^', h))
-            if ar: out.append(place({'c': h[:8], 'b': name, 't': tidy(t), 's': what_changed(re.sub(r'^[A-Z][\w-]+: .*$', '', body, flags=re.M)), 'd': day, 'a': ar, 'shown': not why, **({'why': why} if why else {})}, body))
+            if ar: out.append(place({'c': h[:8], 'b': name, 't': tidy(t), 's': SAY.get(b) or what_changed(re.sub(r'^[A-Z][\w-]+: .*$', '', body, flags=re.M)), 'd': day, 'a': ar, 'shown': not why, **({'why': why} if why else {})}, body))
     for p in sorted(prs, key=lambda p: p['number']):
         if p['head']['ref'] in dict(BRANCHES): continue
         ref = 'origin/' + p['head']['ref']
@@ -281,6 +282,7 @@ def news(data):
     h = lambda b: hashlib.sha256(b if isinstance(b, bytes) else b.encode()).hexdigest()[:12]
     today = datetime.date.today().isoformat(); was, add = led['state'], []
     def say(p, t, s=''): add.append({'k': h('%s|%s|%s|%s' % (today, p, t, s)), 'd': today, 'p': p, 't': t, 's': s})
+    lh = lambda x: h(json.dumps({k: v for k, v in x.items() if k != 'at'}, sort_keys=True))   # ('at' = where a tap leads: changing it is not news)
     names = lambda l, n=4: '; '.join(l[:n]) + ('; and %d more.' % (len(l) - n) if len(l) > n else '.')
     one = lambda n, a: '%d %s%s' % (n, a, '' if n == 1 else 's')
     T = json.load(open(SRC / 'tasks.json'))['tasks']; Q = json.load(open(SRC / 'decisions.json'))['decisions']
@@ -291,11 +293,11 @@ def news(data):
     now = {'sent': len(data['given']['history']), 'live': data['live']['v'], 'given': data['given']['c'], 'shown': {k: u['t'] for k, u in un.items() if u['shown']}, 'waiting': {k: u['t'] for k, u in un.items()},
            'since': [x['c'] for x in data['since'] if x['a']], 'tasks': {t['id']: done(t) for t in T}, 'decide': {q['id']: bool(q.get('done')) for q in Q},
            'design': h((SRC / 'design.json').read_bytes()), 'plans': plans if plans is not None else (was or {}).get('plans', {}), 'missing': [m['t'] for m in data['missing']],
-           'page': h((SRC / 'index.html').read_bytes() + (SRC / 'sync.js').read_bytes() + (SRC / 'shot.js').read_bytes()), 'log': [h(json.dumps(x, sort_keys=True)) for x in log]}
+           'page': h((SRC / 'index.html').read_bytes() + (SRC / 'sync.js').read_bytes() + (SRC / 'shot.js').read_bytes()), 'log': [lh(x) for x in log]}
     fresh = [x for x, k in zip(log, now['log']) if not was or k not in was['log']]
     if was and now['page'] != was['page'] and not fresh and not os.environ.get('HUB_NOTHING_NEW'):
         raise SystemExit("hub: tools/hub/index.html changed but tools/hub/log.json has no new line. Say what is new, or set HUB_NOTHING_NEW=1 for something nobody can see.")
-    for x in reversed(fresh): add.append({'k': h(json.dumps(x, sort_keys=True)), 'd': x['d'], 'p': x['p'], 't': x['t'], 's': x['s']})
+    for x in reversed(fresh): add.append({'k': lh(x), 'd': x['d'], 'p': x['p'], 't': x['t'], 's': x['s']})
     if was:
         title = {t['id']: t['t'] for t in T}; new = lambda k: [i for i in now[k] if i not in was[k]]
         if len(data['given']['history']) > was.get('sent', 0) and was.get('sent'): say('package', 'A handoff was added to the history', data['given']['history'][0]['t'] + '.')
@@ -329,6 +331,11 @@ def news(data):
     for x in every:   # the newest 30 of each page
         n[x['p']] += 1
         if n[x['p']] <= 30: keep.append(x)
+    to = {**{(x['p'], x['t']): x.get('at') for x in log}, **{lh(x): x.get('at') for x in log}}
+    for x in keep:
+        x.pop('at', None)
+        at = to.get(x['k']) or to.get((x['p'], x['t']))
+        if at: x['at'] = at
     f.write_text(json.dumps({'about': 'Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.', 'news': keep, 'state': now}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     for x in add: print('new on %s: %s' % (x['p'], x['t']))
     return keep
@@ -562,6 +569,10 @@ def main():
             c = app / re.sub(r'(\.\w+)$', r'.%s\1' % name, f)
             if c.exists(): c.unlink(); count[name] -= 1
         if lost: warn.append('%s: nothing points to the changed copy of %s' % (name, ', '.join(lost)))
+    for a in ('pitch', 'recruit'):   # the two versions can carry the very same pack: kept once, under the handed-over one's name
+        for x in sorted((app / a / 'packs').glob('next*.jpg')):
+            y = x.with_name('given' + x.name[4:]); pg = app / a / 'index.next.html'
+            if y.exists() and x.read_bytes() == y.read_bytes(): pg.write_text(pg.read_text(encoding='utf-8').replace('"%s"' % x.stem, '"%s"' % y.stem), encoding='utf-8'); x.unlink(); count['next'] -= 1
     page()
     names = git('diff', '--name-status', '--no-renames', given, live, '--', 'index.html', 'dock.js', 'sw.js', 'manifest.webmanifest', 'nav', 'connect', 'pitch', 'recruit', 'supabase', 'port').splitlines()
     done, started = finished(given, live, refs, warn)

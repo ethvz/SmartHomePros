@@ -2,11 +2,96 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "ba8a542f6f6c",
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "1 change done, not published",
+   "s": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory."
+  },
+  {
+   "k": "467efe80d95d",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "1 change added to Not published",
+   "s": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory."
+  },
+  {
+   "k": "e6e73a2862ad",
+   "d": "2026-12-28",
+   "p": "design",
+   "t": "The design system was updated",
+   "s": ""
+  },
+  {
+   "k": "bca3d197e74a",
+   "d": "2026-12-28",
+   "p": "decide",
+   "t": "3 questions settled",
+   "s": "Delete the two old artifacts?; A light look for Fast Pitch and Fast Recruit?; Send a sharp photo of a rep knocking on a door."
+  },
+  {
+   "k": "d3d17ebe5ea5",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "A tap on a What’s new item takes you there",
+   "s": "It opens the exact spot and puts a green outline around it for 3 seconds. On every page.",
+   "at": "el=#dnew"
+  },
+  {
+   "k": "ed9dacbea930",
+   "d": "2026-12-28",
+   "p": "about",
+   "t": "What’s new closes when you click outside it",
+   "s": "On every page. It still starts closed.",
+   "at": "el=[data-news]"
+  },
+  {
+   "k": "1b51e8c7c0f2",
+   "d": "2026-12-28",
+   "p": "about",
+   "t": "The menu’s items sit closer together",
+   "s": "The hub’s name stays in the left corner, also when the menu gets smaller.",
+   "at": "el=#nav .row"
+  },
+  {
+   "k": "5bf2dd76d4ab",
+   "d": "2026-12-28",
+   "p": "design",
+   "t": "The cover, logos and photos moved in too",
+   "s": "The last pieces of the old design system page.",
+   "at": "el=#pics"
+  },
+  {
+   "k": "545256aed3fe",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "The ultra-wide screen is now the Odyssey G9",
+   "s": "5120 × 1440 at its real 49-inch size, in place of 3440 × 1440.",
+   "at": "dev=wide;el=.dev"
+  },
+  {
+   "k": "1461587944b3",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Devices can stand close on every side",
+   "s": "The same small gap above, below and beside, and Align uses one equal gap. A name or buttons another device covers fade out and come back when you point at that device, or tap it on a touch screen.",
+   "at": "cmp;el=#tools #al"
+  },
+  {
+   "k": "59b80bf4da39",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "A screen that doesn't open says so",
+   "s": "It gets a Try again button, and the other screens carry on without it. On an iPad the demo always starts with the device drawn around the screen.",
+   "at": "el=.dev"
+  },
+  {
    "k": "1f570926fe6f",
    "d": "2026-12-28",
    "p": "demo",
    "t": "Flag and Rotate stay in reach",
-   "s": "Beside a big device they sat behind the two lists. They now sit just below them."
+   "s": "Beside a big device they sat behind the two lists. They now sit just below them.",
+   "at": "lists;el=[data-tb=flag0]"
   },
   {
    "k": "626604e9653e",
@@ -20,7 +105,8 @@
    "d": "2026-12-28",
    "p": "demo",
    "t": "iPad mini and iPad Pro 13-inch",
-   "s": "These are now the two iPads in the demo, at their real size, borders and corners. The 11-inch iPad is gone."
+   "s": "These are now the two iPads in the demo, at their real size, borders and corners. The 11-inch iPad is gone.",
+   "at": "zs=mini,pro;el=.dev"
   },
   {
    "k": "11aa4edb2aa7",
@@ -41,21 +127,24 @@
    "d": "2026-12-28",
    "p": "demo",
    "t": "Ultra-wide monitor",
-   "s": "A new screen size in the list: 3440 × 1440, drawn at the real size of a 34-inch monitor."
+   "s": "A new screen size in the list: 3440 × 1440, drawn at the real size of a 34-inch monitor.",
+   "at": "dev=wide;el=.dev"
   },
   {
    "k": "4df3d462720c",
    "d": "2026-12-28",
    "p": "demo",
    "t": "The desktop version shows on the laptop and desktop",
-   "s": "Its wide side bar stayed off inside the demo. It is now on in GitHub link and Not published, and in full screen on a computer."
+   "s": "Its wide side bar stayed off inside the demo. It is now on in GitHub link and Not published, and in full screen on a computer.",
+   "at": "v=next;dev=mac2;el=.dev"
   },
   {
    "k": "597a100659d3",
    "d": "2026-12-28",
    "p": "demo",
    "t": "Fast Recruit runs fully in the handed-over version",
-   "s": "A script in that copy had been cut short here in the hub. The files that were handed over were never affected."
+   "s": "A script in that copy had been cut short here in the hub. The files that were handed over were never affected.",
+   "at": "v=given;app=recruit;el=.dev"
   },
   {
    "k": "f9006674cedb",
@@ -90,70 +179,80 @@
    "d": "2026-12-28",
    "p": "demo",
    "t": "The demo opens with all versions side by side",
-   "s": "Every visit starts that way. On a phone it opens with one."
+   "s": "Every visit starts that way. On a phone it opens with one.",
+   "at": "cmp=v;el=.dev"
   },
   {
    "k": "6b72e1699639",
    "d": "2026-12-28",
    "p": "demo",
    "t": "Screens stand closer together, and versions can be moved too",
-   "s": "Grab the six dots, the name or the edge of a device. A faint tile shows what you would pick up. The buttons sit under each screen while you compare."
+   "s": "Grab the six dots, the name or the edge of a device. A faint tile shows what you would pick up. The buttons sit under each screen while you compare.",
+   "at": "cmp;el=.tt"
   },
   {
    "k": "4959b81458e8",
    "d": "2026-12-28",
    "p": "demo",
    "t": "One switch for the light look",
-   "s": "It changes every device at once. Only the Dashboard has a light look. Fast Pitch and Fast Recruit are always dark."
+   "s": "It changes every device at once. Only the Dashboard has a light look. Fast Pitch and Fast Recruit are always dark.",
+   "at": "el=#lt"
   },
   {
    "k": "38719506a84b",
    "d": "2026-12-28",
    "p": "about",
    "t": "The menu goes edge to edge",
-   "s": "No sideways scrolling, and on a long page it gets a little smaller instead of hiding."
+   "s": "No sideways scrolling, and on a long page it gets a little smaller instead of hiding.",
+   "at": "el=#nav .row"
   },
   {
    "k": "a292ef4e81dd",
    "d": "2026-12-28",
    "p": "about",
    "t": "Buttons change color softly when you point at them",
-   "s": "Everywhere in the hub. Nothing moves or grows."
+   "s": "Everywhere in the hub. Nothing moves or grows.",
+   "at": "el=#nav .its"
   },
   {
    "k": "c3babb9710a0",
    "d": "2026-12-28",
    "p": "team",
    "t": "A page for working together",
-   "s": "Requests, questions, a checklist to compare the company version piece by piece, and what waits for you."
+   "s": "Requests, questions, a checklist to compare the company version piece by piece, and what waits for you.",
+   "at": "el=.tabs"
   },
   {
    "k": "45f7f8e497a4",
    "d": "2026-12-28",
    "p": "tasks",
    "t": "Comments on every task and idea",
-   "s": "Open one to write or read. The newest ones also show on the Together page."
+   "s": "Open one to write or read. The newest ones also show on the Together page.",
+   "at": "part=rec;row;el=.say"
   },
   {
    "k": "86a5ab031379",
    "d": "2026-12-28",
    "p": "demo",
    "t": "What’s new lists start closed",
-   "s": "The badge on a page clears when you open the page, and the one on a list clears when you open the list. Each person has their own."
+   "s": "The badge on a page clears when you open the page, and the one on a list clears when you open the list. Each person has their own.",
+   "at": "el=#dnew"
   },
   {
    "k": "0bb175b21fc7",
    "d": "2026-12-28",
    "p": "tasks",
    "t": "Recommended is filled in",
-   "s": "What good apps usually have that this one lacks, most important first, plus new things found in the app."
+   "s": "What good apps usually have that this one lacks, most important first, plus new things found in the app.",
+   "at": "part=rec;el=[data-part=rec]"
   },
   {
    "k": "3ade27450f02",
    "d": "2026-12-28",
    "p": "changes",
    "t": "Unreleased pages stay in Not published",
-   "s": "Seven Fast Recruit sections, three Dashboard widgets, the Activity tab and the Privacy Policy link came off the GitHub link. They are kept here and listed as unreleased."
+   "s": "Seven Fast Recruit sections, three Dashboard widgets, the Activity tab and the Privacy Policy link came off the GitHub link. They are kept here and listed as unreleased.",
+   "at": "txt=Unreleased pages"
   },
   {
    "k": "fc73c894e5ff",
@@ -181,7 +280,8 @@
    "d": "2026-12-28",
    "p": "demo",
    "t": "Clock, signal and battery sit where iOS puts them",
-   "s": "Measured in Apple's simulator on the iPhone, the Duo open and closed, and both iPads, each way up."
+   "s": "Measured in Apple's simulator on the iPhone, the Duo open and closed, and both iPads, each way up.",
+   "at": "dev=ip;el=.dev"
   },
   {
    "k": "2e0f3f7d4d79",
@@ -202,7 +302,8 @@
    "d": "2026-12-28",
    "p": "demo",
    "t": "Devices look like the real ones",
-   "s": "Each border, corner, side button and hinge follows Xcode's simulator. The laptop and desktop show a Mac window with its three buttons."
+   "s": "Each border, corner, side button and hinge follows Xcode's simulator. The laptop and desktop show a Mac window with its three buttons.",
+   "at": "zs=ip,duo,pro,mac;el=.dev"
   },
   {
    "k": "67cf4f33d0a2",
@@ -216,7 +317,8 @@
    "d": "2026-12-28",
    "p": "demo",
    "t": "Frosted glass over the whole page",
-   "s": "The demo fills the window. Zoom in and the screens pass behind the menus. The lists open on top and move nothing."
+   "s": "The demo fills the window. Zoom in and the screens pass behind the menus. The lists open on top and move nothing.",
+   "at": "el=#bar"
   },
   {
    "k": "0049db766723",
@@ -230,42 +332,48 @@
    "d": "2026-12-28",
    "p": "demo",
    "t": "The demo is a canvas",
-   "s": "Scroll the mouse wheel to zoom, drag empty space to move around. Over a device both belong to the app."
+   "s": "Scroll the mouse wheel to zoom, drag empty space to move around. Over a device both belong to the app.",
+   "at": "el=#zoom"
   },
   {
    "k": "5660db6ebf99",
    "d": "2026-12-28",
    "p": "demo",
    "t": "Put the devices where you like",
-   "s": "Side by side with different screens, drag one by its title or frame. Drop it on another to swap them. Align puts them back in a row."
+   "s": "Side by side with different screens, drag one by its title or frame. Drop it on another to swap them. Align puts them back in a row.",
+   "at": "cmp=s;el=.tt"
   },
   {
    "k": "ebb6747530f5",
    "d": "2026-12-28",
    "p": "demo",
    "t": "A word on every button",
-   "s": "Flag, Rotate, Open, Lists, Full screen and the others say what they do."
+   "s": "Flag, Rotate, Open, Lists, Full screen and the others say what they do.",
+   "at": "el=.rt"
   },
   {
    "k": "9395ef92fb33",
    "d": "2026-12-28",
    "p": "demo",
    "t": "Change a comparison from its title",
-   "s": "Side by side, tap a title for another version or device, the X to take it out, or + to add one."
+   "s": "Side by side, tap a title for another version or device, the X to take it out, or + to add one.",
+   "at": "cmp;el=.tt"
   },
   {
    "k": "465abd96a588",
    "d": "2026-12-28",
    "p": "demo",
    "t": "Devices at their real size",
-   "s": "Side by side, an iPhone looks as small beside an iPad as it is. Switch to Same height under them. The buttons beside each device flag, turn and open it."
+   "s": "Side by side, an iPhone looks as small beside an iPad as it is. Switch to Same height under them. The buttons beside each device flag, turn and open it.",
+   "at": "cmp=s;el=#same"
   },
   {
    "k": "c7856ac5454c",
    "d": "2026-12-28",
    "p": "demo",
    "t": "Full screen",
-   "s": "The button at the top right shows the app alone, as big as your window. Move the mouse to the top right corner for the X and the version menu."
+   "s": "The button at the top right shows the app alone, as big as your window. Move the mouse to the top right corner for the X and the version menu.",
+   "at": "el=#full"
   },
   {
    "k": "7822ec564b9d",
@@ -279,35 +387,32 @@
    "d": "2026-12-28",
    "p": "demo",
    "t": "Devices at their real size",
-   "s": "An iPhone now looks as small beside an iPad as it is. The small buttons in the corner turn, fold and enlarge it."
+   "s": "An iPhone now looks as small beside an iPad as it is. The small buttons in the corner turn, fold and enlarge it.",
+   "at": "cmp=s;el=#same"
   },
   {
    "k": "f6f2f5bb9bc6",
    "d": "2026-12-28",
    "p": "demo",
    "t": "Clock, signal, battery and camera",
-   "s": "Each device shows what iOS draws over the app, in the place it leaves for it."
-  },
-  {
-   "k": "a58be8871726",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "Flag a screen",
-   "s": "Tap the flag beside a device, add a comment or point at a spot, then Submit."
+   "s": "Each device shows what iOS draws over the app, in the place it leaves for it.",
+   "at": "dev=ip;el=.dev"
   },
   {
    "k": "63e5a9d7c143",
    "d": "2026-12-28",
    "p": "tasks",
    "t": "Flagged list",
-   "s": "Every screen you flagged, with a picture. Open one to go back to that exact screen."
+   "s": "Every screen you flagged, with a picture. Open one to go back to that exact screen.",
+   "at": "part=flag;el=[data-part=flag]"
   },
   {
    "k": "7a06d78b0135",
    "d": "2026-12-28",
    "p": "tasks",
    "t": "Copy prompt",
-   "s": "Paste it in the project chat to have Claude do that task."
+   "s": "Paste it in the project chat to have Claude do that task.",
+   "at": "part=rec;row;el=[data-cp]"
   },
   {
    "k": "403718fd10c9",
@@ -321,14 +426,8 @@
    "d": "2026-12-28",
    "p": "design",
    "t": "New rule: buttons stay still",
-   "s": "Picking something in a menu never moves or resizes its buttons. The hub follows it now too, and the turn and fold buttons have their own fixed spot."
-  },
-  {
-   "k": "e6e73a2862ad",
-   "d": "2026-12-28",
-   "p": "design",
-   "t": "The design system was updated",
-   "s": ""
+   "s": "Picking something in a menu never moves or resizes its buttons. The hub follows it now too, and the turn and fold buttons have their own fixed spot.",
+   "at": "txt=buttons stay still"
   },
   {
    "k": "a9a4738bd465",
@@ -338,130 +437,116 @@
    "s": "Desktop side bar with words, page previews and Command K search (computers only); Guards for the desktop side bar; its button names its key."
   },
   {
-   "k": "d192892dffc6",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "2 changes added to Not published",
-   "s": "Desktop side bar with words, page previews and Command K search (computers only); Guards for the desktop side bar; its button names its key."
-  },
-  {
    "k": "3e822ba56645",
    "d": "2026-12-28",
    "p": "package",
    "t": "Handoff history",
-   "s": "Every handoff so far: what was in it, what was left out on purpose, its files and how we know it was sent."
+   "s": "Every handoff so far: what was in it, what was left out on purpose, its files and how we know it was sent.",
+   "at": "txt=Handoff history"
   },
   {
    "k": "35567015dfe1",
    "d": "2026-12-28",
    "p": "package",
    "t": "A prompt for Snowflake’s AI",
-   "s": "Copy it together with the next files. It says what to add, replace and leave alone, and how to check the result."
+   "s": "Copy it together with the next files. It says what to add, replace and leave alone, and how to check the result.",
+   "at": "el=#cp"
   },
   {
    "k": "48fe69aac0a5",
    "d": "2026-12-28",
    "p": "about",
    "t": "What’s new opens and closes",
-   "s": "On every page. Closed, it still shows how many are new."
-  },
-  {
-   "k": "cf509fc5c84a",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "Two lists beside the demo",
-   "s": "What is not on GitHub yet, and what has not been handed over yet. Tap a line to open that page, or the icon beside it for before and after."
-  },
-  {
-   "k": "596087b32394",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "The last package, exactly as sent",
-   "s": "The version that was handed over no longer shows what was left out of its files: offline downloads, the app’s own sign-in, and Add to my calendar."
+   "s": "On every page. Closed, it still shows how many are new.",
+   "at": "el=[data-news]"
   },
   {
    "k": "8029b25d7c46",
    "d": "2026-12-28",
    "p": "tasks",
    "t": "Three lists",
-   "s": "Needs your attention is what Claude finds. Recommended is what good apps have and this one does not. Wish list is yours to fill in. Finished work sits under Done."
+   "s": "Needs your attention is what Claude finds. Recommended is what good apps have and this one does not. Wish list is yours to fill in. Finished work sits under Done.",
+   "at": "el=.tabs"
   },
   {
    "k": "3e8868492342",
    "d": "2026-12-28",
    "p": "tasks",
    "t": "Each task explains the gap",
-   "s": "Where the app is, where it should be, what it takes, why it matters and who asked. Tasks check themselves off when there is proof."
+   "s": "Where the app is, where it should be, what it takes, why it matters and who asked. Tasks check themselves off when there is proof.",
+   "at": "part=rec;row;el=.gap2"
   },
   {
    "k": "b202e4f066ae",
    "d": "2026-12-28",
    "p": "tasks",
    "t": "Colors that mean something",
-   "s": "Green is done, yellow is waiting or almost done, red is a problem or missing, gray is not started."
-  },
-  {
-   "k": "e8049a55be5c",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "Side by side has its own button",
-   "s": "Compare two or three versions, or one version on up to four screens."
+   "s": "Green is done, yellow is waiting or almost done, red is a problem or missing, gray is not started.",
+   "at": "part=rec;el=.key"
   },
   {
    "k": "ae997ffbd00e",
    "d": "2026-12-28",
    "p": "decide",
    "t": "A page for your decisions",
-   "s": "Pick an answer here or in the project chat."
+   "s": "Pick an answer here or in the project chat.",
+   "at": "el=.q"
   },
   {
    "k": "a819503e20bd",
    "d": "2026-12-28",
    "p": "changes",
    "t": "Not published",
-   "s": "What is done and not on the GitHub link yet."
+   "s": "What is done and not on the GitHub link yet.",
+   "at": "el=.sec"
   },
   {
    "k": "15489ce0d069",
    "d": "2026-12-28",
    "p": "about",
    "t": "Badges and what’s new",
-   "s": "A badge shows on each page with something you have not read. It clears when you open the page, on every device."
+   "s": "A badge shows on each page with something you have not read. It clears when you open the page, on every device.",
+   "at": "el=[data-news]"
   },
   {
    "k": "e3d31703d779",
    "d": "2026-12-28",
    "p": "tasks",
    "t": "The task list",
-   "s": "Everything that has to get done, so nothing is missed."
+   "s": "Everything that has to get done, so nothing is missed.",
+   "at": "el=.tabs"
   },
   {
    "k": "1326c15f829c",
    "d": "2026-12-28",
    "p": "changes",
    "t": "What is published and what is not",
-   "s": "Built from GitHub each time the hub is updated, so it cannot fall behind by hand."
+   "s": "Built from GitHub each time the hub is updated, so it cannot fall behind by hand.",
+   "at": "txt=Published since"
   },
   {
    "k": "8995b76f3372",
    "d": "2026-12-28",
    "p": "package",
    "t": "What to send next",
-   "s": "Everything that changed since the last package, with the list of files."
+   "s": "Everything that changed since the last package, with the list of files.",
+   "at": "el=.facts"
   },
   {
    "k": "33013e598302",
    "d": "2026-12-28",
    "p": "design",
    "t": "The design system moved in",
-   "s": "Rules, colors, pieces and clean-ups in one page."
+   "s": "Rules, colors, pieces and clean-ups in one page.",
+   "at": "el=.bt"
   },
   {
    "k": "91ebe8529893",
    "d": "2026-12-28",
    "p": "plans",
    "t": "The role tiers plan moved in",
-   "s": "Same text as the original."
+   "s": "Same text as the original.",
+   "at": "el=.sec"
   }
  ],
  "state": {
@@ -469,10 +554,12 @@
   "live": "12.28.6",
   "given": "95299c31",
   "shown": {
+   "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
    "483": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)",
    "487": "Fast Recruit Products: pictures match Fast Pitch's size"
   },
   "waiting": {
+   "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
    "154": "Screenshot tool: side bar on/off, Duo, layout check",
    "266": "Design system: DESIGN.md",
    "296": "Side bar: half of the next button peeks out when the app list scrolls",
@@ -664,14 +751,14 @@
    "hub-news": "live"
   },
   "decide": {
-   "hub-old": false,
-   "ds-light": false,
+   "hub-old": true,
+   "ds-light": true,
    "you-stories": false,
    "you-season": false,
-   "you-photo": false,
+   "you-photo": true,
    "you-hr": false
   },
-  "design": "172306093a71",
+  "design": "599d935b23eb",
   "plans": {
    "role-tiers": "bf1353493ee1"
   },
@@ -690,8 +777,15 @@
    "Other files",
    "Page feedback"
   ],
-  "page": "49fc3eb5ff75",
+  "page": "f37324159b8c",
   "log": [
+   "d3d17ebe5ea5",
+   "ed9dacbea930",
+   "1b51e8c7c0f2",
+   "5bf2dd76d4ab",
+   "1461587944b3",
+   "545256aed3fe",
+   "59b80bf4da39",
    "1f570926fe6f",
    "ade1f0395e34",
    "569f19707636",

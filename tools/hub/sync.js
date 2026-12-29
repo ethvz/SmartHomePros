@@ -61,7 +61,7 @@ window.HubSync = (() => {
 
   function hook(f, w, path) {
     const d = w.document; if (!d || seen.has(d) || !d.documentElement || d.URL === 'about:blank') return; seen.add(d);
-    const on = (n, fn) => w.addEventListener(n, e => { if (!e.isTrusted) return; if (n !== 'scroll' && n !== 'play') use(f); if (several()) fn(e); }, { capture: true, passive: true });
+    const on = (n, fn) => w.addEventListener(n, e => { if (!e.isTrusted) return; if (n !== 'scroll' && n !== 'play') use(f); if (n === 'pointerdown' && O.tap) O.tap(f); if (several()) fn(e); }, { capture: true, passive: true });
     /* a repeated touch has no real finger behind it, and only the copy in use may take the keyboard */
     for (const n of ['setPointerCapture', 'releasePointerCapture']) { const was = w.Element.prototype[n]; w.Element.prototype[n] = function (id) { try { return was.call(this, id); } catch (e) {} }; }
     { const was = w.HTMLElement.prototype.focus; w.HTMLElement.prototype.focus = function (o) { if (lead && lead !== f && several()) return; return was.call(this, o); }; }

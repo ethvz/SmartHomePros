@@ -25,21 +25,21 @@ button{border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
 :focus-visible{outline:2px solid var(--gt);outline-offset:2px}
 h1,h2,h3{font-weight:700;letter-spacing:-.02em;text-wrap:balance;margin:0}h1{font-size:clamp(28px,4.2vw,42px);line-height:1.08}h2{font-size:22px;line-height:1.2}h3{font-size:17px;line-height:1.3;letter-spacing:-.01em}
 p{margin:0}svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-/* the menu: one row from edge to edge, with a pull bar. The names share the room that is left, so nothing scrolls sideways; narrow windows drop the icons, then the hub's name. Phones swipe */
+/* the menu: one row from edge to edge, with a pull bar. The hub's name stays in the left corner and the pages sit close together in the middle; narrow windows drop the icons, then the hub's name. Phones swipe */
 #nav{position:fixed;z-index:30;top:0;left:0;right:0;height:var(--nav);background:var(--card);transition:transform .35s var(--ease),height .25s var(--ease);padding:0 max(12px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
-#nav .row{display:flex;align-items:center;gap:4px;height:calc(var(--nav) - 14px);padding-top:4px;transform-origin:50% 0;transition:transform .25s var(--ease)}
-/* scrolled down, all of it gets a little smaller around its middle and stays in place. Back at the top it grows back */
-.small #nav{height:58px}.small #nav .row{transform:scale(.92)}
-#nav b{flex:none;display:flex;align-items:center;gap:9px;margin-right:12px;font-size:16px;letter-spacing:-.01em}#nav b img{width:28px;height:28px;border-radius:8px}
-#nav .row button{position:relative;flex:1 0 auto;justify-content:center;height:44px;padding:0 11px;border-radius:22px;font-weight:500;font-size:15px;color:var(--dim);display:flex;align-items:center;gap:7px;white-space:nowrap}
+#nav .row{display:flex;align-items:center;gap:4px;height:calc(var(--nav) - 14px);padding-top:4px}#nav .its{flex:1 0 auto;align-self:stretch;display:flex;align-items:center;justify-content:center;gap:2px;transition:transform .25s var(--ease)}
+/* scrolled down, it gets a little smaller: the name toward the corner, the pages around their middle. Back at the top it grows back */
+.small #nav{height:58px}.small #nav b{transform:scale(.92)}.small #nav .its{transform:scale(.92)}
+#nav b{transform-origin:0 50%;transition:transform .25s var(--ease);flex:none;display:flex;align-items:center;gap:9px;margin-right:12px;font-size:16px;letter-spacing:-.01em}#nav b img{width:28px;height:28px;border-radius:8px}
+#nav .row button{position:relative;flex:none;justify-content:center;height:44px;padding:0 10px;border-radius:22px;font-weight:500;font-size:15px;color:var(--dim);display:flex;align-items:center;gap:7px;white-space:nowrap}
 #nav .row button[aria-current]{background:var(--in);color:var(--ink)}.n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--new);color:#fff;font-size:13px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}#nav .n{position:absolute;right:-1px;top:-1px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;font-size:12px}
 #pull{position:absolute;left:50%;bottom:-8px;width:96px;height:26px;margin-left:-48px;display:grid;place-items:center}#pull::before{content:'';width:38px;height:5px;border-radius:3px;background:var(--in2)}
-@media (max-width:1259px){#nav .row button svg{display:none}}@media (max-width:1019px){#nav b span{display:none}#nav b{margin-right:4px}#nav .row{gap:2px}#nav .row button{padding:0 6px;font-size:14px}}
-@media (max-width:719px){#nav .row{overflow-x:auto;scrollbar-width:none}#nav .row::-webkit-scrollbar{display:none}#nav .row button{flex:none;padding:0 13px;font-size:15px}.small #nav .row{transform:none}}
+@media (max-width:1259px){#nav .row button svg{display:none}}@media (max-width:1019px){#nav b span{display:none}#nav b{margin-right:4px}#nav .its{gap:0}#nav .row button{padding:0 6px;font-size:14px}}
+@media (max-width:719px){#nav .its{flex:1 1 0;min-width:0;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}#nav .its::-webkit-scrollbar{display:none}#nav .row button{flex:none;padding:0 13px;font-size:15px}.small #nav .its{transform:none}}
 .shut #nav{transform:translateY(calc(14px - var(--nav)))}.shut #nav .row{visibility:hidden}
 /* pointing at anything that can be pressed: its color changes softly. Nothing moves or grows */
 button,summary,select,.go2,.op{transition:background-color .18s ease,color .18s ease}
-@media (hover:hover){#nav .row button:hover{background:var(--in);color:var(--ink)}.b:not(:disabled):hover,.ib:not(:disabled,[aria-pressed=true]):hover,.op:not(:disabled):hover,#cmp .st .ib:not(:disabled):hover{background:var(--in2)}.b.go:hover,.ib[aria-pressed=true]:hover{background:#5cf0cb!important}
+@media (hover:hover){.nl li>button:hover b{color:var(--gt)}#nav .row button:hover{background:var(--in);color:var(--ink)}.b:not(:disabled):hover,.ib:not(:disabled,[aria-pressed=true]):hover,.op:not(:disabled):hover,#cmp .st .ib:not(:disabled):hover{background:var(--in2)}.b.go:hover,.ib[aria-pressed=true]:hover{background:#5cf0cb!important}
 .seg button:not([aria-pressed=true]):hover{color:var(--ink);background:var(--hv)}.tabs button:not([aria-pressed=true]):hover,.cnt button:not([aria-pressed=true]):hover{background:var(--in2);color:var(--ink)}.ck:not(:disabled):hover,.t>summary:hover{background:var(--hv)}
 .nh:hover,.nh:hover .i,.lnk:hover,.say p button:hover,.lb2>button:hover svg,.fx summary:hover,.news summary:hover,.t .in summary:hover,.part summary:hover{color:var(--gt)}#fsm button:not([aria-pressed=true]):hover{background:var(--in)}#fl .x:hover{background:var(--in)}
 #dnew:hover,#ver~#cb:not(.go):hover,#bar .sel select:not(:disabled):hover,#bar .ib:not([aria-pressed=true]):hover,#tools .b:not(:disabled):hover{background:var(--gh)!important;color:var(--ink)}#zoom button:not(:disabled):hover{background:var(--gs)}#pull:hover::before{background:var(--dim)}#pkm button:hover{background:color-mix(in srgb,var(--bg) 32%,transparent)}}#pull::before{transition:background-color .18s ease}
@@ -56,7 +56,9 @@ button,summary,select,.go2,.op{transition:background-color .18s ease,color .18s 
 .key{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:14px;color:var(--dim)}.key>span{display:flex;align-items:center;gap:8px}
 details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}details>summary::-webkit-details-marker{display:none}details>summary::after{content:'';width:8px;height:8px;margin-left:auto;margin-right:4px;flex:none;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}details[open]>summary::after{transform:rotate(225deg)}
 .news{margin-top:22px;background:var(--card);border-radius:22px;padding:4px 20px}.nh{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;font-size:17px;font-weight:700;letter-spacing:-.01em}.nh .i{color:var(--dim)}.nh .i:last-child{margin-left:auto;width:17px;height:17px;transition:transform .2s}[aria-expanded=true]>.i:last-child{transform:rotate(180deg)}.news>div{padding-bottom:6px}
-#dnl{position:absolute;z-index:2;top:54px;left:16px;width:min(560px,calc(100% - 32px));max-height:min(420px,50vh);pointer-events:auto;overflow:auto;overscroll-behavior:contain;padding:2px 20px;border-radius:22px;--gl:light-dark(rgba(255,255,255,.9),rgba(50,50,54,.92))}#dnl[hidden]{display:none}#dnl ul{margin:0}.shut #dnl{display:none}.news ul,#dnl .nl{margin:0;padding:0;list-style:none}.news li,#dnl .nl li{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:0 10px;align-items:baseline}.news li:first-child,#dnl li:first-child{border:0}.nl time{color:var(--dim);font-size:14px}.nl p{grid-column:2;color:var(--dim);font-size:15px;margin:0!important}.nl b{font-weight:500}.news summary{font-size:15px;color:var(--dim)}
+#dnl{position:absolute;z-index:2;top:54px;left:16px;width:min(560px,calc(100% - 32px));max-height:min(420px,50vh);pointer-events:auto;overflow:auto;overscroll-behavior:contain;padding:2px 20px;border-radius:22px;--gl:light-dark(rgba(255,255,255,.9),rgba(50,50,54,.92))}#dnl[hidden]{display:none}#dnl ul{margin:0}.shut #dnl{display:none}.news ul,#dnl .nl{margin:0;padding:0;list-style:none}.news li,#dnl .nl li{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:0 10px;align-items:baseline}.news li:first-child,#dnl li:first-child{border:0}.nl time{color:var(--dim);font-size:14px}.nl p{grid-column:2;color:var(--dim);font-size:15px;margin:0!important}.nl b{font-weight:500}.nl li>button{display:contents;text-align:left;cursor:pointer}.nl li>button>*{cursor:pointer}.nl b{text-align:left}.news summary{font-size:15px;color:var(--dim)}
+.cov1{margin-top:22px;border-radius:22px;overflow:hidden;aspect-ratio:960/288;background:#000}.cov1 iframe{display:block;border:0;width:960px;height:288px;transform-origin:0 0}
+#pics h3{margin:18px 0 10px}.pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}.pcs figure{margin:0}.pcs span{display:grid;place-items:center;height:130px;border-radius:18px;overflow:hidden;background:#1c1c1c}.pcs img{max-width:80%;height:96px;object-fit:contain}.pcs img[src$=".jpg"],.pcs img[src$=".webp"]{width:100%;max-width:none;height:100%;object-fit:cover}.pcs img[src^=data]{width:70%;height:auto;filter:invert(1)}.pcs figcaption{margin-top:8px;font-weight:500;font-size:15px}.pcs small{display:block;color:var(--dim);font-weight:400}
 /* demo */
 /* the canvas fills the page and every control floats over it as frosted glass. --gl is solid enough to read over a white or a black screen */
 #demo{position:fixed;inset:0;display:none;--in:light-dark(#fff,#2b2b2e);--dim:light-dark(#39424c,#d2d2d8);--gl:light-dark(rgba(255,255,255,.76),rgba(62,62,67,.74));--gs:light-dark(rgba(14,18,22,.1),rgba(255,255,255,.16));--gh:light-dark(rgba(255,255,255,.96),rgba(92,92,98,.86))}#demo.on{display:block}
@@ -81,7 +83,8 @@ body.demo #nav{--gl:light-dark(rgba(255,255,255,.76),rgba(21,21,21,.76));--dim:l
 .dev{position:absolute}.fill .dev{inset:0}
 .bez{display:block;position:relative}.frm .bd{fill:#4a4c50}.frm{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.scr{position:relative;overflow:hidden;background:#000}.scr iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#000}
 .fill .bez{padding:0!important;height:100%}.fill :is(.frm,.grab){display:none}.fill .scr{width:100%!important;height:100%!important;border-radius:0!important}
-#sw{-webkit-user-select:none;user-select:none;position:absolute;inset:0}#heads{position:absolute;inset:0;pointer-events:none;overflow:hidden}.fill #heads{display:none}.hd{position:absolute;width:46px;display:grid;gap:4px;transform-origin:0 0}.multi .hd{width:auto;display:flex}.multi .tb{width:52px;height:46px}.tt,.nm{transform-origin:0 0}.tt{position:absolute;touch-action:none;height:32px;display:flex;align-items:center;pointer-events:auto;cursor:grab}.tt .dots{flex:none;width:16px;height:16px;margin-left:4px;color:var(--dim);fill:currentColor}.tt button{height:32px;border-radius:16px;position:relative;display:flex;align-items:center;font-size:14px;font-weight:500;color:var(--ink)}.tt button::after{content:"";position:absolute;inset:-6px 0}.tt [data-tt]{gap:4px;padding:0 6px 0 7px;min-width:0}.tt [data-tt] span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tt svg{width:16px;height:16px;flex:none}.tt [data-tx]{margin-left:auto;width:32px;justify-content:center;color:var(--dim)}@media (hover:hover){.tt button:hover{background:var(--hv);color:var(--ink)}}
+#sw{-webkit-user-select:none;user-select:none;position:absolute;inset:0}#heads{position:absolute;inset:0;pointer-events:none;overflow:hidden}.fill #heads{display:none}.hd{position:absolute;width:46px;display:grid;gap:4px;transform-origin:0 0}.multi .hd{width:auto;display:flex}.multi .tb{width:52px;height:46px}.tt,.nm{transform-origin:0 0}.tt{position:absolute;touch-action:none;height:32px;display:flex;align-items:center;pointer-events:auto;cursor:grab}.tt .dots{flex:none;width:16px;height:16px;margin-left:-3px;color:var(--dim);fill:currentColor}.tt button{height:32px;border-radius:16px;position:relative;display:flex;align-items:center;font-size:14px;font-weight:500;color:var(--ink)}.tt button::after{content:"";position:absolute;inset:-6px 0}.tt [data-tt]{gap:4px;padding:0 6px 0 7px;min-width:0}.multi :is(.tt,.hd){transition:opacity .16s}.multi :is(.tt,.hd).cov{opacity:0;pointer-events:none}.multi :is(.tt,.hd).cov *{pointer-events:none}.multi :is(.tt,.hd).cov:focus-within{opacity:1}.multi :is(.tt,.hd).up{z-index:2}.multi :is(.tt,.hd).up::before{content:"";position:absolute;z-index:-1;inset:-2px -6px;border-radius:20px;background:var(--card);box-shadow:0 6px 24px rgba(0,0,0,.3)}.tt [data-tt] span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tt svg{width:16px;height:16px;flex:none}.tt [data-tx]{margin-left:auto;width:32px;justify-content:center;color:var(--dim)}@media (hover:hover){.tt button:hover{background:var(--hv);color:var(--ink)}}
+.late{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:14px;padding:16px;background:#101113;color:#fff;text-align:center;font-weight:500}.late button{min-height:44px;padding:0 20px;border-radius:22px;background:#fff;color:#000;font-weight:500}
 #ttm{position:fixed;z-index:43;display:none;gap:2px;min-width:200px;padding:6px;border-radius:22px;background:var(--card);box-shadow:0 18px 60px rgba(0,0,0,.35)}#ttm.on{display:grid}#ttm button{min-height:44px;padding:0 14px;border-radius:16px;text-align:left;font-weight:500}#ttm button[aria-pressed=true]{background:var(--ink);color:var(--bg)}@media (hover:hover){#ttm button:not([aria-pressed=true]):hover{background:var(--in)}}
 #tools{position:absolute;left:16px;right:16px;bottom:16px;display:flex;gap:8px;justify-content:center;pointer-events:none}#tools>*{pointer-events:auto;flex:none}#tools:has(#same:not([hidden]))::after{content:"";flex:none;width:var(--tw,192px)}#tools .b{min-height:48px;padding:0 16px;gap:8px}#tools .b:disabled{color:color-mix(in srgb,var(--ink) 45%,transparent);cursor:default}#same button{min-height:40px;padding:0 14px}#zoom{position:absolute;right:16px;bottom:16px;display:flex;padding:0 4px;height:48px;border-radius:24px}#zoom button{width:52px;height:48px;border-radius:20px;display:grid;align-content:center;justify-items:center;font-size:11px;line-height:13px;color:var(--dim)}#zoom #zf{width:60px}#zoom b{font-size:14px;line-height:20px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}#zoom svg{width:20px;height:20px;color:var(--ink)}#zoom button:disabled>*{opacity:.4}#tools[hidden],#zoom[hidden],#tools [hidden],.fs #tools,.fs #zoom{display:none}
 .iw{width:auto;min-width:56px;border-radius:24px;padding:0 10px;align-content:center;justify-items:center;font-size:11px;line-height:13px;white-space:nowrap}.iw svg{width:20px;height:20px}
@@ -126,13 +129,14 @@ body.demo #nav{--gl:light-dark(rgba(255,255,255,.76),rgba(21,21,21,.76));--dim:l
 .sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.sw div{background:var(--card);border-radius:18px;overflow:hidden;font-size:14px;padding-bottom:12px}.sw i{display:block;height:64px;margin-bottom:10px}.sw b,.sw small{display:block;padding:0 14px}.sw small{color:var(--dim);overflow-wrap:anywhere}
 .part{background:var(--card);border-radius:22px;padding:18px 20px;margin-top:10px}.part iframe{width:100%;border:0;border-radius:16px;background:#000;margin-top:12px;display:block}
 .md{max-width:78ch}.md h1{display:none}.md h2{margin:34px 0 10px}.md h3{margin:22px 0 6px}.md p,.md li{color:var(--dim)}.md li b,.md p b{color:var(--ink)}.md p{margin:10px 0}.md ul,.md ol{padding-left:22px}.md li{margin:7px 0}.md .tb{overflow-x:auto;margin:14px 0;background:var(--card);border-radius:18px;padding:6px 18px}.md table{border-collapse:collapse;width:100%;font-size:15px}.md th,.md td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}.md tr:last-child td{border:0}.md code{font:13px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.spot{position:fixed;z-index:55;box-sizing:border-box;border:3px solid var(--go);pointer-events:none;opacity:0;transition:opacity .25s}.spot.on{opacity:1}.spot[hidden]{display:none}.pg{overflow-anchor:none}
 #toast{position:fixed;z-index:60;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;transition:.25s;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 18px;pointer-events:none;max-width:calc(100vw - 32px)}#toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 .say{border-top:1px solid var(--line);padding-top:12px}.say .v{margin-top:8px}.say small{color:var(--dim)}.say form{display:flex;gap:8px;margin-top:10px}.say input{flex:1;min-width:0;border:0;border-radius:22px;height:44px;background:var(--in);padding:0 16px;font-size:16px;color:var(--ink)}.say p button{color:var(--dim);font-size:13px;margin-left:8px;min-height:28px;text-decoration:underline}.add.two{display:grid;grid-template-columns:minmax(0,1fr) auto}.add.two textarea{grid-column:1/-1;width:100%;border:0;border-radius:18px;background:var(--card);padding:12px 14px;font-size:16px;color:var(--ink);resize:vertical;order:3}.add.two .b{order:2}.t .b[aria-pressed=true]{background:var(--ink);color:var(--bg)}.t>summary .n{flex:none}.lnk{font-weight:500;text-align:left;min-height:28px}@media (max-width:760px){#team .tabs{grid-template-columns:1fr 1fr!important}}
 </style>
 </head>
 <body>
-<nav id="nav" aria-label="Hub"><div class="row"><b><img src="app/icon-192.png" alt=""><span>SHP Design Hub</span></b></div><button id="pull" aria-label="Hide or show the menu" aria-expanded="true"></button></nav>
+<nav id="nav" aria-label="Hub"><div class="row"><b><img src="app/icon-192.png" alt=""><span>SHP Design Hub</span></b><div class="its"></div></div><button id="pull" aria-label="Hide or show the menu" aria-expanded="true"></button></nav>
 <section id="demo" aria-label="Demo">
   <div id="over"><button id="dnew" aria-expanded="false"></button><div id="dnl" hidden></div><div id="bar">
     <div class="seg" id="ver" role="group" aria-label="Version"></div>
@@ -185,7 +189,7 @@ function menu() {
   $$('#nav .row button').forEach(b => b.remove());
   for (const [k, t] of PAGES()) { const b = document.createElement('button'); b.dataset.p = k; b.innerHTML = I(k) + E(t); if (k === cur) b.setAttribute('aria-current', 'page');
     const c = ready && k !== cur ? unread(k).length + (k === 'team' ? heard() : 0) : 0; if (c) { b.insertAdjacentHTML('beforeend', '<span class="n">' + c + '</span>'); b.setAttribute('aria-label', t + ', ' + c + ' new'); }
-    b.onclick = () => open(k, false, true); $('#nav .row').append(b); }
+    b.onclick = () => open(k, false, true); $('#nav .its').append(b); }
 }
 /* ---- what's new: the build writes it (tools/hub.py news). Two badges, each person's own, on every device they use: opening a page clears the one on its menu button ('read'), opening its What's new list clears the one on the list ('open') ---- */
 const fresh = {}, NW = {}, CHK = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -195,19 +199,65 @@ function look2(p) { const u = unseen('open', p); if (u.length) { fresh[p] = new 
 function read(p) { if (!ready || !D) return; if (unread(p).length) mark('read', p); if (p === 'team' && heard()) keepSeen('team', { t: Date.now() }); if (NW[p]) look2(p); paint(p); }
 const flip = p => { NW[p] = !NW[p]; if (NW[p] && ready) look2(p); else delete fresh[p]; paint(p); };
 const DOWN = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-const nli = (p, l) => l.map(x => `<li><time>${day(x.d)}</time><b>${E(x.t)}</b>${fresh[p]?.has(x.k) ? '<span class="tag new">New</span>' : '<i></i>'}${x.s ? `<p>${E(x.s)}</p>` : ''}</li>`).join('');
+const nli = (p, l) => l.map(x => `<li><button data-nk="${E(x.k)}"><time>${day(x.d)}</time><b>${E(x.t)}</b>${fresh[p]?.has(x.k) ? '<span class="tag new">New</span>' : '<i></i>'}${x.s ? `<p>${E(x.s)}</p>` : ''}</button></li>`).join('');
 function paint(p) {
   const l = newsOf(p), on = !!NW[p] && !!l.length, n = ready && !on ? unseen('open', p).length : 0;
-  if (p === 'demo') { $('#dnew').innerHTML = l.length ? `${I('news')}<b>What’s new</b>${n ? `<span class="n" aria-label="${n} new">${n}</span>` : ''}<span class="w">${day(l[0].d)} · ${E(l[0].t)}</span>${DOWN}` : ''; $('#dnew').setAttribute('aria-expanded', String(on)); $('#dnl').hidden = !on; $('#dnl').innerHTML = on ? `<ul class="nl">${nli('demo', l)}</ul>` : ''; return; }
+  if (p === 'demo') { $('#dnew').innerHTML = l.length ? `${I('news')}<b>What’s new</b>${n ? `<span class="n" aria-label="${n} new">${n}</span>` : ''}<span class="w">${day(l[0].d)} · ${E(l[0].t)}</span>${DOWN}` : ''; $('#dnew').setAttribute('aria-expanded', String(on)); $('#dnl').hidden = !on; $('#dnl').innerHTML = on ? `<ul class="nl">${nli('demo', l)}</ul>` : ''; goOn($('#dnl')); return; }
   const e = $('#' + p + ' [data-news]'); if (!e || !l.length) return; const top = Math.min(6, Math.max(3, fresh[p]?.size || 0)), op = $('details', e)?.open;
-  e.className = 'news'; e.innerHTML = `<button class="nh" aria-expanded="${on}">${I('news')}What’s new${n ? `<span class="tag new">${n} new</span>` : ''}${DOWN}</button>` + (!on ? '' : `<div><ul class="nl">${nli(p, l.slice(0, top))}</ul>${l.length > top ? `<details${op ? ' open' : ''}><summary>Earlier</summary><ul class="nl">${nli(p, l.slice(top))}</ul></details>` : ''}</div>`); $('.nh', e).onclick = () => { flip(p); $('.nh', e).focus({ preventScroll: true }); };
+  e.className = 'news'; e.innerHTML = `<button class="nh" aria-expanded="${on}">${I('news')}What’s new${n ? `<span class="tag new">${n} new</span>` : ''}${DOWN}</button>` + (!on ? '' : `<div><ul class="nl">${nli(p, l.slice(0, top))}</ul>${l.length > top ? `<details${op ? ' open' : ''}><summary>Earlier</summary><ul class="nl">${nli(p, l.slice(top))}</ul></details>` : ''}</div>`); $('.nh', e).onclick = () => { flip(p); $('.nh', e).focus({ preventScroll: true }); }; goOn(e);
 }
 $('#dnew').onclick = () => flip('demo');
+/* an open list closes on a press anywhere outside it. The press still does what it was meant for: the list goes right after, and what was pressed stays where it was on screen */
+const shutNews = k => { if (!NW[k]) return; const e = k === 'demo' ? null : $('#' + k + ' [data-news]'), b = e && e.getBoundingClientRect(), past = b && b.bottom < 90; NW[k] = false; delete fresh[k]; paint(k); if (past) scrollBy(0, e.getBoundingClientRect().bottom - b.bottom); };
+{ let p0 = null; const inside = t => t?.closest?.(cur === 'demo' ? '#dnew,#dnl' : '#' + cur + ' [data-news]');
+  addEventListener('pointerdown', e => { p0 = NW[cur] && !inside(e.target) ? [e.clientX, e.clientY] : null; if (p0 && cur === 'demo') { p0 = null; shutNews('demo'); } }, true);
+  addEventListener('pointerup', e => { const p = p0, k = cur; p0 = null; if (p && Math.hypot(e.clientX - p[0], e.clientY - p[1]) < 10) setTimeout(() => { if (k === cur) shutNews(k); }, 120); }, true); addEventListener('pointercancel', () => p0 = null, true);
+  addEventListener('blur', () => setTimeout(() => { if (document.activeElement?.tagName === 'IFRAME') shutNews(cur); }));   /* (a press inside a screen never reaches this page) */
+  addEventListener('keydown', e => { if (e.key === 'Escape' && NW[cur]) shutNews(cur); }); }
+/* ---- from a What's new item to the exact place it is about, with a rounded outline around it for 3 seconds. at (tools/hub/log.json) = steps split by ';':
+   part / tab = the list to show, cmp = v or s (side by side), dev = one screen, zs = these screens, v, app, lists, row = open the first task, el = what to outline ('|' = the next one if that is not on screen), txt = the row with these words.
+   Items the build writes name what changed, so the row with that name is found by itself. Nothing found = the page opens, no outline */
+const goOn = box => $$('[data-nk]', box).forEach(b => b.onclick = () => { const x = D.news.find(y => y.k === b.dataset.nk); if (x) spotOn(x); });
+const flat = s => String(s || '').replace(/\s+/g, ' ').replace(/[’‘]/g, "'").trim().toLowerCase(), seen1 = e => { const b = e.getBoundingClientRect(); return b.width > 4 && b.height > 4 && getComputedStyle(e).visibility !== 'hidden'; };
+const rowOf = (p, t) => { const w = flat(t), l = w ? $$('.q,details.t,details.fx,.part,.ls>li,.md li,.md p,h2', $('#' + p)).filter(e => flat(e.textContent).includes(w)) : []; return l.sort((a, b) => a.textContent.length - b.textContent.length)[0]; };
+let spN = 0;
+function spotOn(x) {
+  const p = x.p, A = Object.fromEntries((x.at || '').split(';').filter(Boolean).map(s => { const i = s.indexOf('='); return i < 0 ? [s, '1'] : [s.slice(0, i), s.slice(i + 1)]; })), names = x.at ? [] : (x.s || '').replace(/; and \d+ more\.$/, '').replace(/\.$/, '').split('; ').filter(Boolean), name = (p !== 'demo' && names.find(n => rowOf(p, n) || p === 'tasks' && all().some(y => y.t === n))) || names[0] || '', wide = !narrow(); let find = null;
+  if (p !== cur) open(p); NW[p] = false; delete fresh[p]; paint(p);
+  if (p === 'demo') {
+    if (FS) full(false); if (!x.at && name) { const u = [...D.unreleased].find(y => y.t === name && y.shown && y.go && y.go !== '-'); if (u) { visit(u, 'next', ''); A.el = '.dev'; A.ver = 'next'; } else if (/^The GitHub link is now/.test(x.t)) A.el = '#ver [data-v=live]'; }
+    let ch = false; const was = JSON.stringify([S.cmp, S.v, S.e, S.zs, at.app]);
+    if (A.v || A.app || A.dev || A.zs || A.cmp) { keep(); if (A.v) S.v = A.v; if (A.app && A.app !== at.app) { at = { app: A.app, go: '' }; tool = ''; held = []; }
+      if (wide) { if (A.dev) { S.cmp = ''; if (S.e.k !== A.dev) { if (!lent) lent = S.e; S.e = fresh1(A.dev); } } else if (A.zs) { S.cmp = 's'; S.zs = A.zs.split(',').map(fresh1); } else if (A.cmp) { if (A.cmp !== '1') S.cmp = A.cmp; else if (!S.cmp) S.cmp = 'v'; } else if (A.v) S.cmp = ''; } ch = was !== JSON.stringify([S.cmp, S.v, S.e, S.zs, at.app]); }
+    if (ch) { ses.s('cmp', S.cmp); cam.auto = true; bar(); build(); } if (A.lists && !sideOn) { sideOn = true; lists(); hold(); }
+    find = () => { for (const q of (A.el || '').split('|').filter(Boolean)) { const l = $$('#demo ' + q).filter(seen1).filter((e, i) => !A.ver || frames[i]?.v === A.ver); if (l.length) return l; } return A.el ? $$('#stage .dev').slice(0, 1) : []; };
+  } else {
+    if (p === 'tasks') { const t = name && all().find(y => y.t === name); if (t) { part = t.l; only = ''; A.id = t.id; } else if (A.part) part = A.part; tasks(); } if (p === 'team' && A.tab) { tab = A.tab; team(); } if (p === 'changes' && name && !rowOf(p, name)) { more = true; changes(); } paint(p);
+    if (A.row) { const d = $$('#' + p + ' details.t').find(e => !A.el || $(A.el.split('|')[0], e)); if (d) { d.open = true; A.in = d; } }
+    find = () => { if (A.id) return $$('#tasks details.t').filter(e => e.dataset.id === A.id); if (A.txt || name) { const e = rowOf(p, A.txt || name); if (e) { const d = e.closest('details:not([open])'); if (d && d !== e) d.open = true; } return e ? [e] : []; }
+      for (const q of (A.el || '').split('|').filter(Boolean)) { const l = (A.in?.isConnected ? $$(q, A.in) : $$(/^#nav/.test(q) ? q : '#' + p + ' ' + q)).filter(seen1).slice(0, 1); if (l.length) return l; } return []; };
+  }
+  ring(find, p);
+}
+/* the outline is its own layer that follows what it surrounds, so a page drawn again, a zoom or a scroll cannot lose or clip it */
+function ring(find, p) {
+  const me = ++spN, t0 = performance.now(); let on = 0, last = '', still = 0, moved = false; $$('.spot').forEach(e => e.remove()); let R = [];
+  const step = t => { if (me !== spN || cur !== p || on && t - on > 3000 || !on && t - t0 > 12000) { if (me === spN) { R.forEach(e => e.classList.remove('on')); const g = R; setTimeout(() => g.forEach(e => e.remove()), 300); } else R.forEach(e => e.remove()); return; }
+    const l = find().filter(e => e && e.isConnected);
+    if (l.length) { const b = l.map(e => e.getBoundingClientRect()), key = b.map(q => [q.x, q.y, q.width, q.height].map(Math.round)).join();
+      if (!moved && p !== 'demo' && !l[0].closest('#nav')) { moved = true; const top = $('#nav').getBoundingClientRect().bottom + 20, room = innerHeight - top - 20, y = b[0].height > room ? b[0].top - top : b[0].top - top - (room - b[0].height) / 2; if (b[0].top < top || b[0].bottom > innerHeight - 20) scrollBy({ top: y, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
+      still = key === last ? still + 1 : 0; last = key;
+      if (!on && (still > 5 || t - t0 > 2500)) { on = t; R = l.map(() => { const e = document.createElement('div'); e.className = 'spot'; e.setAttribute('aria-hidden', 'true'); document.body.append(e); requestAnimationFrame(() => e.classList.add('on')); return e; }); }
+      if (on) R.forEach((e, i) => { const q = b[i]; e.hidden = !q; if (!q) return; const g = 5, L = Math.max(3, q.left - g), T = Math.max(3, q.top - g), X = Math.min(innerWidth - 3, q.right + g), Y = Math.min(innerHeight - 3, q.bottom + g), w = X - L, h = Y - T, c = parseFloat(getComputedStyle(l[i]).borderTopLeftRadius) || 9; Object.assign(e.style, { left: L + 'px', top: T + 'px', width: Math.max(0, w) + 'px', height: Math.max(0, h) + 'px', borderRadius: Math.min(c + g, h / 2) + 'px' }); }); }
+    else R.forEach(e => e.hidden = true);
+    requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
 function open(k, keep, tap) {
   if (!PAGES().some(p => p[0] === k)) k = 'demo';
   if (k !== cur) { NW[k] = NW[cur] = false; delete fresh[k]; }
   cur = k; ls.s('page', k); $$('.pg').forEach(p => p.classList.toggle('on', p.id === k)); $('#demo').classList.toggle('on', k === 'demo'); document.body.classList.toggle('demo', k === 'demo'); closePop(); closeFlag(); read(k);
-  if (!keep) scrollTo(0, 0); slim(); const sx = $('#nav .row').scrollLeft; menu(); $('#nav .row').scrollLeft = sx; const b = $('#nav [aria-current]'); if (b && !tap) b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  if (!keep) scrollTo(0, 0); slim(); const sx = $('#nav .its').scrollLeft; menu(); $('#nav .its').scrollLeft = sx; const b = $('#nav [aria-current]'); if (b && !tap) b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   if (k === 'demo') { if (!frames.length) build(); else size(); } if (k === 'design') design();
   if (location.hash.slice(1) !== k) try { history.replaceState(null, '', '#' + k); } catch (e) {}
 }
@@ -223,7 +273,7 @@ const slim = () => { const on = document.body.classList.contains('small'); docum
 /* what the app sees on each device: page size, notch and home bar margins (top, right, bottom, left), and the device's own screen */
 const DEV = [
   { k: 'fill', t: 'Fill the window' }, { k: 'ip', t: 'iPhone', o: 'up' }, { k: 'duo', t: 'iPhone Duo', o: 'up' }, { k: 'mini', t: 'iPad mini', o: 'side' }, { k: 'pro', t: 'iPad Pro 13-inch', o: 'side' },
-  { k: 'mac', t: 'Laptop, 1440 × 860' }, { k: 'mac2', t: 'Desktop, 1920 × 1080' }, { k: 'wide', t: 'Ultra-wide, 3440 × 1440' }];
+  { k: 'mac', t: 'Laptop, 1440 × 860' }, { k: 'mac2', t: 'Desktop, 1920 × 1080' }, { k: 'wide', t: 'Odyssey G9, 5120 × 1440' }];
 /* mm = the real size of one point, from the makers' screen specs (inches and pixels), so devices stand beside each other at their true size. bar = the parts iOS draws over the app, see ios().
    iPhone Duo: closed and open sizes as Ethan's own Duo reports them (tools/guards.py). Its clock column is 84 points wide on the right */
 const SPEC = {
@@ -232,7 +282,7 @@ const SPEC = {
   duo_open: { w: 604, h: 859, s: [62, 0, 20, 0], ua: 'i', kind: 'tablet', scr: [466, 678], r: 36, mm: .1836, bar: 'band' }, duo_open_side: { w: 859, h: 604, s: [0, 84, 20, 0], ua: 'i', kind: 'tablet', scr: [466, 678], r: 36, mm: .1836, bar: 'cols' },
   mini: { w: 756, h: 1158, s: [32, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [756, 1158], r: 47, mm: .1558, bar: 'pad' }, mini_side: { w: 1158, h: 756, s: [32, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [756, 1158], r: 47, mm: .1558, bar: 'pad' },   /* (the 2026 one, A20 Pro) */
   pro: { w: 1032, h: 1376, s: [32, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [1032, 1376], r: 18, mm: .1924, bar: 'pad' }, pro_side: { w: 1376, h: 1032, s: [32, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [1032, 1376], r: 18, mm: .1924, bar: 'pad' },
-  mac: { w: 1440, h: 860, s: [0, 0, 0, 0], ua: 'm', kind: 'tablet', scr: [1440, 900], r: 8, mm: .2111 }, mac2: { w: 1920, h: 1080, s: [0, 0, 0, 0], ua: 'm', kind: 'tablet', scr: [1920, 1200], r: 8, mm: .2767 }, wide: { w: 3440, h: 1440, s: [0, 0, 0, 0], ua: 'm', kind: 'tablet', scr: [3440, 1440], r: 8, mm: .2325 }, fill: {} };
+  mac: { w: 1440, h: 860, s: [0, 0, 0, 0], ua: 'm', kind: 'tablet', scr: [1440, 900], r: 8, mm: .2111 }, mac2: { w: 1920, h: 1080, s: [0, 0, 0, 0], ua: 'm', kind: 'tablet', scr: [1920, 1200], r: 8, mm: .2767 }, wide: { w: 5120, h: 1440, s: [0, 0, 0, 0], ua: 'm', kind: 'tablet', scr: [5120, 1440], r: 8, mm: .2332 }, fill: {} };
 /* the device around the screen, upright, in the same points: b = border (top, right, bottom, left), R = outer corners and r = the screen's (top left, then clockwise),
    btn = side buttons [edge, distance from the top or left, length]. Read from Xcode's simulator for each model and drawn here from scratch; the iPads' borders are
    from Apple's body sizes. Sideways is the same body turned a quarter to the left (the open Duo: to the right, which is how it unfolds). The Duo closed has its hinge down the left */
@@ -277,7 +327,7 @@ const spec = e => ({ k: e.k, t: dev(e.k).t, ...SPEC[e.k + (e.open ? '_open' : ''
 const FILE = { home: 'index', pitch: 'pitch/index', recruit: 'recruit/index' }, narrow = () => innerWidth < 600;
 const touch = navigator.maxTouchPoints > 1, VK = ['given', 'live', 'next'];
 /* cmp: '' one screen, 'v' versions on one size, 's' sizes of one version. Every visit opens with all the versions side by side (a phone shows one) */
-let FS = false, S = { v: ls.g('ver', 'next'), e: fine(ls.g('one', null)) || fresh1(touch ? 'fill' : 'pro'), cmp: ses.g('cmp', 'v'), vs: ses.g('cmpv', VK), zs: ls.g('many', []).map(fine).filter(e => e && e.k !== 'fill').slice(0, 4) }, at = { app: 'home', go: '' }, frames = [], lead = null, seq = 0, held = [];
+let FS = false, S = { v: ls.g('ver', 'next'), e: (e => e && e.k !== 'fill' ? e : fresh1('pro'))(fine(ls.g('one', null))), cmp: ses.g('cmp', 'v'), vs: ses.g('cmpv', VK), zs: ls.g('many', []).map(fine).filter(e => e && e.k !== 'fill').slice(0, 4) }, at = { app: 'home', go: '' }, frames = [], lead = null, seq = 0, held = [];
 if (!VK.includes(S.v)) S.v = 'next'; S.vs = [...new Set(S.vs)].filter(v => VK.includes(v)); if (S.vs.length < 2) S.vs = VK.slice(); if (S.zs.length < 2) S.zs = [fresh1('ip'), fresh1('pro'), fresh1('mac')];
 /* an iPad or iPhone has far less memory than a computer: only so many copies of an app run at once, the others open with a tap.
    If iOS still closed the page last time, one fewer runs from then on. */
@@ -331,7 +381,7 @@ function bar() {
   $('#size').innerHTML = DEV.filter(s => s.k !== 'fill' || !S.cmp).map(s => `<option value="${s.k}"${s.k === ONE().k ? ' selected' : ''}>${s.t}</option>`).join('');
   $('#size').disabled = cmp() === 's'; $('#app').value = at.app; const c = $('#cb'); c.classList.toggle('go', !!S.cmp); c.innerHTML = I('side') + 'Side by side';
 }
-const keep = () => { const f = frames.find(f => f === lead && f.el) || frames.find(f => f.el), p = f && where(f.el); if (p) { at = p; tool = ''; held = HubSync.snap(f); } };
+const keep = () => { const on = f => f.el && where(f.el), f = frames.find(f => f === lead && on(f)) || frames.find(on), p = f && where(f.el); if (p) { at = p; tool = ''; held = HubSync.snap(f); } };
 $('#size').onchange = e => { keep(); lent = null; S.e = fresh1(e.target.value); ls.s('one', S.e); cam.auto = true; build(); };
 $('#app').onchange = e => { at = { app: e.target.value, go: '' }; if (isLight()) onlyDark(at.app); tool = ''; held = []; build(); };
 $('#full').onclick = () => full(true);
@@ -414,9 +464,17 @@ const short = k => dev(k).t.replace(/,.*/, '');
 function clear(e, x, y, c, end) { if (!sideOn) return y; const h = $('#heads').getBoundingClientRect(), L = $$('#lists .lb2').map(q => q.getBoundingClientRect()).filter(q => q.height); if (!L.length) return y;
   const l = Math.min(...L.map(q => q.left)) - h.left, b = Math.max(...L.map(q => q.bottom)) - h.top + 12, t = Math.max(y, b); return x + 46 * c > l && y < b && t + e.offsetHeight * c <= end ? t : y; }
 function hold() {
-  const box = $('#heads'), T = $$('.tt,.nm', box), s = cam.s, c = Math.min(1, s); if (T.length !== frames.length) return; const px = (e, x, y, w) => Object.assign(e.style, { left: x + 'px', top: y + 'px', transform: c < 1 ? 'scale(' + c + ')' : '', ...(w ? { width: w + 'px' } : {}) });
-  $$('.hd', box).forEach((e, i) => { const f = frames[i], x = cam.x + f.x * s, y = TOP + cam.y + f.y * s; if (cmp()) { const w = Math.max(f.bw * s / c, TITLE()), b = knobs(f) * 56 - 4, m = x + f.bw * s / 2; px(e, m - b * c / 2, y + f.bh * s + GUT * c); px(T[i], m - w * c / 2, y - 40 * c, w); } else { px(e, x + f.bw * s + GUT * c, clear(e, x + f.bw * s + GUT * c, y, c, y + f.bh * s)); px(T[i], x, y - 26 * c, Math.max(f.bw * s / c, 200)); } });
+  const box = $('#heads'), T = $$('.tt,.nm', box), s = cam.s, c = Math.min(1, s); if (T.length !== frames.length) return; const LB = [], px = (e, x, y, w) => Object.assign(e.style, { left: x + 'px', top: y + 'px', transform: c < 1 ? 'scale(' + c + ')' : '', ...(w ? { width: w + 'px' } : {}) });
+  $$('.hd', box).forEach((e, i) => { const f = frames[i], x = cam.x + f.x * s, y = TOP + cam.y + f.y * s; if (cmp()) { const b = knobs(f) * 56 - 4, m = x + f.bw * s / 2, room = Math.min(...frames.filter(o => o !== f && o.x > f.x && o.y - 40 < f.y && o.y + o.bh > f.y - 40).map(o => ((o.x - f.x) * s - 8) / c)), w = Math.max(f.bw * s / c, i === PT ? NAME(f) : Math.min(NAME(f), room)); px(e, m - b * c / 2, y + f.bh * s + GUT * c); px(T[i], x, y - 40 * c, w);
+      LB.push([{ e: T[i], x, y: y - 40 * c, w: w * c, h: 32 * c }, { e, x: m - b * c / 2, y: y + f.bh * s + GUT * c, w: b * c, h: 46 * c }]); } else { px(e, x + f.bw * s + GUT * c, clear(e, x + f.bw * s + GUT * c, y, c, y + f.bh * s)); px(T[i], x, y - 26 * c, Math.max(f.bw * s / c, 200)); } });
+  /* a name or buttons that would lie over another device fade out, and come back over it while that device is pointed at or was tapped last.
+     Where two meet in the space between devices, the name stays and the buttons go */
+  if (!LB.length) return; const hit = (a, b) => a.x < b.x + b.w - 2 && b.x < a.x + a.w - 2 && a.y < b.y + b.h - 2 && b.y < a.y + a.h - 2, D = frames.map(f => ({ x: cam.x + f.x * s, y: TOP + cam.y + f.y * s, w: f.bw * s, h: f.bh * s })), now = PT >= 0 && PT < LB.length ? PT : -1, kept = [];
+  const order = [...(now >= 0 ? LB[now].map(l => [l, now]) : []), ...[0, 1].flatMap(k => LB.map((l, i) => [l[k], i]).filter(q => q[1] !== now))];
+  for (const [l, i] of order) { const over = D.some((d, j) => j !== i && hit(l, d)), met = kept.some(k => hit(l, k)), off = i !== now && (over || met); l.e.classList.toggle('cov', off); l.e.classList.toggle('up', i === now && (over || LB.some((q, j) => j !== i && q.some(z => hit(l, z))))); if (!off) kept.push(l); }
 }
+/* the device whose name and buttons are wanted now. It lasts a moment longer than the pointer, so there is time to reach them */
+let PT = -1, ptT = 0; const point = i => { clearTimeout(ptT); if (PT !== i) { PT = i; if (cmp()) hold(); } }, unpoint = () => { clearTimeout(ptT); ptT = setTimeout(() => { if (!$('#ttm').classList.contains('on') && !FL) point(-1); }, 600); };
 /* the menu under a title: another version, or another device, in that place. i = -1: add one */
 function closeTitle() { const m = $('#ttm'); if (m) m.classList.remove('on'); }
 function titleMenu(by, i) {
@@ -445,47 +503,54 @@ function run(f, h = held) {
   if (!fill) el.name = nameOf(z); else { const s = getComputedStyle($('#safe')), v = [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].map(parseFloat); if (FS && v.some(x => x > 0)) el.name = 'shpsim&safe=' + v.join(','); } f.was = JSON.stringify(at); f.t = Date.now(); el.src = url(f.v, at); f.el = el; f.sc.prepend(el);
   el.addEventListener('load', () => { HubSync.tick(); fsWire(f); }); if (tool && at.app === 'home') panel(f, el, tool); if (h.length) el.addEventListener('load', () => { for (const t of [500, 1300, 2600]) setTimeout(() => { if (f.el === el && lead !== f) HubSync.put(f, h); }, t); }, { once: true });
   ls.s('busy', touch ? frames.filter(x => x.el).length : 0); size();
+  const up = () => { try { const d = el.contentDocument; return d.URL !== 'about:blank' && d.readyState !== 'loading' && d.body.childElementCount > 0; } catch (e) { return false; } }, look = () => { if (f.el !== el) return; if (up()) { $('.late', f.sc)?.remove(); clearInterval(f.w); } else if (Date.now() - f.t0 > 12000 && !$('.late', f.sc)) noShow(f); };
+  f.t0 = Date.now(); clearInterval(f.w); f.w = setInterval(look, 1000); el.addEventListener('load', look);
 }
+/* a screen that never opened says so. The others carry on, and if it still comes the message goes away by itself */
+function noShow(f) { const b = document.createElement('div'); b.className = 'late'; b.innerHTML = '<p>This screen didn’t open</p><button>Try again</button>'; f.sc.append(b); $('button', b).onclick = () => { rest(f); run(f); }; }
 function rest(f) {
+  clearInterval(f.w); $('.late', f.sc)?.remove();
   if (f.el) { f.el.src = 'about:blank'; f.el.remove(); f.el = null; if (lead === f) lead = null; } if ($('.rest', f.sc)) return; const b = document.createElement('button'); b.className = 'rest'; b.textContent = touch ? 'Tap to open' : ''; f.sc.prepend(b);
   b.onclick = () => { keep(); const on = frames.filter(x => x.el).sort((a, c) => a.t - c.t); while (on.length >= cap(at.app)) rest(on.shift()); run(f); };
 }
-HubSync.start({ frames: () => frames, lead: f => { lead = f; f.t = Date.now(); } });
+HubSync.start({ frames: () => frames, tap: f => { shutNews('demo'); if (cmp()) point(frames.indexOf(f)); }, lead: f => { lead = f; f.t = Date.now(); } });
 addEventListener('pagehide', () => ls.s('busy', 0)); document.addEventListener('visibilitychange', () => ls.s('busy', touch && !document.hidden ? frames.filter(f => f.el).length : 0));
 /* where the screens go: one row or more, whichever shows them biggest, tops in line, the group centred. The space between two devices is the same
-   everywhere, measured from bezel to bezel, and always has room for the buttons and the title. One device, or versions of one device, fill the room there is.
+   on every side, measured from bezel to bezel. In rows it has room for the names and buttons. One device, or versions of one device, fill the room there is.
    Different devices are drawn at one scale, their real size beside each other, or all at the same height (the switch under them).
    free() = they were moved by hand, kept apart for versions and screen sizes: u is the scale, slot(i).p each one's place, W and H the room there was */
 let SAME = ls.g('same', false), laid = null, VP = ls.g('vplace', {}); const mixed = () => cmp() === 's', FREES = { s: ls.g('free', null), v: ls.g('freev', null) }, free = () => FREES[cmp()], setFree = v => { FREES[cmp()] = v; ls.s(mixed() ? 'free' : 'freev', v); }, slot = i => mixed() ? S.zs[i] : VP[S.vs[i]] ||= {};
-const TITLE = () => mixed() ? 166 : 204, SIDEB = 46, STEP = 52, MARG = 18, WIDEST = 56, FEET = 72, UNDER = GUT + 46;
+let ink = null; const NAME = f => { ink ||= Object.assign(document.createElement('canvas').getContext('2d'), { font: '500 14px ' + getComputedStyle(document.body).fontFamily }); return 86 + Math.ceil(ink.measureText(mixed() ? short(f.e.k) : vname(f.v)[1]).width * 1.03); };   /* the room a name takes with its dots, arrow and X */
+const SIDEB = 46, STEP = 52, MARG = 18, WIDEST = 56, FEET = 72, UNDER = GUT + 46, HEAD = 40, LAB = HEAD + UNDER + 6;   /* LAB: between two rows there is room for the buttons of one and the names of the next */
 let TOP = 0; const VH = () => $('#stage').clientHeight - TOP;   /* the devices are laid out in the room between the bars, and may be moved or zoomed under them */
 const UNIT = () => frames.map(f => mixed() ? SAME ? 1 / f.z.H : f.z.mm : 1), knobs = f => f.e.o ? f.e.k === 'duo' ? 3 : 2 : 1, tools = f => knobs(f) * STEP;
 function places(W, H) {
   const n = frames.length, m = cmp(), head = m ? 46 : 32, U = UNIT(), most = Math.min(...U.map(u => 1.5 / u)), tail = m ? 0 : GUT + SIDEB; let best = null;
-  const lay = (R, u) => { const w = frames.map((f, i) => f.z.W * U[i] * u), t = frames.map((f, i) => m ? f.z.H * U[i] * u + UNDER : Math.max(f.z.H * U[i] * u, tools(f))); let gap = m ? Math.max(MARG, ...w.map(x => TITLE() + MARG - x)) : 0;
-    const end = r => m ? Math.max(0, ...[r[0], r[r.length - 1]].map(i => (TITLE() - w[i]) / 2)) : tail, need = R.map(r => r.reduce((a, i) => a + w[i], 0) + 2 * end(r)), high = R.map(r => Math.max(...r.map(i => t[i])) + head), ok = R.every((r, q) => need[q] + gap * (r.length - 1) + 12 <= W) && high.reduce((a, x) => a + x, 0) + 12 * (R.length - 1) + 10 <= H;
-    return { w, t, gap, need, high, ok, R, u }; };
+  const more = frames.map(f => m ? Math.max(NAME(f), knobs(f) * 56 - 4) : 0);
+  const lay = (R, u) => { const w = frames.map((f, i) => f.z.W * U[i] * u), t = frames.map((f, i) => m ? f.z.H * U[i] * u : Math.max(f.z.H * U[i] * u, tools(f))), past = w.map((x, i) => Math.max(0, more[i] - x)); const gap = m ? Math.max(MARG, ...past.map(x => x && x + 8), R.length > 1 ? LAB : 0) : 0;
+    const need = R.map(r => r.reduce((a, i) => a + w[i], 0) + (m ? 2 * past[r[r.length - 1]] : 2 * tail)), high = R.map(r => Math.max(...r.map(i => t[i]))), TH = head + high.reduce((a, x) => a + x, 0) + gap * (R.length - 1) + (m ? UNDER : 0), ok = R.every((r, q) => need[q] + gap * (r.length - 1) + 12 <= W) && TH + 10 <= H;
+    return { w, t, gap, need, high, TH, ok, R, u }; };
   for (let b = 0; b < 1 << (n - 1); b++) {
     const R = [[0]]; for (let i = 1; i < n; i++) b >> (i - 1) & 1 ? R.push([i]) : R[R.length - 1].push(i); let lo = 0, hi = most; for (let k = 0; k < 24; k++) { const u = (lo + hi) / 2; lay(R, u).ok ? lo = u : hi = u; }
     if (!best || lo > best.u * 1.001) best = lay(R, lo);
   }
-  const spare = Math.min(...best.R.map((r, q) => r.length > 1 ? (W - 12 - best.need[q] - best.gap * (r.length - 1)) / (r.length + 1) : WIDEST)); best.gap = Math.max(best.gap, Math.min(WIDEST, best.gap + Math.max(0, spare))); best.U = U; best.head = head; best.tail = tail; return best;
+  const spare = Math.min(...best.R.map((r, q) => r.length > 1 ? (W - 12 - best.need[q] - best.gap * (r.length - 1)) / (r.length + 1) : WIDEST)); if (best.R.length < 2) best.gap = Math.max(best.gap, Math.min(WIDEST, best.gap + Math.max(0, spare))); best.U = U; best.head = head; best.tail = tail; return best;
 }
-/* the room a device takes with its title and buttons. Nothing else may come closer to it than MARG */
-const lean = i => Math.max(0, TITLE() - frames[i].bw) / 2, foot = (i, x = frames[i].x, y = frames[i].y) => { const f = frames[i]; return { x: x - lean(i), y: y - 40, w: Math.max(f.bw, TITLE()), h: 40 + f.bh + UNDER }; };
+/* a device may stand MARG away from the next one on any side: only its body counts, its name and buttons fade where they are in the way (hold). full = with both */
+const foot = (i, x = frames[i].x, y = frames[i].y) => ({ x, y, w: frames[i].bw, h: frames[i].bh }), full4 = i => { const f = frames[i]; return { x: f.x, y: f.y - HEAD, w: Math.max(f.bw, NAME(f)), h: HEAD + f.bh + UNDER }; };
 const near = (a, b) => a.x < b.x + b.w + MARG - .5 && b.x < a.x + a.w + MARG - .5 && a.y < b.y + b.h + MARG - .5 && b.y < a.y + a.h + MARG - .5;
 /* the closest place to x, y where device i keeps its distance from the ones in js: at the edge of one of them, or in the corner between two */
 function spot(i, x, y, js) {
   const me = foot(i, x, y), O = js.map(j => foot(j)), ok = (a, b) => !O.some(o => near({ ...me, x: a, y: b }, o)); if (ok(me.x, me.y)) return [x, y];
   const X = [me.x, ...O.flatMap(o => [o.x - me.w - MARG, o.x + o.w + MARG])], Y = [me.y, ...O.flatMap(o => [o.y - me.h - MARG, o.y + o.h + MARG])]; let best = null;
-  for (const a of X) for (const b of Y) { const d = (a - me.x) ** 2 + (b - me.y) ** 2; if ((!best || d < best[2]) && ok(a, b)) best = [a + lean(i), b + 40, d]; } return best ? best.slice(0, 2) : [x, y];
+  for (const a of X) for (const b of Y) { const d = (a - me.x) ** 2 + (b - me.y) ** 2; if ((!best || d < best[2]) && ok(a, b)) best = [a, b, d]; } return best ? best.slice(0, 2) : [x, y];
 }
 /* a device grew or came in: it stays, and only the ones now too close to it, or to each other, move over */
 function spread(first) {
   const L = frames.map((_, i) => i), stay = first >= 0 ? [first] : [], go = []; for (const i of L) if (i !== first) (stay.some(j => near(foot(i), foot(j))) ? go : stay).push(i);
   for (const i of go) { const [x, y] = spot(i, frames[i].x, frames[i].y, stay); frames[i].x = x; frames[i].y = y; stay.push(i); }
 }
-const box4 = () => { const F = frames.map((_, i) => foot(i)), x = Math.min(...F.map(r => r.x)), y = Math.min(...F.map(r => r.y)); return { x, y, w: Math.max(...F.map(r => r.x + r.w)) - x, h: Math.max(...F.map(r => r.y + r.h)) - y }; };
+const box4 = () => { const F = frames.map((_, i) => full4(i)), x = Math.min(...F.map(r => r.x)), y = Math.min(...F.map(r => r.y)); return { x, y, w: Math.max(...F.map(r => r.x + r.w)) - x, h: Math.max(...F.map(r => r.y + r.h)) - y }; };
 /* the view on the canvas: s = scale, x and y = where its corner is. auto = everything fits. F = the scale at which it does, shown as 100% */
 const cam = { x: 0, y: 0, s: 1, F: 1, auto: true };
 function fitted(W, H) { if (!free()) return { x: 0, y: 0, s: 1 }; const b = box4(), F = free(), s = Math.min((W - 12) / b.w, (H - FEET - 12) / b.h, Math.max(1, Math.min(W / F.W, H / F.H))); return { s, x: (W - b.w * s) / 2 - b.x * s, y: Math.max(4, (H - FEET - b.h * s) / 2) - b.y * s }; }
@@ -512,8 +577,10 @@ function zoomBy(k, x, y) {
 { const sw = $('#sw'), at = e => { const b = $('#stage').getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top - TOP]; }, off = () => $('#demo').classList.contains('fill'), P = new Map(); let D = null;
   sw.addEventListener('wheel', e => { if (off() || e.target.closest('.scr')) return; e.preventDefault(); const d = e.deltaY * (e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? 300 : 1); if (d) zoomBy(Math.exp(-Math.max(-120, Math.min(120, d)) * (e.ctrlKey ? .012 : .0022)), ...at(e)); }, { passive: false });
   if (!touch) { let g = 1; sw.addEventListener('gesturestart', e => { if (off() || e.target.closest('.scr')) return; e.preventDefault(); g = cam.s; }); sw.addEventListener('gesturechange', e => { if (off() || e.target.closest('.scr')) return; e.preventDefault(); zoomTo(g * e.scale, ...at(e)); }); }
-  const over = e => { const x = (at(e)[0] - cam.x) / cam.s, y = (at(e)[1] - cam.y) / cam.s; return frames.findIndex((f, j) => j !== D.i && x > f.x && x < f.x + f.bw && y > f.y - 40 && y < f.y + f.bh); };
-  const hot = j => frames.forEach((f, i) => f.d.classList.toggle('hot', i === j));
+  const over = e => { const x = (at(e)[0] - cam.x) / cam.s, y = (at(e)[1] - cam.y) / cam.s; return frames.findIndex((f, j) => { const a = Math.min(f.bw * .3, 70 / cam.s), b = Math.min(f.bh * .3, 70 / cam.s); return j !== D.i && x > f.x + a && x < f.x + f.bw - a && y > f.y + b && y < f.y + f.bh - b; }); };   /* (well inside: beside its edge it is being put next to it) */
+  const hot = j => frames.forEach((f, i) => f.d.classList.toggle('hot', i === j)), whose = t => { const d = t.closest('.dev'), q = t.closest('.tt'), h = t.closest('.hd'); return d ? frames.findIndex(f => f.d === d) : q ? $$('.tt').indexOf(q) : h ? $$('.hd').indexOf(h) : -1; };
+  sw.addEventListener('pointerover', e => { if (e.pointerType === 'touch' || D || !cmp()) return; const i = whose(e.target); i >= 0 ? point(i) : unpoint(); }); sw.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && !D) unpoint(); });
+  sw.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && cmp()) point(whose(e.target)); }, true);
   sw.addEventListener('pointerover', e => { if (e.pointerType === 'touch' || D || !cmp()) return; const t = e.target.closest('.tt'); hot(e.target.closest('.scr,[data-tx]') ? -1 : t ? $$('.tt').indexOf(t) : frames.findIndex(f => f.d === e.target.closest('.dev'))); }); sw.addEventListener('pointerleave', () => { if (!D) hot(-1); });
   const mark = j => frames.forEach((f, i) => { f.d.classList.toggle('over', i === j); f.d.classList.toggle('held', !!D && D.on && i === D.i); });
   sw.addEventListener('pointerdown', e => {
@@ -524,7 +591,7 @@ function zoomBy(k, x, y) {
   addEventListener('pointermove', e => {
     if (!D || !P.has(e.pointerId)) return; const q = at(e); P.set(e.pointerId, q);
     if (D.pinch) { if (P.size < 2) return; const [a, b] = [...P.values()], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; cam.x += m[0] - D.m[0]; cam.y += m[1] - D.m[1]; D.m = m; zoomTo(D.s * Math.hypot(a[0] - b[0], a[1] - b[1]) / D.pinch, ...m); return; }
-    const dx = q[0] - D.p[0], dy = q[1] - D.p[1]; if (!D.on) { if (Math.hypot(dx, dy) < 5) return; D.on = true; sw.classList.add('drag'); closeTitle(); closeFlag(); }
+    const dx = q[0] - D.p[0], dy = q[1] - D.p[1]; if (!D.on) { if (Math.hypot(dx, dy) < 5) return; D.on = true; if (D.i >= 0) point(D.i); sw.classList.add('drag'); closeTitle(); closeFlag(); }
     if (D.i < 0) { cam.auto = false; cam.x = D.x + dx; cam.y = D.y + dy; look(); return; }
     const f = frames[D.i]; D.to = over(e); if (D.to < 0) [f.x, f.y] = spot(D.i, D.fx + dx / cam.s, D.fy + dy / cam.s, frames.map((_, j) => j).filter(j => j !== D.i)); set1(f); mark(D.to); hold();
   });
@@ -533,7 +600,7 @@ function zoomBy(k, x, y) {
     const g = D; D = null; mark(-1); hot(-1); sw.classList.remove('drag'); if (!g || !g.on || g.i < 0) return; const f = frames[g.i], back = () => { f.x = g.fx; f.y = g.fy; set1(f); hold(); };
     if (!e || (g.to < 0 && Math.hypot(f.x - g.fx, f.y - g.fy) < 6)) return back();
     if (g.to >= 0) { const a = g.i, b = g.to, z = mixed() ? S.zs : S.vs, pa = slot(a).p, pb = slot(b).p; [z[a], z[b]] = [z[b], z[a]]; if (free()) { slot(a).p = pa; slot(b).p = pb; free().a = a; } [frames[a], frames[b]] = [frames[b], frames[a]]; $('#heads').dataset.key = ''; keepAt(); return size(); }
-    const st = $('#stage'), W = st.clientWidth, H = VH(), r = foot(frames.indexOf(f)), l = cam.x + r.x * cam.s, t = cam.y + r.y * cam.s, out = l < 0 || t < 0 || l + r.w * cam.s > W || t + r.h * cam.s > H - FEET + 6;
+    const st = $('#stage'), W = st.clientWidth, H = VH(), r = full4(frames.indexOf(f)), l = cam.x + r.x * cam.s, t = cam.y + r.y * cam.s, out = l < 0 || t < 0 || l + r.w * cam.s > W || t + r.h * cam.s > H - FEET + 6;
     setFree({ u: scaleU, same: SAME, W, H, a: g.i }); frames.forEach((f, i) => { slot(i).p = [f.x, f.y]; }); keepAt(); size(!(cam.auto && out));
   }
   const up = e => { if (!P.has(e.pointerId)) return; P.delete(e.pointerId); if (!D) return; if (D.pinch) { if (!P.size) { D = null; sw.classList.remove('drag'); } return; } if (D.on) { const no = x => { x.stopPropagation(); x.preventDefault(); }; addEventListener('click', no, { capture: true, once: true }); setTimeout(() => removeEventListener('click', no, { capture: true }), 60); } drop(e.type === 'pointerup' ? e : null); };
@@ -552,11 +619,11 @@ function size(still) {
   frames.forEach((f, i) => { f.k = U[i] * u; f.bw = f.z.W * f.k; f.bh = f.z.H * f.k; });
   if (FREE) {   /* where they were dropped, then all of it made smaller or bigger to suit the window. Only a drop changes what is kept, so nothing creeps */
     frames.forEach((f, i) => { const p = slot(i).p; if (p) [f.x, f.y] = p; }); const at0 = frames.map((_, i) => i).filter(i => slot(i).p);
-    frames.forEach((f, i) => { if (slot(i).p) return; const L = at0.map(j => foot(j)), x0 = Math.min(...L.map(o => o.x)), x1 = Math.max(...L.map(o => o.x + o.w)) + MARG, y0 = Math.min(...L.map(o => o.y)), y1 = Math.max(...L.map(o => o.y + o.h)) + MARG, me = foot(i, 0, 0), side = Math.min(W / (x1 + me.w - x0), H / Math.max(y1 - y0, me.h)), below = Math.min(W / Math.max(x1 - x0, me.w), H / (y1 + me.h - y0));
-      [f.x, f.y] = side >= below ? [x1 + lean(i), y0 + 40] : [x0 + lean(i), y1 + 40]; slot(i).p = [f.x, f.y]; at0.push(i); });
+    frames.forEach((f, i) => { if (slot(i).p) return; const L = at0.map(j => foot(j)), LN = at0.map(full4), x0 = Math.min(...L.map(o => o.x)), x1 = Math.max(...LN.map(o => o.x + o.w)) + MARG, y0 = Math.min(...L.map(o => o.y)), y1 = Math.max(...L.map(o => o.y + o.h)) + LAB, me = foot(i, 0, 0), side = Math.min(W / (x1 + me.w - x0), H / Math.max(y1 - y0, me.h)), below = Math.min(W / Math.max(x1 - x0, me.w), H / (y1 + me.h - y0));
+      [f.x, f.y] = side >= below ? [x1, y0] : [x0, y1]; slot(i).p = [f.x, f.y]; at0.push(i); });
     spread(FREE.a ?? -1); for (let n = 0; n < 12; n++) { const s = fitted(W, H).s; if (Math.abs(s - 1) < .004) break; u *= s; frames.forEach((f, i) => { f.x *= s; f.y *= s; f.k = U[i] * u; f.bw = f.z.W * f.k; f.bh = f.z.H * f.k; }); spread(FREE.a ?? -1); } keepAt(); }
-  else { const B = laid, wide = B.R.map(r => r.reduce((a, i) => a + frames[i].bw, 0) + B.gap * (r.length - 1)), tall = B.R.map(r => Math.max(...r.map(i => Math.max(frames[i].bh, B.t[i]))) + B.head), TH = tall.reduce((a, x) => a + x, 0) + 12 * (B.R.length - 1); let y = Math.max(2, (H - FEET - TH) / 2);
-    B.R.forEach((r, q) => { let x = (W - wide[q]) / 2; r.forEach(i => { frames[i].x = x; frames[i].y = y + B.head; x += frames[i].bw + B.gap; }); y += tall[q] + 12; }); }
+  else { const B = laid, wide = B.R.map(r => r.reduce((a, i) => a + frames[i].bw, 0) + B.gap * (r.length - 1)); let y = Math.max(2, (H - FEET - B.TH) / 2) + B.head;
+    B.R.forEach((r, q) => { let x = (W - wide[q]) / 2; r.forEach(i => { frames[i].x = x; frames[i].y = y; x += frames[i].bw + B.gap; }); y += B.high[q] + B.gap; }); }
   scaleU = u; frames.forEach((f, i) => { const z = f.z, c = f.k; f.d.dataset.i = i; Object.assign(f.d.style, { left: f.x + 'px', top: f.y + 'px', width: f.bw + 'px' });
     Object.assign(f.sc.style, { width: z.w * c + 'px', height: z.h * c + 'px', borderRadius: z.r.map(v => v * c + 'px').join(' '), clipPath: 'inset(0 round ' + z.r.map(v => v * c + 'px').join(' ') + ')' }); $('.grab', f.d).style.borderRadius = z.R.map(v => v * c + 8 + 'px').join(' '); f.sc.parentNode.style.padding = z.b.map(v => v * c + 'px').join(' '); if (f.el) Object.assign(f.el.style, { width: z.w + 'px', height: z.h + 'px', transform: 'scale(' + c + ')' }); });
   heads(); if (cam.auto && !still) camFit(); else { cam.F = fitted(W, H).s; look(); } if (FL) spotAt();
@@ -772,7 +839,7 @@ function goRow(id, w) { if (w === 'tasks') { const t = all().find(x => x.id === 
 /* ---- decisions: the questions only Ethan can answer (tools/hub/decisions.json) ---- */
 function decide() {
   const box = $('#decide'), a = document.activeElement; if (a && box.contains(a) && a.matches('textarea')) return; const is = q => q.done || MINE[q.id]?.pick, wait = Q.filter(q => !is(q)), had = Q.filter(is);
-  const card = q => { const m = MINE[q.id] || {}, o = q.opts || [{ t: 'I sent it to Claude' }]; return `<div class="q" data-q="${E(q.id)}"><h3>${I(q.opts ? 'decide' : 'send')}${E(q.t)}</h3>${q.s ? `<p>${E(q.s)}</p>` : ''}${q.done ? `<p><b>${E(q.done.a)}</b> · ${day(q.done.d)}</p>` : DB ? `<div class="opts">${o.map((x, i) => `<button class="op"${OWN ? '' : ' disabled'} data-o="${i}" aria-pressed="${m.pick === x.t}"><span class="o ${m.pick === x.t ? 'y' : ''}">${CHK}</span><span class="w">${E(x.t)}${x.s ? `<small>${E(x.s)}</small>` : ''}</span>${x.rec ? '<span class="tag">' + I('star') + 'Recommended</span>' : ''}</button>`).join('')}</div>${OWN ? `<textarea rows="1" placeholder="Note" aria-label="Note">${E(m.note)}</textarea>` : m.note ? `<p>${E(m.note)}</p>` : ''}` : ''}</div>`; };
+  const card = q => { const m = MINE[q.id] || {}, o = q.opts || [{ t: 'I sent it to Claude' }]; return `<div class="q" data-q="${E(q.id)}"><h3>${I(q.opts ? 'decide' : 'send')}${E(q.t)}</h3>${q.s ? `<p>${E(q.s)}</p>` : ''}${q.done ? `<p><b>${E(q.done.a)}</b> · ${day(q.done.d)}</p>${q.done.n ? `<p>Next: ${E(q.done.n)}</p>` : ''}` : DB ? `<div class="opts">${o.map((x, i) => `<button class="op"${OWN ? '' : ' disabled'} data-o="${i}" aria-pressed="${m.pick === x.t}"><span class="o ${m.pick === x.t ? 'y' : ''}">${CHK}</span><span class="w">${E(x.t)}${x.s ? `<small>${E(x.s)}</small>` : ''}</span>${x.rec ? '<span class="tag">' + I('star') + 'Recommended</span>' : ''}</button>`).join('')}</div>${OWN ? `<textarea rows="1" placeholder="Note" aria-label="Note">${E(m.note)}</textarea>` : m.note ? `<p>${E(m.note)}</p>` : ''}` : ''}</div>`; };
   box.innerHTML = `<h1>${!Q.length ? 'Decisions' : wait.length ? many(wait.length, 'decision') + (OWN ? ' for you' : ' for Ethan') : 'Nothing to decide'}</h1><p class="lead">${DB && !OWN ? 'What Ethan still has to choose. Only he can answer here.' : DB ? 'Pick an answer here, or tell Claude in the project chat. Claude reads this page each time it updates the hub. Tap a picked answer again to take it back.' : 'Answers can’t be saved in this view. Tell Claude in the project chat.'}</p>${strip()}
   ${wait.length ? `<div class="sec">${wait.map(card).join('')}</div>` : ''}${had.length ? `<div class="sec"><h2>${I('tasks')}Answered</h2>${had.map(card).join('')}</div>` : ''}`;
   $$('.q', box).forEach(e => { const q = Q.find(x => x.id === e.dataset.q), m = MINE[q.id] || {}, o = q.opts || [{ t: 'I sent it to Claude' }]; $$('[data-o]', e).forEach(b => b.onclick = () => { const t = o[+b.dataset.o].t; answer(q.id, m.pick === t ? { ...(ANS[q.id] || {}), pick: '' } : { ...(ANS[q.id] || {}), pick: t, d: today() }); }); const n = $('textarea', e); if (n) n.onchange = () => answer(q.id, { ...(ANS[q.id] || {}), note: n.value.trim() }); });
@@ -781,11 +848,11 @@ function decide() {
 let late = false, down = false; const typing = () => { const a = document.activeElement; return a && a.closest('#tasks,#decide,#team') && a.matches('textarea,input'); }, soon = () => setTimeout(() => { if (late && !down && !typing()) mine(); }, 80);   /* never redraw under a tap or someone typing */
 addEventListener('pointerdown', () => down = true, true); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { down = false; soon(); }, true); addEventListener('focusout', soon);
 const mine = () => { if (down || typing()) { late = true; return; } late = false; tasks(); decide(); about(); team(); if (['tasks', 'decide', 'about', 'team'].includes(cur)) paint(cur); menu(); };
-/* hub/ = rows both people write (checks, notes, ideas, flags; by = who made it). answers/ = only Ethan can write: his decisions, and his yes to build an idea */
+/* hub/ = rows both people write (checks, notes, ideas, flags; by = who made it, ed = who saved it last). answers/ = only Ethan can write: his decisions, and his yes to build an idea */
 const ONLY = ['pick', 'want', 'yes', 'no', 'why'];
 function join() { MINE = {}; for (const [k, v] of Object.entries(HUB)) if (!k.startsWith('read-')) { MINE[k] = { ...v }; for (const o of ONLY) delete MINE[k][o]; } for (const [k, v] of Object.entries(ANS)) MINE[k] = { ...MINE[k], ...v }; }
 async function put(set, path, id, m) { if (!DB) return toast('Can’t save in this view'); const was = set[id]; set[id] = m; join(); mine(); try { await DB.doc(path + '/' + id).set(m); } catch (e) { if (was) set[id] = was; else delete set[id]; join(); mine(); toast('Not saved. Try again.'); } }
-const save = (id, m) => { const o = { ...m }; for (const k of ONLY) delete o[k]; if (!o.by && ME) o.by = ME; o.ts = Date.now(); return put(HUB, 'hub', id, o); }, answer = (id, m) => put(ANS, 'answers', id, { ...m, ts: Date.now() });
+const save = (id, m) => { const o = { ...m }; for (const k of ONLY) delete o[k]; if (!o.by && ME) o.by = ME; if (ME) o.ed = ME; o.ts = Date.now(); return put(HUB, 'hub', id, o); }, answer = (id, m) => put(ANS, 'answers', id, { ...m, ts: Date.now() });
 const keepSeen = (id, m) => { SEEN[id] = m; if (DB && ME) DB.doc('data/users/' + ME + '/' + id).set(m).catch(() => {}); };
 function own(o) {
   OW = !!(o && o.decisions); Q = (o?.decisions?.decisions || []).filter(q => !q.hold); P.plans = o?.plans?.plans || []; X = { tasks: [], hide: [], have: [], ...(o?.lists || {}) }; D.news = [...BASE, ...(o?.news?.news || [])]; plans(); decide(); tasks();
@@ -892,12 +959,13 @@ let dsOn = false;
 async function design() {
   if (dsOn) return; dsOn = true; const nw = () => paint('design'); const box = $('#design'); let j; try { j = await (await fetch('hub/design.json')).json(); } catch (e) { dsOn = false; box.innerHTML = '<h1>Design system</h1><p class="lead">It could not be loaded. Open this page again.</p>'; return; }
   const base = location.href.replace(/[^/]*$/, '').replace(/[?#].*$/, ''), doc = p => `<!doctype html><meta charset="utf-8"><base href="${E(base)}"><style>${j.css}</style>` + p.html.replace(/<!doctype html>|<\/?html>|<\/?body>|<head>.*?<\/head>/gis, '');
-  box.innerHTML = `<h1>Design system</h1><p class="lead">The look and rules of the app, written from the running app on December 15.</p>${strip()}
-  <div class="bt"><button class="b" data-j="col">${I('design')}Colors</button><button class="b" data-j="par">${I('layers')}Pieces</button><button class="b" data-j="rul">${I('book')}Rules</button><button class="b" data-j="cle">${I('tool')}Clean-ups</button></div>
+  box.innerHTML = `<h1>Design system</h1><p class="lead">The look and rules of the app, written from the running app on December 15.</p>${strip()}<div class="cov1"><iframe id="dcov" title="Cover" tabindex="-1" loading="lazy"></iframe></div>
+  <div class="bt"><button class="b" data-j="col">${I('design')}Colors</button><button class="b" data-j="par">${I('layers')}Pieces</button><button class="b" data-j="pics">${I('file')}Logos and photos</button><button class="b" data-j="rul">${I('book')}Rules</button><button class="b" data-j="cle">${I('tool')}Clean-ups</button></div>
   <div class="sec" id="col"><h2>Colors</h2><div class="sw">${j.tokens.color.tokens.map(c => `<div><i style="background:${E(c.value.dark)}"></i><b>${E(c.name)}</b><small>${E(c.value.dark)}</small></div>`).join('')}</div></div>
   <div class="sec" id="par"><h2>Pieces</h2>${j.parts.map((p, i) => `<div class="part"><h3>${E(p.n.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/ (.)/g, m => m.toLowerCase()))}</h3><iframe data-i="${i}" title="${E(p.n)}" height="${/height=(\d+)/.exec(p.html)?.[1] || 220}" loading="lazy"></iframe><details><summary>How to use it</summary>${md(p.md)}</details></div>`).join('')}</div>
+  <div class="sec" id="pics"><h2>Logos and photos</h2>${j.pics.map(g => `<h3>${E(g.t)}</h3><div class="pcs">${g.l.map(x => `<figure><span><img src="${E(x.src || 'data:image/svg+xml,' + encodeURIComponent(x.svg))}" alt="" loading="lazy"></span><figcaption>${E(x.n)}<small>${E(x.s)}</small></figcaption></figure>`).join('')}</div><p class="lead">${E(g.s)}</p>`).join('')}</div>
   <div class="sec" id="rul"><h2>Rules</h2>${md(j.readme.replace(/^[\s\S]*?(?=## 1\.)/, ''))}</div><div class="sec" id="cle"><h2>Clean-ups</h2>${md(j.cleanups)}</div>`;
-  nw(); $$('iframe[data-i]', box).forEach(f => f.srcdoc = doc(j.parts[+f.dataset.i])); $$('[data-j]', box).forEach(b => b.onclick = () => { const y = $('#' + b.dataset.j).getBoundingClientRect().top + scrollY - 80; scrollTo({ top: y, behavior: 'smooth' }); });
+  nw(); { const c = $('#dcov'), fit = () => c.style.scale = String(c.parentNode.clientWidth / 960); c.srcdoc = j.cover.replace('<style>', () => `<base href="${E(base)}"><style>${j.css}</style><style>`); new ResizeObserver(() => requestAnimationFrame(fit)).observe(c.parentNode); fit(); } $$('iframe[data-i]', box).forEach(f => f.srcdoc = doc(j.parts[+f.dataset.i])); $$('[data-j]', box).forEach(b => b.onclick = () => { const y = $('#' + b.dataset.j).getBoundingClientRect().top + scrollY - 80; scrollTo({ top: y, behavior: 'smooth' }); });
 }
 function plans() { $('#plans').innerHTML = `<h1>Plans</h1>${strip()}` + (P.plans.length ? P.plans.map(p => { const t = (/^# (.*)/m.exec(p.md) || [])[1] || p.k; return `<div class="sec"><h2>${E(t)}</h2>${md(p.md.replace(/^# .*\n/, ''))}</div>`; }).join('') : '<p class="lead">Loading…</p>'); }
 function about() {

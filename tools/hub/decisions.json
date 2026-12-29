@@ -15,7 +15,12 @@
     {
      "t": "Keep them"
     }
-   ]
+   ],
+   "done": {
+    "d": "2026-12-28",
+    "a": "Delete both",
+    "n": "Claude checks that nothing is missing here, then deletes the two originals."
+   }
   },
   {
    "id": "ds-light",
@@ -32,7 +37,12 @@
      "t": "Add a light look",
      "s": "Every page of both apps gets a second version to design and check."
     }
-   ]
+   ],
+   "done": {
+    "d": "2026-12-28",
+    "a": "Add a light look",
+    "n": "It is planned as its own piece of work for Fast Pitch and Fast Recruit. You see it in Not published first."
+   }
   },
   {
    "id": "you-stories",
@@ -51,7 +61,12 @@
    "id": "you-photo",
    "d": "2026-12-28",
    "t": "Send a sharp photo of a rep knocking on a door",
-   "s": "For the Dashboard background."
+   "s": "For the Dashboard background.",
+   "done": {
+    "d": "2026-12-28",
+    "a": "Use one you already have",
+    "n": "Claude picks a sharp one from your files and shows it to you before it goes on the Dashboard."
+   }
   },
   {
    "id": "you-hr",
