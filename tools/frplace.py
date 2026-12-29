@@ -34,7 +34,9 @@ def main():
         page.evaluate("() => { localStorage.setItem('shp_gate', JSON.stringify({ u: 't', role: 'admin' })); localStorage.setItem('shpc_rail', 'off'); localStorage.setItem('shpc_a2hs', '1'); }")
         for k, m in SEL.items():
             page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + k, wait_until='domcontentloaded'); page.wait_for_timeout(4000)
-            page.evaluate("(m) => { const l = document.querySelector('#' + m + 'List'); l.closest('.otab, .psec').scrollIntoView({ block: 'start' }); }", m); page.wait_for_timeout(1000)
+            page.evaluate("(m) => { const l = document.querySelector('#' + m + 'List'); l.closest('.otab, .psec').scrollIntoView({ block: 'start' }); for (let e = l; e; e = e.parentElement) if (e.scrollLeft) e.scrollLeft = 0; }", m); page.wait_for_timeout(1000)
+            # (scrollIntoView can push the page sideways, which slides it under Pitch's section menu)
+            side = page.evaluate("(m) => { let x = 0; for (let e = document.querySelector('#' + m + 'List'); e; e = e.parentElement) x += Math.abs(e.scrollLeft); return x; }", m); assert not side, f'{k}: scrolled {side} px sideways'
             btn = page.locator(f'#{m}List button'); n = btn.count(); assert n, k + ': no Highlights list'
             page.evaluate("(m) => document.querySelectorAll('#' + m + 'List button')[1].click()", m); page.wait_for_timeout(400)
             page.evaluate("() => dispatchEvent(new Event('resize'))"); page.wait_for_timeout(1500)   # (Pitch lays the phone out again once the page is settled)
