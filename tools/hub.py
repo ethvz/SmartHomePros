@@ -40,13 +40,13 @@ OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
 BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'), ('claude/highlights-clear-of-menu', 'Fast Pitch Highlights'), ('claude/smart-actions-highlights', 'Fast Pitch Highlights'), ('claude/project-thread-hmed8m', 'Wider product tiles'))   # shown in the demo before they are live
 SAY = {'claude/project-thread-42zz2x': 'Ready to look at: the Indoor, Outdoor and Doorbell cameras, Spotlight Pro, the Smart Lock, and every room of the house.'}   # what to say about a branch, in place of its own notes
-PIN = {'claude/project-thread-42zz2x': 'd998a08d', 'claude/smart-actions-highlights': '13cf1210', 'claude/project-thread-hmed8m': '35639dcc'}   # a branch shown only up to this commit: what came after is not ready to look at
+PIN = {'claude/project-thread-42zz2x': 'bedc530a', 'claude/smart-actions-highlights': '13cf1210', 'claude/project-thread-hmed8m': '35639dcc'}   # a branch shown only up to this commit: what came after is not ready to look at
 # clearer words for a change whose own title is out of date ('' = not listed: another entry says it)
 TITLE = {'7f43adbd': 'Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage', 'd71d36e0': '',
          'd44b8b98': 'Works With: Smart Actions is the last pill on the products without Highlights', 'f4511fab': 'Fast Pitch: a link to a section lands on it even when the page above is still loading'}
 GOES = {'d44b8b98': 'pitch:hub/act', '7f43adbd': 'pitch:ocp/act'}   # where a tap on one of them goes, when the words point elsewhere
 # open pull requests the demo leaves out, and why
-LEAVE_OUT = {}
+LEAVE_OUT = {492: 'Not in the demo yet: it is new and comes in with a later update.'}
 # unreleased pages Ethan took off the GitHub link but keeps here (2026-12-28): the merge that removed them is undone in Not published.
 # Bringing one back for real: put its parts back in the app and take its line out here (the whole entry once none is left)
 KEPT = {'2e06ebb6': [('Fast Recruit: %s section' % n, 'recruit:' + k) for n, k in (('Vs. Pest Control', 'vs-pest-control'), ('Vs. Solar', 'vs-solar'), ('Vs. Life Insurance', 'vs-life-insurance'),

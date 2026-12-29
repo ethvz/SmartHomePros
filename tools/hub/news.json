@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "65133c98995b",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "2 changes done, not published",
+   "s": "3D Home: countertop veins drawn sharp at any distance, so they are no longer jagged behind the phone; Search works again on older iPads."
+  },
+  {
+   "k": "69c89e6f55d5",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "1 change added to Not published",
+   "s": "3D Home: countertop veins drawn sharp at any distance, so they are no longer jagged behind the phone."
+  },
+  {
    "k": "bdd1f7c694e9",
    "d": "2026-12-29",
    "p": "changes",
@@ -457,14 +471,6 @@
    "at": "part=rec;row;el=.say"
   },
   {
-   "k": "86a5ab031379",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "What’s new lists start closed",
-   "s": "The badge on a page clears when you open the page, and the one on a list clears when you open the list. Each person has their own.",
-   "at": "el=#dnew"
-  },
-  {
    "k": "0bb175b21fc7",
    "d": "2026-12-28",
    "p": "tasks",
@@ -681,6 +687,7 @@
    "c0a9e3de": "3D Home: Vivint App phone with rounder corners, antenna lines, charging port, speaker holes, sharper screen and a soft shadow; smoother countertop veins",
    "6393e900": "3D Home: laundry room lit like the rooms beside it (its two lights were too weak for its size)",
    "d998a08d": "3D Home: thermostat numbers, keypad emergency icons, chime fabric and window sensor corners redrawn from the photos",
+   "bedc530a": "3D Home: countertop veins drawn sharp at any distance, so they are no longer jagged behind the phone",
    "7f43adbd": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage",
    "d44b8b98": "Works With: Smart Actions is the last pill on the products without Highlights",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
@@ -699,6 +706,7 @@
    "c0a9e3de": "3D Home: Vivint App phone with rounder corners, antenna lines, charging port, speaker holes, sharper screen and a soft shadow; smoother countertop veins",
    "6393e900": "3D Home: laundry room lit like the rooms beside it (its two lights were too weak for its size)",
    "d998a08d": "3D Home: thermostat numbers, keypad emergency icons, chime fabric and window sensor corners redrawn from the photos",
+   "bedc530a": "3D Home: countertop veins drawn sharp at any distance, so they are no longer jagged behind the phone",
    "7f43adbd": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage",
    "d44b8b98": "Works With: Smart Actions is the last pill on the products without Highlights",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
@@ -709,7 +717,8 @@
    "296": "Side bar: half of the next button peeks out when the app list scrolls",
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
    "480": "SHP Design Hub: build tools and artifact sync",
-   "490": "Fast Pitch section menu: even spacing and new icons (preview)"
+   "490": "Fast Pitch section menu: even spacing and new icons (preview)",
+   "492": "Search works again on older iPads"
   },
   "since": [
    "5fa826da",
