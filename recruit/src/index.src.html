@@ -1163,7 +1163,7 @@
   html.pph .board .tlw { -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%) !important; mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%) !important; }
   html.pph .board .tlw { touch-action: none !important; }   /* (it decides the direction itself: sideways turns the years, up/down moves the page by hand. With pan-y iOS took a thumb's slightly slanted swipe as a page scroll and the section snap sprang it back) */
   html.pph .board .tlw > p[data-name$="description"] { left: 80px !important; width: 480px !important; }   /* (inside the faded ends) */
-  #phdr .ph-sec { position: absolute; left: 12px; top: calc(var(--phs, var(--sat, 0px)) + 20px + var(--shpn-hit, 44px)); width: 38px; height: 38px; border-radius: 19px; border: 1px solid transparent; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; transition: background .25s ease; }
+  #phdr .ph-sec { position: absolute; left: 12px; top: calc(var(--phs, var(--sat, 0px)) + 64px); width: 38px; height: 38px; border-radius: 19px; border: 1px solid transparent; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; transition: background .25s ease; }
   #phdr.navopen .ph-sec { background: rgba(5,229,175,.25); }
   /* iPhone upright: the section's Sales rules / star buttons sit in the header's dots row as real-size buttons (sharp text and
      icons; drawn inside the scaled page they came out soft). Each one presses the section's own button. */
@@ -2091,6 +2091,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   html.shp-duo-in.med:not(.tport) .frpt[data-pk="ocspot"] { left: 71.55%; width: 28.45%; }
   html.shp-duo-in.med:not(.tport) .frpt:is([data-pk="lock"], [data-pk="therm"]) { left: 71.55%; width: 13.58%; }
   html.shp-duo-in.med:not(.tport) .frpt:is([data-pk="garage"], [data-pk="plug"]) { left: 86.42%; width: 13.58%; }
+  html.shp-duo-in.med:not(.tport) .frpt:is([data-pk="keypad"], [data-pk="app"]) img.pk { object-fit: cover; }
   html.shp-duo-in.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Headline line"] > div { font-size: 64px !important; }
   /* upright: the same mosaic, as tall as the room under the title */
   .pcont.mf > [data-name="Section heading"] > div:first-child:not(:last-child), .pcont.mf > [data-name="Section eyebrow"] { font-size: 12px !important; line-height: 16px !important; }
@@ -2186,6 +2187,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   html.pland .board [data-name="Header"] p.hot[data-pc] { scale: calc(var(--CS, 1) * 1.19); }
   html.pland .board [data-x="Guide button"] { scale: calc(var(--CS, 1) * 1.15) !important; font-size: 16px !important; letter-spacing: .16em !important; } html.pland .board [data-x="Guide button"] * { font-size: 16px !important; letter-spacing: .16em !important; }
   html.pland .layer:not([data-fn="Main.dc.html"]) .board .pgflow { max-width: calc(210px * var(--isc, 1) / 1.3) !important; font-size: calc(11px * var(--isc, 1) / 1.3); line-height: 1.5; letter-spacing: 0; }
+  html.pland .layer[data-fn="Main.dc.html"] .board .pgflow { font-size: calc(11px * var(--isc, 1) / 1.3); line-height: 1.5; letter-spacing: 0; } html.pland .layer[data-fn="Main.dc.html"] .board .pgflow .pgf-t { overflow: visible; min-width: max-content; }
   /* US salaries: the chart takes the card's width, its bars as wide as on an iPad */
   html.phone .pf:not(.mf) > .icx[data-name="Income chart"] > * { zoom: 1 !important; }
   html.phone .pf:not(.mf) > .icx[data-name="Income chart"] > div:is([style*="font-size: 12.5px"], [style*="font-size: 13px"], [style*="font-size: 14px"]) { font-size: 11px !important; letter-spacing: 0 !important; }
