@@ -6015,6 +6015,8 @@ function secSpring(box,own){ let goal=null, lim=null; let t=0, touching=false, l
   box.addEventListener('touchstart',()=>{ wY0=null; },{passive:true});
 }
 $$('.lpage').forEach(secSpring);   /* (History's .hyS too, once it is built below) */
+/* a page never stays scrolled sideways: its photos reach past the right edge, so a script or the browser could shift it and leave the tiles under the section menu (Ethan 2026-12-28) */
+$$('.lpage').forEach(b=>b.addEventListener('scroll',()=>{ if(b.scrollLeft) b.scrollLeft=0; },{passive:true}));
 
 /* tap anywhere on a product section that has a list of tabs (features, app screens, modes, actions…) to go to the next tab; wraps to the first */
 { const TABS=['data-thf','data-tha','data-feat','data-ph','data-dbf','data-dbp','data-dbm','data-hbm','data-prsub'];
@@ -7140,6 +7142,14 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   const _sh=setHcat; setHcat=function(){ const r=_sh.apply(this,arguments); sendCat(); return r; };
   addEventListener('message',e=>{ if(e.data&&e.data.fpTour==='ready') sendCat(); }); }
 
+/* Where a camera's sideways phone sits in Highlights, one rule for the Outdoor and Indoor Camera (Ethan 2026-12-28): the same small gap
+   right of the tiles, its bottom near the screen's foot (or level with a longer list); where the screen is too narrow for that the phone
+   is a touch smaller, never closer. Upright screens have their own layout: null */
+window.ocmSpot=(sec,L,ph)=>{ const R=document.documentElement.classList, phl=!!sec.closest('#stage.phl'); if(R.contains('pp')||R.contains('ipp')||ph.classList.contains('port')){ ph.style.width=ph.style.height=''; return null; }
+  const br=sec.parentElement.getBoundingClientRect(), sr=sec.getBoundingClientRect(), k=sr.width/sec.offsetWidth, lb=L.lastElementChild.getBoundingClientRect(), W=phl?570:920, H=phl?281:454,
+    left=(L.getBoundingClientRect().right-sr.left)/k+28, w=Math.min(W,Math.max(W*.8,(br.right-sr.left)/k-10-left)), h=H*w/W;
+  ph.style.width=w<W?w.toFixed(1)+'px':''; ph.style.height=w<W?h.toFixed(1)+'px':'';
+  return {left,w,h,top:Math.max(20,Math.max(lb.height?(lb.bottom-sr.top)/k:0,phl?0:sec.offsetHeight-120)-h)}; };
 /* Indoor Camera Highlights: features + app clips in one list, the same layout as Outdoor Camera Highlights (list left, app video in a phone, camera photo behind it) */
 window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…), app clip (p/icph#) | null, caption]
    [['hd'],'1080p HDR Camera','See Clearly','Crisp 1080p HDR video keeps every room clear, day or night.','icm/front',0],
@@ -7168,9 +7178,9 @@ window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…),
     setTimeout(balance,20); };
   /* phone centered in the space right of the list, its bottom level with the last list item; photo starts behind the phone and runs off the right edge */
   const balance=()=>{ if(!S) return; const {sec,L,card,ph,cap}=S, box=sec.parentElement, br=box.getBoundingClientRect(), sr=sec.getBoundingClientRect(); if(!sr.width) return; const k=sr.width/sec.offsetWidth;
-    const port=ph.classList.contains('port'), w=port?556:920, hh=port?732:454, lr=(L.getBoundingClientRect().right-sr.left)/k, right0=(br.right-sr.left)/k, cx0=(br.left+br.width/2-sr.left)/k+70;
-    let pl=port?cx0-w/2+40:Math.min(Math.max(cx0-w/2,lr+28),right0-w-10); if(!port&&sec.closest('#stage.phl')) pl=Math.max(lr+20,right0-ph.offsetWidth-30);   /* iPhone on its side: its smaller phone sits right of the tiles */ ph.style.left=pl.toFixed(1)+'px';
-    const lb=L.lastElementChild&&L.lastElementChild.getBoundingClientRect(); /* list sits high, so the phone sits low and the camera render gets the space above it */ const ptop=port?150:(sec.closest('#stage.phl')&&lb)?Math.round((lb.bottom-sr.top)/k-ph.offsetHeight):Math.max(300,964-hh-60);   /* iPhone on its side: bottom level with the tiles, as on the Outdoor Camera */ ph.style.top=ptop+'px';
+    const port=ph.classList.contains('port'), sp=ocmSpot(sec,L,ph), w=sp?sp.w:port?556:920, hh=sp?sp.h:port?732:454, lr=(L.getBoundingClientRect().right-sr.left)/k, right0=(br.right-sr.left)/k, cx0=(br.left+br.width/2-sr.left)/k+70;
+    let pl=port?cx0-w/2+40:Math.min(Math.max(cx0-w/2,lr+28),right0-w-10); if(sp) pl=sp.left; ph.style.left=pl.toFixed(1)+'px';
+    const lb=L.lastElementChild&&L.lastElementChild.getBoundingClientRect(); /* list sits high, so the phone sits low and the camera render gets the space above it */ const ptop=port?150:sp?Math.round(sp.top):Math.max(300,964-hh-60); ph.style.top=ptop+'px';
     const sc=w/(port?504:1152), ins=port?[6,10,23,9]:[3,5,7,4], cp=`inset(${ins.map(v=>(v*sc).toFixed(1)+'px').join(' ')} round ${(85*sc).toFixed(1)}px)`; ph.querySelectorAll('video').forEach(v=>{ v.style.clipPath=cp; v.style.webkitClipPath=cp; });
     let cl=pl+w/2-120; if(sec.classList.contains('solo')) cl=lr+30; card.style.left=cl.toFixed(1)+'px'; card.style.width=Math.max(600,right0-cl).toFixed(1)+'px';
     /* product renders: centered over the phone with the base tucked behind its top edge (upright phone: beside it) */
@@ -7226,8 +7236,8 @@ window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…),
   document.addEventListener('click',e=>{ const b=e.target.closest('[data-ocm]'); if(!b) return; m=+b.dataset.ocm; render(); });
   /* phone centered on the screen; photos start just behind the phone and fade off the right edge of the screen */
   const balance=()=>{ const box=sec.parentElement, br=box.getBoundingClientRect(), sr=sec.getBoundingClientRect(); if(!sr.width) return; const k=sr.width/sec.offsetWidth;
-    const port=ph.classList.contains('port'), S=sec.closest('#stage.phl')?(port?.6:.62):1, cx0=(br.left+br.width/2-sr.left)/k+70, w=(port?556:920)*S, hh=(port?732:454)*S;   /* iPhone landscape: a smaller phone (lp/lp.css) */ const lrr=L.getBoundingClientRect(), lr=(lrr.right-sr.left)/k; const right0=(br.right-sr.left)/k;
-    let pl=cx0-w/2; if(!port) pl=Math.min(Math.max(pl,lr+28),right0-w-10); pl=port?pl+40:Math.max(lr+6,pl-30); /* phone sits a little further left on every tab */ ph.style.left=(port?pl:Math.max(pl,Math.min(pl+168.5,right0-w-40))).toFixed(1)+'px'; /* art-board bake: phone nudged right where the screen has room */ const cx=pl+w/2;
+    const port=ph.classList.contains('port'), S=sec.closest('#stage.phl')?(port?.6:.62):1, cx0=(br.left+br.width/2-sr.left)/k+70, sp=ocmSpot(sec,L,ph), w=sp?sp.w:(port?556:920)*S, hh=sp?sp.h:(port?732:454)*S;   /* iPhone landscape: a smaller phone (lp/lp.css) */ const lrr=L.getBoundingClientRect(), lr=(lrr.right-sr.left)/k; const right0=(br.right-sr.left)/k;
+    let pl=cx0-w/2; if(!port) pl=Math.min(Math.max(pl,lr+28),right0-w-10); pl=port?pl+40:Math.max(lr+6,pl-30); /* phone sits a little further left on every tab */ if(sp) pl=sp.left; ph.style.left=(port||sp?pl:Math.max(pl,Math.min(pl+168.5,right0-w-40))).toFixed(1)+'px'; const cx=pl+w/2;
     { const bv=$('#ocmBv'), bl=lr-120; bv.style.left=bl.toFixed(1)+'px'; bv.style.width=(right0-bl).toFixed(1)+'px'; }
     /* bottom of the phone lines up with the bottom of the menu, or sits near the screen's foot when the tiles end higher (it stays where the long list had it) */ const lb=L.lastElementChild&&L.lastElementChild.getBoundingClientRect(); if(lb&&lb.height){ const bot=Math.max((lb.bottom-sr.top)/k,sec.offsetHeight-120); ph.style.top=Math.max(20,bot-hh).toFixed(1)+'px'; }
     /* clip the recording's square corners to its own rounded phone frame */ const sc=w/(port?504:1152), ins=port?[6,10,23,9]:[3,5,7,4]; const cp=`inset(${ins.map(v=>(v*sc).toFixed(1)+'px').join(' ')} round ${(85*sc).toFixed(1)}px)`; ph.querySelectorAll('video').forEach(v=>{ v.style.clipPath=cp; v.style.webkitClipPath=cp; });
@@ -8018,7 +8028,7 @@ html.pp #p-monitoring .ppg[data-k=mon_hero]>.ppc.tx{left:var(--ppLx)!important}
 <!-- iPad portrait layouts (html.ipp), one file per section group -->
 <link rel="stylesheet" href="ipp/shell.css?v=5"><script src="ipp/shell.js?v=6" defer></script>
 <link rel="stylesheet" href="ipp/brand.css?v=6"><script src="ipp/brand.js?v=2" defer></script>
-<link rel="stylesheet" href="ipp/prodA.css?v=5"><script src="ipp/prodA.js?v=4" defer></script>
+<link rel="stylesheet" href="ipp/prodA.css?v=6"><script src="ipp/prodA.js?v=4" defer></script>
 <link rel="stylesheet" href="ipp/prodB.css?v=11"><script src="ipp/prodB.js?v=4" defer></script>
 <link rel="stylesheet" href="ipp/protect.css?v=4"><script src="ipp/protect.js?v=2" defer></script>
 <link rel="stylesheet" href="ipp/sales.css?v=6"><script src="ipp/sales.js?v=2" defer></script>
@@ -8266,7 +8276,7 @@ html.ipp #stage :is(#ocScroll,#dbScroll)>.dbm .dbm-col:has(.dbm-list){left:128px
 html.ipp #stage #prScroll .icm .ocm-col:has(#icmList){bottom:calc(var(--ipBot) + 18px)!important;justify-content:space-between!important}
 html.ipp #stage #prScroll .icm #icmCap{top:calc(var(--ipTop) + 190px)!important}
 html.ipp #stage #prScroll .icm #icmCard{top:calc(var(--ipTop) + 290px)!important;height:calc(var(--H) - var(--ipTop) - var(--ipBot) - 814px)!important}
-html.ipp #stage #prScroll .icm #icmPhone{bottom:calc(var(--ipBot) + 514px)!important}
+html.ipp #stage #prScroll .icm #icmPhone{bottom:calc(var(--ipBot) + 510px)!important}
 html.ipp #stage #thScroll .thc .thc-col:has(#thfL){top:0!important;bottom:calc(var(--ipBot) + 18px)!important;justify-content:flex-start!important}
 html.ipp #stage #thScroll .thc .thc-col:has(#thfL) h2{padding:calc(var(--ipTop) + 22px) 0 0!important;font-size:40px!important}
 html.ipp #stage #thScroll .thc .thc-col:has(#thfL) .sub{height:calc(2 * 1.4em)!important;overflow:hidden}
