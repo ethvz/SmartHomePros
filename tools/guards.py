@@ -5434,6 +5434,19 @@ def recruit_page_pill_matches_fast_pitch_and_never_moves(page):
       return null; }""")
 
 
+@guard('iphone')
+def a_close_while_the_3d_home_loads_says_it_was_loading(page):
+    """2026-12-29 (Ethan: the 3D Home sometimes sticks while loading and nothing works): a rep then swipes the app shut and reopens
+    it, which is reported as "closed by itself". The report's 3D note must say the home was still loading and for how long
+    (gl.ld, seconds; 0 once it has finished), so stuck loads can be told from real crashes."""
+    page.route('**/pack.jpg*', lambda route: None)   # never answered: the home stays on its loading screen
+    pitch(page, '3d', 9000)
+    a = page.evaluate("() => { try { return JSON.parse(localStorage.getItem('shpf_alive') || 'null'); } catch (e) { return null; } }")
+    if not a or not a.get('g'): return 'the heartbeat note carries no 3D note'
+    if not a['g'].get('ld') or a['g']['ld'] < 2: return f"the 3D note does not say the home was still loading ({a['g']})"
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()

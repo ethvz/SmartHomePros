@@ -775,6 +775,7 @@
           var c = d.getElementsByTagName('canvas'), big = 0; for (var i = 0; i < c.length; i++) { var a = c[i].width * c[i].height; if (a >= 9e4) { big++; px += a; } }
           o.n += big; if (name && (big || /tour|emu|cover/.test(name))) o.f.push(name + (big ? '' : '-'));
           try { var r = w.__tour && w.__tour.renderer, q = r && r.info; if (q) o.t = [q.memory.textures, q.memory.geometries, (q.programs || []).length, q.render.calls, q.render.triangles]; } catch (e) {}
+          try { if (w.__ld) o.ld = w.__warm ? 0 : Math.max(1, Math.round(w.performance.now() / 1000)); } catch (e) {}   /* (the 3D Home: still loading, and for how many seconds; 0 = it had finished. Ethan 2026-12-29: a load that sticks gets swiped shut, which reads as a crash) */
           if (name) return; var f = d.getElementsByTagName('iframe');
           for (var j = 0; j < f.length && j < 8; j++) { var src = f[j].getAttribute('src') || ''; if (!src || src === 'about:blank') continue; try { scan(f[j].contentWindow, (src.split('?')[0].split('/').slice(-2, -1)[0] || 'frame') + (/[?&]flat/.test(src) ? '.flat' : '')); } catch (e) {} }
         };
