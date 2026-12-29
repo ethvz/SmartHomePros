@@ -1998,7 +1998,7 @@
 </style>
 <script>
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
-try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : /iPhone/.test(navigator.userAgent) ? Math.min(innerWidth, innerHeight) < 500 : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
+try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : Math.min(innerWidth, innerHeight) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
 <style id="frpCss">
   /* Products (Why Vivint): Fast Pitch's All products tiles, in the same three layouts as Fast Pitch (iPad sideways, iPad upright,
@@ -2379,7 +2379,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   })();
   alive('1');
   let booted = false;
-  function savePos() { try { if (!P || !current || !current.layer.isConnected) return; const sc = scrollerOf(current.layer); let pg = '', sec = ''; try { const a = currentAid(), B = P.boards[current.board], sx = B.sections.find(x => x.aid === a); pg = pageName(current.board) || B.sections[0].name; sec = sx && sx !== B.sections[0] ? sx.name : ''; } catch (e) {} const j = JSON.stringify({ b: current.board, v: sc ? vScroll(sc) : 0, t: Date.now(), pg, sec, o: innerWidth > innerHeight ? 'Landscape (sideways)' : 'Portrait (upright)', st: FR.snapshot(), tr: FR.trail(8) }); ssSet('fr_pos', j); lsSet('fr_lastpos', j); } catch (e) {} }
+  const VIABACK = !!ssGet('shpn_viaback');   // (Back brought you here from another app: nav/shpnav.js clears its note as it starts)
+  function savePos() { try { if (!P || !current || !current.layer.isConnected) return; const sc = scrollerOf(current.layer); let pg = '', sec = ''; try { const a = currentAid(), B = P.boards[current.board], sx = B.sections.find(x => x.aid === a); pg = pageName(current.board) || B.sections[0].name; sec = sx && sx !== B.sections[0] ? sx.name : ''; } catch (e) {} const j = JSON.stringify({ b: current.board, v: sc ? vHere(sc) : 0, a: currentAid(), t: Date.now(), pg, sec, o: innerWidth > innerHeight ? 'Landscape (sideways)' : 'Portrait (upright)', st: FR.snapshot(), tr: FR.trail(8) }); ssSet('fr_pos', j); lsSet('fr_lastpos', j); } catch (e) {} }
   function hardReload() {
     const now = Date.now(), log = (ssGet('fr_reloads') || '').split(',').map(Number).filter(t => now - t < 60000);
     if (log.length >= 3) return;   // never loop: at most three automatic refreshes a minute
@@ -2406,8 +2407,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // iPhones, incl. the iPhone Duo (its screen.* doesn't follow the fold): closed = the phone layout, open = the iPad layout; folding or
   // unfolding reloads into the other one at the same place
   const DUO = /iPhone/.test(navigator.userAgent);   // (any iPhone: decided by the window, since a real Duo's screen.* may not match the simulator's 466x678)
-  const PHONE = SIM ? SIM.phone : DUO ? Math.min(innerWidth, innerHeight) < 500 : (() => { try { const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height); return a < 600 && b / a > 1.6; } catch (e) { return false; } })();
-  if (DUO && !SIM) { let dt = 0; addEventListener('resize', () => { clearTimeout(dt); dt = setTimeout(() => { if ((Math.min(innerWidth, innerHeight) < 500) !== PHONE) { savePos(); location.reload(); } }, 400); }); }
+  const SMALL = () => Math.min(innerWidth, innerHeight) < 600;   // Small (screen-size rules): the shortest side of the window under 600, on any device: iPhones, the closed Duo, a narrow window or Split View
+  const PHONE = SIM ? SIM.phone : SMALL();
+  if (!SIM) { let dt = 0; addEventListener('resize', () => { clearTimeout(dt); dt = setTimeout(() => { const a = document.activeElement; if (SMALL() !== PHONE && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) { savePos(); location.reload(); } }, 400); }); }   // (never while typing: some keyboards make the window shorter)
   // Portrait layout v2: sections reflow into one column — boxes that sat side by side are stacked and each block is sized
   // to the screen width, sections grow taller when their content needs it. On for everyone (approved by Ethan 2026-11-21);
   // ?portrait=0 turns it off on a device (remembered), ?portrait=1 turns it back on.
@@ -2469,7 +2471,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const wasStk = stk; stk = STACK && PHONE && portrait;
     const nh = stk ? Math.max(1024, Math.round(W / ar)) : PORTRAIT && portrait ? Math.max(1024, Math.round(W / ar)) : (!portrait && ar < W / 1024 ? Math.round(W / ar) : 1024);
     FW = !portrait && ar > W / 1024 ? Math.round(1024 * ar) : W; upright = portrait;
-    const saved = [...frame.querySelectorAll('.layer')].map(l => { const sc = scrollerOf(l); return [l, sc, sc ? vScroll(sc) : 0, sc && sc.__springTgt != null ? vScroll(sc, sc.__springTgt) : null]; });   // (and where a gliding jump is headed, in the same page units)
+    const saved = [...frame.querySelectorAll('.layer')].map(l => { const sc = scrollerOf(l); return [l, sc, sc ? vScroll(sc) : 0, sc && sc.__springTgt != null ? vScroll(sc, sc.__springTgt) : null, sc && (sc.__springTgt == null || l.__anc) ? ancOf(l, sc) : null]; });   // (and where a gliding jump is headed, in the same page units)
     H = nh;
     scale = Math.min(vw / FW, vh / H);
     EDT = edge && safeTop ? Math.round(safeTop / scale) : 0; frame.style.setProperty('--edgeT', EDT + 'px');   // (upright iPhone: each section's content starts below the clock, its photo runs to the top)
@@ -2500,7 +2502,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     frame.querySelectorAll('#sec-us-annual-salaries').forEach(icxSet);
     if (relayout) frame.querySelectorAll('.layer').forEach(l => { navFor(l); if (l._sdim) l._sdim(); });
     if (relayout) setTimeout(() => frame.querySelectorAll('.layer').forEach(l => { if (l._pinReset) l._pinReset(); }), 0);   // (a new layout mode: the pinned photos are copied again with its crop)
-    if (relayout || hrCh) saved.forEach(([l, sc, v, vt]) => { if (sc) { sc.__map = null; sc.style.scrollBehavior = 'auto'; sc.scrollTop = rScroll(sc, v); sc.style.scrollBehavior = ''; if (vt != null && sc.__retarget) sc.__retarget(Math.max(0, Math.min(rScroll(sc, vt), sc.scrollHeight - sc.clientHeight))); sc.dispatchEvent(new Event('scroll')); } if (l._vupdate) l._vupdate(true); });   // (a jump still gliding keeps its section: the side bar coming out with the menu and going away again re-sizes the page mid-glide, and the old pixel target then landed part-way into the next section)
+    if (relayout || hrCh) saved.forEach(([l, sc, v, vt, A]) => { if (sc) { sc.__map = null; sc.style.scrollBehavior = 'auto'; sc.scrollTop = rScroll(sc, v); sc.style.scrollBehavior = ''; if (vt != null && sc.__retarget) sc.__retarget(Math.max(0, Math.min(rScroll(sc, vt), sc.scrollHeight - sc.clientHeight))); sc.dispatchEvent(new Event('scroll')); if (A) ancHold(l, sc, A); } if (l._vupdate) l._vupdate(true); });   // (a jump still gliding keeps its section: the side bar coming out with the menu and going away again re-sizes the page mid-glide, and the old pixel target then landed part-way into the next section)
     viewport.style.width = Math.round(FW * scale) + 'px';
     viewport.style.height = Math.round(H * scale) + 'px';
     // The page is designed 1466 wide and shrunk to the screen. Shrunk with zoom it is drawn at its size on screen; shrunk with
@@ -2873,7 +2875,21 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (v <= s.T + 0.5) return s.R;                            // a section's start = that section at the top
     return Math.max(s.R, Pinv(m, v + 1024) - H);
   }
-  window.__vs = vScroll; window.__rs = rScroll;
+  // Which section is open: a page parked on a section can rest a screen pixel or two short of its edge (scrolling lands on whole pixels, which
+  // are several design pixels when the page is shrunk or drawn larger), and it is in that section, not at the end of the one before
+  function vHere(sc) { let v = vScroll(sc); const tol = Math.max(1, 4.2 / (scale || 1)), m = sc.__fperm ? sc.__fperm.filter(x => x.h).map(x => x.nt) : secMap(sc).map(x => x.T); for (const t of m) if (v < t && t - v <= tol) return t; return v; }
+  window.__vs = vHere; window.__rs = rScroll;
+  // Turning the device, folding, or the side bar coming out changes every section's height, some of them a moment later: the section you were
+  // in stays the one on screen, at the same share of its length, until things have settled or you touch the page
+  function ancOf(l, sc) { const A = l.__anc; if (A && performance.now() < A.end && A.sec.isConnected) return A;
+    const sec = l.__pin && l.__pin.curSec; if (!sec || !sec.isConnected || !sc) return null;
+    const off = sc.scrollTop - (sec.offsetTop - SP()), room = sec.offsetHeight - sc.clientHeight; return { sec, f: off < 8 / (scale || 1) || room < 2 ? 0 : Math.min(1, off / room) }; }
+  function ancHold(l, sc, A) { if (!A) return; const T0 = performance.now(); A.end = T0 + 1700; l.__anc = A; clearInterval(l.__ancT);
+    const put = () => { if (!l.isConnected || l.__gone || l.__anc !== A) { clearInterval(l.__ancT); return; } if (performance.now() > A.end) { clearInterval(l.__ancT); l.__anc = null; return; }
+      const y = Math.min(sc.scrollHeight - sc.clientHeight, A.sec.offsetTop - SP() + A.f * Math.max(0, A.sec.offsetHeight - sc.clientHeight));
+      if (Math.abs(sc.scrollTop - y) > 1.5 / (scale || 1)) { if (sc.__stopSpring) sc.__stopSpring(); sc.style.scrollBehavior = 'auto'; sc.scrollTop = y; sc.style.scrollBehavior = ''; if (sc.__shift) sc.__shift(0); sc.dispatchEvent(new Event('scroll')); } };
+    put(); l.__ancT = setInterval(put, 90); }
+  { const drop = () => { document.querySelectorAll('.layer').forEach(l => { if (l.__anc) { l.__anc = null; clearInterval(l.__ancT); } }); }; ['pointerdown', 'touchstart', 'wheel', 'keydown', 'hashchange'].forEach(t => addEventListener(t, drop, { capture: true, passive: true })); }
   // portrait: the section menu starts collapsed to its dots so the bigger content has room (the + still opens it)
   function navFor(l) { const i = l && l._inst; if (i && i.renderVals && i.sections && i.setState) withOwner(null, () => i.setState({ navOpen: (!(upright && H !== 1024) && !plandOn()) || (pstackOn() && !pphOn() && !!l._atTitle) })); }   // (phones, upright or sideways: just the dots)
   // section menu collapsed (landscape): slide each section's content over to the middle of the screen; back when it opens
@@ -3676,7 +3692,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (!current) return null;
     const secs = P.boards[current.board].sections, sc = scrollerOf(current.layer);
     const keep = (FLOW || STD) && current.layer && current.layer._keep, ft = keep && (FLOW ? flowTops : phTops)[current.board];
-    const y = sc ? vScroll(sc) + (PHONE ? Math.max(1, 3 / scale) : 1) : 0; let a = ft ? (secs.find(s => keep.has(s.sid)) || secs[0]) : secs[0];
+    const y = sc ? vHere(sc) + (PHONE ? Math.max(1, 3 / scale) : 1) : 0; let a = ft ? (secs.find(s => keep.has(s.sid)) || secs[0]) : secs[0];
     secs.forEach((s, k) => { if (ft ? (keep.has(s.sid) && y >= ft[k] && ft[k] >= (ft[secs.indexOf(a)] || 0)) : y >= s.top) a = s; });
     return a.aid;
   }
@@ -7068,7 +7084,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (!SIM && !h) { try { const lp = JSON.parse(lsGet('fr_lastpos') || 'null'); if (lp && lp.b && P.boards[lp.b] && Date.now() - lp.t < 30 * 60e3 && (!pos || lp.t > pos.t)) pos = lp; } catch (e) {} }
     if (pos && !h && P.boards[pos.b] && P.boards[pos.b].sections && P.boards[pos.b].sections[0] && Date.now() - pos.t < 6 * 3600e3) start = P.boards[pos.b].sections[0].aid;
     if (crashLoop) { start = home; pos = null; ssSet('fr_pos', null); ssSet('fr_crashes', null); }
-    const back = pos && P.boards[pos.b] && P.artboards[start].board === pos.b && Date.now() - pos.t < 6 * 3600e3 ? { v: pos.v } : null;
+    // an address that names a section opens that section. The exact place you left is for a refresh, Back, or an address without one (a
+    // link opened again used to land wherever you had scrolled to on that page)
+    let again = !h || VIABACK || (pos && pos.a === start); try { again = again || performance.getEntriesByType('navigation')[0].type !== 'navigate'; } catch (e) {}
+    const back = again && pos && P.boards[pos.b] && P.artboards[start].board === pos.b && Date.now() - pos.t < 6 * 3600e3 ? { v: pos.v } : null;
     await go(start, 'none', 0, undefined, back);
     document.getElementById('loading').classList.add('done');
     try { homeLogo(); } catch (e) {}   // the header logo in place before the first screen shows (its timer is every 500ms)
