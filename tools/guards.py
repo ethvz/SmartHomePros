@@ -5241,6 +5241,27 @@ def contacts_and_pay_scale_pages_come_from_the_account(page):
     return None
 
 
+@guard('iphone duo-out')
+def pitch_home_tiles_are_not_skinny_on_phones(page):
+    """2026-12-29 (Ethan: "the fast pitch home screen tiles on iPhone look slightly off. A lot of them are too skinny"): upright, Doorbell
+    and Indoor were 86 x 211, Keypad and App 86 x 169 and the small products 68 x 92 with names under 10 px. On All and on the three
+    category pages no tile may be narrower than 3/4 of its height, every name must be 11 px or more and inside its tile, and on All
+    no picture may touch its name."""
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3500)
+    for c in ('all', 'sensors', 'smart', 'cams'):
+        page.evaluate("c => { if (c !== 'all') flipTo(c); }", c); page.wait_for_timeout(1000)
+        bad = page.evaluate("""c => { const box = c === 'all' ? document.getElementById('allTiles') : document.querySelector('#homeTrack .hcat[data-c=' + c + ']');
+          const ts = [...box.querySelectorAll('.ht[data-k]')].filter(t => t.offsetWidth), sc = +document.getElementById('stage').style.getPropertyValue('--sc'); if (ts.length < (c === 'all' ? 20 : 5)) return 'only ' + ts.length + ' tiles';
+          for (const t of ts) { const r = t.getBoundingClientRect(), k = t.dataset.k; if (r.width / r.height < .75) return k + ' is ' + Math.round(r.width) + ' x ' + Math.round(r.height);
+            if (c === 'all' && k === 'shp2') { const f = parseFloat(getComputedStyle(t, '::after').fontSize) * sc; if (f < 11) return 'the name of shp2 is ' + f.toFixed(1) + ' px'; continue; }
+            const n = [...t.querySelectorAll('.cl')].find(e => e.offsetHeight); if (!n) return k + ' has no name';
+            const cs = getComputedStyle(n, n.dataset.pps ? '::after' : null), f = parseFloat(cs.fontSize) * sc, q = n.getBoundingClientRect(); if (f < 11) return 'the name of ' + k + ' is ' + f.toFixed(1) + ' px';
+            if (q.bottom > r.bottom + .5 || q.left < r.left - .5 || q.right > r.right + .5 || n.scrollWidth > n.clientWidth + 1) return 'the name of ' + k + ' leaves its tile';
+            if (c === 'all') for (const i of t.querySelectorAll('img')) { const m = i.getBoundingClientRect(); if (m.height && m.bottom > q.top + 1.5) return 'the picture of ' + k + ' touches its name'; } } }""", c)
+        if bad: return f'{c}: {bad}'
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()

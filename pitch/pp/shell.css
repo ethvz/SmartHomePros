@@ -141,32 +141,32 @@ html.pp #homeAll .hall-h .eb{white-space:normal!important;line-height:1.45!impor
 html.pp #homeAll .hall-h h1{display:none}
 /* no green eyebrow title upright on iPhone: not on the all-products page, not over the category headings */
 html.pp body #lpT,html.pp #homeAll .hall-h,html.pp .hcat .hhead .eb{display:none!important}
-html.pp #allTiles .ht .cl{font-size:16px!important;line-height:1.12;bottom:6%!important;padding:0 4px}
+html.pp #allTiles .ht .cl{font-size:var(--ppTL,18px)!important;line-height:1.12;bottom:var(--ppNB,12px)!important;padding:0 2px;letter-spacing:var(--ppLS,-.1px)!important;text-wrap:balance;box-sizing:border-box}
 html.pp #allTiles .ht .cl[data-pps]{font-size:0!important}
-html.pp #allTiles .ht .cl[data-pps]::after{content:attr(data-pps);font-size:16px}
-/* small tiles: the product sits a little higher so a two-line name never touches it */
-html.pp #allTiles .ht img.cp:not(.big):not(.pp-ocp):not(.pp-ocspot){top:41%!important;height:54%!important}
+html.pp #allTiles .ht .cl[data-pps]::after{content:attr(data-pps);font-size:var(--ppTL,18px)}
+/* the picture gets the room above its name (--ppIH / --ppIT: shell.js ppNames, from the names' real height, so a name on two lines never touches it) */
+html.pp #allTiles .ht img.cp{top:var(--ppIT,40%)!important;height:var(--ppIH,60%)!important}
+html.pp #allTiles .ht[data-k=shp2]>img{scale:1!important;translate:none!important;inset:10px 8px auto!important;width:calc(100% - 16px)!important;height:calc(100% - 50px)!important}
+html.pp #allTiles .ht[data-k=shp2]::after{bottom:var(--ppNB,12px)}
 /* category panes: header up top, then a grid that fills the rest (the landscape rows of 5 would be needle-thin upright).
    The rows are flattened (display:contents) so the tiles can re-grid; the flip animation measures tiles, so it follows. */
 html.pp #homeTrack .hcat{display:grid!important;padding:var(--ppNavT) 16px 10px!important;gap:12px!important}   /* below the top corner */
 html.pp .hcat .hrow{display:contents!important}
 html.pp .hcat .ht{min-height:0;flex:none!important}
-html.pp .hcat .ht .cl{font-size:16px;line-height:1.15;padding:0 4px}
-/* Sensors: Hub | Keypad | App, then 3 rows of 3 */
-html.pp .hcat[data-c=sensors]{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:.95fr 1fr 1fr 1fr}
-html.pp .hcat[data-c=sensors] .ht{grid-column:span 4}
-html.pp .hcat[data-c=sensors] .ht[data-k=shp2]{grid-column:span 6}
-html.pp .hcat[data-c=sensors] .ht:is([data-k=keypad],[data-k=app]){grid-column:span 3}
+html.pp .hcat .ht .cl{font-size:var(--ppTL,18px)!important;line-height:1.15;padding:0 4px}
+/* Sensors: the Hub takes a two by two corner with Keypad over App beside it, then 3 rows of 3 (no needle-thin Keypad and App) */
+html.pp .hcat[data-c=sensors]{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:.88fr .88fr 1fr 1fr 1fr}
+html.pp .hcat[data-c=sensors] .ht[data-k=shp2]{grid-column:span 2;grid-row:span 2}
 /* the Hub's alarm screen: the whole device width (95% of the tile), centred in the space under the name; the artwork's
    cut-off bottom edge fades out */
 html.pp .hcat[data-c=sensors] .ht[data-k=shp2]{overflow:hidden}
 html.pp .hcat[data-c=sensors] .ht[data-k=shp2] img[src*="scr.webp"]{object-fit:fill!important;inset:auto!important;width:132%!important;height:auto!important;max-width:none!important;left:50%!important;transform:translateX(-50%)!important;
   top:calc(40px + (100% - 40px - 163px)/2)!important;bottom:auto!important;-webkit-mask-image:linear-gradient(180deg,#000 86%,transparent 100%);mask-image:linear-gradient(180deg,#000 86%,transparent 100%)}
 /* Smart Home: the Hub across the top, then Lock | Garage, Thermostat | Plug */
-html.pp .hcat[data-c=smart]{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr}
+html.pp .hcat[data-c=smart]{grid-template-columns:1fr 1fr;grid-template-rows:1.15fr 1fr 1fr}
 html.pp .hcat[data-c=smart] .ht[data-k=shp2]{grid-column:span 2}
 /* Cameras: the two outdoor cameras, Doorbell | Indoor, then the Hub (camera view) across the bottom */
-html.pp .hcat[data-c=cams]{grid-template-columns:1fr 1fr;grid-template-rows:1.15fr 1fr .8fr}
+html.pp .hcat[data-c=cams]{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1.05fr}
 html.pp .hcat[data-c=cams] .ht[data-k=ocp]{order:1}
 html.pp .hcat[data-c=cams] .ht[data-k=ocspot]{order:2}
 html.pp .hcat[data-c=cams] .ht[data-k=dbcp]{order:3}
@@ -180,7 +180,7 @@ html.pp .hcat[data-c=cams] .ht[data-k=shp2]>.ppcl{top:10px;bottom:auto}
 html.pp .hcat .ht img.cp{top:44%!important;height:58%!important;max-width:72%!important}
 /* big tiles: their names are baked into the artwork (unreadably small here); clip that line off and show a live 15px label */
 .ppcl,.ppalt{display:none}
-html.pp .ht>.ppcl{display:block;position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:15px!important;line-height:1.15;color:rgba(255,255,255,.62);pointer-events:none;z-index:3;padding:0 6px}
+html.pp .ht>.ppcl{display:block;position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:var(--ppTL,18px)!important;line-height:1.15;color:rgba(255,255,255,.62);pointer-events:none;z-index:3;padding:0 6px}
 html.pp .ht>.ppcl.top{top:10px;bottom:auto}
 html.pp .ht:has(>.ppcl.top)>img:not(.ppalt){top:32px!important;bottom:0!important;height:calc(100% - 32px)!important;inset:32px 0 0 0!important}
 /* Keypad / Vivint App: the whole product (added by shell.js) instead of the bottom-bleed artwork, like every other small tile */
@@ -189,13 +189,12 @@ html.pp .ht:has(>.cl.ppalt)>.cl:not(.ppalt){display:none!important}   /* one nam
 html.pp .ht:has(>img.ppalt)>img:not(.ppalt),html.pp .ht:has(>img.ppalt)>.ppcl{display:none!important}
 html.pp #allTiles .ht>img.ppalt{transform:translate(-50%,-50%)}
 /* the two outdoor cameras: whole product fitted above the name (head and mount both in view at every tile height) */
-html.pp .ht>img.ppalt:is(.pp-ocp,.pp-ocspot){top:45%!important;height:70%!important;max-width:84%!important;transform:translate(-50%,-50%)!important}
+html.pp .ht>img.ppalt:is(.pp-ocp,.pp-ocspot){top:var(--ppIT,45%)!important;height:var(--ppIH,70%)!important;max-width:84%!important;transform:translate(-50%,-50%)!important}
 html.pp .ht>img.ppalt.pp-ocp{-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent 100%);mask-image:linear-gradient(180deg,#000 82%,transparent 100%)}
-html.pp #allTiles .ht[data-k=shp2]::after{font-size:15px!important;color:rgba(255,255,255,.62)!important}
+html.pp #allTiles .ht[data-k=shp2]::after{font-size:var(--ppTL,18px)!important;color:rgba(255,255,255,.62)!important}
 /* 3D Home: the frame fills the upright screen; the footer floats over it */
 html.pp #p-home #tour3d{inset:0!important;border-radius:0!important}
 /* Doorbell / Indoor (All grid): two-line names at 16px, so the product sits higher */
-html.pp #allTiles .ht img.cp.big{top:40%!important;height:60%!important}
 
 /* ---------- top corner (burger + logo, --ppNavT): the two sections whose own big heading starts in that band move down ---------- */
 /* Compatibility: its heading goes into the corner band (right of the corner, one line); the cards keep their places */
@@ -230,9 +229,7 @@ html.pp #stage :is(#ocHist,#dbHist,#icHist).hx{padding-top:calc(var(--ppNavT) + 
 
 
 /* alignment pass: 15px tile labels so the longest ones (Door/Window, the Spotlight tile) keep air at both sides */
-html.pp #allTiles .ht .cl{font-size:15px!important}
-html.pp #allTiles .ht .cl[data-pps]{font-size:0!important}
-html.pp #allTiles .ht .cl[data-pps]::after{font-size:15px}
+
 /* product pages: the top 3D Home button ends on the same 584 edge as the footer, the AI orb and the Home tiles (16 stage px = 100vw*16/600) */
 html.pp #tourBack.tbTop{right:calc(100vw*16/600)}
 /* no band at the top any more (Ethan): the menu, logo and the page's top buttons float straight over the page, with a soft shadow
