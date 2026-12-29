@@ -25,9 +25,9 @@
    rail with readable labels, and this frees the left edge for the sections) */
 #stage.phl #bar:not(.home) #barRight.pnav{top:auto!important;right:auto!important;bottom:6px!important;left:calc(50% - 96px)!important;transform:translateX(-50%)!important;
   flex-direction:row!important;width:auto!important;padding:4px!important;gap:2px!important;animation:none!important;border-radius:36px!important}
-#stage.phl #bar:not(.home) #barRight.pnav .bbtn{width:auto!important;min-width:62px;padding:0 9px!important;height:58px!important;border-radius:29px!important;gap:3px}
+#stage.phl #bar:not(.home) #barRight.pnav .bbtn{width:auto!important;min-width:52px;padding:0 11px!important;height:58px!important;border-radius:29px!important;gap:2px}   /* the same room between names on every page, as upright (pp/shell.js railPad) */
 #stage.phl #bar:not(.home) #barRight.pnav .bbtn span{font-size:18px!important;letter-spacing:0!important}
-#stage.phl #bar:not(.home) #barRight.pnav .bbtn .ic{width:20px;height:20px}
+#stage.phl #bar:not(.home) #barRight.pnav .bbtn .ic{width:28px!important;height:28px!important}
 #stage.phl #bar:not(.home) #barRight.pnav .rdiv{width:1px;height:30px;margin:0 4px}
 
 /* ================= product pages: sections ================= */
