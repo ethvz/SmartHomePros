@@ -6030,12 +6030,14 @@ function secSpring(box,own){ let goal=null, lim=null; let t=0, touching=false, l
   box.addEventListener('touchstart',()=>{ wY0=null; },{passive:true});
   /* turning the device (or the window changing height) keeps the section on screen: the sections change height but the scroll position stayed,
      so Highlights opened upright stood 377 px too far down sideways, its title cut off (2026-12-28) */
-  let H0=0, at=null, hold=null, nt=0; const topOf=c=>c.offsetTop-(parseFloat(getComputedStyle(c).scrollMarginTop)||0);
-  const note=()=>{ if(hold||!box.clientHeight||box.clientHeight!==H0) return; const y=box.scrollTop; let x=null; [...box.children].forEach(c=>{ if(!c.hidden&&c.offsetHeight&&c.dataset.t&&topOf(c)<=y+4) x=c; });   /* (named sections only, as spy() does, not the helpers between them) */ at=x&&{x,f:Math.abs(y-topOf(x))<=4?0:(y-topOf(x))/x.offsetHeight}; };
+  let H0=0, at=null, hold=null, nt=0, still=false; const topOf=c=>c.offsetTop-(parseFloat(getComputedStyle(c).scrollMarginTop)||0);
+  const note=()=>{ still=true; if(hold||!box.clientHeight||box.clientHeight!==H0) return; const y=box.scrollTop; let x=null; [...box.children].forEach(c=>{ if(!c.hidden&&c.offsetHeight&&c.dataset.t&&topOf(c)<=y+4) x=c; });   /* (named sections only, as spy() does, not the helpers between them) */ at=x&&{x,f:Math.abs(y-topOf(x))<=4?0:(y-topOf(x))/x.offsetHeight}; };
   const letGo=()=>{ if(hold){ hold.forEach(clearTimeout); hold=null; } };
   const keep=()=>{ const {x,f}=at||{}; if(!x||x.parentNode!==box||x.hidden||!x.offsetHeight) return; stopAnim(); clearTimeout(t); const y=Math.max(0,Math.min(topOf(x)+f*x.offsetHeight,box.scrollHeight-box.clientHeight)); if(Math.abs(box.scrollTop-y)>1) box.scrollTo({top:y,behavior:'instant'}); };
-  box.addEventListener('scroll',()=>{ clearTimeout(nt); nt=setTimeout(note,160); },{passive:true});
-  ['touchstart','wheel'].forEach(k=>box.addEventListener(k,letGo,{passive:true}));
+  box.addEventListener('scroll',()=>{ still=false; clearTimeout(nt); nt=setTimeout(note,160); },{passive:true});
+  ['touchstart','wheel'].forEach(k=>box.addEventListener(k,()=>{ still=false; letGo(); },{passive:true}));
+  /* a section above that grows late (its pictures arrive) pushed the open one down: a link to Firefighter's Works With stood 79 px off its spot */
+  if(window.ResizeObserver){ const ro=new ResizeObserver(()=>{ if(still&&at&&!at.f&&box.clientHeight===H0) keep(); }), all=()=>[...box.children].forEach(c=>ro.observe(c)); all(); new MutationObserver(all).observe(box,{childList:true}); }
   if(window.ResizeObserver) new ResizeObserver(()=>{ const H=box.clientHeight; if(H===H0) return; const was=H0; H0=H; if(!was||!H){ letGo(); at=null; if(H){ clearTimeout(nt); nt=setTimeout(note,160); } return; }   /* (the page just opened or closed: its own scroll applies) */
     if(box.__jx) at={x:box.__jx,f:0}; letGo(); keep(); hold=[120,350,800].map((ms,i)=>setTimeout(()=>{ keep(); if(i===2){ hold=null; note(); } },ms)); }).observe(box);   /* (again as the new layout's parts settle) */
 }
