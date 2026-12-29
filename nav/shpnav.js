@@ -1801,16 +1801,13 @@
     var cs = getComputedStyle(pillSA); return { t: parseFloat(cs.paddingTop) || 0, b: parseFloat(cs.paddingBottom) || 0 };
   }
   /* the open part of the screen: right of the side bar, clear of the status bar and the home indicator (Ethan: closer to the top and bottom) */
-  /* the Dashboard's footer pill on phones (index.html .hfoot): the tile rests above it, never on its buttons */
-  /* (and above the apps' own footers on phones and upright screens: Fast Pitch's section pill with the row over it, Fast Recruit's page bar.
-     Measured without their shrink or fade, so the tile does not follow them up and down) */
-  function footRoom() {
-    if (innerWidth >= 1000 && innerHeight >= 600) return 0;
-    var top = innerHeight, bar = function (e, need) { if (!e || !e.offsetWidth || getComputedStyle(e).visibility === 'hidden') return; var r = e.getBoundingClientRect(); if (r.width < 28 || r.height > 140 || r.height < 16 || r.bottom < need || r.top < innerHeight / 2) return; top = Math.min(top, r.top); };
-    if (APP === 'home') { if (H.classList.contains('shp-ft')) bar(document.querySelector('.hfoot'), innerHeight - 90); }
-    else if (APP === 'recruit') { bar(document.querySelector('#pfoot.on'), innerHeight - 90); if (top === innerHeight) bar(document.querySelector('.pgflow'), innerHeight - 90); }
-    else { var b = document.getElementById('barRight'); if (b && b.offsetWidth > b.offsetHeight) bar(b, innerHeight - 90); if (top < innerHeight) { var t0 = top - 24; document.querySelectorAll('#prodBtn, #fpTools.on button, .page.on .nxa').forEach(function (e) { bar(e, t0); }); } }
-    return top < innerHeight ? innerHeight - top + 8 : 0;
+  /* phones, the iPhone Duo and upright iPads have footers: the Dashboard's pill, Fast Pitch's section menu with the row of buttons over it, Fast
+     Recruit's page bar. The tile's lowest spot is above the tallest of them, the same in every app, so it never moves on an app switch
+     (measured: 122 px upright, 101 on a phone held sideways, 86 on the open Duo sideways). tab: the bottom tab, on the edge of the footer itself */
+  function footRoom(tab) {
+    var w = innerWidth, h = innerHeight; if (w > h && h >= 600 && w >= 1000) return 0;
+    if (w > h) return h < 600 ? (tab ? 58 : 109) : (tab ? 0 : 94);
+    return tab ? (w < 600 ? 68 : 76) : 130;
   }
   function pillBox() {
     var cs = getComputedStyle(H), num = function (v) { var p = parseFloat(v); return isFinite(p) ? p : 0; }, sa = pillSafe();
@@ -1829,7 +1826,7 @@
     var fx = typeof o.fx === 'number' ? o.fx : 1, fy = typeof o.fy === 'number' ? o.fy : 1;   /* (first time: the bottom right corner, out of the way like a video call's tile) */
     var y = bx.t + Math.max(0, bx.b - bx.t - h) * Math.min(1, Math.max(0, fy)), x = bx.l + Math.max(0, bx.r - bx.l - w) * Math.min(1, Math.max(0, fx));
     if (d === 'l') x = bx.l - 10 - w + PILL_TAB; else if (d === 'r') x = innerWidth - PILL_TAB;
-    else if (d === 'b') { y = innerHeight - Math.max(0, footRoom() - 8) - PILL_TAB;   /* (right on the footer's edge: clear of the names at the foot of the tiles) */ x = pillOffHome(x, w); }
+    else if (d === 'b') { y = innerHeight - footRoom(true) - PILL_TAB;   /* (right on the footer's edge: clear of the names at the foot of the tiles) */ x = pillOffHome(x, w); }
     pill.style.transition = anim ? 'transform .38s cubic-bezier(.2,.9,.3,1.1), opacity .2s' : 'opacity .2s';
     pill.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
   }
@@ -1863,7 +1860,7 @@
   }
   /* the side bar's Counter button stays lit while the small tile is out and showing (Ethan, Dec 17 2026), as it does for the full counter */
   function pillLit() { var on = !!pill && !pill.classList.contains('off'); if (H.classList.contains('shpn-dpon') !== on) H.classList.toggle('shpn-dpon', on); }
-  function pillTick() { if (!pill) return; if (!pillDrag) { var fr = Math.round(footRoom() / 6); if (pillTick.f !== undefined && pillTick.f !== fr) pillPlace(true); pillTick.f = fr; } var hd = pillHidden(); if (pill.classList.contains('off') !== hd) pill.classList.toggle('off', hd); pillLit();
+  function pillTick() { if (!pill) return; var hd = pillHidden(); if (pill.classList.contains('off') !== hd) pill.classList.toggle('off', hd); pillLit();
     var t = pillDay(); if (pill.dataset.d !== t) { pill.dataset.d = t; pillPaint(); } }
   function pillMake(at) {
     if (pill || EMBED || toolOff('doors')) return;
