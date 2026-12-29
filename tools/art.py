@@ -37,7 +37,8 @@ def files_under(d):
 # can't serve its .gz language file (and is near the 256 MiB cap). 2026-12-12 (Ethan OK'd): the Imagine commercial and the
 # Doorbell page's seasons loop (it shows seasons.jpg) left out too, to make room for the 3D Home's compressed textures (ktx.jpg)
 # (2026-12-28: the contact cards are no longer files at all: Contacts makes each card in the page, connect/contacts.js)
-ART_SKIP = re.compile(r'^(pitch/assets/oc/(cmp|oc)_[a-z]+(_\d+_\d+)?\.mp4|pitch/assets/db/cmp_[a-z]+\.mp4|connect/site/media/product\.mp4|recruit/social_[^/]+|recruit/vid_(c9b9bf08|304e0cb7|63869346|03648351)[0-9a-f]+\.mp4|pitch/assets/vl/(?!imagine_loop\.)[a-z0-9_]+\.mp4|pitch/assets/db/seasons\.mp4|recruit/vid_bg_[a-z0-9-]+_(?:p|ls)\.mp4|connect/ocr/.+|connect/vcf/.+)$')
+# (2026-12-29: the phone-sized copies of the Specs 3D products stay out for the 512-file cap; a phone loads the iPad copy there)
+ART_SKIP = re.compile(r'^(pitch/assets/spec3d/[a-z]+\.s\.jpg|pitch/assets/oc/(cmp|oc)_[a-z]+(_\d+_\d+)?\.mp4|pitch/assets/db/cmp_[a-z]+\.mp4|connect/site/media/product\.mp4|recruit/social_[^/]+|recruit/vid_(c9b9bf08|304e0cb7|63869346|03648351)[0-9a-f]+\.mp4|pitch/assets/vl/(?!imagine_loop\.)[a-z0-9_]+\.mp4|pitch/assets/db/seasons\.mp4|recruit/vid_bg_[a-z0-9-]+_(?:p|ls)\.mp4|connect/ocr/.+|connect/vcf/.+)$')
 def copy(rel):
     r = rel.replace(os.sep, '/')
     if ART_SKIP.match(r): return
@@ -93,7 +94,7 @@ def pitch():
     base = os.path.join(ROOT, 'pitch')
     groups = {}
     for f in files_under(base):
-        if not f.startswith('assets/') or not f.lower().endswith(IMG) or f.startswith(('assets/emu/', 'assets/tour/', 'assets/seq/')):
+        if not f.startswith('assets/') or not f.lower().endswith(IMG) or f.startswith(('assets/emu/', 'assets/tour/', 'assets/seq/', 'assets/spec3d/')):
             continue
         parts = f.split('/')
         g = parts[1] if len(parts) > 2 else 'root'

@@ -3096,7 +3096,7 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 /* (crash report #37) a 3D frame gives its memory back itself, at once, just before it is let go of (its own __free) */
 function fpFree3d(f){ try{ const w=f&&f.contentWindow; if(w&&w.__free) w.__free(); }catch(_){} }
 function fpHeavy(){ const t=document.querySelector('#tour3d>iframe'), h=document.getElementById('emuF'), hs=h&&h.getAttribute('src');
-  document.documentElement.classList.toggle('shp-heavy',!!t||(!!hs&&hs!=='about:blank')); }
+  document.documentElement.classList.toggle('shp-heavy',!!t||(!!hs&&hs!=='about:blank')||!!(window.SP3&&SP3.live())); }
 
 /* ---------- scale stage ---------- */
 let HW=1376; window.FPV='v454';
@@ -4456,7 +4456,7 @@ fpDock($('#barRight'),{ items:'.bbtn', active:()=>{ const rail=$('#barRight'), r
   const live=()=>{ const s=f.getAttribute('src'); return !!s&&s!=='about:blank'; };
   /* (crash report #33) only one 3D scene at a time: the house goes before the Hub loads, and the Hub goes as soon as the house is made */
   window.__hubDrop=()=>{ if(cur!=='hub'&&live()){ f.__away=0; vis=null; fpFree3d(f); f.src='about:blank'; fpHeavy(); } };
-  function chk(){ const near=cur==='hub'&&['hero','modes','feat','hist'].includes(HB.tab); if(near&&!live()){ if(window.__tourDrop) __tourDrop(); f.__away=0; f.src=f.dataset.src; fpHeavy(); }
+  function chk(){ const near=cur==='hub'&&['hero','modes','feat','hist'].includes(HB.tab); if(near&&!live()){ if(window.SP3) SP3.drop(); if(window.__tourDrop) __tourDrop(); f.__away=0; f.src=f.dataset.src; fpHeavy(); }
     if(cur!=='hub'&&live()){ if(!f.__away) f.__away=Date.now(); else if(Date.now()-f.__away>3000){ f.__away=0; vis=null; fpFree3d(f); f.src='about:blank'; fpHeavy(); return; } } else f.__away=0;
     const on=cur==='hub'&&(['modes','feat'].includes(HB.tab)||(HB.tab==='hero'&&box.scrollTop>2))&&!document.hidden; if(on!==vis&&f.contentWindow){ vis=on; post({fpEmu:'vis',on}); if(on){ lastP=-1; prog(); } } }
   setInterval(chk,400);
@@ -5906,7 +5906,7 @@ function fsSpec(d){ const im=d.im.map(([u,b])=>{ const [a,t,c,e]=b||[150,180,650
   const y0=(d.rows[0]?d.rows[0][2]:300)-14, kw=d.vx-d.kx;
   return `<div class="fsp-pane">${im}<div class="fst" style="left:${d.kx}px;top:${y0}px"><div class="fst-h">Specifications</div>${d.rows.map(([k,v])=>`<div class="r"><b style="width:${kw}px">${k}</b><span>${String(v).replace(/\n/g,'<br>')}</span></div>`).join('')}</div></div>`; }
 function fsHTML(k){ const d=FSD[k]; return d?fsFeat(d.f)+fsSpec(d.s):''; }
-function fsFill(strip,k){ if(!strip||strip.dataset.fs===k) return; strip.dataset.fs=k; strip.classList.add('fsx'); strip.innerHTML=fsHTML(k); }
+function fsFill(strip,k){ if(!strip||strip.dataset.fs===k) return; if(window.SP3) SP3.drop(); strip.dataset.fs=k; strip.classList.add('fsx'); strip.innerHTML=fsHTML(k); }
 window.fsFill=fsFill; fsFill($('#dbScroll [data-t=specs] .strip'),'dbcp'); fsFill($('#thScroll [data-t=specs] .strip'),'therm'); bindStrips($('#dbScroll')); bindStrips($('#thScroll')); fsFill($('#ocStrip'),'ocp'+(OC.specSpot?1:0)); if($('#prScroll').children.length) prRender('specs');
 
 /* product carousel: custom drag with 1.8x speed + momentum */
@@ -6684,7 +6684,7 @@ html:not(.pp) #bar:not(.home) #barRight.pnav{top:calc(var(--H,1032px)/2 - var(--
 
 /* Specs sections: center the body on the screen and keep it clear of the side nav (scales down only when it has to) */
 { let shownAt=0; const _sw=show; show=function(p){ shownAt=performance.now(); _sw(p); };
-  const leafs=pane=>[...pane.querySelectorAll('*')].filter(e=>{ if(e.closest('.fsp,.nxa')) return false; const r=e.getBoundingClientRect(); if(r.width<2||r.height<2) return false; const cs=getComputedStyle(e); if(cs.visibility==='hidden'||cs.display==='none') return false;
+  const leafs=pane=>[...pane.querySelectorAll('*')].filter(e=>{ if(e.closest('.fsp,.nxa,.sp3')) return false; const r=e.getBoundingClientRect(); if(r.width<2||r.height<2) return false; const cs=getComputedStyle(e); if(cs.visibility==='hidden'||cs.display==='none') return false;
       if(/^svg$/i.test(e.tagName)&&r.width>pane.getBoundingClientRect().width*.8) return false; if(/^(line|circle)$/i.test(e.tagName)) return true;
       if(/^(IMG|VIDEO|CANVAS|svg)$/i.test(e.tagName)) return true; return [...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()); });
   const fit=(box,sec)=>{ if(sec.classList.contains('fb')) return; /* Smart Hub Hardware/Specs: laid out against the live 3D Hub instead */ const panes=[...sec.querySelectorAll('.fsp-pane,.hbpane')]; if(!panes.length) return; const pill=sec.querySelector(':scope>.fsp.spill'); if(!pill) return;
@@ -7002,7 +7002,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   let pvOn=false, pvUsed=false; window.__pvK=null;
   const pvSend=on=>{ pvOn=on; if(!on&&!pvUsed) return; pvUsed=true; const f=box.firstChild; if(f&&f.contentWindow) f.contentWindow.postMessage({fpTourCtl:'pv',on,k:window.__pvK},'*'); };
   addEventListener('message',e=>{ if(e.data&&e.data.fpTour==='ready'&&pvOn) pvSend(true); });
-  const mk=pv=>{ if(box.firstChild) return; if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=110&fb=76'+(pv?'&pv=1':'');   /* (pv: opened for PreView, its own loading screen) */   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); box.appendChild(f); fpHeavy(); };
+  const mk=pv=>{ if(box.firstChild) return; if(window.SP3) SP3.drop(); if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=110&fb=76'+(pv?'&pv=1':'');   /* (pv: opened for PreView, its own loading screen) */   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); box.appendChild(f); fpHeavy(); };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); if(b.dataset.hm==='pv') fpMotionAsk(); set(b.dataset.hm); } });
   /* PreView's AR follows the iPad's motion sensors; iOS asks for them only during a tap, so the taps that open PreView ask */
   window.fpMotionAsk=()=>{ try{ const D=window.DeviceOrientationEvent; if(D&&typeof D.requestPermission==='function'&&!fpMotionAsk.done){ fpMotionAsk.done=1; D.requestPermission().catch(()=>{ fpMotionAsk.done=0; }); } }catch(_){} };
@@ -8003,7 +8003,7 @@ html.pp .cmx-pc b,#stage.phl .cmx-pc b{font-size:26px}html.pp .cmx-pc p,#stage.p
   .cmx-win button.cmx-li:active,button.cmx-fb:active,.cmx-pg button:active{transform:none}.cmx-pc{transform:none}}
 </style>
 <link rel="stylesheet" href="pp/shell.css?v=33"><script src="pp/shell.js?v=14" defer></script>
-<link rel="stylesheet" href="pp/prodA.css?v=12"><script src="pp/prodA.js?v=6" defer></script>
+<link rel="stylesheet" href="pp/prodA.css?v=12"><script src="pp/prodA.js?v=7" defer></script>
 <link rel="stylesheet" href="pp/prodB.css?v=31"><script src="pp/prodB.js?v=10" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=8"><script src="pp/sales.js?v=3" defer></script>
 <link rel="stylesheet" href="pp/protect.css?v=7"><script src="pp/protect.js?v=3" defer></script>
@@ -8884,6 +8884,7 @@ addEventListener('keydown',function(k){ if(k.key==='Tab'){ tag(); return; }
 })();
 </script>
 <style>[data-kb]:focus-visible{outline:2px solid #fff!important;outline-offset:2px}:is(.ht,.vl2-c,.xv-card,.ab)[data-kb]:focus-visible{outline-offset:-3px}</style>
+<script src="assets/spec3d/sp3.js?v=1"></script>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
 <link rel="stylesheet" href="lp/lp.css?v=20">
 <link rel="stylesheet" href="rb/rb.css?v=5">

@@ -2102,6 +2102,49 @@ def preview_object_product_stays_in_front_of_the_booth(page):
     return f'PreView Object: the product hides behind the booth when pushed back ({", ".join(bad)}; pixel change {r})' if bad else None
 
 
+@guard('ipad ipad-portrait iphone duo')
+def specs_3d_view_turns_and_shuts_down(page):
+    """2026-12-29: each product's Specs shows the product in 3D in front of the booth. Most crashes came from pages with live 3D, so: only
+    one 3D scene is ever open, it is gone once Specs closes, iPhones start on the still picture, dragging turns the product without
+    flipping to Hardware (letting go counts as a click, which did that), its buttons never move, and nothing sits on the table or switches."""
+    phone = page.evaluate("() => /iPhone/.test(navigator.userAgent)")
+    FR = "() => [...document.querySelectorAll('iframe')].filter(f => /assets\\/(tour|emu|spec3d)\\//.test(f.src || '')).map(f => f.src.split('assets/')[1].split('/')[0])"
+    SPEC = "() => { const b = [...document.querySelectorAll('.page.on .fsp [data-fs=s]')].find(e => e.offsetWidth); if (b) b.click(); }"
+    BTN = "() => [...document.querySelectorAll('.sp3-r button.on')].map(b => { const r = b.getBoundingClientRect(); return [r.left, r.top].map(Math.round); })"
+    pitch(page, 'ocp/specs', 3000); page.evaluate(SPEC); page.wait_for_timeout(2500)
+    if phone:
+        if page.evaluate(FR): return 'an iPhone opened live 3D in Specs (it starts on the still picture)'
+        if not page.evaluate("() => [...document.querySelectorAll('.page.on [data-t=specs] .fsp-im')].some(i => i.offsetWidth && +getComputedStyle(i).opacity > .9)"): return 'the still picture is missing from Specs on an iPhone'
+        page.evaluate("() => localStorage.setItem('fp_sp3', '1')")
+    for go in ('ocp', 'motion'):
+        page.goto('about:blank'); pitch(page, go + '/specs', 3000); page.evaluate(SPEC)
+        try: page.wait_for_function("() => window.SP3 && SP3.state() && document.querySelector('.sp3live')", timeout=15000)
+        except Exception: return f'{go}: the 3D product never showed in Specs'
+        page.wait_for_timeout(500)
+        hit = page.evaluate("""() => { const R = e => e.getBoundingClientRect(), t = R(document.querySelector('.sp3-t')), s = document.querySelector('.page.on [data-t=specs]'), o = [];
+          const P = [...document.querySelectorAll('.sp3-r button.on')].map(b => ['a button', R(b)]).concat([['the product', { left: t.left + t.width * .12, right: t.right - t.width * .12, top: t.top + t.height * .04, bottom: t.bottom - t.height * .04 }]]);
+          const T = [...s.querySelectorAll('.fst b,.fst span')].concat([...s.querySelectorAll('.fsp')]).filter(e => e.offsetWidth).map(e => { const g = document.createRange(); g.selectNodeContents(e); return e.matches('.fsp') ? R(e) : g.getBoundingClientRect(); });
+          for (const [n, a] of P) for (const b of T) if (a.left < b.right - 2 && a.right > b.left + 2 && a.top < b.bottom - 2 && a.bottom > b.top + 2) { o.push(n); break; } return o; }""")
+        if hit: return f'{go}: {hit[0]} sits on the specs or a switch'
+        b0 = page.evaluate(BTN); y0 = page.evaluate("() => SP3.state().y")
+        x, y = page.evaluate("() => { const r = document.querySelector('.sp3-t').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }")
+        page.mouse.move(x, y); page.mouse.down()
+        for i in range(1, 9): page.mouse.move(x + i * 8, y); page.wait_for_timeout(16)
+        page.mouse.up(); page.wait_for_timeout(900)
+        s = page.evaluate("() => SP3.state()")
+        if not s: return f'{go}: dragging the product closed the 3D view'
+        if abs(s['y'] - y0) < 8: return f'{go}: dragging does not turn the product'
+        if len(page.evaluate(BTN)) and b0 and page.evaluate(BTN)[0] != b0[0]: return f'{go}: the buttons moved after a drag'
+        page.evaluate("() => { document.querySelector('.page.on .lpage').scrollTop = 0; }"); page.wait_for_timeout(1800)
+        if page.evaluate("() => SP3.live()") or 'spec3d' in page.evaluate(FR): return f'{go}: the 3D view stays open after Specs closes'
+    page.goto('about:blank'); pitch(page, 'ocp/specs', 3000); page.evaluate(SPEC)
+    page.wait_for_function("() => window.SP3 && SP3.live()", timeout=15000); page.evaluate("() => go('hub')")
+    for i in range(12):
+        page.wait_for_timeout(200); f = page.evaluate(FR)
+        if len(f) > 1: return f'two 3D scenes open at once ({", ".join(f)})'
+    return None
+
+
 @guard('ipad')
 def highlights_pictures_stay_in_their_section(page):
     """2026-12-11: a rep's 12.9" iPad showed the Outdoor Camera Pro Highlights photo (the red-ring Smart Deter camera, on its black

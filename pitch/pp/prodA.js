@@ -152,7 +152,7 @@
         /* the product is the hero: size and place it alone; an app phone shown with it tucks in behind it on the inner side */
         const isPh=i=>/_phone\./.test(O[i].src||''), P=R.map((r,i)=>i).filter(i=>!isPh(i)), Q=R.map((r,i)=>i).filter(isPh); if(!P.length) return;
         const gx=Math.min(...P.map(i=>R[i][0])), gy=Math.min(...P.map(i=>R[i][1])), gw=Math.max(...P.map(i=>R[i][0]+R[i][2]))-gx, gh=Math.max(...P.map(i=>R[i][1]+R[i][3]))-gy;
-        const H=pn.offsetHeight, txt=[...pn.children].filter(c=>!c.matches('img,svg')&&c.offsetHeight), tTop=txt.length?Math.min(...txt.map(c=>c.offsetTop)):H-200;
+        const H=pn.offsetHeight, txt=[...pn.children].filter(c=>!c.matches('img,svg,.sp3')&&c.offsetHeight), tTop=txt.length?Math.min(...txt.map(c=>c.offsetTop)):H-200;
         const T=100, free=Math.max(160,tTop-30-T);
         /* a render may not be blown up past ~1.15x its own pixels */
         let cap=9; P.forEach(i=>{ const im=ims[i]; if(im.naturalWidth) cap=Math.min(cap,im.naturalWidth*1.15/R[i][2]); else if(!im.__ppl){ im.__ppl=1; im.addEventListener('load',later,{once:true}); } });
