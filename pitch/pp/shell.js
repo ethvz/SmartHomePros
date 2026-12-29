@@ -95,19 +95,23 @@
     if (rail.style.getPropertyValue('--ppOL') !== l) rail.style.setProperty('--ppOL', l);
     if (rail.style.getPropertyValue('--ppOR') !== r) rail.style.setProperty('--ppOR', r);
   }
-  /* scrolling nav: the same side padding on every tab, chosen so that (scrolled to the start) the pill's right end cuts a tab in half */
+  /* scrolling nav: the same side padding on every tab. When every tab fits, they all show and share the room evenly; otherwise the
+     padding is chosen so that (scrolled to the start) the pill's right end cuts a tab in half.
+     It is worked out from the names' own widths, never from the tabs' (Ethan 2026-12-28, Compatibility: a short name's tab sits at the
+     minimum width, so taking the padding off its width gave another answer on every pass, and the tabs jumped on every scroll). */
+  const TMIN = [64, 52];   /* the tabs' min-width (--ppBM): the smaller one only when it lets every tab show (Compatibility's nine) */
   function railPad() {
     const sc = rail.classList.contains('pph') && rail.classList.contains('ico');
-    if (!sc) { if (rail.style.getPropertyValue('--ppBP')) rail.style.removeProperty('--ppBP'); return; }
+    if (!sc) { ['--ppBP', '--ppBM'].forEach(k => { if (rail.style.getPropertyValue(k)) rail.style.removeProperty(k); }); return; }
     const its = [...rail.children].filter(e => e.matches('.bbtn') && e.offsetWidth); if (its.length < 2) return;
-    const p0 = parseFloat(getComputedStyle(its[0]).paddingLeft) || 0, gap = parseFloat(getComputedStyle(rail).columnGap) || 0;
-    const w = its.map(b => Math.max(b.offsetWidth - 2 * p0, 34)), W = rail.clientWidth - 14;   /* (cut a little inside the round end, where the tab still reads) */
-    let p = 11, used = 0;
-    for (let k = 1; k < its.length; k++) {
-      used += w[k - 1] + gap; const q = (W - used - w[k] / 2) / (2 * k + 1);
-      if (q < 6) break; if (q <= 22) p = q;
-    }
-    const v = p.toFixed(1) + 'px'; if (rail.style.getPropertyValue('--ppBP') !== v) rail.style.setProperty('--ppBP', v);
+    const gap = parseFloat(getComputedStyle(rail).columnGap) || 0, n = its.length;
+    const w = its.map(b => { const s = b.querySelector('span'), i = b.querySelector('.ic'); return Math.max(s ? s.offsetWidth : 0, i ? 28 : 0) + .5; });   /* (offsetWidth is rounded) */
+    let min = TMIN[0]; const tab = (k, p) => Math.max(w[k] + 2 * p, min);
+    const solve = (len, W) => { if (len(6) > W) return 0; let a = 6, b = 60; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (len(m) > W) b = m; else a = m; } return Math.floor(a * 10) / 10; };
+    let p = 0; for (min of TMIN) if ((p = solve(q => its.reduce((t, _, k) => t + tab(k, q), (n - 1) * gap), rail.clientWidth - 10))) break;
+    if (!p) { p = 11; min = TMIN[0]; const W = rail.clientWidth - 14;   /* (cut a little inside the round end, where the tab still reads) */
+      for (let k = 1; k < n; k++) { const q = solve(x => { let t = k * gap + tab(k, x) / 2; for (let i = 0; i < k; i++) t += tab(i, x); return t; }, W); if (!q) break; if (q <= 22) p = q; } }
+    for (const [k, v] of [['--ppBP', p.toFixed(1) + 'px'], ['--ppBM', min + 'px']]) if (rail.style.getPropertyValue(k) !== v) rail.style.setProperty(k, v);
   }
   function railView(force) {
     railPad(); const sc = rail.classList.contains('pph') && rail.classList.contains('ico');
