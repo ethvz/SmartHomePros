@@ -916,6 +916,24 @@ def an_app_that_closes_by_itself_reports_what_it_was_doing(page):
     return None
 
 
+@guard('desktop')
+def a_second_window_is_not_a_closed_by_itself_report(page):
+    """2026-12-29 (crash report #37, the Computer rows): two windows of Fast Pitch in one browser share the sign-of-life note, so
+    the second one took the first, still open, for a page that had died and reported "The app closed by itself". A page that
+    another open window answers must report nothing; a page that really died (no window left to answer) still reports."""
+    pitch(page, 'home', 9000)
+    page.evaluate("() => { localStorage.removeItem('shpf_local'); localStorage.removeItem('shpf_seen'); }")
+    two = page.context.new_page(); two.goto(sweep.BASE + 'pitch/index.html?art#go=home'); two.wait_for_timeout(6000)
+    rows = two.evaluate("() => (JSON.parse(localStorage.getItem('shpf_local') || '[]')).filter(r => r.kind === 'crash' && /closed by itself/.test(r.body)).length")
+    if rows: two.close(); return 'opening Fast Pitch in a second window while the first is open sent a "closed by itself" report'
+    note = two.evaluate("() => localStorage.getItem('shpf_alive')"); two.close(); page.goto('about:blank')
+    page.add_init_script("""(() => { try { const a = sessionStorage.getItem('gd_alive2') || %s; if (window.top === window && /pitch/.test(location.pathname)) { const o = JSON.parse(a); o.t = Date.now() - 1500; o.s = o.t - 60000; o.ok = false;
+      localStorage.setItem('shpf_alive', JSON.stringify(o)); } } catch (e) {} })()""" % json.dumps(note))
+    pitch(page, 'home', 6000)
+    rows = page.evaluate("() => (JSON.parse(localStorage.getItem('shpf_local') || '[]')).filter(r => r.kind === 'crash' && /closed by itself/.test(r.body)).length")
+    return None if rows else 'with no other window open, a page that died on screen sent no report: the second-window rule hides real crashes'
+
+
 @guard('iphone')
 def the_app_reloading_itself_is_not_a_closed_by_itself_report(page):
     """2026-12-29 (crash reports #35, #37): the app reloads itself for a new version and for Back to another place on the same
@@ -5432,6 +5450,19 @@ def recruit_page_pill_matches_fast_pitch_and_never_moves(page):
       for (const b of T) { T.forEach(x => x.classList.toggle('cur', x === b)); const c = R(); if (a.some((r, i) => r.some((v, k) => Math.abs(v - c[i][k]) > .3))) return 'choosing ' + b.textContent + ' moves or resizes the pill'; }
       for (const n of [3, 2, 1]) { f.lastElementChild.remove(); f.dataset.n = n; const r = f.getBoundingClientRect(), w = f.firstElementChild.getBoundingClientRect().width; if (w < 80 || w > 112) return n + ' pages: buttons ' + Math.round(w) + ' px wide'; if (Math.abs(r.left - (innerWidth - r.right)) > 1) return n + ' pages: the pill is not centred'; }
       return null; }""")
+
+
+@guard('iphone ipad')
+def product_overview_icon_is_the_product(page):
+    """Ethan 2026-12-29: the Overview button in each product's section menu shows that product itself, never the shared picture frame, and no two
+    products look the same (Door and Window are one product)."""
+    pitch(page, 'hub', 4000)
+    return page.evaluate("""() => { const seen = {}, box = document.createElement('div'); box.innerHTML = NSVG('mon0'); const frame = box.firstElementChild.innerHTML;
+      const L = [['hub'], ['ocp'], ['dbcp'], ['therm'], ...['icp', 'app', 'lock', 'garage', 'plug', ...SENS].map(k => ['prod', k])];
+      for (const [p, id] of L) { cur = p; if (id) PR.id = id; barFor(p); const n = id || p, b = [...document.querySelectorAll('#barRight .bbtn')].find(x => x.textContent.trim() === 'Overview'), s = b && b.querySelector('svg');
+        if (!s) return n + ' has no Overview icon'; if (s.innerHTML === frame) return n + ' shows the picture frame, not the product';
+        const k = n === 'door' ? 'window' : n; if (seen[s.innerHTML] && seen[s.innerHTML] !== k) return n + ' has the same icon as ' + seen[s.innerHTML]; seen[s.innerHTML] = k; }
+      const c = Object.keys(seen).length; return c < 19 ? 'only ' + c + ' different product icons' : null; }""")
 
 
 def main():
