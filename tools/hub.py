@@ -554,12 +554,22 @@ def squeeze(app):
     for p in sorted((app / 'recruit').glob('boards_*.json')): p.with_suffix('.jpg').write_bytes(gz(p.read_bytes())); p.unlink()
 
 
+def store(app):
+    """Videos that also live in the artifact's file store (store.json): Not published plays them from there, with the copy in app/ as the backup."""
+    ids = json.load(open(SRC / 'store.json'))['files']; pg = app / 'index.next.html'; s = pg.read_text(encoding='utf-8')
+    for f, i in ids.items():
+        s, n = re.subn(r'<video([^>]*) src="(%s[^"]*)"' % re.escape(f), lambda m: '<video%s src="/_blob/%s" data-from="store" onerror="this.onerror=null;this.dataset.from=\'backup\';this.src=\'%s\'"' % (m.group(1), i, m.group(2)), s)
+        if n != 1 or not (app / f).exists(): raise SystemExit('hub: %s is not on the Dashboard any more (store.json)' % f)
+    pg.write_text(s, encoding='utf-8')
+    t = OUT / 'hub/vtest.html'; t.write_text(t.read_text(encoding='utf-8').replace('STORE_ID', json.dumps(ids['connect/pulse_reps.mp4'])), encoding='utf-8')
+
+
 # ---- the hub's own page ------------------------------------------------------------------------------------------------------------
 def page():
     """tools/hub/ -> the artifact's root (index.html, hub/...)."""
     (OUT / 'hub').mkdir(parents=True, exist_ok=True)
     for f in files(SRC):
-        if f.endswith(('handoffs.json', 'log.json', 'news.json', 'decisions.json', 'team.json')): continue
+        if f.endswith(('handoffs.json', 'log.json', 'news.json', 'decisions.json', 'team.json', 'store.json')): continue
         t = OUT / ('index.html' if f == 'index.html' else 'hub/' + f); t.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(SRC / f, t)
     priv = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')) / 'shp-hub-private'
     if priv.is_dir():
@@ -604,7 +614,7 @@ def main():
             y = x.with_name('given' + x.name[4:]); pg = app / a / 'index.next.html'
             if y.exists() and x.read_bytes() == y.read_bytes(): pg.write_text(pg.read_text(encoding='utf-8').replace('"%s"' % x.stem, '"%s"' % y.stem), encoding='utf-8'); x.unlink(); count['next'] -= 1
     squeeze(app)
-    page()
+    page(); store(app)
     names = git('diff', '--name-status', '--no-renames', given, live, '--', 'index.html', 'dock.js', 'sw.js', 'manifest.webmanifest', 'nav', 'connect', 'pitch', 'recruit', 'supabase', 'port').splitlines()
     done, started = finished(given, live, refs, warn)
     data = {

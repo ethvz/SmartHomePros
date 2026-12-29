@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Video test</title>
+<style>
+:root{color-scheme:light dark}*{box-sizing:border-box}body{margin:0;font:16px/1.4 "Vivint Sans",-apple-system,system-ui,sans-serif;background:transparent;color:light-dark(#0e1216,#f3f5f7)}
+video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000;border-radius:14px}
+p{margin:12px 2px 0;font-weight:600}small{display:block;margin:4px 2px 0;color:light-dark(#4d565f,#a9b2bb)}
+</style></head><body>
+<video id="v" muted playsinline loop autoplay controls></video><p id="s" role="status">Checking…</p><small id="m"></small>
+<script>
+{ /* plays the video from the artifact's file store; if that fails, says why and plays the hub's own copy */
+  try { const c = parent.getComputedStyle(parent.document.body); document.documentElement.style.colorScheme = c.colorScheme; document.body.style.color = c.color; } catch (e) {}
+  const v = document.getElementById('v'), s = document.getElementById('s'), m = document.getElementById('m'), own = '../app/connect/pulse_reps.mp4'; let from = 'store', why = '';
+  const say = (a, b) => { s.textContent = a; m.textContent = b; document.body.dataset.from = from; };
+  v.addEventListener('playing', () => from === 'store' ? say('Works: playing from the file store', '') : say('Does not work: the file store sent nothing', 'This is the backup copy. ' + why));
+  v.addEventListener('loadeddata', () => { if (v.paused) say(from === 'store' ? 'Works: loaded from the file store' : 'Does not work: the file store sent nothing', from === 'store' ? 'Press play.' : 'This is the backup copy. ' + why); });
+  v.addEventListener('error', () => { if (from !== 'store') return say('Neither copy plays', why); why = v.error ? 'Error ' + v.error.code + (v.error.message ? ': ' + v.error.message : '') : ''; from = 'backup'; v.src = own; });
+  v.src = '/_blob/' + STORE_ID;
+}
+</script></body></html>

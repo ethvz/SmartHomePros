@@ -2,6 +2,14 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "3139a9175d8c",
+   "d": "2026-12-28",
+   "p": "about",
+   "t": "A video test",
+   "s": "One video plays from the hub’s own file store. It says whether that works for the person looking.",
+   "at": "el=#vtest"
+  },
+  {
    "k": "ba8a542f6f6c",
    "d": "2026-12-28",
    "p": "changes",
@@ -777,8 +785,9 @@
    "Other files",
    "Page feedback"
   ],
-  "page": "488415468382",
+  "page": "354c429e49b9",
   "log": [
+   "3139a9175d8c",
    "d3d17ebe5ea5",
    "ed9dacbea930",
    "1b51e8c7c0f2",
