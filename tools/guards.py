@@ -4809,6 +4809,12 @@ def chime_top_row_reads_on_the_cream_wall(page):
     bg = page.evaluate("() => getComputedStyle(document.querySelector('#prScroll .lhero .lh-scrim')).backgroundImage")
     a = re.search(r'linear-gradient\((?:180deg, )?rgba\(0, 0, 0, ([.\d]+)\) 0', bg)
     if not a or float(a.group(1)) < .7: return f'the shade behind the top row is too light ({bg[:70]})'
+@guard('ipad-portrait')
+def reviews_words_stay_off_the_faces(page):
+    """Fast Pitch Reviews, upright iPad: "Real homeowners. Real peace of mind." ran across the homeowner's head (nightly design sweep 2026-12-29)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=reviews', timeout=60000); page.wait_for_timeout(4500)
+    return page.evaluate("""() => { const h = document.querySelector('#p-reviews .rv2-hero').getBoundingClientRect(), t = document.querySelector('#p-reviews .rv2-hero .tx').getBoundingClientRect();
+      return t.top < h.top + h.height * .72 ? 'the words start ' + Math.round((t.top - h.top) / h.height * 100) + '% down the photo, on the faces' : t.bottom > h.bottom - 8 ? 'the words run off the photo' : null; }""")
 
 
 @guard('iphone-landscape')
