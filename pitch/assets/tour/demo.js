@@ -138,12 +138,12 @@ const css = document.createElement('style'); css.id = 'demoCss'; css.textContent
 #dmHub > i{display:none;position:absolute;left:50%;top:100%;transform:translate(-50%,46px);font:600 44px/1 "Vivint Sans",-apple-system,sans-serif;font-style:normal;color:rgba(255,255,255,.75);letter-spacing:.06em;white-space:nowrap}
 #dmHub.pip > i{display:block}
 /* Vivint App emulator: one iframe, docked on the 3D phone's glass on the island (homography) or floating as picture-in-picture */
-#dmApp{position:fixed;left:0;top:0;width:440px;height:956px;transform-origin:0 0;z-index:4;pointer-events:none;opacity:0;transition:opacity .45s;border-radius:55px;overflow:hidden}
+#dmApp{position:fixed;left:0;top:0;width:440px;height:956px;transform-origin:0 0;z-index:4;pointer-events:none;opacity:0;transition:opacity .45s;border-radius:62px;overflow:hidden}
 #dmApp.vis{opacity:1}
 #dmApp.live{pointer-events:auto}
 #dmApp iframe{position:absolute;inset:0;width:440px;height:956px;border:0;background:#f3f3f3;display:block}
 #dmApp.pip{z-index:10;overflow:visible}
-#dmApp.pip iframe{border-radius:55px;box-shadow:0 0 0 12px #0c0d0d,0 0 0 15px #5d5e60,0 40px 90px rgba(0,0,0,.6)}
+#dmApp.pip iframe{border-radius:62px;box-shadow:0 0 0 12px #0c0d0d,0 0 0 15px #5d5e60,0 40px 90px rgba(0,0,0,.6)}
 #dmTryApp{position:fixed;z-index:5;left:0;top:0;padding:6px 11px 6px 9px;border-radius:16px;font-size:12px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:8px;pointer-events:none;opacity:0;transition:opacity .35s}
 #dmTryApp.vis{opacity:1}
 #dmTryApp b{width:8px;height:8px;border-radius:50%;background:var(--vg);box-shadow:0 0 10px var(--vg);animation:dmBlink 1.6s infinite}
@@ -151,7 +151,7 @@ const css = document.createElement('style'); css.id = 'demoCss'; css.textContent
 #dmTry.vis{opacity:1}
 #dmTry b{width:8px;height:8px;border-radius:50%;background:var(--vg);box-shadow:0 0 10px var(--vg);animation:dmBlink 1.6s infinite}
 #dmDone{position:fixed;z-index:11;top:calc(env(safe-area-inset-top,0px) + 18px);left:max(18px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 12px;border-radius:24px;font-weight:600;font-size:16px;transition:opacity .3s}
-.emb #dmDone{top:max(22px,var(--ft,0px))}   /* --ft: set by the host when its nav corner sits at the top (upright iPhone) */
+.emb #dmDone{top:max(22px,var(--ft,0px));left:var(--dl,max(18px,env(safe-area-inset-left,0px)))}   /* --dl: clear of the side bar's show and Back buttons (the host sets it on iPads and the Duo) */   /* --ft: set by the host when its nav corner sits at the top (upright iPhone) */
 #dmDone svg{width:22px;height:22px}
 #dmDone[hidden]{display:none}
 /* code dots for the lock / keypad close-up */
@@ -262,7 +262,7 @@ const css = document.createElement('style'); css.id = 'demoCss'; css.textContent
   #dmVoice b{font-size:14px} #dmVoice .av{width:40px;height:40px} }
 @media (max-width:600px){ #dmVoice{width:calc(100vw - 24px);box-sizing:border-box} #dmCall{top:calc(env(safe-area-inset-top,0px) + 16px);transform:none;width:150px;height:300px;right:14px} #dmCall.off{transform:translate(40px,0)} #dmCall .ph{padding-top:44px} #dmCall .bt{bottom:26px} }
 #dmAlarmB{position:fixed;z-index:11;top:calc(env(safe-area-inset-top,0px) + 18px);left:calc(max(18px,env(safe-area-inset-left,0px)) + 124px);display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 13px;border-radius:24px;font-weight:600;font-size:15px;color:#fff;transition:opacity .3s}
-.emb #dmAlarmB{top:max(22px,var(--ft,0px))}
+.emb #dmAlarmB{top:max(22px,var(--ft,0px));left:calc(var(--dl,max(18px,env(safe-area-inset-left,0px))) + 106px)}
 #dmAlarmB svg{width:21px;height:21px;color:#ff5a4f}
 #dmAlarmB[hidden]{display:none}
 #dmRed{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .6s;box-shadow:inset 0 0 min(160px,18vmin) min(30px,3vmin) rgba(255,36,24,.75)}

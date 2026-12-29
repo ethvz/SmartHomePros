@@ -2064,15 +2064,28 @@ const MODELS = {
     add(g, cyl(.0075,.72,mat(0x5f6366,{r:.35,m:.85}),20),0,.36,-.0115);           // single centre stake
     return g; },
 };
-/* Vivint App: an iPhone (77.6 x 163 x 8.3 mm) lying face up on the island, top end away from the stools. Titanium frame,
-   black glass, side buttons and a camera plateau on the back that tips it ~1.5 deg. The glass shows a small lock screen;
-   demo.js docks the live app (../appemu) on it. userData.screen = {obj, w, h, z}: the screen rectangle in obj's space
-   (x across, y toward the phone's top, face +z). */
-MODELS.app = () => { const g = G(), W = .0776, Hh = .163, D = .0083, R = .0125, body = G();
-  const ti = phys(0x4a4b4d, {r:.32, m:.85, x:{clearcoat:.4, clearcoatRoughness:.3}});
-  add(body, rslab(W, Hh, D, R, .0016, ti), 0, 0, D/2);                                   // frame + back
-  add(body, rslab(W-.0007, Hh-.0007, .0009, R-.0004, .0004, PM.gloss), 0, 0, D-.0002);  // front glass
-  const sw = .0716, sh = sw*956/440, sr = sw*55/440, s = rrShape(sw, sh, sr), sg = new THREE.ShapeGeometry(s, 12), uv = sg.attributes.uv, ps = sg.attributes.position;
+/* Vivint App: an iPhone 16 Pro Max lying face up on the island, top end away from the stools. Every size is off Apple's own dimensional
+   drawing (developer.apple.com/accessories): 77.58 x 163.03 x 8.25 mm, glass 1 mm in from the frame, screen 2.36 mm in; left: Action, volume
+   up, volume down; right: side button (all 0.45 mm proud, 2.66 mm wide), Camera Control flush with the frame; the cameras are behind the
+   side button's corner. The glass shows a small lock screen; demo.js docks the live app (../appemu) on it. userData.screen = {obj, w, h, z}:
+   the screen rectangle in obj's space (x across, y toward the phone's top, face +z). */
+MODELS.app = () => { const g = G(), W = .07758, Hh = .16303, D = .00825, C = D/2, body = G();
+  const ti = phys(0x4a4b4d, {r:.32, m:.85, x:{clearcoat:.4, clearcoatRoughness:.3}}), back = phys(0x3b3c3e, {r:.42, m:.35});
+  // the outline: Apple's corner curve (3.74 mm in on the diagonal, straight again 17 mm along), each point with its outward direction
+  const L = .017, E = 2.79, O = [], NC = 14;
+  for(let q = 0; q < 4; q++) for(let i = 0; i <= NC; i++){ const t = (q%2 ? NC - i : i)/NC*Math.PI/2, u = Math.max(0, Math.cos(t))**(2/E), v = Math.max(0, Math.sin(t))**(2/E), sx = q === 0 || q === 3 ? 1 : -1, sy = q < 2 ? 1 : -1;
+    const n = new THREE.Vector2(sx*u**(E - 1), sy*v**(E - 1)).normalize(); O.push([sx*(W/2 - L + L*u), sy*(Hh/2 - L + L*v), n.x, n.y]); }
+  /* rings [inset, z] joined into one smooth skin; cap: +1 / -1 closes the last ring (front / back) */
+  const skin = (P, m, cap = 0) => { const ps = [], ix = [], n = O.length; for(const [d, z] of P) for(const o of O) ps.push(o[0] - o[2]*d, o[1] - o[3]*d, z);
+    for(let r = 0; r < P.length - 1; r++) for(let i = 0; i < n; i++){ const a = r*n + i, b = r*n + (i + 1)%n; ix.push(a, b, a + n, b, b + n, a + n); }
+    if(cap){ const c0 = ps.length/3, z = P[P.length - 1][1], b0 = (P.length - 1)*n; ps.push(0, 0, z); for(let i = 0; i < n; i++) ix.push(c0, b0 + i, b0 + (i + 1)%n); }
+    if(cap < 0) for(let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]];
+    const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(ps, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(ps.length/3*2), 2)); q.setIndex(ix); q.computeVertexNormals(); return add(body, new THREE.Mesh(q, m)); };
+  const HF = [[.001, 4.02], [.00045, 3.76], [.0002, 3.4], [.00002, 2.86], [0, 1.84]].map(([d, z]) => [d, z/1000]);
+  skin([...HF.map(([d, z]) => [d, C - z]), ...HF.slice().reverse().map(([d, z]) => [d, C + z])], ti);                       // the frame, back edge to front edge
+  const CV = z => [[.001, C + z*.00402], [.00139, C + z*.0041], [.00241, C + z*.00412]];
+  skin(CV(1), PM.gloss, 1); skin(CV(-1), back, -1);                                                                         // glass front and back
+  const sw = .07286, sh = sw*956/440, sr = sw*62/440, s = rrShape(sw, sh, sr), sg = new THREE.ShapeGeometry(s, 12), uv = sg.attributes.uv, ps = sg.attributes.position;
   for(let i=0;i<uv.count;i++) uv.setXY(i, ps.getX(i)/sw + .5, ps.getY(i)/sh + .5);
   const c = document.createElement('canvas'); c.width = 374; c.height = 812; const x = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, maxAniso); x.scale(1.7, 812/478);
   const draw = () => { const F = '"Vivint Sans",-apple-system,Helvetica,Arial,sans-serif', gr = x.createLinearGradient(0, 0, 0, 478);
@@ -2088,17 +2101,22 @@ MODELS.app = () => { const g = G(), W = .0776, Hh = .163, D = .0083, R = .0125, 
     t.needsUpdate = true; };
   draw(); document.fonts && document.fonts.ready.then(draw);
   const scr = add(body, new THREE.Mesh(sg, new THREE.MeshBasicMaterial({map:t, toneMapped:false})), 0, 0, D+.0003); scr.userData.noRS = true;
-  for(const [y, h, side] of [[.034, .012, -1], [.017, .017, -1], [-.004, .017, -1], [.016, .026, 1], [-.03, .016, 1]])   // action / volume / side / camera control
-    add(body, rslab(.0016, h, .0035, .0008, .0005, ti), side*(W/2+.0004), y, D/2);
-  // antenna lines across the frame, and the bottom edge: charging port, speaker and microphone holes
   const line = phys(0x6c6d6f, {r:.6}), hole = phys(0x050506, {r:.7}), bx = (w, h, d, m, px, py, pz) => add(body, new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), px, py, pz);
-  for(const q of [-1, 1]) for(const e of [-1, 1]){ bx(.0003, .0009, D - .0026, line, q*W/2, e*(Hh/2 - .0165), D/2 - .0002); bx(.0009, .0003, D - .0026, line, q*(W/2 - .0165), e*Hh/2, D/2 - .0002); }
-  { const u = add(body, rslab(.0089, .0031, .0006, .00155, .0001, phys(0x8a8b8d, {r:.3, m:.8})), 0, -Hh/2 + .0002, D/2); u.rotation.x = Math.PI/2; const v = add(body, rslab(.0082, .0024, .0008, .0012, .0001, hole), 0, -Hh/2 + .00015, D/2); v.rotation.x = Math.PI/2; }
-  for(const q of [-1, 1]) for(let i = 0; i < 5; i++) add(body, cyl(.00075, .0005, hole, 14), q*(.0105 + i*.0026), -Hh/2 - .00001, D/2);
-  add(body, rslab(.04, .042, .0018, .011, .0007, phys(0x3b3c3e,{r:.2, m:.6, x:{clearcoat:1}})), -W/2+.0235, Hh/2-.0235, -.0006);   // camera plateau (back)
-  for(const [cx, cy] of [[-.0095, .0095], [-.0095, -.0095], [.0095, 0]]) add(body, cyl(.0072, .0016, PM.gloss, 28), -W/2+.0235+cx, Hh/2-.0235+cy, -.0018).rotation.x = Math.PI/2;
+  const pill = (w, h, m, side, y, out) => { const o = add(body, new THREE.Mesh(new THREE.ShapeGeometry(rrShape(w, h, w/2), 12), m), side*(W/2 + out), y, C); o.rotation.y = side*Math.PI/2; return o; };
+  for(const [top, h, side] of [[34.08, 6.9, -1], [48.23, 11.2, -1], [62.43, 11.2, -1], [55.33, 17.7, 1]]){ const y = Hh/2 - top/1000;   // Action, volume up, volume down / side button: 0.45 mm proud, a fine gap round each
+    pill(.00296, h/1000 + .0003, hole, side, y, .00003); const b = add(body, rslab(.00266, h/1000, .0012, .00133, .00022, ti), side*(W/2 - .00015), y, C); b.rotation.y = side*Math.PI/2; }
+  { const y = Hh/2 - .11162; pill(.00343, .0175, ti, 1, y, .00003); pill(.00319, .01726, hole, 1, y, .00005); pill(.00303, .0171, PM.gloss, 1, y, .00007); }   // Camera Control: dark glass, flush with the frame
+  // antenna lines across the frame, and the bottom edge: charging port, speaker, microphone and screw holes
+  for(const q of [-1, 1]) for(const e of [-1, 1]){ bx(.00006, .0009, .0056, line, q*W/2, e*(Hh/2 - .0173), C); bx(.0009, .00006, .0056, line, q*(W/2 - .0173), e*Hh/2, C); }
+  { const u = add(body, rslab(.0089, .0031, .0006, .00155, .0001, phys(0x8a8b8d, {r:.3, m:.8})), 0, -Hh/2 + .00027, C); u.rotation.x = Math.PI/2; const v = add(body, rslab(.0082, .0024, .0008, .0012, .0001, hole), 0, -Hh/2 + .00035, C); v.rotation.x = Math.PI/2; }
+  for(const x0 of [20.11, 22.37, 24.62, 26.88, 50.70, 52.95, 55.21, 57.46, 59.72, 61.97]) add(body, cyl(.000675, .0005, hole, 14), x0/1000 - W/2, -Hh/2 + .00022, C);
+  for(const x0 of [31.86, 45.71]) add(body, cyl(.00075, .0005, line, 14), x0/1000 - W/2, -Hh/2 + .00022, C);
+  /* the back: the camera plateau 2.05 mm out behind the side button's corner, three lenses 4.28 mm out, the flash and the microphone */
+  add(body, rslab(.0412, .0424, .003, .0125, .0013, back), W/2 - .0231, Hh/2 - .0238, -.00055);
+  for(const [x0, y0] of [[14, 14], [14, 33.3], [32.1, 23.7]]){ const px = W/2 - x0/1000, py = Hh/2 - y0/1000; add(body, cyl(.0081, .0024, ti, 32), px, py, -.0030).rotation.x = Math.PI/2; add(body, cyl(.0069, .0002, PM.gloss, 32), px, py, -.0042).rotation.x = Math.PI/2; }
+  add(body, cyl(.0034, .0002, phys(0xe9e4d6, {r:.35}), 24), W/2 - .0321, Hh/2 - .0101, -.0021).rotation.x = Math.PI/2; add(body, cyl(.0006, .0002, hole, 12), W/2 - .0378, Hh/2 - .034, -.0021).rotation.x = Math.PI/2;
   body.children.forEach(o => { if(o.isMesh && o.geometry.type === 'ExtrudeGeometry') fixPanels(o.geometry); });      // round corners, not facets
-  body.rotation.x = -Math.PI/2 + .019; body.position.y = .0016;   // face up, top toward -z; it rests on the plateau at the top end
+  body.rotation.x = -Math.PI/2 + .0352; body.position.y = .0029;   // face up, top toward -z; it rests on the lenses at the top end
   g.add(body); g.userData.screen = { obj:body, w:sw, h:sh, z:D+.00032 };
   return g; };
 const PHT = {};
@@ -2156,6 +2174,18 @@ for(const [k, d] of Object.entries(RJ.products)) PLACE[k] = {...d, pos:V(...d.po
 const OCC = RJ.walls.map(a => new THREE.Box3(V(a[0],a[1],a[2]), V(a[3],a[4],a[5])));
 const OCC_ROOF = OCC.concat([new THREE.Box3(V(RJ.house.x[0], FL+CH, RJ.house.z[0]), V(RJ.house.x[1], EAVE+2.4, RJ.house.z[1])),
   new THREE.Box3(V(RJ.rooms.garage.x[0], EAVE-.15, RJ.rooms.garage.z[0]), V(RJ.rooms.garage.x[1], EAVE+1.6, RJ.rooms.garage.z[1]))]);
+/* the Door & Window Sensor on the great room's back slider, as Vivint installs it: upright, the sensor on the panel that slides, the magnet
+   on the fixed frame beside it, meeting where the panel closes. The baked door is one flat frame, so the sliding panel (stiles, rails and a
+   pull) and the frame's inside face are drawn here; SLIDER.open(m) slides the panel and the sensor with it, the magnet stays (0 = closed) */
+const SLIDER = { x0:-1, x1:1.4, seam:-.942, z:-4.85, dep:.03, panel:new THREE.Group(), k:0, sensor:null,
+  open(m){ this.k = m; this.panel.position.x = m; if(this.sensor) this.sensor.position.x = m/this.sensor.userData.s; } };
+{ const m = phys(0x0b0b0c, {r:.5}), hd = phys(0x8d9093, {r:.35, m:.85}), Z = SLIDER, b = (g, x0, x1, y0, y1, z0, z1, mm = m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mm); o.position.set((x0 + x1)/2, (y0 + y1)/2, (z0 + z1)/2); g.add(o); return o; };
+  const y0 = FL + .006, y1 = FL + 2.2, z = Z.z, d = Z.dep, xe = .245;
+  b(scene, Z.x0, Z.seam - .002, y0, y1, z - .001, z + d); b(scene, Z.seam - .002, Z.x1, y1 - .022, y1, z - .001, z + d + .004);   // the frame: closing side, track cover
+  const P = Z.panel; b(P, Z.seam, Z.seam + .07, y0 + .004, y1 - .024, z + .002, z + d); b(P, xe - .07, xe, y0 + .004, y1 - .024, z + .002, z + d);
+  b(P, Z.seam + .07, xe - .07, y0 + .004, y0 + .075, z + .002, z + d); b(P, Z.seam + .07, xe - .07, y1 - .094, y1 - .024, z + .002, z + d);
+  add(P, rslab(.016, .26, .02, .008, .004, hd), Z.seam + .035, FL + 1.02, z + d + .024); for(const e of [-1, 1]) add(P, cyl(.005, .02, hd, 12), Z.seam + .035, FL + 1.02 + e*.1, z + d + .008).rotation.x = Math.PI/2;
+  scene.add(P); PLACE.window.pos.set(Z.seam - .001, FL + 1.85, z + d); }
 const S = 1.45; // models are drawn a touch larger than life so they read on an iPad
 const raycaster = new THREE.Raycaster();
 const hitMeshes = [];
@@ -2164,6 +2194,7 @@ for(const p of PRODUCTS){
   { const n = RJ.nodes[p.node]; p.indoor = !!n && inHouse(n[0], n[1], .05); const r = p.indoor && roomAt(p.pos.x, p.pos.z); if(r) p.where = RJ.rooms[r].name; }
   const g = MODELS[p.k](); g.scale.setScalar(p.s ?? S);
   g.position.copy(p.pos);
+  if(p.k === 'window' && g.userData.sensor){ SLIDER.sensor = g.userData.sensor; SLIDER.sensor.userData.s = p.s ?? S; }
   if(p.flat || p.stand) g.rotation.y = Math.atan2(p.view.x, p.view.z);
   else if(OUTLETS[p.k]) g.rotation.y = wallRY([p.view.x, 0, p.view.z]);   // plugged into an outlet: square to the wall (the view may come in at an angle)
   else g.lookAt(p.pos.clone().add(p.view));
@@ -2285,7 +2316,7 @@ function fitDist(p){
   const av = Math.atan(tv * freeH*fv / H), ah = Math.atan(tv * W/H * fw);
   return THREE.MathUtils.clamp(p.R / Math.sin(Math.min(av, ah)), p.d*.2, p.d*1.8);
 }
-const HERO = {chime:{yaw:-.45}, pendant:{yaw:-.5}, glass:{yaw:-.5}, hub:{yaw:.5}, keypad:{yaw:-.5}, window:{yaw:-.45}, ocspot:{yaw:.55, dp:-.12}, ocp:{yaw:.55}, plug:{yaw:.12, dp:-.02}, water:{yaw:-.2}};
+const HERO = {chime:{yaw:-.45}, pendant:{yaw:-.5}, glass:{yaw:-.5}, hub:{yaw:.5}, keypad:{yaw:-.5}, window:{yaw:.45}, ocspot:{yaw:.55, dp:-.12}, ocp:{yaw:.55}, plug:{yaw:.12, dp:-.02}, water:{yaw:-.2}};
 function focusPose(p){
   const s = new THREE.Spherical().setFromVector3(p.view);
   const base = {phi:s.phi, theta:s.theta};
@@ -2904,7 +2935,7 @@ function fxHubScreen(R, kind, end){ const s = hubScreen(); if(!s) return; const 
 const FXP = {   // where things are on each model (product-local metres)
   dbcp:{ lens:V(0, .0451, .037), ring:V(0, -.045, .037), face:V(0, 0, .037) }, smokeco:{ face:V(0, 0, .072) }, fire:{ mic:V(0, .008, .026) },
   motion:{ lens:V(0, .012, .051) }, glass:{ face:V(0, -.006, .024) }, water:{ top:V(0, .026, 0) }, chime:{ face:V(0, 0, .032), led:V(0, .0357, .031) },
-  window:{ sensor:V(0, 0, .014) }, icp:{ lens:V(0, .074, .026), led:V(0, .0979, .025) }, pendant:{ btn:V(0, -.163, .022) }, fob:{ top:V(0, .014, .01) },
+  window:{ sensor:V(.0154, 0, .014) }, icp:{ lens:V(0, .074, .026), led:V(0, .0979, .025) }, pendant:{ btn:V(0, -.163, .022) }, fob:{ top:V(0, .014, .01) },
   therm:{ face:V(0, 0, .024), btn:V(.058, .006, .012) }, hub:{ face:V(-.003, .015, .024) }, keypad:{ em:[-.0211, 0, .0211].map(x => V(x, -.0524, .021)), slot:V(0, -.082, .012) },
   plug:{ led:V(0, .015, .039) }, garage:{ face:V(0, -.003, .04) } };
 const fxParts = p => (p.model && p.model.userData.parts) || {};
@@ -2973,7 +3004,8 @@ const FXD = {
   motion:{ 'Corner Coverage':(p, R) => { R.dur = 2.6; fxFan(R, FXP.motion.lens, 90, .5, 0x7ff3d6, { tilt:.42, end:2.5, op:.45 }); },
     'Audible Panel Alerts':(p, R) => { R.dur = 2.4; const g = fxGlow(R, FXP.motion.lens, .06, 0xff3b30, true); fxRings(R, FXP.motion.lens, 0xbff8e8, { n:3, r0:.04, r1:.12, life:1, gap:.35, at:.35, op:.55 });
       R.on(t => { g.material.opacity = .7*fxEnv(t, 0, .7, .05, .3); }); } },
-  window:{ 'Audible Panel Alerts':(p, R) => { R.dur = 2.4; fxRings(R, FXP.window.sensor, 0xbff8e8, { n:3, r0:.03, r1:.075, life:1, gap:.35, at:.1, op:.5 }); } },
+  window:{ 'Audible Panel Alerts':(p, R) => { R.dur = 3.2; const at = V(FXP.window.sensor.x + .07/(p.s ?? S), 0, .014);   // the door slides open: the two pieces part, and that sets it off
+      fxRings(R, at, 0xbff8e8, { n:3, r0:.03, r1:.075, life:1, gap:.35, at:.75, op:.5 }); R.undo(() => SLIDER.open(0)); R.on(t => SLIDER.open(.07*fxEnv(t, .1, 3.1, .7, .6))); } },
   glass:{ 'Whole-Room Protection':(p, R) => { R.dur = 2.8; fxRings(R, FXP.glass.face, 0x7ff3d6, { n:4, r0:.05, r1:.26, life:1.4, gap:.35, op:.6 }); },
     'Alarm the Moment Glass Breaks':(p, R) => { R.dur = 2.6; fxRings(R, FXP.glass.face, 0xe8fbff, { n:3, r0:.01, r1:.13, life:.7, gap:.18, inward:true, op:.7 }); const g = fxGlow(R, FXP.glass.face, .12, 0xff2a1f, true);
       R.on(t => { g.material.opacity = .7*(Math.sin(t*Math.PI*5) > 0 ? 1 : .25)*fxEnv(t, 1.1, 2.5, .05, .3); }); } },

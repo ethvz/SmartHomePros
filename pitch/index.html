@@ -7061,7 +7061,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   const ftSync=()=>{ const f=box.firstChild, H=$('#hmode'); let d; try{ d=f&&f.contentDocument&&f.contentDocument.documentElement; }catch(_){ d=null; } if(!d) return;
     const pp=document.documentElement.classList.contains('pp'), tab=!pp&&!$('#stage.phl'), r=H&&pp?H.getBoundingClientRect():null;
     if(r&&r.height){ const fr=f.getBoundingClientRect(), k=fr.width/(f.offsetWidth||fr.width||1), v=Math.round((r.bottom-fr.top)/k+6)+'px';   /* (the stage is scaled to fit: back to the frame's own pixels) */ if(d.style.getPropertyValue('--ft')!==v) d.style.setProperty('--ft',v); }
-    else if(d.style.getPropertyValue('--ft')) d.style.removeProperty('--ft');
+    else if(d.style.getPropertyValue('--ft')) d.style.removeProperty('--ft'); if(!tab) d.style.removeProperty('--dl');
     /* iPad / Duo: the house fills the screen and its four top buttons (arm state, Smart Hub, App, Scenes) sit top centre, on the line of the
        format menu in the top right corner (--hy: that line, in the frame's pixels); the Scenes list opens under them */
     d.classList.toggle('hudc',tab); if(tab){ const hr=H&&H.getBoundingClientRect(), fr=f.getBoundingClientRect(), k=fr.width/(f.offsetWidth||fr.width||1);
@@ -7069,6 +7069,9 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
       /* side bar hidden: the product carousel down the left edge starts below the show button, or the round Back button when it shows (--rt) */
       { const C=document.documentElement.classList, off=C.contains('shpn-hasrail')&&!C.contains('shpn-railon'), e=off&&document.querySelector(C.contains('shpn-noback')?'body > .shpn-rtg:not(.shpn-rbk)':'body > .shpn-rbk'), eb=e&&e.getBoundingClientRect();
         const v=eb&&eb.height?Math.max(84,Math.round((eb.bottom-fr.top)/k+8))+'px':''; if(d.style.getPropertyValue('--rt')!==v){ if(v) d.style.setProperty('--rt',v); else d.style.removeProperty('--rt'); } d.classList.toggle('hudr',!!v); }
+      /* a close-up's Done sits just right of the show and Back buttons the hidden side bar leaves in the corner (they end at 114), at the
+         same place on the screen with the bar open or hidden (--dl, in the frame's pixels); a computer's bar leaves no buttons there */
+      { const C=document.documentElement.classList, v=C.contains('shpn-hasrail')&&!C.contains('shpn-desk')?Math.max(18,Math.round((126-fr.left)/k))+'px':''; if(d.style.getPropertyValue('--dl')!==v){ if(v) d.style.setProperty('--dl',v); else d.style.removeProperty('--dl'); } }
       const doc=f.contentDocument; if(doc&&doc.head&&!doc.getElementById('fpHudC')){ const s=doc.createElement('style'); s.id='fpHudC';
         s.textContent='.emb.hudc #dmHud{left:50%!important;right:auto!important;top:var(--hy,36px)!important;translate:-50% -50%;white-space:nowrap}.emb.hudc #dmScenes{left:50%!important;right:auto!important;translate:-50% 0;top:calc(var(--hy,36px) + 32px)!important}.emb.hudc.hudr.rl #rail{top:var(--rt,92px)!important}'; doc.head.appendChild(s); } } };
   addEventListener('resize',()=>setTimeout(ftSync,80)); new MutationObserver(()=>setTimeout(ftSync,0)).observe(pg,{attributes:true,attributeFilter:['class']});
