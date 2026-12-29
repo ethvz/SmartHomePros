@@ -1,4 +1,4 @@
-"""Before and after pictures for the Not published page (run by tools/hub.py with the test Python, which has Playwright and Pillow).
+"""Before and after pictures for the Dev Branch page and What's new (run by tools/hub.py with the test Python, which has Playwright and Pillow).
    shoot.py <artifact folder> <jobs.json>: each job = {key, v: live|next, go, on, do, wait, out}. The screen is the app's own page from the build, at the size
    and with the margins the demo gives that device, so before and after are the same screen. do = JavaScript run once the page is there."""
 import json, mimetypes, os, sys
@@ -34,5 +34,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(j.get('wait') or 1200)
         if app != 'shp' and PAGE[app] not in pg.url: raise SystemExit('shoot: %s went to %s instead' % (j['go'], pg.url[len(H):]))
         if errs: raise SystemExit('shoot: the %s page has an error: %s' % (j['v'], errs[0]))
-        im = Image.open(io.BytesIO(pg.screenshot())).convert('RGB'); s = min(1, (540 if up else 960) / im.width); im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS).save(j['out']); c.close()
+        im = Image.open(io.BytesIO(pg.screenshot())).convert('RGB')
+        if j.get('box'): x, y, bw, bh = j['box']; im = im.crop((round(x * im.width), round(y * im.height), round((x + bw) * im.width), round((y + bh) * im.height)))   # only this part of the screen (0 to 1)
+        s = min(1, (540 if up else 960) / im.width); im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS).save(j['out']); c.close()
     b.close()

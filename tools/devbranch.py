@@ -5,7 +5,7 @@ hub.py snapshot()s the version it builds and packs the demo from that very commi
 One clean commit per update: its parents are the last dev-branch commit and main, never the branches it was put together from.
 (`dev` is something else: a workflow keeps it at main.)   Usage: devbranch.py check | push
 The repo is public. clean() looks for what must stay out and stops everything when it finds any. What is private about it (commits, words) is
-read from <git dir>/shp-hub-private/keep-out.json on Ethan's Mac: {"commits": [...], "words": [...]}; without that file nothing is pushed.
+read from <git dir>/shp-hub-private/keep-out.json on Ethan's Mac: {"commits": [...], "words": [...], "patterns": [...], "approved": [...], "hold": "why"}; without that file, or while it says hold, nothing is pushed.
 """
 import json, re, subprocess, sys
 from pathlib import Path
@@ -42,16 +42,18 @@ def clean(rev, main):
     com = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')); f = com / 'shp-hub-private/keep-out.json'
     if not f.exists(): raise SystemExit('dev-branch: %s is missing, so it cannot be checked' % f)
     keep = json.loads(f.read_text()); bad = []; new = files(rev); old = files(main); added = {p: b for p, b in new.items() if old.get(p) != b}
+    bad += ['a file name with a private description' for p in added if any(re.search(w, p, re.I) for w in keep.get('patterns', []))]
     bad += ['%s: a path that must stay out' % p for p in new if PATHS.search(p) and p not in old]
     ban = {}   # contents that must not be there under any name
     for l in git('diff', '--diff-filter=D', '--raw', '--no-abbrev', '--no-renames', SIGNED_IN + '^1', SIGNED_IN).splitlines(): ban[l.split()[2]] = 'moved behind the sign-in'
-    lines = {}; fine = {b for c in keep.get('approved', []) for b in files(c).values()}   # (the same file in work that may be shown)
+    lines = {}; fine = {b for c in keep.get('approved', []) for b in files(c).values()} | set(keep.get('cleared', []))   # (the same file in work that may be shown)
     for c in keep['commits']:
         for l in git('diff', '--raw', '--no-abbrev', '--no-renames', c + '^', c).splitlines():
             b, p = l.split()[3], l.split('\t')[1]
             if set(b) == {'0'}: continue
             if b not in old.values() and b not in fine: ban[b] = 'a private commit'
             if '/prod/' in p: lines[p] = {x for x in git('show', '%s:%s' % (c, p)).split('\n') if len(x.strip()) > 30}
+    for b in keep.get('stop', []): ban[b] = 'never public'
     mine = [p for d in ('shp-private', 'shp-hub-private', 'shp-see-inside') for p in (com / d).rglob('*') if p.is_file()] + [com / 'shp-artifact-contacts.json', com / 'shp-artifact-resources.json']
     for p in mine:
         if p.exists() and p.stat().st_size: ban[git('hash-object', str(p))] = 'only for this Mac'
@@ -72,6 +74,8 @@ def clean(rev, main):
         if set(t.split('\n')) & (lines.get(p, set()) - known): bad.append('%s: the shape from a private commit' % p)
         for w in words:
             if re.search(r'\b%s\b' % re.escape(w), t, re.I) and not re.search(r'\b%s\b' % re.escape(w), o, re.I): bad.append('%s: a private word' % p)
+        for w in keep.get('patterns', []):
+            if len(re.findall(w, t, re.I)) > len(re.findall(w, o, re.I)): bad.append('%s: a private description' % p)
         for m in KEYS.finditer(t):
             if m[0] not in o: bad.append('%s: looks like a key or password' % p)
         if {m.lower() for m in re.findall(r'[\w.+-]+@[\w-]+\.[\w.]+', t) if m not in o} & mails: bad.append('%s: a real contact\'s email' % p)
@@ -91,7 +95,9 @@ def snapshot(folder, main, what):
     git('-C', str(folder), 'add', '-A'); tree = git('-C', str(folder), 'write-tree'); last = tip()
     if last and git('rev-parse', last + '^{tree}') == tree and git('merge-base', main, last) == git('rev-parse', main): c = last
     else: c = git('commit-tree', tree, *(['-p', last] if last else []), '-p', main, inp=('Dev Branch: %s\n\nEverything in the SHP Design Hub\'s Dev Branch, on top of main. Never merged into main as a whole.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n' % what).encode())
-    said = clean(c, main); git('update-ref', REF, c); return c, said
+    git('update-ref', REF, c)   # (only on this Mac: the hub may show it, push checks it again and refuses)
+    try: return c, clean(c, main)
+    except SystemExit as e: return c, 'NOT clear to push:\n' + str(e)
 
 
 def tip():
@@ -103,6 +109,8 @@ def tip():
 if __name__ == '__main__':
     how = sys.argv[1] if len(sys.argv) > 1 else 'check'; mine = git('rev-parse', '-q', '--verify', REF, ok=True)
     if not mine: raise SystemExit('dev-branch: build the hub first')
+    f = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')) / 'shp-hub-private/keep-out.json'; hold = json.loads(f.read_text()).get('hold') if f.exists() else 'the private list is missing'
+    if hold: print('dev-branch: ON HOLD, not pushed: ' + hold); raise SystemExit(0)
     if how == 'push':
         git('fetch', '-q', 'origin', 'main'); print('dev-branch: checked', clean(mine, 'origin/main'))
         if tip() != mine: git('push', '-q', 'origin', '%s:refs/heads/%s' % (mine, REMOTE))   # (never forced)

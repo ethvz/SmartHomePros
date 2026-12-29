@@ -49,13 +49,13 @@ STAMP = {'claude/specs-3d-view': ('pitch/index.html', r'(assets/tour/index\.html
 # words main's side added to a line the branch changed too: out for the merge, back in after it, so the line keeps both
 BOTH = {'claude/specs-3d-view': ('pitch/index.html', "accelerometer'); tourRdy=false; box.appendChild(f);", "accelerometer'); box.appendChild(f);")}
 # single commits taken from further up a pinned branch, without what lies between
-PICK = {'claude/specs-3d-view': ['61276a79', '90290ac9', '66ee3bfa']}
+PICK = {'claude/specs-3d-view': ['61276a79', '90290ac9', '66ee3bfa', '317a2c0e']}
 # clearer words for a change whose own title is out of date ('' = not listed: another entry says it)
 TITLE = {'4f2596b6': '3D Home: sunset and sunrise with a moving sun', 'cb8a4a86': '', 'd2a41e97': '', '3cfd2995': '3D Home: menus and buttons are readable by day', 'e3127791': '3D Home: the Outdoor Camera\u2019s light ring matches its frame', '5fe6d243': '3D Home: the phone and the Door Sensor corrected', 'e8f8161f': '3D Home: the light bars glow like the real ones', '43b1d87e': '3D Home: day and night, and a new outside', 'a302afa5': '3D Home: six products shaped like the real ones', '4f21e822': '3D Home: the cameras always keep their new look', '206bef60': 'Overview icon is the product itself', 'e55bafae': '', '1a9eb66b': '', '5598f063': '', '62f36b2c': '', '1381b5f7': 'Works With: the tiles stay still when you pick another product', '7f43adbd': '', 'd71d36e0': '',
          'd44b8b98': '', '6c734f91': 'Works With: Smart Actions on every product, behind its own green button', '46264336': 'Hardware and Specs: each product turns in 3D', 'f4511fab': 'Fast Pitch: a link to a section lands on it even when the page above is still loading'}
 GOES = {'206bef60': 'pitch:lock', '1381b5f7': 'pitch:ocp/with', '43b1d87e': 'pitch:3d', 'a302afa5': 'pitch:3d', '6c734f91': 'pitch:ocp/act', '46264336': 'pitch:ocp/specs'}   # where a tap on one of them goes, when the words point elsewhere
 # open pull requests the demo leaves out, and why
-LEAVE_OUT = {}
+LEAVE_OUT = {504: 'Not in the demo: it takes the Forum off the GitHub app. The Dev Branch keeps the Forum.'}
 # a second thing in the same pull request that gets a line of its own on the list
 ALSO = {}
 # one branch that holds several pull requests at once (they clash one by one): it goes in instead of them, they stay listed one by one
@@ -343,6 +343,7 @@ def points(todo, warn):
         if u: x.update(s=q.get('s') or u[0]['s'], d=max(i['d'] for i in u), a=sorted({a for i in u for a in i['a']}), parts=[i['t'] for i in u] if len(u) > 1 else [])
         g = next((i for i in u if i['shown'] and i.get('go', '-') != '-'), None)
         if g and 'try' not in x: x['try'] = {k: g[k] for k in ('go', 'on') if g.get(k)}
+        if q.get('far') or u and not any(i['shown'] for i in u): x['out'] = 1   # not in the Dev Branch version
         out.append(x)
     miss = ['%s %s' % (k, u['t']) for k, u in left.items() if u['a']]
     if miss: raise SystemExit('hub: in Not published, but not in launch.json: ' + '; '.join(miss))
@@ -360,36 +361,48 @@ def points(todo, warn):
     return out
 
 
-def pictures(pts, live, warn):
-    """On GitHub now | Ready to push: one pair (or more: pics) for each point Ethan can push, all in one picture, hub/shots.webp. A picture belongs to the commit it was
-    taken of (before: the live version, after: the point's own commit) and to how it was taken; when one of them changes it is taken again."""
+def before(rev):
+    """the app as it was at one commit, ready to be photographed (WORK/was/app)"""
+    d = tree('old', rev); a = art(d, 'old'); r = WORK / 'was'; shutil.rmtree(r, ignore_errors=True); r.mkdir(); shutil.move(str(a), str(r / 'app')); return r
+
+
+def pictures(pts, live, warn, since):
+    """Before | after: one pair (or more: pics) for each point. Ready to push: hub/shots.webp, on the Dev Branch page and in the lists. All others: hub/shots2.webp, only loaded when one is
+    opened in What's new. A picture belongs to the commit it was taken of (before: the live version, after: the point's own commit) and to how it was taken; when one changes it is
+    taken again. For a point that is live: before = the version just before its launch, after = the live app; those are taken once and kept."""
     from PIL import Image
-    keep = WORK / 'shots'; keep.mkdir(parents=True, exist_ok=True); jobs = []; rows = []; how = hashlib.sha1((SRC / 'shoot.py').read_bytes()).hexdigest()[:8]; sheet = OUT / 'hub' / 'shots.webp'
+    keep = WORK / 'shots'; keep.mkdir(parents=True, exist_ok=True); jobs = {}; rows = []; how = hashlib.sha1((SRC / 'shoot.py').read_bytes()).hexdigest()[:8]
     for p in pts:
-        if p['st'] != 'ask': continue
-        for q in p.get('pics') or ([p['try']] if p.get('try') else []):
+        out = p.get('out') or p['st'] == 'off'; pics = [] if out else p.get('pics') or ([p['try']] if p['st'] == 'ask' and p.get('try') else [])
+        if p['st'] == 'ask' and not pics: warn.append('launch.json: %s has no screen for its before and after pictures' % p['id'])
+        was = next((x['c'] for x in since if x['v'] == p.get('v')), '') if p['st'] == 'live' else ''
+        if p['st'] == 'live' and not was: continue
+        for q in pics:
             pair = []
-            for v, c in (('live', live[:8]), ('next', p['c'])):
-                if v == 'live' and q.get('new'): pair.append(None); continue
-                j = {'v': v, 'go': q['go'], 'on': q.get('on', 'pro side'), 'do': q.get('do', ''), 'wait': q.get('wait', 0)}
-                f = keep / (hashlib.sha1(json.dumps([c, how, j], sort_keys=True).encode()).hexdigest()[:16] + '.png'); pair.append(f)
-                if not f.exists() and not any(x['out'] == str(f) for x in jobs): jobs.append({**j, 'out': str(f)})
+            for v, c in ((('was', git('rev-parse', was + '^1')), ('live', was)) if was else (('live', live[:8]), ('next', p['c']))):
+                if q.get('new') and not pair: pair.append(None); continue
+                j = {'v': 'live' if v == 'was' else v, 'go': q['go'], 'on': q.get('on', 'pro side'), 'do': q.get('do', '') if v == 'next' or not q.get('doafter') else '', 'wait': q.get('wait', 0), **({'box': q['box']} if q.get('box') else {})}
+                f = keep / (hashlib.sha1(json.dumps([c, '' if was else how, j], sort_keys=True).encode()).hexdigest()[:16] + '.png'); pair.append(f); l = jobs.setdefault(c if v == 'was' else '', [])
+                if not f.exists() and not any(x['out'] == str(f) for x in l): l.append({**j, 'out': str(f)})
             rows.append((p, q, pair))
-        if not p.get('pics') and not p.get('try'): warn.append('launch.json: %s has no screen for its before and after pictures' % p['id'])
-    if jobs: (WORK / 'jobs.json').write_text(json.dumps(jobs)); sh(Path.home() / '.shp-sweep/bin/python', SRC / 'shoot.py', OUT, WORK / 'jobs.json')
-    used = [f for _, _, pair in rows for f in pair if f]
+    for c, l in jobs.items():
+        if l: (WORK / 'jobs.json').write_text(json.dumps(l)); sh(Path.home() / '.shp-sweep/bin/python', SRC / 'shoot.py', before(c) if c else OUT, WORK / 'jobs.json')
+    used = {f for _, _, pair in rows for f in pair if f}
     for f in keep.glob('*.png'):
         if f not in used: f.unlink()
     for p in pts: p.pop('pics', None)
-    if not used:
-        if sheet.exists(): sheet.unlink()
-        return
-    ims = {f: Image.open(f) for f in used}; W = max(i.width for i in ims.values()); at = {}; y = 0
-    for f, i in ims.items(): at[f] = [0, y, i.width, i.height]; y += i.height
-    im = Image.new('RGB', (W, y))
-    for f, i in ims.items(): im.paste(i, (0, at[f][1]))
-    im.save(sheet, 'WEBP', quality=62, method=6)
-    for p, q, pair in rows: p.setdefault('shots', []).append({'a': at.get(pair[0]), 'b': at[pair[1]], 'z': [W, y], **({'move': q['move']} if q.get('move') else {})})
+    for name, mine in (('', [r for r in rows if r[0]['st'] == 'ask']), ('2', [r for r in rows if r[0]['st'] != 'ask'])):
+        ims = {f: Image.open(f) for _, _, pair in mine for f in pair if f}
+        if not ims: continue
+        W = 960; at = {}; x = y = tall = 0   # side by side while they fit, then a new row
+        for f, i in ims.items():
+            if x + i.width > W: x = 0; y += tall; tall = 0
+            at[f] = [x, y, i.width, i.height, name]; x += i.width; tall = max(tall, i.height)
+        im = Image.new('RGB', (W, y + tall))
+        if im.height > 16000: raise SystemExit('hub: too many pictures for one file (shots%s)' % name)
+        for f, i in ims.items(): im.paste(i, tuple(at[f][:2]))
+        im.save(OUT / 'hub' / ('shots%s.webp' % name), 'WEBP', quality=62, method=6)
+        for p, q, pair in mine: p.setdefault('shots', []).append({'a': at.get(pair[0]), 'b': at[pair[1]], 'z': [W, im.height], **({'move': q['move']} if q.get('move') else {})})
 
 
 # ---- tasks a commit finished -------------------------------------------------------------------------------------------------------
@@ -448,7 +461,7 @@ def news(data):
         if a: say('changes', one(len(a), 'change') + ' done, not on GitHub yet', names(a))
         a = [x['t'] for x in data['since'] if x['a'] and x['c'] not in was['since']]
         if a and now['given'] == was['given']: say('changes', one(len(a), 'change') + ' published, now v' + now['live'], names(a)); say('package', one(len(a), 'more change') + ' to send', names(a))
-        a = [title[i] for i, v in now['tasks'].items() if v and not was['tasks'].get(i)]
+        hubs = {t['id'] for t in T if t.get('hub')}; a = [title[i] for i, v in now['tasks'].items() if v and not was['tasks'].get(i) and i not in hubs]   # (the hub's own tasks are news of the hub: log.json)
         if a: say('tasks', one(len(a), 'task') + ' checked off', names(a))
         a = [title[i] for i, v in now['tasks'].items() if v == 'live' and was['tasks'].get(i) == 'art']
         if a: say('tasks', one(len(a), 'finished task') + ' published', names(a))
@@ -868,9 +881,15 @@ def main():
         'done': done, 'started': started,
         'built': sh('date', '+%Y-%m-%dT%H:%M:%S%z'),
     }
-    pictures(data['points'], live, warn)
+    for p in data['points']:   # a live point's date and app come from its launch
+        s = next((x for x in data['since'] if x['v'] == p.get('v')), None) if p['st'] == 'live' else None
+        if s: p.setdefault('d', s['d']); p.setdefault('a', s['a']); p.setdefault('go', s.get('go', ''))
+    pictures(data['points'], live, warn, data['since'])
     data['team'] = {k: v for k, v in json.load(open(SRC / 'team.json')).items() if k != 'about'}
-    every = news(data); data['news'] = [x for x in every if x['p'] not in OWNP]
+    every = news(data); mine = {(x['p'], x['t']) for x in json.load(open(SRC / 'log.json'))['log']}
+    for x in every:   # h = about this hub itself (written by hand in log.json, or what the demo leaves out): the header's What's new. The rest is about the app
+        if (x['p'], x['t']) in mine or x['p'] == 'about': x['h'] = 1
+    data['news'] = [x for x in every if x['p'] not in OWNP]
     (OWNER / 'news.json').write_text(json.dumps({'news': [x for x in every if x['p'] in OWNP]}, ensure_ascii=False), encoding='utf-8')
     (OUT / 'hub' / 'data.json').write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     for p in list(OUT.rglob('* [0-9]*.*')):   # iCloud's own copies of files this build just replaced ("name 2.ext"): no file of the app is named like that
