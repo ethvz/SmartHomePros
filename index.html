@@ -2310,19 +2310,19 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
    page bar in look and size. It stays under every menu, Tool, story and the Door counter's tile; the page ends above it ---- */
 .hfoot { display: none; }
 html.shp-ft { --ftb: max(8px, calc(4px + env(safe-area-inset-bottom, 0px) * .42)); --fth: 60px; --ftr: calc(var(--ftb) + var(--fth) + 12px); }
-html.shp-ft:not(.shpn-hasrail):not(.shp-embed):not(.shp-peek) .hfoot { position: fixed; left: max(12px, calc(var(--sal) + 6px)); right: max(12px, calc(var(--sar) + 6px)); bottom: var(--ftb); z-index: 24; display: grid; box-sizing: border-box; height: var(--fth); max-width: 560px; margin: 0 auto; padding: 5px; border-radius: 30px;
-  grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; background: rgba(250,250,250,.86); -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8); box-shadow: 0 8px 28px rgba(0,0,0,.22);
+html.shp-ft:not(.shpn-hasrail):not(.shp-embed):not(.shp-peek) .hfoot { position: fixed; left: max(12px, calc(var(--sal) + 6px)); right: max(12px, calc(var(--sar) + 6px)); bottom: var(--ftb); z-index: 24; display: grid; box-sizing: border-box; height: var(--fth); max-width: 560px; margin: 0 auto; padding: 4px; border-radius: 30px;
+  grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; background: rgba(28,28,28,.94); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 4px 14px rgba(0,0,0,.45);
   transform-origin: 50% 100%; transition: transform .38s cubic-bezier(.2,.8,.2,1), opacity .38s ease; }
-@media (prefers-reduced-transparency: reduce) { .hfoot { background: #fafafa !important; } }
+@media (prefers-reduced-transparency: reduce) { .hfoot { background: #1c1c1c !important; } }
 html.shp-ft .hfoot.sm { transform: scale(.94); opacity: .92; }
-.hfoot button { position: relative; min-width: 0; height: 50px; padding: 0 1px; border: 0; border-radius: 25px; background: none; color: #16191a; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 600 11px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: -.01em; white-space: nowrap; transition: background .3s ease, transform .2s ease; }
-.hfoot button svg { display: block; width: 22px; height: 22px; flex: none; fill: currentColor; stroke: none; transition: color .3s ease; }
-.hfoot button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; line-height: 13px; }
+.hfoot button { position: relative; min-width: 0; height: 52px; padding: 0 1px; border: 0; border-radius: 26px; background: none; color: #a9a9a9; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 500 11px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: 0; white-space: nowrap; transition: background .3s ease, color .3s ease, transform .2s ease; }
+.hfoot button svg { display: block; width: 23px; height: 23px; flex: none; fill: currentColor; stroke: none; transition: color .3s ease; }
+.hfoot button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; line-height: 14px; margin-bottom: -1px; }
 .hfoot button:active { transform: scale(.92); }
-.hfoot button.cur { background: rgba(0,0,0,.075); } .hfoot button.cur span { font-weight: 700; } .hfoot button.cur svg { color: rgb(0,118,92); }
-.hfoot button:focus-visible { outline: 2px solid #16191a; outline-offset: -3px; }
+.hfoot button.cur { background: rgba(5,229,175,.16); color: rgb(5,229,175); }   /* (colour only: a bolder name would change its width) */
+.hfoot button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
 body.wedit .hfoot { opacity: 0 !important; pointer-events: none; }
-html.lt .hfoot { box-shadow: 0 8px 28px rgba(16,24,32,.2); }
+html.lt .hfoot { box-shadow: 0 6px 20px rgba(16,24,32,.28); }
 @media (prefers-reduced-motion: reduce) { .hfoot, .hfoot button { transition: none !important; } }
 html.shp-ft:not(.shpn-hasrail) .toast { bottom: calc(var(--ftr) + 6px); }
 html.shp-ft:not(.shpn-hasrail) .more { padding-bottom: calc(var(--ftr) + 16px); }
@@ -2398,7 +2398,7 @@ html.lt .dc.out .n { color: rgba(18,18,20,.62); font-weight: 400; } html.lt .bar
   html.lt body .hfeat.whl .fdots b { background: #fff; }
 }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=15acb936">
+<link rel="stylesheet" href="nav/shpnav.css?v=641396f0">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=45">
 </head>
 <body>
@@ -3973,7 +3973,7 @@ html.lt .dc.out .n { color: rgba(18,18,20,.62); font-weight: 400; } html.lt .bar
 </script>
 <script src="connect/hero/hero.js?v=12" defer></script>
 <script src="connect/contacts.js?v=12" defer></script>
-<script src="connect/search.js?v=11" defer></script>
+<script src="connect/search.js?v=12" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
 <script src="connect/whatsnew.js?v=86" defer></script>
 <script src="connect/poc/shp-data.js?v=63" defer></script>
@@ -3984,7 +3984,7 @@ html.lt .dc.out .n { color: rgba(18,18,20,.62); font-weight: 400; } html.lt .bar
 <script src="connect/resources.js?v=8" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=15acb936" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=641396f0" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>
