@@ -44,7 +44,7 @@ PIN = {'claude/project-thread-42zz2x': 'bedc530a', 'claude/smart-actions-highlig
 # clearer words for a change whose own title is out of date ('' = not listed: another entry says it)
 TITLE = {'7f43adbd': 'Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage', 'd71d36e0': '',
          'd44b8b98': 'Works With: Smart Actions is the last pill on the products without Highlights', 'f4511fab': 'Fast Pitch: a link to a section lands on it even when the page above is still loading'}
-GOES = {'d44b8b98': 'pitch:hub/act', '7f43adbd': 'pitch:ocp/act', 493: 'pitch:sign', 494: 'pitch:chime', 495: 'pitch:reviews', 496: 'recruit:products', 497: 'recruit:experience', 498: 'recruit:housing'}   # where a tap on one of them goes, when the words point elsewhere
+GOES = {'d44b8b98': 'pitch:hub/act', '7f43adbd': 'pitch:ocp/act', 490: 'pitch:history', 493: 'pitch:sign', 494: 'pitch:chime', 495: 'pitch:reviews', 496: 'recruit:products', 497: 'recruit:experience', 498: 'recruit:housing'}   # where a tap on one of them goes, when the words point elsewhere
 # open pull requests the demo leaves out, and why
 LEAVE_OUT = {}
 # one branch that holds several pull requests at once (they clash one by one): it goes in instead of them, they stay listed one by one
