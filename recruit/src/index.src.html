@@ -7520,8 +7520,10 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   #frpd.on { opacity: 1; }
   .pnavw { transition: opacity 0.3s ease; }
   html.frpd-on .pnavw { opacity: 0; pointer-events: none; }   /* (the section menu steps out while the pop-up is open: the card would cut its names) */
-  /* big screens: the page's own words and tiles step out too, only its photo stays (the card cut them: half a letter showed beside it) */
-  @media (min-width: 1280px) and (orientation: landscape) { html.frpd-on .board section[id^="sec-"] > .pcont { opacity: 0; transition: opacity 0.3s ease; } }
+  /* the page's own words and tiles step out too, only its photo stays (the card cut them: half a letter showed beside it; every size since the nightly design sweep 2026-12-29) */
+  html.frpd-on .board section[id^="sec-"] > .pcont { opacity: 0; transition: opacity 0.3s ease; }
+  /* phones: the card covers half of the header row, so that steps out as well (the X is the way back) */
+  html.pph.frpd-on #phdr, html.pph.frpd-on .shpn-corner, html.pland.frpd-on .board [data-name="Header"] { opacity: 0 !important; pointer-events: none !important; }
   #frpd .fd-sc { position: absolute; inset: 0; background: rgba(0,0,0,0.38); }   /* (light dim, no blur: the page stays in view around the card) */
   #frpd .fd-cd { position: relative; width: min(86%, 1180px); height: 84%; border-radius: 28px; overflow: hidden; background: #000; container-type: size;
     box-shadow: 0 30px 90px rgba(0,0,0,0.55); transform: translate3d(0, 40px, 0) scale(0.94); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }

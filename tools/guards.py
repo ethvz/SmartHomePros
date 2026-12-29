@@ -4790,6 +4790,20 @@ def page_names_read_on_pale_photos(page):
         if c != 'rgb(255, 255, 255)': return f'{go}: the page name is {c}'
 
 
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def recruit_product_popup_has_no_cut_words_around_it(page):
+    """Fast Recruit product pop-up: half letters and slivers of the page behind (and on iPhones of the header) showed around the card (nightly design sweep 2026-12-29)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#products', timeout=60000); page.wait_for_timeout(6000)
+    page.evaluate("() => FRPD.open('lock')"); page.wait_for_timeout(1500)
+    r = page.evaluate("""() => { const seen = e => { for (let o = 1, n = e; n && n.nodeType === 1; n = n.parentElement) { const c = getComputedStyle(n); if (c.visibility === 'hidden' || c.display === 'none') return 0; o *= +c.opacity; if (o < .05) return 0; } return 1; };
+      if (!document.querySelector('#frpd.on')) return 'the pop-up did not open';
+      const t = [...document.querySelectorAll('.board section[id="sec-products"] .frpt')].find(e => e.offsetWidth && seen(e)); if (t) return 'the product tiles still show around the card';
+      if (document.documentElement.matches('.pph')) for (const s of ['#phdr', '.shpn-corner']) { const e = document.querySelector(s); if (e && e.offsetWidth && seen(e)) return s + ' still shows, cut by the card'; } return null; }""")
+    if r: return r
+    page.evaluate("() => document.querySelector('#frpd .fd-x').click()"); page.wait_for_timeout(1200)
+    return page.evaluate("() => { const t = [...document.querySelectorAll('#sec-products > .pcont')].find(e => e.offsetWidth); return t && +getComputedStyle(t).opacity < .95 ? 'the page did not come back after closing' : null; }")
+
+
 @guard('iphone-landscape')
 def smart_actions_rows_hold_their_text(page):
     """Fast Pitch Smart Actions on a sideways iPhone: three-line rows touched the card's top and the lines between rows (nightly design sweep 2026-12-28)"""
