@@ -1226,7 +1226,26 @@
   var T0 = Date.now();
   function homeSoon() { if (Date.now() - T0 > 6000) return false; try { var g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); return !!(g && g.u && !g.off); } catch (e) { return false; } }
   if (APP === 'home' && !EMBED) setTimeout(function () { try { if (railSync()) dispatchEvent(new Event('resize')); } catch (e) {} }, 6100);
-  function railOpen() { if (railTmp) return true; try { return localStorage.getItem('shpc_rail') !== 'off'; } catch (e) { return true; } }
+  /* Desktop (Ethan, Dec 28 2026: "better optimized for desktop"): with a mouse, no touch screen and a window 1000 or wider, the bar is a
+     wide one with words (connect/desk/desk.js draws it over this one, which stays laid out, unseen, as its working parts). iPads, the Duo and
+     iPhones never match: they all report touch points. deskW: its width, 72 when closed to icons (shpc_deskmin) */
+  var deskBad = false;
+  function deskOn() { return !deskBad && TOPWIN && !IPH && !navigator.maxTouchPoints && innerWidth >= 1000 && !!window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches; }
+  /* the Dashboard's Tools on a computer (Contacts as a list, right-click menus, large monitors), also inside the frame that shows a Tool over an app */
+  if (APP === 'home' && !IPH && !navigator.maxTouchPoints && innerWidth >= 900 && !/[?&]peek\b/.test(location.search) && window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) (function () {
+    var l = document.createElement('link'), t = document.createElement('script'); l.rel = 'stylesheet'; l.href = ROOT + 'connect/desk/tools.css' + cmVer(); t.src = ROOT + 'connect/desk/tools.js' + cmVer(); t.async = true;
+    l.onload = function () { document.head.appendChild(t); }; document.head.appendChild(l); })();
+  function deskMin() { try { return localStorage.getItem('shpc_deskmin') === '1'; } catch (e) { return false; } }
+  function deskW() { return deskMin() ? 72 : innerWidth >= 1680 ? 264 : 232; }
+  function deskSync(on) {
+    if (H.classList.contains('shpn-desk') !== on) H.classList.toggle('shpn-desk', on);
+    var mn = on && deskMin(); if (H.classList.contains('shpn-deskmin') !== mn) H.classList.toggle('shpn-deskmin', mn);
+    var w = on ? RW + 'px' : ''; if (H.style.getPropertyValue('--shpn-rw') !== w) { if (w) H.style.setProperty('--shpn-rw', w); else H.style.removeProperty('--shpn-rw'); }
+    if (on && !deskSync.did) { deskSync.did = 1; var e = document.createElement('script'); e.src = ROOT + 'connect/desk/desk.js' + cmVer(); e.async = true;
+      e.onerror = function () { deskBad = true; railKick(); }; document.head.appendChild(e); }   /* (its file missing: the icon bar, as before) */
+    try { if (window.SHPDesk) SHPDesk.sync(on); } catch (e) {}
+  }
+  function railOpen() { if (railTmp || deskOn()) return true; try { return localStorage.getItem('shpc_rail') !== 'off'; } catch (e) { return true; } }
   function railMe() {
     if (!rail) return;
     var m = null; try { m = JSON.parse(localStorage.getItem('shpc_me') || 'null'); } catch (e) {}
@@ -1323,8 +1342,8 @@
       m[innerWidth] = innerHeight; var k = Object.keys(m); if (k.length > 8) delete m[k[0]]; localStorage.setItem('shpc_railh', JSON.stringify(m)); } catch (e) {}
   }
   function railSync() {
-    RW = duoIn() ? 84 : 76; railH();
-    var want = railWanted(), on = want && railOpen();
+    var want = railWanted(), on = want && railOpen(), dk = want && deskOn();
+    RW = dk ? deskW() : duoIn() ? 84 : 76; railH(); deskSync(dk);
     if (on) duoZoom(); else duoList();
     railGeo();
     H.classList.toggle('shpn-hasrail', want); H.classList.toggle('shpn-railon', on);
@@ -1336,7 +1355,7 @@
      kept loaded after the first use so it opens at once. The frame says when it's done (embed-close). */
   var emb = null, embReady = false, embQ = null, embK = '';
   function embOn() { return !!(emb && emb.classList.contains('on')); }
-  function embGy() { var g = rail && rail.querySelector('.shpn-rme'); return g ? Math.round(g.getBoundingClientRect().bottom) : innerHeight - 20; }
+  function embGy() { var g = (H.classList.contains('shpn-desk') && document.querySelector('.shpd-me')) || rail && rail.querySelector('.shpn-rme'); return g ? Math.round(g.getBoundingClientRect().bottom) : innerHeight - 20; }
   function embMake(k, gy, t) {
     emb = document.createElement('iframe'); emb.className = 'shpn-emb'; emb.setAttribute('title', 'Smart Home Pros'); emb.setAttribute('aria-hidden', 'true');
     emb.src = ROOT + 'index.html?pick&embed=' + k + '&gy=' + gy + (t ? '&t=' + t : '') + (/[?&]art\b/.test(location.search) ? '&art' : '');
@@ -1578,6 +1597,8 @@
     if (document.body.classList.contains('menu')) { if (typeof window.closeMenu === 'function') window.closeMenu(); }
     else if (typeof window.openMenu === 'function') window.openMenu();
   }
+  /* desktop: words or icons only (the bar never goes away there) */
+  function deskToggle() { try { localStorage.setItem('shpc_deskmin', deskMin() ? '0' : '1'); } catch (e) {} close(); railKick(); }
   function railToggle() {
     if (railTmp) { railTmp = false; clearInterval(tmpT); }
     var on = !railOpen(); try { localStorage.setItem('shpc_rail', on ? 'on' : 'off'); } catch (e) {}
@@ -2061,6 +2082,7 @@
      left open without the bar beside it. Only where the bar is (iPad-sized screens and up). */
   var SHPKEYS = { p: 'pitch', d: 'home', r: 'recruit', b: 'bar' };
   window.__shpKeyGo = function (k) {
+    if (k === 'bar' && H.classList.contains('shpn-desk')) { deskToggle(); return; }
     if (k === 'bar') { if (rail && railTg && railWanted() && !H.classList.contains('shpn-redit')) { close(); railToggle(); } return; }
     if (k === 'home') { if (NODASH) return; if (APP === 'home') { embClose(true); railHome(); return; } embClose(true); close(); noteHere(); leave(PICK); return; }
     if (rail) { railGo(k, rail.querySelector('[data-ra="' + k + '"]')); return; }
@@ -2074,12 +2096,12 @@
     function hide() { if (tip) tip.style.opacity = '0'; }
     addEventListener('pointerover', function (e) {
       if (e.pointerType !== 'mouse' || !fine.matches) return;
-      var b = e.target && e.target.closest ? e.target.closest('.shpn-rail .shpn-ra, .shpn-rtg:not(.shpn-rbk)') : null, k = b && (b.classList.contains('shpn-rtg') ? 'bar' : b.dataset.ra || (b.classList.contains('shpn-rhome') ? 'home' : ''));
+      var b = e.target && e.target.closest ? e.target.closest('.shpn-rail .shpn-ra, .shpn-rtg:not(.shpn-rbk), .shpd [data-a="tg"]') : null, k = b && (b.classList.contains('shpn-rtg') || b.dataset.a ? 'bar' : b.dataset.ra || (b.classList.contains('shpn-rhome') ? 'home' : ''));
       if (!k || !KN[k]) { hide(); return; }
       if (!tip) { tip = document.createElement('div'); tip.className = 'shpn-ktip'; tip.setAttribute('aria-hidden', 'true');
         tip.style.cssText = 'position:fixed;z-index:2147483000;pointer-events:none;height:30px;padding:0 11px;border-radius:9px;display:flex;align-items:center;gap:8px;font:600 13px/1 inherit;font-family:inherit;color:#fff;background:rgba(40,40,40,.96);box-shadow:0 8px 24px -8px rgba(0,0,0,.8);opacity:0;transition:opacity .15s;white-space:nowrap';
         document.body.appendChild(tip); }
-      var n = k === 'home' ? 'Dashboard' : k === 'bar' ? (railOpen() ? 'Hide side bar' : 'Show side bar') : (rInfo(k) || {}).full || '';
+      var n = k === 'home' ? 'Dashboard' : k === 'bar' ? b.dataset.a ? (deskMin() ? 'Open side bar' : 'Close side bar') : (railOpen() ? 'Hide side bar' : 'Show side bar') : (rInfo(k) || {}).full || '';
       tip.innerHTML = '<span>' + n + '</span><b style="font-weight:700;color:rgba(255,255,255,.6);letter-spacing:.04em">\u2303' + KN[k] + '</b>';
       var r = b.getBoundingClientRect(), rr = rail && (k !== 'bar' || railOpen()) ? rail.getBoundingClientRect() : r;   /* (bar hidden: beside the show button) */
       tip.style.left = Math.round(Math.max(r.right, rr.right) + 10) + 'px'; tip.style.top = Math.round(r.top + r.height / 2 - 15) + 'px'; tip.style.opacity = '1';
@@ -2850,7 +2872,12 @@
     fresh: SHPFresh, comment: function () { cmLoad(function () { SHPEdit.set(true); }); }, app: APP, root: ROOT, selector: selector, viewing: viewU, close: close, toast: toast, sheet: sheet, me: railMe, social: social, feedback: feedback,
     /* the signed-in person's division key ('evolution', 'puma', ...; the owner's division preview counts), for division-only features in any app */
     div: function () { try { return (JSON.parse(localStorage.getItem('shp_gate') || 'null') || {}).div || ''; } catch (e) { return ''; } },
-    railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, doorsMin: doorsMin, doorsHold: doorsHold, doorsDock: doorsDock, doorsGrow: doorsGrow, doors: function () { doorsGo(); }, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); }, dlMsg: function (d) { if (dlMsg) dlMsg(d); },
+    railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, doorsMin: doorsMin,
+    /* what the desktop side bar (connect/desk/desk.js) works with: this bar's own actions, so both always do the same */
+    desk: { home: ROOT, app: APP, nodash: NODASH, ic: RI, sec: SEC_IC, info: rInfo, order: function () { return appOrder().map(function (a) { return a.k; }); }, off: toolOff, can: function (k) { return !gOff(k); }, gate: railGate,
+      go: function (k) { dcMark(k); close(); if (k === 'home') { railDash(); return; } var a = rInfo(k); if (a && a.ext) { open(a.url, '_blank', 'noopener'); return; } railGo(k, null); },
+      link: embGo, emb: embOpen, embClose: embClose, embKey: function () { return embOn() ? embK : ''; }, back: railBack, canBack: canBack, settings: railGear, menu: railMenu, menuOn: menuOn, close: close, toggle: deskToggle, min: deskMin,
+      homeNow: homeNow, homePg: homePg, cur: curKey, feedback: feedback, fb: fbSync, social: social, press: press, live: function () { return !leaving; } }, doorsHold: doorsHold, doorsDock: doorsDock, doorsGrow: doorsGrow, doors: function () { doorsGo(); }, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); }, dlMsg: function (d) { if (dlMsg) dlMsg(d); },
     open: function () { if (!menuOn()) railTmpOn(); if (APP === 'home') shpOpen(); else if (APP === 'recruit') frMenu(); else if (typeof window.openMenu === 'function') window.openMenu(); } };
   /* Feedback on any spot (nav/editmode.js, Dec 15 2026): managers and up, plus reps an owner switches Feedback on for (FEATS 'comments'),
      signed in to the real server (not the artifact, ?art or the Pulse backend: comments have nowhere to go there). cm: may comment; adm: an admin or
