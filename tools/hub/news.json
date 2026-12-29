@@ -2,6 +2,27 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "502ef9eda457",
+   "d": "2026-12-29",
+   "p": "package",
+   "t": "1 more change to send",
+   "s": "Search works again on older iPads."
+  },
+  {
+   "k": "d8541e2b7936",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "1 change published, now v12.29.2",
+   "s": "Search works again on older iPads."
+  },
+  {
+   "k": "3ceaef6ce9b3",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "The GitHub link is now v12.29.2",
+   "s": "The version here moved with it."
+  },
+  {
    "k": "9028c9a18d21",
    "d": "2026-12-29",
    "p": "demo",
@@ -428,14 +449,6 @@
    "at": "v=next;dev=mac2;el=.dev"
   },
   {
-   "k": "597a100659d3",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "Fast Recruit runs fully in the handed-over version",
-   "s": "A script in that copy had been cut short here in the hub. The files that were handed over were never affected.",
-   "at": "v=given;app=recruit;el=.dev"
-  },
-  {
    "k": "f9006674cedb",
    "d": "2026-12-28",
    "p": "package",
@@ -692,7 +705,7 @@
  ],
  "state": {
   "sent": 6,
-  "live": "12.29.1",
+  "live": "12.29.2",
   "given": "95299c31",
   "shown": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -712,7 +725,6 @@
    "001e4197": "Fast Pitch home on iPhone: no more skinny tiles",
    "35639dcc": "Fast Recruit Products on iPhone: no more skinny tiles, the Smart Hub has its name",
    "490": "Fast Pitch section menu: even spacing and new icons (preview)",
-   "492": "Search works again on older iPads",
    "493": "Fast Pitch: the yard sign post reaches the ground",
    "494": "Fast Pitch: Chime Extender top row reads on the cream wall",
    "495": "Fast Pitch: Reviews words move off the homeowner's face",
@@ -743,7 +755,6 @@
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
    "480": "SHP Design Hub: build tools and artifact sync",
    "490": "Fast Pitch section menu: even spacing and new icons (preview)",
-   "492": "Search works again on older iPads",
    "493": "Fast Pitch: the yard sign post reaches the ground",
    "494": "Fast Pitch: Chime Extender top row reads on the cream wall",
    "495": "Fast Pitch: Reviews words move off the homeowner's face",
@@ -752,6 +763,7 @@
    "498": "Fast Recruit: Housing city names read on their photos"
   },
   "since": [
+   "f3d83529",
    "d25dac6c",
    "5fa826da",
    "2739b7a8",
