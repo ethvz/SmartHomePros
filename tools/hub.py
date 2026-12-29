@@ -55,6 +55,7 @@ TITLE = {'4f2596b6': '3D Home: sunset and sunrise with a moving sun', 'cb8a4a86'
          'd44b8b98': '', '6c734f91': 'Works With: Smart Actions on every product, behind its own green button', '46264336': 'Hardware and Specs: each product turns in 3D', 'f4511fab': 'Fast Pitch: a link to a section lands on it even when the page above is still loading'}
 GOES = {'206bef60': 'pitch:lock', '1381b5f7': 'pitch:ocp/with', '43b1d87e': 'pitch:3d', 'a302afa5': 'pitch:3d', '6c734f91': 'pitch:ocp/act', '46264336': 'pitch:ocp/specs'}   # where a tap on one of them goes, when the words point elsewhere
 # open pull requests the demo leaves out, and why
+# 504, once it is on main: undo ONLY its Forum commits here (ce3b80be and any Forum follow-ups), never the whole merge: it also carries the Fast Pitch videos in Shareable content, which stay.
 LEAVE_OUT = {504: 'Not in the demo: it takes the Forum off the GitHub app. The Dev Branch keeps the Forum.'}
 # a second thing in the same pull request that gets a line of its own on the list
 ALSO = {}
