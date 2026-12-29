@@ -183,8 +183,24 @@ html.sz.pp #stage #ocScroll :is(.dbm-list,#thfL) button{padding:4px 5px!importan
 @media (min-aspect-ratio:10/16){html.sz.pp #stage #ocScroll :is(.dbm-list,#thfL){--hlc:4;--hlh:76px;--hlf:calc(11.5*var(--g));min-height:calc(3*var(--hlh) + 16px)!important;grid-template-rows:repeat(3,var(--hlh))!important}}
 
 /* ===== 4. monitors (html.wide: home and the Outdoor Camera use the whole width) ===== */
-html.wide #stage.lnav #bar:not(.home){left:var(--wc,0px)!important;right:var(--wc,0px)!important;width:auto!important}
+html.mon:not(.wide) #stage{overflow:visible;clip-path:inset(0 var(--wc,0px))}   /* (the menus stand outside a narrower page) */
+html.mon #stage #bar{left:var(--wc,0px)!important;right:var(--wc,0px)!important;width:auto!important}
 html.wide #stage.lnav #p-ocp:not(.pt-out) .lpage,html.wide #p-ocp.pt-lnav .lpage{--SX:calc(var(--W)/2 + 56px - 688px*var(--S2,.96) - var(--gxl,0px))!important}
+/* (the microSD picture fades out below instead of ending on a line) */
+html.wide #stage #ocmCard img[data-im="ocm/sd2"]{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 98px,#000 1301px,transparent 1399px),linear-gradient(transparent 191px,#000 285px,#000 430px,transparent 672px)!important;mask-image:linear-gradient(90deg,transparent 0,#000 98px,#000 1301px,transparent 1399px),linear-gradient(transparent 191px,#000 285px,#000 430px,transparent 672px)!important}
+/* very wide: the eight cameras to compare in two rows of four, across the screen */
+@media (min-aspect-ratio:14/5){
+html.wide #ocScroll>[data-t=cmp]{overflow:visible!important;clip-path:inset(0 -1400px)!important;-webkit-clip-path:inset(0 -1400px)!important}
+html.wide #ocPick{--cw:min(var(--W) - 420px,2560px);--cl:calc(688px - var(--cw)/2);--cm:calc(var(--cw)*.2)}
+html.wide #ocPick h2{left:var(--cl)}
+html.wide #ocPick .me{left:var(--cl);width:calc(var(--cm) - 30px)}
+html.wide #ocPick .me img{width:min(100%,430px)}
+html.wide #ocPick .vs{left:calc(var(--cl) + var(--cm))}
+html.wide #ocPick .dbcards{left:calc(var(--cl) + var(--cm));width:calc(var(--cw) - var(--cm));grid-template-columns:repeat(4,1fr)!important;gap:18px}
+html.wide #ocPick .dbcard{height:300px}
+html.wide #ocPick .dbwell{width:38%;height:240px;flex:none}
+html.wide #ocPick .dbwell img{width:100%;height:100%;object-fit:contain}
+html.wide #ocPick .dbcard .nm{font-size:24px}}
 /* sideways Duo: that page draws itself at 95 %, so its words are asked for a little larger */
 html.sz.shp-duo-in:not(.ipp):not(.pp) #stage.tallH #ocScroll :is(.dbm-list,#thfL){--hlf:max(17px,12.15*var(--g))}
 html.sz.shp-duo-in:not(.ipp):not(.pp) #stage.tallH #ocScroll .ocm-cap em{font-size:max(13px,12.3*var(--g))!important}

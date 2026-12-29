@@ -3136,7 +3136,7 @@ function safeBox(){ let pr=document.getElementById('safeProbe'); if(!pr){ pr=doc
      remember the largest window seen for this screen + orientation, and if we come back smaller ask iOS to re-apply the full-screen viewport. */
   /* iPads (and any upright-or-wide screen 500+ on its short side): the page runs up under the status bar, no black strip above it
      (owner, Dec 2 2026); the top controls keep clear of it through --sat (stage px). Phones keep the status bar clear. */
-  const under=Math.min(Wd,H)>=500; window.__satPx=under?t:0;
+  const under=Math.min(Wd,H)>=(H>Wd?600:500); window.__satPx=under?t:0;
   const box=under?{x:l, y:0, w:Wd-l-r, h:H}:{x:l, y:t, w:Wd-l-r, h:H-t};
   if(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)){
     const B=window.__bestBox||(window.__bestBox={}), k=(screen.width||0)+'x'+(screen.height||0)+(Wd>H?'L':'P'), o=B[k];
@@ -3153,11 +3153,11 @@ window.secFoot=function(){ const st=$('#stage'), on=document.documentElement.cla
 function fit(){ const st=$('#stage'), sb=safeBox(), vw=sb.w, vh=sb.h; window.__fitSig=[innerWidth,innerHeight,screen.width,screen.height,Math.round(sb.w),Math.round(sb.h),Math.round(sb.y)].join(',');
   /* iPads in landscape (aspect 4:3 up to ~1.55): widen the stage so the screen fills edge to edge; phones and portrait keep the fixed 4:3 stage */
   const tablet=vw>vh && Math.min(vw,vh)>=500; /* 500 not 600: the iPhone Duo can hand the app a ~587pt-tall window */
-  /* iPhone portrait: its own upright canvas, 600 wide and as tall as the screen's shape (html.pp); every section has a pp layout in pp/*.css */
-  const pp=PPON && vh>vw*1.15 && Math.min(vw,vh)<500; document.documentElement.classList.toggle('pp',pp);
+  /* iPhone portrait (any upright screen under 600 wide, where there is no side bar): its own upright canvas, 600 wide and as tall as the screen's shape (html.pp); every section has a pp layout in pp/*.css */
+  const small=Math.min(innerWidth,innerHeight)<600, pp=PPON && small && vh>vw*1.05; document.documentElement.classList.toggle('pp',pp);
   /* iPad portrait (html.ipp): an upright canvas 1032 wide (the landscape stage's height) and as tall as the screen's shape, laid out like
      landscape (not like the phone). Every section has an ipp layout in ipp/*.css. IPPON gates it while those layouts are being built. */
-  const ipp=!pp && IPPON && vh>vw*1.05 && Math.min(vw,vh)>=500; document.documentElement.classList.toggle('ipp',ipp);
+  const ipp=IPPON && !small && vh>vw*1.05; document.documentElement.classList.toggle('ipp',ipp);
   /* iPhone landscape: the same widening, uncapped, so the stage fills the much wider screen (no side bars) and keeps the iPad layout */
   let pg='home'; try{ pg=cur; }catch(e){}   /* Home and product pages have their own phone-landscape layouts; the other (sales) pages show their iPad layout at reading size and scroll (#stage.lps, lp/lp.css) */
   const phl=!pp&&!ipp&&vw>vh&&!tablet, lps=phl&&!['home','prod','ocp','dbcp','hub','therm'].includes(pg); st.classList.toggle('lps',lps);
@@ -3165,12 +3165,12 @@ function fit(){ const st=$('#stage'), sb=safeBox(), vw=sb.w, vh=sb.h; window.__f
      canvas 660 tall, so everything shows ~1.6x larger than the iPad layout fitted to the height; at least 1420 wide for the 1376 layouts */
   let bx=sb.x, bw=vw, LW=0, LH=0; if(phl){ bx=0; bw=innerWidth; const r=bw/vh; LW=Math.round(660*r); LH=660; if(LW<1420){ LW=1420; LH=Math.round(LW/r); } }
   /* html.sz: a screen that is not the reference (iPad sideways, laptops): sz/sz.css holds its text and tap floors there. html.wide: a monitor
-     wider than the widened iPad stage: home and the Outdoor Camera take the whole width (--wc: how far in the Outdoor Camera's menus stand,
-     so they stay near what they belong to) */
-  const wide=tablet&&innerWidth>=1600&&vw/vh>1.55&&['home','ocp'].includes(pg);
-  document.documentElement.classList.toggle('sz',pp||ipp||phl||innerWidth<1000); document.documentElement.classList.toggle('wide',wide);
+     wider than the widened iPad stage: home and the Outdoor Camera take the whole width. html.mon: any page on a monitor: --wc carries its menus out to the
+     same edges as home's when the page itself is narrower than the screen, so nothing jumps between pages */
+  const mon=tablet&&innerWidth>=1600, wide=mon&&vw/vh>1.55&&['home','ocp'].includes(pg);
+  document.documentElement.classList.toggle('sz',pp||ipp||phl||innerWidth<1000); document.documentElement.classList.toggle('wide',wide); document.documentElement.classList.toggle('mon',mon);
   const W=pp?600:ipp?1032:wide?Math.round(1032*vw/vh):tablet?Math.round(Math.min(1600,Math.max(1376,1032*vw/vh))):phl?LW:1376, SH=wide?1032:pp?Math.round(600*vh/vw):ipp?Math.round(1032*vh/vw):phl?LH:tablet&&(['home','monitoring','prod','ocp','dbcp','hub','therm'].includes(pg)||pg==='sign'&&document.documentElement.classList.contains('shp-duo'))?Math.max(1032,Math.round(W*vh/vw)):1032;   /* the home page (tiles / 3D Home) on a landscape screen narrower than 4:3 beside the side bar (iPhone Duo): the stage grows taller instead of black bands above and below */
-  st.classList.toggle('phl',phl); st.classList.toggle('tallH',SH>1032&&!pp&&!ipp&&!phl); st.style.width=W+'px'; st.style.height=SH+'px'; st.style.setProperty('--H',SH+'px'); window.SH=SH; { const S2=Math.min(.96,(W/2-102)/616.5); st.style.setProperty('--S2',S2.toFixed(4)); st.style.setProperty('--SX',(W/2-742.5*S2).toFixed(1)+'px'); } st.style.setProperty('--gx',((W-1376)/2)+'px'); st.style.setProperty('--W',W+'px'); st.style.setProperty('--wc',(wide?Math.max(0,(W-2064)/2):0)+'px'); HW=W; window.HLP=phl?Math.ceil(sb.x/Math.min(bw/W,vh/SH)):0; st.style.setProperty('--lpx',HLP+'px'); if(window.homeLayout) homeLayout(); { const b=$('#bar'); if(b) st.style.setProperty('--barT',b.offsetTop+'px'); }
+  st.classList.toggle('phl',phl); st.classList.toggle('tallH',SH>1032&&!pp&&!ipp&&!phl); st.style.width=W+'px'; st.style.height=SH+'px'; st.style.setProperty('--H',SH+'px'); window.SH=SH; { const S2=Math.min(.96,(W/2-102)/616.5); st.style.setProperty('--S2',S2.toFixed(4)); st.style.setProperty('--SX',(W/2-742.5*S2).toFixed(1)+'px'); } st.style.setProperty('--gx',((W-1376)/2)+'px'); st.style.setProperty('--W',W+'px'); st.style.setProperty('--wc',(mon?Math.min(0,(W-bw/Math.min(bw/W,vh/SH))/2):0).toFixed(1)+'px'); HW=W; window.HLP=phl?Math.ceil(sb.x/Math.min(bw/W,vh/SH)):0; st.style.setProperty('--lpx',HLP+'px'); if(window.homeLayout) homeLayout(); { const b=$('#bar'); if(b) st.style.setProperty('--barT',b.offsetTop+'px'); }
   const sc=Math.min(bw/W,vh/SH), Z=window.LYZ||{z:1,x:0,y:0}; st.style.setProperty('--sc',sc.toFixed(5)); secFoot(); { /* top band (iPads): pages with their headline at the top step down + shrink a touch (bottom stays put) to clear the status bar
      (--tbY0) or, with the side bar hidden, the show / Back / Vivint row (--tbY1). Stage px. */
     const t=window.__satPx||0, rt=Math.max(14,t+8), y0=t/sc, y1=Math.max(y0,(rt+58)/sc-66);
@@ -3229,11 +3229,11 @@ function orbPlace(row,ly){ const R=document.documentElement, st=$('#stage'), g=$
     else if(!row){ const sp=g&&g.querySelector('span:not(.out)'); if(!sp||!sp.textContent.trim()) return; const q=restRect(g); if(!q.height||!sp.offsetHeight) return; cy=q.top+(sp.offsetTop+sp.offsetHeight/2)*k; }   /* (the current label, not the one leaving, by its layout box: its slide-in, .in, used to put the button ~20px off, then a timer moved it) */
     const dx=(row||(st&&!st.classList.contains('phl')&&R.classList.contains('shpn-hasrail')))?(innerWidth-20-r.right)/k:0, dy=(cy-(r.top+r.height/2))/k; o.style.translate=dx.toFixed(1)+'px '+dy.toFixed(1)+'px'; });
   /* the Tiles | 3D Home menu owns the top right corner on product pages too (#tourBack, same spot as the landing page's): an AI button
-     that would touch it steps to its left, on its centre line */
+     that would touch it steps to its left, on its centre line (on a monitor always, so it stands in one place) */
   const tb=document.querySelector('#tourBack.on'), q=tb&&!R.classList.contains('pp')?restRect(tb):null;   /* (where it comes to rest: measured mid-slide, the AI button was re-placed a few px off after the page showed) */
   document.querySelectorAll('.aiorb').forEach(o=>{ if(gone(o)) return; const own=o.classList.contains('dbai'); if(!own){ o.style.translate=''; o.style.removeProperty('animation'); } if(!q||!q.width||!o.offsetWidth) return;
     if(!own) o.style.setProperty('animation','none','important');   /* (its gentle float animates translate, which would win over the step aside) */
-    const r=restRect(o), G=10; if(r.right<q.left-G||r.left>q.right+G||r.bottom<q.top-G||r.top>q.bottom+G){ if(!own) o.style.removeProperty('animation'); return; }
+    const r=restRect(o), G=10; if(!R.classList.contains('mon')&&(r.right<q.left-G||r.left>q.right+G||r.bottom<q.top-G||r.top>q.bottom+G)){ if(!own) o.style.removeProperty('animation'); return; }
     const k=r.width/o.offsetWidth||1, c=(own&&o.style.translate||'0 0').split(' ').map(parseFloat), x=(c[0]||0)+(q.left-14-r.right)/k, y=(c[1]||0)+((q.top+q.bottom)/2-(r.top+r.height/2))/k;
     o.style.translate=x.toFixed(1)+'px '+y.toFixed(1)+'px'; }); }
 /* an element's box where its own and its parents' animations and transitions leave it (not mid-slide, nor where a page's
@@ -3488,15 +3488,17 @@ function glassAt(sec,x,y,w,h,cls){ let g=sec.querySelector(':scope>.fglass'+(cls
   const Z=1; if(Z!==1){ x=x*Z; y=y*Z; w=w*Z; h=(h||50)*Z; } g.hidden=false; g.style.width=w+'px'; if(h) g.style.height=h+'px'; g.style.transform=`translate3d(${x}px,${y}px,0)`; if(g.style.transition==='none'){g.offsetWidth;g.style.transition='';} }
 function pillSet(pill,p,anim){ if(!pill) return; const ind=pill.querySelector('.ind'), tr=anim?'transform .42s cubic-bezier(.22,.9,.2,1)':'none';
   ind.style.transition=tr; ind.style.transform=`translateX(${p*100}%)`; pill.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===(p>.5?1:0))); if(pill.dataset.lt!=null) pill.classList.toggle('onlt',String(p>.5?1:0)===pill.dataset.lt); }
+/* one step of the strip: a pane, plus the gap a monitor needs so the pane beside the one shown stays off the screen (__gap, Specs fit below) */
+const stripStep=st=>st.classList.contains('wide')?(st.firstElementChild.offsetWidth||1376):1376+(st.__gap||0);
 function stripSet(sec,p,anim){ const st=sec.querySelector('.strip'), tr=anim?'transform .42s cubic-bezier(.22,.9,.2,1)':'none';
-  const stp=st.classList.contains('wide')?(st.firstElementChild.offsetWidth||1376):1376; st.style.transition=tr; st.style.transform=`translate3d(${-stp*p}px,0,0)`; pillSet(sec.querySelector('.spill'),p,anim); }
+  const stp=stripStep(st); st.style.transition=tr; st.style.transform=`translate3d(${-stp*p}px,0,0)`; pillSet(sec.querySelector('.spill'),p,anim); }
 function stripCommit(sec,v){ const i=(v==='s'||v===1)?1:0; stripSet(sec,i,true);
   if(sec.dataset.t==='hero'){ PR.door=i; prTitle(); const sp=$('#prScroll .psec[data-t=specs]'); if(sp){ prRender('specs'); pillSet(sp.querySelector('.dwseg'),i,true);} return; }
   if(sec.closest('#hbScroll')||sec.closest('#dbScroll')||sec.closest('#thScroll')) return; if(sec.closest('#prScroll')) PR.st.specs.spec=i?'s':'f'; else OC.spec=i?'s':'f'; }
 /* drag the Features|Specs strip with the finger; the pill indicator tracks it live */
 function bindStrips(box){ let d=null;
   box.addEventListener('pointerdown',e=>{ const sec=e.target.closest('[data-t]'); if(!sec||!sec.querySelector(':scope > .strip')||false) return;
-    const m=new DOMMatrix(getComputedStyle(sec.querySelector('.strip')).transform); const st0=sec.querySelector('.strip'), stp=st0.classList.contains('wide')?(st0.firstElementChild.offsetWidth||1376):1376; d={sec,stp,x:e.clientX,y:e.clientY,t:Date.now(),p0:-m.m41/stp,axis:null,sc:sec.getBoundingClientRect().width/((document.documentElement.classList.contains('pp')||document.documentElement.classList.contains('ipp'))?(sec.offsetWidth||600):1376)}; },{passive:true});
+    const m=new DOMMatrix(getComputedStyle(sec.querySelector('.strip')).transform); const st0=sec.querySelector('.strip'), stp=stripStep(st0); d={sec,stp,x:e.clientX,y:e.clientY,t:Date.now(),p0:-m.m41/stp,axis:null,sc:sec.getBoundingClientRect().width/((document.documentElement.classList.contains('pp')||document.documentElement.classList.contains('ipp'))?(sec.offsetWidth||600):1376)}; },{passive:true});
   box.addEventListener('pointermove',e=>{ if(!d) return; const dx=e.clientX-d.x, dy=e.clientY-d.y;
     if(!d.axis){ if(Math.abs(dx)<8&&Math.abs(dy)<8) return; d.axis=Math.abs(dx)>Math.abs(dy)?'x':'y'; if(d.axis==='x') d.sec.__drag=1; }
     if(d.axis!=='x') return; let p=d.p0-dx/d.sc/d.stp; if(p<0) p=p*.3; if(p>1) p=1+(p-1)*.3; d.p=p; stripSet(d.sec,p,false); },{passive:true});
@@ -6725,6 +6727,9 @@ html:not(.pp) #bar:not(.home) #barRight.pnav{top:calc(var(--H,1032px)/2 - var(--
     const cx=br.left+br.width/2, X=x=>(x-sr.left)/k, Y=y=>(y-snapTop)/k;
     const L=X(railR!=null?railR+22:br.left+28), R=X(railL-22), C=X(cx), WL=X(innerWidth)-1376+8, WR=1376+X(0)-8, T=Math.max(Y(tr&&tr.height?tr.bottom+14:br.top+70),20), B=sec.closest('#stage.phl')?sec.offsetHeight-132:pill.offsetTop-16;   /* iPhone landscape: the switch is top right (lp/lp.css) */
     if(sec.__lh&&!sec.closest('#stage.phl')){ sec.style.removeProperty('height'); sec.__lh=0; }
+    /* a monitor shows more than one pane is wide: the panes stand further apart there (they used to be squeezed out of the neighbour's way, down to nothing and then upside down) */
+    const stp=panes[0].parentElement, big=innerWidth>=1600&&stp.classList.contains('strip')&&!stp.classList.contains('wide')&&!document.documentElement.matches('.pp,.ipp'), gap=big?Math.ceil(Math.max(0,X(innerWidth)-1376,-X(0)))+8:0;
+    if((stp.__gap||0)!==gap){ const q=new DOMMatrix(getComputedStyle(stp).transform), p=Math.max(0,Math.min(1,Math.round(-q.m41/stripStep(stp)))); stp.__gap=gap; stp.style.gap=gap?gap+'px':''; if(!sec.__drag) stripSet(sec,p,false); }
     panes.forEach(pn=>{ if(pn.__fit===key) return; pn.style.transform=''; pn.querySelectorAll(':scope>.fsp-im').forEach(i=>i.style.removeProperty('translate')); const pr=pn.getBoundingClientRect(); const ls=leafs(pn); if(!ls.length) return;
       const lst=sec.closest('#stage.phl')&&pn.querySelector(':scope>.fsp-lst'); if(lst){   /* iPhone landscape Hardware: the product whole on the left inside the safe margin, its callouts as a list at real size beside it */
         const sg=$('#stage').getBoundingClientRect(), lp=(parseFloat(getComputedStyle($('#stage')).getPropertyValue('--lpx'))||0)*k, SL=X(sg.left+lp)+8, SR=X(sg.right-lp)-8, T2=Math.max(T,86), B2=sec.offsetHeight-84;
@@ -6738,10 +6743,10 @@ html:not(.pp) #bar:not(.home) #barRight.pnav{top:calc(var(--H,1032px)/2 - var(--
       let u0=1e9,v0=1e9,u1=-1e9,v1=-1e9; ls.forEach(e=>{ const r=e.getBoundingClientRect(); u0=Math.min(u0,(r.left-pr.left)/k); v0=Math.min(v0,(r.top-pr.top)/k); u1=Math.max(u1,(r.right-pr.left)/k); v1=Math.max(v1,(r.bottom-pr.top)/k); });
       const bw=u1-u0, bh=v1-v0;
       /* the pane at rest beside this one never peeks into the screen, and nothing starts left of the section, where it is cut (side bar hidden: the page sits right of the screen's edge; 2026-12-27) */
-      const q=[...pn.parentElement.children].indexOf(pn), PL=Math.max(L,8,q>0?WL:-1e9), PR2=Math.min(R,q===0&&pn.nextElementSibling?WR:1e9);
+      const q=[...pn.parentElement.children].indexOf(pn), PL=Math.max(L,8,q>0&&!gap?WL:-1e9), PR2=Math.min(R,q===0&&!gap&&pn.nextElementSibling?WR:1e9);
       /* Hardware (callout) panes: center the product image itself on the screen, not the whole layout */
       let m=(u0+u1)/2; if(pn.querySelector('.fsp-co')&&!sec.closest('#stage.phl')){ let a0=1e9,a1=-1e9; ls.forEach(e=>{ if(!/^(IMG|VIDEO|CANVAS)$/.test(e.tagName)) return; const r=e.getBoundingClientRect(); a0=Math.min(a0,(r.left-pr.left)/k); a1=Math.max(a1,(r.right-pr.left)/k); }); if(a1>a0) m=(a0+a1)/2; }
-      const sc=Math.min(1.45,(C-PL)/Math.max(1,m-u0),(PR2-C)/Math.max(1,u1-m),(B-T)/bh);
+      const sc=Math.max(.45,Math.min(1.45,(C-PL)/Math.max(1,m-u0),(PR2-C)/Math.max(1,u1-m),(B-T)/bh));   /* (never to nothing) */
       const tx=C-sc*m; const h=sc*bh, top=Math.min(Math.max((v0+v1)/2-h/2,T),B-h), ty=top-sc*v0;
       pn.style.transformOrigin='0 0'; pn.style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${sc.toFixed(4)})`;
       /* Specs panes with the product left of the table: the product sits in the middle of the open space between the section nav and the table (it used to hug the nav) */
@@ -8750,12 +8755,13 @@ function cutW(left){ var rr=rail.getBoundingClientRect(), k=rr.width/rail.offset
   return Math.round(w)+'px'; }
 function fade(){ var on=rail.classList.contains('fpsc'), max=rail.scrollWidth-rail.clientWidth, l=on&&rail.scrollLeft>2?cutW(1):'0px', r=on&&rail.scrollLeft<max-2?cutW(0):'0px';
   if(rail.style.getPropertyValue('--fpFL')!==l) rail.style.setProperty('--fpFL',l); if(rail.style.getPropertyValue('--fpFR')!==r) rail.style.setProperty('--fpFR',r); }
-var OV=['left','transform','max-width'];
-function clear(){ if(rail.classList.contains('fpsc')) rail.classList.remove('fpsc'); OV.forEach(function(k){ if(rail.style.getPropertyValue(k)) rail.style.removeProperty(k); }); bk.classList.remove('on'); lastOn=null; fade(); }
+var OV=['left','transform','max-width'], ovOn=false;   /* (ovOn: the sideways iPhone's spot is on the row; it goes when the phone turns upright, whose layout is the stylesheet's) */
+function clear(){ if(rail.classList.contains('fpsc')) rail.classList.remove('fpsc'); OV.forEach(function(k){ if(rail.style.getPropertyValue(k)) rail.style.removeProperty(k); }); bk.classList.remove('on'); lastOn=null; ovOn=false; fade(); }
 function run(){
   var phl=st&&st.classList.contains('phl'), pp=R.classList.contains('pp');
   if((!phl&&!pp)||bar.classList.contains('home')||!rail.classList.contains('pnav')||!rail.offsetWidth){ clear(); return; }
   var sc=false;
+  if(pp&&ovOn) clear();
   if(pp) sc=rail.classList.contains('pph')&&rail.classList.contains('ico');   /* (pp/shell.js lays the upright row out and keeps its tab in view) */
   else { /* iPhone on its side: the pill starts where it always does (centred, or just right of Tiles | 3D Home | PreView, as tbPlace puts it);
        when it would run past the screen's right edge it stops 10 px inside it and scrolls */
@@ -8764,7 +8770,7 @@ function run(){
     if(hm&&hm.offsetWidth){ var hr=hm.getBoundingClientRect(); L=Math.max(L,(hr.right-ob.left)/ok-o0.clientLeft+10); }
     var Lim=(lim-ob.left)/ok-o0.clientLeft; sc=L+W>Lim+.5;
     if(sc){ var v={left:L.toFixed(1)+'px',transform:'none','max-width':Math.max(120,Lim-L).toFixed(1)+'px'};
-      OV.forEach(function(k){ if(rail.style.getPropertyValue(k)!==v[k]) rail.style.setProperty(k,v[k],'important'); }); } }
+      ovOn=true; OV.forEach(function(k){ if(rail.style.getPropertyValue(k)!==v[k]) rail.style.setProperty(k,v[k],'important'); }); } }
   if(rail.classList.contains('fpsc')!==sc) rail.classList.toggle('fpsc',sc);
   if(!sc){ clear(); return; }
   var op=rail.offsetParent||bar, o=op.getBoundingClientRect(), kk=o.width/op.offsetWidth||1, r=rail.getBoundingClientRect(), c=getComputedStyle(rail);
