@@ -11,6 +11,11 @@ try: print(json.load(sys.stdin).get("cwd",""))
 except Exception: pass' 2>/dev/null)
 top=$(git -C "${cwd:-$(dirname "$0")/..}" rev-parse --show-toplevel 2>/dev/null) || top="$(dirname "$0")/.."
 cd "$top" || exit 0
+# The artifact is the SHP Design Hub now, and only a copy that has the hub's builder (tools/hub.py) may build or mark it: an older copy would overwrite the hub
+if [ ! -f tools/hub.py ]; then
+  [ "$1" = "check" ] || echo "Nothing to publish: the artifact is the SHP Design Hub and its own thread updates it. Skip the artifact steps (no publish, no manifest commit)."
+  exit 0
+fi
 # what is live in the artifact is one fact for every copy of the repo (each session's worktree): kept in git's shared folder
 STAMP="$(cd "$(git rev-parse --git-common-dir)" && pwd)/shp-artifact-stamp"
 [ -f "$STAMP" ] || cp "$(git worktree list --porcelain | awk '/^worktree /{print substr($0,10); exit}')/.claude/artifact-stamp" "$STAMP" 2>/dev/null
