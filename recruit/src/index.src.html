@@ -2019,12 +2019,19 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
      neither class: nothing in this block may reach them. 1px * var(--isc) = one px on the glass, so the floors below hold at every shrink. */
   html:is(.med, .pland, .pph) .board { --t44: calc(44px * var(--isc, 1)); }
   /* the header's page names at 11px or more; Guide, the star and Sales rules at 30 drawn, 44 to the finger */
-  html.med.tport #frame { --TL: max(1.25, calc(.7226 * var(--isc, 1))); --TLL: calc(24px * var(--isc, 1)); }
-  html.med:not(.tport) .board [data-name="Header"] p.hot[data-pc] { scale: max(1, calc(.7226 * var(--isc, 1))); }
+  html.med.tport #frame { --TL: max(1.25, calc(.789 * var(--isc, 1))); --TLL: calc(24px * var(--isc, 1)); }
+  html.med:not(.tport) .board [data-name="Header"] p.hot[data-pc] { scale: max(1, calc(.74 * var(--isc, 1))); }
   html.med .board section[id^="sec-"] > .favpin > .favw { --fvk: max(1, calc(.8333 * var(--isc, 1))); scale: var(--fvk) !important; }
   html.med .fav::after { --fvi: min(-4px, calc((36px - var(--t44) / max(1, .8333 * var(--isc, 1))) / 2)); inset: var(--fvi) -4px; }
   html.med .fav.fstar::after { left: -4px; right: min(-12px, calc(40px - var(--t44) / max(1, .8333 * var(--isc, 1)))); }
   html.med .favw > .fstar:only-child::after { left: var(--fvi); right: var(--fvi); }
+  html.med .board .fav.ffp { font-size: 13.5px; padding: 0 11px 0 9px; gap: 5px; }
+  html.med:not(.tport) .board .pgflow .pgf-t { font-size: max(14px, calc(11px * var(--isc, 1))); }
+  html.shp-duo-in.med:not(.tport) .board .pgflow .pgf-t { font-size: max(14px, calc(8.9px * var(--isc, 1))); }
+  html.shp-duo-in.med.tport .board .pgflow .pgf-t { font-size: 16.9px; }
+  html.med.tport .layer[data-fn="Main.dc.html"] .board .pgflow .pgf-t { font-size: 15.9px; }
+  html.shp-duo-in.med.tport .layer[data-fn="Main.dc.html"] .board .pgflow .pgf-t { font-size: 23.6px; overflow: visible; }
+  html.shp-duo-in.med.tport .layer[data-fn="Main.dc.html"] .board .pgflow { justify-content: flex-end; }
   html.med .board .pgflow::after { inset: min(-6px, calc((100% - var(--t44)) / 2)) -4px; }
   html:is(.med, .pland, .pph) .board button[aria-label="Reveal"]::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, var(--t44)); translate: 0 -50%; }
   /* section dots and the Home names: a finger-tall target around each, drawn sizes unchanged. Neighbours' targets overlap where the dots sit
