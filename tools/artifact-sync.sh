@@ -46,6 +46,7 @@ case "$1" in
     else echo "no record of the last publish: compare with the live file listing"; cut -d' ' -f2- $OUT.manifest; fi
     ;;
   mark)
+    python3 tools/devbranch.py push || exit 1   # dev-branch on GitHub = the Dev Branch just put in the artifact (it checks for anything private first)
     [ -f $OUT.manifest ] && cp $OUT.manifest $MAN; fingerprint > $STAMP; echo "artifact marked up to date"
     ;;
 esac

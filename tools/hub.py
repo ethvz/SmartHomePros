@@ -30,6 +30,7 @@ packages; *.md: plans), and are published in hub/private.json. A copy built else
 import base64, collections, datetime, gzip, hashlib, json, os, re, shutil, struct, subprocess, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import devbranch
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(os.environ.get('HUB_OUT') or ROOT / '_artifact')
@@ -38,11 +39,11 @@ WORK = Path(os.environ.get('SHPC_HUB_WORK') or Path.home() / '.shp-hub')   # the
 OWNER = WORK / 'owner'   # plans, decisions and their news: never a file of the artifact. They go in its database under owner/ (only Ethan reads it)
 OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
-BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'), ('claude/home-sunset', 'New 3D Home'), ('claude/smart-actions-highlights', 'Fast Pitch Works With'), ('claude/project-thread-hmed8m', 'Wider product tiles'), ('claude/specs-3d-view', 'Specs in 3D'))   # shown in the demo before they are live
+BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'), ('claude/home-sunset', 'New 3D Home'), ('claude/project-thread-hmed8m', 'Wider product tiles'), ('claude/specs-3d-view', 'Specs in 3D'))   # shown in the demo before they are live
 SAY = {'claude/project-thread-jqh2lv': 'In Fast Pitch, the Overview button in each product\u2019s section menu shows that product instead of one shared icon. Approved, and waiting for its turn to go live.', '43b1d87e': 'Waiting for Ethan\u2019s look. Stone and vertical walnut on the outside, a day and night switch at the bottom right with menus that read clearly by day, closer Smart Hub screens, and a loading fix. The sunset and sunrise are not in it yet.', 'a302afa5': 'Waiting for Ethan\u2019s look. The Motion Sensor, Firefighter, myQ, Indoor Camera, Key Fob and Panic Pendant, corrected from the real pictures. The new shapes are in Specs too, except myQ, which has no 3D there.', 'claude/specs-3d-view': 'Every product turns as you go between Hardware and Specs, like the Smart Hub. On iPads and computers it is live 3D and you can drag it; iPhones and the Duo play a short ready-made turn to save memory. See inside is out for now.', 'claude/project-thread-42zz2x': 'Ready to look at: the Indoor, Outdoor and Doorbell cameras, Spotlight Pro, the Smart Lock, and every room of the house.'}   # what to say about a branch, in place of its own notes
-PIN = {'claude/home-sunset': '3cfd2995', 'claude/project-thread-42zz2x': '4f21e822', 'claude/smart-actions-highlights': '1381b5f7', 'claude/project-thread-hmed8m': '35639dcc', 'claude/specs-3d-view': '46264336'}   # a branch shown only up to this commit: what came after is not ready to look at
+PIN = {'claude/home-sunset': '3cfd2995', 'claude/project-thread-42zz2x': 'f08b4549', 'claude/project-thread-hmed8m': '35639dcc', 'claude/specs-3d-view': '46264336'}   # a branch shown only up to this commit: what came after is not ready to look at
 # a branch that is only on this Mac so far, and the commit of another shown branch it stands on (its own work is what comes after that)
-LOCAL = {'claude/home-sunset': '4f21e822'}
+LOCAL = {'claude/home-sunset': 'f08b4549', 'claude/project-thread-42zz2x': 'origin/main'}
 # a version number on a line both sides changed: the demo's copy takes the branch's number for the merge, and its own again after it
 STAMP = {'claude/specs-3d-view': ('pitch/index.html', r'(assets/tour/index\.html\?v=)(\d+)')}
 # words main's side added to a line the branch changed too: out for the merge, back in after it, so the line keeps both
@@ -442,9 +443,9 @@ def news(data):
         if now['given'] != was['given']: say('demo', 'A new package was handed over', 'The comparison now starts from v%s.' % data['given']['v']); say('package', 'A new package was handed over', 'This list starts again from v%s.' % data['given']['v'])
         if now['live'] != was['live']: say('demo', 'The GitHub link is now v' + now['live'], 'The version here moved with it.')
         a = [now['shown'][i] for i in new('shown')]
-        if a: say('demo', one(len(a), 'change') + ' added to Not published', names(a))
+        if a: say('demo', one(len(a), 'change') + ' added to the Dev Branch', names(a))
         a = [now['waiting'][i] for i in new('waiting')]
-        if a: say('changes', one(len(a), 'change') + ' done, not published', names(a))
+        if a: say('changes', one(len(a), 'change') + ' done, not on GitHub yet', names(a))
         a = [x['t'] for x in data['since'] if x['a'] and x['c'] not in was['since']]
         if a and now['given'] == was['given']: say('changes', one(len(a), 'change') + ' published, now v' + now['live'], names(a)); say('package', one(len(a), 'more change') + ' to send', names(a))
         a = [title[i] for i, v in now['tasks'].items() if v and not was['tasks'].get(i)]
@@ -821,6 +822,7 @@ def main():
         if on != ver(live): warn.append('the live link serves v%s while main is v%s (GitHub is still publishing, or it failed)' % (on, ver(live)))
     except Exception: on = None; warn.append('could not reach the live link to compare its version')
     tl = tree('live', live); tn, todo, refs = build_next(live, warn); tg = tree('given', given)
+    snap, said = devbranch.snapshot(tn, live, 'on v' + ver(live)); tn = tree('next', snap); print('dev-branch: %s, %s' % (snap[:8], said))   # the demo is packed from this very commit; `artifact-sync.sh mark` pushes it
     al = art(tl, 'live')
     with ThreadPoolExecutor(2) as ex: an, ag = ex.map(lambda a: art(*a, al), ((tn, 'next'), (tg, 'given')))
     trim(ag)
