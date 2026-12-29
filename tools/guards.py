@@ -4369,6 +4369,42 @@ def every_offline_file_exists_and_the_page_clips_are_saved(page):
     return None
 
 
+
+@guard('ipad-portrait duo-up')
+def indoor_highlights_match_outdoor_upright(page):
+    """Ethan 2026-12-28 (one spot on every device): held upright, the Indoor Camera's phone ran under the section menu, wider than the
+    Outdoor Camera's. (Its photo keeps its size beside the phone: highlights_photos_keep_their_size_beside_the_phone.)"""
+    at = {}
+    for k, m in (('ocp', '#ocmList'), ('icp', '#icmList')):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=%s/feat' % k, timeout=60000); page.wait_for_timeout(4500)
+        page.evaluate("m => document.querySelectorAll(m + ' button')[%d].click()" % (1 if k == 'ocp' else 0), m); page.wait_for_timeout(1700)
+        at[k] = page.evaluate("""m => { const s = document.querySelector(m).closest('.otab,.psec'), R = e => e.getBoundingClientRect(), p = R(s.querySelector('.ocm-phone')), b = R(document.getElementById('barRight'));
+          return { x: p.left, y: p.bottom, w: p.width, menu: b.height > b.width ? p.left - b.right : 99 }; }""", m)
+    a, r = at['ocp'], at['icp']
+    if r['menu'] < 4: return f"the Indoor Camera's phone is under the section menu ({r['menu']:.0f}px)"
+    if max(abs(r[v] - a[v]) for v in 'xyw') > 4: return f"the Indoor Camera's phone is not where the Outdoor Camera's is ({r} / {a})"
+
+
+@guard('ipad desktop desktop-big')
+def camera_highlights_share_one_phone_spot(page):
+    """Ethan 2026-12-28: the Outdoor and Indoor Camera's phone sits in the same spot in Highlights, the same small gap from the tiles, and
+    the section menu never covers the title or the tiles, even when something scrolls the page sideways (a picture showed it 130 px over)."""
+    at = {}
+    for k, m in (('ocp', '#ocmList'), ('icp', '#icmList')):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=%s/feat' % k, timeout=60000); page.wait_for_timeout(4500)
+        page.evaluate("m => document.querySelector(m).closest('.lpage').scrollLeft = 130", m); page.wait_for_timeout(700)
+        for n in (0, 1):
+            page.evaluate("([m, n]) => document.querySelectorAll(m + ' button')[n].click()", [m, n]); page.wait_for_timeout(1200)
+            r = page.evaluate("""m => { const R = e => e.getBoundingClientRect(), L = document.querySelector(m), s = L.closest('.otab,.psec'), p = R(s.querySelector('.ocm-phone')), t = R(L), b = R(document.getElementById('barRight')), h = R(s.querySelector('.dbm-h'));
+              return { menu: Math.min(t.left, h.left) - b.right, gap: p.left - t.right, x: p.left, y: p.top, w: p.width }; }""", m)
+            if r['menu'] < 8: return f'{k}: the section menu covers the tiles or the title ({r["menu"]:.0f}px)'
+            if not 6 <= r['gap'] <= 40: return f'{k}: the phone is {r["gap"]:.0f}px from the tiles'
+            at[k, n] = r
+    a = at['ocp', 1]
+    for key, r in at.items():
+        if max(abs(r[v] - a[v]) for v in 'xyw') > 2: return f'{key[0]}: the phone is not where the Outdoor Camera has it ({r} / {a})'
+
+
 @guard('iphone ipad')
 def compat_sections_settle_and_fade_under_the_logo(page):
     """2026-12-28 (Ethan's recording, "This is bugging out"): on an upright iPhone / closed Duo, Compatibility's headings slid through the menu
