@@ -46,8 +46,9 @@ TITLE = {'7f43adbd': 'Highlights: Smart Actions is now a tile in Highlights on t
          'd44b8b98': 'Works With: Smart Actions is the last pill on the products without Highlights', 'f4511fab': 'Fast Pitch: a link to a section lands on it even when the page above is still loading'}
 GOES = {'d44b8b98': 'pitch:hub/act', '7f43adbd': 'pitch:ocp/act', 493: 'pitch:sign', 494: 'pitch:chime', 495: 'pitch:reviews', 496: 'recruit:products', 497: 'recruit:experience', 498: 'recruit:housing'}   # where a tap on one of them goes, when the words point elsewhere
 # open pull requests the demo leaves out, and why
-LEAVE_OUT = {494: 'Not in the demo: it changes the same spot as the Yard Sign fix (493), so it has to be brought up to date first.',
-             498: 'Not in the demo: it changes the same spot as the Experience fix (497), so it has to be brought up to date first.'}
+LEAVE_OUT = {}
+# one branch that holds several pull requests at once (they clash one by one): it goes in instead of them, they stay listed one by one
+TOGETHER = {500: ('claude/design-all-six-12291103', '4342d044', (493, 494, 495, 496, 497, 498))}
 # unreleased pages Ethan took off the GitHub link but keeps here (2026-12-28): the merge that removed them is undone in Not published.
 # Bringing one back for real: put its parts back in the app and take its line out here (the whole entry once none is left)
 KEPT = {'2e06ebb6': [('Fast Recruit: %s section' % n, 'recruit:' + k) for n, k in (('Vs. Pest Control', 'vs-pest-control'), ('Vs. Solar', 'vs-solar'), ('Vs. Life Insurance', 'vs-life-insurance'),
@@ -263,7 +264,16 @@ def build_next(live, warn):
             t = TITLE.get(h[:8], t)
             if ar and t: out.append(place({'c': h[:8], 'b': name, 't': tidy(t), 's': SAY.get(b) or what_changed(re.sub(r'^[A-Z][\w-]+: .*$', '', body, flags=re.M)), 'd': day, 'a': ar, 'shown': not why, **({'why': why} if why else {})}, body))
             if ar and t and h[:8] in GOES: out[-1]['go'] = GOES[h[:8]]
+    byone = {}
+    for n, (b, c, has) in TOGETHER.items():
+        if not {p['number'] for p in prs} & set(has): continue   # (all live or closed)
+        git('fetch', '-q', 'origin', '+refs/heads/%s:refs/remotes/origin/%s' % (b, b)); ref = git('rev-parse', c)
+        if ref != git('rev-parse', 'origin/' + b): warn.append('%s has newer work that is not shown (TOGETHER %s)' % (b, c))
+        why = merge(d, ref); byone.update({x: why for x in has})
+        if why: warn.append('%s is NOT in the demo: %s' % (b, why))
+        else: refs.append(ref)
     for p in sorted(prs, key=lambda p: p['number']):
+        if p['number'] in TOGETHER: continue
         if p['head']['ref'] in dict(BRANCHES): continue
         ref = 'origin/' + p['head']['ref']
         git('fetch', '-q', 'origin', '+refs/heads/%s:refs/remotes/%s' % (p['head']['ref'], ref))
@@ -276,9 +286,10 @@ def build_next(live, warn):
             item['why'] = 'It changes offline downloads, which the demo does not have.' if off else 'Nothing to see in the app: it changes tools or notes.'
             if off: item['a'] = ['Offline downloads']
             continue
-        why = LEAVE_OUT.get(p['number']) or merge(d, ref)
+        n = p['number']; why = LEAVE_OUT.get(n) or (byone[n] if n in byone else merge(d, ref))
         if why: item['why'] = why; continue
-        item['shown'] = True; refs.append(ref)
+        item['shown'] = True
+        if n not in byone: refs.append(ref)
     if any(i['shown'] for i in kept + out):
         sh(sys.executable, 'tools/build.py', cwd=d); sh(sys.executable, 'tools/navstamp.py', cwd=d)
         f = d / 'nav/ver.js'; s = re.sub(r"(SHP_VER = ')[^']+", lambda m: m[1] + ver(live) + ' preview', f.read_text())   # never a number a launch has used or will use
@@ -430,6 +441,8 @@ def join(out, s):
             if len(ns) < 2: continue
             ps = [out / 'pitch' / k / ('%s.%s' % (n, ext)) for n in ns]
             (out / 'pitch' / k / ('all.' + ext)).write_text('\n;\n'.join(p.read_text(encoding='utf-8') for p in ps) if ext == 'js' else '\n'.join(p.read_text(encoding='utf-8') for p in ps), encoding='utf-8')
+            if ext == 'css':   # a rule that looks at a picture's name must also find the pictures that come out of a bundle (as tools/pack.py does in the page)
+                f = out / 'pitch' / k / 'all.css'; f.write_text(re.sub(r'img\[src\*="([^"]+)"\]', r'img:is([src*="\1"],[data-pk-o-src*="\1"])', f.read_text(encoding='utf-8')), encoding='utf-8')
             for p in ps: p.unlink()
             it = iter(range(len(ns))); s = re.sub(rx, lambda m: tag % k if next(it) == 0 else '', s)
     return s

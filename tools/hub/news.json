@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "9028c9a18d21",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "2 changes added to Not published",
+   "s": "Fast Pitch: Chime Extender top row reads on the cream wall; Fast Recruit: Housing city names read on their photos."
+  },
+  {
+   "k": "6fc8c337718f",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "Some product pages now match the app on upright screens",
+   "s": "Smart Lock, Chime Extender and Key Fob had their words and shade in the wrong place, in the demo only."
+  },
+  {
    "k": "89632d31f60f",
    "d": "2026-12-29",
    "p": "package",
@@ -443,21 +457,6 @@
    "s": "App-wide fixes: about 75 small ones, and menus that never shift."
   },
   {
-   "k": "72b073a52184",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "The GitHub link is now v12.28.6",
-   "s": "The version here moved with it."
-  },
-  {
-   "k": "141277554dd5",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "The demo opens with all versions side by side",
-   "s": "Every visit starts that way. On a phone it opens with one.",
-   "at": "cmp=v;el=.dev"
-  },
-  {
    "k": "38719506a84b",
    "d": "2026-12-28",
    "p": "about",
@@ -715,9 +714,11 @@
    "490": "Fast Pitch section menu: even spacing and new icons (preview)",
    "492": "Search works again on older iPads",
    "493": "Fast Pitch: the yard sign post reaches the ground",
+   "494": "Fast Pitch: Chime Extender top row reads on the cream wall",
    "495": "Fast Pitch: Reviews words move off the homeowner's face",
    "496": "Fast Recruit: product pop-up without cut words around it",
-   "497": "Fast Recruit: Experience title words read over the trophy"
+   "497": "Fast Recruit: Experience title words read over the trophy",
+   "498": "Fast Recruit: Housing city names read on their photos"
   },
   "waiting": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -962,6 +963,7 @@
   ],
   "page": "964164fa892a",
   "log": [
+   "6fc8c337718f",
    "da9a74da012b",
    "732cede24df8",
    "3139a9175d8c",
