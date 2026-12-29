@@ -5277,6 +5277,21 @@ def turning_the_device_keeps_the_section(page):
             if abs(d) > 4: return f'{go} {k}, {name}: the section stands {d}px off the top'
 
 
+@guard('ipad')
+def older_ipads_can_read_every_script(page):
+    """2026-12-29: a rep's iPad on iPadOS 15.5 had no Search at all: one look-behind pattern in connect/search.js, which Safari only
+    learned in iOS 16.4, made it refuse the whole file. No page or script the app runs may carry one, and Search still answers."""
+    import re as _re, subprocess
+    root = sweep.ROOT; bad = []
+    for f in subprocess.run(['git', 'ls-files', '*.js', '*.html'], cwd=root, capture_output=True, text=True).stdout.split():
+        if f.startswith(('tools/', 'port/')) or not (root / f).exists(): continue
+        if _re.search(r'\(\?<[=!]', (root / f).read_text(encoding='utf-8', errors='replace')): bad.append(f)
+    if bad: return 'older iPads (before iOS 16.4) cannot read ' + ', '.join(bad[:4]) + ': a look-behind pattern'
+    mine(page, wait=8000); page.evaluate('() => shpcSearch.open()'); page.wait_for_timeout(1500)
+    page.evaluate("() => { const i = document.querySelector('.srch input'); i.value = 'What is the Military policy?'; i.dispatchEvent(new Event('input')); }"); page.wait_for_timeout(700)
+    return None if page.evaluate("() => { const b = document.querySelector('.srch'); return !!b && !!b.querySelector('.sr-r') && /military/i.test(b.innerText); }") else 'Search no longer answers a question'
+
+
 @guard('iphone-landscape')
 def a_section_that_grows_late_keeps_the_open_one_in_place(page):
     """2026-12-28: a link to Firefighter's Works With or FAQs stood 79 px (47 on screen) off its spot on a sideways iPhone: its Specs section
