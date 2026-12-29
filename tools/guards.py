@@ -3399,7 +3399,8 @@ def recruit_product_pictures_keep_fast_pitch_proportions(page):
     """2026-12-29 (Ethan: the Outdoor Camera photos in Fast Recruit > Products were "super tiny"): the pop-up fitted each picture whole
     into the room left over by the phone. Beside or above its phone, every Highlights picture must have the size and place it has in
     Fast Pitch (tools/frplace.json, in phone widths) on every screen, also an iPhone on its side; the phone stays on the card, and no
-    feature button is cut off by the card or covered by the words (they were, on an iPhone on its side)."""
+    feature button is cut off by the card or covered by the words (they were, on an iPhone on its side). On sideways cards the tiles sit
+    in the middle of the pop-up, top to bottom (Ethan, the same day; a very low card may push them down under its longest words)."""
     want = json.loads(Path(__file__).with_name('frplace.json').read_text()); bad = []
     vp = page.viewport_size; sizes = [vp] + ([{'width': 844, 'height': 390}] if vp['width'] < 600 else [])
     for z in sizes:
@@ -3413,6 +3414,8 @@ def recruit_product_pictures_keep_fast_pitch_proportions(page):
               for (let i = 0; i < bs.length; i++) { bs[i].click(); await W(600); const n = k + ' ' + bs[i].textContent.trim(), c = R(document.querySelector('#frpd .fd-cd'));
                 const low = Math.max(...bs.map(b => R(b).bottom)); if (low > c.bottom + 1) return n + ': feature buttons run ' + Math.round(low - c.bottom) + ' px out of the card';
                 const t = R(sec.querySelector('.hl-p')), over = Math.round(t.bottom - R(bs[0]).top); if (over > 2) return n + ': the words run ' + over + ' px into the buttons';
+                const g = R(sec.querySelector('.hl-b')), off = Math.round(g.top + g.height / 2 - c.top - c.height / 2);
+                if (c.width > c.height && Math.abs(off) > (c.height < 400 ? 30 : 3)) return n + ': the feature tiles sit ' + off + ' px off the middle of the pop-up';
                 const w = want && want[i]; if (!w) continue; const p = R(sec.querySelector('.hl-ph.on')), m = sec.querySelector('.hl-pic.on'); if (!m) return n + ': no picture'; const q = R(m);
                 if (p.left < c.left || p.right > c.right + 1 || p.top < c.top || p.bottom > c.bottom + 1) return n + ': the phone runs off the card';
                 const got = [(q.left - p.left) / p.width, (q.top - p.top) / p.width, q.width / p.width, q.height / p.width];

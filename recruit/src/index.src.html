@@ -7586,22 +7586,39 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   #frpd .gd-pts img { width: 30px; height: 30px; flex: none; }
   #frpd .gd-pts b { display: block; font-size: clamp(13px, 1.4cqw, 18px); font-weight: 600; color: #fff; margin-bottom: 3px; }
   #frpd .gd-pts span { font-size: clamp(11px, 1.05cqw, 14px); color: rgba(255,255,255,0.6); }
-  /* low sideways cards (opened Duo, iPhone on its side): every feature button fits under the words */
-  @container (min-aspect-ratio: 1001 / 1000) and (max-height: 560px) {
-    #frpd .hl-l { top: 7cqh; bottom: 5cqh; }
+  /* sideways cards: the feature tiles sit in the middle of the pop-up, top to bottom (Ethan 2026-12-29), the words above them (--tt: band() below) */
+  @container (min-aspect-ratio: 1001 / 1000) {
+    #frpd .hl-l { top: 6cqh; }
+    #frpd .hl-b { position: absolute; left: 0; right: 0; top: var(--tt, 28cqh); margin: 0; }
+    #frpd .hl-b button { min-height: 72px; }
+  }
+  /* lower sideways cards (iPad mini, opened Duo, iPhone on its side): smaller tiles and words, so the tiles still fit in the middle */
+  @container (min-aspect-ratio: 1001 / 1000) and (max-height: 700px) {
+    #frpd .hl-l { top: 5cqh; }
+    #frpd .hl-l .eb { margin-bottom: 0.6cqh; }
+    #frpd .hl-p { margin-top: 0.8cqh; line-height: 1.3; }
     #frpd .hl-b { gap: 6px; }
-    #frpd .hl-b button { min-height: 62px; padding: 5px 4px; gap: 4px; font-size: 11px; }
-    #frpd .hl-b button svg { width: 21px; height: 21px; }
+    #frpd .hl-b button { min-height: 62px; padding: 5px 4px; gap: 5px; line-height: 1.15; }
+  }
+  @container (min-aspect-ratio: 1001 / 1000) and (max-height: 660px) {
+    #frpd .hl-h { font-size: clamp(20px, 3cqw, 30px); }
+    #frpd .hl-p { font-size: clamp(12px, 1.25cqw, 14px); }
+  }
+  @container (min-aspect-ratio: 1001 / 1000) and (max-height: 560px) {
+    #frpd .hl-l { top: 4cqh; }
+    #frpd .hl-b { gap: 5px; }
+    #frpd .hl-b button { min-height: 52px; padding: 4px 3px; gap: 3px; font-size: 11px; line-height: 1.1; }
+    #frpd .hl-b button svg { width: 19px; height: 19px; }
   }
   @container (min-aspect-ratio: 1001 / 1000) and (max-height: 400px) {
-    #frpd .hl-l { left: 4cqw; width: 41cqw; top: 5cqh; bottom: 4cqh; }
+    #frpd .hl-l { left: 4cqw; width: 41cqw; top: 4cqh; bottom: 4cqh; }
     #frpd .hl-l .eb { display: none; }
     #frpd .hl-h { font-size: clamp(17px, 2.6cqw, 21px); }
     #frpd .hl-h br { display: none; }
-    #frpd .hl-p { margin-top: 4px; font-size: 12px; line-height: 1.25; }
-    #frpd .hl-b { grid-template-columns: repeat(4, 1fr); gap: 5px; }
-    #frpd .hl-b button { min-height: 52px; font-size: 10.5px; line-height: 1.1; border-radius: 11px; }
-    #frpd .hl-b button svg { width: 17px; height: 17px; }
+    #frpd .hl-p { margin-top: 3px; font-size: 12px; line-height: 1.22; }
+    #frpd .hl-b { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    #frpd .hl-b button { min-height: 46px; padding: 3px 2px; font-size: 10.5px; line-height: 1.05; border-radius: 11px; }
+    #frpd .hl-b button svg { width: 16px; height: 16px; }
   }
   /* upright card (iPad upright, phones): everything stacks */
   @container (max-aspect-ratio: 1 / 1) {
@@ -7635,6 +7652,8 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     #frpd .hl-b button svg { width: 20px; height: 20px; }
     #frpd .in-hl { height: auto; min-height: 100cqh; }
   }
+  /* big monitors: the pop-up stays wider than tall (it turned into the upright layout on a 1440-tall screen) */
+  @media (min-width: 1280px) and (orientation: landscape) { #frpd .fd-cd { height: min(84%, 920px); } }
   /* phones: nearly the whole screen, clear of the notch and the home bar */
   @media (max-width: 599px), (max-height: 499px) {
     /* (the card ends above Fast Recruit's tab bar / footer row, measured on open as --fdB, so their words never peek out under its edge) */
@@ -7699,13 +7718,16 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     if (f[5]) { if (v.getAttribute('src') !== f[5][0]) { v.setAttribute('poster', f[5][1]); v.src = f[5][0]; fix(ph); } ph.classList.add('on'); if (sec.__vis) v.play().catch(() => {}); }
     else { ph.classList.remove('on'); v.pause(); }
   }
-  /* upright cards: the product and phone get the whole band between the words and the buttons (the longest words of this product, so
-     nothing moves from one feature to the next) */
+  /* Measured with this product's longest words, so nothing moves from one feature to the next. Sideways cards: the tiles go in the
+     middle of the card, or just under the words where those reach further down. Upright cards: the product and phone get the whole
+     band between the words and the buttons. */
   function band() {
     const sec = box && box.querySelector('.in-hl'); if (!sec) return; const h = data.items[key].hl, L = sec.querySelector('.hl-l'), t = L.cloneNode(true); let b = 0;
     t.style.visibility = 'hidden'; t.querySelector('.hl-b').remove(); sec.appendChild(t); const p = t.querySelector('.hl-p');
     for (const f of h.f) { t.querySelector('.hl-h').innerHTML = f[2]; p.innerHTML = f[3]; b = Math.max(b, t.offsetTop + p.offsetTop + p.offsetHeight); } t.remove();
-    const g = sec.querySelector('.hl-b'), y = L.offsetTop + g.offsetTop; sec.style.setProperty('--bt', b + 4 + 'px'); sec.style.setProperty('--bh', Math.max(120, y - b - 10) + 'px');
+    const g = sec.querySelector('.hl-b'), H = sec.offsetHeight;
+    if (sec.offsetWidth > H) sec.style.setProperty('--tt', Math.max(b + 5, (H - g.offsetHeight) / 2) - L.offsetTop + 'px');
+    const y = L.offsetTop + g.offsetTop; sec.style.setProperty('--bt', b + 4 + 'px'); sec.style.setProperty('--bh', Math.max(120, y - b - 10) + 'px');
   }
   function close() {
     if (!box) return; const b = box; box = null; key = null; document.documentElement.classList.remove('frpd-on');
