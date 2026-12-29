@@ -916,6 +916,24 @@ def an_app_that_closes_by_itself_reports_what_it_was_doing(page):
     return None
 
 
+@guard('desktop')
+def a_second_window_is_not_a_closed_by_itself_report(page):
+    """2026-12-29 (crash report #37, the Computer rows): two windows of Fast Pitch in one browser share the sign-of-life note, so
+    the second one took the first, still open, for a page that had died and reported "The app closed by itself". A page that
+    another open window answers must report nothing; a page that really died (no window left to answer) still reports."""
+    pitch(page, 'home', 9000)
+    page.evaluate("() => { localStorage.removeItem('shpf_local'); localStorage.removeItem('shpf_seen'); }")
+    two = page.context.new_page(); two.goto(sweep.BASE + 'pitch/index.html?art#go=home'); two.wait_for_timeout(6000)
+    rows = two.evaluate("() => (JSON.parse(localStorage.getItem('shpf_local') || '[]')).filter(r => r.kind === 'crash' && /closed by itself/.test(r.body)).length")
+    if rows: two.close(); return 'opening Fast Pitch in a second window while the first is open sent a "closed by itself" report'
+    note = two.evaluate("() => localStorage.getItem('shpf_alive')"); two.close(); page.goto('about:blank')
+    page.add_init_script("""(() => { try { const a = sessionStorage.getItem('gd_alive2') || %s; if (window.top === window && /pitch/.test(location.pathname)) { const o = JSON.parse(a); o.t = Date.now() - 1500; o.s = o.t - 60000; o.ok = false;
+      localStorage.setItem('shpf_alive', JSON.stringify(o)); } } catch (e) {} })()""" % json.dumps(note))
+    pitch(page, 'home', 6000)
+    rows = page.evaluate("() => (JSON.parse(localStorage.getItem('shpf_local') || '[]')).filter(r => r.kind === 'crash' && /closed by itself/.test(r.body)).length")
+    return None if rows else 'with no other window open, a page that died on screen sent no report: the second-window rule hides real crashes'
+
+
 @guard('iphone')
 def the_app_reloading_itself_is_not_a_closed_by_itself_report(page):
     """2026-12-29 (crash reports #35, #37): the app reloads itself for a new version and for Back to another place on the same
