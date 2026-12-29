@@ -2255,13 +2255,15 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
      Home, the guide and the pop-ups stay fully dark. html.ltw = light is wanted; .layer.lt = this page shows a ready section now (ltSet, called
      with the background crossfade in setupPin); html.lt = the page on screen is one of those (the pieces outside the pages follow it). The side bar is black in both. */
   html.lt { --bg: #F1F1F4; color-scheme: light only; }
-  html.ltw #viewport, html.ltw .layer .board > .fx-full, html.ltw .pinbg { transition: background-color .5s ease; }
+  html.ltw #viewport, html.ltw .layer .board > .fx-full, html.ltw .pinbg { transition: background-color .24s linear; }
   html.lt #loading { background: linear-gradient(180deg, #F6F6F8, #EBEBEF); } html.lt #loading img { filter: brightness(0); opacity: .85; }
   .layer.lt, .layer.lt .board > .fx-full, .layer.lt .pinbg { background-color: #F1F1F4 !important; }
   .layer.lt { --lt-ink: #121214; --lt-q: #55555D; --lt-g: #00704F; }
 
   /* the backgrounds: the products glow turns into the light page, the footage gets a pale veil so dark words read on it */
-  html.ltw .pbsec::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+  html.ltw .pbsec::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .24s linear; pointer-events: none; }
+  /* (a new page arrives already light: its veil never fades in over the dark footage) */
+  html.ltw .layer:is(.fr-prep, .rv-now) .pbsec::after, html.ltw .layer:is(.fr-prep, .rv-now) :is(.pinbg, .board > .fx-full) { transition: none !important; }
   html.ltw .pbsec[data-sid="sec-products"]::after { background: linear-gradient(180deg, #FAFAFB, #F4F4F6); }
   html.ltw .pbsec[data-sid="sec-us-annual-salaries"]::after { background: linear-gradient(180deg, rgba(247,247,249,.965), rgba(240,240,244,.95)); }
   .layer.lt .pbsec:is([data-sid="sec-products"], [data-sid="sec-us-annual-salaries"])::after { opacity: 1; }
@@ -2271,7 +2273,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   .layer.lt section[id^="sec-"]:not(#sec-products):not(#sec-us-annual-salaries) > :not([data-name^="Background"]) { opacity: 0 !important; transition-duration: .12s !important; }
 
   /* words and icons of the frame */
-  html.ltw .board :is([data-name="Header"] .hot, .pgflow, .pgflow svg path, nav a > span, nav > div, .fav, .fav svg path, .frpt .pl, .pcont > div, [data-name="Income chart"]:not(#_) div, [data-name="Income chart"]:not(#_) span, [data-name="Income chart"]:not(#_) button) { transition: color .45s ease, background-color .45s ease, border-color .45s ease, stroke .45s ease, box-shadow .45s ease, opacity .3s ease, transform .2s ease; }
+  /* (the background takes .24s; the words flip in its middle, so none stands on its own colour for more than a moment) */
+  html.ltw .board :is([data-name="Header"] .hot, .pgflow, .pgflow svg path, nav a > span, nav > div, .fav, .fav svg path, .frpt .pl, .pcont > div, [data-name="Income chart"]:not(#_) div, [data-name="Income chart"]:not(#_) span, [data-name="Income chart"]:not(#_) button) { transition: color .08s linear .08s, background-color .16s linear .04s, border-color .08s linear .08s, stroke .08s linear .08s, box-shadow .16s linear .04s, opacity .3s ease, transform .2s ease; }
+  html.ltw .board [data-name="Header"] .hot { transition: color .08s linear .08s, border-color .08s linear .08s, transform .2s ease !important; }   /* (over the row's own transition: none, which made the names jump to white first) */
   .layer.lt .board [data-name="Header bar"], .layer.lt .board .frband { background: none !important; }
   .layer.lt .board [data-name="Header"] .hot { color: var(--lt-ink) !important; text-shadow: none !important; }
   .layer.lt .board [data-name="Header"] p.hot:is([style*="5, 229, 175"], [style*="5,229,175"], [style*="05E5AF"], [style*="--acr"]) { color: var(--lt-g) !important; }
@@ -2290,7 +2294,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   html.pph .layer.lt.pnav-open .board nav::before { background: rgba(255,255,255,.98) !important; box-shadow: 0 16px 44px rgba(18,20,28,.18) !important; }
 
   /* outside the pages: they follow the page on screen */
-  html.ltw :is(.shpn-corner svg, .shpn-corner svg path, .shpn-rlg, #phdr .ph-p, #phdr button, #phdr svg path) { transition: color .45s ease, fill .45s ease, stroke .45s ease, background-color .45s ease, border-color .45s ease; }
+  html.ltw :is(.shpn-corner svg, .shpn-corner svg path, .shpn-rlg, #phdr .ph-p, #phdr button, #phdr svg path) { transition: color .08s linear .08s, fill .08s linear .08s, stroke .08s linear .08s, background-color .16s linear .04s, border-color .08s linear .08s; }
   html.lt:not(.shpn-open):not(:has(body.menu)) .shpn-corner { color: #121214 !important; } html.lt:not(.shpn-open):not(:has(body.menu)) .shpn-corner .shpn-burger svg path { stroke: #121214 !important; } html.lt:not(.shpn-open):not(:has(body.menu)) .shpn-corner .shpn-logo svg path { fill: #121214 !important; }
   html.lt .shpn-corner:not(#_) svg { filter: none; } html.lt .shpn-corner:not(#_)::before { background-image: none; } html.pland.lt .shpn-corner:not(#_)::before { background-color: #E4E4E9; box-shadow: none; }
   html.lt.shpn-hasrail:not(.shpn-railon) :is(.shpn-rlg, .shpn-rmn) { color: #121214 !important; }
@@ -2314,6 +2318,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   .layer.lt .frpt { background: linear-gradient(160deg, #E9E9ED 0%, #E1E1E6 100%); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .layer.lt #sec-products .frpt .pl { color: #2C2C32 !important; } .layer.lt #sec-products .frpt[data-pk="shp2"]::after { color: #2C2C32 !important; }
   .layer.lt .frpt img.cp { filter: drop-shadow(0 6px 12px rgba(18,20,28,.28)); }
+  /* cleaned cutouts, Light only: the Smart Hub without its white ring, the Smart Plug and MyQ Garage without their dark edge line */
+  html.ltw .frpt[data-pk="shp2"] img.pk { content: url(a_lt_smarthub.webp); } html.ltw .frpt[data-pk="plug"] img.cp { content: url(a_lt_plug.webp); } html.ltw .frpt[data-pk="garage"] img.cp { content: url(a_lt_garage.webp); }
   /* (Keypad and Vivint App have their names drawn white into the picture: real words instead) */
   html:not(.med):not(.phone) .layer.lt .frpt:is([data-pk="keypad"], [data-pk="app"]) .pl { display: block; bottom: auto; top: 4.4%; }
   html:not(.med):not(.phone) .layer.lt .frpt:is([data-pk="keypad"], [data-pk="app"]) img.pk { clip-path: inset(12% 0 0 0); }
