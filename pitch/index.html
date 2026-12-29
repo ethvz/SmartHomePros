@@ -1193,14 +1193,19 @@ body,button,input{font-family:"Vivint Sans",'Vivint Sans',Helvetica,Arial,sans-s
 @property --xwL{syntax:'<length>';inherits:false;initial-value:0px}
 @property --xwR{syntax:'<length>';inherits:false;initial-value:0px}
 html.pp .xw-pick{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--xwL),#000 calc(100% - var(--xwR)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--xwL),#000 calc(100% - var(--xwR)),transparent 100%)}
-.xs[data-vis="1"] .xw-p.b:not(.on),.xw-p.b:not(.on){opacity:0!important;transform:translateX(40px) scale(.97)!important;pointer-events:none}
-.xw-why:not(.on){display:none}
-.xw-why.sw div{animation:fadeUp .5s var(--ease) backwards;animation-delay:calc(var(--j)*.07s)}
+/* another product: every box stays exactly where it is (Ethan 2026-12-29); only what is inside changes, with a short fade. The pairing
+   cards lie on each other: the chosen one paints the box, the others nothing at all */
+.xw-p.b:not(.on){background:transparent!important;pointer-events:none}.xw-p.b:not(.on)>*{opacity:0!important}
+.xw-p.b.sw>*,.xw-why.sw div>*,.xw-go.sw>*{animation:xwFade .28s ease backwards}
+@keyframes xwFade{from{opacity:0}}
+#stage#stage .xw-pick button:active,#stage#stage .xwa-b:active{transform:none!important;filter:brightness(1.3)}
+/* the View button is as wide as its longest name, so it never changes size either */
+.xw-go{justify-content:center}.xw-go .gl{display:grid;justify-items:center}.xw-go .gl>*{grid-area:1/1}.xw-go .gl i{visibility:hidden;font-style:normal}.xw-go .gl i::before{content:attr(data-t)}
+.xw-why:not(.on),.xw-go:not(.on){visibility:hidden;pointer-events:none}   /* (never display:none: coming back would play the page's rise again) */
 .xw-go{top:828px!important}
 /* landscape: five pairings (Doorbell) fit beside the headline */
 html.ipp .xw-pick:has(>button:nth-child(5)){gap:6px}html.ipp .xw-pick:has(>button:nth-child(5)) button{padding:0 12px 0 6px;gap:6px;font-size:15px}html.ipp .xw-pick:has(>button:nth-child(5)) img{width:38px;height:38px}
 html:not(.pp):not(.ipp) .xw-pick:has(>button:nth-child(5)){gap:8px}html:not(.pp):not(.ipp) .xw-pick:has(>button:nth-child(5)) button{padding:0 16px 0 8px;gap:8px;font-size:16px}
-.xw-go:not(.on){display:none!important}
 .xw-foot{position:absolute;left:72px;top:846px;display:flex;align-items:center;gap:12px;font-size:18px;color:#8e8e93;opacity:0;transition:opacity .5s .6s}
 .xs[data-vis="1"] .xw-foot{opacity:1}
 .xw-foot b{color:#fff;font-weight:500}
@@ -4746,7 +4751,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-xw]'); if
   sec.querySelectorAll('[data-xw]').forEach(x=>x.classList.toggle('on',x===b));
   sec.classList.toggle('xwa-on',i==='sa'); if(i==='sa'){ xwaFit(sec); return; }
   sec.querySelectorAll('.xw-p.b,.xw-why,.xw-go').forEach(x=>x.classList.toggle('on',x.dataset.i===i));
-  const w=sec.querySelector('.xw-why.on'); if(w){ w.classList.remove('sw'); void w.offsetWidth; w.classList.add('sw'); } });
+  sec.querySelectorAll('.xw-p.b,.xw-why,.xw-go').forEach(x=>x.classList.remove('sw')); void sec.offsetWidth; sec.querySelectorAll('.xw-p.b.on,.xw-why.on,.xw-go.on').forEach(x=>x.classList.add('sw')); });
 /* Works With > Smart Actions: the actions take the place of the two cards and their reasons (on a phone down to the View button too) */
 function xwaFit(sec){ const p=sec.querySelector('.xwa'), st=sec.querySelector('.xw-stage'), why=sec.querySelector('.xw-why.on'), go=sec.querySelector('.xw-go.on'); if(!p||!st.offsetHeight) return;
   const pp=document.documentElement.classList.contains('pp'), phl=!!sec.closest('#stage.phl'), low=e=>e&&e.offsetHeight?e.offsetTop+e.offsetHeight:0, n=p.children.length, y=st.offsetTop, w=st.offsetWidth, H=Math.max(low(st),low(why),pp||phl?low(go):0)-y, gap=w<700?8:10;
@@ -4772,7 +4777,7 @@ function xsHTML(k,t){
       L.map(([p],i)=>`<div class="xw-p b${i?'':' on'}" data-i="${i}" ${XGO(p)} style="cursor:pointer"><img src="${XIMG(p)}" alt=""><div class="nm"><small>Pairs with</small>${XNAME[p]}</div></div>`).join('')+`</div>`+
      L.map(([p,why],i)=>`<div class="xw-why${i?'':' on'}" data-i="${i}">`+why.map((w,j)=>`<div style="--d:${.55+j*.1}s;--j:${j}">${XCHK}<span>${w}</span></div>`).join('')+`</div>`).join('')+
      `<div class="xw-foot">${XI('<path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/>',20)}<span><b>One system. One app.</b> Every Vivint device works together.</span></div>`+
-     L.map(([p],i)=>`<button class="xw-go${i?'':' on'}" data-i="${i}" ${XGO(p)}>View ${XNAME[p]}${XI('<path d="M9 5l7 7-7 7"/>',20)}</button>`).join('')+
+     L.map(([p],i)=>`<button class="xw-go${i?'':' on'}" data-i="${i}" ${XGO(p)}><span class="gl"><span>View ${XNAME[p]}</span>${L.map(([q])=>`<i aria-hidden="true" data-t="View ${XNAME[q]}"></i>`).join('')}</span>${XI('<path d="M9 5l7 7-7 7"/>',20)}</button>`).join('')+
      (sa?`<div class="hla xwa">${sa.map(xaRow).join('')}</div><div class="xw-foot xwa-foot">${XI('<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',20)}<span>Tap any action to switch it. Build your own in the <b>Vivint app › Smart Actions</b>.</span></div>`:''); }
   if(t==='faq'){ const L=XFAQ[k]||[];
     return `<div class="xeb">FAQs</div><h2 class="xh">Questions,<br><span>answered.</span></h2>
@@ -8810,8 +8815,7 @@ setInterval(run,400);
 .xwa-on>.hla{opacity:1;visibility:visible;pointer-events:auto}
 .hla-r{appearance:none;display:flex;align-items:center;gap:22px;width:100%;min-height:var(--hr,112px);margin:0;padding:14px 26px;border:0;border-radius:20px;background:rgba(255,255,255,.045);color:#fff;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .25s}
 .hla-r:active{background:rgba(255,255,255,.1)}
-.xwa-on .hla-r{animation:hlaIn .5s cubic-bezier(.22,.9,.2,1) backwards;animation-delay:calc(var(--i)*60ms + 40ms)}
-@keyframes hlaIn{from{opacity:0;transform:translateY(16px)}}
+.xwa-on .hla-r{animation:xwFade .28s ease backwards}
 @media (prefers-reduced-motion:reduce){.xwa-on .hla-r{animation:none}}
 .hla-r>svg{flex:none;width:30px;height:30px;color:var(--vg);transition:color .3s}
 .hla-r>span{flex:1 1 0;min-width:0}.hla-r>span.t{flex:1.25 1 0}
@@ -8825,7 +8829,7 @@ setInterval(run,400);
 @media (hover:hover) and (pointer:fine){.hla-r:hover{background:rgba(255,255,255,.1)}}
 /* the button: brand green and squarer, with no product picture, so it never reads as one more product */
 .xwa-b{position:absolute;z-index:3;right:72px;top:84px;height:58px;display:flex;align-items:center;gap:10px;padding:0 22px 0 18px;border:0;border-radius:16px;background:var(--vg);color:#04120e;font-size:19px;font-weight:700;white-space:nowrap;cursor:pointer;opacity:0;transform:translateY(12px);transition:opacity .45s ease .25s,transform .6s cubic-bezier(.22,.9,.2,1) .25s,background .25s}
-.xs[data-vis="1"] .xwa-b{opacity:1;transform:none}.xs[data-vis="1"] .xwa-b:active{transform:scale(.96);transition-delay:0s}
+.xs[data-vis="1"] .xwa-b{opacity:1;transform:none}
 .xwa-b.on{background:rgb(223,255,26)}
 .xwa-b svg{flex:none}
 html.ipp #stage .xwa-b{right:var(--ipR,40px);top:calc(var(--ipTop,90px) + 116px)}
