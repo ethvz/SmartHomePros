@@ -51,7 +51,8 @@ html.sz #ocHist .fcol .hd{font-size:calc(11.3*var(--q))!important;line-height:1.
 html.sz #ocHist .hgrid .rl{font-size:calc(12*var(--q))!important}
 html.sz #ocHist :is(.dbhfn,.fnote){font-size:calc(11.1*var(--q))!important;line-height:1.4!important}
 html.sz #ocHist .cpill{font-size:calc(11.6*var(--q))!important;height:calc(40*var(--q))!important;width:100%!important}
-html.sz #ocHist .htog{width:var(--tw,calc(150*var(--q)))!important}
+html.sz #ocHist .htog{width:calc(140*var(--q))!important;flex:none!important}
+html.sz.ipp #ocHist .htog{width:calc(122*var(--q))!important}
 html.ipp.sz.shp-duo-in #ocHist .hgrid{grid-template-columns:repeat(4,1fr)!important}
 html.ipp.sz.shp-duo-in #ocHist .hgrid>div:not([class]){display:none}
 html.ipp.sz.shp-duo-in #ocHist .hgrid .rl{grid-column:1/-1;margin:8px 0 -6px 4px;color:rgba(255,255,255,.66)}
@@ -107,3 +108,13 @@ html.sz.pp #ocScroll .xf-list{bottom:calc(var(--pf) + 12px + 48*var(--g))!import
 #stage.phl #ocScroll .xw-go{top:calc(56px + 76*var(--g) + 30px + var(--phS))!important}
 #stage.phl #ocScroll .xw-why div{height:var(--phW)!important}
 #stage.phl #ocScroll .xw-foot{top:calc(258px + 3*var(--phW) + 30px)!important}
+/* Compare, one brand: the reasons, their words and the names on the clips read at 11 px and up (cmxFit picks the step that fits) */
+html.sz #stage .cmx-l{font-size:calc(11*var(--q))!important;height:calc(24*var(--q));padding:0 calc(9*var(--q));letter-spacing:.06em}
+html.sz:not(.pp) #stage:not(.phl) #ocArlo .cmx-win,html.sz #stage.phl #ocArlo .cmx-win{--rh:calc(38*var(--q));--rf:calc(12.6*var(--q));--rg:calc(5*var(--q));--hf:calc(16*var(--q));--bf:calc(12.6*var(--q));--bg:calc(6*var(--q))}
+html.sz:not(.pp) #stage:not(.phl) #ocArlo .cmx-win[data-d="1"],html.sz #stage.phl #ocArlo .cmx-win[data-d="1"]{--rh:calc(35*var(--q));--rf:calc(12*var(--q))}
+html.sz:not(.pp) #stage:not(.phl) #ocArlo .cmx-win[data-d="2"],html.sz #stage.phl #ocArlo .cmx-win[data-d="2"]{--rh:calc(32*var(--q));--rf:calc(11.6*var(--q));--hf:calc(14*var(--q));--bf:calc(12*var(--q))}
+html.sz:not(.pp) #stage:not(.phl) #ocArlo .cmx-win[data-d="3"],html.sz #stage.phl #ocArlo .cmx-win[data-d="3"]{--rh:calc(29*var(--q));--rf:calc(11.2*var(--q));--rg:calc(4*var(--q));--hf:calc(13*var(--q));--bf:calc(11.4*var(--q));--bg:calc(4*var(--q))}
+html.sz.pp #ocArlo .cmx-win{--rf:max(16px,11.3*var(--g))}
+html.sz #stage #ocArlo .cmx-fb{font-size:max(15px,11.2*var(--q))!important}
+html.sz #stage #ocArlo .cmx-fb b{font-size:max(13px,11*var(--q))!important}
+#stage.phl #ocArlo .dbback{font-size:max(17px,11.2*var(--q))!important}

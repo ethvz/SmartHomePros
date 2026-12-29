@@ -36,7 +36,7 @@ html.lt.shpn-hasrail:not(.shpn-railon) body>.shpn-rtg{color:var(--li)!important;
 html.lt.shpn-hasrail:not(.shpn-railon) body>.shpn-rmn:not(.shpn-mb){color:var(--li)}
 /* home tiles */
 html.lt :is(#allTiles,.hcat,#flipLayer) .ht{background:none!important;box-shadow:none!important}
-html.lt :is(#allTiles,.hcat,#flipLayer) .ht .cl,html.lt #allTiles .ht[data-k=shp2]::after,html.lt .ht>.ppcl{color:var(--lq)!important}
+html.lt :is(#allTiles,.hcat,#flipLayer) .ht .cl,html.lt #allTiles .ht[data-k=shp2]::after,html.lt .ht>.ppcl{color:#414148!important}   /* (a step darker: the products' shadows reach under the names) */
 html.lt :is(#allTiles,.hcat,#flipLayer) .ht .lg{background:linear-gradient(180deg,#ECECF0,#E2E2E7)!important;box-shadow:none!important}
 /* (the Keypad and App artwork has its name drawn in white: the whole cut-out and a live name instead, as on iPhones) */
 html.lt:not(.pp) #stage #allTiles .ht:is([data-k=keypad],[data-k=app])>:is(img.ppalt,.cl.ppalt){display:block!important}
@@ -154,3 +154,5 @@ html.lt #stage #p-ocp .ocm.ltc #ocmCard>img[data-im="ocm/rain"]{-webkit-mask-ima
 html.lt #p-ocp .xw-p img{scale:.9;transform-origin:50% 10%}
 html.lt.sz #stage.phl:has(#p-ocp.on .ocm.ltc[data-vis="1"]) #bar:not(.home)::after{display:none!important}
 html.lt #stage.phl #ocScroll .ocm.bleed #ocmCard>img.bleedim:not(#hlz0){width:42%!important}
+html.lt #p-ocp .dbback{background:var(--lb)!important;color:var(--li)!important;box-shadow:none!important}
+html.lt #p-ocp .dbback svg{stroke:var(--li)}
