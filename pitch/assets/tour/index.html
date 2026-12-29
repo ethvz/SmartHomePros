@@ -1148,7 +1148,7 @@ TXC.viola = canvasTex(512, 512, (g,w,h) => {
     const e = d2 - d1;                                                                              // 0 on a border
     const n1 = .5 + .5*Math.sin(sx(2)*x + sx(3)*y + P[6]), n2 = .5 + .5*Math.sin(sx(5)*x - sx(4)*y + P[7]), n3 = .5 + .5*Math.sin(sx(9)*x + sx(8)*y + P[1]);
     const bw = 1.2 + 15*Math.pow(n1*.6 + n2*.4, 2.3) + 3*n3;                                        // the band's half width here
-    const band = 1 - Math.min(1, Math.max(0, (e - bw*.55)/(bw*.45 + .8)));                           // 1 in the matrix, 0 in the piece
+    const band = 1 - Math.min(1, Math.max(0, (e - bw*.55 + .8)/(bw*.45 + 3.2)));                           // 1 in the matrix, 0 in the piece
     const halo = Math.max(0, 1 - Math.abs(e - bw*1.15)/(bw*.5 + 3))*.34;                             // rusty-gold stain at the edge
     const cl = .5 + .5*Math.sin(sx(4)*x + sx(2)*y + c1.a), tone = 232 + c1.t*14;                     // per-piece tone + clouding
     let r = tone + 6 - cl*10, gg = tone - cl*13, bb = tone - 6 - cl*6;
@@ -1282,7 +1282,7 @@ function model(name, {pos, rotY=0, scale=1, fit=null, shadow=true, tweak=null}){
 /* the car's paint looked dented beside every door gap: when the model was slimmed down, the tiny faces folded into the gaps bent the
    shading of the big panels next to them. Work the normals out again: every corner takes the faces that meet there, weighted by
    their size, and leaves out the ones that turn away sharply (so the creases stay crisp). Once per geometry. */
-const fixPanels = g => { if(g.userData.panels) return; g.userData.panels = true; const P = g.attributes.position, I = g.index; if(!P || !I || !g.attributes.normal) return;
+const fixPanels = g => { if(g.userData.panels) return; g.userData.panels = true; const P = g.attributes.position; if(!P || !g.attributes.normal) return; const I = g.index || {count:P.count, getX:i => i};
   const n = P.count, T = I.count/3, F = new Float32Array(T*3), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), at = new Map(), id = new Int32Array(n), list = [], own = new Float32Array(n*3);
   g.computeBoundingSphere(); const q = 2e4/(g.boundingSphere.radius || 1);
   for(let i = 0; i < n; i++){ const k = Math.round(P.getX(i)*q) + ',' + Math.round(P.getY(i)*q) + ',' + Math.round(P.getZ(i)*q); let j = at.get(k); if(j === undefined){ j = list.length; at.set(k, j); list.push([]); } id[i] = j; }
@@ -2028,7 +2028,7 @@ MODELS.app = () => { const g = G(), W = .0776, Hh = .163, D = .0083, R = .0125, 
   add(body, rslab(W-.0007, Hh-.0007, .0009, R-.0004, .0004, PM.gloss), 0, 0, D-.0002);  // front glass
   const sw = .0716, sh = sw*956/440, sr = sw*55/440, s = rrShape(sw, sh, sr), sg = new THREE.ShapeGeometry(s, 12), uv = sg.attributes.uv, ps = sg.attributes.position;
   for(let i=0;i<uv.count;i++) uv.setXY(i, ps.getX(i)/sw + .5, ps.getY(i)/sh + .5);
-  const c = document.createElement('canvas'); c.width = 220; c.height = 478; const x = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const c = document.createElement('canvas'); c.width = 374; c.height = 812; const x = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, maxAniso); x.scale(1.7, 812/478);
   const draw = () => { const F = '"Vivint Sans",-apple-system,Helvetica,Arial,sans-serif', gr = x.createLinearGradient(0, 0, 0, 478);
     gr.addColorStop(0, '#0d2a24'); gr.addColorStop(.55, '#06120f'); gr.addColorStop(1, '#020404'); x.fillStyle = gr; x.fillRect(0, 0, 220, 478);
     x.fillStyle = '#000'; x.beginPath(); x.roundRect(78, 6, 64, 19, 9.5); x.fill();                                   // dynamic island
@@ -2044,8 +2044,14 @@ MODELS.app = () => { const g = G(), W = .0776, Hh = .163, D = .0083, R = .0125, 
   const scr = add(body, new THREE.Mesh(sg, new THREE.MeshBasicMaterial({map:t, toneMapped:false})), 0, 0, D+.0003); scr.userData.noRS = true;
   for(const [y, h, side] of [[.034, .012, -1], [.017, .017, -1], [-.004, .017, -1], [.016, .026, 1], [-.03, .016, 1]])   // action / volume / side / camera control
     add(body, rslab(.0016, h, .0035, .0008, .0005, ti), side*(W/2+.0004), y, D/2);
+  // antenna lines across the frame, and the bottom edge: charging port, speaker and microphone holes
+  const line = phys(0x6c6d6f, {r:.6}), hole = phys(0x050506, {r:.7}), bx = (w, h, d, m, px, py, pz) => add(body, new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), px, py, pz);
+  for(const q of [-1, 1]) for(const e of [-1, 1]){ bx(.0003, .0009, D - .0026, line, q*W/2, e*(Hh/2 - .0165), D/2 - .0002); bx(.0009, .0003, D - .0026, line, q*(W/2 - .0165), e*Hh/2, D/2 - .0002); }
+  { const u = add(body, rslab(.0089, .0031, .0006, .00155, .0001, phys(0x8a8b8d, {r:.3, m:.8})), 0, -Hh/2 + .0002, D/2); u.rotation.x = Math.PI/2; const v = add(body, rslab(.0082, .0024, .0008, .0012, .0001, hole), 0, -Hh/2 + .00015, D/2); v.rotation.x = Math.PI/2; }
+  for(const q of [-1, 1]) for(let i = 0; i < 5; i++) add(body, cyl(.00075, .0005, hole, 14), q*(.0105 + i*.0026), -Hh/2 - .00001, D/2);
   add(body, rslab(.04, .042, .0018, .011, .0007, phys(0x3b3c3e,{r:.2, m:.6, x:{clearcoat:1}})), -W/2+.0235, Hh/2-.0235, -.0006);   // camera plateau (back)
   for(const [cx, cy] of [[-.0095, .0095], [-.0095, -.0095], [.0095, 0]]) add(body, cyl(.0072, .0016, PM.gloss, 28), -W/2+.0235+cx, Hh/2-.0235+cy, -.0018).rotation.x = Math.PI/2;
+  body.children.forEach(o => { if(o.isMesh && o.geometry.type === 'ExtrudeGeometry') fixPanels(o.geometry); });      // round corners, not facets
   body.rotation.x = -Math.PI/2 + .019; body.position.y = .0016;   // face up, top toward -z; it rests on the plateau at the top end
   g.add(body); g.userData.screen = { obj:body, w:sw, h:sh, z:D+.00032 };
   return g; };
@@ -2063,7 +2069,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 111;
+const TOURV = 112;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
@@ -3091,7 +3097,7 @@ Promise.all(MODEL_P).then(() => {
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 6, 64, 64, 64);
   gr.addColorStop(0, 'rgba(0,0,0,.62)'); gr.addColorStop(.45, 'rgba(0,0,0,.3)'); gr.addColorStop(.78, 'rgba(0,0,0,.08)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
   const tex = new THREE.CanvasTexture(c), geo = new THREE.PlaneGeometry(1, 1), box = new THREE.Box3(), sz = new THREE.Vector3(), ce = new THREE.Vector3();
-  for(const p of PRODUCTS){ if(!p.model || ['lock', 'motion', 'window', 'app', 'ysign'].includes(p.k)) continue;
+  for(const p of PRODUCTS){ if(!p.model || ['lock', 'motion', 'window', 'ysign'].includes(p.k)) continue;
     p.model.updateMatrixWorld(true); box.setFromObject(p.model); if(box.isEmpty()) continue; box.getSize(sz); box.getCenter(ce);
     const up = !!(p.flat || p.stand), m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({map:tex, transparent:true, depthWrite:false, opacity:up ? .5 : .5, toneMapped:false, polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-3}));
     if(up){ m.position.set(ce.x, box.min.y + .0025, ce.z); m.rotation.x = -Math.PI/2; m.scale.set(sz.x*1.5 + .02, sz.z*1.5 + .02, 1); }
