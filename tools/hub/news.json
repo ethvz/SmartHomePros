@@ -2,6 +2,41 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "a53553a064b1",
+   "d": "2026-12-28",
+   "p": "package",
+   "t": "1 more change to send",
+   "s": "Fast Recruit Products: pictures match Fast Pitch's size."
+  },
+  {
+   "k": "2969e48a683b",
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "1 change published, now v12.28.8",
+   "s": "Fast Recruit Products: pictures match Fast Pitch's size."
+  },
+  {
+   "k": "595a4c5918c9",
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "2 changes done, not published",
+   "s": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage; Fast Pitch section menu: even spacing and new icons (preview)."
+  },
+  {
+   "k": "df6ade0d00af",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "2 changes added to Not published",
+   "s": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage; Fast Pitch section menu: even spacing and new icons (preview)."
+  },
+  {
+   "k": "a53238b854ca",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "The GitHub link is now v12.28.8",
+   "s": "The version here moved with it."
+  },
+  {
    "k": "da9a74da012b",
    "d": "2026-12-28",
    "p": "demo",
@@ -436,22 +471,6 @@
    "at": "el=#zoom"
   },
   {
-   "k": "5660db6ebf99",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "Put the devices where you like",
-   "s": "Side by side with different screens, drag one by its title or frame. Drop it on another to swap them. Align puts them back in a row.",
-   "at": "cmp=s;el=.tt"
-  },
-  {
-   "k": "ebb6747530f5",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "A word on every button",
-   "s": "Flag, Rotate, Open, Lists, Full screen and the others say what they do.",
-   "at": "el=.rt"
-  },
-  {
    "k": "63e5a9d7c143",
    "d": "2026-12-28",
    "p": "tasks",
@@ -604,7 +623,7 @@
  ],
  "state": {
   "sent": 6,
-  "live": "12.28.7",
+  "live": "12.28.8",
   "given": "95299c31",
   "shown": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -613,10 +632,9 @@
    "87521747": "3D Home: thin back layer on both outdoor cameras, head's lower back corner and Spotlight glass corners measured off the photos; Smart Lock details",
    "ee9faace": "3D Home: true colours on the thermostat, plug, fire sensor, keyfob, pendant, motion, glass break, chime, keypad and lock; pendant width and motion window edge from the photos",
    "e12236ec": "3D Home: independent check's fixes: plug outlet and seams, fuller corners and bolder logos on the key fob and pendant, thermostat edge, glass break button, keypad emergency buttons, lock inside",
-   "efdf8f2c": "Highlights: the Indoor Camera's phone sits where the Outdoor Camera's does, and the page never stays scrolled sideways",
-   "5b95516a": "Highlights: on a sideways iPhone the Indoor Camera's phone sits at the Outdoor Camera's height too",
-   "487": "Fast Recruit Products: pictures match Fast Pitch's size",
-   "489": "Side menu on a computer: no blink going to the Dashboard"
+   "7f43adbd": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage",
+   "489": "Side menu on a computer: no blink going to the Dashboard",
+   "490": "Fast Pitch section menu: even spacing and new icons (preview)"
   },
   "waiting": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -625,17 +643,17 @@
    "87521747": "3D Home: thin back layer on both outdoor cameras, head's lower back corner and Spotlight glass corners measured off the photos; Smart Lock details",
    "ee9faace": "3D Home: true colours on the thermostat, plug, fire sensor, keyfob, pendant, motion, glass break, chime, keypad and lock; pendant width and motion window edge from the photos",
    "e12236ec": "3D Home: independent check's fixes: plug outlet and seams, fuller corners and bolder logos on the key fob and pendant, thermostat edge, glass break button, keypad emergency buttons, lock inside",
-   "efdf8f2c": "Highlights: the Indoor Camera's phone sits where the Outdoor Camera's does, and the page never stays scrolled sideways",
-   "5b95516a": "Highlights: on a sideways iPhone the Indoor Camera's phone sits at the Outdoor Camera's height too",
+   "7f43adbd": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage",
    "154": "Screenshot tool: side bar on/off, Duo, layout check",
    "266": "Design system: DESIGN.md",
    "296": "Side bar: half of the next button peeks out when the app list scrolls",
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
    "480": "SHP Design Hub: build tools and artifact sync",
-   "487": "Fast Recruit Products: pictures match Fast Pitch's size",
-   "489": "Side menu on a computer: no blink going to the Dashboard"
+   "489": "Side menu on a computer: no blink going to the Dashboard",
+   "490": "Fast Pitch section menu: even spacing and new icons (preview)"
   },
   "since": [
+   "2739b7a8",
    "c5d9c56d",
    "57acecfd",
    "2e06ebb6",
