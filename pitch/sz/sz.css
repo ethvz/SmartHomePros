@@ -54,6 +54,10 @@ html.ipp.shpn-hasrail.shpn-pitch:not(.shpn-railon) #stage.lnav #bar:not(.home) #
 html.ipp #stage .page.pt-out{--bF:var(--ippFoot,84px);--ipB:var(--ippFoot,84px);--isB:var(--ippFoot,84px);--ipBot:var(--ippFoot,84px)}
 /* the arrow has its own row now: what each page kept clear for it goes back to the page */
 html.ipp #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){margin-bottom:0!important}
+html.ipp #stage #screen #prScroll .icm #icmPhone{bottom:calc(var(--ipBot) + var(--icO,420px))!important}   /* the same spot as the Outdoor Camera's phone, the camera above it clear of the words */
+html.ipp #stage #screen #prScroll .icm #icmCard{height:calc(var(--H) - var(--ipTop) - var(--ipBot) - var(--icO,420px) - 304px)!important}
+html.sz.shp-duo-in.ipp #stage #screen #prScroll .icm{--icO:422px}
+html.sz.shp-duo-in.ipp #stage #screen #prScroll .icm .dbm-list{--hlf:max(17px,11.5*var(--g));--hlh:calc(44.5*var(--g));--hli:calc(17*var(--g));--hlig:calc(4*var(--g))}
 html.ipp #stage :is(#ocScroll,#dbScroll) .hg-dots{bottom:calc(var(--bF) + 20px)!important}
 html.ipp #stage .nxa.ov{display:block}   /* (nothing else stands on that row) */
 
@@ -148,7 +152,7 @@ html.sz:not(.pp):not(.ipp) #stage:not(.phl) #ocHeroHot .fsp.htog~.fsp.htog{left:
 html.sz #ocHeroHot .aiorb .ait{font-size:max(19px,11*var(--g))!important}
 /* Outdoor Camera, Highlights */
 html.sz #stage #ocScroll :is(.dbm-list,#thfL){--hlf:max(17px,11.5*var(--g))}
-html.sz.shp-duo-in.ipp #stage #ocScroll :is(.dbm-list,#thfL){--hlh:calc(50*var(--g));--hli:calc(17*var(--g));--hlig:calc(4*var(--g))}
+html.sz.shp-duo-in.ipp #stage #ocScroll :is(.dbm-list,#thfL){--hlh:calc(44.5*var(--g));--hli:calc(17*var(--g));--hlig:calc(4*var(--g))}
 html.sz #stage #ocScroll .ocm .dbm-h small{font-size:max(15px,13*var(--g))!important}
 html.sz #stage #ocScroll .dbm>.ocm-cap span{font-size:max(15px,11.5*var(--g))!important;line-height:1.25!important}
 html.sz.pp #stage #ocScroll>.dbm>.dbm-cap span{font-size:max(15px,11.05*var(--g))!important;line-height:1.2!important;letter-spacing:-.01em}
@@ -158,7 +162,7 @@ html.sz.ipp #stage #ocScroll>.dbm .dbm-cap>div{flex:1 1 0!important;max-width:no
 html.sz.ipp #stage #ocScroll>.dbm .dbm-cap em{flex:0 1 24%!important}
 html.sz #stage #ocmPhone .hlz::after{content:"";position:absolute;inset:50%!important;width:calc(56*var(--g))!important;height:calc(56*var(--g))!important;translate:-50% -50%}
 /* (iPhone on its side: three rows clear of the menus) */
-#stage.phl #ocScroll :is(.dbm-list,#thfL){--hlf:calc(11.2*var(--g))!important;--hlh:calc(50*var(--g));--hli:calc(15*var(--g));--hlig:calc(3*var(--g))}
+#stage.phl #ocScroll :is(.dbm-list,#thfL){--hlf:calc(11.2*var(--g))!important;--hlh:calc(44.5*var(--g));--hli:calc(15*var(--g));--hlig:calc(3*var(--g))}
 #stage.phl #ocScroll :is(.dbm-list,#thfL) button{padding:3px 5px!important;line-height:1.1!important}
 #stage.phl #ocScroll :is(.dbm-list,#thfL){margin-top:calc(-16*var(--g))!important}
 #stage.phl #ocScroll .dbm-list button span{letter-spacing:-.02em!important;line-height:1.1!important}
@@ -185,3 +189,5 @@ html.wide #stage.lnav #p-ocp:not(.pt-out) .lpage,html.wide #p-ocp.pt-lnav .lpage
 html.sz.shp-duo-in:not(.ipp):not(.pp) #stage.tallH #ocScroll :is(.dbm-list,#thfL){--hlf:max(17px,12.15*var(--g))}
 html.sz.shp-duo-in:not(.ipp):not(.pp) #stage.tallH #ocScroll .ocm-cap em{font-size:max(13px,12.3*var(--g))!important}
 html.sz.shp-duo-in:not(.ipp):not(.pp) #stage.tallH #ocScroll .dbm>.ocm-cap span{font-size:max(15px,12.15*var(--g))!important}
+html.sz.shp-duo-in:not(.ipp):not(.pp) #stage.tallH #ocScroll .ocm .dbm-h small{font-size:max(15px,11.75*var(--g))!important;line-height:1.22!important}   /* (the longest line under a headline stays clear of the tiles) */
+html.sz.shp-duo-in.ipp #stage #screen #prScroll .icm .dbm-h small{max-width:calc(126*var(--g))!important;display:block}   /* the Indoor Camera's line stands left of the camera */
