@@ -1806,10 +1806,10 @@
      Measured without their shrink or fade, so the tile does not follow them up and down) */
   function footRoom() {
     if (innerWidth >= 1000 && innerHeight >= 600) return 0;
-    var top = innerHeight, bar = function (e, need) { if (!e || !e.offsetWidth || getComputedStyle(e).visibility === 'hidden') return; var r = e.getBoundingClientRect(); if (r.width < 40 || r.height > 140 || r.height < 24 || r.bottom < need || r.top < innerHeight / 2) return; top = Math.min(top, r.top); };
+    var top = innerHeight, bar = function (e, need) { if (!e || !e.offsetWidth || getComputedStyle(e).visibility === 'hidden') return; var r = e.getBoundingClientRect(); if (r.width < 28 || r.height > 140 || r.height < 16 || r.bottom < need || r.top < innerHeight / 2) return; top = Math.min(top, r.top); };
     if (APP === 'home') { if (H.classList.contains('shp-ft')) bar(document.querySelector('.hfoot'), innerHeight - 90); }
     else if (APP === 'recruit') { bar(document.querySelector('#pfoot.on'), innerHeight - 90); if (top === innerHeight) bar(document.querySelector('.pgflow'), innerHeight - 90); }
-    else { var b = document.getElementById('barRight'); if (b && b.offsetWidth > b.offsetHeight) bar(b, innerHeight - 90); if (top < innerHeight) { var t0 = top - 24; ['prodBtn', 'fpTools', 'nextBtn'].forEach(function (i) { bar(document.getElementById(i), t0); }); } }
+    else { var b = document.getElementById('barRight'); if (b && b.offsetWidth > b.offsetHeight) bar(b, innerHeight - 90); if (top < innerHeight) { var t0 = top - 24; document.querySelectorAll('#prodBtn, #fpTools.on button, .page.on .nxa').forEach(function (e) { bar(e, t0); }); } }
     return top < innerHeight ? innerHeight - top + 8 : 0;
   }
   function pillBox() {
