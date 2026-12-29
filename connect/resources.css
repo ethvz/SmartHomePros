@@ -10,7 +10,8 @@ html.shpn-railon .rsx { --rl: calc(var(--shpn-rx, 0px) + var(--pad)); }
 .rsx .x { width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; cursor: pointer; }
 .rsx .rs-ed[hidden] + .x { margin-left: auto; }
 .rsx .x svg { width: 14px; height: 14px; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; fill: none; }
-.rsx .rs-ed { margin-left: auto; height: 40px; padding: 0 16px 0 13px; border: 0; border-radius: 20px; display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 15px; font-weight: 700; color: #fff; background: rgba(255,255,255,.1); cursor: pointer; transition: transform .15s var(--ease), background .2s; }
+.rsx .rs-ed { position: relative; margin-left: auto; height: 40px; padding: 0 16px 0 13px; border: 0; border-radius: 20px; display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 15px; font-weight: 700; color: #fff; background: rgba(255,255,255,.1); cursor: pointer; transition: transform .15s var(--ease), background .2s; }
+.rsx .rs-ed::after { content: ''; position: absolute; inset: -4px 0; }
 .rsx .rs-ed svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .rsx .rs-ed.on { color: #04241e; background: rgb(var(--g)); }
 .rsx .rs-ed:active { transform: scale(.95); }
@@ -63,7 +64,7 @@ html.shpn-railon .rsx .rs-in { max-width: calc(1180px + var(--shpn-rx, 0px)); }
 .rsx .rs-chip svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .rsx a.rs-chip:active { transform: scale(.95); }
 .rsx .rs-chip.soon { padding: 0 16px; color: rgba(255,255,255,.6); background: rgba(255,255,255,.08); }
-html.lt .rsx .rs-chip.soon { color: rgba(14,18,22,.55); background: rgba(14,18,22,.06); }
+html.lt .rsx .rs-chip.soon { color: rgba(14,18,22,.6); background: rgba(14,18,22,.06); }
 
 /* App Downloads: cards */
 .rsx .rs-apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(180px, 22vw, 240px), 1fr)); gap: clamp(12px, 1.8vmin, 18px); }
@@ -200,7 +201,7 @@ html.lt .rsx .rs-tabs button[aria-current="true"] { color: #0b1a16; background: 
 html.lt .rsx :is(.rs-j, .rs-app .in, .rs-doc .in, .rs-blk, .rs-pp) { color: rgb(14,18,22); }
 html.lt .rsx .rs-j { background: radial-gradient(120% 90% at 0% 0%, rgba(var(--c), .3), rgba(var(--c), 0) 60%), rgba(14,18,22,.045); }
 html.lt .rsx :is(.rs-app .in, .rs-doc .in, .rs-blk, .rs-pp) { background: rgba(14,18,22,.045); }
-html.lt .rsx :is(.rs-j small, .rs-sh p, .rs-doc small, .rs-pp small, .rs-empty > span, .rs-none) { color: rgba(14,18,22,.55); }
+html.lt .rsx :is(.rs-j small, .rs-sh p, .rs-doc small, .rs-pp small, .rs-empty > span, .rs-none) { color: rgba(14,18,22,.6); }
 html.lt .rsx .rs-blk .rs-wd { color: rgba(14,18,22,.85); }
 html.lt .rsx .rs-blk h4 { background-image: linear-gradient(rgba(14,18,22,.12), rgba(14,18,22,.12)); color: rgb(14,18,22); }
 html.lt .rsx .rs-sh .ic svg, html.lt .rsx .rs-note .ni { stroke: rgb(14,18,22); }
@@ -246,7 +247,7 @@ html.lt .rs-wj { color: rgb(14,18,22); background: rgba(14,18,22,.045); }
 html.lt .rs-wj .ic { background: rgba(var(--c), .28); }
 html.lt .rs-wj .ic svg { stroke: rgb(14,18,22); }
 html.lt .rs-wf[data-sz="s"] .rs-wj .ic { background: none; }
-html.lt .rs-wj small { color: rgba(14,18,22,.55); } html.lt .rs-wj .cv { stroke: rgba(14,18,22,.45); }
+html.lt .rs-wj small { color: rgba(14,18,22,.6); } html.lt .rs-wj .cv { stroke: rgba(14,18,22,.45); }
 @container (max-width: 420px) { .rs-wb { gap: 6px; } .rs-wj { padding: 8px 0; } .rs-wj b { font-size: 11px; letter-spacing: -.01em; max-width: none; overflow: visible; text-overflow: clip; } }
 @container (max-width: 420px) { .rs-wf[data-sz="m"] .rs-wb { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); } .rs-wf[data-sz="m"] .rs-wj { padding: 8px 4px; } }   /* ("Compliance" is wider than a fifth of a narrow widget: its tile takes the room it needs, the others share the rest) */
 @container (max-width: 300px) { .rs-wf[data-sz="m"] .rs-wb { gap: 5px; } .rs-wf[data-sz="m"] .rs-wj b { display: none; } .rs-wf[data-sz="m"] .rs-wj .ic { width: 34px; height: 34px; } }
