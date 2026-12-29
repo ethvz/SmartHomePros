@@ -145,7 +145,7 @@ export default H => {
     q.lineTo(-h, -h+e); q.bezierCurveTo(-h, -h+a, -h+a, -h, -h+e, -h); q.lineTo(h-e, -h); q.bezierCurveTo(h-a, -h, h, -h+a, h, -h+e); q.closePath(); return q; };
   const rings = []; let split = 0;
   const R_ = (z, hw, r) => ({z, hw, yT: hw, yB: -hw, r});
-  rings.push(R_(-3, 37.3, 13.8), R_(-3, 37.3, 13.8), R_(-.02, 37.5, 14), R_(-.02, 37.5, 14), R_(0, 37.6, 14.1), R_(0, 39.3, 14.6));   // recess floor, lip, front flat
+  rings.push(R_(-3, 37.4, 12.3), R_(-3, 37.4, 12.3), R_(-.02, 37.5, 12.4), R_(-.02, 37.5, 12.4), R_(0, 37.6, 12.5), R_(0, 39.3, 14.2));   // recess floor, lip, front flat
   for(let i=1;i<=9;i++){ const a = i/9*Math.PI/2; rings.push(R_(-2.7 + 2.7*Math.cos(a), 39.3 + 2.7*Math.sin(a), 14.6 + 2.4*Math.sin(a))); }  // R2.7 front edge, off the side render
   rings.push(sec(-2.75)); split = rings.length - 1;                                                 // flush black/white colour split
   const zs = new Set(); for(let z=-3.5; z>-24; z-=1.6) zs.add(+z.toFixed(3)); for(let z=-24; z>Zb; z-=.4) zs.add(+z.toFixed(3)); for(let i=0;i<26;i++) zs.add(+(Zb + .8*Math.pow(.76, i)).toFixed(4));   // fine rows where the corner turns into the back
@@ -168,15 +168,15 @@ export default H => {
 
 
   const LYc = -14.1, SYc = -28.7;                            // lens and light-sensor heights, off the front render
-  // light ring (flush, 75 -> 70, R10/R7, hairline gaps) and the front glass (70 x 70 R7, holes for the lens and the light sensor)
+  // light ring (flush, 74.6 -> 69.5, hairline gaps, its corners parallel to the frame's: about R12.7 / R10.3 inside the frame's R17) and the front glass (its corners the ring's inner ones, holes for the lens and the light sensor)
   // measured off the official front render: 2.5 mm wide, a true red with soft warmer patches where the light sources sit
   { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = '#ff0022'; x.fillRect(0, 0, 64, 64);
     for (const [u, v] of [[14, 2], [44, 2], [2, 16], [2, 44], [62, 14], [62, 40], [20, 62], [46, 62]]) { const q = x.createRadialGradient(u, v, 0, u, v, 13); q.addColorStop(0, 'rgba(255,58,40,1)'); q.addColorStop(1, 'rgba(255,58,40,0)'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); }
     const rt = new THREE.CanvasTexture(cv); rt.colorSpace = THREE.SRGBColorSpace; rt.repeat.set(1/75, 1/75); rt.offset.set(.5, .5);
     const ringM = new THREE.MeshStandardMaterial({ color: 0x0c0c0d, roughness: .35, emissive: 0xffffff, emissiveMap: rt, emissiveIntensity: 1, envMapIntensity: .06, toneMapped: false });
-    const s = soft(74.6, 27, 4.69); s.holes.push(soft(69.5, 24.5, 3.95));
+    const s = soft(74.6, 18.5, 3.7); s.holes.push(soft(69.5, 18.5, 3));
     add(head, ext(s, 1.2, .12, ringM), 0, 0, -1.3).userData.ring = true;   // demo.js: dark while deter is on, blinks on a detection
-    const gs = soft(69.2, 24.4, 3.95), lh = new THREE.Path(); lh.absarc(0, LYc, 9.84, 0, Math.PI*2, true); gs.holes.push(lh);
+    const gs = soft(69.2, 18.4, 3), lh = new THREE.Path(); lh.absarc(0, LYc, 9.84, 0, Math.PI*2, true); gs.holes.push(lh);
     const sh = new THREE.Path(); sh.absarc(0, SYc, 1.7, 0, Math.PI*2, true); gs.holes.push(sh);
     add(head, ext(gs, 1.2, .15, glassK), 0, 0, -1.2); }
   // lens: satin barrel flush to +0.3 with a soft chamfer inward, blue-black glass recessed ~2 mm with a concentric inner ring
