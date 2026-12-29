@@ -149,11 +149,11 @@ html.sz.shp-duo-in.ipp #stage #ocScroll :is(.dbm-list,#thfL){--hlh:calc(50*var(-
 html.sz #stage #ocScroll .ocm .dbm-h small{font-size:max(15px,13*var(--g))!important}
 html.sz #stage #ocScroll .dbm>.ocm-cap span{font-size:max(15px,11.5*var(--g))!important;line-height:1.25!important}
 html.sz.pp #stage #ocScroll>.dbm>.dbm-cap span{font-size:max(15px,11.05*var(--g))!important;line-height:1.2!important;letter-spacing:-.01em}
-html.sz #stage #ocScroll .ocm-cap em{font-size:max(13px,11*var(--g))!important}
+html.sz #stage #ocScroll .ocm-cap em{font-size:max(13px,11.7*var(--g))!important}
 html.sz.ipp #stage #ocScroll>.dbm .dbm-cap{left:74px!important;right:56px!important;max-width:none!important}
 html.sz.ipp #stage #ocScroll>.dbm .dbm-cap>div{flex:1 1 0!important;max-width:none!important}
 html.sz.ipp #stage #ocScroll>.dbm .dbm-cap em{flex:0 1 24%!important}
-html.sz #stage #ocmPhone .hlz::after{content:"";position:absolute;inset:50%!important;width:calc(46*var(--g))!important;height:calc(46*var(--g))!important;translate:-50% -50%}
+html.sz #stage #ocmPhone .hlz::after{content:"";position:absolute;inset:50%!important;width:calc(56*var(--g))!important;height:calc(56*var(--g))!important;translate:-50% -50%}
 /* (iPhone on its side: three rows clear of the menus) */
 #stage.phl #ocScroll :is(.dbm-list,#thfL){--hlf:calc(11.2*var(--g))!important;--hlh:calc(50*var(--g));--hli:calc(15*var(--g));--hlig:calc(3*var(--g))}
 #stage.phl #ocScroll :is(.dbm-list,#thfL) button{padding:3px 5px!important;line-height:1.1!important}
@@ -169,7 +169,7 @@ html.sz:not(.pp):not(.ipp) #stage:not(.phl) #bar #fpTools button{width:calc(48*v
 html.sz:not(.pp):not(.ipp) #stage:not(.phl) #bar #fpTools button svg{width:calc(20*var(--g))!important;height:calc(20*var(--g))!important}
 html.sz.pp #stage #ocmPhone .hlz{width:66px;height:66px}
 html.sz.pp #stage #ocmPhone .hlz svg{width:30px;height:30px}
-html.sz.pp #stage #ocmPhone .hlz::after{width:calc(92*var(--g))!important;height:calc(92*var(--g))!important}
+html.sz.pp #stage #ocmPhone .hlz::after{width:calc(126*var(--g))!important;height:calc(126*var(--g))!important}
 /* (short iPhones: the picture on a tile and the names under it both fit; the closed Duo upright: four across, or the phone stood under the tiles) */
 @media (min-aspect-ratio:10/19){html.sz.pp #stage #ocScroll :is(.dbm-list,#thfL){--hli:20px;--hlig:5px}
 html.sz.pp #stage #ocScroll :is(.dbm-list,#thfL) button{padding:4px 5px!important;line-height:1.1!important}}
@@ -178,3 +178,7 @@ html.sz.pp #stage #ocScroll :is(.dbm-list,#thfL) button{padding:4px 5px!importan
 /* ===== 4. monitors (html.wide: home and the Outdoor Camera use the whole width) ===== */
 html.wide #stage.lnav #bar:not(.home){left:var(--wc,0px)!important;right:var(--wc,0px)!important;width:auto!important}
 html.wide #stage.lnav #p-ocp:not(.pt-out) .lpage,html.wide #p-ocp.pt-lnav .lpage{--SX:calc(var(--W)/2 + 56px - 688px*var(--S2,.96) - var(--gxl,0px))!important}
+/* sideways Duo: that page draws itself at 95 %, so its words are asked for a little larger */
+html.sz.shp-duo-in:not(.ipp):not(.pp) #stage.tallH #ocScroll :is(.dbm-list,#thfL){--hlf:max(17px,12.15*var(--g))}
+html.sz.shp-duo-in:not(.ipp):not(.pp) #stage.tallH #ocScroll .ocm-cap em{font-size:max(13px,12.3*var(--g))!important}
+html.sz.shp-duo-in:not(.ipp):not(.pp) #stage.tallH #ocScroll .dbm>.ocm-cap span{font-size:max(15px,12.15*var(--g))!important}
