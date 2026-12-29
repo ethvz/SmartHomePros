@@ -100,12 +100,12 @@ export default H => { const { THREE, G, add, rslab, rr4, DEC } = H;
   }
   /* ---- end helpers ---- */
   const g = G(), drop = .13;                                                 // cap top hangs 130 mm below the hook
-  const W = 31, HT = 53, D = 11;
+  const W = 29.8, HT = 53, D = 11;
   const B = G(); B.scale.setScalar(.001); B.position.set(0, -drop - HT / 2 * .001, .004); g.add(B);   // body: back centre origin, mm
 
   /* 1-3. shell: white body, grey cap above y = +10 (flush hairline), back-cover hairline at z = 2.5 */
   const body = new THREE.MeshPhysicalMaterial({ color: 0xf4f4f2, roughness: .5, clearcoat: .06, clearcoatRoughness: .6 });
-  const shell = lineMat(body, [{ ax: 'y', at: 9.5, B: 0x7e7e7c, rB: .55, w: .35, col: 0x5a5a58, k: 1 }, { ax: 'y', at: 9.15, w: .35, col: 0xffffff, k: .6 }, { ax: 'z', at: 2.5, w: .25, col: 0x8a8a88, k: .75 }]);
+  const shell = lineMat(body, [{ ax: 'y', at: 9.5, B: 0xadadac, rB: .55, w: .35, col: 0x5a5a58, k: 1 }, { ax: 'y', at: 9.15, w: .35, col: 0xffffff, k: .6 }, { ax: 'z', at: 2.5, w: .25, col: 0x8a8a88, k: .75 }]);
   const outerProf = (x, y, nx, ny) => { const u = sm(12, 27, y), rb = 2.5 + 1.6 * u, rf = 4, st = 8, out = [];
     const T = []; for (let i = 0; i <= st; i++) T.push(i / st); T.splice(1, 0, .03); T.splice(T.length - 1, 0, .97, .985, .995);
     for (const u of T) { const t = u * Math.PI / 2, d = rb * (1 - Math.sin(t)); out.push([x + nx * d, y + ny * d, rb * (1 - Math.cos(t))]); }
@@ -120,9 +120,9 @@ export default H => { const { THREE, G, add, rslab, rr4, DEC } = H;
   shell.vertexColors = true; add(B, solid(loops, shell, true));
 
   /* 5. button: flat light-grey disc flush with the dish floor, dark hairline gap */
-  const btnM = new THREE.MeshPhysicalMaterial({ color: 0x8a8a88, roughness: .6, clearcoat: .05 });
+  const btnM = new THREE.MeshPhysicalMaterial({ color: 0x9f9f9e, roughness: .6, clearcoat: .05 });
   const btn = solid([{ type: 'outer', pts: circ(0, 0, 6, 96), prof: uni([[0, 0], [0, .7]]) }], btnM); add(B, btn, 0, -6.5, D - 4.2);
-  add(B, new THREE.Mesh(new THREE.RingGeometry(6.0, 6.2, 96), new THREE.MeshStandardMaterial({ color: 0x222222, roughness: .9 })), 0, -6.5, D - 4.05);
+  add(B, new THREE.Mesh(new THREE.RingGeometry(6.0, 6.15, 96), new THREE.MeshStandardMaterial({ color: 0x555555, roughness: .9 })), 0, -6.5, D - 4.05);
 
   /* 3. pry notch on the back-cover seam, bottom centre */
   const notch = plane(7, 1.6, 60, (x, Pp) => { const [a, b] = Pp(-3, .5), [c, d] = Pp(3, -.5), gr = x.createLinearGradient(0, b, 0, d);

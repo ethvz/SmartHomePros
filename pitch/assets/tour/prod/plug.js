@@ -103,7 +103,7 @@ export default H => { const { THREE, G, add, rslab, rrShape, rr4 } = H;
   const g = G(), Q = new URLSearchParams(location.search), bare = (/[?&](bare|studio)=/.test(location.search) && !/[?&]full/.test(location.search)), nocord = bare || Q.has('nocord');
   const P = G(); P.scale.setScalar(.001); P.position.y = .006; g.add(P);                  // body sits a little above the plate centre (upper receptacle)
   const W = 96, HH = 53, D = 38, R = 6, crown = 0;   // flat plateau (a ring-indexed crown made an X crease along the diagonals)
-  const white = new THREE.MeshPhysicalMaterial({ color: 0xb6b4b2, roughness: .55, clearcoat: .04, clearcoatRoughness: .5, envMapIntensity: .6 });
+  const white = new THREE.MeshPhysicalMaterial({ color: 0xe6e5e7, roughness: .5, clearcoat: .08, clearcoatRoughness: .45, envMapIntensity: .8 });
 
   /* 1-2. housing + collar: one shell, hairline at x = +36 */
   const hx = W / 2 - R, hy = HH / 2 - R;
@@ -162,7 +162,7 @@ export default H => { const { THREE, G, add, rslab, rrShape, rr4 } = H;
       { type: 'pocket', pts: offs(pts(rrShape(10, 3.0, .45), 80), -3.4, 6.35), prof: uni(slotProf), col: deep },
       { type: 'pocket', pts: offs(pts(rrShape(10, 3.0, .45), 80), -3.4, -6.35), prof: uni(slotProf), col: deep },
       { type: 'pocket', pts: dense(U), prof: uni(slotProf), col: deep }];
-    const bm = white.clone(); bm.vertexColors = true; bm.envMapIntensity = .5; const boss = solid(loops, bm, true);
+    const bm = white.clone(); bm.vertexColors = true; bm.envMapIntensity = .7; const boss = solid(loops, bm, true);
     boss.rotation.y = Math.PI / 2; add(P, boss, 39.5, .5, 17.5); }   // plate spans z 3.5-31.5
 
   /* 7. printed text: "Max. 330W / Incandescent" upside down under the faceplate; FCC block on the far end */

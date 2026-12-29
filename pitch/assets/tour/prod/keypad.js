@@ -42,7 +42,7 @@ export default H => {
   const keyM = new THREE.MeshPhysicalMaterial({ color: 0xefefee, roughness: .35, clearcoat: .3, clearcoatRoughness: .25 }), keyMV = keyM.clone(); keyMV.vertexColors = true;
   const hair = new THREE.MeshStandardMaterial({ color: 0x5a5a5a, roughness: .7 }), hairL = new THREE.MeshStandardMaterial({ color: 0x9a9a9a, roughness: .7 });
   const ringM = new THREE.MeshStandardMaterial({ color: 0x161617, emissive: 0x4a4c4d, roughness: .9, envMapIntensity: .15, side: THREE.DoubleSide });   // translucent grey ring: an even tone from every angle
-  const lensM = new THREE.MeshPhysicalMaterial({ color: 0x6a6c6e, roughness: .6 });
+  const lensM = new THREE.MeshPhysicalMaterial({ color: 0xc3c4c4, roughness: .5 });
   const lightM = new THREE.MeshPhysicalMaterial({ color: 0xd2d4d1, roughness: .7, emissive: 0x83f4b8, emissiveIntensity: 0 });
   const holeM = new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: .9 });
 
@@ -73,7 +73,7 @@ export default H => {
       const pa = k.geometry.attributes.position, col = [], half = mm(Math.min(w, h) / 2);
       for (let i = 0; i < pa.count; i++) { const p = (-pa.getX(i) / mm(w / 2) - pa.getY(i) / mm(h / 2)) / Math.SQRT2, s = Math.min(1, Math.max(0, (p - .3) / .5)); const f = 1 - .08 * s * s * (3 - 2 * s); col.push(f, f, f); }
       k.geometry.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); void half; }
-    if (label) add(g, conform(printPlane(mm(Math.min(w, 20)), mm(h * .7), (c, P) => { c.fillStyle = '#262626'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    if (label) add(g, conform(printPlane(mm(Math.min(w, 20)), mm(h * .7), (c, P) => { c.fillStyle = '#4e4f50'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
       c.font = font; c.fillText(label, ...P(0, mm(dy))); }), (px, py) => k.userData.zf(inset(px + 0, py, mm(w), mm(h), mm(r)))), mm(x), mm(y), FZ);
     return k; };
   const parts = { keys: [], statusIcons: [] };                           // interactive hooks for the 3D Home demo (group.userData.parts)
@@ -114,7 +114,7 @@ export default H => {
   });
 
   /* ---------- printing on the face ---------- */
-  add(g, printPlane(mm(20), mm(6), (c, P) => { c.fillStyle = '#6a6a6a'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  add(g, printPlane(mm(20), mm(6), (c, P) => { c.fillStyle = '#b4b5b5'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.font = '700 40px ' + FONT; const w = c.measureText('vivint').width; c.save(); c.translate(...P(0, 0)); c.scale(125 / w, 125 / w * .95); c.fillText('vivint', 0, 0); c.restore(); }),
     0, mm(-67.6), FZ + mm(.03));
 

@@ -14,7 +14,7 @@ export default H => {
   const noiseTex = (() => { const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), d = x.createImageData(N, N);
     for (let i = 0; i < N * N; i++) { const v = 118 + Math.random() * 30 + (Math.random() < .08 ? 30 : 0); d.data[i*4] = d.data[i*4+1] = d.data[i*4+2] = v; d.data[i*4+3] = 255; }
     x.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(90, 90); return t; })();
-  const powder = new THREE.MeshPhysicalMaterial({ color: 0x29292a, roughness: .58, metalness: .2, bumpMap: noiseTex, bumpScale: .9 });
+  const powder = new THREE.MeshPhysicalMaterial({ color: 0x343435, roughness: .58, metalness: .2, bumpMap: noiseTex, bumpScale: .9 });
   const powderL = powder.clone(); powderL.bumpMap = null; powderL.roughness = .6; powderL.metalness = .2;                      // lathe parts (their UVs would stretch the grain)
   const rubber = new THREE.MeshStandardMaterial({ color: 0x0e0e0e, roughness: .9 });
   const gapM = new THREE.MeshStandardMaterial({ color: 0x070707, roughness: .9 });
@@ -103,7 +103,7 @@ export default H => {
     const k = add(ex, chamKey(KW, KH, KR, mm(1.0), mm(.5), mm(.35), mm(.15), splitMat(rimM, keyM, 'z', mm(1.33), 1e-6, 0xa6a7a7)), x, y, PF);   // own material per key so each can light up
     k.name = 'key' + digit; parts.keys.push(k);
     add(ex, conform(printPlane(mm(6), mm(7), (cx, P) => { cx.fillStyle = '#141414'; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic';
-      cx.font = '600 59px ' + FONT; cx.fillText(digit, ...P(0, mm(-2.1))); }), (px, py) => k.userData.zf(inset(px, py, KW, KH, KR))), x, y, PF);
+      cx.font = "700 59px " + FONT; cx.fillText(digit, ...P(0, mm(-2.1))); }), (px, py) => k.userData.zf(inset(px, py, KW, KH, KR))), x, y, PF);
   }
 
   // deadbolt rose: concave foot fillet, bell shoulder, flat front disc, groove, SmartKey plug

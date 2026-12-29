@@ -106,24 +106,24 @@ export default H => { const { THREE, G, add, rslab, rr4, DEC } = H;
   if (!bare) { F.rotation.x = -Math.PI / 2 - Math.atan(lift / L); F.position.y = lift / 2 * .001; }
 
   /* 1-3. shell */
-  const grey = new THREE.MeshPhysicalMaterial({ color: 0x727270, roughness: .55, envMapIntensity: .5 });
-  const shell = lineMat(grey, [{ ax: 'y', at: -10.8, B: 0x28292b, rB: .6, w: 0 }, { ax: 'y', at: -10.9, w: .4, col: 0x1e1e1f, k: 1 }, { ax: 'y', at: -11.2, w: .2, col: 0xf4f4f2, k: .2 },
+  const grey = new THREE.MeshPhysicalMaterial({ color: 0xc4c4c4, roughness: .5, envMapIntensity: .5 });
+  const shell = lineMat(grey, [{ ax: 'y', at: -10.8, B: 0x5b5b5c, rB: .55, w: 0 }, { ax: 'y', at: -10.9, w: .4, col: 0x1e1e1f, k: 1 }, { ax: 'y', at: -11.2, w: .2, col: 0xf4f4f2, k: .2 },
     { ax: 'z', at: 3, w: .25, col: 0x303132, k: .6 }]);
   const pocketP = []; pocketP.push([0, 9.6], [0, 10.5]); for (let i = 1; i <= 6; i++) { const t = i / 6 * Math.PI / 2; pocketP.push([.5 * (1 - Math.cos(t)), 10.5 + .5 * Math.sin(t)]); }
   const keysY = [20.1, 10.2, .2];
   const loops = [{ type: 'outer', pts: pts(rr4(W, L, [11, 11, 11.5, 11.5]), 300), prof: uni(rrP(D, 2.5, 2.5, 8)) },
     ...keysY.map(y => ({ type: 'pocket', pts: offs(pts(H.rrShape(21.8, 7.1, 3.5), 110), 0, y), prof: uni(pocketP) })),
-    { type: 'hole', pts: offs(pts(H.rrShape(19, 6.5, 2.6), 140), 0, -23), prof: uni(rrP(D, 1.5, 2.0, 7)) }];
+    { type: 'hole', pts: offs(pts(H.rrShape(20, 6.2, 2.9), 140), 0, -23), prof: uni(rrP(D, 1.5, 2.0, 7)) }];
   add(F, solid(loops, shell));
 
   /* 4-6. keys (recessed 0.3 mm), legends, red dots */
-  const keyM = new THREE.MeshPhysicalMaterial({ color: 0x252628, roughness: .5 });
+  const keyM = new THREE.MeshPhysicalMaterial({ color: 0x545455, roughness: .5 });
   for (const y of keysY) add(F, rslab(19.9, 5.6, 1.6, 2.79, .6, keyM), 0, y, D - .3 - .8);
-  const leg = plane(24, 28, 50, (x, Pp) => { x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillStyle = '#626365';
+  const leg = plane(24, 28, 50, (x, Pp) => { x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillStyle = '#a9a9aa';
     x.font = '300 140px "Vivint Sans", Helvetica, Arial, sans-serif';
     const fit = (s, x0, x1, y) => { const m = x.measureText(s).width, [a, b] = Pp(x0, y), [c] = Pp(x1, y); x.save(); x.translate(a, b); x.scale((c - a) / m, 1); x.fillText(s, 0, 4); x.restore(); };
     fit('DISARM', -5.6, 5.5, 20.1 - 10.2); fit('STAY', -3.9, 3.0, 0); fit('AWAY', -4.6, 3.6, .2 - 10.2);
-    x.fillStyle = '#6e1416'; for (const y of [20.1 - 10.2, .2 - 10.2]) { const [a, b] = Pp(-7.0, y); x.beginPath(); x.arc(a, b, .8 * 50, 0, Math.PI * 2); x.fill(); } }, { r: .8, x: { envMapIntensity: .3 } });
+    x.fillStyle = '#b3171b'; for (const y of [20.1 - 10.2, .2 - 10.2]) { const [a, b] = Pp(-7.0, y); x.beginPath(); x.arc(a, b, .8 * 50, 0, Math.PI * 2); x.fill(); } }, { r: .8, x: { envMapIntensity: .3 } });
   add(F, leg, 0, 10.2, D - .3 + .02);
 
   /* 7. debossed logo on the grey end */

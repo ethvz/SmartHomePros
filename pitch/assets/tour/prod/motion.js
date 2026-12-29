@@ -27,14 +27,14 @@ export default H => {
   /* face: from the edge of the flat to the lens opening (top R4, bottom R6), then the 1.5 mm recess wall */
   const outer = rings[rings.length - 1];
   const LX = 54, LY0 = -10.5, LY1 = 27.7, LCY = (LY0 + LY1) / 2;
-  const lensO = K.rr(LX, LY1 - LY0, [4, 4, 6, 6], { cy: LCY });
-  const LR = .6, lensG = K.rr(LX + 2 * LR, LY1 - LY0 + 2 * LR, [4 + LR, 4 + LR, 6 + LR, 6 + LR], { cy: LCY });   // opening lip rolls R1.4 into the recess
+  const lensO = K.rr(LX, LY1 - LY0, [5, 5, 6.5, 6.5], { cy: LCY });
+  const LR = 1.7, lensG = K.rr(LX + 2 * LR, LY1 - LY0 + 2 * LR, [5 + LR, 5 + LR, 6.5 + LR, 6.5 + LR], { cy: LCY });   // opening lip rolls R1.4 into the recess
   for (let k = 1; k <= 8; k++){ const t = k / 8;
     rings.push(outer.map(([x, y], i) => { const X = x + (lensG[i][0] - x) * t, Y = y + (lensG[i][1] - y) * t; return [X, Y, FZ + crown(X, Y)]; })); }
   for (let i = 1; i <= 6; i++){ const a = i / 6 * Math.PI / 2, f = Math.sin(a);
     rings.push(lensG.map(([x, y], j) => { const X = x + (lensO[j][0] - x) * f, Y = y + (lensO[j][1] - y) * f, gx = lensG[j][0], gy = lensG[j][1]; return [X, Y, FZ + crown(gx, gy) - LR * (1 - Math.cos(a))]; })); }
   const lip = rings[rings.length - 1];
-  rings.push(lip.map(([x, y, z]) => [x, y, z - .4]), lip.map(([x, y, z]) => [x, y, z - .75]));   // inner lip wall, then the lens
+  rings.push(lip.map(([x, y, z]) => [x, y, z - .2]), lip.map(([x, y, z]) => [x, y, z - .5]));   // inner lip wall, then the lens
 
   const grey = 0x929397, white = 0xf2f2f0;
   const PILL = { y: 8, z: 14.5, len: 21, wid: 7.5, gap: .45 };
@@ -47,12 +47,12 @@ export default H => {
 
   /* Fresnel lens: frosted neutral grey (a hint of lavender), broad soft vertical facet bands (about +/-6 %), shade under the top lip; follows the crown 1 mm down */
   const lensRings = [];
-  for (const s of [1, .92, .8, .65, .5, .35, .2, .08]) lensRings.push(lensO.map(([x, y]) => { const X = x * s, Y = LCY + (y - LCY) * s; return [X, Y, FZ + crown(X, Y) - 1.0 + .2 * (1 - (X / 27) ** 2)]; }));
-  const lensM = new THREE.MeshPhysicalMaterial({ color: 0xa9a8b0, roughness: .62, map: K.bandsTex(true), specularIntensity: .15 });
-  add(u, new THREE.Mesh(K.skin(lensRings, { end: [0, LCY, FZ + crown(0, LCY) - .8], uv: (x, y) => [(x + LX / 2) / LX, (y - LY0) / (LY1 - LY0)] }), lensM));
+  for (const s of [1, .92, .8, .65, .5, .35, .2, .08]) lensRings.push(lensO.map(([x, y]) => { const X = x * s, Y = LCY + (y - LCY) * s; return [X, Y, FZ + crown(X, Y) - 2.0 + .2 * (1 - (X / 27) ** 2)]; }));
+  const lensM = new THREE.MeshPhysicalMaterial({ color: 0xdadbde, roughness: .5, map: K.bandsTex(true), specularIntensity: .15 });
+  add(u, new THREE.Mesh(K.skin(lensRings, { end: [0, LCY, FZ + crown(0, LCY) - 1.8], uv: (x, y) => [(x + LX / 2) / LX, (y - LY0) / (LY1 - LY0)] }), lensM));
 
   /* wordmark, tone-on-tone, flush on the crowned face */
-  add(u, decal(DEC.logo, 36, 9, { color: 0xbcbdc0, r: .5 }), 0, -25.4, FZ + crown(0, -25.4) + .25);
+  add(u, decal(DEC.logo, 36, 9, { color: 0xd9dadb, r: .5 }), 0, -25.4, FZ + crown(0, -25.4) + .25);
 
   /* TEST pill: dark gap ring pocket (1.5 mm deep), grey cap with a soft 0.35 edge whose top is 0.25 mm below the side surface,
      printed TEST reading downward */
@@ -143,7 +143,7 @@ function kit(THREE){
     const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'), im = x.createImageData(512, 256);
     for (let j = 0; j < 256; j++) for (let i = 0; i < 512; i++){
       const t = i / 512, P2 = Math.PI * 2, v = .5 * Math.sin(P2 * (2.3 * t + .13)) + .3 * Math.sin(P2 * (3.7 * t + .5)) + .2 * Math.sin(P2 * (5.9 * t + .8));   // non-periodic soft facets
-      let l = 234 + v * 12 + 6 * Math.exp(-(((t - .5) / .3) ** 2));   // plus a broad centre lift
+      let l = 240 + v * 4 + 4 * Math.exp(-(((t - .5) / .3) ** 2));   // plus a broad centre lift
       if (ao){ const top = j / 256, side = Math.min(t, 1 - t), bot = 1 - top;            // shade under the cover's top lip and along the walls
         l *= (1 - .28 * Math.exp(-top / .06) - .1 * Math.exp(-top / .3) + .05 * Math.exp(-bot / .25)) * (1 - .12 * Math.exp(-side / .025)) * (1 - .06 * Math.exp(-bot / .03)); }
       const k = (j * 512 + i) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = Math.round(l); im.data[k + 3] = 255; }

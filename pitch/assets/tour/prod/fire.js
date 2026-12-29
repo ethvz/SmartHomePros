@@ -8,7 +8,7 @@ export default H => {
   const { THREE, G, add, ext, splitMat } = H;
   const outer = G(), g = G(); g.scale.setScalar(.001); outer.add(g);
   const W = 43.4, Ht = 76.2, X = W / 2, Y = Ht / 2, C = 3.0, NW = 4.5, ND = .5;
-  const white = new THREE.MeshPhysicalMaterial({ color: 0xa6a6ad, roughness: .3, clearcoat: .45, clearcoatRoughness: .25 });
+  const white = new THREE.MeshPhysicalMaterial({ color: 0xdcdbe1, roughness: .3, clearcoat: .45, clearcoatRoughness: .25 });
 
   // outline polygon (CCW), with the top notch
   const OP = [[-X + C, -Y], [X - C, -Y], [X, -Y + C], [X, Y - C], [X - C, Y], [NW, Y], [NW, Y - ND], [-NW, Y - ND], [-NW, Y], [-X + C, Y], [-X, Y - C], [-X, -Y + C]];
@@ -60,7 +60,7 @@ export default H => {
     x.fillStyle = '#fff'; x.fillRect(0, 0, N, N); x.fillStyle = '#000'; x.beginPath(); x.arc(N / 2, N / 2, 1.3 / 4 * N, 0, Math.PI * 2); x.fill();
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
     t.repeat.set(1 / 4, 1 / 4); t.offset.set(2 / 4, (2 - PH) / 4); return t; })();
-  const pm = splitMat(white, white, 'y', Y - 38, .22, 0xa8a9a8); pm.alphaMap = mask; pm.alphaTest = .5;
+  const pm = splitMat(white, white, 'y', Y - 38, .22, 0xd3d2d8); pm.alphaMap = mask; pm.alphaTest = .5;
   body();                                                 // plate body: same masked material, so the pinhole stays open through its front
 
   // front height field: 0.1-0.8 mm grid; points outside the outline are pulled onto it, so the edge is exact
@@ -89,7 +89,7 @@ export default H => {
         sp.push(x, y, hf(x - nx2 * 1e-3, y - ny2 * 1e-3), x, y, ZB - .3);
         if (k2) { const a = n - 2, b = n; si.push(a, a + 1, b, b, a + 1, b + 1); } n += 2; } }
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setIndex(si); sg.computeVertexNormals();
-    add(g, new THREE.Mesh(sg, new THREE.MeshPhysicalMaterial({ color: 0xa6a6ad, roughness: .3, clearcoat: .45, clearcoatRoughness: .25, side: THREE.DoubleSide }))); }
+    add(g, new THREE.Mesh(sg, new THREE.MeshPhysicalMaterial({ color: 0xdcdbe1, roughness: .3, clearcoat: .45, clearcoatRoughness: .25, side: THREE.DoubleSide }))); }
 
   // pinhole: shallow countersink (dia 2.6, 0.15 deep) into a dark brown 2.0 mm bore (photo), 27.8 mm below the top
   { const V2 = (r, z) => new THREE.Vector2(r, z);

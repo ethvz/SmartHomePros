@@ -52,9 +52,9 @@ export default H => {
     s.absarc(cx, cy+e, r, 0, Math.PI, false); s.absarc(cx, cy-e, r, Math.PI, 2*Math.PI, false); return s; };
 
   /* ---- materials */
-  const cover = new THREE.MeshPhysicalMaterial({color:0xbababa, roughness:.7, sheen:.15, sheenRoughness:.85, sheenColor:0xffffff, clearcoat:.08, clearcoatRoughness:.35});
+  const cover = new THREE.MeshPhysicalMaterial({color:0xeceded, roughness:.62, sheen:.15, sheenRoughness:.85, sheenColor:0xffffff, clearcoat:.08, clearcoatRoughness:.35});
   const coverSide = cover.clone(); coverSide.color.set(0xffffff); coverSide.vertexColors = true;          // side band greyer than the face, blending over the roll
-  const housing = new THREE.MeshPhysicalMaterial({color:0xcacac8, roughness:.56, clearcoat:.1, clearcoatRoughness:.5});
+  const housing = new THREE.MeshPhysicalMaterial({color:0xd9d9d8, roughness:.56, clearcoat:.1, clearcoatRoughness:.5});
   const groove = new THREE.MeshStandardMaterial({color:0x666666, roughness:.8});
   const pocketM = housing.clone(); pocketM.side = THREE.DoubleSide;
   const hidden = new THREE.MeshBasicMaterial({visible:false});
@@ -72,7 +72,7 @@ export default H => {
   add(g, sweep(P, [[1, 14.2], [1, 15.9]], groove));
   add(g, sweep(P, [[1, 15.9], [.22, 15.9]], groove));
   /* ---- front cover z 15.9 -> 22.9, flush side wall, 3.5 mm soft front roll, flat face */
-  { const cS = new THREE.Color(0x9c9c9a), cF = new THREE.Color(0xbababa), tmp = new THREE.Color();
+  { const cS = new THREE.Color(0xd4d4d3), cF = new THREE.Color(0xeceded), tmp = new THREE.Color();
     add(g, sweep(P, [[.22, 15.9], [.07, 15.97], [0, 16.15], ...arc(0, 19.4, 3.5, D, 12)], coverSide, null, (xx, yy, z) => { const f = Math.min(1, Math.max(0, (z - 19.4)/3.5)); tmp.copy(cS).lerp(cF, f*f); return [tmp.r, tmp.g, tmp.b]; })); }
   add(g, cap(P, 3.5, D, cover, true));
 
@@ -134,7 +134,7 @@ export default H => {
     const draw = () => { x.clearRect(0, 0, 256, 64); x.fillStyle = 'rgba(120,120,120,1)'; x.font = `500 100px ${F}`; const w0 = x.measureText('vivint').width;
       x.font = `500 ${100*232/w0}px ${F}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('vivint', 128, 34); t.needsUpdate = true; };
     draw(); if(document.fonts) document.fonts.load('500 60px "Vivint Sans"').then(draw).catch(() => {});
-    add(g, new THREE.Mesh(new THREE.PlaneGeometry(.0132, .0033), new THREE.MeshStandardMaterial({map:t, transparent:true, opacity:.45, roughness:.7, depthWrite:false,
+    add(g, new THREE.Mesh(new THREE.PlaneGeometry(.0132, .0033), new THREE.MeshStandardMaterial({map:t, transparent:true, opacity:.2, roughness:.7, depthWrite:false,
       polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2})), 0, -36.6*k, (D + .02)*k); }
 
   /* ---- status light: blue glow out of the BOTTOM of the groove only, strongest over the central ~70 mm */
