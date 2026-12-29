@@ -3394,6 +3394,35 @@ def recruit_product_phones_wear_one_drawn_iphone(page):
     return '; '.join(bad) or None
 
 
+@guard('ipad ipad-portrait iphone')
+def recruit_product_pictures_keep_fast_pitch_proportions(page):
+    """2026-12-29 (Ethan: the Outdoor Camera photos in Fast Recruit > Products were "super tiny"): the pop-up fitted each picture whole
+    into the room left over by the phone. Beside or above its phone, every Highlights picture must have the size and place it has in
+    Fast Pitch (tools/frplace.json, in phone widths) on every screen, also an iPhone on its side; the phone stays on the card, and no
+    feature button is cut off by the card or covered by the words (they were, on an iPhone on its side)."""
+    want = json.loads(Path(__file__).with_name('frplace.json').read_text()); bad = []
+    vp = page.viewport_size; sizes = [vp] + ([{'width': 844, 'height': 390}] if vp['width'] < 600 else [])
+    for z in sizes:
+        page.set_viewport_size(z); page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#products'); page.wait_for_timeout(5000)
+        for k in ('ocp', 'dbcp', 'icp', 'therm'):
+            r = page.evaluate("""async ([k, want]) => { const W = ms => new Promise(r => setTimeout(r, ms)), R = e => e.getBoundingClientRect(); if (!window.FRPD) return 'no FRPD';
+              FRPD.close(); await W(400); FRPD.open(k); for (let t = 0; t < 40 && !document.querySelector('#frpd [data-fdf]'); t++) await W(100);
+              const sec = document.querySelector('#frpd .hl'), inn = document.querySelector('#frpd .fd-in'); if (!sec) return k + ': no Highlights';
+              inn.style.scrollSnapType = 'none'; inn.scrollTop = sec.offsetTop; await W(500);
+              const bs = [...sec.querySelectorAll('[data-fdf]')]; if (want && want.length !== bs.length) return k + ': Highlights changed, run tools/frplace.py';
+              for (let i = 0; i < bs.length; i++) { bs[i].click(); await W(600); const n = k + ' ' + bs[i].textContent.trim(), c = R(document.querySelector('#frpd .fd-cd'));
+                const low = Math.max(...bs.map(b => R(b).bottom)); if (low > c.bottom + 1) return n + ': feature buttons run ' + Math.round(low - c.bottom) + ' px out of the card';
+                const t = R(sec.querySelector('.hl-p')), over = Math.round(t.bottom - R(bs[0]).top); if (over > 2) return n + ': the words run ' + over + ' px into the buttons';
+                const w = want && want[i]; if (!w) continue; const p = R(sec.querySelector('.hl-ph.on')), m = sec.querySelector('.hl-pic.on'); if (!m) return n + ': no picture'; const q = R(m);
+                if (p.left < c.left || p.right > c.right + 1 || p.top < c.top || p.bottom > c.bottom + 1) return n + ': the phone runs off the card';
+                const got = [(q.left - p.left) / p.width, (q.top - p.top) / p.width, q.width / p.width, q.height / p.width];
+                if (got.some((v, j) => Math.abs(v - w[j]) > 0.02)) return n + ': picture at ' + got.map(v => v.toFixed(2)) + ' phone widths, Fast Pitch has ' + w; }
+              return null; }""", [k, want.get(k)])
+            if r: bad.append('%sx%s %s' % (z['width'], z['height'], r))
+    page.set_viewport_size(vp)
+    return '; '.join(bad) or None
+
+
 @guard('iphone')
 def recruit_phone_card_copy_wraps_full_width_inside_its_card(page):
     """2026-12-18 (nightly design sweep): Fast Recruit on an upright iPhone: WebKit's text-wrap: pretty set card copy in a column

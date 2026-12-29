@@ -7508,20 +7508,31 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     -webkit-tap-highlight-color: transparent; transition: background-color 0.2s, color 0.2s; --shp-hover: shade; }
   #frpd .hl-b button svg { width: 24px; height: 24px; flex: none; }
   #frpd .hl-b button.on { background: rgba(5,229,175,0.18); color: #05E5AF; }
-  #frpd .hl-r { position: absolute; left: 47cqw; right: 2cqw; top: 6cqh; bottom: 6cqh; }
-  /* the product picture sits in the space the phone leaves (beside an upright phone, above a sideways one); the picture's box is the
-     picture itself, so its edges fade out softly (no hard crop lines, no visible box) */
-  #frpd .hl-pa { position: absolute; inset: 0; transition: left 0.35s ease, bottom 0.35s ease; }
-  #frpd .hl-r.ph-p .hl-pa { left: 34%; }
-  #frpd .hl-r.ph-l .hl-pa { left: 16%; bottom: 42%; }
-  #frpd .hl-pic { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; width: auto; height: auto; opacity: 0; transition: opacity 0.35s ease;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(0deg, transparent, #000 9%, #000 91%, transparent);
-    -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(0deg, transparent, #000 9%, #000 91%, transparent); mask-composite: intersect; }
+  /* The product and its app clip keep Fast Pitch's proportions at every size (Ethan 2026-12-29): the picture is placed from the phone's own
+     corner in phone widths (--l --t --w --h, frprod.json, measured in Pitch by tools/frplace.py), so only the phone is sized here
+     (--pw wide, --pl / --pt its corner). What doesn't fit runs off the card's edge; toward the words it fades out. */
+  #frpd .hl-r { position: absolute; left: 45cqw; right: 0; top: 0; bottom: 0; overflow: hidden; --pw: 0px; --pl: 0px; --pt: 0px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 2cqw); mask-image: linear-gradient(90deg, transparent, #000 2cqw); }
+  #frpd .hl-r.ph-l { --pw: min(51cqw, 94cqh); --pl: calc((55cqw - var(--pw)) / 2); --pt: calc(100cqh - 0.4935 * var(--pw) - max(4cqh, 0.4 * (100cqh - 1.03 * var(--pw)))); }
+  #frpd .hl-r.ph-p { --pw: min(27cqw, 42cqh); --pl: calc((55cqw - 1.95 * var(--pw)) / 2); --pt: calc((100cqh - 2.011 * var(--pw)) / 2); }
+  #frpd .hl-r.ph-q { --pw: min(31cqw, 60cqh); --pl: calc((55cqw - 1.675 * var(--pw)) / 2); --pt: calc((100cqh - 1.317 * var(--pw)) / 2); }
+  #frpd .hl-r.ph-h { --pw: min(51cqw, 120cqh); --pl: calc((55cqw - var(--pw)) / 2); --pt: calc((100cqh - 0.703 * var(--pw)) / 2); }
+  #frpd .hl-pa { position: absolute; inset: 0; }
+  #frpd .hl-pic { position: absolute; left: calc(var(--pl) + var(--l) * var(--pw)); top: calc(var(--pt) + var(--t) * var(--pw)); width: calc(var(--w) * var(--pw)); height: calc(var(--h) * var(--pw));
+    max-width: none; opacity: 0; transition: opacity 0.35s ease;   /* (its edges fade out over 7%, as in Pitch: no hard crop lines, no visible box) */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(0deg, transparent, #000 7%, #000 93%, transparent);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(0deg, transparent, #000 7%, #000 93%, transparent); mask-composite: intersect; }
+  #frpd .hl-pic:is([data-u*="/th/duo2."], [data-u*="/th/l45."], [data-u*="/th/smoke2."], [data-u*="/th/zone2."]) { -webkit-mask-image: none; mask-image: none; }   /* cut-outs keep their real edges, as in Pitch */
+  #frpd .hl-pic[data-u*="/th/ctrl2."] { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent 99%); mask-image: linear-gradient(90deg, #000 88%, transparent 99%); }
+  /* no phone on this feature: the picture alone in the middle, or a photo that fills the whole side (.bl) */
+  #frpd .hl-pic.so { left: 2cqw; top: 6cqh; right: 2cqw; bottom: 6cqh; width: auto; height: auto; margin: auto; max-width: calc(51cqw * var(--z, 1)); max-height: calc(88cqh * var(--z, 1)); }
+  #frpd .hl-pic.bl { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 66% 50%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
   #frpd .hl-pic.on { opacity: 1; }
-  #frpd .hl-ph { position: absolute; z-index: 1; left: 3%; bottom: 0; height: 80%; aspect-ratio: 0.482; filter: drop-shadow(0 24px 40px rgba(0,0,0,0.6));
+  #frpd .hl-ph { position: absolute; z-index: 1; left: var(--pl); top: var(--pt); width: var(--pw); aspect-ratio: 372 / 748; filter: drop-shadow(0 24px 40px rgba(0,0,0,0.6));
     opacity: 0; transform: translateY(14px); transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  #frpd .hl-ph.ls { height: auto; width: 94%; left: 0; bottom: 4%; aspect-ratio: 2.09; }   /* sideways clip, sideways phone (as in Pitch) */
-  #frpd .hl-ph.hub { aspect-ratio: 1010 / 710; width: 78%; }   /* the Smart Hub clip shows as the hub's screen, not in a phone (as in Pitch) */
+  #frpd .hl-ph.ls { aspect-ratio: 920 / 454; }   /* sideways clip, sideways phone (as in Pitch) */
+  #frpd .hl-ph.cut { aspect-ratio: 556 / 732; -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, #000 78%, transparent 100%); }   /* a short upright clip: the phone fades out below it (as in Pitch) */
+  #frpd .hl-ph.hub { aspect-ratio: 1010 / 710; }   /* the Smart Hub clip shows as the hub's screen, not in a phone (as in Pitch) */
   #frpd .hl-ph.hub > i { display: none; }
   #frpd .hl-ph.hub > video { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; object-fit: contain !important; border-radius: 0 !important; }
   /* Fast Pitch's drawn iPhone (#iphCss in pitch/index.html, copied): the clips are cut to the phone's screen, so this is their only frame */
@@ -7554,6 +7565,9 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   #frpd .iph>.b1,#frpd .iph>.b2{right:-.55cqmin}#frpd .iph>.b1{top:27%;height:13%}#frpd .iph>.b2{top:58%;height:8%}
   #frpd .iph>.b3,#frpd .iph>.b4,#frpd .iph>.b5{left:-.55cqmin}#frpd .iph>.b3{top:18.5%;height:4%}#frpd .iph>.b4{top:26.5%;height:7%}#frpd .iph>.b5{top:35.5%;height:7%}
   }
+  #frpd .iph.cut>.iph-f{bottom:-60%}
+  #frpd .iph.cut>video{height:calc(100% - var(--iS))!important;border-radius:var(--iR) var(--iR) 0 0!important}
+  #frpd .iph.cut>.b2{display:none}
   #frpd .hl-ph.on { opacity: 1; transform: none; }
   #frpd .hl-ph video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   /* Highlights, stage: Fast Pitch's own section picture, its feature buttons at the same spots */
@@ -7572,6 +7586,23 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   #frpd .gd-pts img { width: 30px; height: 30px; flex: none; }
   #frpd .gd-pts b { display: block; font-size: clamp(13px, 1.4cqw, 18px); font-weight: 600; color: #fff; margin-bottom: 3px; }
   #frpd .gd-pts span { font-size: clamp(11px, 1.05cqw, 14px); color: rgba(255,255,255,0.6); }
+  /* low sideways cards (opened Duo, iPhone on its side): every feature button fits under the words */
+  @container (min-aspect-ratio: 1001 / 1000) and (max-height: 560px) {
+    #frpd .hl-l { top: 7cqh; bottom: 5cqh; }
+    #frpd .hl-b { gap: 6px; }
+    #frpd .hl-b button { min-height: 62px; padding: 5px 4px; gap: 4px; font-size: 11px; }
+    #frpd .hl-b button svg { width: 21px; height: 21px; }
+  }
+  @container (min-aspect-ratio: 1001 / 1000) and (max-height: 400px) {
+    #frpd .hl-l { left: 4cqw; width: 41cqw; top: 5cqh; bottom: 4cqh; }
+    #frpd .hl-l .eb { display: none; }
+    #frpd .hl-h { font-size: clamp(17px, 2.6cqw, 21px); }
+    #frpd .hl-h br { display: none; }
+    #frpd .hl-p { margin-top: 4px; font-size: 12px; line-height: 1.25; }
+    #frpd .hl-b { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    #frpd .hl-b button { min-height: 52px; font-size: 10.5px; line-height: 1.1; border-radius: 11px; }
+    #frpd .hl-b button svg { width: 17px; height: 17px; }
+  }
   /* upright card (iPad upright, phones): everything stacks */
   @container (max-aspect-ratio: 1 / 1) {
     #frpd .ov-t { width: auto; right: 6cqw; }
@@ -7585,11 +7616,15 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     #frpd .ov.pr { background: radial-gradient(70% 40% at 50% 66%, rgba(5,229,175,0.22), rgba(5,229,175,0) 70%), #000; }
     #frpd .hl-l { right: 5cqw; width: auto; top: 7cqh; bottom: 4cqh; }
     #frpd .hl-b { grid-template-columns: repeat(4, 1fr); }
-    #frpd .hl-r { left: 5cqw; right: 5cqw; top: 21cqh; bottom: auto; height: 46cqh; }
-    #frpd .hl-ph { height: 100%; left: 2%; }
-    #frpd .hl-ph.ls { width: 86%; bottom: 0; left: 0; }
-    #frpd .hl-r.ph-l .hl-pa { left: 8%; bottom: calc(36.3cqw + 10px); }   /* (right above the sideways phone: 86% of 90cqw wide, 9:19.2) */
-    #frpd .hl-r.ph-p .hl-pa { left: 30%; }
+    /* the band between the words and the buttons (--bt, --bh: measured on open, band() below), the card's full width */
+    #frpd .hl-r { left: 0; top: var(--bt, 21cqh); bottom: auto; height: var(--bh, 46cqh);
+      -webkit-mask-image: linear-gradient(180deg, transparent, #000 16px, #000 calc(100% - 12px), transparent); mask-image: linear-gradient(180deg, transparent, #000 16px, #000 calc(100% - 12px), transparent); }
+    #frpd .hl-r.ph-l { --pw: min(86cqw, var(--bh, 46cqh) / 0.95); --pl: calc((100cqw - var(--pw)) / 2); --pt: calc(var(--bh, 46cqh) - 14px - 0.4935 * var(--pw)); }
+    #frpd .hl-r.ph-p { --pw: min(40cqw, (var(--bh, 46cqh) - 28px) / 2.011); --pl: calc((100cqw - 1.95 * var(--pw)) / 2); --pt: calc((var(--bh, 46cqh) - 2.011 * var(--pw)) / 2); }
+    #frpd .hl-r.ph-q { --pw: min(50cqw, (var(--bh, 46cqh) - 28px) / 1.317); --pl: calc((100cqw - 1.675 * var(--pw)) / 2); --pt: calc((var(--bh, 46cqh) - 1.317 * var(--pw)) / 2); }
+    #frpd .hl-r.ph-h { --pw: min(90cqw, (var(--bh, 46cqh) - 28px) / 0.703); --pl: calc((100cqw - var(--pw)) / 2); --pt: calc((var(--bh, 46cqh) - 0.703 * var(--pw)) / 2); }
+    #frpd .hl-pic.so { left: 5cqw; right: 5cqw; top: 12px; bottom: 12px; max-width: 90cqw; max-height: calc((100% - 24px) * var(--z, 1)); }
+    #frpd .hl-pic.bl { -webkit-mask-image: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent); }
     #frpd .hl.gdw { height: auto; min-height: 100cqh; padding: 9cqh 5cqw 6cqh; box-sizing: border-box; }   /* (taller than the card: it scrolls) */
     #frpd .gdw .gd-h, #frpd .gdw .gd { position: static; }
     #frpd .gdw .gd { grid-template-columns: 1fr; gap: 4cqh; margin-top: 3cqh; }
@@ -7598,11 +7633,8 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     #frpd .hl-b { grid-template-columns: repeat(3, 1fr); gap: 6px; }
     #frpd .hl-b button { min-height: 58px; font-size: 10.5px; padding: 6px 4px; border-radius: 12px; }
     #frpd .hl-b button svg { width: 20px; height: 20px; }
-    #frpd .hl-r { top: 21cqh; height: 42cqh; }
     #frpd .in-hl { height: auto; min-height: 100cqh; }
   }
-  @container (max-aspect-ratio: 3 / 4) and (max-height: 780px) { #frpd .hl-r { height: 33cqh; } }   /* (smaller upright cards, e.g. the opened iPhone Duo: clear of the buttons) */
-  @container (max-aspect-ratio: 1 / 2) { #frpd .hl-r { top: 22cqh; height: 31cqh; } }   /* (phone upright: the feature buttons need the room) */
   /* phones: nearly the whole screen, clear of the notch and the home bar */
   @media (max-width: 599px), (max-height: 499px) {
     /* (the card ends above Fast Recruit's tab bar / footer row, measured on open as --fdB, so their words never peek out under its edge) */
@@ -7657,13 +7689,23 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     if (h.t === 'stage') { box.querySelectorAll('.st-w img').forEach((im, j) => im.classList.toggle('on', j === i)); return; }
     if (h.t !== 'list') return; const f = h.f[i], sec = box.querySelector('.hl'); if (!f || !sec) return;
     sec.querySelectorAll('.hl-b button').forEach((b, j) => b.classList.toggle('on', j === i));
-    const txt = () => { sec.querySelector('.hl-h').innerHTML = f[2]; sec.querySelector('.hl-p').innerHTML = f[3]; sec.classList.remove('sw'); };
+    const txt = () => { sec.querySelector('.hl-h').innerHTML = f[2].replace(/<br>/g, ' <br>'); sec.querySelector('.hl-p').innerHTML = f[3]; sec.classList.remove('sw'); };
     if (first) txt(); else { sec.classList.add('sw'); setTimeout(txt, 170); }
-    sec.querySelectorAll('.hl-pic').forEach(im => im.classList.toggle('on', im.dataset.u === f[4]));
+    sec.querySelectorAll('.hl-pic').forEach(im => { const on = im.dataset.u === f[4]; im.classList.toggle('on', on && !(f[5] && !f[6])); if (!on) return;
+      const at = f[6]; im.classList.toggle('so', !at || at > 0); im.classList.toggle('bl', at === 'b'); im.style.setProperty('--z', at > 0 ? at : 1); if (Array.isArray(at)) ['l', 't', 'w', 'h'].forEach((n, j) => im.style.setProperty('--' + n, at[j])); });
     const ph = sec.querySelector('.hl-ph'), v = ph.querySelector('video'), r = sec.querySelector('.hl-r');
-    const o = f[5] && f[5][2]; r.classList.toggle('ph-p', !!f[5] && !o); r.classList.toggle('ph-l', !!o); ph.classList.toggle('ls', !!o); ph.classList.toggle('hub', o === 'h');
+    const o = f[5] && f[5][2]; ['p', 'l', 'q', 'h'].forEach(n => r.classList.toggle('ph-' + n, !!f[5] && (o || 'p') === n));
+    if (f[5]) { ph.classList.toggle('ls', o === 'l'); ph.classList.toggle('cut', o === 'q'); ph.classList.toggle('hub', o === 'h'); }
     if (f[5]) { if (v.getAttribute('src') !== f[5][0]) { v.setAttribute('poster', f[5][1]); v.src = f[5][0]; fix(ph); } ph.classList.add('on'); if (sec.__vis) v.play().catch(() => {}); }
     else { ph.classList.remove('on'); v.pause(); }
+  }
+  /* upright cards: the product and phone get the whole band between the words and the buttons (the longest words of this product, so
+     nothing moves from one feature to the next) */
+  function band() {
+    const sec = box && box.querySelector('.in-hl'); if (!sec) return; const h = data.items[key].hl, L = sec.querySelector('.hl-l'), t = L.cloneNode(true); let b = 0;
+    t.style.visibility = 'hidden'; t.querySelector('.hl-b').remove(); sec.appendChild(t); const p = t.querySelector('.hl-p');
+    for (const f of h.f) { t.querySelector('.hl-h').innerHTML = f[2]; p.innerHTML = f[3]; b = Math.max(b, t.offsetTop + p.offsetTop + p.offsetHeight); } t.remove();
+    const g = sec.querySelector('.hl-b'), y = L.offsetTop + g.offsetTop; sec.style.setProperty('--bt', b + 4 + 'px'); sec.style.setProperty('--bh', Math.max(120, y - b - 10) + 'px');
   }
   function close() {
     if (!box) return; const b = box; box = null; key = null; document.documentElement.classList.remove('frpd-on');
@@ -7696,7 +7738,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
       const io = new IntersectionObserver(es => es.forEach(en => { en.target.__vis = en.isIntersecting;
         en.target.querySelectorAll('video').forEach(v => { if (en.isIntersecting && v.getAttribute('src') && (!v.closest('.hl-ph') || v.closest('.hl-ph.on'))) v.play().catch(() => {}); else v.pause(); }); }), { root: inn, threshold: 0.35 });
       inn.querySelectorAll('section').forEach(s => io.observe(s)); b.__io = io;
-      if (p.hl) pick(0, true);
+      band(); if (p.hl) pick(0, true);
     }).catch(e => { console.error('products pop-up', e); close(); });
   }
   document.addEventListener('click', e => {
@@ -7707,7 +7749,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   const prevEsc = window.__shpEsc; window.__shpEsc = function () { if (box) { close(); return true; } return prevEsc ? prevEsc.apply(this, arguments) : false; };
   addEventListener('keydown', e => { if (e.key === 'Escape' && box && !window.SHPNav) close(); });
   const nv = window.FRNAV; if (nv) window.FRNAV = { can: () => !!box || nv.can(), back: () => { if (box) { close(); return; } nv.back(); } };
-  addEventListener('resize', () => { if (box) foot(); });
+  addEventListener('resize', () => { if (box) { foot(); band(); } });
   window.FRPD = { open, close, isOpen: () => !!box };
 })();
 </script>
