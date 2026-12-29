@@ -45,6 +45,17 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark only">
+<script id="fpTheme">/* light / dark (Settings > Appearance, the Dashboard's shpc_theme: dark by default | auto | light). html.lt before the first paint, and only
+   while the page showing has a light look (READY: home's tiles and the Outdoor Camera, sz/lt.css); every other page is dark from edge to edge. show() asks again at each page change */
+(function(){var d=document.documentElement,mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null,READY={home:1,ocp:1},
+ pg=(/[#&]go=([\w-]+)/.exec(location.hash)||[])[1]||'home',m=function(n,v){var e=document.querySelector('meta[name="'+n+'"]');if(e)e.setAttribute('content',v)};
+function apply(){var v='dark',b=document.body;try{v=localStorage.getItem('shpc_theme')||'dark'}catch(e){}
+ var lt=READY[pg]===1&&(v==='light'||(v==='auto'&&!!(mq&&mq.matches)))&&!(b&&pg==='home'&&(b.classList.contains('hd3')||b.classList.contains('hpv')));
+ if(lt===d.classList.contains('lt'))return;d.classList.toggle('lt',lt);d.style.colorScheme=lt?'light only':'';m('theme-color',lt?'#f6f6f8':'#000000');m('color-scheme',lt?'light only':'dark only')}
+window.fpLook=function(p){if(p)pg=p;apply()};apply();
+if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply)}
+addEventListener('storage',function(e){if(e.key==='shpc_theme')apply()});
+document.addEventListener('DOMContentLoaded',function(){new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:['class']})})})();</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Fast Pitch 2027">
 <meta property="og:description" content="Vivint Smart Home: one system, every corner of your home.">
@@ -3337,7 +3348,7 @@ function show(p){ document.body.classList.toggle('ishome',p==='home'); try{ if(p
   if(el.classList.contains('fpf')){ if(!el.firstChild){ const f=document.createElement('iframe'); f.src=el.dataset.src; f.title=p; f.setAttribute('allow','geolocation; fullscreen'); f.addEventListener('load',fpfFit); el.appendChild(f); } requestAnimationFrame(fpfFit); }   /* PreView (AR) and Bird’s-eye view: pages of their own (assets/ar, assets/cover) */
   /* ...and let go of their frame a few seconds after you leave (memory on iPads); Bird's-eye view opens on your last plan again */
   $$('.page.fpf').forEach(g=>{ if(g===el){ clearTimeout(g.__free); g.__free=0; return; } if(g.firstChild&&!g.__free) g.__free=setTimeout(()=>{ g.__free=0; if(!g.classList.contains('on')&&g.firstChild) g.firstChild.remove(); },4000); });
-  el.classList.add('on'); cur=p; barFor(p);
+  el.classList.add('on'); cur=p; window.fpLook&&fpLook(p); barFor(p);
   if(p==='playback') el.className='page on'+(el.classList.contains('pt-prep')?' pt-prep':'');   /* (keeps the page-change's unseen prep: it showed half-built at once) */
   if(p==='protection') cov(false);
   if(p==='monitoring') monSpy();
@@ -8908,4 +8919,4 @@ addEventListener('keydown',function(k){ if(k.key==='Tab'){ tag(); return; }
 <link rel="stylesheet" href="lp/lp.css?v=20">
 <link rel="stylesheet" href="rb/rb.css?v=5">
 <!-- screen sizes: the upright iPad / Duo footer pill, text floors, wide screens, the light look (after everything else) -->
-<link rel="stylesheet" href="sz/sz.css?v=1"><script src="sz/sz.js?v=1"></script>
+<link rel="stylesheet" href="sz/sz.css?v=1"><link rel="stylesheet" href="sz/lt.css?v=1"><script src="sz/sz.js?v=1"></script>
