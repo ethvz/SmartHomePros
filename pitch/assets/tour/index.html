@@ -717,7 +717,7 @@ const __PK = await (async()=>{ try{ const got = [0,0,0], tot = [12.2e6, 3.6e6, 0
     for(const k in idx){ const [o2,l,t] = idx[k]; m[k] = URL.createObjectURL(new Blob([new Uint8Array(buf,base+o2,l)],{type:t})); } return m; };
   /* two bundles: pack.jpg (products, furniture, textures, sky) and house.jpg (the house model, its plan and its baked light) */
   /* ...and ktx.jpg: compressed copies of pack.jpg's textures (k/...; optional: without it the plain pictures are used) */
-  const [a, b, c] = await Promise.all([one('pack.jpg?v=27', 0), one('house.jpg?v=12', 1), one('ktx.jpg?v=1', 2).catch(() => ({}))]); return Object.assign(a, b, c); }catch(e){ window.__ld&&__ld.fail(); return {}; } })();   /* no pack: the loader shows the failure + Try again and never reveals the bare scene */
+  const [a, b, c] = await Promise.all([one('pack.jpg?v=27', 0), one('house.jpg?v=13', 1), one('ktx.jpg?v=1', 2).catch(() => ({}))]); return Object.assign(a, b, c); }catch(e){ window.__ld&&__ld.fail(); return {}; } })();   /* no pack: the loader shows the failure + Try again and never reveals the bare scene */
 if(window.__ld && __ld.failed === 2) await new Promise(()=>{});   /* ...and nothing else is built or rendered behind it (Try again reloads) */
 const PK = p => __PK[p] || p;
 /* Smart Hub Pro 2 mesh (quantised, from CAD): header json + int16 positions, int8 normals, indices */
@@ -1207,9 +1207,9 @@ const ART_T = (RJ.art || []).map((a, i) => { const W = 512, H = Math.max(128, Ma
   t.repeat.set(1/a.w, -1/a.h); t.offset.set(-a.u0/a.w, (1 - a.v0)/a.h); t.userData.art = a; return t; });
 /* name -> look (c colour, map albedo texture, g = gloss(rough, base, edge) for floors, counters and fronts that should sheen) */
 const RM = {
-  paint:{c:0xefece6, map:TXC.wallS}, p_plum:{c:0x6f4a5e, map:TXC.wallS}, p_olive:{c:0x7c8250, map:TXC.wallS}, p_taupe:{c:0xcfc2b0, map:TXC.wallS}, p_clay:{c:0xc68a66, map:TXC.wallS}, p_sage:{c:0xbcc6ad, map:TXC.wallS}, gpaint:{c:0x1d1e20, g:[.4,.02,.2], lm:2.4}, gceil:{c:0xe6e5e1, map:TXC.wallS, lm:1.5},
+  paint:{c:0xefece6, map:TXC.wallS}, p_plum:{c:0x6f4a5e, map:TXC.wallS}, p_olive:{c:0x7c8250, map:TXC.wallS}, p_taupe:{c:0xcfc2b0, map:TXC.wallS}, p_clay:{c:0xc68a66, map:TXC.wallS}, p_sage:{c:0xbcc6ad, map:TXC.wallS}, gpaint:{c:0x34373b, g:[.4,.02,.2], lm:4.5}, gceil:{c:0xe6e5e1, map:TXC.wallS, lm:2.6},
   bsplash:{c:0xffffff, map:TXC.diamond, g:[.1,.06,.65]}, epoxy:{c:0xffffff, map:TXC.epoxy, g:[.08,.08,.75], lm:2.6}, gcab:{c:0x2b2d31, g:[.3,.05,.45], lm:3}, gslat:{c:0xa9adb0, lm:2.4}, toolred:{c:0xb3201a, g:[.25,.05,.5], lm:2.6}, rubber:{c:0x17181a, lm:2.6}, bikeA:{c:0xd9621c, g:[.2,.06,.6], lm:2.8}, bikeB:{c:0x1f7f8c, g:[.2,.06,.6], lm:2.8},
-  walnut:{c:0x7a5034, map:TX.floor, g:[.42,.02,.25]}, felt:{c:0x1d1d1f}, leaf:{c:0x2e6a36, g:[.35,.03,.28], ds:true}, pot:{c:0xe8e4db, g:[.22,.04,.4]}, led:{c:0xffd09a, emit:2.4}, ceil:{c:0xf8f7f4, map:TXC.wallS},
+  walnut:{c:0x7a5034, map:TX.floor, g:[.42,.02,.25]}, felt:{c:0x1d1d1f}, leaf:{c:0x264a2b, g:[.35,.03,.28], ds:true}, stem:{c:0x587f42}, pot:{c:0xe8e4db, g:[.22,.04,.4]}, led:{c:0xffd09a, emit:2.4}, ceil:{c:0xf8f7f4, map:TXC.wallS},
   siding:{c:0xd4d4cf, map:TXC.lapW}, batten:{c:0xffffff, map:TXC.batten}, trim:{c:0xf6f5f1}, soffit:{c:0xf2f1ed},
   black:{c:0x1d1e20, g:[.3,.03,.35]}, extdoor:{c:0x1d1e20, g:[.3,.03,.35]}, door:{c:0xf4f3ef, g:[.5,.02,.2]},
   wood:{c:0xc4bab0, map:TXC.oak, g:[.2,.05,.7]}, oak:{c:0xf2e2c6, map:TXC.oak, g:[.45,.02,.3]},
@@ -1218,11 +1218,11 @@ const RM = {
   grass:{c:0x8fa06a, map:TX.grass}, mulch:{c:0x4a3427, map:TXC.concD}, roof:{c:0x8c9299, map:TX.roof},
   cab:{c:0x6c7540, g:[.4,.015,.16]}, cab2:{c:0x9a6b45, map:TXC.oak, g:[.35,.03,.35]}, quartz:{c:0xffffff, map:TXC.viola, g:[.08,.06,.7]}, checker:{c:0xe9e4de, map:TXC.checker, g:[.1,.05,.75]},
   steel:{c:0xc4c7c9, g:[.16,.3,.85]}, copper:{c:0xb87a4a, g:[.3,.2,.6]}, pvc:{c:0xeeeeea}, porcelain:{c:0xf8f8f6, g:[.06,.06,.7]},
-  linen:{c:0xf4f2ed}, drape:{c:0xdcd2c2}, fabric:{c:0x96918a}, rug:{c:0xd4cbbb, map:TXC.concD}, tv:{c:0x0b0b0c, g:[.04,.1,.85]}, garage:{c:0x9a9c9e},
+  linen:{c:0xcbc8c1}, drape:{c:0xdcd2c2}, fabric:{c:0x96918a}, rug:{c:0xd4cbbb, map:TXC.concD}, tv:{c:0x0b0b0c, g:[.04,.1,.85]}, garage:{c:0x9a9c9e},
   shade:{c:0xfff3df, emit:1.25}, emit:{c:0xfffaf0, emit:1.6}, glass:{glass:true}, mirror:{c:0x6d7478, g:[.02,.75,1]},
 };
 ART_T.forEach((t, i) => { RM['art' + i] = {c:0xffffff, map:t}; });
-const LMT = {}, GRADE = {int:.62, ext:1.6, gnd:2.2};
+const LMT = {}, GRADE = {int:.7, ext:1.6, gnd:2.2};
 for(const a of ['int','ext','gnd']){ const t = __PK['bake/'+a+'.webp'] ? texLoader.load(PK('bake/'+a+'.webp')) : null; if(t){ t.channel = 1; t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; } LMT[a] = {t, k:2}; }
 await Promise.all(['int','ext','gnd'].map(a => __PK['bake/'+a+'.json'] ? fetch(PK('bake/'+a+'.json')).then(r=>r.json()).then(j=>{ LMT[a].k = j.k; }).catch(()=>{}) : 0));
 const RANCH = {root:null, groups:{}, mats:new Map()};
@@ -1279,7 +1279,21 @@ function model(name, {pos, rotY=0, scale=1, fit=null, shadow=true, tweak=null}){
   }).catch(() => done());
   return grp;
 }
-const CAR_TWEAK = o=>o.traverse(m=>{ const a = m.material; if(!m.isMesh || !a) return;
+/* the car's paint looked dented beside every door gap: when the model was slimmed down, the tiny faces folded into the gaps bent the
+   shading of the big panels next to them. Work the normals out again: every corner takes the faces that meet there, weighted by
+   their size, and leaves out the ones that turn away sharply (so the creases stay crisp). Once per geometry. */
+const fixPanels = g => { if(g.userData.panels) return; g.userData.panels = true; const P = g.attributes.position, I = g.index; if(!P || !I || !g.attributes.normal) return;
+  const n = P.count, T = I.count/3, F = new Float32Array(T*3), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), at = new Map(), id = new Int32Array(n), list = [], own = new Float32Array(n*3);
+  g.computeBoundingSphere(); const q = 2e4/(g.boundingSphere.radius || 1);
+  for(let i = 0; i < n; i++){ const k = Math.round(P.getX(i)*q) + ',' + Math.round(P.getY(i)*q) + ',' + Math.round(P.getZ(i)*q); let j = at.get(k); if(j === undefined){ j = list.length; at.set(k, j); list.push([]); } id[i] = j; }
+  for(let t = 0; t < T; t++){ const i = I.getX(t*3), j = I.getX(t*3 + 1), k = I.getX(t*3 + 2); a.fromBufferAttribute(P, i); b.fromBufferAttribute(P, j).sub(a); c.fromBufferAttribute(P, k).sub(a); b.cross(c); F[t*3] = b.x; F[t*3 + 1] = b.y; F[t*3 + 2] = b.z;
+    for(const v of [i, j, k]){ list[id[v]].push(t); own[v*3] += b.x; own[v*3 + 1] += b.y; own[v*3 + 2] += b.z; } }
+  const N = new Float32Array(n*3);
+  for(let v = 0; v < n; v++){ a.set(own[v*3], own[v*3 + 1], own[v*3 + 2]).normalize(); c.set(0, 0, 0);
+    for(const t of new Set(list[id[v]])){ b.set(F[t*3], F[t*3 + 1], F[t*3 + 2]); const l = b.length(); if(l && b.dot(a)/l > .8) c.add(b); }
+    if(!c.lengthSq()) c.copy(a); if(!c.lengthSq()) c.fromBufferAttribute(g.attributes.normal, v); c.normalize(); N[v*3] = c.x; N[v*3 + 1] = c.y; N[v*3 + 2] = c.z; }
+  g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); };
+const CAR_TWEAK = o=>o.traverse(m=>{ const a = m.material; if(!m.isMesh || !a) return; if(/CarPaint/i.test(a.name || '')) fixPanels(m.geometry);
   if(/glass/i.test(a.name||'')){ a.transparent = true; a.opacity = .82; }
   if(/tail|brake|rear.?light/i.test(a.name||'')){ a.emissive && a.emissive.set(0x8a0c0c); a.emissiveIntensity = 1.2; }
   else if(a.isMeshStandardMaterial && !a.envMap) reflect(a, /glass/i.test(a.name||'') ? 2 : /paint/i.test(a.name||'') ? 1.5 : a.metalness > .5 ? 1.1 : .45); });   // the dusk sky in the paint and the glass   // grey sedan: "Tesla 2018 Model 3" by Ameer Studio (CC BY 4.0), modified
@@ -2049,7 +2063,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 110;
+const TOURV = 111;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };

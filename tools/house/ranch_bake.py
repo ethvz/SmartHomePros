@@ -8,7 +8,7 @@ import bpy, bmesh, os, sys, json, math, time
 from mathutils import Vector, Matrix
 HERE = os.path.dirname(os.path.abspath(sys.argv[sys.argv.index('-P') + 1])); sys.path.insert(0, HERE)
 from ranch_layout import *
-import lmpack
+import lmpack, numpy as np
 A = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 arg = lambda k, d: type(d)(A[A.index(k) + 1]) if k in A else d
 SAMPLES, SCALE, NOBAKE = arg('--samples', 96), arg('--scale', 1.0), '--nobake' in A
@@ -81,6 +81,11 @@ for k, objs in ATL.items():
   bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
   bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
   bpy.ops.object.mode_set(mode='OBJECT')
+  for o in objs:      # cloth and leaves bring their own one-piece layout (ranch.py, sheet())
+    if 'SH' not in o.data.uv_layers: continue
+    n = len(o.data.loops) * 2; q = np.empty(n, np.float32); u = np.empty(n, np.float32); o.data.uv_layers['SH'].data.foreach_get('uv', q); o.data.uv_layers['LM'].data.foreach_get('uv', u)
+    q = q.reshape(-1, 2); u = u.reshape(-1, 2); own = q[:, 0] > 4; u[own] = q[own]; o.data.uv_layers['LM'].data.foreach_set('uv', u.ravel()); print('SHEETS', o.name, int(own.sum()))
+    o.data.uv_layers.remove(o.data.uv_layers['SH'])
   lmpack.pack(objs, 'LM', SIZE[k], os.path.join(WORK, 'bake', k + '_id.npy'))
   for o in objs: o.data.uv_layers.active = o.data.uv_layers['UVMap']
 # per-atlas material copies so one material can live in two atlases
@@ -155,7 +160,7 @@ def light(kind, name, loc, e, col, **kw):
   o = bpy.data.objects.new(name, L); sc.collection.objects.link(o); o.location = T(*loc); return o
 WARM = (1, .85, .69)   # recessed cans as the eye sees them once it has adapted (3000 K): warm white, not orange
 for room, cx, cz in cans:
-  o = light('AREA', 'can', (cx, FL + CH - .01, cz), 26 if room != 'garage' else 32, WARM, shape='DISK', size=.1, spread=math.radians(105))   # a real downlight throws a cone: pools on the floor, scallops on the walls
+  o = light('AREA', 'can', (cx, FL + CH - .01, cz), 26 if room != 'garage' else 58, WARM, shape='DISK', size=.1, spread=math.radians(105))   # a real downlight throws a cone: pools on the floor, scallops on the walls
 for (x, y, z, e) in CJ['lamps']: light('POINT', 'lamp', (x, y, z), e * 1.3, (1, .77, .54), shadow_soft_size=.08)
 for (x, y, z, e) in CJ['fx']: light('POINT', 'fx', (x, y, z), e * (.5 if z > ZF + 2 and z < GZ else 1.2), (1, .76, .52), shadow_soft_size=.12)
 for (x, y, z, e) in CJ.get('spots', []):
@@ -173,6 +178,7 @@ try:
   if any(d.type == 'METAL' for d in pr.devices): cy.device = 'GPU'
 except Exception as e: print('gpu', e)
 print('device', cy.device, 'samples', SAMPLES, SIZE)
+sc.render.threads_mode = 'FIXED'; sc.render.threads = max(1, (os.cpu_count() or 8) // 2)      # leave half the computer to whoever is using it
 cy.samples = SAMPLES; cy.use_denoising = False; cy.max_bounces = 6; cy.diffuse_bounces = 4; cy.glossy_bounces = 1; cy.transmission_bounces = 4
 cy.sample_clamp_indirect = 1.5; cy.sample_clamp_direct = 0      # a lamp seen by one stray bounce must not leave a bright blot
 cy.caustics_reflective = cy.caustics_refractive = False
