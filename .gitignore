@@ -25,3 +25,6 @@ _prompts/
 # Pulse port kit build output (tools/pulse_kit.py)
 port/pulse/dist/
 tools/house/ktx/node_modules/
+
+# files only signed-in people get (kept in the account's private store, never in this repo; a local copy may sit here for testing)
+private/

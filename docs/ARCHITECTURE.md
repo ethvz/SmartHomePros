@@ -31,7 +31,7 @@ connect/                Dashboard assets and features
   poc/                  Accounts, roles, admin, widgets: shp-data.js (SHPData, the only door to the backend),
                         shp-poc.js / .css (the screens), supabase.sql (database), README.md (feature notes)
   forum.js / .css       Forum (Reddit-style)
-  contacts.*, vcf/      "Who to call" contacts and their vCards (built by tools/vcf.py)
+  contacts.*            Contacts Tool (the corporate teams come from the account, never from a file)
   whatsnew.js           What's New entries (newest first)
   cal-base.json, shp.ics  Built-in calendar dates (built by tools/ics.py)
   search.js / .json     Dashboard search (index built by tools/search/build.py)
@@ -104,7 +104,7 @@ docs/                   This file, plus design notes from past features (docs/su
 | `tools/sweep/sweep.py` | Opens every page on 5 device sizes and reports crashes, errors, missing files |
 | `tools/navstamp.py` | Stamps nav version + Fast Pitch offline fingerprints |
 | `tools/art.py`, `pack.py`, `artifact-sync.sh` | Builds the private claude.ai artifact copy of the app |
-| `tools/ics.py`, `vcf.py`, `search/build.py` | Build the calendar feed, contact cards and search index |
+| `tools/ics.py`, `search/build.py` | Build the calendar feed and search index |
 | `tools/house/` | Blender pipeline for the 3D Home house (see its README) |
 | `tools/ar/export.py` | Product USDZ files |
 | `tools/git-sync.sh`, `githooks/` | Keep a local checkout in step with GitHub; pre-push railcheck |

@@ -20,12 +20,12 @@
   function hue(s) { s = String(s || ''); var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
   function av(p, cls) { var ph = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.av || '');
     return '<span class="pz-av' + (cls ? ' ' + cls : '') + (ph ? ' ph' : '') + '" style="--h:' + hue(p.id) + '">' + (ph ? '<img src="' + p.av + '" alt="" draggable="false">' : esc(String(p.n || '?').split(' ').map(function (w) { return w[0]; }).slice(0, 2).join(''))) + '</span>'; }
-  function ago(t) { var m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'now' : m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : m < 43200 ? Math.round(m / 1440) + 'd' : new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
+  function ago(t) { var m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'now' : m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : m < 43200 ? Math.round(m / 1440) + 'd' : new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
   function num(n) { return Math.abs(n) >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n); }
   var TOPN = {}; D.FORUM_TOPICS.forEach(function (t) { TOPN[t[0]] = t[1]; });
   var RSN = {}; D.FORUM_REASONS.forEach(function (r) { RSN[r[0]] = r[1]; });
 
-  var root = null, S = { posts: null, sort: 'hot', topic: '', th: null, pf: null, stack: ['feed'], reply: null, timer: 0 };
+  var root = null, S = { posts: null, sort: 'hot', topic: '', th: null, pf: null, stack: ['feed'], reply: null, timer: 0, tq: 0, pq: 0, box: 0, drafts: {} };   /* (tq / pq: the newest post / profile asked for; a slower, older answer is ignored) */
   function me() { return D.me(); }
 
   /* ---------- pieces ---------- */
@@ -50,13 +50,14 @@
       '<button type="button" class="fm-re" data-id="' + (c.parent || c.id) + '" data-n="' + esc(c.by.n) + '">' + ic('reply') + '<span>Reply</span></button>' + tools('comment', c) + '</div></div>';
   }
   function skel(n) { var h = ''; for (var i = 0; i < n; i++) h += '<div class="fm-c fm-sk"><i style="width:38%"></i><i style="width:82%;height:20px"></i><i style="width:64%"></i><i style="width:30%;height:30px;border-radius:15px"></i></div>'; return h; }
+  function failed(t) { return '<div class="fm-no">' + ic('chat') + '<b>' + t + '</b><small>Check your connection.</small><button type="button" class="fm-go fm-again">Try again</button></div>'; }
   function empty(t, sub, btn) { return '<div class="fm-no">' + ic('chat') + '<b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + (btn ? '<button type="button" class="fm-go fm-first">' + ic('plus') + btn + '</button>' : '') + '</div>'; }
 
   /* ---------- build (first open) ---------- */
   function build() {
     root = document.createElement('div'); root.className = 'fm'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Forum'); root.setAttribute('aria-hidden', 'true');
     var X = '<button type="button" class="fm-rb fm-x" aria-label="Close">' + ic('x') + '</button>', BK = '<button type="button" class="fm-rb fm-bk" aria-label="Back">' + ic('back') + '</button>';
-    root.innerHTML = '<div class="fm-scrim"></div><div class="fm-pn">' +   /* (a Tool: a card over the open app; a tap on the scrim around it closes it) */
+    root.innerHTML = '<div class="fm-scrim"></div><div class="fm-pn" tabindex="-1">' +   /* (a Tool: a card over the open app; a tap on the scrim around it closes it) */
       '<section class="fm-v fm-feed on" data-v="feed"><header class="fm-hd"><h2>Forum</h2><button type="button" class="fm-me" aria-label="My profile"></button><button type="button" class="fm-go fm-new">' + ic('plus') + '<span>Ask</span></button>' + X + '</header>' +
         '<div class="fm-bar"><div class="fm-seg" role="tablist" aria-label="Sort"><i class="fm-th"></i>' + [['hot', 'Hot'], ['new', 'New'], ['top', 'Top']].map(function (s) { return '<button type="button" role="tab" data-sort="' + s[0] + '" aria-selected="' + (s[0] === S.sort) + '">' + s[1] + '</button>'; }).join('') + '</div>' +
         '<div class="fm-tp" role="radiogroup" aria-label="Topic"><button type="button" role="radio" data-topic="" aria-checked="true">All</button>' + D.FORUM_TOPICS.map(function (t) { return '<button type="button" role="radio" data-topic="' + t[0] + '" aria-checked="false">' + t[1] + '</button>'; }).join('') + '</div></div>' +
@@ -117,53 +118,64 @@
   }
   function load() {
     return D.forum().then(function (l) { S.posts = l; S.err = null; if (window.shpcForumChanged) try { window.shpcForumChanged(l); } catch (e) {} if (root) drawFeed(); return l; },
-      function (e) { if (root && !S.posts) $('.fm-feed .fm-col', root).innerHTML = '<div class="fm-no">' + ic('chat') + '<b>The forum isn’t available yet</b><small>' + esc(e.message || '') + '</small></div>'; throw e; });
+      function (e) { if (root && !S.posts) $('.fm-feed .fm-col', root).innerHTML = failed('Couldn’t load the forum'); throw e; });
   }
 
   /* ---------- a post and its comments ---------- */
   function drawThread() {
     var col = $('.fm-thread .fm-col', root), t = S.th; if (!t) { col.innerHTML = skel(1); return; }
-    var tops = t.comments.filter(function (c) { return !c.parent; }).sort(function (a, b) { return b.score - a.score || a.t - b.t; });
-    col.innerHTML = card(t.post, true) + '<div class="fm-lb">' + (t.comments.length ? t.comments.length + (t.comments.length === 1 ? ' comment' : ' comments') : 'No comments yet') + '</div>' +
+    var n = t.wait ? t.post.n : t.comments.length, tops = t.comments.filter(function (c) { return !c.parent; }).sort(function (a, b) { return b.score - a.score || a.t - b.t; });
+    col.innerHTML = card(t.post, true) + '<div class="fm-lb">' + (n ? n + (n === 1 ? ' comment' : ' comments') : 'No comments yet') + '</div>' + (t.wait ? skel(1) : '') +   /* (wait: the comments are on their way, the post already knows how many) */
       tops.map(function (c) { return comment(c) + t.comments.filter(function (r) { return r.parent === c.id; }).sort(function (a, b) { return a.t - b.t; }).map(function (r) { return comment(r, true); }).join(''); }).join('');
   }
+  /* a comment being typed stays with its own post */
+  function draft(id) {
+    var ta = $('.fm-cmp textarea', root); if (S.box) S.drafts[S.box] = ta.value; S.box = id; ta.value = S.drafts[id] || '';
+    $('.fm-snd', root).disabled = !ta.value.trim(); ta.style.height = ''; if (ta.value) requestAnimationFrame(function () { ta.style.height = Math.min(ta.scrollHeight, 132) + 'px'; });
+  }
   function thread(id, keep) {
-    if (!keep) { var p = (S.posts || []).concat(S.pf ? S.pf.posts : []).filter(function (x) { return x.id === id; })[0]; S.th = p ? { post: p, comments: [] } : null; setReply(null); drawThread(); push('thread'); $('.fm-thread .fm-ls', root).scrollTop = 0; }
-    return D.forumThread(id).then(function (t) { if (S.stack[S.stack.length - 1] !== 'thread') return; S.th = t; drawThread(); },
-      function (e) { toast(e.message || 'Could not open that post'); if (S.stack[S.stack.length - 1] === 'thread') back(); });
+    if (keep && !(S.th && S.th.post.id === id)) return Promise.resolve(); var q = ++S.tq;
+    if (!keep) { var p = (S.posts || []).concat(S.pf ? S.pf.posts : []).filter(function (x) { return x.id === id; })[0]; S.th = p ? { post: p, comments: [], wait: p.n > 0 } : null; setReply(null); draft(id); drawThread(); push('thread'); $('.fm-thread .fm-ls', root).scrollTop = 0; }
+    return D.forumThread(id).then(function (t) { if (q !== S.tq || S.stack[S.stack.length - 1] !== 'thread') return; S.th = t; drawThread(); },
+      function (e) { if (q !== S.tq) return; toast(D.say(e, 'Couldn’t open that post')); if (S.stack[S.stack.length - 1] === 'thread') back(); });
   }
   function setReply(o) { S.reply = o; if (!root) return; var r = $('.fm-rto', root); r.hidden = !o; if (o) { $('span', r).innerHTML = 'Replying to <b>' + esc(o.n) + '</b>'; $('.fm-cmp textarea', root).focus(); } }
   function sendComment() {
     var ta = $('.fm-cmp textarea', root), snd = $('.fm-snd', root), v = ta.value.trim(); if (!v || !S.th || snd.classList.contains('busy')) return;
     snd.classList.add('busy'); snd.disabled = true; var pid = S.th.post.id;
     D.forumComment(pid, v, S.reply && S.reply.id).then(function (r) {
-      ta.value = ''; ta.style.height = ''; snd.classList.remove('busy'); setReply(null); ta.blur();
+      snd.classList.remove('busy'); S.drafts[pid] = ''; if (!S.th || S.th.post.id !== pid) { snd.disabled = !ta.value.trim(); return; }   /* (another post is open by now) */
+      ta.value = ''; ta.style.height = ''; setReply(null); ta.blur();
       return thread(pid, true).then(function () { var el = r && $('.fm-k[data-id="' + r.id + '"]', root); if (el) { el.classList.add('new'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } });
-    }, function (e) { snd.classList.remove('busy'); snd.disabled = false; toast('Could not send: ' + (e.message || 'try again')); });
+    }, function (e) { snd.classList.remove('busy'); snd.disabled = false; toast(D.say(e, 'Couldn’t send')); });
   }
 
   /* ---------- new post ---------- */
-  function write() { var f = $('.fm-wf', root); f.reset(); $('.fm-pub', root).disabled = true; $('.fm-pub', root).classList.remove('busy');
-    var tp = S.topic || D.FORUM_TOPICS[0][0]; $$('[data-wtopic]', root).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.wtopic === tp)); });
+  function write() { var ti = $('.fm-ti', root).value.trim(), old = ti || $('.fm-tx', root).value.trim();   /* (a post left half typed is still there) */
+    $('.fm-pub', root).disabled = ti.length < 3;
+    var tp = S.topic || D.FORUM_TOPICS[0][0]; if (!old) $$('[data-wtopic]', root).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.wtopic === tp)); });
     push('write'); setTimeout(function () { $('.fm-ti', root).focus(); }, 320); }
   function publish() {
     var pub = $('.fm-pub', root); if (pub.disabled || pub.classList.contains('busy')) return; pub.classList.add('busy');
-    var tb = $('[data-wtopic][aria-checked="true"]', root);
-    D.forumPost({ title: $('.fm-ti', root).value, body: $('.fm-tx', root).value, topic: tb ? tb.dataset.wtopic : 'general' }).then(function () {
+    var tb = $('[data-wtopic][aria-checked="true"]', root), tp = tb ? tb.dataset.wtopic : 'general';
+    D.forumPost({ title: $('.fm-ti', root).value, body: $('.fm-tx', root).value, topic: tp }).then(function () {
+      if (S.topic && S.topic !== tp) { S.topic = tp; $$('.fm-feed [data-topic]', root).forEach(function (x) { x.setAttribute('aria-checked', String(x.dataset.topic === tp)); }); }   /* (the list shows the topic just posted in) */
       S.sort = 'new'; $$('[data-sort]', root).forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.sort === 'new')); });
+      $('.fm-wf', root).reset(); pub.disabled = true; pub.classList.remove('busy');
       S.stack = ['feed']; show('feed', true); $('.fm-feed .fm-ls', root).scrollTop = 0; toast('Posted'); return load();
-    }, function (e) { pub.classList.remove('busy'); toast('Could not post: ' + (e.message || 'try again')); });
+    }, function (e) { pub.classList.remove('busy'); toast(D.say(e, 'Couldn’t post')); });
   }
 
   /* ---------- profiles ---------- */
   function profile(uid, keep) {
+    var q = ++S.pq;
     var col = $('.fm-prof .fm-col', root); if (!keep) { S.pf = null; col.innerHTML = '<div class="fm-ph fm-sk"><i style="width:84px;height:84px;border-radius:50%"></i><i style="width:46%;height:24px"></i><i style="width:30%"></i></div>' + skel(2); push('prof'); $('.fm-prof .fm-ls', root).scrollTop = 0; }
-    D.forumProfile(uid).then(function (f) { S.pf = f; var p = f.p, self = me() && p.id === me().id;
+    D.forumProfile(uid).then(function (f) { if (q !== S.pq) return; S.pf = f; var p = f.p, self = me() && p.id === me().id;
       col.innerHTML = '<div class="fm-ph">' + av(p, 'big') + '<h3>' + esc(p.n) + (self ? ' <em class="fm-rl">You</em>' : '') + '</h3><small>' + esc([p.roleName, p.teamName].filter(Boolean).join(' · ')) + '</small>' +
         '<div class="fm-st"><span><b>' + num(f.karma) + '</b><small>Karma</small></span><span><b>' + f.nPosts + '</b><small>Posts</small></span><span><b>' + f.nComments + '</b><small>Comments</small></span></div>' +
-        (p.created ? '<small class="fm-jn">Joined ' + new Date(p.created).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) + '</small>' : '') + '</div>' +
+        (p.created ? '<small class="fm-jn">Joined ' + new Date(p.created).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) + '</small>' : '') + '</div>' +
         '<div class="fm-lb">Posts</div>' + (f.posts.length ? f.posts.map(function (x) { return card(x); }).join('') : empty(self ? 'You haven’t posted yet' : 'No posts yet', '', self ? 'Ask a question' : ''));
-    }, function (e) { toast(e.message || 'Could not open that profile'); });
+    }, function () { if (q !== S.pq || S.pf) return; col.innerHTML = failed('Couldn’t load this profile'); $('.fm-again', col).dataset.u = uid; });
   }
 
   /* ---------- votes, delete, report ---------- */
@@ -177,7 +189,7 @@
     var w = b.closest('.fm-vt'), kind = w.dataset.kind, id = +w.dataset.id, dir = b.classList.contains('up') ? 1 : -1, was = +w.dataset.my || 0, nv = was === dir ? 0 : dir, sc = null;
     each(kind, id, function (x) { if (sc == null) sc = x.score; }); if (sc == null) return;
     setVote(kind, id, nv, sc + nv - was); w.classList.remove('bump'); void w.offsetWidth; w.classList.add('bump');
-    D.forumVote(kind, id, nv).then(null, function (e) { setVote(kind, id, was, sc); toast('Vote not saved: ' + (e.message || 'try again')); });
+    D.forumVote(kind, id, nv).then(null, function (e) { setVote(kind, id, was, sc); toast(D.say(e, 'Couldn’t save your vote')); });
   }
   function del(b) {
     if (!b.classList.contains('sure')) { b.classList.add('sure'); setTimeout(function () { b.classList.remove('sure'); }, 3200); return; }
@@ -186,7 +198,7 @@
       toast(kind === 'post' ? 'Post deleted' : 'Comment deleted');
       if (kind === 'post') { S.posts = (S.posts || []).filter(function (p) { return p.id !== id; }); if (S.th && S.th.post.id === id) { S.th = null; if (S.stack[S.stack.length - 1] === 'thread') { back(); return; } } load().then(null, function () {}); drawFeed(); if (S.stack[S.stack.length - 1] === 'prof' && S.pf) profile(S.pf.p.id, true); }
       else if (S.th) thread(S.th.post.id, true);
-    }, function (e) { b.disabled = false; b.classList.remove('sure'); toast('Could not delete: ' + (e.message || 'try again')); });
+    }, function (e) { b.disabled = false; b.classList.remove('sure'); toast(D.say(e, 'Couldn’t delete')); });
   }
   /* who voted (admins and up): tap a score. Up and down lists, newest first; a name opens that profile */
   function vRow(p) { return '<button type="button" class="fm-vr"' + (p.gone ? ' disabled' : ' data-u="' + esc(p.id) + '"') + '>' + av(p) + '<span><b>' + esc(p.n) + '</b>' + (p.teamName || (p.roleName && p.role !== 'rep') ? '<small>' + esc([p.role !== 'rep' ? p.roleName : '', p.teamName].filter(Boolean).join(' · ')) + '</small>' : '') + '</span></button>'; }
@@ -197,7 +209,7 @@
     as.classList.add('v', 'on'); as.setAttribute('aria-hidden', 'false');
     D.forumVoters(kind, id).then(function (o) { if (as.dataset.vw !== tag) return;
       box.innerHTML = o.up.length + o.dn.length ? vGroup('up', 'Upvoted', o.up) + vGroup('dn', 'Downvoted', o.dn) : '<div class="fm-ve">' + ic('up') + '<b>No votes yet</b></div>';
-    }, function (e) { if (as.dataset.vw === tag) box.innerHTML = '<div class="fm-ve"><b>Could not load votes</b><small>' + esc(e.message || 'Try again') + '</small></div>'; });
+    }, function (e) { if (as.dataset.vw === tag) box.innerHTML = '<div class="fm-ve"><b>Couldn’t load votes</b><small>' + esc(navigator.onLine === false ? 'No signal' : 'Try again') + '</small></div>'; });
   }
   var RP = null;
   function report(b) { RP = { kind: b.dataset.kind, id: +b.dataset.id }; var as = $('.fm-as', root); as.classList.remove('v'); delete as.dataset.vw; $$('[data-reason]', as).forEach(function (x) { x.setAttribute('aria-checked', 'false'); }); $('.fm-rn', as).value = ''; $('.fm-rsend', as).disabled = true; $('.fm-rsend', as).classList.remove('busy');
@@ -206,7 +218,7 @@
   function sendReport() {
     var as = $('.fm-as', root), r = $('[data-reason][aria-checked="true"]', as), go = $('.fm-rsend', as); if (!r || !RP || go.classList.contains('busy')) return; go.classList.add('busy');
     D.forumReport(RP.kind, RP.id, r.dataset.reason, $('.fm-rn', as).value).then(function () { asClose(); toast('Reported. A manager will take a look.'); },
-      function (e) { go.classList.remove('busy'); toast('Could not report: ' + (e.message || 'try again')); });
+      function (e) { go.classList.remove('busy'); toast(D.say(e, 'Couldn’t report')); });
   }
 
   function onClick(e) {
@@ -223,6 +235,7 @@
     if ((b = t.closest('[data-sort]'))) { S.sort = b.dataset.sort; $$('[data-sort]', root).forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); }); thumb(); drawFeed(); $('.fm-feed .fm-ls', root).scrollTop = 0; return; }
     if ((b = t.closest('.fm-feed [data-topic]'))) { S.topic = b.dataset.topic; $$('.fm-feed [data-topic]', root).forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); drawFeed(); $('.fm-feed .fm-ls', root).scrollTop = 0; return; }
     if ((b = t.closest('[data-wtopic]'))) { $$('[data-wtopic]', root).forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); return; }
+    if ((b = t.closest('.fm-again'))) { if (b.dataset.u) profile(b.dataset.u); else { $('.fm-feed .fm-col', root).innerHTML = skel(4); load().then(null, function () {}); } return; }
     if (t.closest('.fm-pub')) return publish();
     if (t.closest('.fm-new, .fm-first')) return write();
     if (t.closest('.fm-me')) { if (me()) profile(me().id); return; }
@@ -245,7 +258,7 @@
     root.classList.toggle('fm-nopost', !!(D.forumCanPost && !D.forumCanPost()));   /* (Permissions > Forum > Post and comment off: no way to write, nothing hints at it) */
     $('.fm-me', root).innerHTML = av(me());
     if (!isOpen()) {
-      root.classList.add('on'); root.setAttribute('aria-hidden', 'false'); sheet(true); S.stack = ['feed']; S.th = S.pf = null; show('feed'); drawFeed(); D.track('forum');
+      S.from = document.activeElement; root.classList.add('on'); root.setAttribute('aria-hidden', 'false'); $('.fm-pn', root).focus({ preventScroll: true }); sheet(true); S.stack = ['feed']; S.th = S.pf = null; show('feed'); drawFeed(); D.track('forum');
       clearInterval(S.timer); S.timer = setInterval(function () { if (!document.hidden && isOpen() && S.stack.length === 1 && !$('.fm-dl.sure', root)) load().then(null, function () {}); }, 45e3);
     }
     load().then(null, function () {});
@@ -253,7 +266,7 @@
   }
   function close() {
     if (!isOpen()) return; if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    asClose(); root.classList.remove('on'); root.setAttribute('aria-hidden', 'true'); sheet(false); clearInterval(S.timer); S.timer = 0;
+    asClose(); root.classList.remove('on'); root.setAttribute('aria-hidden', 'true'); sheet(false); clearInterval(S.timer); S.timer = 0; if (S.from && S.from.isConnected && S.from !== document.body) S.from.focus({ preventScroll: true }); S.from = null;
   }
 
   /* ---------- Admin dashboard > Reports (managers and up): what people flagged. Open the post, delete it, or dismiss the report ---------- */
@@ -271,7 +284,7 @@
             '<i class="fm-rs2 s-' + r.status + '">' + (r.status === 'removed' ? 'Deleted' : 'Dismissed') + (r.handler ? ' by ' + esc(r.handler.n) : '') + '</i>') + '</div></div>';
       }).join('') : '<div class="pz-empty big">' + ic('flag') + '<span>' + (st.tab === 'open' ? 'Nothing reported' : 'Nothing settled yet') + '</span></div>';
     }
-    function get() { return D.forumReports().then(function (l) { st.l = l; draw(); badge(box, l); }, function (e) { list.innerHTML = '<div class="pz-empty big">' + ic('flag') + '<span>' + esc(e.message || 'Could not load reports') + '</span></div>'; }); }
+    function get() { return D.forumReports().then(function (l) { st.l = l; draw(); badge(box, l); }, function (e) { list.innerHTML = '<div class="pz-empty big">' + ic('flag') + '<span>' + esc(D.say(e, 'Couldn’t load reports')) + '</span></div>'; }); }
     box.onclick = function (e) {
       var tb = e.target.closest('[data-rtab]'); if (tb) { st.tab = tb.dataset.rtab; $$('[data-rtab]', box).forEach(function (x) { x.setAttribute('aria-checked', String(x === tb)); }); draw(); return; }
       var b = e.target.closest('[data-ract]'); if (!b) return; var row = b.closest('.fm-r'), r = (st.l || []).filter(function (x) { return String(x.id) === row.dataset.id; })[0]; if (!r) return;
@@ -279,7 +292,7 @@
       if (b.dataset.ract === 'delete' && !b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Tap again to delete'; setTimeout(function () { if (b.isConnected) { b.classList.remove('sure'); b.textContent = 'Delete ' + r.kind; } }, 3200); return; }
       b.disabled = true;
       (b.dataset.ract === 'delete' ? D.forumRemove(r.kind, r.target) : D.forumReportSet(r.id, 'dismissed')).then(function () { toast(b.dataset.ract === 'delete' ? 'Deleted' : 'Dismissed'); return get(); },
-        function (e) { b.disabled = false; toast('Could not do that: ' + (e.message || 'try again')); });
+        function (e) { b.disabled = false; toast(D.say(e, 'Couldn’t do that')); });
     };
     return get();
   }
@@ -363,7 +376,7 @@
       st.addEventListener('click', function (e) {
         var pb = e.target.closest('[data-push]'); if (pb) return pTap(pb);
         var tb = e.target.closest('[data-ptest]'); if (tb) { var tt = window.shpcToast || function () {}; tb.disabled = true;
-          window.SHPPush.test().then(function (r) { tb.disabled = false; tt(r && r.sent ? 'Sent. It shows up in a few seconds' : 'Nothing sent. Turn notifications off and on again'); }, function () { tb.disabled = false; tt('Couldn’t send. Check your signal'); }); return; }
+          window.SHPPush.test().then(function (r) { tb.disabled = false; tt(r && r.sent ? 'Sent. It shows up in a few seconds' : 'Nothing sent. Turn notifications off and on again'); }, function () { tb.disabled = false; tt('Couldn’t send. Try again.'); }); return; }
         var b = e.target.closest('[data-fmn]'); if (!b) return; var p = nPrefs(), k = b.dataset.fmn, on = !nOn(k);
         if (NOPT[k]) { if (on) p[k] = 1; else delete p[k]; } else if (on) delete p[k]; else p[k] = 0; lsSet('shpc_fmn', JSON.stringify(p)); b.setAttribute('aria-checked', String(on)); nTold(); }); }
     nSettings(st);

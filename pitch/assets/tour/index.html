@@ -342,8 +342,8 @@ html.fl #cFeats{bottom:var(--featB)!important}
    catches the rim, a soft inner glow for thickness. Chromium also bends the scene at the edges (html.lgr: an SVG lens map in
    backdrop-filter); Safari has no SVG backdrop filters, so on iPad the rim highlights carry the lens look. Moving glass (rail tiles,
    orbiting benefit boxes, hotspot dots) stays without backdrop blur on iPad (Safari re-blurs every layer every frame). */
-:root{--lgTint:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 45%,rgba(255,255,255,0) 62%,rgba(255,255,255,.04));
-  --lgEdge:inset 0 0 0 .5px rgba(255,255,255,.26),inset 1px 1.2px .5px -.5px rgba(255,255,255,.55),inset -1px -1.2px .5px -.5px rgba(255,255,255,.2);
+:root{--lgTint:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.1) 45%,rgba(255,255,255,.08) 62%,rgba(255,255,255,.11));
+  --lgEdge:0 0 0 0 transparent;   /* (no lit rim: a fill never has a ring; the tint is a touch stronger instead) */
   --lgDrop:0 8px 22px -8px rgba(0,0,0,.28);
   --lgBlur:blur(2px) saturate(1.6) brightness(1.05)}
 html.lgr{--lgBlur:url(#lgLens) blur(.8px) saturate(1.6) brightness(1.05)}
@@ -419,6 +419,12 @@ html.arok #card #cAR.on{display:inline-flex}
    product (no tiles, nothing moving); on a phone held upright there is no room beside it, so the list sits under the product.
    In landscape the product carousel stands down the left edge. Soft edge shading keeps the white text readable on bright walls. */
 html body #card{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;gap:10px;border-radius:0!important}
+/* the bar is one width for every product: the arrows and the X stay under the finger while you step through (each device's own control
+   changes length, and moved them). On an upright iPhone See it here / Full product are just their icons, so the X never leaves the screen */
+html body #card{width:min(790px,calc(100vw - 24px))!important}
+#card #dmAct .t[data-o]{display:inline-block;text-align:left}#card #dmAct .t[data-o]::after{content:attr(data-o);display:block;height:0;overflow:hidden;visibility:hidden}
+html body #card #prev{margin-right:auto}html body #card #next{margin-left:auto}
+@media (max-width:700px){ html body #card,html body #card #dmAct{gap:4px} html body #card :is(#cAR,#cFull){width:44px;height:44px;border-radius:22px;padding:0;justify-content:center} html body #card :is(#cAR,#cFull) span{display:none} }
 html body #card>#dmAct{margin:0!important}   /* one 10px gap between every close-up control (it carried 2px side margins) */
 html body #card #prev,html body #card #next,html body #card #cX{background:none!important;box-shadow:none!important;border:0!important;width:44px;height:44px;color:#fff;filter:drop-shadow(0 1px 5px rgba(0,0,0,.75));transition:transform 120ms var(--ease),opacity 150ms}
 html body #card #prev:active,html body #card #next:active,html body #card #cX:active{transform:scale(.88);opacity:.7}
@@ -2026,7 +2032,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 106;
+const TOURV = 107;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };

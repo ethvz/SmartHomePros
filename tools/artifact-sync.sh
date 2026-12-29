@@ -42,7 +42,7 @@ case "$1" in
     (cd $OUT && find . -type f ! -name .DS_Store | sed 's|^\./||' | sort | while read -r f; do echo "$(shasum -a 256 "$f" | cut -c1-64) $f"; done) > $OUT.manifest
     if [ -f $MAN ]; then
       echo "changed or new (publish these):"; comm -13 <(sort $MAN) <(sort $OUT.manifest) | cut -d' ' -f2-
-      echo "removed (map to null):"; comm -23 <(cut -d' ' -f2- $MAN | sort) <(cut -d' ' -f2- $OUT.manifest | sort) | grep -vxE 'hub/private\.json|app/connect/res/resources\.json'   # (Mac-only files: a copy without them leaves the artifact's own in place)
+      echo "removed (map to null):"; comm -23 <(cut -d' ' -f2- $MAN | sort) <(cut -d' ' -f2- $OUT.manifest | sort) | grep -vxE 'hub/private\.json|app/connect/res/(resources|contacts)\.json|app/private/.*'   # (Mac-only files: a copy without them leaves the artifact's own in place)
     else echo "no record of the last publish: compare with the live file listing"; cut -d' ' -f2- $OUT.manifest; fi
     ;;
   mark)

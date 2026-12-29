@@ -42,7 +42,7 @@ BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42z
 SAY = {'claude/project-thread-42zz2x': 'Ready to look at: the Indoor, Outdoor and Doorbell cameras, Spotlight Pro, the Smart Lock, and the great room and kitchen.'}   # what to say about a branch, in place of its own notes
 PIN = {'claude/project-thread-42zz2x': '87521747'}   # a branch shown only up to this commit: what came after is not ready to look at
 # open pull requests the demo leaves out, and why
-LEAVE_OUT = {485: 'Waits for its database step. Until then its pages could come up empty here.'}
+LEAVE_OUT = {}
 # unreleased pages Ethan took off the GitHub link but keeps here (2026-12-28): the merge that removed them is undone in Not published.
 # Bringing one back for real: put its parts back in the app and take its line out here (the whole entry once none is left)
 KEPT = {'2e06ebb6': [('Fast Recruit: %s section' % n, 'recruit:' + k) for n, k in (('Vs. Pest Control', 'vs-pest-control'), ('Vs. Solar', 'vs-solar'), ('Vs. Life Insurance', 'vs-life-insurance'),
@@ -181,17 +181,35 @@ def place(x, body=''):
 
 
 # ---- the not-released version ------------------------------------------------------------------------------------------------------
-def stamps(d, f):
-    """Two changes to the shared menus always clash on the version stamp (?v=1a2b3c4d) in the pages that load them. The three copies are
-    merged again without their stamps (the build writes the right one afterwards). True when nothing else clashed."""
-    t = WORK / 'clash'; t.mkdir(parents=True, exist_ok=True); ps = []
+NUM = re.compile(r'(\?v=|\bTOURV = )(\d+)\b')
+MAINS = {'connect/search.js'}   # bringing the unreleased pages back clashes here with how contacts load since v12.28.7: main's lines stay
+
+
+def higher(m):
+    """One clash: when the two sides differ only in version numbers (?v=12, TOURV = 107), the higher ones; else the clash as it was."""
+    a, b = m.group(1), m.group(2)
+    if NUM.sub(r'\1', a) != NUM.sub(r'\1', b): return m.group(0)
+    bs = iter([int(x[1]) for x in NUM.findall(b)]); return NUM.sub(lambda x: x.group(1) + str(max(int(x.group(2)), next(bs))), a)
+
+
+def stamps(d, f, mains=False):
+    """Clashes that are none: version stamps and numbers of the shared files, and data files that are one long line (merged again piece by
+    piece). True when nothing else clashed."""
+    t = WORK / 'clash'; t.mkdir(parents=True, exist_ok=True); ps = []; src = []
     for n in (2, 1, 3):
         r = git('show', ':%d:%s' % (n, f), cwd=d, check=False)
         if r.returncode: return False
-        ps.append(t / str(n)); ps[-1].write_text(re.sub(r'(\?v=)[0-9a-f]{8}\b', r'\g<1>00000000', r.stdout), encoding='utf-8')
-    r = subprocess.run(['git', 'merge-file', '-p', *map(str, ps)], capture_output=True, encoding='utf-8')
-    if r.returncode: return False
-    (d / f).write_text(r.stdout, encoding='utf-8'); return True
+        src.append(r.stdout)
+    one = f.endswith('.json') and not any('\n' in x.rstrip('\n') for x in src)
+    for n, x in enumerate(src):
+        x = re.sub(r'(\?v=)[0-9a-f]{8}\b', r'\g<1>00000000', x)
+        if one: x = re.sub(r'(\\n|\},|",|;|>(?=<))', r'\1\n', x.rstrip('\n')) + '\n'
+        ps.append(t / str(n)); ps[-1].write_text(x, encoding='utf-8')
+    r = subprocess.run(['git', 'merge-file', '-p', *(['--ours'] if mains and f in MAINS else []), *map(str, ps)], capture_output=True, encoding='utf-8'); s = r.stdout
+    if r.returncode: s = re.sub(r'^<<<<<<< [^\n]*\n(.*?)^=======\n(.*?)^>>>>>>> [^\n]*\n', higher, s, flags=re.S | re.M)
+    if re.search(r'^(<<<<<<<|>>>>>>>) ', s, re.M): return False
+    if one: s = s.replace('\n', '') + '\n'; json.loads(s)
+    (d / f).write_text(s, encoding='utf-8'); return True
 
 
 def merge(d, ref):
@@ -202,7 +220,7 @@ def merge(d, ref):
 def settle(d, how, r):
     if not r.returncode: return ''
     clash = bad = git('diff', '--name-only', '--diff-filter=U', cwd=d).splitlines()
-    bad = [f for f in bad if not (SERVED.search(f) and f not in BUILT and stamps(d, f))]
+    bad = [f for f in bad if not (SERVED.search(f) and f not in BUILT and stamps(d, f, how == 'revert'))]
     real = sorted(f for f in bad if SERVED.search(f) and f not in BUILT)   # (tests and notes that clash do not matter to the demo)
     if not clash or real:
         git(how, '--abort', cwd=d, check=False); git('reset', '-q', '--hard', cwd=d)
@@ -667,6 +685,11 @@ def main():
     app = OUT / 'app'; shutil.copytree(al, app)
     res = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')) / 'shp-artifact-resources.json'
     if res.exists(): (app / 'connect' / 'res').mkdir(parents=True, exist_ok=True); shutil.copyfile(res, app / 'connect/res/resources.json'); inline(app)
+    # what only signed-in people get on the live app: the corporate contacts and the pay scale pages (nav/shpnav.js SHPPrivate, connect/poc/shp-data.js ccList)
+    con = res.with_name('shp-artifact-contacts.json'); pri = res.with_name('shp-private')
+    if con.exists(): shutil.copyfile(con, app / 'connect/res/contacts.json')
+    if pri.is_dir(): shutil.copytree(pri, app / 'private', ignore=shutil.ignore_patterns('.*'))
+    if not (con.exists() and pri.is_dir()): warn.append('contacts or pay scales are missing on this Mac: the demo would show samples or nothing')
     count = {}
     for name, d in (('next', an), ('given', ag)):
         added, lost = variant(al, d, name, app); count[name] = len(added)

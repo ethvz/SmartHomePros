@@ -2,6 +2,41 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "777633e6185d",
+   "d": "2026-12-28",
+   "p": "about",
+   "t": "Back in the demo",
+   "s": "Contact cards."
+  },
+  {
+   "k": "873c065dfe70",
+   "d": "2026-12-28",
+   "p": "tasks",
+   "t": "2 tasks checked off",
+   "s": "Light look: no thin ring around cards; Fast Pitch sideways on iPhone: keep the tiles clear of the notch."
+  },
+  {
+   "k": "745f08f8c091",
+   "d": "2026-12-28",
+   "p": "package",
+   "t": "1 more change to send",
+   "s": "App-wide fixes: about 75 small ones, and menus that never shift."
+  },
+  {
+   "k": "d3af0af37977",
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "1 change published, now v12.28.7",
+   "s": "App-wide fixes: about 75 small ones, and menus that never shift."
+  },
+  {
+   "k": "4ca17d4bb94f",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "The GitHub link is now v12.28.7",
+   "s": "The version here moved with it."
+  },
+  {
    "k": "94cd5fd8595a",
    "d": "2026-12-28",
    "p": "changes",
@@ -412,13 +447,6 @@
    "at": "el=#full"
   },
   {
-   "k": "7822ec564b9d",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "1 change added to Not published",
-   "s": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)."
-  },
-  {
    "k": "63e5a9d7c143",
    "d": "2026-12-28",
    "p": "tasks",
@@ -571,7 +599,7 @@
  ],
  "state": {
   "sent": 6,
-  "live": "12.28.6",
+  "live": "12.28.7",
   "given": "95299c31",
   "shown": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -580,7 +608,6 @@
    "87521747": "3D Home: thin back layer on both outdoor cameras, head's lower back corner and Spotlight glass corners measured off the photos; Smart Lock details",
    "efdf8f2c": "Highlights: the Indoor Camera's phone sits where the Outdoor Camera's does, and the page never stays scrolled sideways",
    "5b95516a": "Highlights: on a sideways iPhone the Indoor Camera's phone sits at the Outdoor Camera's height too",
-   "483": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)",
    "487": "Fast Recruit Products: pictures match Fast Pitch's size"
   },
   "waiting": {
@@ -595,12 +622,10 @@
    "296": "Side bar: half of the next button peeks out when the app list scrolls",
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
    "480": "SHP Design Hub: build tools and artifact sync",
-   "483": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)",
-   "485": "Contacts and pay scale pages load from the account",
-   "486": "App-wide fixes: about 75 small ones, and menus that never shift",
    "487": "Fast Recruit Products: pictures match Fast Pitch's size"
   },
   "since": [
+   "c5d9c56d",
    "57acecfd",
    "2e06ebb6",
    "a565e76a",
@@ -735,7 +760,7 @@
    "ds-sizes": "",
    "ds-corners": "",
    "ds-motion": "",
-   "ds-ring": "",
+   "ds-ring": "live",
    "ds-icons": "",
    "ds-proof": "",
    "ds-grade": "",
@@ -762,7 +787,7 @@
    "in-home": "live",
    "side-still": "live",
    "sz-iphone": "",
-   "sz-notch": "",
+   "sz-notch": "live",
    "sz-duo": "",
    "sz-ipad": "",
    "sz-split": "",
@@ -803,7 +828,6 @@
    "The scanner that reads text from a photo",
    "Extra shapes of the Opportunity background clips",
    "Doorbell seasons loop",
-   "Contact cards",
    "Other files",
    "Page feedback"
   ],

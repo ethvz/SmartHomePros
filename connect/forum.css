@@ -1,9 +1,9 @@
 /* Forum (connect/forum.js): a Tool, a card over the Dashboard (and over the apps, through the embed frame), one reading column. Filled shapes have no outline; colours come from the variables below
    (html.lt re-colours them for the Dashboard's light look). Only transform and opacity move. */
-.fm { --fb: #111; --fc: rgba(255,255,255,.062); --fc2: rgba(255,255,255,.1); --ft: #fff; --f2: rgba(255,255,255,.66); --f3: rgba(255,255,255,.44); --fl: rgba(255,255,255,.08);
+.fm { --fb: #111; --fc: rgba(255,255,255,.062); --fc2: rgba(255,255,255,.1); --ft: #fff; --f2: rgba(255,255,255,.66); --f3: rgba(255,255,255,.5); --fl: rgba(255,255,255,.08);
   --up: rgb(var(--g, 5, 229, 175)); --dn: rgb(255, 112, 98); --gut: 16px;
   position: fixed; inset: 0; z-index: 45; visibility: hidden; pointer-events: none; transition: visibility 0s .42s; color: var(--ft); font-size: 16px; line-height: 1.4; }
-html.lt .fm { --fb: #f2f4f5; --fc: #fff; --fc2: rgba(14,18,22,.07); --ft: rgb(14,18,22); --f2: rgba(14,18,22,.66); --f3: rgba(14,18,22,.46); --fl: rgba(14,18,22,.08); --up: rgb(0, 150, 113); --dn: rgb(214, 66, 52); }
+html.lt .fm { --fb: #f2f4f5; --fc: #fff; --fc2: rgba(14,18,22,.07); --ft: rgb(14,18,22); --f2: rgba(14,18,22,.66); --f3: rgba(14,18,22,.6); --fl: rgba(14,18,22,.08); --up: rgb(var(--gd)); --dn: rgb(214, 66, 52); }
 html.shpn-railon:not(.shp-embed) .fm { left: var(--shpn-rx, 0px); }
 /* the side bar's hide / show bubble, Back pill and wordmark would sit on the page's title: away while the Forum is open */
 html:not(.shpn-railon):has(.fm.on) :is(.shpn-rtg, .shpn-rbk, .shpn-rlg), html:has(.fm.on) :is(.shpn-rbk, .shpn-rlg) { opacity: 0 !important; pointer-events: none !important; }
@@ -13,6 +13,8 @@ html:not(.shpn-railon):has(.fm.on) :is(.shpn-rtg, .shpn-rbk, .shpn-rlg), html:ha
 .fm-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.4); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); opacity: 0; transition: opacity .3s; touch-action: none; }
 .fm.on .fm-scrim { opacity: 1; }
 html.lt .fm-scrim { background: rgba(10,14,18,.35); }
+html.lt .fm-pl.red:not(.sure) { color: #b82e24; }
+html.lt .fm-go { color: #000; }   /* (html.lt button { color: inherit } turned it grey) */
 .fm-pn { position: absolute; overflow: hidden; background: var(--fb); transform: translate3d(0, 28px, 0); opacity: 0; transition: transform .42s cubic-bezier(.2,.8,.2,1), opacity .26s;
   inset: max(var(--tlm, 12px), calc(env(safe-area-inset-top) + 8px)) calc(env(safe-area-inset-right) + var(--tlm, 12px)) max(var(--tlm, 12px), calc(env(safe-area-inset-bottom) + 8px)) calc(env(safe-area-inset-left) + var(--tlm, 12px));
   max-width: calc(760px + 2 * var(--gut)); margin: 0 auto; border-radius: clamp(22px, 3vmin, 32px); box-shadow: 0 40px 80px -20px rgba(0,0,0,.8); }   /* (one reading column: no wider than its posts) */
@@ -43,24 +45,26 @@ html.lt .fm-scrim { background: rgba(10,14,18,.35); }
 .fm-bar { flex: none; display: flex; align-items: center; gap: 12px; padding: 4px var(--gut) 12px; max-width: calc(760px + 2 * var(--gut)); width: 100%; margin: 0 auto; box-sizing: border-box; }
 .fm-seg { position: relative; flex: none; display: flex; height: 40px; padding: 3px; border-radius: 20px; background: var(--fc); }
 .fm-seg button { position: relative; z-index: 1; height: 34px; min-width: 56px; padding: 0 14px; border: 0; background: none; border-radius: 17px; font: inherit; font-size: 14.5px; font-weight: 500; color: var(--f2); cursor: pointer; transition: color .2s; }
+.fm-seg button::after, .fm-tp button::after { content: ''; position: absolute; inset: -5px 0; }   /* (44 tall to a finger, drawn as before) */
 .fm-seg button[aria-selected="true"] { color: #000; }
 .fm-th { position: absolute; left: 0; top: 3px; height: 34px; width: 56px; border-radius: 17px; background: rgb(var(--g, 5, 229, 175)); transition: transform .3s cubic-bezier(.2,.8,.2,1), width .3s cubic-bezier(.2,.8,.2,1); }
-.fm-tp { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 2px 0; }
+.fm-tp { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 5px 0; margin: -3px 0; }
 .fm-tp::-webkit-scrollbar { display: none; }
 /* the topic row scrolls sideways: it fades out softly at an end that has more chips (and at the start once scrolled), never a hard
    cut mid-word at the card's edge (design sweep 2026-12-14; like Fast Pitch's iPhone section menu). --fmFL / --fmFR come from tpFade in forum.js */
 @property --fmFL { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --fmFR { syntax: '<length>'; inherits: false; initial-value: 0px; }
 .fm-tp { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fmFL), #000 calc(100% - var(--fmFR)), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 var(--fmFL), #000 calc(100% - var(--fmFR)), transparent 100%); transition: --fmFL .25s ease, --fmFR .25s ease; }
-.fm-tp button { flex: none; height: 36px; padding: 0 14px; border: 0; border-radius: 18px; font: inherit; font-size: 14.5px; font-weight: 500; color: var(--f2); background: var(--fc); cursor: pointer; white-space: nowrap; transition: color .2s, background .2s, transform .15s; }
+.fm-tp button { position: relative; flex: none; height: 36px; padding: 0 14px; border: 0; border-radius: 18px; font: inherit; font-size: 14.5px; font-weight: 500; color: var(--f2); background: var(--fc); cursor: pointer; white-space: nowrap; transition: color .2s, background .2s, transform .15s; }
 .fm-tp button[aria-checked="true"] { color: var(--up); background: rgba(var(--g, 5, 229, 175), .16); }
-@media (max-width: 699px) { .fm-bar { flex-direction: column; align-items: stretch; gap: 10px; } .fm-seg { align-self: flex-start; } .fm-tp { margin: 0 calc(-1 * var(--gut)); padding: 2px var(--gut); } }
+@media (max-width: 699px) { .fm-bar { flex-direction: column; align-items: stretch; gap: 10px; } .fm-seg { align-self: flex-start; } .fm-tp { margin: -3px calc(-1 * var(--gut)); padding: 5px var(--gut); } }
 
 /* lists */
 .fm-ls { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 2px var(--gut) 28px; }
 .fm-ls > .fm-col { display: flex; flex-direction: column; gap: 10px; }
 .fm-c { position: relative; padding: 14px 16px 10px; border-radius: 20px; background: var(--fc); cursor: pointer; transition: transform .15s cubic-bezier(.2,.8,.2,1), background .2s; outline: 0; }
 .fm-c:not(.full):active { transform: scale(.985); background: var(--fc2); }
+.fm-pn:focus { outline: none; }
 .fm-c:focus-visible { box-shadow: 0 0 0 2px var(--up); }
 .fm-c.full { cursor: default; padding-bottom: 12px; }
 .fm-c h3 { margin: 8px 0 0; font-size: 18.5px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; overflow-wrap: anywhere; }
@@ -190,7 +194,8 @@ html.lt .fm-r { background: rgba(14,18,22,.05); --fc2: rgba(14,18,22,.08); --ft:
 .pz-fmr > span { min-width: 0; flex: 1; display: flex; flex-direction: column; }
 .pz-fmr span b { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pz-fmr span small { font-size: 12.5px; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html.lt .pz-fmr span small { color: rgba(14,18,22,.5); }
+html.lt .pz-fmr span small { color: rgba(14,18,22,.6); }
+html.lt .pz-fmr > b { color: rgb(var(--gd)); } html.lt .pz-fmr > b.neg { color: #b82e24; }
 
 @media (prefers-reduced-motion: reduce) { .fm-pn, .fm-v, .fm-asp, .fm-th { transition: opacity .15s !important; transform: none !important; } .fm-as.on .fm-asp { transform: none !important; } .fm-vt.bump b, .fm-sk i, .fm-k.new { animation: none; } }
 @media (prefers-reduced-motion: reduce) and (min-width: 700px) and (min-height: 560px) { .fm-asp, .fm-as.on .fm-asp { transform: translate3d(0, -50%, 0) !important; } }
@@ -220,7 +225,7 @@ html.lt .pz-fmr span small { color: rgba(14,18,22,.5); }
 .fm-push[aria-disabled="true"] .tg { opacity: .4; } .fm-push[aria-busy="true"] { cursor: progress; } .fm-pt:disabled { opacity: .5; }
 .fm-pt .ot b { color: rgb(var(--g)); }
 html.lt .fm-nl { background: rgba(0,0,0,.05); } html.lt .fm-n + .fm-n { box-shadow: inset 0 1px 0 rgba(0,0,0,.07); }
-html.lt .fm-n1 { color: rgba(14,18,22,.8); } html.lt .fm-n1 b { color: #0e1216; } html.lt .fm-n3, html.lt .fm-n time, html.lt .fm-ne small { color: rgba(14,18,22,.55); }
+html.lt .fm-n1 { color: rgba(14,18,22,.8); } html.lt .fm-n1 b { color: #0e1216; } html.lt .fm-n3, html.lt .fm-n time, html.lt .fm-ne small { color: rgba(14,18,22,.6); }
 
 /* who voted: the score is a button; the sheet lists Upvoted / Downvoted */
 .fm-vt button.fm-sc, .fm-k .fm-vt button.fm-sc { width: auto; min-width: 30px; padding: 0 4px; color: inherit; border-radius: 10px; }
