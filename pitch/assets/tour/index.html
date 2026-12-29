@@ -717,7 +717,7 @@ const __PK = await (async()=>{ try{ const got = [0,0,0], tot = [12.2e6, 3.6e6, 0
     for(const k in idx){ const [o2,l,t] = idx[k]; m[k] = URL.createObjectURL(new Blob([new Uint8Array(buf,base+o2,l)],{type:t})); } return m; };
   /* two bundles: pack.jpg (products, furniture, textures, sky) and house.jpg (the house model, its plan and its baked light) */
   /* ...and ktx.jpg: compressed copies of pack.jpg's textures (k/...; optional: without it the plain pictures are used) */
-  const [a, b, c] = await Promise.all([one('pack.jpg?v=27', 0), one('house.jpg?v=11', 1), one('ktx.jpg?v=1', 2).catch(() => ({}))]); return Object.assign(a, b, c); }catch(e){ window.__ld&&__ld.fail(); return {}; } })();   /* no pack: the loader shows the failure + Try again and never reveals the bare scene */
+  const [a, b, c] = await Promise.all([one('pack.jpg?v=27', 0), one('house.jpg?v=12', 1), one('ktx.jpg?v=1', 2).catch(() => ({}))]); return Object.assign(a, b, c); }catch(e){ window.__ld&&__ld.fail(); return {}; } })();   /* no pack: the loader shows the failure + Try again and never reveals the bare scene */
 if(window.__ld && __ld.failed === 2) await new Promise(()=>{});   /* ...and nothing else is built or rendered behind it (Try again reloads) */
 const PK = p => __PK[p] || p;
 /* Smart Hub Pro 2 mesh (quantised, from CAD): header json + int16 positions, int8 normals, indices */
@@ -1086,20 +1086,23 @@ TXC.subway = canvasTex(256, 256, (g,w,h) => { g.fillStyle = '#cfcfcb'; g.fillRec
     gr.addColorStop(0,'#fbfbf9'); gr.addColorStop(.5,'#f3f3f1'); gr.addColorStop(1,'#e9e9e6'); g.fillStyle = gr; g.fillRect(x+2,y+2,bw-4,rh-4); } }, [.6,.3]);
 TXC.lapW = canvasTex(256,512, lapDraw(['#f3f2ee','#e9e7e2'],'#a19d96'), [1.4,1.08]);
 TXC.grassD = canvasTex(512,512, speckle('#e6e6e6', 30000, .14, 90, .05), [3,3]);
-const GLOSS = [], GK = {int:{value:1.6}, ext:{value:1.6}, gnd:{value:1.6}};
+const GLOSS = [], GK = {int:{value:.6}, ext:{value:.6}, gnd:{value:.6}};
+const gbox = () => ({min:{value:new THREE.Vector3()}, max:{value:new THREE.Vector3()}, pos:{value:new THREE.Vector3()}, on:{value:0}}), GBOX = gbox(), GBOX0 = gbox();
 /* ---- mid-century finishes (all drawn here, tileable, near-neutral so the bake's light does the rest) ---- */
 TXC.wallS = canvasTex(512,512, speckle('#f8f7f4', 5000, .018, 16, .006), [2.2,2.2]);   // smooth painted drywall: barely any texture
 /* warm oak, 8 in (203 mm) planks: 5 across a 1.016 m tile, boards ~1.2-2 m long with staggered ends, soft grain, fine seams */
-TXC.oak = canvasTex(1024, 2048, (g,w,h) => { const N = 5, pw = w/N, tones = ['#c79a63','#cfa46d','#bf9059','#d2a872','#c4955e','#cba069','#b98a55'];
-  for(let i=0;i<N;i++){ let y = -rnd()*h*.4; const x = i*pw;
-    while(y < h){ const L = h*(.34 + rnd()*.3), c = tones[Math.floor(rnd()*tones.length)];
-      for(const yy of [y, y - h]){ g.fillStyle = c; g.fillRect(x, yy, pw, L);
-        const gr = g.createLinearGradient(x,0,x+pw,0); gr.addColorStop(0,'rgba(60,35,10,.10)'); gr.addColorStop(.12,'rgba(255,240,210,.05)'); gr.addColorStop(.88,'rgba(255,240,210,.03)'); gr.addColorStop(1,'rgba(60,35,10,.12)'); g.fillStyle = gr; g.fillRect(x, yy, pw, L);
-        g.fillStyle = 'rgba(58,36,16,.55)'; g.fillRect(x, yy, pw, 2); }
-      y += L; }
-    g.fillStyle = 'rgba(58,36,16,.6)'; g.fillRect(x, 0, 1.6, h); }
-  for(let i=0;i<5200;i++){ const x = rnd()*w, y = rnd()*h, L = 30 + rnd()*220; g.fillStyle = rnd()<.6 ? `rgba(70,42,18,${.02+rnd()*.05})` : `rgba(255,236,200,${.02+rnd()*.04})`; g.fillRect(x, y, .8 + rnd()*1.2, L); }
-  for(let i=0;i<26;i++){ const x = rnd()*w, y = rnd()*h, r = 5 + rnd()*9, gr = g.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,'rgba(70,40,15,.28)'); gr.addColorStop(1,'rgba(70,40,15,0)'); g.fillStyle = gr; g.fillRect(x-r,y-r*2,2*r,4*r); }
+TXC.oak = canvasTex(1024, 2048, (g,w,h) => { const N = 5, pw = w/N, tones = ['#b0926e','#b69874','#a98a66','#b99c79','#ad8e6a','#b39571','#a58663','#bca07e'];
+  /* one board: its own tone, long wavy grain that gathers into cathedral arches down the middle, open pores, a few small knots */
+  const board = (x, y, L) => { g.save(); g.beginPath(); g.rect(x, y, pw, L); g.clip(); g.fillStyle = tones[Math.floor(rnd()*tones.length)]; g.fillRect(x, y, pw, L);
+    for(let i=0;i<9;i++){ const bx = x + rnd()*pw, bw = 14 + rnd()*50, gr = g.createLinearGradient(bx - bw, 0, bx + bw, 0), d = rnd()<.55 ? '74,46,22' : '246,226,190', a = .05 + rnd()*.09; gr.addColorStop(0,`rgba(${d},0)`); gr.addColorStop(.5,`rgba(${d},${a})`); gr.addColorStop(1,`rgba(${d},0)`); g.fillStyle = gr; g.fillRect(bx - bw, y, 2*bw, L); }
+    const cx = x + pw*(.3 + rnd()*.4), arch = rnd()<.6, ph = rnd()*6, wob = 2 + rnd()*5, top = y + rnd()*L*.4;
+    for(let i=0;i<46;i++){ const u = (i/45 - .5)*1.15, x0 = cx + u*pw, a = .05 + rnd()*.13; g.strokeStyle = `rgba(82,50,24,${a})`; g.lineWidth = .7 + rnd()*1.5; g.beginPath();
+      for(let k=0;k<=24;k++){ const v = k/24, yy = y + v*L, pull = arch ? Math.sin(Math.min(1, Math.max(0, (yy - top)/(L*.55)))*Math.PI)*.42*(1 - Math.abs(u)*1.5) : 0, xx = x0 - (x0 - cx)*Math.max(0, pull) + Math.sin(v*7 + ph + u*2)*wob; k ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } g.stroke(); }
+    if(arch) for(let i=0;i<9;i++){ const r = 5 + i*pw*.042, y0 = top + L*.2 - i*(24 + rnd()*10); g.strokeStyle = `rgba(82,50,24,${.1 + rnd()*.1})`; g.lineWidth = 1 + rnd()*1.2; g.beginPath(); g.moveTo(cx - r, y0 + 260); g.bezierCurveTo(cx - r*.9, y0 + 60, cx - r*.35, y0, cx, y0); g.bezierCurveTo(cx + r*.35, y0, cx + r*.9, y0 + 60, cx + r, y0 + 260); g.stroke(); }
+    for(let i=0;i<L*.55;i++){ g.fillStyle = `rgba(60,36,16,${.06 + rnd()*.16})`; g.fillRect(x + rnd()*pw, y + rnd()*L, .8 + rnd()*.6, 5 + rnd()*22); }
+    if(rnd()<.3){ const kx = x + pw*(.2 + rnd()*.6), ky = y + L*(.2 + rnd()*.6), r = 5 + rnd()*7, gr = g.createRadialGradient(kx, ky, 0, kx, ky, r*1.8); gr.addColorStop(0,'rgba(52,28,10,.75)'); gr.addColorStop(.4,'rgba(74,44,20,.4)'); gr.addColorStop(1,'rgba(74,44,20,0)'); g.fillStyle = gr; g.fillRect(kx - 2*r, ky - 2*r, 4*r, 4*r); }
+    g.fillStyle = 'rgba(255,240,214,.22)'; g.fillRect(x + 1.6, y, 1.4, L); g.fillRect(x, y + 2, pw, 1.4); g.fillStyle = 'rgba(38,22,10,.72)'; g.fillRect(x, y, 1.6, L); g.fillRect(x + pw - .8, y, .8, L); g.fillRect(x, y, pw, 2); g.restore(); };   // eased edge: a bright line beside the dark joint
+  for(let i=0;i<N;i++){ const cut = [0, .36 + rnd()*.12, .72 + rnd()*.1].map(v => v*h), off = rnd()*h; for(let k=0;k<3;k++){ const y = (cut[k] + off) % h, L = (k < 2 ? cut[k+1] : h) - cut[k]; const st = seed; board(i*pw, y, L); if(y + L > h){ seed = st; board(i*pw, y - h, L); } } }
 }, [1.016, 4.2]);
 /* olive diamond backsplash: glossy rhombus tiles, 10 x 17 cm, pale grout */
 TXC.diamond = canvasTex(256, 436, (g,w,h) => { g.fillStyle = '#d9d8c8'; g.fillRect(0,0,w,h);
@@ -1204,22 +1207,22 @@ const ART_T = (RJ.art || []).map((a, i) => { const W = 512, H = Math.max(128, Ma
   t.repeat.set(1/a.w, -1/a.h); t.offset.set(-a.u0/a.w, (1 - a.v0)/a.h); t.userData.art = a; return t; });
 /* name -> look (c colour, map albedo texture, g = gloss(rough, base, edge) for floors, counters and fronts that should sheen) */
 const RM = {
-  paint:{c:0xf3eee3, map:TXC.wallS}, p_plum:{c:0x6f4a5e, map:TXC.wallS}, p_olive:{c:0x7c8250, map:TXC.wallS}, p_taupe:{c:0xcfc2b0, map:TXC.wallS}, p_clay:{c:0xc68a66, map:TXC.wallS}, p_sage:{c:0xbcc6ad, map:TXC.wallS}, gpaint:{c:0x1d1e20, g:[.4,.02,.2], lm:2.4}, gceil:{c:0xe6e5e1, map:TXC.wallS, lm:1.5},
+  paint:{c:0xefece6, map:TXC.wallS}, p_plum:{c:0x6f4a5e, map:TXC.wallS}, p_olive:{c:0x7c8250, map:TXC.wallS}, p_taupe:{c:0xcfc2b0, map:TXC.wallS}, p_clay:{c:0xc68a66, map:TXC.wallS}, p_sage:{c:0xbcc6ad, map:TXC.wallS}, gpaint:{c:0x1d1e20, g:[.4,.02,.2], lm:2.4}, gceil:{c:0xe6e5e1, map:TXC.wallS, lm:1.5},
   bsplash:{c:0xffffff, map:TXC.diamond, g:[.1,.06,.65]}, epoxy:{c:0xffffff, map:TXC.epoxy, g:[.08,.08,.75], lm:2.6}, gcab:{c:0x2b2d31, g:[.3,.05,.45], lm:3}, gslat:{c:0xa9adb0, lm:2.4}, toolred:{c:0xb3201a, g:[.25,.05,.5], lm:2.6}, rubber:{c:0x17181a, lm:2.6}, bikeA:{c:0xd9621c, g:[.2,.06,.6], lm:2.8}, bikeB:{c:0x1f7f8c, g:[.2,.06,.6], lm:2.8},
   walnut:{c:0x7a5034, map:TX.floor, g:[.42,.02,.25]}, felt:{c:0x1d1d1f}, leaf:{c:0x2e6a36, g:[.35,.03,.28], ds:true}, pot:{c:0xe8e4db, g:[.22,.04,.4]}, led:{c:0xffd09a, emit:2.4}, ceil:{c:0xf8f7f4, map:TXC.wallS},
   siding:{c:0xd4d4cf, map:TXC.lapW}, batten:{c:0xffffff, map:TXC.batten}, trim:{c:0xf6f5f1}, soffit:{c:0xf2f1ed},
   black:{c:0x1d1e20, g:[.3,.03,.35]}, extdoor:{c:0x1d1e20, g:[.3,.03,.35]}, door:{c:0xf4f3ef, g:[.5,.02,.2]},
-  wood:{c:0xffffff, map:TXC.oak, g:[.3,.035,.5]}, oak:{c:0xf2e2c6, map:TXC.oak, g:[.45,.02,.3]},
+  wood:{c:0xc4bab0, map:TXC.oak, g:[.2,.05,.7]}, oak:{c:0xf2e2c6, map:TXC.oak, g:[.45,.02,.3]},
   tile:{c:0xffffff, map:TXR.tile, g:[.18,.04,.5]}, tilew:{c:0xffffff, map:TXC.subway, g:[.12,.05,.6]},
   conc:{c:0xc3c1bc, map:TXC.concD}, drive:{c:0xd2d0ca, map:TXC.concD}, stone:{c:0xffffff, map:TXC.stone}, asphalt:{c:0x46484b, map:TXC.concD},
   grass:{c:0x8fa06a, map:TX.grass}, mulch:{c:0x4a3427, map:TXC.concD}, roof:{c:0x8c9299, map:TX.roof},
-  cab:{c:0x6c7540, g:[.4,.015,.16]}, cab2:{c:0x9a6b45, map:TXC.oak, g:[.35,.03,.35]}, quartz:{c:0xffffff, map:TXC.viola, g:[.08,.06,.7]}, checker:{c:0xffffff, map:TXC.checker, g:[.14,.05,.6]},
+  cab:{c:0x6c7540, g:[.4,.015,.16]}, cab2:{c:0x9a6b45, map:TXC.oak, g:[.35,.03,.35]}, quartz:{c:0xffffff, map:TXC.viola, g:[.08,.06,.7]}, checker:{c:0xe9e4de, map:TXC.checker, g:[.1,.05,.75]},
   steel:{c:0xc4c7c9, g:[.16,.3,.85]}, copper:{c:0xb87a4a, g:[.3,.2,.6]}, pvc:{c:0xeeeeea}, porcelain:{c:0xf8f8f6, g:[.06,.06,.7]},
   linen:{c:0xf4f2ed}, drape:{c:0xdcd2c2}, fabric:{c:0x96918a}, rug:{c:0xd4cbbb, map:TXC.concD}, tv:{c:0x0b0b0c, g:[.04,.1,.85]}, garage:{c:0x9a9c9e},
   shade:{c:0xfff3df, emit:1.25}, emit:{c:0xfffaf0, emit:1.6}, glass:{glass:true}, mirror:{c:0x6d7478, g:[.02,.75,1]},
 };
 ART_T.forEach((t, i) => { RM['art' + i] = {c:0xffffff, map:t}; });
-const LMT = {}, GRADE = {int:1.15, ext:1.6, gnd:2.2};
+const LMT = {}, GRADE = {int:.62, ext:1.6, gnd:2.2};
 for(const a of ['int','ext','gnd']){ const t = __PK['bake/'+a+'.webp'] ? texLoader.load(PK('bake/'+a+'.webp')) : null; if(t){ t.channel = 1; t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; } LMT[a] = {t, k:2}; }
 await Promise.all(['int','ext','gnd'].map(a => __PK['bake/'+a+'.json'] ? fetch(PK('bake/'+a+'.json')).then(r=>r.json()).then(j=>{ LMT[a].k = j.k; }).catch(()=>{}) : 0));
 const RANCH = {root:null, groups:{}, mats:new Map()};
@@ -1286,7 +1289,7 @@ for(const F of RJ.furniture){
   const pos = V(F.x, F.y ?? (F.car ? .045 : FL), F.z), o = {pos, rotY:F.ry || 0};
   if(F.w) o.fit = {w:F.w}; else if(F.h) o.fit = {h:F.h};
   if(F.tint) o.tweak = g => g.traverse(m => { if(m.isMesh && m.material){ m.material = m.material.clone(); m.material.map = null; m.material.color && m.material.color.set(F.tint); } });
-  if(F.m === 'velvetsofa') o.tweak = g => g.traverse(m => { if(m.isMesh && m.material && m.material.color && /fabric|velvet/i.test(m.material.name)) m.material.color.set(0x3f5a63); });
+  if(F.m === 'velvetsofa') o.tweak = g => g.traverse(m => { if(m.isMesh && m.material && m.material.color && /fabric|velvet/i.test(m.material.name)) { m.material.color.set(0x3f5a63); if(m.material.normalScale) m.material.normalScale.setScalar(.2); if(m.material.sheenRoughness !== undefined) m.material.sheenRoughness = .85; } });   // brushed velvet, not crushed: the stock map threw white clouds across the seat
   if(F.hang) o.tweak = (g, grp) => { const b = new THREE.Box3().setFromObject(g); grp.position.y = F.hang - (b.max.y - b.min.y); };
   if(F.car) o.tweak = CAR_TWEAK;
   FURN_G.push({F, g:model(F.m, o)});
@@ -1465,16 +1468,36 @@ const OUTLETS = { chime:plate(...RJ.products.chime.pos, wallRY(RJ.products.chime
   const b = cyl(.075,.035,M.cab,40); b.rotation.x = Math.PI/2; b.position.z = .018; sa.add(b);
   const d = new THREE.Mesh(new THREE.SphereGeometry(.05,32,12,0,Math.PI*2,0,Math.PI/2), M.cab); d.rotation.x = Math.PI/2; d.position.z = .035; d.scale.y = .35; sa.add(d); }
 
-/* baked surfaces draw unlit (albedo x lightmap); gloss() adds the one thing that misses: a soft reflection of the room that
-   grows toward grazing angles (Fresnel), so floors, counters and cabinet fronts sheen like the real finish as the camera moves */
+/* baked surfaces draw unlit (albedo x lightmap); gloss() adds the one thing that misses: a mirror image of the room that grows toward
+   grazing angles (Fresnel), so floors, counters and cabinet fronts sheen like the real finish as the camera moves. Inside, the picture
+   is box-projected: each reflected ray is run out to the room's own walls (GBOX, set by roomProbes), so the lamps, the windows and the
+   furniture sit where they really are in the floor instead of sliding along with the camera. rough = how blurred, base = straight on,
+   edge = at a flat angle. The three are uniforms: every gloss surface shares one shader. */
 function gloss(m, rough, base, edge, atlas='int'){ GLOSS.push(m); m.userData.atlas = atlas;
   m.envMap = scene.environment; m.combine = THREE.AddOperation; m.reflectivity = 1;
   m.onBeforeCompile = sh => { sh.uniforms.gR = {value:rough}; sh.uniforms.gB = {value:base}; sh.uniforms.gE = {value:edge}; sh.uniforms.gK = GK[atlas] || GK.int;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFr;')
-      .replace('#include <envmap_vertex>', '#include <envmap_vertex>\n#if defined(USE_ENVMAP) && !defined(ENV_WORLDPOS)\n vFr = pow(1. - clamp(dot(worldNormal, -cameraToVertex), 0., 1.), 4.);\n#endif');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFr; uniform float gR, gB, gE, gK;\n#include <cube_uv_reflection_fragment>')
-      .replace('#include <envmap_fragment>', '#ifdef USE_ENVMAP\n vec3 rv = normalize(vReflect + vec3(1e-4)); \n#ifdef ENVMAP_TYPE_CUBE_UV\n vec3 envC = textureCubeUV(envMap, envMapRotation * vec3(flipEnvMap * rv.x, rv.yz), gR).rgb;\n#else\n vec3 envC = vec3(.8);\n#endif\n\n float fr = clamp(vFr, 0., 1.); if(isnan(fr)) fr = 0.; if(any(isnan(envC)) || any(isinf(envC))) envC = vec3(0.);\n outgoingLight += envC * mix(gB, gE, fr) * clamp(outgoingLight.g, 0., 2.) * gK;\n#endif'); };
-  m.customProgramCacheKey = () => 'gloss' + rough + base + edge; return m; }
+    const B = atlas === 'int' ? GBOX : GBOX0; sh.uniforms.gMin = B.min; sh.uniforms.gMax = B.max; sh.uniforms.gPos = B.pos; sh.uniforms.gBox = B.on;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGP, vGN;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 gw = vec4(transformed, 1.), gn = vec4(normal, 0.);\n#ifdef USE_INSTANCING\n gw = instanceMatrix*gw; gn = instanceMatrix*gn;\n#endif\n vGP = (modelMatrix*gw).xyz; vGN = mat3(modelMatrix)*gn.xyz; }');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGP, vGN; uniform float gR, gB, gE, gK, gBox; uniform vec3 gMin, gMax, gPos;\n#include <cube_uv_reflection_fragment>')
+      .replace('#include <envmap_fragment>', `#ifdef USE_ENVMAP
+ vec3 gV = normalize(vGP - cameraPosition), gN = normalize(vGN); if(dot(gN, gV) > 0.) gN = -gN;
+ vec3 rv = reflect(gV, gN) + vec3(1e-4); float gl = dot(diffuseColor.rgb, vec3(.3, .59, .11)), rg = clamp(gR + (.45 - gl)*.12, .03, 1.);
+ if(gBox > .5 && all(greaterThan(vGP, gMin - .3)) && all(lessThan(vGP, gMax + .3))){ vec3 q = clamp(vGP, gMin + .01, gMax - .01), t = max((gMax - q)/rv, (gMin - q)/rv); rv = q + rv*min(min(t.x, t.y), t.z) - gPos; }
+ rv = normalize(rv);
+#ifdef ENVMAP_TYPE_CUBE_UV
+ vec3 envC = textureCubeUV(envMap, envMapRotation * vec3(flipEnvMap * rv.x, rv.yz), rg).rgb;
+#else
+ vec3 envC = vec3(.8);
+#endif
+ float fr = pow(1. - clamp(dot(gN, -gV), 0., 1.), 4.); if(isnan(fr)) fr = 0.; if(any(isnan(envC)) || any(isinf(envC))) envC = vec3(0.);
+ float gO = 1.;
+#ifdef USE_LIGHTMAP
+ gO = smoothstep(0., .5, dot(reflectedLight.indirectDiffuse, vec3(.33))*3./max(.05, gl*3.));   // no sheen in the dark corners under things
+#endif
+ outgoingLight += min(envC, vec3(24.)) * mix(gB, gE, fr) * gO * gK;
+#endif`); };
+  m.customProgramCacheKey = () => 'gloss'; return m; }
 
 /* ------------------------------------------------------------------ product models (local +z = facing out of the mount) */
 const PM = {
@@ -2026,7 +2049,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 106;
+const TOURV = 107;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
@@ -2441,7 +2464,7 @@ function fillCard(p){ document.body.dataset.fk=p.k; AR.set(p.k);
 function focus(p){
   if(state.focus===p){ overview(); return; }         // tapping the open product again goes back to the whole home
   if(!shown(p)) return;
-  state.focus = p; document.body.classList.add('focus');
+  state.focus = p; tierNear(p.k); document.body.classList.add('focus');
   PRODUCTS.forEach(q => q.chip.setAttribute('aria-current', String(q===p)));
   railTo(p.chip);
   state.focus = p; fillCard(p); card.classList.remove('away');
@@ -2452,7 +2475,7 @@ function focus(p){
 }
 function overview(fresh){
   fxStop();
-  const from = state.focus; state.focus = null; document.body.classList.remove('focus', 'dofon');
+  const from = state.focus; state.focus = null; tierNear(null); document.body.classList.remove('focus', 'dofon');
   PRODUCTS.forEach(q => q.chip.setAttribute('aria-current','false'));
   card.classList.add('away'); $('#cFeats').classList.remove('on'); $('#cFeatsL').classList.remove('on'); $('#back').hidden = true;
   /* back from a product inside: the dollhouse; from one outside (or at the start): the street view */
@@ -2985,6 +3008,21 @@ function capTextures(max0, maxLight = max0){ const seen = new Set();
             get(){ if(ver !== t.source.version){ ver = t.source.version; cache = small(); } return cache; } });
         } else { const c = small(); if(im.close) im.close(); t.image = c; }   // loaded images never change: swap once, free the big one
         t.needsUpdate = true; } catch(e){} } }); }
+/* Each product's own drawn pictures (labels, grain, bumps) come in two sizes: small while you are elsewhere in the house, where the
+   product is a few dozen pixels tall, and full size from the moment it is opened (or picked in PreView). All 21 products at full size
+   at once were the biggest single use of memory on an iPad. The hub and the app stay full: their screens are live. */
+const TIER = { by:new Map(), near:new Set(), timer:0 };
+function tierTextures(far){ const own = new Map(), IMG = Object.getOwnPropertyDescriptor(THREE.Texture.prototype, 'image');
+  scene.traverse(o => { if(!o.material) return; let q = o; while(q && !q.userData.tierK) q = q.parent; const k = q ? q.userData.tierK : '';
+    for(const m of [].concat(o.material)) for(const f in m){ const t = m[f]; if(t && t.isTexture) own.set(t, own.has(t) && own.get(t) !== k ? '' : k); } });   // a picture two products share, or the house uses, stays as it is
+  for(const [t, k] of own){ if(!k || k === 'hub' || k === 'app' || !t.isCanvasTexture) continue;
+    const d = Object.getOwnPropertyDescriptor(t, 'image') || IMG, full = () => d.get.call(t), im = full(); if(!im || Math.max(im.width, im.height) <= far*1.5) continue;
+    let ver = -1, c = null; Object.defineProperty(t, 'image', { configurable:true, set(){}, get(){ if(TIER.near.has(k)){ c = null; ver = -1; return full(); }
+      if(ver !== t.source.version){ ver = t.source.version; const i = full(), z = far/Math.max(i.width, i.height); c = document.createElement('canvas'); c.width = Math.max(1, Math.round(i.width*z)); c.height = Math.max(1, Math.round(i.height*z)); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); }
+      return c; } });
+    if(!TIER.by.has(k)) TIER.by.set(k, []); TIER.by.get(k).push(t); t.dispose(); t.needsUpdate = true; } }
+function tierSet(k, on){ if(TIER.near.has(k) === on) return; TIER.near[on ? 'add' : 'delete'](k); for(const t of TIER.by.get(k) || []){ t.dispose(); t.needsUpdate = true; } }   // (dispose first: the size changes, so it needs a new spot on the GPU)
+function tierNear(k){ if(k) tierSet(k, true); clearTimeout(TIER.timer); TIER.timer = setTimeout(() => { for(const q of [...TIER.near]) if(q !== k) tierSet(q, false); }, 2600); }   // the one you leave shrinks once the camera has flown away
 /* (crash report #37) Shape diet, run once everything is built and before anything is drawn. The product models (48 of the house's
    65 MB of shapes on an iPhone) build many identical parts over and over (screws, LEDs, grilles: ~880 copies, ~20 MB): meshes whose
    shapes are byte-for-byte the same now share one. Normals are packed from 32-bit floats into 8-bit (what glTF files use), a
@@ -3012,7 +3050,8 @@ function slimGeo(){
     g.setAttribute('normal', new THREE.BufferAttribute(q, 3, true)); packed++; }
   return { shared, packed }; }
 window.__slim = null;
-Promise.all([assetsReady, ...MODEL_P]).then(() => { try { window.__slim = slimGeo(); } catch(e){ console.warn('slim', e); } if(PHONE || LITE) capTextures(512, 1024); else if(TOUCH) capTextures(1024, 2048); }).then(() => { try { if(!SLIM && !STUDIO) roomProbes(); } catch(e){ console.warn('probe', e); } window.__ld && __ld.p(2, 0); return Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 8000))]); }).catch(() => {}).then(() => { window.__warm = true; }).then(() => setTimeout(() => (window.__ld ? __ld.finish : f => f())(() => { $('#loading').classList.add('done'); if(!STUDIO) overview(true); setTimeout(()=>setHint('Drag to look around · Pinch to zoom · Tap a ring'), 1400); }), 120));
+Promise.all([assetsReady, ...MODEL_P]).then(() => { try { window.__slim = slimGeo(); } catch(e){ console.warn('slim', e); } if(PHONE || LITE) capTextures(512, 1024); else if(TOUCH) capTextures(1024, 2048);
+  if(!STUDIO){ for(const p of PRODUCTS) if(p.model) p.model.userData.tierK = p.k; if(state.focus) TIER.near.add(state.focus.k); try { tierTextures(SLIM ? 128 : 256); } catch(e){ console.warn('tier', e); } } }).then(() => { try { if(!SLIM && !STUDIO) roomProbes(); } catch(e){ console.warn('probe', e); } window.__ld && __ld.p(2, 0); return Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 8000))]); }).catch(() => {}).then(() => { window.__warm = true; }).then(() => setTimeout(() => (window.__ld ? __ld.finish : f => f())(() => { $('#loading').classList.add('done'); if(!STUDIO && !state.focus) overview(true);   /* (a product asked for while it loaded stays open) */ setTimeout(()=>setHint('Drag to look around · Pinch to zoom · Tap a ring'), 1400); }), 120));
 
 /* reflections of the real room: once the house is built, the lit great room and the night street are each captured into a small
    cube map, and the glossy surfaces (floors, counters, cabinet fronts, tile, the TV; outside: doors and trim) reflect those
@@ -3020,13 +3059,17 @@ Promise.all([assetsReady, ...MODEL_P]).then(() => { try { window.__slim = slimGe
 function roomProbes(){
   const rt = new THREE.WebGLCubeRenderTarget(256, {type:THREE.HalfFloatType, generateMipmaps:false}), cc = new THREE.CubeCamera(.08, 80, rt);
   const hide = []; scene.traverse(o => { if((o.isSprite || o.isLine || o.isPoints) && o.visible){ o.visible = false; hide.push(o); } });
-  const env = scene.environment, snap = (x, y, z) => { cc.position.set(x, y, z); cc.update(renderer, scene); return pmrem.fromCubemap(rt.texture).texture; };
+  const env = scene.environment, HOT = [['emit', 22], ['shade', 5], ['led', 5]].flatMap(([n, k]) => [...RANCH.mats].filter(([q]) => q.startsWith(n + '@')).map(([, m]) => [m, k, m.color.clone()]));   // for the capture only the lamps burn at their true strength, so they glint in the floor and counters
+  for(const [m, k] of HOT) m.color.multiplyScalar(k);
+  const LID = ['roof', 'ceil'].flatMap(k => (RANCH.groups[k] || []).filter(m => !m.visible)); for(const m of LID) m.visible = true;   // the tour opens on the dollhouse with its lid off: put it back, or the floors mirror the night sky
+  const snap = (x, y, z) => { cc.position.set(x, y, z); cc.update(renderer, scene); return pmrem.fromCubemap(rt.texture).texture; };
   try { const n = RJ.nodes.great, y = RJ.nodes.yard;
     const tin = snap(n[0], FL + 1.15, n[1]), tout = snap(y[0], 1.5, y[1]);
     for(const m of GLOSS){ m.envMap = m.userData.atlas === 'int' ? tin : tout; m.needsUpdate = true; }
     ENV.tin = tin; ENV.tout = tout; envIn = null; productEnv(true, tin);
-    GK.int.value = 2.5; GK.ext.value = 2.2; GK.gnd.value = 2.2;
-  } finally { for(const o of hide) o.visible = true; rt.dispose(); scene.environment = env; renderer.setRenderTarget(null); } }
+    GK.int.value = 1.1; GK.ext.value = 1; GK.gnd.value = 1;
+    const g = RJ.rooms.great; GBOX.min.value.set(g.x[0], FL, g.z[0]); GBOX.max.value.set(g.x[1], FL + CH, g.z[1]); GBOX.pos.value.set(n[0], FL + 1.15, n[1]); GBOX.on.value = 1;
+  } finally { for(const m of LID) m.visible = false; for(const [m, , c] of HOT) m.color.copy(c); for(const o of hide) o.visible = true; rt.dispose(); scene.environment = env; renderer.setRenderTarget(null); } }
 
 /* contact shadows: every product gets a soft dark pool on the surface it is mounted to or stands on, so it sits ON the wall or
    the counter instead of floating in front of it */
@@ -3115,7 +3158,7 @@ const SPL = (() => {
     off(){ U.sN.value = 0; U.sK.value.fill(0); } }; })();
 
 // test hooks for review
-window.__tour = { focus:k=>focus(byKey[k]), overview, state, camera, controls, scene, THREE, MODELS, renderer,
+window.__tour = { near:tierNear, TIER, focus:k=>focus(byKey[k]), overview, state, camera, controls, scene, THREE, MODELS, renderer,
   house: {clear, pull, hop, glide, glidePath, focusPose, garagePanels:GARAGE.panels, garageTrack:GARAGE.track, garageTrackY:GARAGE.track.yCeil, garageMats:GDM, frontDoor:FRONT_DOOR, lights:LIGHTS, plugLamp:PLUG_LAMP, RJ, NAV, setDH, setView, route, walk, inHouse, roomAt, EYE, FL} };
 Object.assign(window.__tour, { flyTo, byKey, PRODUCTS, setHint, homeView, dhView, poseFor, sheetMQ, TOURV, RANCH, DH, SPL, SLIM });   // for the live demo
 window.__tour.fx = Object.assign(POST.fx || {}, { env:ENV, contact:CONTACT });   // realism passes: bloom state (info(), bloom(on)), environments, contact-shadow planes

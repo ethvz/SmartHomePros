@@ -22,16 +22,53 @@ def denoise(x):   # Intel Open Image Denoise through the compositor; the gaps be
     sc = bpy.context.scene; sc.render.resolution_x = W; sc.render.resolution_y = H; sc.render.resolution_percentage = 100; sc.render.engine = 'BLENDER_WORKBENCH'
     ng = bpy.data.node_groups.new('dn', 'CompositorNodeTree'); sc.compositing_node_group = ng
     i = ng.nodes.new('CompositorNodeImage'); i.image = tmp; d = ng.nodes.new('CompositorNodeDenoise'); ng.links.new(i.outputs[0], d.inputs[0])
+    ids = src[:-4] + '_id.npy'
+    if os.path.exists(ids):   # tell the denoiser where each surface ends (every island gets its own flat colour and direction)
+        M = np.load(ids); rs = np.random.RandomState(3); n = M.max() + 1; al = rs.uniform(.15, .95, (n, 3)).astype(np.float32); al[0] = 0; nr = rs.normal(size=(n, 3)); nr = (nr/np.linalg.norm(nr, axis=1)[:, None]).astype(np.float32); nr[0] = 0
+        for nm, t in (('Albedo', al), ('Normal', nr)):
+            g = bpy.data.images.new('g' + nm, W, H, alpha=False, float_buffer=True, is_data=True); g.pixels[:] = np.concatenate([t[M], np.ones((H,W,1),np.float32)],2).ravel(); q = ng.nodes.new('CompositorNodeImage'); q.image = g; ng.links.new(q.outputs[0], d.inputs[nm])
+        print('GUIDED', n)
     o = ng.nodes.new('NodeGroupOutput'); ng.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor'); ng.links.new(d.outputs[0], o.inputs[0])
     sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.image_settings.color_depth = '32'
     tp = out[:-5] + '.dn.exr'; sc.render.filepath = tp; bpy.ops.render.render(write_still=True)
     r = bpy.data.images.load(tp); y = np.array(r.pixels[:], dtype=np.float32).reshape(H,W,4)[:,:,:3]; os.remove(tp)
     return np.where(cov[:,:,None], np.maximum(y, 0), x)
+def unhide(x):   # texels covered by a board or a cabinet lying on the surface are pitch black and leaked a dirty line along its edge: refill them, and the texel beside them, from the lit side
+    l = x.max(axis=2); m = cov.astype(np.float32); hid = cov & (l < .025*gblur(l*m, 5)/(gblur(m, 5) + 1e-6))
+    g = hid.copy()
+    for ax in (0, 1):
+        for d in (-1, 1): g |= np.roll(hid, d, ax)
+    ok = (cov & ~g).astype(np.float32); f = x.copy(); todo = g & cov
+    for s in (1, 2.5, 6):
+        w = gblur(ok, s); fill = np.stack([gblur(x[:,:,c]*ok, s) for c in range(3)], 2)/(w[:,:,None] + 1e-9); t = todo & (w > .02); f[t] = fill[t]; todo &= ~t
+    print('UNHID', int(hid.sum())); return f
+a = unhide(a)
 if '--nodn' not in sys.argv: a = denoise(a)
+def strips(x):   # narrow boards (trim, casings, slats, legs) are only a few texels wide, too few for the denoiser: smooth each along its own length
+    ids = src[:-4] + '_id.npy'
+    if not os.path.exists(ids): return x
+    M = np.load(ids); n = M.max() + 1; yy, xx = np.nonzero(M); v = M[yy, xx]; y0 = np.full(n, 10**6); x0 = y0.copy(); y1 = np.full(n, -1); x1 = y1.copy()
+    np.minimum.at(y0, v, yy); np.maximum.at(y1, v, yy); np.minimum.at(x0, v, xx); np.maximum.at(x1, v, xx); c = 0; K = {}
+    for i in range(1, n):
+        h, w = y1[i] - y0[i] + 1 - 4, x1[i] - x0[i] + 1 - 4          # the packer keeps 2 texels free all round
+        if h < 1 or h > 14 or w < 6 or w < 2*h: continue
+        ys, xs = slice(y0[i] + 2, y1[i] - 1), slice(x0[i] + 2, x1[i] - 1); q = x[ys, xs]; l = q.max(axis=2); ok = (l > .12*np.median(l)).astype(np.float32); s = min(9., w/5)
+        r = int(2.5*s) + 1; key = (w, round(s, 1))
+        if key not in K: d = np.arange(w)[:, None] - np.arange(w)[None]; K[key] = np.exp(-.5*(d/s)**2).astype(np.float32)
+        G = K[key]; d = np.arange(h)[:, None] - np.arange(h)[None]; V = np.exp(-.5*(d/.9)**2).astype(np.float32); wt = V @ ok @ G + 1e-9
+        x[ys, xs] = np.stack([V @ (q[:,:,k]*ok) @ G / wt for k in range(3)], 2); c += 1
+        for t in (1, 2):      # and carry the clean edge out over the gap, so no dark rim is picked up when the texture is filtered
+            x[y0[i] + 2 - t, xs] = x[y0[i] + 2, xs]; x[y1[i] - 2 + t, xs] = x[y1[i] - 2, xs]
+        x[y0[i]:y1[i] + 1, x0[i]:x0[i] + 2] = x[y0[i]:y1[i] + 1, x0[i] + 2:x0[i] + 3]; x[y0[i]:y1[i] + 1, x1[i] - 1:x1[i] + 1] = x[y0[i]:y1[i] + 1, x1[i] - 2:x1[i] - 1]
+        cov[y0[i]:y1[i] + 1, x0[i]:x1[i] + 1] = True
+    print('STRIPS', c); return x
 if SIG > 0:   # light denoise: blur inside covered texels only (normalised), so islands don't pick up the black gaps
     m = cov.astype(np.float32); den = gblur(m, SIG) + 1e-6
     b = np.stack([gblur(a[:,:,c]*m, SIG)/den for c in range(3)], 2)
     a = np.where(cov[:,:,None], b, a)
+if '--wb' in sys.argv:   # the eye adapts to lamp light: take part of the orange cast out, evenly over the whole atlas (0 = none, 1 = neutral)
+    wb = float(sys.argv[sys.argv.index('--wb')+1]); lit = cov & (a.max(axis=2) > np.median(a.max(axis=2)[cov])); c = a[lit].mean(axis=0); a = a*((c.mean()/c)**wb).astype(np.float32); print('WB', c, (c.mean()/c)**wb)
+a = strips(a)
 PCT = float(sys.argv[sys.argv.index('--pct')+1]) if '--pct' in sys.argv else 99.7   # lower = brighter (the brightest texels clip)
 k = float(np.percentile(a.max(axis=2)[cov], PCT)) if cov.any() else 1
 print('coverage', cov.mean(), 'k', k, 'median', float(np.median(a[cov])))

@@ -8,6 +8,7 @@ import bpy, bmesh, os, sys, json, math, time
 from mathutils import Vector, Matrix
 HERE = os.path.dirname(os.path.abspath(sys.argv[sys.argv.index('-P') + 1])); sys.path.insert(0, HERE)
 from ranch_layout import *
+import lmpack
 A = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 arg = lambda k, d: type(d)(A[A.index(k) + 1]) if k in A else d
 SAMPLES, SCALE, NOBAKE = arg('--samples', 96), arg('--scale', 1.0), '--nobake' in A
@@ -26,15 +27,16 @@ def inside(c):     # c: three-space centroid
   return (hx0 < x < hx1 and ZB + .001 < z < ZF - .001) or (gx0 < x < gx1 and ROOMS['garage']['z'][0] + .001 < z < ROOMS['garage']['z'][1] - .001)
 def tri(o): pass
 house = OB['house']; bm = bmesh.new(); bm.from_mesh(house.data)
-ext_ix = set(); kill = []
+kill = []; tag = bm.faces.layers.int.new('ext')   # a tag on the face itself: face numbers shift when faces are deleted (that once filed the great room's floor as outdoors)
 for f in bm.faces:
   c = f.calc_center_median(); c3 = (c.x, c.z, -c.y); n = f.normal
   mname = house.data.materials[f.material_index].name
   if n.z < -.9 and c3[1] < FL - .05: kill.append(f); continue          # undersides of slabs / floors
-  if mname == 'siding' or not inside(c3): ext_ix.add(f.index)
+  if n.z > .9 and mname == 'conc' and inside(c3) and f.calc_area() > 100: kill.append(f); continue      # the foundation slab under the finished floors
+  f[tag] = int(mname == 'siding' or not inside(c3))
 bmesh.ops.delete(bm, geom=kill, context='FACES')
 bm.faces.ensure_lookup_table()
-for f in bm.faces: f.select = f.index in ext_ix
+for f in bm.faces: f.select = bool(f[tag])
 bm.to_mesh(house.data); bm.free()
 C.view_layer.objects.active = house; bpy.ops.object.select_all(action='DESELECT'); house.select_set(True)
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.separate(type='SELECTED'); bpy.ops.object.mode_set(mode='OBJECT')
@@ -45,7 +47,31 @@ for nm in ('ceil', 'ground'):   # tops of ceilings (attic) and the ground's side
 ATL = {'int': [house, OB['ceil']], 'ext': [ext, OB['roof']], 'gnd': [OB['ground']]}
 SIZE = {'int': int(4096 * SCALE), 'ext': int(2048 * SCALE), 'gnd': int(1024 * SCALE)}
 
+# ---------------------------------------------------------------- how much of the lightmap each face deserves ('lmw')
+# a face pressed against another one (cabinet backs, a rug's underside) is never seen: hardly any. Ceilings, soffits, roofs and the garage
+# carry only soft light: less. Walls and floors of the rooms people walk get the most.
+from mathutils.bvhtree import BVHTree
+SOFT = {'ceil': .7, 'gceil': .4, 'epoxy': .6, 'soffit': .45, 'roof': .3, 'batten': .3, 'oak': .5, 'stone': .7, 'siding': .8}
+DIRS = [Vector((math.cos(a) * r, math.sin(a) * r, h)) for h, r in ((.3, .954), (.75, .661)) for a in (i * math.pi / 4 + h for i in range(8))] + [Vector((0, 0, 1))]
+def weigh():
+  objs = [o for v in ATL.values() for o in v]; V, F = [], []
+  for o in objs:
+    b = len(V); V += [o.matrix_world @ v.co for v in o.data.vertices]; F += [[i + b for i in f.vertices] for f in o.data.polygons]
+  bvh = BVHTree.FromPolygons(V, F); hid = 0
+  for o in objs:
+    W = []
+    for f in o.data.polygons:
+      w = SOFT.get(o.data.materials[f.material_index].name.split('@')[0], 1.); n = (o.matrix_world.to_3x3() @ f.normal).normalized(); q = n.to_track_quat('Z', 'Y'); c = o.matrix_world @ f.center; seen = False
+      pts = [c] + [c.lerp(o.matrix_world @ o.data.vertices[i].co, .8) for i in f.vertices[:4]]
+      for p in pts:
+        if any(bvh.ray_cast(p + n * .002, q @ d, .12)[0] is None for d in DIRS): seen = True; break
+      if not seen: w *= .12; hid += 1
+      W.append(w)
+    at = o.data.attributes.get('lmw') or o.data.attributes.new('lmw', 'FLOAT', 'FACE'); at.data.foreach_set('value', W)
+  print('LMW hidden faces', hid, 'of', len(F))
+
 # ---------------------------------------------------------------- lightmap UVs ('LM' = TEXCOORD_1), one atlas per set
+weigh()
 for o in sc.objects:
   if o.type == 'MESH' and 'LM' not in o.data.uv_layers: o.data.uv_layers.new(name='LM')
 for k, objs in ATL.items():
@@ -53,10 +79,9 @@ for k, objs in ATL.items():
   for o in objs: o.select_set(True); o.data.uv_layers.active = o.data.uv_layers['LM']
   C.view_layer.objects.active = objs[0]
   bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
-  bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=3.0 / SIZE[k], area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
-  try: bpy.ops.uv.pack_islands(margin=3.0 / SIZE[k], rotate=True, shape_method='CONCAVE')
-  except Exception as e: print('pack', e)
+  bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
   bpy.ops.object.mode_set(mode='OBJECT')
+  lmpack.pack(objs, 'LM', SIZE[k], os.path.join(WORK, 'bake', k + '_id.npy'))
   for o in objs: o.data.uv_layers.active = o.data.uv_layers['UVMap']
 # per-atlas material copies so one material can live in two atlases
 for k, objs in ATL.items():
@@ -66,6 +91,10 @@ for k, objs in ATL.items():
         n = s.material.name.split('@')[0] + '@' + k
         s.material = bpy.data.materials.get(n) or s.material.copy(); s.material.name = n
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, 'ranch_lm.blend'))
+for o in sc.objects:
+  if o.type == 'MESH':
+    for a in ('lmw', 'ext'):
+      if a in o.data.attributes: o.data.attributes.remove(o.data.attributes[a])
 # export the house (UVMap = TEXCOORD_0, LM = TEXCOORD_1); material names carry '@atlas'
 bpy.ops.object.select_all(action='DESELECT')
 for o in sc.objects:
@@ -124,16 +153,16 @@ def light(kind, name, loc, e, col, **kw):
   L = bpy.data.lights.new(name, kind); L.energy = e; L.color = col
   for k, v in kw.items(): setattr(L, k, v)
   o = bpy.data.objects.new(name, L); sc.collection.objects.link(o); o.location = T(*loc); return o
-WARM = (1, .74, .5)
+WARM = (1, .85, .69)   # recessed cans as the eye sees them once it has adapted (3000 K): warm white, not orange
 for room, cx, cz in cans:
-  o = light('AREA', 'can', (cx, FL + CH - .01, cz), 22 if room != 'garage' else 30, WARM, shape='DISK', size=.12)
-for (x, y, z, e) in CJ['lamps']: light('POINT', 'lamp', (x, y, z), e * 1.3, (1, .7, .45), shadow_soft_size=.08)
+  o = light('AREA', 'can', (cx, FL + CH - .01, cz), 26 if room != 'garage' else 32, WARM, shape='DISK', size=.1, spread=math.radians(105))   # a real downlight throws a cone: pools on the floor, scallops on the walls
+for (x, y, z, e) in CJ['lamps']: light('POINT', 'lamp', (x, y, z), e * 1.3, (1, .77, .54), shadow_soft_size=.08)
 for (x, y, z, e) in CJ['fx']: light('POINT', 'fx', (x, y, z), e * (.5 if z > ZF + 2 and z < GZ else 1.2), (1, .76, .52), shadow_soft_size=.12)
 for (x, y, z, e) in CJ.get('spots', []):
   o = light('SPOT', 'soffit', (x, y, z), e, (1, .78, .55), spot_size=math.radians(95), spot_blend=.6, shadow_soft_size=.04)
   o.rotation_euler = (0, 0, 0)                     # spot points down -Z (Blender) = down
 for (c, ax, n, Ln, Wd, e) in CJ.get('areas', []):
-  o = light('AREA', 'led', c, e, (1, .72, .45), shape='RECTANGLE', size=Ln, size_y=Wd)
+  o = light('AREA', 'led', c, e, (1, .78, .54), shape='RECTANGLE', size=Ln, size_y=Wd)
   Z = -Vector(T(*n)).normalized(); Xa = Vector(T(*ax)).normalized(); Ya = Z.cross(Xa)
   o.matrix_world = Matrix.Translation(T(*c)) @ Matrix((Xa, Ya, Z)).transposed().to_4x4()
 
@@ -145,8 +174,9 @@ try:
 except Exception as e: print('gpu', e)
 print('device', cy.device, 'samples', SAMPLES, SIZE)
 cy.samples = SAMPLES; cy.use_denoising = False; cy.max_bounces = 6; cy.diffuse_bounces = 4; cy.glossy_bounces = 1; cy.transmission_bounces = 4
+cy.sample_clamp_indirect = 1.5; cy.sample_clamp_direct = 0      # a lamp seen by one stray bounce must not leave a bright blot
 cy.caustics_reflective = cy.caustics_refractive = False
-sc.render.bake.margin = 4; sc.render.bake.use_clear = True
+sc.render.bake.margin = 3; sc.render.bake.use_clear = True
 IMG = {k: bpy.data.images.new(k, SIZE[k], SIZE[k], float_buffer=True, alpha=False) for k in ATL}
 for k, objs in ATL.items():
   for o in objs:
@@ -164,7 +194,7 @@ tg = [o for objs in ATL.values() for o in objs]
 for o in tg: o.select_set(True)
 C.view_layer.objects.active = tg[0]
 t0 = time.time()
-bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, use_clear=True, margin=4)
+bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, use_clear=True, margin=3)
 print('BAKE_S', round(time.time() - t0))
 for k, im in IMG.items():
   im.filepath_raw = os.path.join(WORK, 'bake', k + '.exr'); im.file_format = 'OPEN_EXR'; im.save()

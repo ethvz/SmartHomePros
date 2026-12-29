@@ -1,0 +1,52 @@
+/* in the studio page (?studio=<product>): find the camera that lines the model up with a render, then draw it the same size */
+(() => { const { THREE, camera, scene, renderer } = window.__tour;
+  const grp = scene.children.filter(o => o.visible && o.isGroup).pop(), model = grp.children[0], box = new THREE.Box3().setFromObject(model), S = box.getSize(new THREE.Vector3()).length();
+  window.__paused = true; const cam = new THREE.PerspectiveCamera(), bg = scene.background, fog = scene.fog;
+  const lum = c => .2126*c.r + .7152*c.g + .0722*c.b, flat = [0x808080, 0xffffff, 0xff0000].map(c => new THREE.MeshBasicMaterial({ color:c, side:THREE.DoubleSide, toneMapped:false, fog:false }));
+  const meshes = []; model.traverse(o => { if(o.isMesh) meshes.push([o, o.material]); });
+  const cls = m => /* (the light ring is its own class: it pins the angle where the outline alone fits two) */ m.emissiveMap || m.emissive && lum(m.emissive)*m.emissiveIntensity > .2 ? 2 : lum(m.color || { r:1, g:1, b:1 }) > .18 ? 1 : 0;
+  const setFlat = on => { for(const [o, m] of meshes) o.material = !on ? m : Array.isArray(m) ? m.map(q => flat[cls(q)]) : (m.transparent ? (o.visible = false, m) : flat[cls(m)]); if(!on) for(const [o] of meshes) o.visible = true; };
+  /* p: azimuth, elevation, roll (radians), log distance (in model sizes), log image scale, shift x, shift y (fractions of the frame) */
+  const place = (w, h, p) => { const [az, el, ro, ld, ls, ox, oy] = p, d = Math.exp(ld)*S; cam.up.set(0, 1, 0); cam.position.set(Math.sin(az)*Math.cos(el)*d, Math.sin(el)*d, Math.cos(az)*Math.cos(el)*d); cam.lookAt(0, 0, 0); cam.rotateZ(ro); cam.updateMatrixWorld(true);
+    const n = Math.max(.001, d - S), f = d + S, m = Math.max(w, h), u = .5*S/Math.exp(ls)*n/d, hx = u*w/m, hy = u*h/m;
+    const cx = -ox*2*hx, cy = -oy*2*hy; cam.projectionMatrix.makePerspective(cx - hx, cx + hx, cy + hy, cy - hy, n, f, cam.coordinateSystem); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); };
+  let rt = null, buf = null;
+  const draw = (w, h, p) => { if(!rt || rt.width !== w || rt.height !== h){ if(rt) rt.dispose(); rt = new THREE.WebGLRenderTarget(w, h, { samples:0 }); buf = new Uint8Array(w*h*4); }
+    place(w, h, p); renderer.setRenderTarget(rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(scene, cam); renderer.readRenderTargetPixels(rt, 0, 0, w, h, buf); renderer.setRenderTarget(null); return buf; };
+  const blur = (a, w, h, r) => { if(!r) return a; let s = a; for(let t = 0; t < 2; t++){ const o = new Float32Array(s.length); for(let y = 0; y < h; y++){ let q = 0; for(let x = -r; x < w; x++){ if(x + r < w) q += s[y*w + x + r]; if(x - r - 1 >= 0) q -= s[y*w + x - r - 1]; if(x >= 0) o[y*w + x] = q/(2*r + 1); } }
+      const v = new Float32Array(s.length); for(let x = 0; x < w; x++){ let q = 0; for(let y = -r; y < h; y++){ if(y + r < h) q += o[(y + r)*w + x]; if(y - r - 1 >= 0) q -= o[(y - r - 1)*w + x]; if(y >= 0) v[y*w + x] = q/(2*r + 1); } } s = v; } return s; };
+  const split = (get, w, h, r) => { const a = new Float32Array(w*h), b = new Float32Array(w*h), d = new Float32Array(w*h); for(let i = 0; i < w*h; i++){ const c = get(i); a[i] = c ? 1 : 0; b[i] = c === 2 ? 1 : 0; d[i] = c === 3 ? 1 : 0; } return [blur(a, w, h, r), blur(b, w, h, r), blur(d, w, h, r)]; };
+  const nm = (f, x0, step, it) => { const n = x0.length; let P = [x0, ...x0.map((_, i) => x0.map((v, j) => v + (i === j ? step[i] : 0)))].map(x => ({ x, l:f(x) }));
+    for(let t = 0; t < it; t++){ P.sort((a, b) => a.l - b.l); if(P[n].l - P[0].l < 1e-6) break; const c = x0.map((_, j) => P.slice(0, n).reduce((s, q) => s + q.x[j], 0)/n), mv = k => { const x = c.map((v, j) => v + k*(P[n].x[j] - v)); return { x, l:f(x) }; };
+      const r = mv(-1); if(r.l < P[0].l){ const e = mv(-2); P[n] = e.l < r.l ? e : r; } else if(r.l < P[n - 1].l) P[n] = r; else { const q = mv(r.l < P[n].l ? -.5 : .5); if(q.l < Math.min(r.l, P[n].l)) P[n] = q; else for(let i = 1; i <= n; i++){ P[i].x = P[i].x.map((v, j) => P[0].x[j] + .5*(v - P[0].x[j])); P[i].l = f(P[i].x); } } }
+    P.sort((a, b) => a.l - b.l); return P[0]; };
+  /* light like the official renders: a black studio, a big soft box high on the camera's left whose straight edge crosses the glass, a strip on the right */
+  const rig = new THREE.Group(); scene.add(rig); let env = null;
+  const ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a)/(b - a))); return t*t*(3 - 2*t); };
+  const pm = new THREE.PMREMGenerator(renderer), size = box.getSize(new THREE.Vector3()), Z1 = box.max.z;
+  /* the glare on the flat front is one big soft box: laid out in the front face's own coordinates (u, v: -1..1 = its edges) and mirrored
+     out along the reflected view, so its soft slanted edge falls where the photographer put it whatever the camera angle */
+  const makeEnv = () => { const s = new THREE.Scene(); s.background = new THREE.Color(.03, .03, .03);
+    const P = (w, h, x, y, z, k, e = .5) => { const g = new THREE.PlaneGeometry(w, h, 24, 24), c = [], u = g.attributes.uv; for(let i = 0; i < u.count; i++){ const f = k*ss(0, e, 1 - Math.abs(u.getX(i)*2 - 1))*ss(0, e, 1 - Math.abs(u.getY(i)*2 - 1)); c.push(f, f, f); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors:true, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, depthTest:false, transparent:true })); m.position.set(x, y, z).applyAxisAngle(cam.up, Math.atan2(cam.position.x, cam.position.z)); m.lookAt(0, 0, 0); s.add(m); };
+    P(9, 8, -5, 6, 5, 2.6); P(5, 9, 7, 2, 2.5, 2.6); P(8, 8, 0, 8, -3, 2.4); P(4, 8, -8, 0, -2, 2); P(12, 5, 0, -7, 3, 1.6);
+    if(cam.position.z > 0){ const fr = c => .043 + .957*(1 - c)**5, dim = .043/fr(cam.position.z/cam.position.length()) /* the glass mirrors more at a slant: the photographer turns the box down */, N = 40, pos = [], col = [], ix = [], v3 = new THREE.Vector3(); for(let j = 0; j <= N; j++) for(let i = 0; i <= N; i++){ const u = -4 + 8*i/N*1, v = -1.2 + 5.2*j/N; v3.set(u*size.x/2, v*size.y/2, Z1).sub(cam.position).normalize(); v3.z *= -1; v3.multiplyScalar(5); pos.push(v3.x, v3.y, v3.z);
+        const edge = v - (.05 + .42*u), k = 4.6*dim*ss(-.04, .1, edge)*ss(-.6, .75, v)*(1 - ss(1.4, 3.6, v))*(1 - ss(1, 3.6, Math.abs(u))); col.push(k, k, k); if(i < N && j < N){ const a = j*(N + 1) + i; ix.push(a, a + 1, a + N + 1, a + 1, a + N + 2, a + N + 1); } }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(ix); s.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors:true, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, depthTest:false, transparent:true }))); }
+    const t = pm.fromScene(s, .004); s.traverse(o => o.geometry && o.geometry.dispose()); return t; };
+  const light = on => { grp.children.forEach(o => { if(o.isLight){ o.userData.i0 ??= o.intensity; o.intensity = on ? o.userData.i0*.44 : o.userData.i0; } }); if(on){ scene.environment = env; scene.environmentIntensity = 1; } };
+  const HIDE = () => { scene.background = null; scene.fog = null; };
+  window.__match = { map(w, h, p){ HIDE(); setFlat(true); draw(w, h, p); setFlat(false); return Array.from({ length:w*h }, (_, k) => { const x = k % w, y = h - 1 - (k/w | 0), i = (y*w + x)*4; return buf[i + 3] < 128 ? 0 : buf[i] > 220 ? (buf[i + 1] < 100 ? 3 : 2) : 1; }); }, gpu(){ const g = renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : '?'; },
+    fit(w, h, c, start, hint){ HIDE(); setFlat(true); let R, r, U; const RC = c.includes(3) ? 3 : 2;
+      const get = i => { const x = i % w, y = h - 1 - (i/w | 0); return c[y*w + x]; }, mg = i => buf[i*4 + 3] < 128 ? 0 : buf[i*4] > 220 ? (buf[i*4 + 1] < 100 ? RC : 2) : 1;
+      const level = q => { r = q; R = split(get, w, h, q); U = blur(Float32Array.from({ length:w*h }, (_, i) => get(i) === 4 ? 0 : 1), w, h, q); }, loss = p => { if(p[3] < 0 || p[3] > 4 || Math.abs(p[1]) > 1.57) return 9; draw(w, h, p); const M = split(mg, w, h, r); let s = 0; for(let i = 0; i < w*h; i++) s += Math.abs(M[0][i] - R[0][i]) + 1.2*U[i]*Math.abs(M[1][i] - R[1][i]*1) + 1.5*Math.abs(M[2][i] - R[2][i]); return s/(w*h) + (hint && hint[4] ? .5*hint[4]*(p[1] - hint[1]/57.3)**2 : 0); };   /* 5th hint: how firmly to hold the height angle, where the outline alone cannot tell */
+      let best = null; const st = [.12, .12, .05, .3, .15, .06, .06];
+      if(start){ level(1); best = nm(loss, start, st.map(v => v*.3), 250); }
+      else if(hint){ level(3); const c0 = [], [a, e, s = -.1, oy = 0] = hint; for(const ld of [.1, .5, 1, 1.7]) for(const da of [-8, 0, 8]) for(const de of [-10, 0, 10]) for(const ds of [-.12, .12]){ const p = [(a + da)/57.3, Math.max(-1.55, Math.min(1.55, (e + de)/57.3)), 0, ld, s + ds, 0, oy]; c0.push({ x:p, l:loss(p) }); }
+        c0.sort((a, b) => a.l - b.l); const tops = c0.slice(0, 6).map(q => nm(loss, q.x, st, 140)).sort((a, b) => a.l - b.l).slice(0, 2); level(1); best = tops.map(q => nm(loss, q.x, st.map(v => v*.4), 260)).sort((a, b) => a.l - b.l)[0]; }
+      else { level(5); const c0 = []; for(let a = -165; a <= 180; a += 15) for(const e of [-88, -65, -45, -22, 0, 22, 45, 70]) for(const s of [-.15, .35]){ const p = [a/57.3, e/57.3, 0, 1.2, s, 0, 0]; c0.push({ x:p, l:loss(p) }); }
+        c0.sort((a, b) => a.l - b.l); const tops = c0.slice(0, 7).map(q => nm(loss, q.x, st, 160)).sort((a, b) => a.l - b.l).slice(0, 3); level(1); best = tops.map(q => nm(loss, q.x, st.map(v => v*.4), 260)).sort((a, b) => a.l - b.l)[0]; }
+      level(0); best = nm(loss, best.x, st.map(v => v*.12), 250); setFlat(false); return { p:best.x, l:best.l }; },
+    shot(w, h, p){ HIDE(); setFlat(false); const pr = renderer.getPixelRatio(); const q = Math.max(1, Math.min(3, Math.floor(3000/Math.max(w, h)))); renderer.setPixelRatio(q); renderer.setSize(w, h, false); place(w, h, p); { const t = makeEnv(); env = t.texture; light(true); scene.environmentRotation.set(0, 0, 0); } renderer.setRenderTarget(null); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(scene, cam);
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const x2 = c.getContext('2d'); x2.imageSmoothingQuality = 'high'; x2.drawImage(renderer.domElement, 0, 0, w, h); renderer.setPixelRatio(pr); return c.toDataURL('image/png'); } };
+})();
