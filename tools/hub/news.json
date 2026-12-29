@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "8dfcc6071695",
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "1 change done, not published",
+   "s": "Highlights: the Indoor Camera's phone sits where the Outdoor Camera's does, and the page never stays scrolled sideways."
+  },
+  {
+   "k": "78601e3e9492",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "1 change added to Not published",
+   "s": "Highlights: the Indoor Camera's phone sits where the Outdoor Camera's does, and the page never stays scrolled sideways."
+  },
+  {
    "k": "3139a9175d8c",
    "d": "2026-12-28",
    "p": "about",
@@ -399,14 +413,6 @@
    "at": "cmp=s;el=#same"
   },
   {
-   "k": "f6f2f5bb9bc6",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "Clock, signal, battery and camera",
-   "s": "Each device shows what iOS draws over the app, in the place it leaves for it.",
-   "at": "dev=ip;el=.dev"
-  },
-  {
    "k": "63e5a9d7c143",
    "d": "2026-12-28",
    "p": "tasks",
@@ -563,11 +569,13 @@
   "given": "95299c31",
   "shown": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
+   "efdf8f2c": "Highlights: the Indoor Camera's phone sits where the Outdoor Camera's does, and the page never stays scrolled sideways",
    "483": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)",
    "487": "Fast Recruit Products: pictures match Fast Pitch's size"
   },
   "waiting": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
+   "efdf8f2c": "Highlights: the Indoor Camera's phone sits where the Outdoor Camera's does, and the page never stays scrolled sideways",
    "154": "Screenshot tool: side bar on/off, Duo, layout check",
    "266": "Design system: DESIGN.md",
    "296": "Side bar: half of the next button peeks out when the app list scrolls",

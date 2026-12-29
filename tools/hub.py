@@ -32,14 +32,15 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / '_artifact'
+OUT = Path(os.environ.get('HUB_OUT') or ROOT / '_artifact')
 SRC = ROOT / 'tools' / 'hub'
 WORK = Path(os.environ.get('SHPC_HUB_WORK') or Path.home() / '.shp-hub')   # the versions' files, kept between builds
 OWNER = WORK / 'owner'   # plans, decisions and their news: never a file of the artifact. They go in its database under owner/ (only Ethan reads it)
 OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
-BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'))   # shown in the demo before they are live
+BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'), ('claude/highlights-clear-of-menu', 'Fast Pitch Highlights'))   # shown in the demo before they are live
 SAY = {'claude/project-thread-42zz2x': 'Ready to look at: Doorbell Camera Pro, and the great room and kitchen. In progress: Indoor Camera Pro, its last fixes are not checked yet.'}   # what to say about a branch, in place of its own notes
+PIN = {'claude/project-thread-42zz2x': 'f230a1a7'}   # a branch shown only up to this commit: what came after is not ready to look at
 # open pull requests the demo leaves out, and why
 LEAVE_OUT = {485: 'Waits for its database step. Until then its pages could come up empty here.'}
 # unreleased pages Ethan took off the GitHub link but keeps here (2026-12-28): the merge that removed them is undone in Not published.
@@ -227,6 +228,10 @@ def build_next(live, warn):
         if git('fetch', '-q', 'origin', '+refs/heads/%s:refs/remotes/%s' % (b, ref), check=False).returncode:
             if git('ls-remote', '--heads', 'origin', b): raise SystemExit('hub: could not read the branch ' + b)
             git('update-ref', '-d', 'refs/remotes/' + ref, check=False); continue   # (not started yet, or gone after it went live)
+        if b in PIN:
+            if git('merge-base', '--is-ancestor', PIN[b], ref, check=False).returncode: raise SystemExit('hub: %s no longer holds %s (PIN)' % (b, PIN[b]))
+            if git('rev-parse', PIN[b]) != git('rev-parse', ref): warn.append('%s has newer work that is not shown (PIN %s)' % (b, PIN[b]))
+            ref = git('rev-parse', PIN[b])
         refs.append(ref); why = merge(d, ref)
         if why: warn.append('%s is NOT in the demo: %s' % (b, why))
         for rec in git('log', '--reverse', '--no-merges', '--first-parent', '--format=%H%x1f%cs%x1f%s%x1f%b%x1e', '%s..%s' % (live, ref)).split('\x1e'):
@@ -564,6 +569,67 @@ def store(app):
     t = OUT / 'hub/vtest.html'; t.write_text(t.read_text(encoding='utf-8').replace('STORE_ID', json.dumps(ids['connect/pulse_reps.mp4'])), encoding='utf-8')
 
 
+# ---- honest names (HUB_PLAIN=1, not in use yet) ---------------------------------------------------------------------------------------
+def swap(s, a, b, what, n=1):
+    if s.count(a) != n: raise SystemExit('hub: %s reads its files another way now (plain)' % what)
+    return s.replace(a, b)
+
+
+B64 = "const s = atob(%s), a = new Uint8Array(s.length); for(let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);"
+MAX = 95   # pictures in one text file (a file with several hundred embedded ones cannot be reviewed for sharing)
+
+
+def plain(app):
+    """Every bundle that carries a picture's ending without being one becomes a text file that says what is in it:
+    {"about": ..., "files": {path: [type, base64]}}. Nothing is zipped, no .jpg is anything but a picture."""
+    b64 = lambda b: base64.b64encode(b).decode()
+    def save(p, about, **k): p.write_text(json.dumps({'about': about, **k}, separators=(',', ':')), encoding='utf-8')
+    def entries(b): n = struct.unpack('<I', b[:4])[0]; return {k: [t, b[4 + n + o:4 + n + o + l]] for k, (o, l, t) in json.loads(b[4:4 + n]).items()}
+    def edit(d, fn, rx='index*.html'):
+        for p in sorted((app / d).glob(rx)): p.write_text(fn(p.read_text(encoding='utf-8'), p.name), encoding='utf-8')
+    say = 'Files of the app kept together, because one version holds 512 files. Each entry is path: [type, the file as base64 text].'
+    for a in ('pitch', 'recruit'):
+        moved = {}   # (pack, file) -> the part it went to
+        for p in sorted((app / a / 'packs').glob('*.jpg')):
+            es = list(entries(p.read_bytes()).items())
+            for i in range(0, len(es), MAX):
+                name = p.stem + ('' if not i else '-part%d' % (i // MAX + 1)); save(p.with_name(name + '.json'), say, files={k: [t, b64(x)] for k, (t, x) in es[i:i + MAX]})
+                if i: moved.update({(p.stem, k): name for k, _ in es[i:i + MAX]})
+            p.unlink()
+        def remap(s, what):
+            m = re.search(r'window\.PK_MAP=(\{.*?\});window\.PK_FIRST=(\[.*?\]);', s)
+            if not m: raise SystemExit('hub: %s has no list of its bundles (plain)' % what)
+            pm = json.loads(m.group(1)); first = json.loads(m.group(2)); new = {k: moved.get((v, k), v) for k, v in pm.items()}
+            first = list(dict.fromkeys(y for f in first for y in [f] + sorted({n for (o, k), n in moved.items() if o == f and new.get(k) == n})))
+            s = s[:m.start()] + 'window.PK_MAP=%s;window.PK_FIRST=%s;' % (json.dumps(new, separators=(',', ':')), json.dumps(first)) + s[m.end():]
+            i = s.index('  function open(u){ return f0.call(window,u)'); j = s.index('  window.PK_OPEN = open;', i)
+            s = s[:i] + "  function open(u){ return f0.call(window,u).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(j => { const out = {};\n    for(const k in j.files){ " + B64 % 'j.files[k][1]' + " out[k] = new Blob([a],{type:j.files[k][0]}); } return out; }); }\n" + s[j:]
+            s = swap(s, "open('packs/'+p+'.jpg?v='", "open('packs/'+p+'.json?v='", what)
+            return s.replace("PK_OPEN('../pitch/packs/' + p + '.jpg')", "PK_OPEN('../pitch/packs/' + p + '.json')")
+        edit(a, remap)
+        if a == 'pitch':
+            for p in (app / 'pitch/packs').glob('index*.json'): p.write_text(json.dumps({k: moved.get((v, k), v) for k, v in json.loads(p.read_text()).items()}, separators=(',', ':'), sort_keys=True), encoding='utf-8')
+    # the 3D Home's models, textures and pictures
+    for p in sorted(q for q in (app / 'pitch/assets/tour').glob('*.jpg') if re.match(r'(pack|ktx|house)(\.\w+)?\.jpg$', q.name)):
+        save(p.with_suffix('.json'), say, files={k: [t, b64(x)] for k, (t, x) in entries(p.read_bytes()).items()}); p.unlink()
+    def tour(s, what):
+        i = s.index('    const u8 = new Uint8Array(got[i]);'); j = s.index('return m; };', i)
+        s = s[:i] + "    const j = JSON.parse(await new Blob(parts).text()), m = {};\n    for(const k in j.files){ " + B64 % 'j.files[k][1]' + " m[k] = URL.createObjectURL(new Blob([a],{type:j.files[k][0]})); } " + s[j:]
+        s, n = re.subn(r"one\('(pack|ktx|house)((?:\.\w+)?)\.jpg\?", r"one('\1\2.json?", s)
+        if n != 3: raise SystemExit('hub: %s opens other bundles now (plain)' % what)
+        return s
+    edit('pitch/assets/tour', tour)
+    # the Smart Hub's shape in the emulator
+    p = app / 'pitch/assets/emu/hubmdl.jpg'; save(p.with_suffix('.json'), 'The 3D shape of the Smart Hub, as base64 text.', data=b64(p.read_bytes())); p.unlink()
+    edit('pitch/assets/emu', lambda s, w: swap(s, "const buf = await (await fetch('hubmdl.jpg')).arrayBuffer();", "const buf = (d => { " + B64 % 'd' + " return a.buffer; })((await (await fetch('hubmdl.json')).json()).data);", w))
+    # two old scroll animations no page shows any more (nothing has a data-seq)
+    for p in sorted((app / 'pitch/assets/seq').glob('*-frames.jpg')):
+        if any('data-seq' in q.read_text(encoding='utf-8') for q in app.rglob('*') if q.suffix in ('.html', '.js', '.json')): raise SystemExit('hub: %s is shown again (plain)' % p.name)
+        p.unlink()
+    left = [str(p.relative_to(app)) for p in app.rglob('*.jpg') if p.read_bytes()[:3] != b'\xff\xd8\xff']
+    if left: raise SystemExit('hub: named .jpg but not a picture: ' + ', '.join(left))
+
+
 # ---- the hub's own page ------------------------------------------------------------------------------------------------------------
 def page():
     """tools/hub/ -> the artifact's root (index.html, hub/...)."""
@@ -613,7 +679,7 @@ def main():
         for x in sorted((app / a / 'packs').glob('next*.jpg')):
             y = x.with_name('given' + x.name[4:]); pg = app / a / 'index.next.html'
             if y.exists() and x.read_bytes() == y.read_bytes(): pg.write_text(pg.read_text(encoding='utf-8').replace('"%s"' % x.stem, '"%s"' % y.stem), encoding='utf-8'); x.unlink(); count['next'] -= 1
-    squeeze(app)
+    (plain if os.environ.get('HUB_PLAIN') else squeeze)(app)
     page(); store(app)
     names = git('diff', '--name-status', '--no-renames', given, live, '--', 'index.html', 'dock.js', 'sw.js', 'manifest.webmanifest', 'nav', 'connect', 'pitch', 'recruit', 'supabase', 'port').splitlines()
     done, started = finished(given, live, refs, warn)
