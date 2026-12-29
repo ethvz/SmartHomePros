@@ -59,9 +59,16 @@ Two sections so far: Products and US salaries by age, plus the frame (page names
   (canvas 2250+). iPad sideways and laptops get none of them. All rules are in `<style id="frSize">`; `calc(11px * var(--isc))` = 11px on the glass.
 - Upright Medium lays these two sections out in screen px like phones do (`MFLOW`, `flowOn`, class `mf` on `.pcont`). Phone-only rules
   therefore say `.pf:not(.mf)`. To add a section: put its id in `MFLOW` and write its `.pcont.mf` rules. Sideways Medium stays on the board.
-- `icxRules` / `icxSet`: the salaries chart in shares of its card instead of fixed px, 1, 2 or 4 columns of ages (`data-cols`).
+- `icxRules` / `icxSet`: the salaries chart in shares of its card instead of fixed px, 1 to 4 columns of ages (`data-cols`, by the canvas width).
 - Wide, in general: a section should not be widened by hand as these two are. The general way is to run the same flow layout on Wide
   (`flowOn` + a Wide branch in `flowBox`, --isc 1.x), and let each section say how many columns it takes per 700px of room.
+- Small = shortest side under 600 (`SMALL()`, on any device): the phone layout. Crossing 600 saves the place and reloads. From 500 to 599 the
+  menu button and logo are moved to their phone places here (`html.sm5`), because nav/shpnav.js switches them at 500.
+- Which section is open: always through `vHere` (a page can rest a few px short of its section). `ancHold` keeps the open section on screen
+  while heights settle after turning, folding, resizing or landing; the first touch ends it. An address with a section opens that section;
+  the saved scroll place is only for a refresh, Back, or the same section.
+- The opened Duo sideways: `--duoR` keeps the two sections out of its clock column; Create Custom Flow ends there too (`alignFlowRow`).
+- `a_lt_*.webp`: cutouts cleaned for the light tiles, shown only when Light is wanted.
 - Section dots, Home names: 44px targets that overlap; a tap goes to the nearest one (the capture click listener before `frDock`).
 - Light: script `frLight` (head) reads `shpc_theme`; its `READY` list names the sections that have a light look. `ltSet` puts `.lt` on the page
   with the background's crossfade, `html.lt` follows the page on screen. To make a section ready: write its `.layer.lt` rules in
