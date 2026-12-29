@@ -46,7 +46,7 @@ html.ipp #stage.lnav #bar #fpTools button{width:calc(44*var(--g))!important;heig
 html.ipp #stage.lnav #bar #fpTools button span{display:none!important}
 html.ipp #stage.lnav #bar #fpTools button svg{width:calc(21*var(--g))!important;height:calc(21*var(--g))!important}
 html.ipp #stage.lnav #bar #fpTools.idle{opacity:.82}
-html.ipp #stage.lnav #screen .page .lpage>*>.nxa,html.ipp #stage #screen .page.pt-lnav .lpage>*>.nxa{top:auto!important;bottom:var(--sfRow)!important;height:calc(44*var(--g))!important;width:calc(150*var(--g))!important;margin-left:calc(-75*var(--g))!important}
+html.ipp #stage.lnav #screen .page .lpage>*>.nxa,html.ipp #stage #screen .page.pt-lnav .lpage>*>.nxa{top:auto!important;bottom:var(--sfRow)!important;height:calc(44*var(--g))!important;width:calc(88*var(--g))!important;margin-left:calc(-44*var(--g))!important}
 html.ipp #stage #screen .page .lpage>*>.nxa i{top:calc(50% - 7*var(--g))!important;width:calc(12*var(--g))!important;height:calc(12*var(--g))!important;margin-left:calc(-6*var(--g))!important}
 /* side bar hidden: the wordmark on that row's left end (the pill has its old spot) */
 html.ipp.shpn-hasrail.shpn-pitch:not(.shpn-railon) #stage.lnav #bar:not(.home) #barlogo{left:var(--fpLgL,20.6px)!important;bottom:calc(var(--sfRow) + 9*var(--g) - var(--sfO))!important;height:calc(20*var(--g))!important;scale:none!important}
@@ -179,6 +179,8 @@ html.sz.ipp #stage #ocScroll>.dbm .dbm-cap{left:74px!important;right:56px!import
 html.sz.ipp #stage #ocScroll>.dbm .dbm-cap>div{flex:1 1 0!important;max-width:none!important}
 html.sz.ipp #stage #ocScroll>.dbm .dbm-cap em{flex:0 1 24%!important}
 html.sz #stage #ocmPhone .hlz::after{content:"";position:absolute;inset:50%!important;width:calc(56*var(--g))!important;height:calc(56*var(--g))!important;translate:-50% -50%}
+/* (items without a phone, upright: their picture ends above the tiles; the card's 140 px of fade room is not picture) */
+html.sz:is(.pp,.ipp) #stage #ocScroll .ocm:is(.solo,.bleed) #ocmCard>img:not(#hlz0){height:calc(100% - 140px)!important}
 /* (iPhone on its side: three rows clear of the menus) */
 #stage.phl #ocScroll :is(.dbm-list,#thfL){--hlf:calc(11.2*var(--g))!important;--hlh:calc(44.5*var(--g));--hli:calc(15*var(--g));--hlig:calc(3*var(--g))}
 #stage.phl #ocScroll :is(.dbm-list,#thfL) button{padding:3px 5px!important;line-height:1.1!important}
@@ -186,7 +188,8 @@ html.sz #stage #ocmPhone .hlz::after{content:"";position:absolute;inset:50%!impo
 #stage.phl #ocScroll .dbm-list button span{letter-spacing:-.02em!important;line-height:1.1!important}
 #stage.phl #ocScroll .ocm .dbm-h small{font-size:calc(12*var(--g))!important;line-height:1.25!important}
 /* (sideways Duo) */
-html.sz:not(.pp):not(.ipp) #stage:not(.phl) #ocScroll :is(.dbm-list,#thfL){--hlf:calc(11*var(--g))}
+html.sz:not(.pp):not(.ipp) #stage:not(.phl) #ocScroll .ocm{--q:calc(1px/var(--sc,1)/var(--S2,1))}
+html.sz:not(.pp):not(.ipp) #stage:not(.phl) #ocScroll :is(.dbm-list,#thfL){--hlf:calc(11.3*var(--q));width:408px!important}
 html.sz:not(.pp):not(.ipp) #stage:not(.phl) #ocScroll :is(.dbm-list,#thfL) button{padding-left:2px!important;padding-right:2px!important}
 html.sz:not(.pp):not(.ipp) #stage:not(.phl) #ocScroll .dbm-list button span{letter-spacing:-.02em!important}
 html.sz:not(.pp):not(.ipp) #stage:not(.phl) #ocScroll .och-txt{translate:0 calc(-26*var(--g))}
@@ -195,10 +198,14 @@ html.sz:not(.pp):not(.ipp) #stage:not(.phl) #bar #fpTools button svg{width:calc(
 html.sz.pp #stage #ocmPhone .hlz{width:66px;height:66px}
 html.sz.pp #stage #ocmPhone .hlz svg{width:30px;height:30px}
 html.sz.pp #stage #ocmPhone .hlz::after{width:calc(126*var(--g))!important;height:calc(126*var(--g))!important}
-/* (short iPhones: the picture on a tile and the names under it both fit; the closed Duo upright: four across, or the phone stood under the tiles) */
+/* (short iPhones: the picture on a tile and the names under it both fit; the closed Duo upright: three across, each name on one line) */
 @media (min-aspect-ratio:10/19){html.sz.pp #stage #ocScroll :is(.dbm-list,#thfL){--hli:20px;--hlig:5px}
 html.sz.pp #stage #ocScroll :is(.dbm-list,#thfL) button{padding:4px 5px!important;line-height:1.1!important}}
-@media (min-aspect-ratio:10/16){html.sz.pp #stage #ocScroll :is(.dbm-list,#thfL){--hlc:4;--hlh:76px;--hlf:calc(11.5*var(--g));min-height:calc(3*var(--hlh) + 16px)!important;grid-template-rows:repeat(3,var(--hlh))!important}}
+@media (min-aspect-ratio:10/16){html.sz.pp #stage #ocScroll :is(.dbm-list,#thfL){--hlc:3;--hlh:56px;--hli:19px;--hlig:3px;--hlf:calc(11.5*var(--g));min-height:calc(4*var(--hlh) + 24px)!important;grid-template-rows:repeat(4,var(--hlh))!important}
+html.sz.pp #stage #ocScroll :is(.dbm-list,#thfL) button{padding:3px 0!important}
+html.sz.pp #stage #ocScroll .dbm-list button span{letter-spacing:-.03em!important;white-space:nowrap}
+html.sz.pp #stage #ocScroll .ocm-bv video{object-fit:contain!important}
+html.sz.pp #stage #ocScroll .ocm-phone:not(.port){left:22px!important}}
 
 /* ===== 4. monitors (html.wide: home and the Outdoor Camera use the whole width) ===== */
 html.mon:not(.wide) #stage{overflow:visible;clip-path:inset(0 var(--wc,0px))}   /* (the menus stand outside a narrower page) */
@@ -220,8 +227,10 @@ html.wide #ocPick .dbwell{width:38%;height:240px;flex:none}
 html.wide #ocPick .dbwell img{width:100%;height:100%;object-fit:contain}
 html.wide #ocPick .dbcard .nm{font-size:24px}}
 /* sideways Duo: that page draws itself at 95 %, so its words are asked for a little larger */
-html.sz.shp-duo-in:not(.ipp):not(.pp) #stage.tallH #ocScroll :is(.dbm-list,#thfL){--hlf:max(17px,12.15*var(--g))}
-html.sz.shp-duo-in:not(.ipp):not(.pp) #stage.tallH #ocScroll .ocm-cap em{font-size:max(13px,12.3*var(--g))!important}
-html.sz.shp-duo-in:not(.ipp):not(.pp) #stage.tallH #ocScroll .dbm>.ocm-cap span{font-size:max(15px,12.15*var(--g))!important}
-html.sz.shp-duo-in:not(.ipp):not(.pp) #stage.tallH #ocScroll .ocm .dbm-h small{font-size:max(15px,11.75*var(--g))!important;line-height:1.22!important}   /* (the longest line under a headline stays clear of the tiles) */
+html.sz:not(.pp):not(.ipp) #stage:not(.phl) #ocScroll .ocm-cap em{font-size:max(13px,11.6*var(--q))!important}
+html.sz:not(.pp):not(.ipp) #stage:not(.phl) #ocScroll .dbm>.ocm-cap span{font-size:max(15px,11.5*var(--q))!important}
+html.sz:not(.pp):not(.ipp) #stage:not(.phl) #ocScroll .ocm .dbm-h small{font-size:max(15px,11.3*var(--q))!important;line-height:1.22!important}   /* (the longest line under a headline stays clear of the tiles) */
 html.sz.shp-duo-in.ipp #stage #screen #prScroll .icm .dbm-h small{max-width:calc(126*var(--g))!important;display:block}   /* the Indoor Camera's line stands left of the camera */
+/* Deter On, upright phones: the sound button stands beside the AI orb, clear of the headline's end */
+html.sz.pp #ocHeroHot .ocb[data-go=ai]{right:9px!important}
+html.sz.pp #ocHeroHot .ocb[data-whistle]{right:82px!important}
