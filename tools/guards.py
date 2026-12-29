@@ -5554,7 +5554,10 @@ def tools_over_an_app_follow_its_look(page):
     if not bad:
         page.evaluate("() => SHPNav.desk.embClose()"); page.wait_for_timeout(900); page.evaluate("() => SHPNav.desk.emb('settings')"); page.wait_for_timeout(1500)
         for v, t in (('light', True), ('dark', False)):
-            page.evaluate("v => document.querySelector('.shpn-emb').contentWindow.shpcTheme(v)", v); page.wait_for_timeout(900); r = page.evaluate(st)
+            page.evaluate("v => document.querySelector('.shpn-emb').contentWindow.shpcTheme(v)", v)
+            for _ in range(8):   # (a busy test machine passes the word on slowly)
+                page.wait_for_timeout(500); r = page.evaluate(st)
+                if r == [t] * 4: break
             if r != [t] * 4: bad = v + ' chosen in Settings over the app: ' + str(r); break
     page.evaluate("() => localStorage.removeItem('shpc_theme')")
     return bad

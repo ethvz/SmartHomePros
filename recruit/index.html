@@ -2187,7 +2187,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   html.med:not(.tport) #sec-us-annual-salaries > .pcont > :is([data-name="Section eyebrow"], [data-name="Headline line"], [data-name="Income source"]) { left: 352px !important; }
   html.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Chart legend"] { left: calc(976px - var(--duoR, 0px)) !important; width: 440px !important; font-size: calc(12px * var(--isc, 1)) !important; }
   html.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Income source"] { top: min(988px, calc(var(--H, 1024px) / 2 + 512px - 62px * var(--isc, 1))) !important; font-size: calc(11.7px * var(--isc, 1)) !important; white-space: nowrap; letter-spacing: -.01em; }
-  html.shp-duo-in.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Income source"] { font-size: calc(11px * var(--isc, 1)) !important; letter-spacing: -.02em; }
+  html.shp-duo-in.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Income source"] { font-size: calc(11.7px * var(--isc, 1)) !important; letter-spacing: -.02em; }
   html.med:not(.tport) .icx > div[style*="font-size: 12.5px"], html.med:not(.tport) .icx > div[style*="font-size: 15px"] { font-size: calc(12px * var(--isc, 1)) !important; letter-spacing: 0 !important; line-height: 1.2 !important; }
   html.med:not(.tport) .icx > div[style*="width: 1px; height: 532px"] { left: calc(100% - 416px) !important; height: calc(100% - 52px) !important; }
   html.med:not(.tport) .icx [data-name="Income list"] { left: auto !important; right: 14px; width: 390px !important; height: calc(100% - 36px) !important; }
@@ -2978,9 +2978,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const sec = l.__pin && l.__pin.curSec; if (!sec || !sec.isConnected || !sc) return null;
     const off = sc.scrollTop - (sec.offsetTop - SP()), room = sec.offsetHeight - sc.clientHeight; return { sec, f: off < 8 / (scale || 1) || room < 2 ? 0 : Math.min(1, off / room) }; }
   function ancHold(l, sc, A) { if (!A) return; const T0 = performance.now(); A.end = T0 + 1700; l.__anc = A; clearInterval(l.__ancT);
-    const put = () => { if (!l.isConnected || l.__gone || l.__anc !== A) { clearInterval(l.__ancT); return; } if (performance.now() > A.end) { clearInterval(l.__ancT); l.__anc = null; return; }
+    const put = () => { if (!l.isConnected || l.__gone || l.__anc !== A) { clearInterval(l.__ancT); return; }
       const y = Math.min(sc.scrollHeight - sc.clientHeight, A.sec.offsetTop - SP() + A.f * Math.max(0, A.sec.offsetHeight - sc.clientHeight));
-      if (Math.abs(sc.scrollTop - y) > 4 / (scale || 1)) { if (sc.__stopSpring) sc.__stopSpring(); sc.style.scrollBehavior = 'auto'; sc.scrollTop = y; sc.style.scrollBehavior = ''; if (sc.__shift) sc.__shift(0); sc.dispatchEvent(new Event('scroll')); } };   // (4: a page can rest a few screen pixels off its section, see vHere)
+      if (Math.abs(sc.scrollTop - y) > 4 / (scale || 1)) { if (sc.__stopSpring) sc.__stopSpring(); sc.style.scrollBehavior = 'auto'; sc.scrollTop = y; sc.style.scrollBehavior = ''; if (sc.__shift) sc.__shift(0); sc.dispatchEvent(new Event('scroll')); A.end = Math.max(A.end, Math.min(T0 + 7000, performance.now() + 1700)); }   // (4: a page can rest a few screen pixels off its section, see vHere. Something still moved: hold on until nothing has for 1.7 s, a slow iPad settles late)
+      else if (performance.now() > A.end) { clearInterval(l.__ancT); l.__anc = null; return; }
+      if (performance.now() > T0 + 7000) { clearInterval(l.__ancT); l.__anc = null; } };
     put(); l.__ancT = setInterval(put, 90); }
   { const drop = () => { document.querySelectorAll('.layer').forEach(l => { if (l.__anc) { l.__anc = null; clearInterval(l.__ancT); } }); }; ['pointerdown', 'touchstart', 'wheel', 'keydown', 'hashchange'].forEach(t => addEventListener(t, drop, { capture: true, passive: true })); }
   // portrait: the section menu starts collapsed to its dots so the bigger content has room (the + still opens it)
