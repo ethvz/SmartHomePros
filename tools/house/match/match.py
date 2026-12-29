@@ -9,7 +9,8 @@ import sys, os, glob, json, base64, io, argparse, functools, http.server, thread
 import numpy as np
 from PIL import Image, ImageDraw, ImageChops
 from playwright.sync_api import sync_playwright
-A = argparse.ArgumentParser(); A.add_argument('product'); A.add_argument('refs'); A.add_argument('out'); A.add_argument('--only'); A.add_argument('--fresh', action='store_true'); A.add_argument('--hints', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hints.json')); A = A.parse_args()
+A = argparse.ArgumentParser(); A.add_argument('product'); A.add_argument('refs'); A.add_argument('out'); A.add_argument('--only'); A.add_argument('--query', default='');   # e.g. '&ocppitch=10': pose a moving part like the picture
+A.add_argument('--fresh', action='store_true'); A.add_argument('--hints', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hints.json')); A = A.parse_args()
 os.makedirs(A.out, exist_ok=True)
 FIT = 128; SHOW = 900
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'))
@@ -28,7 +29,7 @@ with sync_playwright() as pw:
     b = pw.chromium.launch(channel='chromium', args=['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist']); pg = b.new_page(viewport={'width': 900, 'height': 900})
     pg.on('pageerror', lambda e: print('page error', e)); pg.goto(BASE + '/index.html?art', wait_until='domcontentloaded')   # the checks' demo account
     pg.wait_for_function("localStorage.getItem('shp_gate')", polling=300, timeout=45000)
-    pg.goto(f'{BASE}/pitch/assets/tour/index.html?studio={A.product}', timeout=45000)
+    pg.goto(f'{BASE}/pitch/assets/tour/index.html?studio={A.product}{A.query}', timeout=45000)
     pg.wait_for_function('window.__studioReady', timeout=60000); pg.evaluate(JS); print('gpu', pg.evaluate('__match.gpu()'), 'size', pg.title())
     rows = []
     for f in sorted(glob.glob(os.path.join(A.refs, '*.png'))):

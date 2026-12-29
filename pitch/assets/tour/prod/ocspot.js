@@ -10,7 +10,7 @@ export default H => {
 
   const white = new THREE.MeshPhysicalMaterial({color:0xecedee, roughness:.6, clearcoat:.08, clearcoatRoughness:.6, sheen:.3, sheenRoughness:.8, sheenColor:0xffffff});
   const barW = new THREE.MeshPhysicalMaterial({color:0xeeeff0, roughness:.5, clearcoat:.15, clearcoatRoughness:.45, sheen:.3, sheenRoughness:.7, sheenColor:0xffffff});
-  const refl = new THREE.MeshPhysicalMaterial({color:0xe3e6e8, roughness:.7, sheen:.2, sheenColor:0xffffff});
+  const refl = new THREE.MeshPhysicalMaterial({color:0xf1f2f3, roughness:.7, sheen:.2, sheenColor:0xffffff});
   const capWall = new THREE.MeshPhysicalMaterial({color:0x8f9396, roughness:.7});
   const capFloor = new THREE.MeshPhysicalMaterial({color:0xe6e8e9, roughness:.7});   // housing behind the glass: white, so the curved corners read as one sweep (no seams)
 
@@ -20,43 +20,40 @@ export default H => {
   const TH = 13.5*Math.PI/180, cT = Math.cos(TH), sT = Math.sin(TH), W2 = (u, v) => [u*cT + v*sT, v*cT - u*sT];
   const SG = new THREE.Group(); M.add(SG); SG.matrixAutoUpdate = false; SG.matrix.makeRotationX(TH);
   // ---------------------------------------------------------------- light bar section / plan (bar frame, mm). Top 1 mm under the tongue,
-  // 65 tall, centre face 103.7 out at the top leaning back 2.4 mm to the bottom; the back is one broad round (rearmost 28.8 out at
-  // y -97.5, rolling forward fast toward the top and bottom edges, measured off the side render)
+  // 56.5 tall; each wing ends in a flat rim with R13 corners, 41 out, and the back bulges out behind the two rims (rearmost 28.8 out,
+  // half way up the bar), all measured off the Gen 3 side render squared to the bar
   const Wb = 77, zTg = 80, rTg = 4;
-  const yT = -62.5, yB = -127.3, zF = 104.3, lean = 0, leanW = 0, wing = V2(Math.sin(58.8*Math.PI/180), Math.cos(58.8*Math.PI/180)), xC = 57.1, cW = wing.x*xC + wing.y*zF;   // wings 58.8 deg back from the front face; virtual corners x +-57.1
+  const yT = -62.5, yB = -119, zF = 104.3, lean = 0, leanW = 0, wing = V2(Math.sin(58.8*Math.PI/180), Math.cos(58.8*Math.PI/180)), xC = 57.1, cW = wing.x*xC + wing.y*zF;   // wings 58.8 deg back from the front face; virtual corners x +-57.1
   const yc = (yT + yB)/2;
-  const REND = 10;   // wing ends round into the back
-  const zBack = y => 28.8 + 5.5e-4*Math.abs(y + 97.5)**3.05;
+  const REND = 1.2;   // wing ends round into the back
+  const zBack = y => 28.8 + (y > -91 ? .0018 : .00256)*Math.abs(y + 91)**2.61;      // the back at the middle of the bar
+  const RIM = 13, rimIn = y => { const e = Math.max(0, RIM - Math.min(yT - y, y - yB)); return RIM - Math.sqrt(Math.max(0, RIM*RIM - e*e)); }, zEnd = y => 41 + rimIn(y);   // the wing's end rim
 
   // ---------------------------------------------------------------- bracket (side render, 19.25 px/mm): a 13 mm band flat on the wall,
   // flush with the mount's sides, bending forward (outer R26.5, inner R13.3, centre 57 mm below the mount centre) into a tongue
   // that runs along the tipped bar top and sits 1 mm proud of it
-  const Ro = 24, Ri = 15.5, Tb = 12.8, Yo = -57, vTg = -61.5, yTop = -49.4;
+  const Ro = 24, Ri = 15.5, Tb = 10.2, Yo = -57, vTg = -61.5;
   const uO = Ro*cT - Yo*sT, vO = Ro*sT + Yo*cT;                // outer bend centre in the bar frame
   const Zi = Tb + Ri, Yi = (vTg + Ri - Zi*sT)/cT;              // inner bend centre: tangent to the band front and the tongue top
   // one long plate down the wall (rear render): flush with the mount's back and sides, straight down and round the bend into the
   // tongue; no extra block or fillet under the mount
   const aE = 1.5*Math.PI - TH;
   const bShape = dw => { const s = new THREE.Shape();
-    s.moveTo(dw, yTop); s.lineTo(dw, Yo);
+    s.moveTo(dw, -28); s.lineTo(dw, Yo);
     for(let k=1;k<=24;k++){ const a = Math.PI + (aE - Math.PI)*k/24; s.lineTo(Ro + (Ro - dw)*Math.cos(a), Yo + (Ro - dw)*Math.sin(a)); }
     { const [z, y] = W2(uO + 26, vO - Ro + dw); s.lineTo(z, y); }
     { const [z, y] = W2(uO + 26, vTg); s.lineTo(z, y); }
     for(let k=0;k<=24;k++){ const a = aE + (Math.PI - aE)*k/24; s.lineTo(Zi + Ri*Math.cos(a), Yi + Ri*Math.sin(a)); }
-    s.lineTo(Tb, yTop); s.lineTo(dw, yTop); return s; };
-  // (no separate plate behind the camera mount: the mount sits straight on the wall, as on the Outdoor Camera Pro.) The mount's
-  // white band runs square into the bracket here, so swap its rounded bottom corners for square ones
-  { const bd = g.userData.band; if(bd) bd.visible = false;
-    const s = rr4(77, 48, [3, 3, 0, 0], 0, -25.5); s.holes.push(rr4(74.6, 46.6, [1.8, 1.8, 0, 0], 0, -25.4));
-    const p = ext(s, 8.95, .3, white); p.position.z = .05; M.add(p); p.castShadow = p.receiveShadow = true; }
-  { const j = ext(bShape(0), Wb, 1, white);                 // one solid plate, flat on the wall, full mount width
-    j.geometry.rotateY(-Math.PI/2); j.geometry.translate(Wb/2, 0, 0); M.add(j); j.castShadow = j.receiveShadow = true; }
+    s.lineTo(Tb, -28); s.lineTo(dw, -28); return s; };
+  // (no separate plate behind the camera mount: the bracket's own band runs straight up into the mount's flat sides and fills its rounded bottom corners.)
+  { const j = ext(bShape(0), Wb - .06, 1, white);                 // one solid plate, flat on the wall, full mount width
+    j.geometry.rotateY(-Math.PI/2); j.geometry.translate(Wb/2 - .03, 0, 0); M.add(j); j.castShadow = j.receiveShadow = true; }
   // the tongue: a plate as wide as the band on the bar top, 1 mm proud, rounded front corners, stopping short of the front edge
   { const t = ext(rr4(Wb, zTg - uO, [rTg, rTg, 0, 0], 0, (zTg + uO)/2), 3, .6, white);
     t.geometry.rotateX(Math.PI/2); t.geometry.translate(0, vTg, 0); SG.add(t); t.castShadow = t.receiveShadow = true; }
 
   // ---------------------------------------------------------------- light bar housing
-  const lines = (d, y) => [ [wing.x, wing.y, cW - d[1]], [0, 1, zF - d[0]], [-wing.x, wing.y, cW - d[1]], [0, -1, -zBack(y)] ];   // d = [centre inset, wing inset]   // CCW by normal angle
+  const lines = (d, y) => [ [wing.x, wing.y, cW - d[1]], [0, 1, zF - d[0]], [-wing.x, wing.y, cW - d[1]], [0, -1, -zEnd(y)] ];   // d = [centre inset, wing inset]   // CCW by normal angle
   const RC = [12, 12, REND, REND];                                // broad front-to-wing curves (the glass sweeps round them), rounded wing/back ends
   const nC = 10, nE = 36, B = nC + nE, NP = 4*B, GW = 0;   // the window stops where the wing end rounds off (white end cap behind it)        // GW: arc points the glass wraps round each wing end
   const outline = (d, y) => {                                 // rounded convex polygon from half-planes n.p <= c, fixed topology
@@ -66,7 +63,7 @@ export default H => {
       let a0 = Math.atan2(a[1], a[0]), a1 = Math.atan2(b[1], b[0]); while(a1 < a0) a1 += 2*Math.PI; return {c, R, a0, a1}; });
     arcs.forEach((A, k) => { for(let i=0;i<=nC;i++){ const t = A.a0 + (A.a1-A.a0)*i/nC; P.push([A.c[0] + A.R*Math.cos(t), A.c[1] + A.R*Math.sin(t)]); }
       const Bk = arcs[(k+1)%4], e0 = P[P.length-1], e1 = [Bk.c[0] + Bk.R*Math.cos(Bk.a0), Bk.c[1] + Bk.R*Math.sin(Bk.a0)];
-      for(let i=1;i<nE;i++) P.push([e0[0] + (e1[0]-e0[0])*i/nE, e0[1] + (e1[1]-e0[1])*i/nE]); });
+      for(let i=1;i<nE;i++) { const x = e0[0] + (e1[0]-e0[0])*i/nE, z = e0[1] + (e1[1]-e0[1])*i/nE; P.push([x, k === 2 ? z - Math.max(0, zEnd(y) - zBack(y))*(1 - Math.abs(x/e0[0])**2.2) : z]); } });   // the back bulges between the rims
     return P; };
   // how much of the window-band recess each outline point gets: full on the front and wings, fading out just behind the
   // window's rear ends, none round the back (so the rear ends stay one clean round surface)
@@ -75,18 +72,18 @@ export default H => {
   // the edge on the sides"): full recess through the wing/back corner arcs' first half, fading out before the back proper
   // the recess follows the window's own outline: it stops 2 mm before each wing's end round, with the window's R11 corners, so
   // no step or wedge shows outside the glass
-  const RWIN = 11, recessW = (i, y, P) => {
+  const RWIN = 9.5, recessW = (i, y, P) => {
     let dist; if(i <= B + nC) return 1;
     if(i > B + nC && i <= 2*B) dist = Math.hypot(P[i][0] - P[2*B][0], P[i][1] - P[2*B][1]);
     else if(i >= 3*B + nC) dist = Math.hypot(P[i][0] - P[3*B + nC][0], P[i][1] - P[3*B + nC][1]);
     else return 0;
-    const dy = Math.max(0, Math.min(wY0 - y, y - wY1)), c = dy < RWIN ? RWIN - Math.sqrt(RWIN*RWIN - (RWIN - dy)**2) : 0;
-    return sm((dist - 2 - c)/.8 + .5); };
+    const dy = Math.max(0, Math.min(wY0 - y, y - wY1)), c = dy < RWIN ? Math.max(0, RWIN - Math.sqrt(RWIN*RWIN - (RWIN - dy)**2) - rimIn(y)/wing.x) : 0;
+    return sm((dist - 2.5 - c)/.8 + .5); };
   const LA = (y, e = 0) => { const t = (yT - y)/(yT - yB); return [lean*t + e, leanW*t + e]; };   // insets [centre, wing] at height y
   const dGlass = .6, dPlate = 1.6, band = 4.8;   // soft LED pockets ~3 mm deep                 // window 0.6 under the lip, reflector face 1 mm behind it, housing behind the plates
-  const rTop = 6.5, dTop = 3.5, rBot = 2.5, wY0 = yT - 7, wY1 = yB + 3;
+  const rTop = 3.5, dTop = 3, rBot = 2.5, wY0 = yT - 4, wY1 = yB + 3;
   const levels = [];                                          // [y, extra inset, recessed band?]
-  for(let i=0;i<=10;i++){ const a = i/10*Math.PI/2; levels.push([yT - rTop + rTop*Math.cos(a), dTop - dTop*Math.sin(a), 0]); }      // top edge: a soft 6.5 x 3.5 round, thin lip over the glass
+  for(let i=0;i<=10;i++){ const a = i/10*Math.PI/2; levels.push([yT - rTop + rTop*Math.cos(a), dTop - dTop*Math.sin(a), 0]); }      // top edge: a soft 3.5 x 3 round, thin lip over the glass
   levels.push([wY0 + .3, 0, 0], [wY0 + .15, .3, 2], [wY0, band, 1]);   // flag 2 = window-edge step: fades out with the recess (no fin at the rear)
   { const ys = []; for(let k = 1; k <= 12; k++) ys.push(wY0 - k, wY1 + k); for(let y = wY0 - 14; y > wY1 + 13; y -= 4) ys.push(y);   // fine rows through the window's rounded corners
     ys.sort((a, b) => b - a); for(const y of ys) levels.push([y, band, 1]); }
@@ -107,17 +104,17 @@ export default H => {
 
   // ---------------------------------------------------------------- LED faces: white reflector plate 1 mm behind the window with 3 real
   // capsule recesses (2.5 deep, darker walls, grey floor) x 2 clear TIR domes with a faceted core
-  const lensM = new THREE.MeshPhysicalMaterial({color:0x8e959b, roughness:.08, metalness:.1, clearcoat:1, clearcoatRoughness:.02, transparent:true, opacity:.85, specularIntensity:1, envMapIntensity:2, depthWrite:false});   // clear grey glass
-  const coreM = new THREE.MeshPhysicalMaterial({color:0x5d6268, roughness:.2, metalness:.3, clearcoat:1});
+  const lensM = new THREE.MeshPhysicalMaterial({color:0xa4aaae, roughness:.05, metalness:.05, clearcoat:1, clearcoatRoughness:.02, transparent:true, opacity:.62, specularIntensity:1, envMapIntensity:1.6, depthWrite:false});   // clear grey glass
+  const coreM = new THREE.MeshPhysicalMaterial({color:0xc9cdd0, roughness:.15, metalness:.1, clearcoat:1});
   const die = mat(0xefe9da, {r:.4, x:{emissive:0x2a2822}});
   const LY = 0;   // LED rows centred on the bar, ~13 mm under the window top
   const domeGeo = new THREE.SphereGeometry(5.85, 40, 16, 0, Math.PI*2, 0, Math.PI/2); domeGeo.scale(1, .78, 1.1);   // lens a touch oval up the face (renders)
-  const coneGeo = new THREE.ConeGeometry(3.6, 2.2, 32, 1, true);   // reflector inside the lens
+  const coneGeo = new THREE.SphereGeometry(3.7, 32, 10, 0, Math.PI*2, 0, Math.PI/2); coneGeo.scale(1, .45, 1);   // reflector inside the lens
   const wallM = new THREE.MeshPhysicalMaterial({vertexColors:true, roughness:.7});          // capsule walls shaded floor -> lip
-  const sW = 35, fc = V2(xC, zF), wd = V2(wing.y, -wing.x), faces = [
+  const sW = 37.5, fc = V2(xC, zF), wd = V2(wing.y, -wing.x), faces = [
     { n: V2(0, 1), p: V2(0, zF), w: 99, cols: [-27.9, 0, 27.9], ln: lean },
-    { n: V2(wing.x, wing.y), p: V2(fc.x + wd.x*sW, fc.y + wd.y*sW), w: 54, cols: [-17, 0, 17], ln: leanW },
-    { n: V2(-wing.x, wing.y), p: V2(-fc.x - wd.x*sW, fc.y + wd.y*sW), w: 54, cols: [-17, 0, 17], ln: leanW } ];
+    { n: V2(wing.x, wing.y), p: V2(fc.x + wd.x*sW, fc.y + wd.y*sW), w: 60, cols: [-19.5, 0, 19.5], ln: leanW },
+    { n: V2(-wing.x, wing.y), p: V2(-fc.x - wd.x*sW, fc.y + wd.y*sW), w: 60, cols: [-19.5, 0, 19.5], ln: leanW } ];
   /* five light zones, as on the real Spotlight Pro (Timeline 1.MOV): left wing, the front panel's three columns, right wing. Each has its own
      LED material and a fixed aim (g-local metres; the model is authored in mm), so demo.js can hand the light from zone to zone. */
   const zones = [];
@@ -131,22 +128,24 @@ export default H => {
     const up = down.clone().negate(), out = new THREE.Vector3().crossVectors(t, up).normalize();
     f.matrix.makeBasis(t, up, out); f.matrix.setPosition(new THREE.Vector3(F.p.x, yT, F.p.y).addScaledVector(down, vMid)); f.matrixAutoUpdate = false;
     const zp = -dPlate*dv.y, zfl = -band*dv.y;               // plate face, capsule floor (housing band) along the face normal
-    const plate = new THREE.Shape(); { const w = F.w/2, h = hW/2; plate.moveTo(-w, -h); plate.lineTo(w, -h); plate.lineTo(w, h); plate.lineTo(-w, h); plate.lineTo(-w, -h); }
-    for(const cx of F.cols){ const p = new THREE.Path(); p.absarc(cx, LY + 12, 7.75, 0, Math.PI, false); p.absarc(cx, LY - 12, 7.75, Math.PI, 2*Math.PI, false); p.closePath(); plate.holes.push(p); }
+    const plate = new THREE.Shape(); { const w = F.w/2, h = hW/2, q = 9, a = F.n.x < 0 ? q : 0, b = F.n.x > 0 ? q : 0;      // a wing's outer corners are round, inside the window's
+      plate.moveTo(-w + a, -h); plate.lineTo(w - b, -h); if(b) plate.absarc(w - b, -h + b, b, -Math.PI/2, 0); plate.lineTo(w, h - b); if(b) plate.absarc(w - b, h - b, b, 0, Math.PI/2);
+      plate.lineTo(-w + a, h); if(a) plate.absarc(-w + a, h - a, a, Math.PI/2, Math.PI); plate.lineTo(-w, -h + a); if(a) plate.absarc(-w + a, -h + a, a, Math.PI, 1.5*Math.PI); }
+    for(const cx of F.cols){ const p = new THREE.Path(); p.absarc(cx, LY + 11.8, 7.75, 0, Math.PI, false); p.absarc(cx, LY - 11.8, 7.75, Math.PI, 2*Math.PI, false); p.closePath(); plate.holes.push(p); }
     const pg = new THREE.ExtrudeGeometry(plate, {depth:zp - zfl - 2*.5 + .2, bevelEnabled:true, bevelThickness:.5, bevelSize:.5, bevelOffset:-.5, bevelSegments:3, curveSegments:24});
-    { const P = pg.attributes.position, col = new Float32Array(P.count*3), D = zp - zfl + .2, a = new THREE.Color(0x9da1a5), b = new THREE.Color(0xe6e7e8), c = new THREE.Color();
+    { const P = pg.attributes.position, col = new Float32Array(P.count*3), D = zp - zfl + .2, a = new THREE.Color(0xd3d5d7), b = new THREE.Color(0xf1f2f3), c = new THREE.Color();
       for(let i=0;i<P.count;i++){ c.copy(a).lerp(b, Math.max(0, Math.min(1, P.getZ(i)/D))); col[3*i] = c.r; col[3*i+1] = c.g; col[3*i+2] = c.b; }
       pg.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
     const pm = add(f, new THREE.Mesh(pg, [F.refl, wallM]), 0, 0, zfl - .2); pm.receiveShadow = true;
-    for(const cx of F.cols) for(const cy of [LY - 12, LY + 12]){
+    for(const cx of F.cols) for(const cy of [LY - 11.8, LY + 11.8]){
       const zk = F === faces[0] ? cx : 'w';
       if(!F.zone[zk]){ const front = F === faces[0], a = front ? cx/28*.45 : 0;   // front columns fan out ~26 deg; wings aim along their face
         const dir = front ? new THREE.Vector3(Math.sin(a), 0, Math.cos(a)) : new THREE.Vector3(F.n.x, 0, F.n.y);
         F.zone[zk] = { die:die.clone(), refl:F.refl, pos:new THREE.Vector3(front ? cx : F.p.x, (yT + yB)/2, front ? zF : F.p.y).applyMatrix4(SG.matrix).multiplyScalar(.001), dir:dir.transformDirection(SG.matrix) }; zones.push(F.zone[zk]);   // bar frame -> model (tipped with the bar)
         const Z = F.zone[zk], lens = Z.lens = lensM.clone(), core = Z.core = coreM.clone(), W = new THREE.Color(0xfff4e2);
-        Z.glow = v => { lens.emissive.copy(W); lens.emissiveIntensity = 3.4*v; lens.opacity = .85 + .15*v; core.emissive.copy(W); core.emissiveIntensity = 7*v; }; }   // lit: the whole lens glows white (the demo video)
+        Z.glow = v => { lens.emissive.copy(W); lens.emissiveIntensity = 3.4*v; lens.opacity = .62 + .38*v; core.emissive.copy(W); core.emissiveIntensity = 7*v; }; }   // lit: the whole lens glows white (the demo video)
       const dmesh = add(f, new THREE.Mesh(domeGeo, F.zone[zk].lens), cx, cy, zfl + .05); dmesh.rotation.x = Math.PI/2; dmesh.renderOrder = 1;
-      add(f, new THREE.Mesh(coneGeo, F.zone[zk].core), cx, cy, zfl + 1.0).rotation.x = Math.PI/2;   // faceted core, apex up inside the dome
+      add(f, new THREE.Mesh(coneGeo, F.zone[zk].core), cx, cy, zfl + .3).rotation.x = Math.PI/2;   // the small inner dome over the LED
       add(f, H.faceZ(new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .2, 16), F.zone[zk].die)), cx, cy, zfl + .1); }
   }
 
@@ -157,11 +156,11 @@ export default H => {
     const sample = (C, u) => { const L = [0]; for(let i=1;i<C.length;i++) L.push(L[i-1] + Math.hypot(C[i][0]-C[i-1][0], C[i][1]-C[i-1][1]));
       const s = u*L[L.length-1]; let k = 1; while(k < L.length-1 && L[k] < s) k++; const fr = (s - L[k-1])/(L[k]-L[k-1] || 1);
       return [C[k-1][0] + (C[k][0]-C[k-1][0])*fr, C[k-1][1] + (C[k][1]-C[k-1][1])*fr, L[L.length-1]]; };
-    const Lall = sample(chainAt(LA(yc), yc), 1)[2], Ltot = Lall - 4, Rw = 11, K = 260;   // window length fixed: its ends are vertical lines 7 mm before the wing ends at mid height
+    const Lall = sample(chainAt(LA(yc), yc), 1)[2], Ltot = Lall - 5, Rw = 9.5, K = 260;   // window length fixed: its ends are vertical lines 7 mm before the wing ends at mid height
     const UW = (Ly, v) => Math.min(1 - 2/Ly, Math.max(2/Ly, .5 + (v - .5)*Ltot/Ly));   // window spot v (0..1) on a row's chain
     const yTopAt = s => wY0 + .2 - (s < Rw ? Rw - Math.sqrt(Rw*Rw - (Rw - s)**2) : 0), yMid = (wY0 + wY1)/2;
-    const glass = new THREE.MeshPhysicalMaterial({color:0xeef2f5, roughness:.03, metalness:0, transparent:true, opacity:.3, clearcoat:1, clearcoatRoughness:.02, specularIntensity:1, envMapIntensity:2.5, side:THREE.DoubleSide, depthWrite:false});
-    const smoke = new THREE.MeshPhysicalMaterial({color:0x5c6064, roughness:.35, metalness:.1, clearcoat:.6, side:THREE.DoubleSide});   // smoky grey cut edge that rings the whole window (renders)
+    const glass = new THREE.MeshPhysicalMaterial({color:0xf4f6f8, roughness:.03, metalness:0, transparent:true, opacity:.1, clearcoat:1, clearcoatRoughness:.02, specularIntensity:1, envMapIntensity:2.5, side:THREE.DoubleSide, depthWrite:false});
+    const smoke = new THREE.MeshPhysicalMaterial({color:0x8d9194, roughness:.25, metalness:.35, clearcoat:.6, side:THREE.DoubleSide});   // smoky grey cut edge that rings the whole window (renders)
     const sheet = (rows, d, m, cols) => { const pos = [], idx = []; let R = 0;
       for(const v of cols){ const s = Math.min(v, 1 - v)*Ltot, ys = rows(s); R = ys.length;
         for(const y of ys){ const C = chainAt(LA(y, d), y), Ly = sample(C, 1)[2], u = UW(Ly, v); const [x, z] = sample(C, u); pos.push(x, y, z); } }   // ends 8 mm from the wing's rear edge on every row
@@ -193,7 +192,7 @@ export default H => {
       { const t1 = yTopAt(0), b1 = bot(0); for(let k=1;k<8;k++) push(Ltot, t1 + (b1 - t1)*k/8); }    // right end, down
       for(let i=Ks;i>=0;i--){ const v = vv(i); push(v*Ltot, bot(Math.min(v, 1 - v)*Ltot)); }        // bottom, right -> left
       { const t1 = yTopAt(0), b1 = bot(0); for(let k=1;k<8;k++) push(0, b1 + (t1 - b1)*k/8); }       // left end, up
-      const n2 = L2.length, map = (sa, y) => { const C = chainAt(LA(y, dGlass - .05), y), Ly = sample(C, 1)[2]; const [x, z] = sample(C, UW(Ly, sa/Ltot)); return [x, y, z]; };
+      const n2 = L2.length, map = (sa, y) => { const C = chainAt(LA(y, dGlass - .3), y), Ly = sample(C, 1)[2]; const [x, z] = sample(C, UW(Ly, sa/Ltot)); return [x, y, z]; };
       const pos = [], idx = [];
       for(let i=0;i<n2;i++){ const a = L2[(i - 1 + n2) % n2], b = L2[(i + 1) % n2], tx = b[0] - a[0], ty = b[1] - a[1], tl = Math.hypot(tx, ty) || 1;
         const nx = ty/tl, ny = -tx/tl, P = L2[i];                                            // inward normal of the clockwise loop
