@@ -911,7 +911,7 @@ body.wdrag, body.wdrag * { cursor: grabbing !important; }
   .wov .dc .n { top: 4px; }
   .wov .bar { top: calc(37px + var(--l) * 21px); }
 }
-.wov .calv.more { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 40px), transparent); }
+.wov .calv.cmr { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 40px), transparent); }
 /* the Done bar */
 .rbar { position: fixed; z-index: 33; left: 50%; bottom: calc(var(--sab) + 18px); display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 18px; border-radius: 30px; max-width: calc(100% - 24px);
   background: rgba(17,17,17,.8); -webkit-backdrop-filter: blur(30px) saturate(1.5); backdrop-filter: blur(30px) saturate(1.5); box-shadow: 0 20px 50px rgba(0,0,0,.6);
@@ -2351,6 +2351,10 @@ html.shp-ft:not(.shpn-hasrail) .hstrip { background: #000; } html.lt.shp-ft:not(
   html .dc, html .wov .dc { min-height: 88px; padding: calc(46px + var(--ln) * 25px) 3px 4px; } html .dc .n, html .wov .dc .n { top: 6px; }
   html .bar, html .wov .bar { top: calc(45px + var(--l) * 25px); height: 22px; line-height: 22px; font-size: min(.75rem, 13.44px); padding: 0 5px; border-radius: 7px; }
 }
+@media (min-width: 560px) and (max-width: 700px) and (min-height: 641px) and (max-height: 1000px) {   /* the opened Duo upright: the whole month stands in the card */
+  html .dc, html .wov .dc { min-height: 66px; padding-top: calc(38px + var(--ln) * 25px); } html .dc .n, html .wov .dc .n { top: 4px; } html .bar, html .wov .bar { top: calc(37px + var(--l) * 25px); }
+  .wov .wx:has(> .calv) > .lg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); padding-right: 24px; } .wov .wx:has(> .calv) > .lg::-webkit-scrollbar { display: none; } .wov .wx:has(> .calv) > .lg > * { flex: none; }
+}
 @media (max-height: 599px), (max-width: 999px) and (orientation: landscape) and (max-height: 640px) {
   .wov .dc { min-height: 56px; padding: calc(30px + var(--ln) * 21px) 2px 3px; } .wov .dc .n { top: 3px; width: 25px; height: 25px; margin-left: -12.5px; font-size: min(.875rem, 17.5px); }
   .wov .bar { top: calc(30px + var(--l) * 21px); height: 19px; line-height: 19px; font-size: min(.75rem, 13.44px); padding: 0 6px; border-radius: 6px; }
@@ -3057,6 +3061,7 @@ html.lt .dc.out .n { color: rgba(18,18,20,.62); font-weight: 400; } html.lt .bar
   function fLay() {
     var hr = heroEl.getBoundingClientRect(), c = $('.cards', heroEl), br = $('.brand', heroEl);
     var ft = c ? c.getBoundingClientRect().top - hr.top : hr.height * .55, bb = br ? br.getBoundingClientRect().bottom - hr.top : 80;
+    var sc = heroEl.closest('.app'); if (br && sc && sc.scrollTop > 2 && !(innerWidth >= 1000 && innerWidth < 1600 && innerHeight >= 600)) bb = (parseFloat(getComputedStyle(heroEl).paddingTop) || 0) + br.offsetHeight;   /* (scrolled, the header rides along the top: its place in the banner stays the one it has at rest) */
     feat.style.setProperty('--ft', Math.round(ft) + 'px'); feat.style.setProperty('--hb', Math.round(bb) + 'px'); feat.classList.toggle('tight', ft - bb < 70);
     /* the reference size (1000 to 1599 wide): pictures fill the banner, on their focus point, portrait flyers from near their top (Ethan's call).
        Every other size: the picture whole, so its own words are never sliced: over its soft copy, the title beside it (.sd) or under it (.wh);
@@ -3466,7 +3471,7 @@ html.lt .dc.out .n { color: rgba(18,18,20,.62); font-weight: 400; } html.lt .bar
     thumb();
   }
   /* more below: the bottom edge fades while the days scroll past the card's foot */
-  function calMore() { calv.classList.toggle('more', calv.scrollHeight - calv.scrollTop - calv.clientHeight > 4); }
+  function calMore() { calv.classList.toggle('cmr', calv.scrollHeight - calv.scrollTop - calv.clientHeight > 4); }
   calv.addEventListener('scroll', calMore, { passive: true });
   if (window.ResizeObserver) new ResizeObserver(calMore).observe(calv);
   function thumb() { var b = $('[data-v="' + calV + '"]', seg), th = $('.th', seg); if (!b || !b.offsetWidth) return; th.style.width = b.offsetWidth + 'px'; th.style.transform = 'translateX(' + b.offsetLeft + 'px)'; }
