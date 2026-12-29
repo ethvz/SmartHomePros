@@ -2,6 +2,27 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "11aa4edb2aa7",
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "1 change done, not published",
+   "s": "Fast Recruit Products: pictures match Fast Pitch's size."
+  },
+  {
+   "k": "bb5a1f7508e8",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "1 change added to Not published",
+   "s": "Fast Recruit Products: pictures match Fast Pitch's size."
+  },
+  {
+   "k": "569f19707636",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Ultra-wide monitor",
+   "s": "A new screen size in the list: 3440 × 1440, drawn at the real size of a 34-inch monitor."
+  },
+  {
    "k": "4df3d462720c",
    "d": "2026-12-28",
    "p": "demo",
@@ -380,13 +401,6 @@
    "s": "The last package, the GitHub link and Not published, from oldest to newest."
   },
   {
-   "k": "46a92a680fc9",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "Pick a device, then turn it",
-   "s": "The list shows devices only. Buttons beside the screen rotate it and open or close the Duo. Laptop and desktop sizes are new."
-  },
-  {
    "k": "ae997ffbd00e",
    "d": "2026-12-28",
    "p": "decide",
@@ -406,13 +420,6 @@
    "p": "about",
    "t": "Badges and what’s new",
    "s": "A badge shows on each page with something you have not read. It clears when you open the page, on every device."
-  },
-  {
-   "k": "1d387d6db1b9",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "Every screen size",
-   "s": "iPhone, iPhone Duo closed and open, iPad and computer, or fill the window."
   },
   {
    "k": "e3d31703d779",
@@ -455,7 +462,8 @@
   "live": "12.28.6",
   "given": "95299c31",
   "shown": {
-   "483": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)"
+   "483": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)",
+   "487": "Fast Recruit Products: pictures match Fast Pitch's size"
   },
   "waiting": {
    "154": "Screenshot tool: side bar on/off, Duo, layout check",
@@ -465,7 +473,8 @@
    "480": "SHP Design Hub: build tools and artifact sync",
    "483": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)",
    "485": "Contacts and pay scale pages load from the account",
-   "486": "App-wide fixes: about 75 small ones, and menus that never shift"
+   "486": "App-wide fixes: about 75 small ones, and menus that never shift",
+   "487": "Fast Recruit Products: pictures match Fast Pitch's size"
   },
   "since": [
    "57acecfd",
@@ -673,8 +682,9 @@
    "Contact cards",
    "Page feedback"
   ],
-  "page": "bec495e29aa5",
+  "page": "5873c29e831c",
   "log": [
+   "569f19707636",
    "4df3d462720c",
    "597a100659d3",
    "141277554dd5",

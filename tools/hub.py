@@ -536,6 +536,9 @@ def main():
     for name, d in (('next', an), ('given', ag)):
         added, lost = variant(al, d, name, app); count[name] = len(added)
         lost = [f for f in lost if f not in PAGES]
+        for f in lost:   # (a copy no page asks for only takes up one of the 512 places)
+            c = app / re.sub(r'(\.\w+)$', r'.%s\1' % name, f)
+            if c.exists(): c.unlink(); count[name] -= 1
         if lost: warn.append('%s: nothing points to the changed copy of %s' % (name, ', '.join(lost)))
     page()
     names = git('diff', '--name-status', '--no-renames', given, live, '--', 'index.html', 'dock.js', 'sw.js', 'manifest.webmanifest', 'nav', 'connect', 'pitch', 'recruit', 'supabase', 'port').splitlines()

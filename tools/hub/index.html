@@ -223,7 +223,7 @@ const slim = () => { const on = document.body.classList.contains('small'); docum
 /* what the app sees on each device: page size, notch and home bar margins (top, right, bottom, left), and the device's own screen */
 const DEV = [
   { k: 'fill', t: 'Fill the window' }, { k: 'ip', t: 'iPhone', o: 'up' }, { k: 'duo', t: 'iPhone Duo', o: 'up' }, { k: 'pad', t: 'iPad', o: 'side' }, { k: 'pro', t: 'iPad 13-inch', o: 'side' },
-  { k: 'mac', t: 'Laptop, 1440 × 860' }, { k: 'mac2', t: 'Desktop, 1920 × 1080' }];
+  { k: 'mac', t: 'Laptop, 1440 × 860' }, { k: 'mac2', t: 'Desktop, 1920 × 1080' }, { k: 'wide', t: 'Ultra-wide, 3440 × 1440' }];
 /* mm = the real size of one point, from the makers' screen specs (inches and pixels), so devices stand beside each other at their true size. bar = the parts iOS draws over the app, see ios().
    iPhone Duo: closed and open sizes as Ethan's own Duo reports them (tools/guards.py). Its clock column is 84 points wide on the right */
 const SPEC = {
@@ -232,7 +232,7 @@ const SPEC = {
   duo_open: { w: 604, h: 859, s: [62, 0, 20, 0], ua: 'i', kind: 'tablet', scr: [466, 678], r: 36, mm: .1836, bar: 'band' }, duo_open_side: { w: 859, h: 604, s: [0, 84, 20, 0], ua: 'i', kind: 'tablet', scr: [466, 678], r: 36, mm: .1836, bar: 'cols' },
   pad: { w: 820, h: 1180, s: [32, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [820, 1180], r: 18, mm: .1924, bar: 'pad' }, pad_side: { w: 1180, h: 820, s: [32, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [820, 1180], r: 18, mm: .1924, bar: 'pad' },
   pro: { w: 1032, h: 1376, s: [32, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [1032, 1376], r: 18, mm: .1924, bar: 'pad' }, pro_side: { w: 1376, h: 1032, s: [32, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [1032, 1376], r: 18, mm: .1924, bar: 'pad' },
-  mac: { w: 1440, h: 860, s: [0, 0, 0, 0], ua: 'm', kind: 'tablet', scr: [1440, 900], r: 8, mm: .2111 }, mac2: { w: 1920, h: 1080, s: [0, 0, 0, 0], ua: 'm', kind: 'tablet', scr: [1920, 1200], r: 8, mm: .2767 }, fill: {} };
+  mac: { w: 1440, h: 860, s: [0, 0, 0, 0], ua: 'm', kind: 'tablet', scr: [1440, 900], r: 8, mm: .2111 }, mac2: { w: 1920, h: 1080, s: [0, 0, 0, 0], ua: 'm', kind: 'tablet', scr: [1920, 1200], r: 8, mm: .2767 }, wide: { w: 3440, h: 1440, s: [0, 0, 0, 0], ua: 'm', kind: 'tablet', scr: [3440, 1440], r: 8, mm: .2325 }, fill: {} };
 /* the device around the screen, upright, in the same points: b = border (top, right, bottom, left), R = outer corners and r = the screen's (top left, then clockwise),
    btn = side buttons [edge, distance from the top or left, length]. Read from Xcode's simulator for each model and drawn here from scratch; the iPads' borders are
    from Apple's body sizes. Sideways is the same body turned a quarter to the left (the open Duo: to the right, which is how it unfolds). The Duo closed has its hinge down the left */
@@ -242,7 +242,7 @@ const BODY = {
   duo_open: { b: [16, 16, 16, 16], R: [66, 66, 66, 66], r: [50, 50, 50, 50], btn: [['l', 110, 60], ['l', 181, 60], ['t', 189, 103]], fold: 1, cw: 1 },
   pad: { b: [54, 54, 54, 54], R: [72, 72, 72, 72], r: [18, 18, 18, 18], btn: [['r', 120, 52], ['r', 182, 52], ['t', 755, 89]], eye: 1 },
   pro: { b: [44, 44, 44, 44], R: [74, 74, 74, 74], r: [30, 30, 30, 30], btn: [['r', 100, 52], ['r', 163, 52], ['t', 983, 63]], eye: 1 },
-  mac: { b: [30, 26, 50, 26], R: [28, 28, 12, 12], r: [10, 10, 10, 10], btn: [], base: 24, win: 32 }, mac2: { b: [22, 22, 22, 22], R: [20, 20, 20, 20], r: [10, 10, 10, 10], btn: [], win: 32 } };
+  mac: { b: [30, 26, 50, 26], R: [28, 28, 12, 12], r: [10, 10, 10, 10], btn: [], base: 24, win: 32 }, mac2: { b: [22, 22, 22, 22], R: [20, 20, 20, 20], r: [10, 10, 10, 10], btn: [], win: 32 }, wide: { b: [24, 24, 24, 24], R: [22, 22, 22, 22], r: [10, 10, 10, 10], btn: [], win: 32 } };
 for (const k in SPEC) { const z = SPEC[k], side = /_side$/.test(k), g = BODY[k.replace(/_side$/, '')]; if (!g) continue; const t = a => side ? g.cw ? [a[3], a[0], a[1], a[2]] : [a[1], a[2], a[3], a[0]] : a; z.g = g; z.side = side; z.r = t(g.r); z.R = t(g.R); z.b = t(g.b).slice(); if (g.win) { z.b[0] += g.win; z.r = [0, 0, z.r[2], z.r[3]]; } z.W = z.w + z.b[1] + z.b[3]; z.H = z.h + z.b[0] + z.b[2]; }
 const round4 = (x, y, w, h, [a, b, c, d]) => `M${x + a} ${y}H${x + w - b}a${b} ${b} 0 0 1 ${b} ${b}V${y + h - c}a${c} ${c} 0 0 1 ${-c} ${c}H${x + d}a${d} ${d} 0 0 1 ${-d} ${-d}V${y + a}a${a} ${a} 0 0 1 ${a} ${-a}z`;
 function frame(z) {

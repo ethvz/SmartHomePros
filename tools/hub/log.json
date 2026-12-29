@@ -1,6 +1,7 @@
 {
  "about": "What changed in the hub itself, newest first: d, p = the page it is on, t, s. The build stops if the hub's page changed and nothing was added here. What changed in the app is added by the build (news.json).",
  "log": [
+  { "d": "2026-12-28", "p": "demo", "t": "Ultra-wide monitor", "s": "A new screen size in the list: 3440 × 1440, drawn at the real size of a 34-inch monitor." },
   { "d": "2026-12-28", "p": "demo", "t": "The desktop version shows on the laptop and desktop", "s": "Its wide side bar stayed off inside the demo. It is now on in GitHub link and Not published, and in full screen on a computer." },
   { "d": "2026-12-28", "p": "demo", "t": "Fast Recruit runs fully in the handed-over version", "s": "A script in that copy had been cut short here in the hub. The files that were handed over were never affected." },
   { "d": "2026-12-28", "p": "demo", "t": "The demo opens with all versions side by side", "s": "Every visit starts that way. On a phone it opens with one." },
