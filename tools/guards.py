@@ -5262,6 +5262,21 @@ def contacts_and_pay_scale_pages_come_from_the_account(page):
     return None
 
 
+@guard('iphone ipad')
+def turning_the_device_keeps_the_section(page):
+    """2026-12-28: Highlights opened from a link and then turned stood 377 px (iPhone) too far down, its title and first tiles cut off: the
+    sections change height with the screen, the scroll position did not. Whatever section is open must stay at the top, turned either way."""
+    vp = page.viewport_size; turned = {'width': vp['height'], 'height': vp['width']}
+    off = "k => { const p = document.querySelector('.page.on'), x = [...p.querySelectorAll('.lpage>*,.cpS>*,.hyS>*')].find(c => c.dataset.t === k && !c.hidden && c.offsetHeight); return x ? Math.round(x.offsetTop - (parseFloat(getComputedStyle(x).scrollMarginTop) || 0) - x.parentElement.scrollTop) : 9999; }"
+    pages = [('ocp', 'feat'), ('icp', 'feat'), ('icp', 'specs'), ('therm', 'feat'), ('compat', 'myq'), ('history', 'dbcp')]   # (Compatibility and History scroll with the same code; they were off by up to 5,400 px)
+    for go, k in pages:
+        page.set_viewport_size(vp); page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=%s/%s' % (go, k), timeout=60000); page.wait_for_timeout(4500)
+        if go in ('compat', 'history'): page.evaluate("k => { const x = document.querySelector('.page.on :is(.cpS,.hyS)>[data-t=' + k + ']'); x.parentElement.scrollTop = x.offsetTop - (parseFloat(getComputedStyle(x).scrollMarginTop) || 0); }", k); page.wait_for_timeout(1500)
+        for name, size in (('opened', vp), ('turned', turned), ('turned back', vp)):
+            page.set_viewport_size(size); page.wait_for_timeout(2200); d = page.evaluate(off, k)
+            if abs(d) > 4: return f'{go} {k}, {name}: the section stands {d}px off the top'
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()

@@ -10,8 +10,13 @@ font file is loaded, since an unloaded font draws the labels invisible) and the 
 frame with no bar at all, fails. The lit button, a pressed button and the download button (it floats and only shows in an app
 that has something to download) are left out on purpose.
 
+It then does the same for the bar with words on a computer (connect/desk/desk.js), with words, closed to icons and scrolled in a short
+window, in WebKit (as Safari's Add to Dock web app) and in Chromium. Dec 28 2026: going to the Dashboard blinked on Ethan's Mac and this
+check passed, because every size it opened was an iPad and it only looked at the iPad's bar.
+
 Run:  ~/.shp-sweep/bin/python tools/railcheck.py            (all sizes)
       ~/.shp-sweep/bin/python tools/railcheck.py --quick    (one landscape + one portrait iPad size, and the upright Duo)
+      ~/.shp-sweep/bin/python tools/railcheck.py --desk     (only the bar on a computer; add webkit or chromium for one engine)
 Exit code 0 = pass, 1 = the bar moved / blinked, 2 = the check itself could not run.
 """
 import json, os, socket, subprocess, sys, time
@@ -62,6 +67,90 @@ INIT = r"""(() => { if (window !== top) return;
   window.__rcSig = sig;
 })();"""
 
+# a computer: (engine, width, height, bar, Add to Dock). 'scroll' = words, in a window too short for the list, left scrolled to its end
+DESK = [('webkit', 1440, 860, 'words', True), ('webkit', 1440, 860, 'icons', True), ('webkit', 1180, 700, 'scroll', False),
+        ('chromium', 1440, 860, 'words', False), ('chromium', 1440, 860, 'icons', False)]
+DESK_ROUTE = ['pitch', 'home', 'recruit', 'home', 'pitch', 'recruit']
+# Playwright can't open a Dock web app: answer the app's own questions the way one does
+DOCK = r"""(() => { Object.defineProperty(navigator, 'standalone', { get: () => true, configurable: true }); const mm = window.matchMedia.bind(window);
+  window.matchMedia = q => /display-mode: *standalone/.test(q) ? { matches: true, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} } : mm(q); })();"""
+DESK_INIT = r"""(() => { if (window !== top) return;
+  if (!/[?&]art\b/.test(location.search) && /\/(index\.html)?$|\/(pitch|recruit)\//.test(location.pathname))
+    history.replaceState(history.state, '', location.pathname + (location.search ? location.search + '&art' : '?art') + location.hash);
+  const page = (location.pathname.match(/\/(pitch|recruit)\//) || [0, 'home'])[1], R = Math.round;
+  const seen = e => { const c = getComputedStyle(e), b = e.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > .01 && b.width > 0 && b.right > 1; };
+  const bx = e => { const b = e.getBoundingClientRect(); return [R(b.left), R(b.top), R(b.width), R(b.height)].join(','); };
+  const sig = () => { const bars = [...document.querySelectorAll('.shpd')].filter(seen); if (bars.length !== 1) return { bars: bars.length };
+    const r = bars[0], c = getComputedStyle(r), items = {}, m = r.querySelector('.shpd-mid'), n = {};
+    r.querySelectorAll('button, .shpd-l, .shpd-v, .shpd-me img').forEach(e => { if (!seen(e) || e.matches('.shpd-bk')) return;
+      let k = (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().replace(/^(Open|Close) the side bar.*/, 'Hide / show'); n[k] = (n[k] || 0) + 1; if (n[k] > 1) k += ' ' + n[k];
+      const s = getComputedStyle(e), t = e.querySelector('span'), q = t && t.getBoundingClientRect();
+      items[k] = bx(e) + (e.matches(':hover') ? '' : ' ' + s.color + ' on ' + s.backgroundColor) + (q && q.width ? ' text ' + R(q.left) + '+' + R(q.width) : ''); });
+    return { bars: 1, box: bx(r), look: c.backgroundColor + ' ' + c.fontWeight + ' ' + c.fontSize, fade: m ? getComputedStyle(m).webkitMaskImage : '', items }; };
+  const t0 = performance.now(); let n = 0;
+  const tick = () => { n++; /* (an observer's first call comes after every frame callback and before the paint: this is what gets drawn) */
+    const o = new ResizeObserver(() => { o.disconnect(); try { window.__rcFrame && window.__rcFrame(JSON.stringify({ page, t: R(performance.now() - t0), s: sig() })); } catch (e) {} }); o.observe(document.documentElement);
+    if (n < 600) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick); window.__rcSig = sig;
+})();"""
+
+
+def desk_diff(ref, s, lit=True):
+    """lit=False leaves the colours out (another app's button is lit there)"""
+    if s.get('bars') != 1: return 'no words or icons in the bar' if not s.get('bars') else '%d bars on screen at once' % s['bars']
+    cut = (lambda v: v) if lit else (lambda v: (v or '').split(' rgb')[0])
+    out = ['%s %s (should be %s)' % (k, s[k], ref[k]) for k in ('box', 'look', 'fade') if s[k] != ref[k]]
+    out += ['%s: %s (should be %s)' % (k, s['items'].get(k, 'missing'), v) for k, v in ref['items'].items() if cut(s['items'].get(k)) != cut(v)]
+    out += ['%s extra' % k for k in s['items'] if k not in ref['items']]
+    return '; '.join(out[:4]) + (' and %d more' % (len(out) - 4) if len(out) > 4 else '')
+
+
+def desk(pw, B):
+    """the bar on a computer: every frame of every page shows the bar as it is once that page has settled, and every page settles the same"""
+    fails = []; br = None; eng0 = None
+    only = [e for e in ('webkit', 'chromium') if e in sys.argv]   # (--desk webkit: one engine)
+    for (eng, w, h, mode, dock) in [d for d in DESK if not only or d[0] in only]:
+        if eng != eng0:
+            if br: br.close()
+            br = getattr(pw, eng).launch(); eng0 = eng
+        c = br.new_context(viewport={'width': w, 'height': h}, service_workers='block'); frames = []; bad = []; lost = []; name = '%s %dx%d %s%s' % (eng, w, h, mode, ' (Dock)' if dock else '')
+        c.expose_function('__rcFrame', lambda j: frames.append(json.loads(j)))
+        if dock: c.add_init_script(DOCK)
+        p = c.new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e))); p.on('requestfailed', lambda r: lost.append(r.url.split('/', 3)[-1] + ' ' + str(r.failure)) if '127.0.0.1' in r.url and r.resource_type in ('script', 'stylesheet') else None)
+        settle = lambda: (p.wait_for_selector('.shpd.ready', timeout=30000), p.wait_for_timeout(1100))
+        p.goto(B + 'index.html?pick&art'); settle()
+        p.evaluate("""m => { const s = localStorage; s.setItem('shpc_dlsig', 'x'); s.setItem('shpc_a2hs', '1'); s.setItem('shpc_betaok', 'art-owner'); s.setItem('shpc_autodl', '0'); s.setItem('shpc_deskmin', m === 'icons' ? '1' : '0');
+          const g = JSON.parse(s.getItem('shp_gate') || '{}'); s.setItem('shpc_deskrec', JSON.stringify({ u: g.u, l: ['pitch:hub', 'recruit:travel', 'recruit:history'], at: {} })); }""", mode)
+        for u in ['pitch/index.html?art', 'recruit/index.html?art', 'index.html?pick&art']: p.goto(B + u); settle()   # (each page once, so the bar's copy is saved)
+        c.add_init_script(DESK_INIT); p.goto(B + 'index.html?pick&art'); settle()
+        if mode == 'scroll' and not p.evaluate("() => { const m = document.querySelector('.shpd-mid'); m.scrollTop = 9999; return m.scrollTop > 20; }"): bad.append('nothing to scroll at this size')
+        p.wait_for_timeout(200); ref0 = p.evaluate('() => window.__rcSig()'); total = 0
+        if ref0.get('bars') != 1 or len(ref0['items']) < 10: bad.append('the Dashboard has no bar to compare with')
+        for tgt in ([] if bad else DESK_ROUTE):
+            frames.clear(); p.evaluate("k => document.querySelector('.shpd.ready [data-k=\"' + k + '\"]').click()", tgt)
+            try: p.wait_for_url((lambda u: '/pitch/' not in u and '/recruit/' not in u) if tgt == 'home' else (lambda u, t=tgt: '/%s/' % t in u), timeout=30000, wait_until='load'); settle()
+            except Exception as e: bad.append('%s did not arrive: %s' % (tgt, str(e).split('\n')[0])); break
+            ref = p.evaluate('() => window.__rcSig()'); d = desk_diff(ref0, ref, lit=False); mine = [f for f in frames if f['page'] == tgt]; total += len(mine)
+            if d: bad.append('%s settled: %s' % (tgt, d))
+            if not mine: bad.append('%s: no frames recorded' % tgt)
+            for f in mine:
+                d = desk_diff(ref, f['s'])
+                if d: bad.append('%s +%dms: %s' % (tgt, f['t'], d))
+        print('%s: %d frames, %s' % (name, total, 'OK' if not bad else '%d bad' % len(bad)))
+        seen = set()
+        for b in bad:
+            k = b.split(' ', 1)[0] + b.split(': ', 1)[-1]
+            if k not in seen: seen.add(k); fails.append('%s: %s' % (name, b))
+        for e in errs[:3]: print('  page error:', e)
+        for e in lost[:4]: print('  file not loaded:', e)
+        c.close()
+    if br: br.close()
+    return fails
+
+
+# (Python's own server queues 5 connections and drops the rest: Chromium asks for more at once, and a page then ran without some of its scripts)
+SERVE = "import sys, socketserver, http.server as h; socketserver.TCPServer.request_queue_size = 256; h.ThreadingHTTPServer(('127.0.0.1', int(sys.argv[1])), h.SimpleHTTPRequestHandler).serve_forever()"
+
 
 def free_port():
     s = socket.socket(); s.bind(('127.0.0.1', 0)); p = s.getsockname()[1]; s.close(); return p
@@ -93,12 +182,13 @@ def main():
     except ImportError:
         print('railcheck: needs Playwright (~/.shp-sweep/bin/python)'); return 2
     port = free_port()
-    srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    srv = subprocess.Popen([sys.executable, '-c', SERVE, str(port)], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     B = 'http://127.0.0.1:%d/' % port
     fails = []; refs = {}
     try:
         time.sleep(0.6)
         with sync_playwright() as pw:
+            if '--desk' in sys.argv: fails += desk(pw, B); return report(fails)
             br = pw.webkit.launch()
             for (w, h, mode) in [(w, h, m) for (w, h) in (QUICK if quick else SIZES) for m in ('on', 'off')]:
                 c = br.new_context(viewport={'width': w, 'height': h}, has_touch=True, service_workers='block',
@@ -153,8 +243,13 @@ def main():
                 for e in errs[:3]: print('  page error:', e)
                 c.close()
             br.close()
+            fails += desk(pw, B)
     finally:
         srv.terminate()
+    return report(fails)
+
+
+def report(fails):
     if fails:
         print('\nSIDE BAR CHECK FAILED: the bar moved, resized or blinked while switching apps:')
         for f in fails[:40]: print('  ' + f)
