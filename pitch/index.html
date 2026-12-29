@@ -4593,6 +4593,26 @@ const NVI={
  hydbcp:['<rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="6.6" r="1.3" stroke-width="1.5"/>','<circle cx="12" cy="16.5" r="2.5" stroke-width="1.5"/>'],
  hyicp:['<rect x="5.8" y="2" width="12.4" height="11" rx="3"/><path d="M9 13.9v2.3a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-2.3M12 18.95v1.95" stroke-width="1.6" stroke-linecap="butt"/><path d="M6 21.8h12"/>','<circle cx="12" cy="7.5" r="2.2" stroke-width="1.5"/>'],
  solar:['<path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/>','<circle cx="12" cy="12" r="3.9"/>']};
+/* each product's Overview button shows the product itself (Ethan 2026-12-29), drawn from its real photo; the hub and the three cameras share the
+   History page's icons above. A new product gets its icon here; without one its Overview falls back to the picture frame (NVI.hero). */
+const NVP={hub:NVI.hyhub,ocp:NVI.hyocp,dbcp:NVI.hydbcp,icp:NVI.hyicp,
+ motion:['<rect x="3" y="2.6" width="18" height="18.8" rx="4.2"/>','<path d="M7.2 6.6h9.6v6.6H7.2z" stroke-width="1.6"/>'],
+ glass:['<rect x="5.6" y="2.4" width="12.8" height="19.2" rx="3.4"/>','<circle cx="12" cy="12" r="3.1" stroke-width="1.5"/><path d="M12 12h.01" stroke-width="1.8"/>'],
+ window:['<rect x="10.4" y="2.4" width="9.6" height="19.2" rx="2.8"/>','<rect x="3.6" y="5.6" width="3.2" height="12.8" rx="1.6"/>'],
+ water:['<rect x="4.6" y="2.2" width="14.8" height="13" rx="3.8"/>','<path d="M2.6 20.4c1.6-1.7 3.1-1.7 4.7 0s3.1 1.7 4.7 0 3.1-1.7 4.7 0 3.1 1.7 4.7 0" />'],
+ smokeco:['<circle cx="12" cy="12" r="9.6"/><path d="M7.5 7.800a6.2 6.2 0 0 0 0 8.400M16.5 7.800a6.2 6.2 0 0 1 0 8.4" stroke-width="1.6"/>','<circle cx="12" cy="12" r="2.7" stroke-width="1.6"/>'],
+ fire:['<path d="M8 2.400h8L18 4.400v15.200l-2 2H8l-2-2V4.400z"/><path d="M9.8 6.200h4.4" stroke-width="1.6"/>','<path d="M12 12h.01" stroke-width="2.8"/>'],
+ pendant:['<rect x="6" y="2" width="12" height="20" rx="4.2"/><path d="M6.9 9.400h10.2" stroke-width="1.5" stroke-linecap="butt"/><path d="M12 5.800h.01" stroke-width="2.6"/>','<circle cx="12" cy="15.3" r="2.7" stroke-width="1.6"/>'],
+ fob:['<rect x="6" y="2" width="12" height="20" rx="4"/><path d="M10 6h4M10 9h4M10 12h4" stroke-width="1.7"/>','<rect x="9.6" y="15.9" width="4.8" height="2.9" rx="1.45" stroke-width="1.4"/>'],
+ chime:['<rect x="5.4" y="2" width="13.2" height="20" rx="3.4"/><path d="M9 2.900v18.2" stroke-width="1.5" stroke-linecap="butt"/>','<path d="M12.3 7h.01M15.3 7h.01M12.3 10.300h.01M15.3 10.300h.01M12.3 13.600h.01M15.3 13.600h.01M12.3 16.900h.01M15.3 16.900h.01" stroke-width="1.7"/>'],
+ keypad:['<rect x="4.6" y="2" width="14.8" height="20" rx="3.2"/><path d="M8.4 6h2M13.6 6h2" stroke-width="2"/>','<path d="M8.4 10h.01M12 10h.01M15.6 10h.01M8.4 13.900h.01M12 13.900h.01M15.6 13.900h.01M8.4 17.800h.01M12 17.800h.01M15.6 17.800h.01" stroke-width="2"/>'],
+ lock:['<rect x="5" y="2" width="14" height="20" rx="1.6"/><path d="M8.6 5.900h.01M12 5.900h.01M15.4 5.900h.01M8.6 8.900h.01M12 8.900h.01M15.4 8.900h.01" stroke-width="1.9"/>','<circle cx="12" cy="15.7" r="3.3" stroke-width="1.6"/><path d="M12 15.200v1" stroke-width="1.4"/>'],
+ garage:['<rect x="2.6" y="2.6" width="18.8" height="18.8" rx="6.4"/><path d="M8.2 17.600h.01M12 17.600h.01M15.8 17.600h.01" stroke-width="2"/>','<rect x="8.8" y="7" width="6.4" height="6.2" rx="1.7" stroke-width="1.6"/>'],
+ therm:['<rect x="2.6" y="2.6" width="18.8" height="18.8" rx="4.2"/><path d="M10.4 6.6 12 5.200l1.6 1.400M10.4 17.400l1.6 1.4 1.6-1.4" stroke-width="1.5"/>','<path d="M10.3 9.700c-1.9.2-2.9 1.5-2.9 3.100a1.6 1.6 0 1 0 1.6-1.600c-.8 0-1.5.5-1.6 1.300M15 11.800a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.500zM15 14.600a1.45 1.45 0 1 0 0-2.8 1.45 1.45 0 0 0 0 2.800z" stroke-width="1.3"/>'],
+ plug:['<rect x="8.4" y="2.4" width="12" height="19.2" rx="2.8"/><path d="M3 8.800h4.500M3 15.200h4.5" stroke-width="2.1" stroke-linecap="butt"/>','<circle cx="14.4" cy="12" r="2" stroke-width="1.6"/>'],
+ app:['<rect x="5.4" y="1.8" width="13.2" height="20.4" rx="3"/><path d="M10.8 4.900h2.4" stroke-width="1.5"/>','<path d="M8.7 12.3 12 9.400l3.3 2.900v3.900H8.700z" stroke-width="1.5"/><path d="M10.7 19.300h2.6" stroke-width="1.5"/>']};
+NVP.door=NVP.window; Object.keys(NVP).forEach(k=>{ NVI['p_'+k]=NVP[k]; });
+const NOV=k=>{ if(k!=='hero') return k; const id=cur==='prod'?PR.id:cur; return NVP[id]?'p_'+id:k; };
 NVI.mon0=NVI.hero; NVI.mon5=NVI.vid=NVI.play; NVI.emu=NVI.phone; NVI.lock=NVI.garage=NVI.feat; NVI.hytop=NVI.hist;
 const NSVG=k=>NVI[k]?`<svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${NVI[k][0]}<g class="nk">${NVI[k][1]}</g></svg>`:SVGI(k,22);
 const NLAB={cube:'PreView',hero:'Overview',feat:'Highlights',phone:'App',cmp:'Compare',specs:'Specs',hist:'History',play:'Videos',videos:'Videos',modes:'Modes',hubemu:'Emulator',lock:'Lock',garage:'Highlights',build:'Build',mon0:'Overview',mon1:'Response',mon2:'Insurance',mon3:'Emergencies',mon4:'Trusted',mon5:'Videos'};
@@ -4600,7 +4620,7 @@ function navify(){ const r=$('#barRight'); if(!r) return; const items=[...r.chil
   if(!items.length){ r.classList.remove('pnav'); return; }
   r.classList.add('pnav');
   items.forEach(b=>{ const d=b.dataset; let k=d.octab||d.prtab||d.dbtab||d.hbtab||(d.mon!==undefined?'mon'+d.mon:'')||(b.tagName==='A'?'cube':'');
-    if(!k) return; let key=k==='play'?'play':k; if(d.hbtab==='feat') key='specs'; /* Hub's callout/spec section is its Specs */ b.innerHTML=NSVG(key==='videos'?'play':key)+`<span>${NLAB[key]||key}</span>`; }); }
+    if(!k) return; let key=k==='play'?'play':k; if(d.hbtab==='feat') key='specs'; /* Hub's callout/spec section is its Specs */ b.innerHTML=NSVG(key==='videos'?'play':NOV(key))+`<span>${NLAB[key]||key}</span>`; }); }
 const _barFor=barFor; barFor=function(p){ _barFor(p); navify(); };
 /* menu icons */
 $$('#mitems .mi img').forEach(im=>{ const m=im.getAttribute('src').match(/m_([a-z]+)\.png/); if(m){ im.insertAdjacentHTML('beforebegin',SVGI(m[1],26)); im.remove(); } });
@@ -4865,7 +4885,7 @@ navify=function(){ const r=$('#barRight'); if(!r) return;
   if(!items.length){ r.classList.remove('pnav'); return; }
   r.classList.add('pnav');
   items.forEach(b=>{ const d=b.dataset; let k=d.octab||d.prtab||d.dbtab||d.hbtab||(d.mon!==undefined?'mon'+d.mon:'')||(d.sign!==undefined?'sign'+d.sign:'');
-    if(!k) return; if(d.hbtab==='feat') k='specs'; b.innerHTML=NSVG(k==='videos'?'play':k)+`<span>${NLAB[k]||k}</span>`; }); };
+    if(!k) return; if(d.hbtab==='feat') k='specs'; b.innerHTML=NSVG(k==='videos'?'play':NOV(k))+`<span>${NLAB[k]||k}</span>`; }); };
 { const _ts=trackSet; trackSet=function(p,a){ _ts(p,a); const near=Math.round(Math.max(0,Math.min(3,p))); $$('#barRight [data-hcat]').forEach(b=>b.classList.toggle('on',b.dataset.hcat===HORD[near])); }; }
 
 /* page transitions: one motion for every page change. The incoming page is built, measured and laid out while it is still
@@ -5127,7 +5147,7 @@ const THI=k=>`assets/th/${k}.webp?v=93`;
   const TABS=['hero','feat','specs','act','with','faq','videos'];
   const thNav=()=>$$('#barRight [data-thtab]').forEach(b=>b.classList.toggle('on',b.dataset.thtab===TH.tab));
   const thSpy=spy($('#thScroll'),t=>{ TH.tab=t; thNav(); });
-  const _b=barFor; barFor=function(p){ _b(p); if(p==='therm'){ const r=$('#barRight'); r.innerHTML=TABS.map(k=>`<button class="bbtn${k===TH.tab?' on':''}" data-thtab="${k}">${NSVG(k==='videos'?'play':k)}<span>${NLAB[k]||k}</span></button>`).join(''); r.classList.add('pnav'); } };
+  const _b=barFor; barFor=function(p){ _b(p); if(p==='therm'){ const r=$('#barRight'); r.innerHTML=TABS.map(k=>`<button class="bbtn${k===TH.tab?' on':''}" data-thtab="${k}">${NSVG(k==='videos'?'play':NOV(k))}<span>${NLAB[k]||k}</span></button>`).join(''); r.classList.add('pnav'); } };
   const _g=go; go=function(p){ if(p==='therm'){ Object.assign(TH,{tab:'hero',f:0,c:0,a:0}); $('#thScroll').scrollTop=0; thR(); } _g(p); };
   const _s=show; show=function(p){ _s(p); if(p==='therm') thSpy(); };
   document.addEventListener('click',e=>{ const t=e.target.closest('[data-thtab],[data-thf],[data-thc],[data-tha]'); if(!t) return; const d=t.dataset;

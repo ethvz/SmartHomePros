@@ -5328,6 +5328,19 @@ def recruit_page_pill_matches_fast_pitch_and_never_moves(page):
       return null; }""")
 
 
+@guard('iphone ipad')
+def product_overview_icon_is_the_product(page):
+    """Ethan 2026-12-29: the Overview button in each product's section menu shows that product itself, never the shared picture frame, and no two
+    products look the same (Door and Window are one product)."""
+    pitch(page, 'hub', 4000)
+    return page.evaluate("""() => { const seen = {}, box = document.createElement('div'); box.innerHTML = NSVG('mon0'); const frame = box.firstElementChild.innerHTML;
+      const L = [['hub'], ['ocp'], ['dbcp'], ['therm'], ...['icp', 'app', 'lock', 'garage', 'plug', ...SENS].map(k => ['prod', k])];
+      for (const [p, id] of L) { cur = p; if (id) PR.id = id; barFor(p); const n = id || p, b = [...document.querySelectorAll('#barRight .bbtn')].find(x => x.textContent.trim() === 'Overview'), s = b && b.querySelector('svg');
+        if (!s) return n + ' has no Overview icon'; if (s.innerHTML === frame) return n + ' shows the picture frame, not the product';
+        const k = n === 'door' ? 'window' : n; if (seen[s.innerHTML] && seen[s.innerHTML] !== k) return n + ' has the same icon as ' + seen[s.innerHTML]; seen[s.innerHTML] = k; }
+      const c = Object.keys(seen).length; return c < 19 ? 'only ' + c + ' different product icons' : null; }""")
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
