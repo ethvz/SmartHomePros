@@ -2320,6 +2320,38 @@ html.shp-ft:not(.shpn-hasrail) .hstrip { background: #000; } html.lt.shp-ft:not(
   html.shp-nrow:not(.shpn-hasrail) .hero .brand .news > :first-child { margin-left: 0; } html.shp-nrow:not(.shpn-hasrail) .hero .brand .sc { width: 50px; }
   html.shp-nrow.shpn-scrolled .hero .brand .news { opacity: 0; pointer-events: none; }
 }
+/* ---- touch sizes: 44 px to tap, 11 px the smallest text, 4.5 : 1 for quiet words. Small and Medium screens only (under 1000 wide, or a short phone) ---- */
+@media (max-width: 999px), (max-height: 599px) {
+  .hfeat .fdots { top: calc(var(--ft, 60%) - 42px); } .hfeat .fdots button { display: grid; place-items: center; min-width: 27px; height: 44px; padding: 0 10px; }
+  /* the month: a day's number and the bar under it each their own 44 px */
+  .dc.out .n { color: rgba(255,255,255,.5); } .tdy.on { opacity: .6; } .wd .none { color: rgba(255,255,255,.5); }
+  .bar::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 44px; }
+  .bar { overflow: visible; overflow-x: clip; }
+  .mm { grid-auto-rows: minmax(44px, 1fr); grid-template-rows: 24px; } .mm .mw { font-size: 12px; }
+  .wg[data-k="cal"][data-sz="l"] { grid-row: span 5; }   /* (the small month's days are 44 px tall) */
+  .more .in:has(> #secCal[data-sz="l"]) > #secCalls[data-sz="m"] { grid-row-end: auto; }
+  .ac b { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .wmore.sm { position: relative; } .wmore.sm::after { content: ''; position: absolute; inset: -5px 0; }
+  .cc span, .ne small, .c1 small, .cc small, .ct small, .ct span, .cd1 small { font-size: max(11.5px, 4.4cqmin); }
+  .brand .t .beta { font-size: 11px; }
+  .card .last, .card .tag, .ac .im u { font-size: 12px; }
+  .toast .tu, .story .stxt .fl a { height: 44px; border-radius: 22px; }
+}
+@media (max-width: 999px) and (min-height: 600px) {
+  html .dc, html .wov .dc { min-height: 88px; padding: calc(44px + var(--ln) * 25px) 3px 4px; } html .dc .n, html .wov .dc .n { top: 6px; }
+  html .bar, html .wov .bar { top: calc(43px + var(--l) * 25px); height: 22px; line-height: 22px; font-size: 12px; padding: 0 5px; border-radius: 7px; }
+}
+@media (max-height: 599px), (max-width: 999px) and (orientation: landscape) and (max-height: 640px) {
+  .wov .dc { min-height: 56px; padding: calc(30px + var(--ln) * 21px) 2px 3px; } .wov .dc .n { top: 3px; width: 25px; height: 25px; margin-left: -12.5px; font-size: 14px; }
+  .wov .bar { top: calc(30px + var(--l) * 21px); height: 19px; line-height: 19px; font-size: 12px; padding: 0 6px; border-radius: 6px; }
+  .wov .bar::after { height: 26px; }
+  /* one header line: every button 44 px and clear of the X */
+  .wov .wx:has(> .calv) :is(.cadd, .cnav, .tdy, .og), .wov .wx:has(> .calv) .seg button { height: 44px; } .wov .wx:has(> .calv) :is(.cadd, .cnav) { width: 44px; }
+  .wov .wp:has(.wb > .wx > .calv) .x, .wov .wp:has(.wb > .wx > .calhd:first-child ~ .calv) .x { top: 11px; right: 12px; width: 44px; height: 44px; }
+  .wov .wx:has(> .calv) .cnav.nx, html .wov .wx:has(> .calv) .cnav.nx { margin-right: 50px; }
+  .wov .wx:has(> .calv) .calbar .ttl { width: 146px; font-size: 17px; } .wov .wx:has(> .calv) .seg button { padding: 0 9px; } .wov .wx:has(> .calv) .tdy { padding: 0 10px; }
+  .wov .wb > .wx:has(> .calv) { column-gap: 6px; }
+}
 </style>
 <link rel="stylesheet" href="nav/shpnav.css?v=6f4d819e">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=45">
@@ -3028,7 +3060,7 @@ html.shp-ft:not(.shpn-hasrail) .hstrip { background: #000; } html.lt.shp-ft:not(
       var pw = m === 'sd' ? Math.min(ppw, H * r) : Math.min(bw, (H + 15) * r), ph = pw / r, sp = H - ph, fh = $('.fh', b), t2 = m === 'wh' && sp > 84; b.classList.toggle('wt2', t2); b.classList.toggle('fl', m === 'wh' && pw < bw - 2);
       if (m === 'sd') { px(b, { pw: pw, ph: ph, px: x0 + (ppw - pw) / 2, py: y0 + sp / 2, tx: tx, tw: tw, ty: y0 });
         if (fh && !(lst && !big)) px(b, { ty: y0 + Math.max(0, (H - fh.offsetHeight) / 2) }); }
-      else if (m === 'wh') px(b, { pw: pw, ph: ph, px: (bw - pw) / 2, py: y0 + Math.max(0, (sp - (t2 ? 76 : 0)) / 2) - (sp < 0 ? 4 : 0), tx: 20, tw: bw - 40, ty: y0 + (sp - 76) / 2 + ph + 14 }); });
+      else if (m === 'wh') px(b, { pw: pw, ph: ph, px: pw < bw - 2 ? Math.max(0, Math.min(bw - pw, cr.left - hr.left + (cr.width - pw) / 2)) : (bw - pw) / 2, py: y0 + Math.max(0, (sp - (t2 ? 76 : 0)) / 2) - (sp < 0 ? 4 : 0), tx: 20, tw: bw - 40, ty: y0 + (sp - 76) / 2 + ph + 14 }); });
   }
   var fRq = 0, fLater = function () { if (!fRq) fRq = requestAnimationFrame(function () { fRq = 0; fLay(); }); };
   if ('ResizeObserver' in window) { var fro = new ResizeObserver(fLater); fro.observe(heroEl); if ($('.brand', heroEl)) fro.observe($('.brand', heroEl)); } else addEventListener('resize', fLater);

@@ -297,3 +297,11 @@ html.lt .wov .dt-rsz svg { stroke: rgba(0, 0, 0, .3); }
   .dt-full:has(> .dt-h) > .dt-rows { grid-column: 2; grid-row: 2; }
   .dt-full:has(> .dt-h) > .dt-ed { grid-column: 2; grid-row: 3; justify-self: center; align-self: start; }
 }
+/* touch sizes on phones, upright iPads and the Duo: 44 px to tap, nothing under 11 px */
+@media (max-width: 999px), (max-height: 599px) {
+  .dt-ring .rv small, .dt-rr .dt-ring .rv small { font-size: 11px; color: color-mix(in srgb, currentColor 66%, transparent); }
+  .dt-fp i { color: inherit; } .dt-fp { color: color-mix(in srgb, currentColor 68%, transparent); }
+  .dt-gl::after { inset: -9px -4px; } .dt-rows .dt-pb::after { inset: -6px; } .dt-pb::after { inset: -4px; } .dt-ibl::after { inset: -3px; }
+  .dt-kn::after { content: ''; position: absolute; inset: -4px 0; }
+  .wov .dt-grab { width: 96px; } .wov .dt-grab::before { inset: 0 0 -28px; }
+}

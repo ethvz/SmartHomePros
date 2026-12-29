@@ -30,7 +30,7 @@
 .mc-top { display: flex; align-items: center; gap: 10px; }
 .mc-top h2 { margin: 0 auto 0 0; min-width: 0; font-size: clamp(26px, 4vmin, 36px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; white-space: nowrap; }
 .mc-top h2 small { margin-left: 10px; font-size: 14px; font-weight: 400; letter-spacing: 0; color: rgba(255,255,255,.5); }
-@media (max-width: 440px) { .mc-top h2 small { display: none; } }   /* (a phone's card: the count would run under Save all) */
+@media (max-width: 520px) { .mc-top h2 small { display: none; } }   /* (a phone's card: the count would run under Save all) */
 .mc-all { flex: none; height: 44px; padding: 0 16px 0 13px; border-radius: 22px; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #000; text-decoration: none; background: rgb(var(--g)); box-shadow: 0 6px 18px -6px rgba(var(--g), .6); transition: transform .15s cubic-bezier(.2,.8,.2,1), background .2s; }
 .mc-all svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .mc-all:active { transform: scale(.95); transition-duration: .08s; }
@@ -298,8 +298,8 @@ html.lt .pc-del { color: rgb(200,45,30); } html.lt .pc-del.arm { color: #fff; ba
 .mc-ed:active { transform: scale(.95); transition-duration: .08s; }
 .mc.cce-ok:not(.pc) .mc-ed { display: inline-flex; }
 .mc.cce .mc-ed { color: #000; background: rgb(var(--g)); }
-@media (max-width: 440px) { .mc-ed { width: 44px; padding: 0; justify-content: center; } .mc-ed span { display: none; } }
-@media (max-width: 440px) { .mc.cce-ok:not(.pc) .mc-all { width: 44px; padding: 0; justify-content: center; } .mc.cce-ok:not(.pc) .mc-all span { display: none; } }   /* (an admin's phone: three round buttons, so the title never runs under them) */
+@media (max-width: 520px) { .mc-ed { width: 44px; padding: 0; justify-content: center; } .mc-ed span { display: none; } }
+@media (max-width: 520px) { .mc.cce-ok:not(.pc) .mc-all { width: 44px; padding: 0; justify-content: center; } .mc.cce-ok:not(.pc) .mc-all span { display: none; } }   /* (an admin's phone: three round buttons, so the title never runs under them) */
 .mc-eh { display: none; grid-column: 1 / -1; margin: 14px 0 0; align-items: center; gap: 10px; font-size: 14.5px; line-height: 1.35; color: rgba(255,255,255,.62); }
 .mc-eh i { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; background: rgba(var(--g), .14); color: rgb(var(--g)); }
 .mc-eh svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; }
