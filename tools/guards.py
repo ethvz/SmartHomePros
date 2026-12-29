@@ -4881,6 +4881,27 @@ def section_pill_never_changes_size_while_scrolling(page):
     return None
 
 
+@guard('iphone duo-out iphone-landscape')
+def section_pill_names_keep_the_same_room_and_size(page):
+    """Ethan 2026-12-28: "a lot of the spacing looks off" in the iPhone section pill. Names stood 9 to 19 px apart from page to page, the pages with few
+    sections had 7 px names, and icons came in two sizes. Every page: one name size, one icon size, at least 11 px between two names, nothing
+    spilling out of its button, and each icon from the menu's own set (NVI) or a partner's mark."""
+    seen = {}
+    for go in ('ocp', 'icp', 'hub', 'app', 'keypad', 'sign', 'compat', 'monitoring', 'history'):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(3500)
+        r = page.evaluate("""() => { const T = [...document.querySelectorAll('#barRight .bbtn')].filter(b => b.offsetWidth), k = document.getElementById('barRight').getBoundingClientRect().width / document.getElementById('barRight').offsetWidth;
+          if (T.length < 2) return 'no section pill'; let last = null; const S = new Set();
+          for (const b of T) { const s = b.querySelector('span'), i = b.querySelector('.ic'); if (!s || !i) return 'a button without its icon or name'; const n = s.textContent, q = s.getBoundingClientRect(), B = b.getBoundingClientRect();
+            if (q.left < B.left + 2 || q.right > B.right - 2) return n + ' spills out of its button';
+            if (last && q.left - last.r < 11) return n + ' stands ' + (q.left - last.r).toFixed(1) + ' px from ' + last.n;
+            if (!i.querySelector('.nk') && !i.matches('.nlogo')) return n + ' has no icon from the menu set';
+            last = { n, r: q.right }; S.add(getComputedStyle(s).fontSize + ' / ' + getComputedStyle(i).width); }
+          return S.size > 1 ? 'names or icons of ' + S.size + ' sizes: ' + [...S].join(' | ') : { z: [...S][0] }; }""")
+        if isinstance(r, str): return go + ': ' + r
+        seen.setdefault(r['z'], go)
+    return None if len(seen) == 1 else 'the pill changes size between pages: ' + str(seen)
+
+
 @guard('iphone-landscape ipad duo')
 def outdoor_camera_name_clears_the_camera(page):
     """Fast Recruit Products: "Outdoor Camera Pro 3" was printed across the camera's red ring (sideways iPhone) or its white mount (nightly design sweep 2026-12-28)"""
@@ -5344,6 +5365,29 @@ def a_section_that_grows_late_keeps_the_open_one_in_place(page):
         page.evaluate("() => { document.querySelector('#prScroll>[data-t=specs]').style.minHeight = '900px'; }"); page.wait_for_timeout(500)
         d = page.evaluate("t => { const x = document.querySelector('#prScroll>[data-t=' + t + ']'); return Math.round(x.offsetTop - x.parentElement.scrollTop); }", t)
         if abs(d) > 4: return f'a section above grew and pushed Firefighter {t} {d}px away'
+
+
+@guard('iphone duo-out')
+def recruit_page_pill_matches_fast_pitch_and_never_moves(page):
+    """Ethan 2026-12-29: Fast Recruit's bottom pill and icons follow Fast Pitch's section pill: dark, icons of one size, green for the page
+    you are on. Why Vivint is the Vivint house exactly as the logo file draws it ("should not be altered or changed"). Choosing a page changes colours only (a bolder name used to change its width), and a Custom flow with fewer pages gets a
+    shorter, centred pill instead of stretched buttons."""
+    url = 'recruit/index.html?art#growth'
+    if page.viewport_size['width'] == 466: duo_out(page, url)
+    else: page.goto(sweep.BASE + url, timeout=60000)
+    page.wait_for_selector('#pfoot.on button.cur', timeout=30000); page.wait_for_timeout(2500)
+    house = [re.sub(r'\s+', '', d) for d in re.findall(r'<path d="([^"]+)"', (sweep.ROOT / 'pitch/assets/logo.svg').read_text())[:2]]
+    if page.evaluate("() => [...document.querySelectorAll('#pfoot button:first-child svg path')].map(p => p.getAttribute('d'))") != house: return 'Why Vivint is not the Vivint logo as the logo file draws it'
+    return page.evaluate("""() => { const f = document.getElementById('pfoot'), T = [...f.children], cs = getComputedStyle; if (T.length !== 4) return T.length + ' page buttons';
+      if (!/^rgba?\\(28, 28, 28/.test(cs(f).backgroundColor)) return 'the pill is not the dark one: ' + cs(f).backgroundColor;
+      if (cs(f.querySelector('.cur')).color !== 'rgb(5, 229, 175)') return 'the current page is not green';
+      let last = null; for (const b of T) { const i = b.querySelector('svg'), s = b.querySelector('span'), n = s.textContent; if (!i) return n + ' has no icon'; if (i.getBoundingClientRect().width < 20 || parseFloat(cs(s).fontSize) < 11) return n + ' is too small';
+        const g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(); if (last && q.left - last.r < 11) return n + ' stands ' + (q.left - last.r).toFixed(1) + ' px from ' + last.n; last = { n, r: q.right }; }
+      f.querySelectorAll('*').forEach(e => { e.style.transition = 'none'; });
+      const R = () => [...f.querySelectorAll('button, svg, span')].map(e => { const r = e.getBoundingClientRect(); const g = document.createRange(); g.selectNodeContents(e); return [r.left, r.top, r.width, r.height, g.getBoundingClientRect().width]; }), a = R();
+      for (const b of T) { T.forEach(x => x.classList.toggle('cur', x === b)); const c = R(); if (a.some((r, i) => r.some((v, k) => Math.abs(v - c[i][k]) > .3))) return 'choosing ' + b.textContent + ' moves or resizes the pill'; }
+      for (const n of [3, 2, 1]) { f.lastElementChild.remove(); f.dataset.n = n; const r = f.getBoundingClientRect(), w = f.firstElementChild.getBoundingClientRect().width; if (w < 80 || w > 112) return n + ' pages: buttons ' + Math.round(w) + ' px wide'; if (Math.abs(r.left - (innerWidth - r.right)) > 1) return n + ' pages: the pill is not centred'; }
+      return null; }""")
 
 
 def main():
