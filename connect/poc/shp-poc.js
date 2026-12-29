@@ -1745,6 +1745,7 @@
     var cs = $('.cards'), on = [];
     $$('.cards > .card[data-k]').forEach(function (c) { var k = c.dataset.k, off = k in ME.access.apps && !ME.access.apps[k]; c.classList.toggle('pz-lock', off); c.classList.remove('pz-wide');
       var b = $(':scope > .pz-lk', c); if (b) b.remove(); if (!off) on.push(c); });
+    if (window.shpcFoot) shpcFoot();   /* (the phones' footer pill: the same switches) */
     if (!cs) return; var n = on.length < 4 ? on.length : 0; ['pz-n1', 'pz-n2', 'pz-n3'].forEach(function (x) { cs.classList.toggle(x, x === 'pz-n' + n); });
     if (n === 3) on[2].classList.add('pz-wide');
     /* the rest of the Dashboard's switches (Admin > Permissions): announcements, posting them, Add to calendar */

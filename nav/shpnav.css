@@ -1105,6 +1105,7 @@ html.shpn-asm0 .shpn-dpill, body:has(> .shpn-asmc) > .shpn-dpill { z-index: 9999
 .shpn-dpill.dk { box-shadow: 0 8px 22px rgba(0, 0, 0, .5); }
 /* along the bottom edge: a short strip with a sideways tab (the rest of it waits off screen) */
 .shpn-dpill.dkb { width: 96px; overflow: hidden; }
+html.shp-ft:not(.shpn-hasrail) .shpn-dpill.dkb { clip-path: inset(0 0 calc(100% - 26px) 0 round 12px); }   /* (its tab stands on the Dashboard's footer pill, not over it) */
 .shpn-dpill.dkb .shpn-dpt { left: 0; right: 0; top: 0; bottom: auto; width: auto; height: 26px; }
 .shpn-dpill.dkb .shpn-dpt::after { top: 11px; left: 50%; width: 40px; height: 4px; margin-top: 0; margin-left: -20px; }
 @media (prefers-reduced-motion: reduce) { .shpn-dpill, .shpn-dpill em.go, .shpn-dpill.grab { transition: none; animation: none; } }

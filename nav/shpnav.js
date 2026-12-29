@@ -1787,10 +1787,12 @@
     var cs = getComputedStyle(pillSA); return { t: parseFloat(cs.paddingTop) || 0, b: parseFloat(cs.paddingBottom) || 0 };
   }
   /* the open part of the screen: right of the side bar, clear of the status bar and the home indicator (Ethan: closer to the top and bottom) */
+  /* the Dashboard's footer pill on phones (index.html .hfoot): the tile rests above it, never on its buttons */
+  function footRoom() { var f = APP === 'home' && H.classList.contains('shp-ft') && document.querySelector('.hfoot'), r = f && f.getBoundingClientRect(); return r && r.height ? innerHeight - r.top + 8 : 0; }
   function pillBox() {
     var cs = getComputedStyle(H), num = function (v) { var p = parseFloat(v); return isFinite(p) ? p : 0; }, sa = pillSafe();
     var l = Math.max(num(cs.getPropertyValue('--shpn-rx')), (window.SHPNav && SHPNav.railW()) || 0);
-    var t = Math.max(10, sa.t + 6), b = innerHeight - Math.max(10, sa.b + 6);
+    var t = Math.max(10, sa.t + 6), b = innerHeight - Math.max(10, sa.b + 6, footRoom());
     if (H.classList.contains('shp-duo') && innerWidth > innerHeight) t = Math.max(t, 190);   /* (opened Duo sideways: iOS's clock / battery column sits down the top right) */
     return { l: l + 10, r: innerWidth - 10, t: t, b: b };
   }
@@ -1804,7 +1806,7 @@
     var fx = typeof o.fx === 'number' ? o.fx : 1, fy = typeof o.fy === 'number' ? o.fy : 1;   /* (first time: the bottom right corner, out of the way like a video call's tile) */
     var y = bx.t + Math.max(0, bx.b - bx.t - h) * Math.min(1, Math.max(0, fy)), x = bx.l + Math.max(0, bx.r - bx.l - w) * Math.min(1, Math.max(0, fx));
     if (d === 'l') x = bx.l - 10 - w + PILL_TAB; else if (d === 'r') x = innerWidth - PILL_TAB;
-    else if (d === 'b') { y = innerHeight - PILL_TAB; x = pillOffHome(x, w); }
+    else if (d === 'b') { y = innerHeight - footRoom() - PILL_TAB; x = pillOffHome(x, w); }
     pill.style.transition = anim ? 'transform .38s cubic-bezier(.2,.9,.3,1.1), opacity .2s' : 'opacity .2s';
     pill.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
   }
