@@ -46,7 +46,7 @@ TITLE = {490: 'Fast Pitch section menu: even spacing and new icons', '7f43adbd':
          'd44b8b98': 'Works With: Smart Actions is the last pill on the products without Highlights', 'f4511fab': 'Fast Pitch: a link to a section lands on it even when the page above is still loading'}
 GOES = {'d44b8b98': 'pitch:hub/act', '7f43adbd': 'pitch:ocp/act', 490: 'pitch:history', 493: 'pitch:sign', 494: 'pitch:chime', 495: 'pitch:reviews', 496: 'recruit:products', 497: 'recruit:experience', 498: 'recruit:housing'}   # where a tap on one of them goes, when the words point elsewhere
 # open pull requests the demo leaves out, and why
-LEAVE_OUT = {}
+LEAVE_OUT = {501: 'Not in the demo yet: it is about crash reports, with nothing to look at.'}
 # a second thing in the same pull request that gets a line of its own on the list
 ALSO = {490: {'c': '490-pill', 't': 'Fast Recruit on iPhone: the bottom menu looks like Fast Pitch’s', 's': 'Dark, with new icons, and green for the page you are on. On an upright iPhone and the closed Duo.', 'a': ['Fast Recruit'], 'go': 'recruit:experience', 'on': 'ip up'}}
 # one branch that holds several pull requests at once (they clash one by one): it goes in instead of them, they stay listed one by one
@@ -415,7 +415,7 @@ def art(d, name, ref=None):
         if f == 'recruit/index.html': s = s.replace('new URLSearchParams(location.search)', 'new URLSearchParams(%s)' % SIMQ)
         if f == 'dock.js': s = s.replace('/[?&]sim=/.test(location.search)', '(/^shpsim/.test(window.name)||/[?&]sim=/.test(location.search))')
         if f == 'pitch/index.html': s = join(out, s)
-        if f == 'pitch/assets/tour/index.html': s = models(out, s)
+        if f == 'pitch/assets/tour/index.html': s = full(models(out, s))
         if re.match(r'nav/shpnav\.(\w+\.)?js$', f) and 'function deskOn()' in s:   # the desktop layout only starts in the outermost window: in the demo that is the device's own frame
             if s.count('!deskBad && TOPWIN &&') != 1: raise SystemExit('hub: the desktop layout has no switch to open for the demo (art)')
             s = s.replace('!deskBad && TOPWIN &&', '!deskBad && (TOPWIN || (function () { try { return !!parent.HubSync; } catch (e) { return false; } })()) &&')
@@ -424,16 +424,37 @@ def art(d, name, ref=None):
     return out
 
 
+def full(s):
+    """The 3D Home takes "it was still open" as a crash and shows a plainer house for a month (no reflections, rough edges). In the demo several versions
+    are open at once in one browser, so each took the other for a crash (Ethan 2026-12-29: the cameras lost their gloss). Here only a touch device whose whole
+    page went away counts, under names of its own, so what a browser remembered before is ignored."""
+    a = "if(+LS('fpTourOpen') > 0){ LS('fpTourLite', String(Date.now())); LS('fpTourOpen', null); }"
+    if s.count(a) != 1 or s.count("? String(Date.now()) : null") != 2 or s.count("LS('fpTourLite')") != 1 or s.count("const SS = (k, v) => {") != 1:
+        raise SystemExit('hub: the 3D Home notices a crash another way now (full)')
+    s = s.replace(a, """const HUBP = (() => { let w = window; try { while(w.parent !== w && w.parent.document) w = w.parent; }catch(e){} return String(w.performance.timeOrigin); })();
+{ const m = LS('fpTourOpen'); if(m){ if(navigator.maxTouchPoints > 1 && m.split('|')[1] !== HUBP) LS('fpTourLite', String(Date.now())); LS('fpTourOpen', null); } }""")
+    s = s.replace("? String(Date.now()) : null", "? Date.now() + '|' + HUBP : null").replace("'fpTourOpen'", "'hubTourOpen'").replace("'fpTourLite'", "'hubTourLite'")
+    return s.replace("const SS = (k, v) => {", "const SS = (k, v) => { k += location.pathname.split('/').pop();", 1)
+
+
 def models(out, s):
-    """The 3D Home's products are one small script each: here one file, each product in its own block."""
+    """The 3D Home's products are one small script each: here they sit in the page itself. As a file of their own (until 2026-12-29) one failed
+    download could put every product back on its old built-in model without a word. The new Doorbell also fell back (the red ring Ethan saw) when it was
+    built before the logo it prints had arrived, so a page whose models read that picture waits for it first."""
     old = "import('./prod/' + k + '.js?v=' + bust + (n ? '&r=' + n : ''))"; d = out / 'pitch/assets/tour/prod'; ps = sorted(d.glob('*.js')); parts = []
     if s.count(old) != 1 or not ps: raise SystemExit('hub: the 3D Home loads its products another way now (models)')
     for p in ps:
         t = p.read_text(encoding='utf-8'); n = re.subn(r'^export default (?=H => )', 'M[%s] = ' % json.dumps(p.stem), t, flags=re.M)
         if n[1] != 1 or re.search(r'^(?:import|export)\b', n[0], re.M): raise SystemExit('hub: %s is not a plain product file any more (models)' % p.name)
         parts.append('{\n%s\n}' % n[0]); p.unlink()
-    (d / 'all.js').write_text('const M = {};\n' + '\n'.join(parts) + '\nexport default M;\n', encoding='utf-8')
-    return s.replace(old, "import('./prod/all.js?v=' + bust + (n ? '&r=' + n : '')).then(m => ({ default: m.default[k] }))")
+    d.rmdir(); js = "'use strict';\nconst M = {};\n" + '\n'.join(parts) + '\nreturn M;'; at = '<script type="importmap">'
+    if '</script' in js.lower() or s.count(at) != 1: raise SystemExit('hub: the 3D Home models cannot go into the page (models)')
+    s = s.replace(at, '<script>window.__HUBM = (() => {' + js + '\n})();</script>\n' + at)
+    if 'DEC.logo.image' in js:
+        w = 'await Promise.all(keys.map(k => load(k).then('
+        if s.count(w) != 1: raise SystemExit('hub: the 3D Home builds its products another way now (models, logo)')
+        s = s.replace(w, 'await new Promise(r => { const t0 = performance.now(); (function c(){ const i = DEC.logo.image; if((i && i.width && i.complete !== false) || performance.now() - t0 > 20000) r(); else setTimeout(c, 30); })(); });\n  ' + w)
+    return s.replace(old, "Promise.resolve({ default: window.__HUBM[k] })")
 
 
 def join(out, s):

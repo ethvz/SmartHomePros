@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "c9755576b046",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "1 change done, not published",
+   "s": "Crash reports keep every hit, with what the live 3D was doing."
+  },
+  {
+   "k": "ac29d91e9f1f",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "The 3D Home keeps its full quality",
+   "s": "The new Doorbell no longer falls back to the old one with the red ring, and comparing versions side by side no longer takes away the gloss."
+  },
+  {
    "k": "3bce30d81bc7",
    "d": "2026-12-29",
    "p": "changes",
@@ -447,14 +461,6 @@
    "s": "Fast Recruit Products: pictures match Fast Pitch's size."
   },
   {
-   "k": "569f19707636",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "Ultra-wide monitor",
-   "s": "A new screen size in the list: 3440 × 1440, drawn at the real size of a 34-inch monitor.",
-   "at": "dev=wide;el=.dev"
-  },
-  {
    "k": "f9006674cedb",
    "d": "2026-12-28",
    "p": "package",
@@ -677,14 +683,6 @@
    "at": "el=.tabs"
   },
   {
-   "k": "1326c15f829c",
-   "d": "2026-12-28",
-   "p": "changes",
-   "t": "What is published and what is not",
-   "s": "Built from GitHub each time the hub is updated, so it cannot fall behind by hand.",
-   "at": "txt=Published since"
-  },
-  {
    "k": "8995b76f3372",
    "d": "2026-12-28",
    "p": "package",
@@ -768,7 +766,8 @@
    "495": "Fast Pitch: Reviews words move off the homeowner's face",
    "496": "Fast Recruit: product pop-up without cut words around it",
    "497": "Fast Recruit: Experience title words read over the trophy",
-   "498": "Fast Recruit: Housing city names read on their photos"
+   "498": "Fast Recruit: Housing city names read on their photos",
+   "501": "Crash reports keep every hit, with what the live 3D was doing"
   },
   "since": [
    "f3d83529",
@@ -983,6 +982,7 @@
   ],
   "page": "964164fa892a",
   "log": [
+   "ac29d91e9f1f",
    "6fc8c337718f",
    "da9a74da012b",
    "732cede24df8",
