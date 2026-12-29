@@ -183,8 +183,9 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 /* paused (Fast Pitch hid the tour) or failed: everything stops; failed also dims the house and offers Try again */
 #loading.paused #ldHouse,#loading.fail #ldHouse{animation-play-state:paused}
 #loading.fail .ld-wrap{opacity:.3}
-#ldRetry{padding:11px 22px;border-radius:22px;border:1px solid transparent;background:rgba(255,255,255,.06);color:var(--fg);font:600 14px/1 var(--f-body);cursor:pointer;transition:transform 80ms var(--ease),background-color 150ms}
-#ldRetry:active{transform:scale(.97);background:rgba(255,255,255,.14)}
+#ldRetry,#ldBack{padding:11px 22px;border-radius:22px;border:1px solid transparent;background:rgba(255,255,255,.06);color:var(--fg);font:600 14px/1 var(--f-body);cursor:pointer;transition:transform 80ms var(--ease),background-color 150ms}
+#ldBack{background:none;color:var(--muted)}
+#ldRetry:active,#ldBack:active{transform:scale(.97);background:rgba(255,255,255,.14)}
 #ldRetry[aria-busy="true"]{cursor:progress}
 #loadBar{display:block;width:120px;height:2px;border-radius:2px;overflow:hidden;background:rgba(255,255,255,.1);transition:opacity .4s}
 #loadBar b{display:block;height:100%;background:var(--vg);transform-origin:0 50%;transform:scaleX(0);transition:transform .12s linear}
@@ -660,13 +661,21 @@ body.fxHub #dmHub,body.fxHub #dmTry{opacity:0!important;transition:opacity .25s!
   function cur(){ return shown < .06 ? WORDS[1] : shown < .23 ? WORDS[2] : shown < .79 ? WORDS[3] : shown < .9 ? WORDS[4] : WORDS[5]; }
   function run(){ if(!timer && !gone && !paused && !failed){ lastTick = Date.now(); timer = setInterval(tick, 50); } }
   function halt(){ clearInterval(timer); timer = 0; }
+  /* a load that stops (no progress for 15 s, or a file that never came) starts over once by itself; if that one stops too, a short
+     message with Try again and Back to tiles, so there is always a way out (Ethan, 2026-12-29: it stuck and nothing worked) */
+  var again = false; try { again = sessionStorage.getItem('fpTourAgain') === '1'; sessionStorage.removeItem('fpTourAgain'); } catch(e){}
+  var back = null;
   function fail(hard){
-    if(gone || failed === 2) return; failed = hard ? 2 : 1; halt(); L.classList.add('fail');
+    if(gone || failed === 2) return;
+    if(!again && window.parent !== window && !/[?&]noagain\b/.test(location.search)){ again = true; try { sessionStorage.setItem('fpTourAgain', '1'); } catch(e){} failed = 2; halt(); window.__ldAgain = true; location.reload(); return; }
+    failed = hard ? 2 : 1; halt(); L.classList.add('fail');
     if(msg) msg.textContent = said = FAIL;
     if(!retry){ retry = document.createElement('button'); retry.id = 'ldRetry'; retry.type = 'button'; retry.textContent = 'Try again';
       retry.addEventListener('click', function(){ retry.setAttribute('aria-busy','true'); retry.textContent = 'Loading…'; location.reload(); }); L.appendChild(retry); }
+    if(!back && window.parent !== window){ back = document.createElement('button'); back.id = 'ldBack'; back.type = 'button'; back.textContent = 'Back to tiles';
+      back.addEventListener('click', function(){ try { parent.postMessage({fpTour:'tiles'}, '*'); } catch(e){} }); L.appendChild(back); }
   }
-  function unfail(){ if(failed !== 1) return; failed = 0; L.classList.remove('fail'); if(retry){ retry.remove(); retry = null; } if(msg) msg.textContent = said = cur(); run(); }
+  function unfail(){ if(failed !== 1) return; failed = 0; L.classList.remove('fail'); if(retry){ retry.remove(); retry = null; } if(back){ back.remove(); back = null; } if(msg) msg.textContent = said = cur(); run(); }
   function tick(){
     if(gone) return;
     var now = Date.now(), dt = .05;
@@ -682,7 +691,7 @@ body.fxHub #dmHub,body.fxHub #dmTry{opacity:0!important;transition:opacity .25s!
     word(cur());
     if(fin && shown > .995 && !finT){ L.classList.add('fin'); finT = setTimeout(function(){ var f = fin; fin = function(){}; f(); setTimeout(stop, 900); }, 450); }
   }
-  function stop(){ if(gone) return; gone = true; halt(); svg.textContent = ''; svg.remove(); if(bar) bar.remove(); if(retry) retry.remove(); }
+  function stop(){ if(gone) return; gone = true; halt(); svg.textContent = ''; svg.remove(); if(bar) bar.remove(); if(retry) retry.remove(); if(back) back.remove(); }
   run();
   window.__ld = {
     p: function(s, f){ if(fin || failed === 2) return; var r0 = real, s0 = stage;
@@ -3018,21 +3027,62 @@ function slimGeo(){
     g.setAttribute('normal', new THREE.BufferAttribute(q, 3, true)); packed++; }
   return { shared, packed }; }
 window.__slim = null;
-Promise.all([assetsReady, ...MODEL_P]).then(() => { try { window.__slim = slimGeo(); } catch(e){ console.warn('slim', e); } if(PHONE || LITE) capTextures(512, 1024); else if(TOUCH) capTextures(1024, 2048); }).then(() => { try { if(!SLIM && !STUDIO) roomProbes(); } catch(e){ console.warn('probe', e); } window.__ld && __ld.p(2, 0); return Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 8000))]); }).catch(() => {}).then(() => { window.__warm = true; }).then(() => setTimeout(() => (window.__ld ? __ld.finish : f => f())(() => { $('#loading').classList.add('done'); if(!STUDIO) overview(true); setTimeout(()=>setHint('Drag to look around · Pinch to zoom · Tap a ring'), 1400); }), 120));
+/* The shaders are made a few at a time, with a pause between, so a tap on Tiles, the menus or the side bar gets through while the
+   house loads. Safari waits for a shader on the page's own thread whatever it is told (WebKit bug 251514), and this frame shares
+   that thread with Fast Pitch: making all ~120 in one go on the first frame left every button dead for many seconds (Ethan,
+   2026-12-29). One kind of surface per step; the first frame then finds them all ready. ?nowarm = the old way, for comparison. */
+window.__warmStat = null;
+const warmSliced = async (f0 = 0, f1 = 1, RT = null, CAM = camera) => {   /* (RT: the shaders as a capture into that picture needs them, a different kind each) */ if(/[?&]nowarm\b/.test(location.search)) return Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 8000))]);
+  const st = window.__warmStat = window.__warmStat || { n: 0, tex: 0, steps: 0, max: 0, ms: 0, done: false }, T0 = performance.now(), seen = new Set(), list = []; st.done = false;
+  const say = k => { try { window.__ld && __ld.p(2, f0 + (f1 - f0) * k); } catch(e){} };   /* (the loading screen sees it moving: a slow phone is not taken for a stopped load) */
+  const sig = o => { const g = o.geometry, a = g && g.attributes ? Object.keys(g.attributes).sort().join(',') : '', m = [].concat(o.material).map(q => q && q.uuid).join(',');
+    return m + '|' + a + '|' + (o.isSkinnedMesh ? 1 : 0) + (o.isInstancedMesh ? 1 : 0) + (o.receiveShadow ? 1 : 0) + (o.isPoints ? 2 : o.isLine ? 3 : o.isSprite ? 4 : 0) + (g && g.morphAttributes && Object.keys(g.morphAttributes).length ? 1 : 0); };
+  try { scene.traverse(o => { if(!o.material || !(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return; const k = sig(o); if(!seen.has(k)){ seen.add(k); list.push(o); } }); } catch(e){ return; }
+  const GLc = renderer.getContext();
+  const progs = renderer.info.programs || []; let at = progs.length, t = performance.now();
+  let i = 0;
+  for(const o of list){ if(window.__freed || performance.now() - T0 > 20000) break; say(.5 * ++i / list.length);
+    const kids = o.children; o.children = [];   /* (this surface alone, not what hangs under it) */
+    try { if(RT) renderer.setRenderTarget(RT, 0); renderer.compile(o, CAM, scene); } catch(e){} finally { o.children = kids; if(RT) renderer.setRenderTarget(null); }
+    for(; at < progs.length; at++){ try { progs[at].getUniforms(); } catch(e){} st.n++; }   /* (waits for this one shader, here, not on the first frame) */
+    const d = performance.now() - t; if(d > 8){ if(d > st.max) st.max = Math.round(d); st.steps++; await new Promise(r => setTimeout(r, 0)); t = performance.now(); } }
+  /* the pictures too: the first frame used to decode and hand over every one of them (~200) in the same go. One at a time here, only
+     the ones on things that are showing (the same ones that frame would take), so nothing extra is kept */
+  const texs = new Set(), add = v => { if(v && v.isTexture && !v.isRenderTargetTexture && !v.isVideoTexture && !v.isCubeTexture && v.image && !texs.has(v)) texs.add(v); };
+  try { scene.traverseVisible(o => { for(const m of [].concat(o.material || [])){ if(!m) continue; for(const k in m){ const v = m[k]; if(v && v.isTexture) add(v); }
+      if(m.uniforms) for(const k in m.uniforms){ const u = m.uniforms[k]; if(u) add(u.value); } } }); } catch(e){}
+  t = performance.now(); i = 0;
+  for(const x of texs){ if(window.__freed || performance.now() - T0 > 30000) break; say(.5 + .5 * ++i / texs.size);
+    try { const p = renderer.properties.get(x); if(p.__webglTexture && p.__version === x.version) continue; const im = x.image; if(im.complete === false || (im.width === 0 && !x.isCompressedTexture && !x.isDataTexture)) continue; renderer.initTexture(x); GLc.getError(); st.tex++; } catch(e){}   /* (getError: wait for this one picture here, so the waiting is not left for the first frame) */
+    const d = performance.now() - t; if(d > 8){ if(d > st.max) st.max = Math.round(d); st.steps++; await new Promise(r => setTimeout(r, 0)); t = performance.now(); } }
+  st.ms += Math.round(performance.now() - T0); st.done = true; };
+Promise.all([assetsReady, ...MODEL_P]).then(() => { try { window.__slim = slimGeo(); } catch(e){ console.warn('slim', e); } if(PHONE || LITE) capTextures(512, 1024); else if(TOUCH) capTextures(1024, 2048); }).then(async () => { window.__ld && __ld.p(2, 0); await warmSliced(0, .55);   /* (first, so the room captures below find every shader and picture ready) */
+    if(!SLIM && !STUDIO && !window.__freed){ try { await roomProbes(); } catch(e){ console.warn('probe', e); } await warmSliced(.9, 1);   /* (the glossy surfaces changed kind once they got the room to reflect) */ } }).catch(() => {}).then(() => { window.__warm = true; }).then(() => setTimeout(() => (window.__ld ? __ld.finish : f => f())(() => { $('#loading').classList.add('done'); if(!STUDIO) overview(true); setTimeout(()=>setHint('Drag to look around · Pinch to zoom · Tap a ring'), 1400); }), 120));
 
 /* reflections of the real room: once the house is built, the lit great room and the night street are each captured into a small
    cube map, and the glossy surfaces (floors, counters, cabinet fronts, tile, the TV; outside: doors and trim) reflect those
    instead of a generic studio. The lamps, the glowing windows and the dark glass show up in the sheen as the camera moves. */
-function roomProbes(){
+async function roomProbes(){   /* (one side of a capture at a time, with a pause between: the twelve pictures in one go held the page for seconds on iPads) */
   const rt = new THREE.WebGLCubeRenderTarget(256, {type:THREE.HalfFloatType, generateMipmaps:false}), cc = new THREE.CubeCamera(.08, 80, rt);
   const hide = []; scene.traverse(o => { if((o.isSprite || o.isLine || o.isPoints) && o.visible){ o.visible = false; hide.push(o); } });
-  const env = scene.environment, snap = (x, y, z) => { cc.position.set(x, y, z); cc.update(renderer, scene); return pmrem.fromCubemap(rt.texture).texture; };
+  const env = scene.environment;
+  const on = () => { for(const o of hide) o.visible = false; },
+    off = () => { for(const o of hide) o.visible = true; scene.environment = env; renderer.setRenderTarget(null); };
+  off(); let step = 0;
+  await warmSliced(.55, .6, rt, cc.children[0]);
+  const snap = async (x, y, z) => { cc.position.set(x, y, z); cc.updateMatrixWorld(true);
+    if(cc.coordinateSystem !== renderer.coordinateSystem){ cc.coordinateSystem = renderer.coordinateSystem; cc.updateCoordinateSystem(); }
+    for(let i = 0; i < 6; i++){ if(window.__freed) throw new Error('left');
+      on(); try { renderer.setRenderTarget(rt, i); renderer.render(scene, cc.children[i]); } finally { off(); }
+      try { window.__ld && __ld.p(2, .6 + .3 * ++step / 12); } catch(e){}
+      await new Promise(r => setTimeout(r, 0)); }
+    rt.texture.needsPMREMUpdate = true; return pmrem.fromCubemap(rt.texture).texture; };
   try { const n = RJ.nodes.great, y = RJ.nodes.yard;
-    const tin = snap(n[0], FL + 1.15, n[1]), tout = snap(y[0], 1.5, y[1]);
+    const tin = await snap(n[0], FL + 1.15, n[1]), tout = await snap(y[0], 1.5, y[1]);
     for(const m of GLOSS){ m.envMap = m.userData.atlas === 'int' ? tin : tout; m.needsUpdate = true; }
     ENV.tin = tin; ENV.tout = tout; envIn = null; productEnv(true, tin);
     GK.int.value = 2.5; GK.ext.value = 2.2; GK.gnd.value = 2.2;
-  } finally { for(const o of hide) o.visible = true; rt.dispose(); scene.environment = env; renderer.setRenderTarget(null); } }
+  } finally { off(); rt.dispose(); } }
 
 /* contact shadows: every product gets a soft dark pool on the surface it is mounted to or stands on, so it sits ON the wall or
    the counter instead of floating in front of it */

@@ -631,8 +631,11 @@ html.sz.pp #stage:has(#p-ocp.on [data-t=hist][data-vis="1"]) #bar:not(.home)::af
 /* phones upright: Works With and Actions are as tall as what they hold (they scroll on a short phone), the button follows the reasons, never over them;
    the questions end above the Bird's-eye button */
 html.sz.pp #ocScroll>[data-t=with]{--wp:calc(262px + 38*var(--g) + 20px);--wh:340px;--ww:calc(var(--wp) + var(--wh) + 16px);--we:calc(var(--ww) + 3*max(64px,44*var(--g)) + 20px + 18px);height:max(var(--H),var(--we) + 44*var(--g) + var(--pf) + 56*var(--g))!important}
+/* upright iPad and Duo: View and Smart Actions stand one under the other beside the heading, both a full button tall */
+html.sz.ipp #stage #ocScroll .xw-go{top:calc(var(--bT) + 44px)!important}
+html.sz.ipp #stage #ocScroll .xwa-b{top:calc(var(--bT) + 44px + 52*var(--q));height:calc(44*var(--q));font-size:max(19px,13*var(--q));border-radius:calc(12*var(--q));right:40px}
 html.sz.pp #ocScroll .xw-stage{top:var(--wp)!important;height:var(--wh)!important}
-html.sz.pp #ocScroll .xw-why{top:var(--ww)!important}html.sz.pp #ocScroll .xw-why.on{display:grid!important}html.sz.pp #ocScroll .xw-why:not(.on){display:none!important}
+html.sz.pp #ocScroll .xw-why{top:var(--ww)!important}html.sz.pp #ocScroll .xw-why{display:grid!important}   /* (never display:none for the hidden ones: coming back would play the rise again) */
 html.sz.pp #ocScroll .xw-why div{height:max(64px,44*var(--g))!important}
 html.sz.pp #ocScroll .xw-go{top:var(--we)!important;bottom:auto!important}
 html.sz.pp #ocScroll>[data-t=act]{height:max(var(--H),var(--xaE,0px) + var(--pf) + 100*var(--g))!important}
@@ -753,6 +756,16 @@ html.lt #p-ocp .xv-card em{color:rgba(255,255,255,.72)!important}
 html.lt #p-ocp .hd img{filter:none}
 html.lt #p-ocp :is(.htog,.fsp) :is(button,.ind){text-shadow:none!important;filter:none!important}
 html.lt #p-ocp .xw-p{background:#E9E9ED!important}
+/* only the chosen product's card is a box (they lie on top of each other), and the Smart Actions behind their green button */
+html.lt #stage #p-ocp .xw-p.b:not(.on){background:transparent!important}
+html.lt #p-ocp .hla-r{background:#FFFFFF;color:var(--li)}
+html.lt #p-ocp .hla-r>svg{color:var(--lg)}
+html.lt #p-ocp .hla-r :is(small,u){color:var(--lq)}
+html.lt #p-ocp .hla-r i{background:var(--lg)}
+html.lt #p-ocp .hla-r.off i{background:#C9C9D0} html.lt #p-ocp .hla-r.off i::after{background:#fff}
+html.lt #p-ocp .hla-r.off :is(b,small),html.lt #p-ocp .hla-r.off>svg{color:#74747C}
+html.lt #p-ocp .hla-r:active{background:#ECECF0}
+@media (hover:hover) and (pointer:fine){html.lt #p-ocp .hla-r:hover{background:#ECECF0}}
 html.lt #p-ocp .xw-p img{filter:drop-shadow(0 12px 18px rgba(0,0,0,.22))!important}
 html.lt #p-ocp .xa-k{color:var(--lq)!important}
 html.lt #p-ocp .xw-why svg{color:var(--lg);stroke:var(--lg)}

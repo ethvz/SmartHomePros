@@ -927,6 +927,7 @@ def a_second_window_is_not_a_closed_by_itself_report(page):
     rows = two.evaluate("() => (JSON.parse(localStorage.getItem('shpf_local') || '[]')).filter(r => r.kind === 'crash' && /closed by itself/.test(r.body)).length")
     if rows: two.close(); return 'opening Fast Pitch in a second window while the first is open sent a "closed by itself" report'
     note = two.evaluate("() => localStorage.getItem('shpf_alive')"); two.close(); page.goto('about:blank')
+    page.wait_for_timeout(3000)   # the window just closed writes its own "closed properly" note up to a second late: planted earlier, the dead note below was overwritten by it one run in three (traced 2026-12-29: the test's timing, not the recorder)
     page.add_init_script("""(() => { try { const a = sessionStorage.getItem('gd_alive2') || %s; if (window.top === window && /pitch/.test(location.pathname)) { const o = JSON.parse(a); o.t = Date.now() - 1500; o.s = o.t - 60000; o.ok = false;
       localStorage.setItem('shpf_alive', JSON.stringify(o)); } } catch (e) {} })()""" % json.dumps(note))
     pitch(page, 'home', 6000)
@@ -3585,13 +3586,13 @@ def smart_hub_tab_headlines_pin_to_the_top_on_upright_ipad(page):
     down) than the same tab on Doorbell Camera Pro (about 130 px): product pages keep the headline in one spot per size. The Smart
     Hub's tabs pin to the top like the camera pages (pitch/ipp/prodA.css #hbScroll)."""
     y = "() => { const e = [...document.querySelectorAll('.page.on .otab.in .xh')].find(x => { const t = x.getBoundingClientRect().top; return x.offsetParent && t >= 0 && t < innerHeight; }); return e ? Math.round(e.getBoundingClientRect().top) : null; }"
-    # (the camera pages pin every tab's headline at one spot, so Doorbell Smart Actions is the yardstick; a fresh load per tab, since a
+    # (the camera pages pin every tab's headline at one spot, so Doorbell FAQs is the yardstick (its Smart Actions moved into Works With 2026-12-29); a fresh load per tab, since a
     #  hash change mid-scroll reads the wrong spot, and Doorbell Works With alone takes minutes to load headless)
     at = lambda p, t: (page.goto(sweep.BASE + 'pitch/index.html?art&g=%s%s#go=%s/%s' % (p, t, p, t)), page.wait_for_timeout(5000), page.evaluate(y))[2]
-    d = at('dbcp', 'act')
+    d = at('dbcp', 'faq')
     for t in ('act', 'with', 'play'):
         h = at('hub', t)
-        if d is None or h is None: return 'the %s tab headline was not found (Doorbell %s, Smart Hub %s)' % (t, d, h)
+        if d is None or h is None: return 'the %s tab headline was not found (Doorbell FAQs %s, Smart Hub %s)' % (t, d, h)
         if abs(d - h) > 6: return 'the Smart Hub %s headline sits at %d px, the Doorbell Camera Pro one at %d px' % (t, h, d)
 @guard('ipad-portrait')
 def thermostat_and_product_tab_headlines_pin_to_the_top_on_upright_ipad(page):
@@ -3600,8 +3601,8 @@ def thermostat_and_product_tab_headlines_pin_to_the_top_on_upright_ipad(page):
     every product. Their tabs pin to the top like the cameras and the Smart Hub (pitch/ipp/prodA.css #prScroll / #thScroll)."""
     y = "() => { const e = [...document.querySelectorAll('.page.on .xh')].find(x => { const t = x.getBoundingClientRect().top; return x.offsetParent && t >= 0 && t < innerHeight; }); return e ? Math.round(e.getBoundingClientRect().top) : null; }"   # (the product page has no .otab: its tabs are one scroll)
     at = lambda p, t: (page.goto(sweep.BASE + 'pitch/index.html?art&g=%s%s#go=%s/%s' % (p, t, p, t)), page.wait_for_timeout(5000), page.evaluate(y))[2]
-    d = at('dbcp', 'act')
-    for p, t in (('therm', 'with'), ('therm', 'videos'), ('therm', 'act'), ('prod', 'with'), ('prod', 'play'), ('prod', 'act')):
+    d = at('dbcp', 'faq')
+    for p, t in (('therm', 'with'), ('therm', 'videos'), ('therm', 'faq'), ('prod', 'with'), ('prod', 'play'), ('prod', 'act')):
         h = at(p, t)
         if d is None or h is None: return 'the %s/%s headline was not found (Doorbell %s, here %s)' % (p, t, d, h)
         if abs(d - h) > 6: return 'the %s/%s headline sits at %d px, the Doorbell Camera Pro one at %d px' % (p, t, h, d)
@@ -4919,10 +4920,70 @@ def housing_place_names_sit_on_a_shade(page):
 @guard('iphone-landscape')
 def smart_actions_rows_hold_their_text(page):
     """Fast Pitch Smart Actions on a sideways iPhone: three-line rows touched the card's top and the lines between rows (nightly design sweep 2026-12-28)"""
-    for go, box in (('hub/act', '#hbScroll'), ('ocp/act', '#ocScroll'), ('therm/act', '#thScroll')):
+    for go, box in (('hub/act', '#hbScroll'), ('motion/act', '#prScroll'), ('window/act', '#prScroll')):
         page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(4500)
-        r = page.evaluate("""b => { const l = [...document.querySelectorAll(b + ' .xa')]; if (!l.length) return 'no rows'; for (const x of l) for (const c of x.querySelectorAll('.xa-col')) if (c.offsetHeight > x.offsetHeight - 16) return c.innerText.replace(/\\n/g, ' ') + ' (' + c.offsetHeight + ' of ' + x.offsetHeight + ')'; return null; }""", box)
+        r = page.evaluate("""b => { const l = [...document.querySelectorAll(b + ' .xwa-on .hla-r')]; if (!l.length) return 'no rows'; for (const x of l) for (const c of x.querySelectorAll('span')) if (c.offsetHeight > x.offsetHeight - 6) return c.innerText.replace(/\\n/g, ' ') + ' (' + c.offsetHeight + ' of ' + x.offsetHeight + ')'; return null; }""", box)
         if r: return f'{go}: {r}'
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape duo')
+def smart_actions_live_in_works_with(page):
+    """Ethan 2026-12-28 and 12-29: every product's Smart Actions sit in its Works With (no section of their own, no Highlights tile), behind a
+    button that never looks like one more product: brand green, its own shape, no product picture. Old #go=<product>/act links open it, the
+    actions hold their text clear of the heading, pills and button, choosing moves nothing, and a product pill brings its pair back."""
+    for k in ('ocp', 'dbcp', 'icp', 'therm', 'lock', 'garage', 'hub', 'motion', 'plug', 'chime'):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=%s/act' % k, timeout=60000); page.wait_for_timeout(5000)
+        r = page.evaluate("""async () => { const w = t => new Promise(r => setTimeout(r, t)), pg = document.querySelector('.page.on'), R = e => e.getBoundingClientRect(), vis = e => getComputedStyle(e).visibility === 'visible';
+          if (pg.querySelector('[data-t=act]') || document.querySelector('#barRight :is([data-octab=act],[data-dbtab=act],[data-thtab=act],[data-hbtab=act],[data-prtab=act])')) return 'Smart Actions is a section of its own again';
+          const s = pg.querySelector('.xs[data-t=with]'); if (!s || !s.classList.contains('xwa-on')) return 'an old Smart Actions link does not open them in Works With';
+          const P = [...s.querySelectorAll('.xw-pick button')], sa = s.querySelector('.xwa-b'), rows = [...s.querySelectorAll('.hla-r')], st = s.querySelector('.xw-stage'); if (!sa || !sa.matches('.on')) return 'its button is not lit'; if ([...pg.querySelectorAll('.dbm-list button,#thfL button,.rb-list button')].some(b => /smart\\s*actions/i.test(b.innerText))) return 'Smart Actions is a Highlights tile again';
+          if (sa.closest('.xw-pick') || sa.querySelector('img') || P.some(b => getComputedStyle(b).borderRadius === getComputedStyle(sa).borderRadius)) return 'its button looks like one more product';
+          const q = R(sa); if (q.left < 0 || q.right > innerWidth) return 'its button is off the screen'; if (rows.length < 3) return 'only ' + rows.length + ' actions';
+          const pk = R(s.querySelector('.xw-pick')), g = document.createRange(); g.selectNodeContents(s.querySelector('.xh')); const h = g.getBoundingClientRect(), a = R(rows[0]), bar = R(document.getElementById('barRight'));
+          if (a.top < pk.bottom) return 'the actions sit on the pills'; for (const [n, b] of [['the heading', h], ...P.map(b => ['a product pill', R(b)]), ['the actions', a], ['the section menu', bar]]) if (q.left < b.right - 1 && q.right > b.left + 1 && q.top < b.bottom - 1 && q.bottom > b.top + 1) return 'its button sits on ' + n; if (h.bottom > a.top + 1 && h.right > a.left) return 'the actions sit on the heading'; if (h.right > pk.left && h.bottom > pk.top + 1 && pk.bottom > h.top) return 'the pills sit on the heading';
+          for (const e of rows) { const b = R(e); if (b.left < 0 || b.right > innerWidth || b.bottom > innerHeight) return 'an action runs off the screen'; if (e.scrollHeight > e.clientHeight + 1) return 'an action does not hold its text: ' + e.innerText;
+            if (b.right > bar.left && b.left < bar.right && b.bottom > bar.top + 1 && b.top < bar.bottom) return 'an action runs under the section menu'; }
+          if ([st, ...st.querySelectorAll('*'), ...s.querySelectorAll('.xw-go,.xw-why')].some(vis)) return 'the pairing still shows behind the actions';
+          rows[0].click(); if (!rows[0].classList.contains('off')) return 'a tap does not switch an action'; rows[0].click(); if (rows[0].classList.contains('off')) return 'a second tap does not switch it back';
+          const at = [...P, sa].map(b => Math.round(b.offsetLeft) + ',' + b.offsetWidth).join(' '); P[1].click(); await w(700);
+          if ([...P, sa].map(b => Math.round(b.offsetLeft) + ',' + b.offsetWidth).join(' ') !== at) return 'choosing a pill moves the pills'; if (rows.some(vis)) return 'another pill leaves the actions open'; if (!vis(st) || !s.querySelector('.xw-p.b.on')) return 'another pill does not bring its pair back'; return null; }""")
+        if r: return k + ': ' + r
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape duo duo-up')
+def works_with_buttons_and_light_card_hold(page):
+    """2026-12-29, bringing Smart Actions into the new screen sizes: on the upright Duo the View button lay on the green Smart Actions button,
+    and in the light look the hidden products' cards covered the chosen one, so its box was blank."""
+    page.add_init_script("try{localStorage.setItem('shpc_theme','light')}catch(e){}")
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=ocp/with', timeout=60000); page.wait_for_timeout(5000)
+    return page.evaluate("""() => { const s = document.querySelector('.page.on .xs[data-t=with]'), R = e => e.getBoundingClientRect(), a = R(s.querySelector('.xwa-b')), v = R(s.querySelector('.xw-go.on'));
+      if (a.left < v.right && a.right > v.left && a.top < v.bottom + 4 && a.bottom > v.top - 4) return 'the View button touches Smart Actions';
+      for (const p of s.querySelectorAll('.xw-pick button')) { const q = R(p); if (a.left < q.right && a.right > q.left && a.bottom > q.top) return 'Smart Actions lies on a product pill'; }
+      const bad = [...s.querySelectorAll('.xw-p.b:not(.on)')].filter(e => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)').length; if (bad) return bad + ' hidden cards cover the chosen product';
+      const i = s.querySelector('.hla-r i'), c = getComputedStyle(i).backgroundColor.match(/\\d+/g); if (document.documentElement.classList.contains('lt') && +c[1] < +c[0] + 40) return 'a Smart Action that is on is not green in light'; return null; }""")
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape duo')
+def works_with_boxes_stay_still_when_switching(page):
+    """Ethan 2026-12-29: choosing another product in Works With slid the pairing card in from the side, floated the reasons up and resized the
+    View button, though they are the same boxes every time. On every product each box (both cards, the reasons, the View button, the product
+    pills, the green Smart Actions button) is measured on every frame of every switch, to Smart Actions and back too: nothing may move."""
+    for k in ('ocp', 'dbcp', 'icp', 'hub', 'lock', 'garage', 'therm', 'plug', 'keypad', 'motion', 'glass', 'window', 'water', 'smokeco', 'fire', 'pendant', 'fob', 'chime'):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=%s/with' % k, timeout=60000); page.wait_for_timeout(4300)
+        r = page.evaluate("""async () => { const w = t => new Promise(r => setTimeout(r, t)), f = () => new Promise(r => requestAnimationFrame(r)), s = document.querySelector('.page.on .xs[data-t=with]'); if (!s) return 'no Works With section';
+          const one = (n, e) => { const r = e.getBoundingClientRect(); return [n, r.left, r.top, r.width, r.height]; }, P = [...s.querySelectorAll('.xw-pick button')], sa = s.querySelector('.xwa-b'), open = () => s.classList.contains('xwa-on');
+          const look = () => { const o = [...P.map((e, i) => one('product pill ' + (i + 1), e)), one('the picture card on the left', s.querySelector('.xw-p.a')), ...[...s.querySelectorAll('.xw-p.b')].map(e => one('the card of the product it works with', e))]; if (sa) o.push(one('the Smart Actions button', sa));
+            const y = s.querySelector('.xw-why.on'), g = s.querySelector('.xw-go.on'); if (y) [...y.children].filter(e => e.offsetWidth).forEach((e, i) => o.push(one('reason ' + (i + 1), e))); if (g) o.push(one('the View button', g)); return o; };
+          const same = (a, b) => { for (const x of b) { const y = a.find(z => z[0] === x[0]); if (!y) return x[0] + ' appears'; const d = Math.max(...[1, 2, 3, 4].map(i => Math.abs(x[i] - y[i]))); if (d > .6) return x[0] + ' moves ' + d.toFixed(1) + ' px'; } return a.length === b.length ? null : 'a box comes or goes'; };
+          const paints = () => [...s.querySelectorAll('.xw-p.b')].filter(e => +getComputedStyle(e).opacity > .99 && getComputedStyle(e).backgroundColor === 'rgb(28, 28, 28)').length;
+          const row = s.querySelector('.xw-pick'), at = look(), sl = row.scrollLeft; let rows = null;
+          for (const b of [...P.slice(1), P[0], ...(sa ? [sa, P[1], sa, P[0]] : [])]) { b.click();
+            for (let t = performance.now(); performance.now() - t < 620;) { const bad = same(at, look()); if (bad) return bad + ' on choosing ' + b.innerText.trim(); if (row.scrollLeft !== sl) return 'the row of products scrolls by itself';
+              if (!open() && paints() !== 1) return 'the card of the product it works with is not a solid box on choosing ' + b.innerText.trim();
+              if (open()) { const q = [...s.querySelectorAll('.hla-r')].map((e, i) => one('action ' + (i + 1), e)); if (rows) { const z = same(rows, q); if (z) return z + ' as Smart Actions open'; } else rows = q; } await f(); }
+            if (b !== sa) { const c = s.querySelector('.xw-p.b.on'); if (c.dataset.i !== b.dataset.xw || +getComputedStyle(c.querySelector('img')).opacity < .99) return 'the chosen product does not show'; } }
+          return null; }""")
+        if r: return k + ': ' + r
 
 
 @guard('iphone duo-out')
@@ -6152,6 +6213,69 @@ def product_overview_icon_is_the_product(page):
         if (!s) return n + ' has no Overview icon'; if (s.innerHTML === frame) return n + ' shows the picture frame, not the product';
         const k = n === 'door' ? 'window' : n; if (seen[s.innerHTML] && seen[s.innerHTML] !== k) return n + ' has the same icon as ' + seen[s.innerHTML]; seen[s.innerHTML] = k; }
       const c = Object.keys(seen).length; return c < 19 ? 'only ' + c + ' different product icons' : null; }""")
+
+
+@guard('iphone')
+def a_close_while_the_3d_home_loads_says_it_was_loading(page):
+    """2026-12-29 (Ethan: the 3D Home sometimes sticks while loading and nothing works): a rep then swipes the app shut and reopens
+    it, which is reported as "closed by itself". The report's 3D note must say the home was still loading and for how long
+    (gl.ld, seconds; 0 once it has finished), so stuck loads can be told from real crashes."""
+    page.route('**/pack.jpg*', lambda route: None)   # never answered: the home stays on its loading screen
+    pitch(page, '3d', 9000)
+    a = page.evaluate("() => { try { return JSON.parse(localStorage.getItem('shpf_alive') || 'null'); } catch (e) { return null; } }")
+    if not a or not a.get('g'): return 'the heartbeat note carries no 3D note'
+    if not a['g'].get('ld') or a['g']['ld'] < 2: return f"the 3D note does not say the home was still loading ({a['g']})"
+
+
+def the_3d_home_prepares_itself_a_little_at_a_time(page):
+    """2026-12-29 (Ethan: "when it's loading, sometimes it sticks and none of the buttons or other menus work"): the 3D Home made all
+    its ~100 shaders and handed over its ~200 pictures inside its first frame, in one go. The frame shares the page's thread with Fast
+    Pitch, so Tiles, the menus and the side bar were dead until that ended. They are now made a few at a time with a pause between
+    (warmSliced), and the first frame finds them ready."""
+    pitch(page, '3d', 7000)
+    warm = False
+    for _ in range(60):
+        warm = page.evaluate("() => { const f = document.querySelector('#tour3d>iframe'); try { return !!(f && f.contentWindow.__warm); } catch(e) { return false; } }")
+        if warm: break
+        page.wait_for_timeout(1500)
+    if not warm: return 'the 3D Home did not finish loading'
+    page.wait_for_timeout(4000)
+    r = page.evaluate("() => { const w = document.querySelector('#tour3d>iframe').contentWindow; return { st: w.__warmStat || null, all: (w.__tour.renderer.info.programs || []).length }; }")
+    st = r['st']
+    if not st or not st.get('done'): return 'the 3D Home still prepares everything inside its first frame (no step-by-step warm-up ran)'
+    if st['n'] < 50 or st.get('tex', 0) < 100: return f"the warm-up only prepared {st['n']} shaders and {st.get('tex', 0)} pictures ahead of the first frame"
+    if st['steps'] < 20: return f"the warm-up paused only {st['steps']} times: taps cannot get through"
+    if r['all'] - st['n'] > 25: return f"{r['all'] - st['n']} shaders were still left for the first frame to make in one go"
+    return None
+
+
+@guard('iphone')
+def a_3d_home_that_never_finishes_loading_leaves_a_way_out(page):
+    """2026-12-29 (Ethan: the 3D Home stuck while loading and would not let him switch back to Tiles): with a file that never
+    arrives, Tiles must answer at once and stop the load (the frame is let go, not kept 4 s); and a load that stops starts over once
+    by itself, then shows Try again and Back to tiles, which goes back to the tiles."""
+    page.route('**/pack.jpg*', lambda route: None)   # never answered
+    pitch(page, '3d', 4000)
+    if not page.evaluate("() => !!document.querySelector('#tour3d>iframe')"): return 'the 3D Home did not open'
+    page.evaluate("() => document.querySelector('#hmode [data-hm=\"grid\"]').click()"); page.wait_for_timeout(700)
+    r = page.evaluate("() => ({ f: !!document.querySelector('#tour3d>iframe'), on: document.querySelector('#hmode [data-hm=\"grid\"]').classList.contains('on'), d3: document.body.classList.contains('hd3') })")
+    if not r['on'] or r['d3']: return 'Tiles did not answer while the 3D Home was loading'
+    if r['f']: return 'leaving a 3D Home that is still loading did not stop the load (its frame was kept)'
+    page.evaluate("() => { window.__lds = 0; new MutationObserver(() => { const f = document.querySelector('#tour3d>iframe'); if (f && !f.__w) { f.__w = 1; f.addEventListener('load', () => window.__lds++); } }).observe(document.querySelector('#tour3d'), { childList: true }); HOMEVIEW('3d'); }")
+    back = False
+    for _ in range(40):
+        page.wait_for_timeout(1500)
+        back = page.evaluate("() => { const f = document.querySelector('#tour3d>iframe'); try { return !!(f && f.contentDocument.querySelector('#ldBack')); } catch(e) { return false; } }")
+        if back: break
+    if not back: return 'a load that never finishes showed no "Back to tiles" within a minute'
+    r = page.evaluate("() => { const d = document.querySelector('#tour3d>iframe').contentDocument; return { lds: window.__lds, retry: !!d.querySelector('#ldRetry') }; }")
+    if r['lds'] < 2: return 'the stopped load did not start over once by itself before giving up'
+    if r['lds'] > 2: return f"the stopped load started over {r['lds'] - 1} times (once is the rule)"
+    if not r['retry']: return 'no "Try again" beside "Back to tiles"'
+    page.evaluate("() => document.querySelector('#tour3d>iframe').contentDocument.querySelector('#ldBack').click()"); page.wait_for_timeout(700)
+    r = page.evaluate("() => ({ on: document.querySelector('#hmode [data-hm=\"grid\"]').classList.contains('on'), d3: document.body.classList.contains('hd3') })")
+    if not r['on'] or r['d3']: return '"Back to tiles" did not go back to the tiles'
+    return None
 
 
 def main():
