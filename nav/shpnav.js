@@ -51,18 +51,30 @@
     function fixedOf(n) { for (; n && n !== R; n = n.parentElement) if (getComputedStyle(n).position === 'fixed') return n; return null; }
     function canGo(n, dy) { return dy > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0; }
     function covers(n) { var r = n.getBoundingClientRect(); return Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) >= innerWidth * innerHeight * 0.5; }
-    var anim = null;
+    /* The glide goes by the clock, not by how many frames the screen manages, and its first step is taken at once: a page that
+       settles itself (Fast Recruit springs back to the section's start unless the wheel has carried it far enough, 110 ms after the
+       last movement) must have really moved by then, also while the screen draws slowly (Dec 28 2026: over the side bar the page
+       crept 60 px in three notches, sprang back, and the next notch was lost) */
+    var anim = null, lastS = null, lastT = 0;
+    function move(a, now) {
+      var k = 1 - Math.exp(-Math.max(16, now - a.t) / 47), d = Math.abs(a.left) < 1.5 ? a.left : a.left * k;
+      a.t = now; a.n.scrollTop += d; a.left -= d;
+    }
     function glide(n, dy) {
-      try { n.dispatchEvent(new WheelEvent('wheel', { deltaY: dy })); } catch (e) {}   // (tells the page's own section snapping that a wheel moved it; a made-up event never scrolls)
+      var now = performance.now(); lastS = n; lastT = now;
+      try { n.dispatchEvent(new WheelEvent('wheel', { deltaY: dy })); } catch (e) {}   // (tells the page's own section snapping that a wheel moved it, and ends a spring it is in; a made-up event never scrolls)
       if (getComputedStyle(n).scrollSnapType.indexOf('none') < 0) { n.scrollBy({ top: dy, behavior: 'smooth' }); return; }
-      if (anim && anim.n === n) { anim.left += dy; return; }
-      anim = { n: n, left: dy };
+      if (anim && anim.n === n) { anim.left += dy; move(anim, now); return; }
+      anim = { n: n, left: dy, t: now - 16 }; move(anim, now);
       (function step() {
         var a = anim; if (!a) return;
-        var d = Math.abs(a.left) < 1.5 ? a.left : a.left * 0.3; a.n.scrollTop += d; a.left -= d;
-        if (Math.abs(a.left) < 0.5) { anim = null; return; } requestAnimationFrame(step);
+        if (Math.abs(a.left) < 0.5) { anim = null; return; }
+        requestAnimationFrame(function () { if (anim === a) { move(a, performance.now()); step(); } });
       })();
     }
+    /* a page springing to a section holds itself still (overflow hidden, set by its own script) until it lands: the wheel that was
+       just moving it goes on moving it, as it does with the pointer on the page itself */
+    function held(s) { return s === lastS && performance.now() - lastT < 1500 && s.style.overflowY === 'hidden' && s.scrollHeight - s.clientHeight > 1; }
     /* a pop-up that covers the page keeps it still: no layer like that may lie in front of the page (the pointer's own, or a dim edge).
        What is inside the page itself is never one (a background a page pins while its words scroll over it) */
     function blocked(list, n, s) { var fs = fixedOf(s); for (var j = 0; j < n; j++) { if (s.contains(list[j])) continue; var f = fixedOf(list[j]); if (f && f !== fs && !f.contains(s) && covers(f)) return true; } return false; }
@@ -71,7 +83,7 @@
       for (var i = 0; i < all.length; i++) {
         var s = all[i]; if (s === R || s === document.body) continue;
         if (t && s.contains(t) && !(F && s !== F && s.contains(F))) continue;
-        var cs = getComputedStyle(s); if (!clips(cs) || !real(s, cs) || !canGo(s, dy)) continue;
+        var cs = getComputedStyle(s); if (!clips(cs) || !(real(s, cs) || held(s)) || !canGo(s, dy)) continue;
         return blocked(all, i, s) ? 0 : s;
       }
       return null;

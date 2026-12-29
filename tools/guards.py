@@ -1103,6 +1103,11 @@ def mouse_wheel_scrolls_over_buttons_on_devices_that_report_touch(page):
         xy = mid(sel)
         if not xy: return 'Fast Recruit: no ' + what
         if roll(sid, xy[0], xy[1]) < 50: return 'Fast Recruit: the wheel over %s did not scroll the page' % what
+    # a screen that draws slowly (8 frames a second): the page must still move on, section after section, and never creep a little
+    # and spring back (2026-12-28: over the side bar it stuck at the third section about every other time)
+    page.evaluate("() => { const r = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => setTimeout(() => r(f), 120); }")
+    for i in (1, 2, 3):
+        if roll(sid, xy[0], xy[1]) < 50: return 'Fast Recruit, slow screen: wheel turn %d over the side bar did not move the page on' % i
     return None
 
 
