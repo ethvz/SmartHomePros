@@ -38,7 +38,7 @@ WORK = Path(os.environ.get('SHPC_HUB_WORK') or Path.home() / '.shp-hub')   # the
 OWNER = WORK / 'owner'   # plans, decisions and their news: never a file of the artifact. They go in its database under owner/ (only Ethan reads it)
 OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
-BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-suzapb', 'Desktop version'))   # shown in the demo before they are live
+BRANCHES = (('claude/artifact-next', 'Refinements'),)   # shown in the demo before they are live
 # open pull requests the demo leaves out, and why
 LEAVE_OUT = {485: 'Waits for its database step. Until then its pages could come up empty here.'}
 # unreleased pages Ethan took off the GitHub link but keeps here (2026-12-28): the merge that removed them is undone in Not published.

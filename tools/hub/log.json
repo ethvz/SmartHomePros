@@ -1,6 +1,11 @@
 {
  "about": "What changed in the hub itself, newest first: d, p = the page it is on, t, s. The build stops if the hub's page changed and nothing was added here. What changed in the app is added by the build (news.json).",
  "log": [
+  { "d": "2026-12-28", "p": "demo", "t": "The demo opens with all versions side by side", "s": "Every visit starts that way. On a phone it opens with one." },
+  { "d": "2026-12-28", "p": "demo", "t": "Screens stand closer together, and versions can be moved too", "s": "Grab the six dots, the name or the edge of a device. A faint tile shows what you would pick up. The buttons sit under each screen while you compare." },
+  { "d": "2026-12-28", "p": "demo", "t": "One switch for the light look", "s": "It changes every device at once. Only the Dashboard has a light look. Fast Pitch and Fast Recruit are always dark." },
+  { "d": "2026-12-28", "p": "about", "t": "The menu goes edge to edge", "s": "No sideways scrolling, and on a long page it gets a little smaller instead of hiding." },
+  { "d": "2026-12-28", "p": "about", "t": "Buttons change color softly when you point at them", "s": "Everywhere in the hub. Nothing moves or grows." },
   { "d": "2026-12-28", "p": "team", "t": "A page for working together", "s": "Requests, questions, a checklist to compare the company version piece by piece, and what waits for you." },
   { "d": "2026-12-28", "p": "tasks", "t": "Comments on every task and idea", "s": "Open one to write or read. The newest ones also show on the Together page." },
   { "d": "2026-12-28", "p": "demo", "t": "What’s new lists start closed", "s": "The badge on a page clears when you open the page, and the one on a list clears when you open the list. Each person has their own." },
