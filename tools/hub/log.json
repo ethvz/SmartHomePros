@@ -4,6 +4,13 @@
   {
    "p": "demo",
    "d": "2026-12-28",
+   "t": "The lists start hidden",
+   "s": "The demo opens with the full space. The Lists button shows them.",
+   "at": "el=#sl"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-28",
    "t": "The hub always opens on Demo",
    "s": "For everyone, on every device. A link to another page still goes there."
   },

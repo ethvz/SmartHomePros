@@ -2,6 +2,14 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "da9a74da012b",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "The lists start hidden",
+   "s": "The demo opens with the full space. The Lists button shows them.",
+   "at": "el=#sl"
+  },
+  {
    "k": "732cede24df8",
    "d": "2026-12-28",
    "p": "demo",
@@ -444,14 +452,6 @@
    "at": "el=.rt"
   },
   {
-   "k": "9395ef92fb33",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "Change a comparison from its title",
-   "s": "Side by side, tap a title for another version or device, the X to take it out, or + to add one.",
-   "at": "cmp;el=.tt"
-  },
-  {
    "k": "63e5a9d7c143",
    "d": "2026-12-28",
    "p": "tasks",
@@ -842,8 +842,9 @@
    "Other files",
    "Page feedback"
   ],
-  "page": "f0cfb049f1df",
+  "page": "964164fa892a",
   "log": [
+   "da9a74da012b",
    "732cede24df8",
    "3139a9175d8c",
    "d3d17ebe5ea5",

@@ -338,7 +338,7 @@ const VERS = () => [['given', P.person ? 'Given to ' + P.person : 'Last package'
 const vname = k => VERS().find(v => v[0] === k), cmp = () => narrow() || FS ? '' : S.cmp;
 const ONE = () => narrow() || FS ? fresh1('fill') : S.cmp === 'v' && S.e.k === 'fill' ? fresh1('pro') : S.e;
 /* the two lists beside the demo: what the GitHub link does not have yet, and what the last package does not have. The build works out both and which page shows each change */
-let sideOn = ls.g('side', innerWidth >= 1200), shutL = ['hub', 'pack'], pickd = '';
+let sideOn = false, /* the lists start hidden each time (Ethan 2026-12-28); the Lists button shows them */ shutL = ['hub', 'pack'], pickd = '';
 const ONN = { 'ip up': 'iPhone', 'ip side': 'iPhone, sideways', 'pro up': 'iPad, upright', 'pro side': 'iPad, sideways', mac: 'a computer' };
 function lists() {
   $('#demo').classList.toggle('lists', sideOn); $('#sl').setAttribute('aria-pressed', String(sideOn)); if (!sideOn) return;
@@ -359,7 +359,7 @@ function lists() {
 const isLight = () => { let v = 'dark'; try { v = localStorage.getItem('shpc_theme') || v; } catch (e) {} return v === 'light' || v === 'auto' && matchMedia('(prefers-color-scheme: light)').matches; }, lit = () => $('#lt').setAttribute('aria-pressed', String(isLight()));
 const onlyDark = a => a !== 'home' && toast(APPN[a] + ' has no light look. Only the Dashboard has one.');
 $('#lt').onclick = () => { try { localStorage.setItem('shpc_theme', isLight() ? 'dark' : 'light'); } catch (e) {} lit(); if (isLight()) onlyDark(at.app); }; addEventListener('storage', e => { if (e.key === 'shpc_theme') lit(); }); lit();
-$('#sl').onclick = () => { sideOn = !sideOn; ls.s('side', sideOn); lists(); hold(); };
+$('#sl').onclick = () => { sideOn = !sideOn; lists(); hold(); };
 /* open the page that shows a change, in the version that has it, on the kind of device it is about; with old, that version beside it */
 function visit(x, nw, old) {
   const m = /^(pitch|recruit|shp):(.*)$/.exec(x.go); if (!m) return; const app = m[1] === 'shp' ? 'home' : m[1];
