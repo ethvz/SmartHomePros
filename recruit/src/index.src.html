@@ -7,6 +7,21 @@
 <meta name="description" content="See why top reps choose Vivint: the experience, the culture, and the earning opportunity — in one interactive recruiting guide.">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark only">
+<script id="frLight">/* light / dark, the Dashboard's setting (shpTheme in the root index.html): shpc_theme = 'dark' (default) | 'auto' (Match system) | 'light'.
+   Light shows only on sections in READY; set before the first paint when the address names one. page(on) is called as sections change. */
+(function () {
+  var d = document.documentElement, mq = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null, READY = { 'products': 'sec-products', 'us-salaries-by-age': 'sec-us-annual-salaries' }, on = null;
+  function want() { var v = 'dark'; try { v = localStorage.getItem('shpc_theme') || 'dark'; } catch (e) {} return v === 'light' || (v === 'auto' && !!(mq && mq.matches)); }
+  function page(lt) { lt = !!lt; if (lt === on) return; if (on === null && !lt) { on = lt; return; } on = lt;
+    d.classList.toggle('lt', lt); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', lt ? '#f6f6f8' : '#000000');
+    var c = document.querySelector('meta[name="color-scheme"]'); if (c) c.setAttribute('content', lt ? 'light only' : 'dark only'); }
+  var L = window.__frLt = { want: want, page: page, ready: function (id) { for (var k in READY) if (READY[k] === id) return true; return false; }, on: null };
+  function set() { d.classList.toggle('ltw', want()); if (L.on) L.on(); }
+  set(); page(want() && READY.hasOwnProperty(location.hash.slice(1)));
+  if (mq) { if (mq.addEventListener) mq.addEventListener('change', set); else if (mq.addListener) mq.addListener(set); }
+  addEventListener('storage', function (e) { if (e.key === 'shpc_theme' || e.key === null) set(); });
+})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2187,6 +2202,93 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   html.wide2 .frpt[data-pk="therm"] { left: 84.615%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
   html.wide2 .frpt[data-pk="plug"] { left: 92.308%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
 </style>
+<style id="frLight">
+  /* ================ Light look (pilot, Dec 29 2026) ================
+     Only when Settings asks for it (shpc_theme, script frLight in the head), and only on sections in its ready list: every other section,
+     Home, the guide and the pop-ups stay fully dark. html.ltw = light is wanted; .layer.lt = this page shows a ready section now (ltSet, called
+     with the background crossfade in setupPin); html.lt = the page on screen is one of those (the pieces outside the pages follow it). The side bar is black in both. */
+  html.lt { --bg: #F1F1F4; color-scheme: light only; }
+  html.ltw #viewport, html.ltw .layer .board > .fx-full, html.ltw .pinbg { transition: background-color .5s ease; }
+  html.lt #loading { background: linear-gradient(180deg, #F6F6F8, #EBEBEF); } html.lt #loading img { filter: brightness(0); opacity: .85; }
+  .layer.lt, .layer.lt .board > .fx-full, .layer.lt .pinbg { background-color: #F1F1F4 !important; }
+  .layer.lt { --lt-ink: #121214; --lt-q: #55555D; --lt-g: #00704F; }
+
+  /* the backgrounds: the products glow turns into the light page, the footage gets a pale veil so dark words read on it */
+  html.ltw .pbsec::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+  html.ltw .pbsec[data-sid="sec-products"]::after { background: linear-gradient(180deg, #FAFAFB, #F4F4F6); }
+  html.ltw .pbsec[data-sid="sec-us-annual-salaries"]::after { background: linear-gradient(180deg, rgba(247,247,249,.965), rgba(240,240,244,.95)); }
+  .layer.lt .pbsec:is([data-sid="sec-products"], [data-sid="sec-us-annual-salaries"])::after { opacity: 1; }
+  .layer.lt section:is(#sec-products, #sec-us-annual-salaries) > [data-name^="Background"] { opacity: 0 !important; }
+  /* a section that has no light look yet never shows its white words on the light page: they come in with their own dark background */
+  html.ltw .layer.pinon section[id^="sec-"] > :is(.pcont, .favpin) { transition: opacity .3s ease; }
+  .layer.lt section[id^="sec-"]:not(#sec-products):not(#sec-us-annual-salaries) > :not([data-name^="Background"]) { opacity: 0 !important; transition-duration: .12s !important; }
+
+  /* words and icons of the frame */
+  html.ltw .board :is([data-name="Header"] .hot, .pgflow, .pgflow svg path, nav a > span, nav > div, .fav, .fav svg path, .frpt .pl, .pcont > div, [data-name="Income chart"]:not(#_) div, [data-name="Income chart"]:not(#_) span, [data-name="Income chart"]:not(#_) button) { transition: color .45s ease, background-color .45s ease, border-color .45s ease, stroke .45s ease, box-shadow .45s ease, opacity .3s ease, transform .2s ease; }
+  .layer.lt .board [data-name="Header bar"], .layer.lt .board .frband { background: none !important; }
+  .layer.lt .board [data-name="Header"] .hot { color: var(--lt-ink) !important; text-shadow: none !important; }
+  .layer.lt .board [data-name="Header"] p.hot:is([style*="5, 229, 175"], [style*="5,229,175"], [style*="05E5AF"], [style*="--acr"]) { color: var(--lt-g) !important; }
+  .layer.lt .board [data-name="Header"] [aria-label*="guide"] { border-color: var(--lt-ink) !important; background: transparent !important; }
+  .layer.lt .board .pgflow { color: var(--lt-ink) !important; text-shadow: none !important; } .layer.lt .board .pgflow svg path { stroke: var(--lt-ink) !important; } .layer.lt .board .pgflow svg { filter: none !important; }
+  html.pland .layer.lt .board .pgflow { background: #E4E4E9 !important; box-shadow: none !important; }
+  .layer.lt .board .fav { background: #E4E4E9 !important; color: var(--lt-ink) !important; -webkit-backdrop-filter: none; backdrop-filter: none; } .layer.lt .board .fav svg path { stroke: var(--lt-ink); }
+  .layer.lt .board .fav.on { background: #C6EFE3 !important; color: var(--lt-g) !important; } .layer.lt .board .fav.on svg path { fill: var(--lt-g); stroke: var(--lt-g); }
+  .layer.lt .board nav a > span:last-child { color: var(--lt-ink) !important; text-shadow: none !important; }
+  .layer.lt .board nav > div[style*="rgba(255, 255, 255, 0.18)"] { background: rgba(18,18,20,.2) !important; }
+  .layer.lt .board nav > div[style*="5,229,175"], .layer.lt .board nav > div[style*="5, 229, 175"] { background: var(--lt-g) !important; box-shadow: none !important; }
+  .layer.lt .board nav a > span:first-child > span { background: #85888F !important; box-shadow: none !important; }
+  .layer.lt .board nav a > span:first-child > span:is([style*="05E5AF"], [style*="5, 229, 175"]) { background: var(--lt-g) !important; }
+  .layer.lt .board .pnavw button { color: var(--lt-g) !important; } .layer.lt .board .pnavw button > span { background: #E4E4E9 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } .layer.lt .board .pnavw button > span span { background: var(--lt-g) !important; } .layer.lt .board .pnavw button svg :is(path, line) { stroke: var(--lt-g) !important; }
+  .layer.lt .board nav.frscrub::before { background: rgba(255,255,255,.96) !important; box-shadow: 0 12px 36px rgba(18,20,28,.14) !important; }
+  html.pph .layer.lt.pnav-open .board nav::before { background: rgba(255,255,255,.98) !important; box-shadow: 0 16px 44px rgba(18,20,28,.18) !important; }
+
+  /* outside the pages: they follow the page on screen */
+  html.ltw :is(.shpn-corner svg, .shpn-corner svg path, .shpn-rlg, #phdr .ph-p, #phdr button, #phdr svg path) { transition: color .45s ease, fill .45s ease, stroke .45s ease, background-color .45s ease, border-color .45s ease; }
+  html.lt:not(.shpn-open):not(:has(body.menu)) .shpn-corner { color: #121214 !important; } html.lt:not(.shpn-open):not(:has(body.menu)) .shpn-corner .shpn-burger svg path { stroke: #121214 !important; } html.lt:not(.shpn-open):not(:has(body.menu)) .shpn-corner .shpn-logo svg path { fill: #121214 !important; }
+  html.lt .shpn-corner:not(#_) svg { filter: none; } html.lt .shpn-corner:not(#_)::before { background-image: none; } html.pland.lt .shpn-corner:not(#_)::before { background-color: #E4E4E9; box-shadow: none; }
+  html.lt.shpn-hasrail:not(.shpn-railon) :is(.shpn-rlg, .shpn-rmn) { color: #121214 !important; }
+  html.lt.shpn-hasrail:not(.shpn-railon) body > .shpn-rtg { background: #E4E4E9 !important; color: #121214 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html.lt .secdn svg { filter: none; } html.lt .secdn svg path { stroke: #00704F !important; }
+  html.lt #phdr .ph-p:not(.g) { border-color: #121214 !important; color: #121214 !important; }
+  html.lt #phdr .ph-prog i { background: rgba(18,18,20,.2); } html.lt #phdr .ph-prog b { background: #85888F; }
+  html.lt #phdr .ph-prog :is(i.f, b.f, b.c) { background: #00704F; box-shadow: none; }
+  html.lt #phdr :is(.ph-sec, .ph-fav button) { background: #E4E4E9; color: #121214; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  html.lt #phdr .ph-sec svg circle { fill: #00704F; } html.lt #phdr .ph-sec svg path { stroke: #00704F; } html.lt #phdr .ph-fav button svg path { stroke: #121214; }
+  html.lt #phdr .ph-fav button.on { background: #C6EFE3; } html.lt #phdr .ph-fav button.on svg path { fill: #00704F; stroke: #00704F; }
+  html.lt.pph :is(#phdr.on, #pfoot)::before { background: none !important; }
+
+  /* section titles */
+  .layer.lt section:is(#sec-products, #sec-us-annual-salaries) .pcont * { text-shadow: none !important; }
+  .layer.lt #sec-products > .pcont > [data-name="Section heading"] > div:first-child:not(:last-child), .layer.lt #sec-us-annual-salaries > .pcont > [data-name="Section eyebrow"] { color: var(--lt-g) !important; }
+  .layer.lt #sec-products > .pcont > [data-name="Section heading"] > div:last-child, .layer.lt #sec-us-annual-salaries > .pcont > [data-name="Headline line"] > div { color: var(--lt-ink) !important; text-shadow: none !important; }
+  .layer.lt #sec-products > .pcont > [data-name="Section heading"] span, .layer.lt #sec-us-annual-salaries > .pcont > [data-name="Headline line"] + [data-name="Headline line"] > div { color: var(--lt-q) !important; text-shadow: none !important; }
+
+  /* Products: every product on a soft grey tile, no outline */
+  .layer.lt .frpt { background: linear-gradient(160deg, #E9E9ED 0%, #E1E1E6 100%); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .layer.lt #sec-products .frpt .pl { color: #2C2C32 !important; } .layer.lt #sec-products .frpt[data-pk="shp2"]::after { color: #2C2C32 !important; }
+  .layer.lt .frpt img.cp { filter: drop-shadow(0 6px 12px rgba(18,20,28,.28)); }
+  /* (Keypad and Vivint App have their names drawn white into the picture: real words instead) */
+  html:not(.med):not(.phone) .layer.lt .frpt:is([data-pk="keypad"], [data-pk="app"]) .pl { display: block; bottom: auto; top: 4.4%; }
+  html:not(.med):not(.phone) .layer.lt .frpt:is([data-pk="keypad"], [data-pk="app"]) img.pk { clip-path: inset(12% 0 0 0); }
+
+  /* US salaries: a white card; the chart's three colours one step darker, so each reads on white */
+  .layer.lt [data-name="Income chart"]:not(#_) { background: #fff !important; box-shadow: 0 14px 44px rgba(18,20,28,.1) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .layer.lt #sec-us-annual-salaries [data-name="Chart legend"] > span { color: var(--lt-ink) !important; }
+  .layer.lt #sec-us-annual-salaries [data-name="Chart legend"] > span > span { box-shadow: none !important; background: #869D00 !important; }
+  .layer.lt #sec-us-annual-salaries [data-name="Chart legend"] > span:nth-child(2) > span { background: #85888F !important; } .layer.lt #sec-us-annual-salaries [data-name="Chart legend"] > span:nth-child(3) > span { background: #009B73 !important; }
+  .layer.lt #sec-us-annual-salaries > .pcont > [data-name="Income source"] { color: var(--lt-q) !important; text-shadow: none !important; }
+  .layer.lt [data-name="Income chart"]:not(#_) > div:not([data-name]) { color: var(--lt-q) !important; }
+  .layer.lt [data-name="Income chart"]:not(#_) > div[style*="background"] { background: rgba(18,18,20,.1) !important; }
+  .layer.lt [data-name="Income chart"]:not(#_) > div:is([style*="color: #05E5AF"], [style*="color: rgb(5, 229, 175)"]) { color: var(--lt-g) !important; }
+  .layer.lt [data-name="Income chart"]:not(#_) > button > span { box-shadow: none !important; }
+  .layer.lt [data-name="Income chart"]:not(#_) > button > span:nth-child(1) { background: #A5B93E !important; } .layer.lt [data-name="Income chart"]:not(#_) > button > span:nth-child(2) { background: #A6A9B1 !important; } .layer.lt [data-name="Income chart"]:not(#_) > button > span:nth-child(3) { background: #7CCDB6 !important; }
+  .layer.lt [data-name="Income chart"]:not(#_) > button > span:nth-child(1):is([style*="DFFF1A"], [style*="rgb(223, 255, 26)"]) { background: #869D00 !important; } .layer.lt [data-name="Income chart"]:not(#_) > button > span:nth-child(2):is([style*="#ffffff"], [style*="rgb(255, 255, 255)"]) { background: #6E717A !important; } .layer.lt [data-name="Income chart"]:not(#_) > button > span:nth-child(3)[style*="gradient"] { background: #007F5E !important; }
+  .layer.lt [data-name="Income chart"]:not(#_) :is(.icxh, [data-name="Income list"] > div) > span { color: var(--lt-q) !important; } .layer.lt [data-name="Income chart"]:not(#_) :is(.icxh, [data-name="Income list"] > div) > span:first-child { color: var(--lt-g) !important; }
+  .layer.lt [data-name="Income chart"]:not(#_) [data-name="Income list"] > div[style*="background"] { background: rgba(18,18,20,.14) !important; }
+  .layer.lt [data-name="Income chart"]:not(#_) [data-name="Income rows"] button, .layer.lt [data-name="Income chart"]:not(#_) [data-name="Income rows"] button > span { color: var(--lt-ink) !important; } .layer.lt [data-name="Income chart"]:not(#_) [data-name="Income rows"] button > span:first-child { color: var(--lt-q) !important; }
+  .layer.lt [data-name="Income chart"]:not(#_) [data-name="Income rows"] button:is([style*="5,229,175"], [style*="5, 229, 175"]) { background: #D3F3E9 !important; } .layer.lt [data-name="Income chart"]:not(#_) [data-name="Income rows"] button > span:is([style*="05E5AF"], [style*="5, 229, 175"]) { color: var(--lt-g) !important; }
+  @media (prefers-reduced-motion: reduce) { html.ltw .pbsec::after, html.ltw .layer.pinon section[id^="sec-"] > :is(.pcont, .favpin) { transition-duration: .2s; } }
+</style>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -3684,7 +3786,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       // laid out again now that it has settled (the side list centres once it can be measured), then everything the page sets up on
       // arrival (backgrounds, copy reveal, pinned header band, side-rail scrubber, down arrow), all before it is seen
       try { hdrRoom(layer); } catch (e) {} try { homeRight(layer); } catch (e) {} try { fitNavTrack(layer); } catch (e) {}
-      prepScreen(layer, true);
+      prepScreen(layer, true); ltPage();
       await pinPics(layer);   // (the pinned photo copy gets its picture in prepScreen: decoded before the page shows, never black then popping in)
       setHash(restore ? (currentAid() || aid) : aid);
       try { if (window.__hdrRow) window.__hdrRow(); } catch (e) {}   // header links on their line before the page shows (not on the next 1.5 s check)
@@ -6065,6 +6167,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     cl.querySelectorAll('img[data-ppl]').forEach(im => { try { fitPpl(im); } catch (e) {} });   // (Opportunity's people-centred crop set now, not when the photo loads: it jumped into place on screen)
     return slot;
   }
+  // Light look (frLight in the head): a page turns light while the section on screen is on the ready list, together with its background's
+  // crossfade; the menu, wordmark and iPhone header follow the page that is on screen
+  function ltSet(layer, sec) { const T = window.__frLt; if (!T) return; layer.__ltSec = sec; const on = !!(sec && T.want() && T.ready(sec.id)); if (layer.classList.contains('lt') !== on) layer.classList.toggle('lt', on); ltPage(); }
+  function ltPage() { if (current && current.layer && window.__frLt) window.__frLt.page(current.layer.classList.contains('lt')); }
+  if (window.__frLt) window.__frLt.on = () => { document.querySelectorAll('.layer').forEach(l => { if (l.__ltSec) ltSet(l, l.__ltSec); }); ltPage(); };
   function setupPin(layer) {
     if (layer.__pin || SAFE) return; const sc = scrollerOf(layer); if (!sc || !sc.parentElement) return;
     const secs = () => [...sc.querySelectorAll('section[id^="sec-"]')].filter(x => x.parentElement === (sc.__in || sc) && x.offsetHeight > 0);
@@ -6088,10 +6195,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (sec && !sc.__scrub) { try { navSec(layer, sec); } catch (e) {} }
       const L = secs(), i = L.indexOf(sec), nx = i >= 0 ? L[i + 1] : null; const nslot = nx ? pinSlot(P, nx) : null; P.next = nslot || null;
       if (nx && nslot === undefined && nx.__frag) [...nx.__frag.querySelectorAll('[data-name^="Background (stays"] img')].slice(0, 3).forEach(im => { const u = im.dataset.vsrc || im.getAttribute('src'); if (u && u !== BLANK) { const q = new Image(); q.decoding = 'async'; q.src = u; } });   // (next section still parked: warm its photo)
-      if (x === P.cur) { imgs(P.next, true); return true; }
+      if (x === P.cur) { imgs(P.next, true); ltSet(layer, sec); return true; }
       const prev = P.cur; P.cur = x; const tok = ++P.seq;
       if (x) imgs(x, true);
-      const go = () => { if (tok !== P.seq || !layer.isConnected) return;
+      const go = () => { if (tok !== P.seq || !layer.isConnected) return; ltSet(layer, sec);
         if (x) { x.style.zIndex = String(tok); x.classList.toggle('now', !!instant); x.classList.remove('was'); x.classList.add('on'); bgvPlay(x); }
         if (prev) { prev.classList.remove('on', 'now'); if (x && !instant) prev.classList.add('was'); bgvStop(prev, !x || instant); }
         clearTimeout(P.ft); P.ft = setTimeout(() => { P.box.querySelectorAll('.pbsec.was').forEach(w => { if (w !== P.cur) w.classList.remove('was'); }); imgs(P.next, true); trim(); }, instant ? 0 : 1250);
