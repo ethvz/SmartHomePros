@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "65d2db01b3a9",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "1 change done, not published",
+   "s": "Fast Recruit Products on iPhone: no more skinny tiles, the Smart Hub has its name."
+  },
+  {
+   "k": "c3de1a94c170",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "1 change added to Not published",
+   "s": "Fast Recruit Products on iPhone: no more skinny tiles, the Smart Hub has its name."
+  },
+  {
    "k": "04f6e47e1e1e",
    "d": "2026-12-29",
    "p": "package",
@@ -475,13 +489,6 @@
    "s": "Desktop: Contacts as a list with the open team beside it, right-click menus, large-monitor Dashboard; Desktop side bar: picking something never moves its buttons (page lists open beside it, recents keep their places); Desktop: menus over other content are frosted glass; page previews are only the screen with the name over a fade."
   },
   {
-   "k": "c743d08dea49",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "3 changes added to Not published",
-   "s": "Desktop: Contacts as a list with the open team beside it, right-click menus, large-monitor Dashboard; Desktop side bar: picking something never moves its buttons (page lists open beside it, recents keep their places); Desktop: menus over other content are frosted glass; page previews are only the screen with the name over a fade."
-  },
-  {
    "k": "67cf4f33d0a2",
    "d": "2026-12-28",
    "p": "changes",
@@ -661,6 +668,7 @@
    "d44b8b98": "Works With: Smart Actions is the last pill on the products without Highlights",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
    "001e4197": "Fast Pitch home on iPhone: no more skinny tiles",
+   "35639dcc": "Fast Recruit Products on iPhone: no more skinny tiles, the Smart Hub has its name",
    "490": "Fast Pitch section menu: even spacing and new icons (preview)"
   },
   "waiting": {
@@ -674,6 +682,7 @@
    "d44b8b98": "Works With: Smart Actions is the last pill on the products without Highlights",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
    "001e4197": "Fast Pitch home on iPhone: no more skinny tiles",
+   "35639dcc": "Fast Recruit Products on iPhone: no more skinny tiles, the Smart Hub has its name",
    "154": "Screenshot tool: side bar on/off, Duo, layout check",
    "266": "Design system: DESIGN.md",
    "296": "Side bar: half of the next button peeks out when the app list scrolls",
