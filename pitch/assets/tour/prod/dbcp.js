@@ -161,9 +161,13 @@ export default H => {
   for (const x of [-6.2, 6.2]) { add(g, tube(.95, ZF - 1.5, ZF, voidM), x, 20.1, 0); add(g, disc(0, .95, voidM), x, 20.1, ZF - 1.5); }
 
   /* ---------- wordmark (flush print) ---------- */
-  { const L0 = H.DEC.logo.image, p = pp(34, 8.5, (x, P) => { const [x0, y0] = P(-17, 4.25), [x1, y1] = P(17, -4.25), k = (x1 - x0) / 34, t = document.createElement('canvas'); t.width = x.canvas.width; t.height = x.canvas.height; const c = t.getContext('2d');
+  { let at = null; const tex = H.DEC.logo, p = pp(34, 8.5, (x, P) => { at = [x, P]; }), ok = () => tex.image && tex.image.width > 0 && (tex.image.complete ?? true);
+    const print = () => { const L0 = tex.image, [x, P] = at, [x0, y0] = P(-17, 4.25), [x1, y1] = P(17, -4.25), k = (x1 - x0) / 34, t = document.createElement('canvas'); t.width = x.canvas.width; t.height = x.canvas.height; const c = t.getContext('2d');
       for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * PI; c.drawImage(L0, x0 + Math.cos(a) * .075 * k, y0 + Math.sin(a) * .075 * k, x1 - x0, y1 - y0); }   // the printed mark is a heavier cut than the flat logo
-      c.globalCompositeOperation = 'source-in'; c.fillStyle = '#dcdcdc'; c.fillRect(0, 0, t.width, t.height); x.drawImage(t, 0, 0); }); add(g, p, 0, -19.5, ZF + .01); }
+      c.globalCompositeOperation = 'source-in'; c.fillStyle = '#dcdcdc'; c.fillRect(0, 0, t.width, t.height); x.drawImage(t, 0, 0); p.material.map.needsUpdate = true; };
+    // the logo picture may still be loading (a slow device, two homes open): print it when it arrives. Drawing it early threw, and the whole doorbell fell back to the old model
+    if (ok()) print(); else { const iv = setInterval(() => { if (ok()) { clearInterval(iv); print(); } }, 80); setTimeout(() => clearInterval(iv), 60000); }
+    add(g, p, 0, -19.5, ZF + .01); }
 
   /* ---------- light ring (flush) + recessed doorbell button ---------- */
   const B = add(g, G(), 0, BY, ZF);

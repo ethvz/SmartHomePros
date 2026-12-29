@@ -749,6 +749,54 @@ def the_3d_home_survives_a_failed_plan_read(page):
 
 
 @guard('ipad')
+def the_3d_home_never_shows_an_old_product(page):
+    """2026-12-29 (Ethan: "the new doorbell camera reverted back to an old version"): when pictures loaded slowly the Doorbell drew its logo
+    before the picture was there, threw, and the old simple model silently took its place. With every picture 4 s late, no product may fall back."""
+    page.add_init_script("""(() => { if (!/assets\\/tour\\//.test(location.pathname)) return; const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'); window.__late = 0;
+      Object.defineProperty(HTMLImageElement.prototype, 'src', { get() { return d.get.call(this); }, set(v) { if (/^blob:/.test(v)) { __late++; setTimeout(() => d.set.call(this, v), 4000); } else d.set.call(this, v); } }); })()""")
+    warn = []; page.on('console', lambda m: warn.append(m.text[:160]) if m.text.startswith('prod/') else None)
+    pitch(page, '3d', 9000)
+    st = None
+    for _ in range(25):
+        st = page.evaluate("""() => { const f = document.querySelector('#tour3d>iframe'); try { const w = f.contentWindow; return { up: !!w.__tour, late: w.__late, bad: w.__prodBad || [] }; } catch(e) { return null; } }""")
+        if warn or (st and (st['up'] or st['bad'])): break
+        page.wait_for_timeout(1000)
+    if warn or (st and st['bad']): return 'a product fell back to its old model: ' + (warn[0] if warn else ', '.join(st['bad']))
+    if not st or not st['up']: return 'the 3D Home did not open with slow pictures'
+    if not st['late']: return 'the test did not slow any picture down (it checks nothing)'
+    return None
+
+
+@guard('ipad')
+def two_open_3d_homes_are_not_a_crash(page):
+    """2026-12-29 (Ethan: the Indoor Camera lost its reflections): a second 3D Home in another tab took the first one for a crash and showed the
+    plainer house for 30 days. A second open home must leave the full look on; a home that really died (its mark is left, its page is gone) must not."""
+    pitch(page, '3d', 6000)
+    q = "() => { const f = document.querySelector('#tour3d>iframe'); try { return !!f.contentWindow.__tour; } catch(e) { return false; } }"
+    def up(p):
+        for _ in range(25):
+            if p.evaluate(q): return True
+            p.wait_for_timeout(1000)
+        return False
+    if not up(page): return 'the first 3D Home did not open'
+    if not page.evaluate("localStorage.getItem('fpTourOpen')"): return 'an open 3D Home leaves no mark, so a crash would go unnoticed'
+    two = page.context.new_page(); two.set_viewport_size(page.viewport_size)
+    pitch(two, '3d', 6000)
+    if not up(two): return 'the second 3D Home did not open'
+    if page.evaluate("localStorage.getItem('fpTourLite')"): return 'a second open 3D Home was taken for a crash (plainer look for a month)'
+    page.goto('about:blank'); page.wait_for_timeout(500)
+    if not two.evaluate("localStorage.getItem('fpTourOpen')"): return 'closing one 3D Home wiped the mark of the other'
+    two.evaluate("localStorage.setItem('fpTourOpen', JSON.stringify({gone: Date.now()}))")
+    pitch(page, '3d', 6000); lite = None
+    for _ in range(15):
+        lite = page.evaluate("localStorage.getItem('fpTourLite')")
+        if lite: break
+        page.wait_for_timeout(1000)
+    two.close()
+    return None if lite else 'a 3D Home that died on screen no longer brings the lighter house'
+
+
+@guard('ipad')
 def offline_helper_without_a_worker_is_no_crash(page):
     """2026-12-10 (crash report #36): a service worker registration with no worker in it made nav/shpnav.js throw
     "null is not an object (evaluating 'w.addEventListener')". It must fail quietly instead."""

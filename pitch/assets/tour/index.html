@@ -814,10 +814,20 @@ const SS = (k, v) => { try{ if(v === undefined) return sessionStorage.getItem(k)
 /* (crash report #17) iOS closed the app with the house on screen (out of memory): this device opens the lighter house for a month.
    'fpTourOpen' is set only while the house is on screen and cleared when it is paused, hidden or left. */
 const LS = (k, v) => { try{ if(v === undefined) return localStorage.getItem(k); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){ return null; } };
-if(+LS('fpTourOpen') > 0){ LS('fpTourLite', String(Date.now())); LS('fpTourOpen', null); }
-{ const mark = () => LS('fpTourOpen', !document.hidden && !window.__paused ? String(Date.now()) : null);
-  mark(); document.addEventListener('visibilitychange', mark); addEventListener('pagehide', () => LS('fpTourOpen', null));
-  addEventListener('message', e => { const d = e.data; if(d && (d.fpTourCtl === 'pause' || d.fpTourCtl === 'resume')) LS('fpTourOpen', d.fpTourCtl === 'resume' && !document.hidden ? String(Date.now()) : null); }); }
+/* Each open home keeps its own mark and holds a browser lock of the same name for as long as its page lives, so a second tab or window (or the
+   Design Hub's side by side) is not taken for a crash (Ethan 2026-12-29: the cameras lost their gloss). A mark whose lock is gone = that page died. */
+{ const K = 'fpTourOpen', ID = Date.now().toString(36) + Math.random().toString(36).slice(2, 8), LK = navigator.locks;
+  const read = () => { const v = LS(K); if(!v) return {}; try { const m = JSON.parse(v); return m && typeof m === 'object' ? m : +m > 0 ? { old: +m } : {}; } catch(e){ return {}; } };
+  const put = m => LS(K, Object.keys(m).length ? JSON.stringify(m) : null);
+  const was = Object.keys(read());
+  if(was.length){ let live = [];
+    try { if(LK) live = await Promise.race([LK.query().then(q => q.held.map(l => l.name)), new Promise(r => setTimeout(() => r([]), 1500))]); } catch(e){}
+    const dead = was.filter(id => !live.includes(K + ':' + id));
+    if(dead.length){ LS('fpTourLite', String(Date.now())); const m = read(); dead.forEach(id => delete m[id]); put(m); } }
+  try { if(LK) LK.request(K + ':' + ID, () => new Promise(() => {})).catch(() => {}); } catch(e){}
+  const set = on => { const m = read(); if(on) m[ID] = Date.now(); else delete m[ID]; put(m); }, mark = () => set(!document.hidden && !window.__paused);
+  mark(); document.addEventListener('visibilitychange', mark); addEventListener('pagehide', () => set(false));
+  addEventListener('message', e => { const d = e.data; if(d && (d.fpTourCtl === 'pause' || d.fpTourCtl === 'resume')) set(d.fpTourCtl === 'resume' && !document.hidden); }); }
 const LITE = SS('tourLite') === '1' || Date.now() - (+LS('fpTourLite') || 0) < 30*864e5, TOUCH = navigator.maxTouchPoints > 1;
 /* After 3 losses this session, stop reloading (an endless reload loop was seen on iPad) and offer one manual retry instead. */
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if(window.__freed) return;   /* (given up on purpose as Fast Pitch leaves: not a loss) */
@@ -2097,7 +2107,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 116;
+const TOURV = 117;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
@@ -2105,11 +2115,16 @@ H.models = MODELS;                                     // so a product can build
 { const keys = ['ocp','ocspot','dbcp','icp','lock','garage','therm','plug','keypad','motion','glass','window','water','smokeco','fire','pendant','fob','chime','ysign'];
   const bust = /[?&]studio=/.test(location.search) ? Date.now() : TOURV;
   const studioK = new URLSearchParams(location.search).get('studio');
+  /* a product that cannot load or build must never pass unnoticed as its old simple model (Ethan 2026-12-29: an old doorbell in the new home):
+     while the home is still loading, start over once per session; if it fails again, the old model stands in and a crash report says which one */
+  const prodBad = (k, e) => { console.warn('prod/'+k, e); (window.__prodBad = window.__prodBad || []).push(k); if(studioK) return;
+    if(!window.__tour && SS('tourProd') !== '1'){ SS('tourProd', '1'); if(SS('tourProd') === '1'){ location.reload(); return new Promise(() => {}); } }   // (never settles: nothing more is built in a page about to go)
+    try { window.top.SHPFeedback.crash('3D Home: ' + k + ' shows its old model (' + String(e && e.message || e).slice(0, 140) + ')', 'prod/' + k + '.js'); } catch(_){} };
   /* a dropped connection would leave a product on its old model: retry a failed file (a new URL each time, since a failed import is cached) */
   const load = (k, n = 0) => import('./prod/' + k + '.js?v=' + bust + (n ? '&r=' + n : '')).catch(e => n < 4 ? new Promise(r => setTimeout(r, 300 * (n + 1))).then(() => load(k, n + 1)) : Promise.reject(e));
   /* product labels are drawn in Vivint Sans on canvases: have every weight ready first (at most 2.5s, then draw anyway) */
   if(document.fonts) await Promise.race([Promise.all(['300','400','500','700'].map(w => document.fonts.load(w + ' 40px "Vivint Sans"'))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
-  await Promise.all(keys.map(k => load(k).then(m => { const old = MODELS[k]; MODELS[k] = () => { try { return m.default(H); } catch(e){ console.warn('prod/'+k, e); if(/[?&]studio=/.test(location.search)) throw e; return old(); } }; }).catch(e => { console.warn('prod/'+k, e); if(k === studioK) throw e; }))); }   // studio never shows a stale model
+  await Promise.all(keys.map(k => load(k).then(m => { const old = MODELS[k]; MODELS[k] = () => { try { return m.default(H); } catch(e){ prodBad(k, e); if(/[?&]studio=/.test(location.search)) throw e; return old(); } }; }).catch(e => { const w = prodBad(k, e); if(k === studioK) throw e; return w; }))); }   // studio never shows a stale model
 /* soft fill light that follows the camera to the focused product, like a photographer's key light */
 /* studio rig for close-ups: a soft key (upper left of the camera), a fill (right), and a rim from behind and above that traces
    the product's edge. The house is baked (unlit materials), so these light only the products. */
