@@ -8048,6 +8048,8 @@ html.pp #p-monitoring .ppg[data-k=mon_hero]>.ppc.tx{left:var(--ppLx)!important}
 <link rel="stylesheet" href="ipp/shell.css?v=5"><script src="ipp/shell.js?v=6" defer></script>
 <link rel="stylesheet" href="ipp/brand.css?v=7"><script src="ipp/brand.js?v=2" defer></script>
 <link rel="stylesheet" href="ipp/prodA.css?v=6"><script src="ipp/prodA.js?v=4" defer></script>
+<link rel="stylesheet" href="ipp/brand.css?v=6"><script src="ipp/brand.js?v=2" defer></script>
+<link rel="stylesheet" href="ipp/prodA.css?v=7"><script src="ipp/prodA.js?v=4" defer></script>
 <link rel="stylesheet" href="ipp/prodB.css?v=11"><script src="ipp/prodB.js?v=4" defer></script>
 <link rel="stylesheet" href="ipp/protect.css?v=4"><script src="ipp/protect.js?v=2" defer></script>
 <link rel="stylesheet" href="ipp/sales.css?v=7"><script src="ipp/sales.js?v=2" defer></script>
@@ -8453,6 +8455,8 @@ html .lpage>#pEb.on{opacity:1}
 #p-hub #pEb,#p-prod:has(.lhero img[src*="chime3"]) #pEb,#p-therm .lhero .lh-txt .eb,#p-install .lh-txt .eb{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 14px rgba(0,0,0,.5)}
 /* Yard Sign (green on green grass): white too, at every size (nightly design sweep 2026-12-29) */
 #screen:has(#p-sign.on) #gTitle span{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 14px rgba(0,0,0,.5)}
+/* sideways iPhone shows the name in the header row (#gTitle): white there too (nightly design sweep 2026-12-29) */
+#stage.phl #screen:has(#p-prod.on .lhero img[src*="chime3"]) #gTitle span{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 14px rgba(0,0,0,.5)}
 html:not(.pp):not(.ipp) #stage:not(.phl) #hbScroll>[data-t=hero]::before{content:"";position:absolute;left:calc(-1*var(--gx,0px));width:var(--W,1376px);top:0;height:280px;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.44) 0,rgba(0,0,0,.3) 40%,rgba(0,0,0,0))}
 html:is(.pp,.ipp) #screen:has(#p-monitoring.on) #gTitle span{opacity:0}   /* (its photo is bright there, and the page has its own label by the headline) */
 </style>

@@ -4799,6 +4799,16 @@ def yard_sign_post_reaches_the_ground_and_its_name_reads(page):
       if (a.content === 'none' || !(parseFloat(a.width) > 10)) return 'the post stops above the bottom of the screen'; if (parseFloat(a.bottom) > 1) return 'the post ends ' + a.bottom + ' above the bottom';
       const top = parseFloat(a.top), end = i.offsetTop + i.offsetWidth * 1735 / 995, mid = parseFloat(a.left) + parseFloat(a.width) / 2, want = i.offsetLeft + i.offsetWidth * 499.5 / 995;
       return top > end ? 'a gap in the post' : Math.abs(mid - want) > 2 ? 'the post is bent (' + mid + ', ' + want + ')' : null; }""")
+@guard('ipad-portrait iphone-landscape')
+def chime_top_row_reads_on_the_cream_wall(page):
+    """Fast Pitch Chime Extender: Tiles | 3D Home | PreView could not be read on the cream wall (upright iPad), nor the green page name (sideways iPhone) (nightly design sweep 2026-12-29)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=chime', timeout=60000); page.wait_for_timeout(4500)
+    if page.viewport_size['height'] < 500:
+        c = page.evaluate("() => { const t = [...document.querySelectorAll('#gTitle span')].pop(); return t && getComputedStyle(t).color; }")
+        return None if c == 'rgb(255, 255, 255)' else f'the page name is {c}'
+    bg = page.evaluate("() => getComputedStyle(document.querySelector('#prScroll .lhero .lh-scrim')).backgroundImage")
+    a = re.search(r'linear-gradient\((?:180deg, )?rgba\(0, 0, 0, ([.\d]+)\) 0', bg)
+    if not a or float(a.group(1)) < .7: return f'the shade behind the top row is too light ({bg[:70]})'
 
 
 @guard('iphone-landscape')
