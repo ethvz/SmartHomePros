@@ -103,9 +103,17 @@ export default H => { const { THREE, G, add, rslab, rr4, DEC } = H;
   const W = 29.8, HT = 53, D = 11;
   const B = G(); B.scale.setScalar(.001); B.position.set(0, -drop - HT / 2 * .001, .004); g.add(B);   // body: back centre origin, mm
 
+  /* the logo with heavier strokes: the artwork stamped in a small circle (r = extra stroke, as a fraction of its width) */
+  const fat = (img, r) => { const c = document.createElement('canvas'), w = 1200, h = Math.round(w * img.height / img.width), p = Math.ceil(r * w); c.width = w; c.height = h; const x = c.getContext('2d');
+    for (let i = 0; i < 16; i++) { const a = i / 8 * Math.PI, q = i % 2 ? p : p / 2; x.drawImage(img, p + q * Math.cos(a), p + q * Math.sin(a), w - 2 * p, h - 2 * p); } x.drawImage(img, p, p, w - 2 * p, h - 2 * p); return c; };
+  /* outline with full, slowly blending corners (superellipse): [rx, ry] for the top and the bottom pair */
+  const sq = (w, h, [ax, ay], [bx, by], p = 2.4) => { const o = [], q = (cx, cy, rx, ry, a0) => { for (let i = 0; i <= 24; i++) { const a = a0 + i / 24 * Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
+      o.push(new THREE.Vector2(cx + Math.sign(c) * rx * Math.pow(Math.abs(c), 2 / p), cy + Math.sign(s) * ry * Math.pow(Math.abs(s), 2 / p))); } };
+    q(w / 2 - ax, h / 2 - ay, ax, ay, 0); q(-w / 2 + ax, h / 2 - ay, ax, ay, Math.PI / 2); q(-w / 2 + bx, -h / 2 + by, bx, by, Math.PI); q(w / 2 - bx, -h / 2 + by, bx, by, Math.PI * 1.5); return new THREE.Shape(o); };
+
   /* 1-3. shell: white body, grey cap above y = +10 (flush hairline), back-cover hairline at z = 2.5 */
-  const body = new THREE.MeshPhysicalMaterial({ color: 0xf4f4f2, roughness: .5, clearcoat: .06, clearcoatRoughness: .6 });
-  const shell = lineMat(body, [{ ax: 'y', at: 9.5, B: 0xadadac, rB: .55, w: .35, col: 0x5a5a58, k: 1 }, { ax: 'y', at: 9.15, w: .35, col: 0xffffff, k: .6 }, { ax: 'z', at: 2.5, w: .25, col: 0x8a8a88, k: .75 }]);
+  const body = new THREE.MeshPhysicalMaterial({ color: 0xfcfcfb, roughness: .5, clearcoat: .06, clearcoatRoughness: .6 });
+  const shell = lineMat(body, [{ ax: 'y', at: 9.5, B: 0xa6a6a5, rB: .55, w: .3, col: 0x8d8d8b, k: 1 }, { ax: 'y', at: 9.15, w: .35, col: 0xffffff, k: .6 }, { ax: 'z', at: 2.5, w: .25, col: 0x8a8a88, k: .75 }]);
   const outerProf = (x, y, nx, ny) => { const u = sm(12, 27, y), rb = 2.5 + 1.6 * u, rf = 4, st = 8, out = [];
     const T = []; for (let i = 0; i <= st; i++) T.push(i / st); T.splice(1, 0, .03); T.splice(T.length - 1, 0, .97, .985, .995);
     for (const u of T) { const t = u * Math.PI / 2, d = rb * (1 - Math.sin(t)); out.push([x + nx * d, y + ny * d, rb * (1 - Math.cos(t))]); }
@@ -114,7 +122,7 @@ export default H => { const { THREE, G, add, rslab, rr4, DEC } = H;
   // 4. dish (pocket): cone from the button gap (r 6.25, 2 mm down) up to an 18 mm rim with a 1 mm fillet onto the face
   const dishP = [[-2.8, D - 4.1], [-2.8, D - 3.5], [-1.9, D - 2.45], [-1.0, D - 1.25], [-.3, D - .4], [-.08, D - .15], [.15, D - .03], [.4, D]];   // crisp ~53-degree cone, 3.5 mm deep, 0.4 mm rim fillet
   const loops = [
-    { type: 'outer', pts: pts(rr4(W, HT, [12, 12, 10, 10]), 260), prof: outerProf },
+    { type: 'outer', pts: pts(sq(W, HT, [13, 15], [12.5, 13]), 260), prof: outerProf },
     { type: 'pocket', pts: circ(0, -6.5, 9, 140), prof: uni(dishP), col: (k, K, v) => (.55 + .45 * sm(D - 3.5, D - .1, v[2])) * (1 - .45 * sm(-2, 8, v[1] + 6.5 - .5 * v[0]) * (1 - sm(D - .3, D, v[2]))) },
     { type: 'hole', pts: circ(0, 17.6, 3.0, 72), prof: uni(rrP(D, 1.0, 1.0, 9)) }];
   shell.vertexColors = true; add(B, solid(loops, shell, true));
@@ -131,8 +139,8 @@ export default H => { const { THREE, G, add, rslab, rr4, DEC } = H;
 
   /* 7. debossed "vivint" on the cap (tone on tone) */
   const logo = plane(30, 10, 40, () => {});
-  logo.material.roughness = .55; add(B, logo, 0, 11.4, D + .02);
-  whenImg(DEC.logo, img => { const x = logo.material.map.image.getContext('2d'); x.clearRect(0, 0, 1200, 400); deboss(x, img, 600, 200, 20.5 * 40, 4,
+  logo.material.roughness = .55; add(B, logo, 0, 11.8, D + .02);
+  whenImg(DEC.logo, img => { const x = logo.material.map.image.getContext('2d'); x.clearRect(0, 0, 1200, 400); deboss(x, fat(img, .005), 600, 200, 20.5 * 40, 4,
     'rgba(30,30,30,.85)', 'rgba(255,255,255,.75)', 'rgba(0,0,0,.06)'); logo.material.map.needsUpdate = true; });
 
   if ((/[?&](bare|studio)=/.test(location.search) && !/[?&]full/.test(location.search))) return g;   // product-photo studio views: the pendant alone

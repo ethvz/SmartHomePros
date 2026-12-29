@@ -103,7 +103,7 @@ export default H => {
     const k = add(ex, chamKey(KW, KH, KR, mm(1.0), mm(.5), mm(.35), mm(.15), splitMat(rimM, keyM, 'z', mm(1.33), 1e-6, 0xa6a7a7)), x, y, PF);   // own material per key so each can light up
     k.name = 'key' + digit; parts.keys.push(k);
     add(ex, conform(printPlane(mm(6), mm(7), (cx, P) => { cx.fillStyle = '#141414'; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic';
-      cx.font = "700 59px " + FONT; cx.fillText(digit, ...P(0, mm(-2.1))); }), (px, py) => k.userData.zf(inset(px, py, KW, KH, KR))), x, y, PF);
+      cx.font = "600 61px " + FONT; cx.fillText(digit, ...P(0, mm(-2.1))); }), (px, py) => k.userData.zf(inset(px, py, KW, KH, KR))), x, y, PF);
   }
 
   // deadbolt rose: concave foot fillet, bell shoulder, flat front disc, groove, SmartKey plug
@@ -126,13 +126,13 @@ export default H => {
   // SmartKey keyway printed into the plug face
   const kw = add(ex, printPlane(mm(16), mm(16), (x, P) => { x.fillStyle = '#000'; x.strokeStyle = '#000'; x.lineWidth = 3;
     const R = (cx, cy, w, h, r) => { const [px, py] = P(mm(cx), mm(cy)); x.beginPath(); x.roundRect(px - w * 5, py - h * 5, w * 10, h * 10, r * 10); };
-    R(0, -2.8, 1.3, 11.6, .3); x.fill();                                   // vertical slot
+    R(0, -3.3, 1.5, 10.8, .3); x.fill();                                   // vertical slot
     R(0, 4.2, 2.4, 2.4, .25); x.stroke();                                // little square at the top
-    { const [px, py] = P(0, mm(-2.6)); x.beginPath(); x.arc(px, py, 27, 0, Math.PI * 2); x.fill(); }   // round hole
+    { const [px, py] = P(0, mm(-2.6)); x.beginPath(); x.arc(px, py, 34, 0, Math.PI * 2); x.fill(); }   // round hole
     R(.9, -6.6, 1.5, 1.4, .2); x.fill();                                // jog at the bottom of the slot
     R(-4.5, -3.0, .9, 2.4, .45); x.fill();                               // SmartKey re-key tool hole
-    { const [px, py] = P(0, mm(-2.6)); x.fillStyle = '#3c3c3c'; x.beginPath();   // the pin: a grey crescent on the right inside the solid black hole
-      x.arc(px, py, 26, -Math.PI / 3, Math.PI / 3); x.arc(px + 4, py, 18, Math.PI / 3, -Math.PI / 3, true); x.closePath(); x.fill(); }
+    { const [px, py] = P(0, mm(-2.6)); x.fillStyle = '#6a6a6a'; x.beginPath();   // the pin: a grey crescent on the right inside the solid black hole
+      x.arc(px, py, 33, -Math.PI / 3, Math.PI / 3); x.arc(px + 5, py, 22, Math.PI / 3, -Math.PI / 3, true); x.closePath(); x.fill(); }
     x.strokeStyle = '#2a2a2a'; x.lineWidth = 1; R(0, 1.6, 1.3, 2.8, .2); x.stroke(); R(0, -7.6, 1.3, 1.6, .2); x.stroke();
     x.strokeStyle = '#5a5a5a'; x.lineWidth = 2.2; R(0, 4.2, 2.4, 2.4, .25); x.stroke(); }),
     0, ROSE_Y, mm(31.78));
@@ -142,7 +142,7 @@ export default H => {
   // built facing +z with the turn rose at the origin, then turned 180 deg about y onto the interior door face
   const inn = add(g, G(), 0, ROSE_Y, ZI); inn.rotation.y = Math.PI;
   const CY = mm(42.5);                                                                                 // housing centre, 42.5 mm above the rose
-  add(inn, rslab(mm(69), mm(147), mm(21.7), mm(2.5), mm(.9), powder), 0, CY, mm(10.85));            // housing (its side rails show beside the cover)
+  add(inn, rslab(mm(69), mm(147), mm(21.7), mm(1.0), mm(.9), powder), 0, CY, mm(10.85));            // housing (its side rails show beside the cover)
   add(inn, rslab(mm(67.6), mm(145.6), mm(1.2), mm(2), mm(.3), rubber), 0, CY, mm(.4));              // dark back edge on the door
   // gloss battery cover, top part between the rails
   const covTop = mm(115.5), covBot = mm(39.6);
@@ -161,15 +161,15 @@ export default H => {
     geo.rotateX(Math.PI / 2); geo.translate(0, CH / 2 - b, 0); geo.computeVertexNormals();
     const cov = new THREE.Mesh(geo, glossM); cov.castShadow = cov.receiveShadow = true; add(inn, cov, 0, (covTop + covBot) / 2, CZ); }
   { const logo = printPlane(mm(30), mm(7), (x, P) => { x.fillStyle = '#f4f4f4'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.font = 'italic 800 64px "Vivint Sans", Helvetica, Arial, sans-serif'; x.save(); x.translate(...P(0, 0)); x.scale(1.05, 1); x.fillText('Kwikset', 0, 0); x.restore(); });
+      x.font = 'italic 900 66px "Vivint Sans", Helvetica, Arial, sans-serif'; x.save(); x.translate(...P(0, 0)); x.scale(1.05, 1); x.fillText('Kwikset', 0, 0); x.restore(); });
     logo.material.emissive = new THREE.Color(0xffffff); logo.material.emissiveIntensity = .35;   // printed white reads even on the dark door at night
     add(inn, conform(logo, px => crownX(px)), 0, mm(46.0), CZ + HZ); }
   for (const sx of [-1, 1]) add(inn, rslab(mm(5.0), mm(145.5), mm(.9), mm(.6), mm(.44), powder), sx * mm(31.6), CY, mm(21.6));   // side rails with bright eased edges
-  { const hl = new THREE.MeshStandardMaterial({ color: 0x3a3a3c, emissive: 0x6a6a6e, roughness: .3 });   // thin bright highlight lines on the rail edges
+  { const hl = new THREE.MeshStandardMaterial({ color: 0x3a3a3c, emissive: 0x161617, roughness: .4 });   // thin bright highlight lines on the rail edges
     for (const sx of [-1, 1]) for (const ex of [-2.25, 2.25]) add(inn, rbox(mm(.3), mm(144.5), mm(.3), mm(.12), hl), sx * mm(31.6) + mm(ex), CY, mm(21.98)); }
   // matte lower panel (a touch prouder than the cover), hairline seam under the cover
-  const panTop = mm(39.2), panBot = mm(-27.0), PZ = mm(24.2);
-  add(inn, rslab(mm(57.8), panTop - panBot, mm(3.4), mm(1.2), mm(.9), powder), 0, (panTop + panBot) / 2, PZ - mm(1.7));
+  const panTop = mm(39.2), panBot = mm(-30.7), PZ = mm(24.2);
+  add(inn, rslab(mm(60.6), panTop - panBot, mm(3.4), mm(1.2), mm(.9), powder), 0, (panTop + panBot) / 2, PZ - mm(1.7));
   // status LED (lit green, as in the 2025 render)
   const oval = (w, h, d, m) => { const e = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, d, 48), m); e.geometry.rotateX(Math.PI / 2); e.geometry.scale(w, h, 1); return e; };   // a small pale oval lens in a dark rim
   parts.interiorLed = add(inn, oval(mm(7.8), mm(2.7), mm(.6), ledOn), 0, mm(25.0), PZ - mm(.12));

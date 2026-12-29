@@ -22,7 +22,7 @@ export default H => {
     return { d: inside ? best : -best, bx, by }; };
 
   const PH = Y - 27.8, ZF = 24.6;                         // pinhole 27.8 mm below the top; face plane
-  const BS = 2, BT = .9;                                  // edge roll-off: 2 mm wide, 0.9 mm deep (elliptical)
+  const BS = 4.6, BT = 1.1;                                  // edge roll-off: 2 mm wide, 0.9 mm deep (elliptical)
   const ss = (a, b, t) => { t = Math.max(0, Math.min(1, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
     const hf = (x, y) => {                                  // height of the front surface (inside the outline)
     let z = ZF, drop = 0, dside = 1e9;
@@ -40,13 +40,12 @@ export default H => {
     // the light and is the photo's highlight line, and the strip keeps tipping back to the top edge.
     // inset masks depend on x only: the strip detail fades out over 5 mm, the rib ends over 1.2 mm, so nothing ends in a wall
     // (the rib's own ramp ends over ~1.2 mm; the level it leaves behind above the rib widens to the strip's 5 mm fade, so no wall runs up)
-    const t = y - (Y - 7.4), ax = Math.abs(x), m = ss(X - 4.4, X - 9.4, ax), mr = ss(X - 4.4, X - 5.6, ax), wr = mr + (m - mr) * ss(Y - 7.6, Y - 5.6, y);
+    const t = y - (Y - 7.4), ax = Math.abs(x), m = ss(X - 3.4, X - 8.4, ax), mr = ss(X - 3.4, X - 6.2, ax), wr = mr + (m - mr) * ss(Y - 7.6, Y - 5.6, y);
     let P = (-.7 * ss(Y - 9.7, Y - 7.4, y) + .25 * ss(Y - 7.4, Y - 3.8, y)) * wr;      // the ramp's set-back eases forward again above it (shallower strip)
     if (t > 0) P -= m * (t < 4.3 ? .18 * (t / 4.3) ** 2 : .18 + .06 * (t - 4.3));
     P -= m * .5 * ss(Y - 3.4 - .2, Y - 3.4 + .2, y);
     z += P + mr * .06 * ss(Y - 10.4, Y - 9.6, y) * (1 - ss(Y - 9.6, Y - 9.0, y));          // + the rib's foot lip
     // a fine concave crease 1.4 mm in from the outer edge of the side/bottom bands (photo: a dark hairline inside each band)
-    z -= .1 * Math.exp(-(((dside - 1.4) / .12) ** 2));
     z -= drop;
     return z; };
 

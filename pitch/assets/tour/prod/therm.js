@@ -55,7 +55,7 @@ export default H => {
   const cover = new THREE.MeshPhysicalMaterial({color:0xeceded, roughness:.62, sheen:.15, sheenRoughness:.85, sheenColor:0xffffff, clearcoat:.08, clearcoatRoughness:.35});
   const coverSide = cover.clone(); coverSide.color.set(0xffffff); coverSide.vertexColors = true;          // side band greyer than the face, blending over the roll
   const housing = new THREE.MeshPhysicalMaterial({color:0xd9d9d8, roughness:.56, clearcoat:.1, clearcoatRoughness:.5});
-  const groove = new THREE.MeshStandardMaterial({color:0x666666, roughness:.8});
+  const groove = new THREE.MeshStandardMaterial({color:0x8e8e8d, roughness:.8});
   const pocketM = housing.clone(); pocketM.side = THREE.DoubleSide;
   const hidden = new THREE.MeshBasicMaterial({visible:false});
 
@@ -72,9 +72,9 @@ export default H => {
   add(g, sweep(P, [[1, 14.2], [1, 15.9]], groove));
   add(g, sweep(P, [[1, 15.9], [.22, 15.9]], groove));
   /* ---- front cover z 15.9 -> 22.9, flush side wall, 3.5 mm soft front roll, flat face */
-  { const cS = new THREE.Color(0xd4d4d3), cF = new THREE.Color(0xeceded), tmp = new THREE.Color();
-    add(g, sweep(P, [[.22, 15.9], [.07, 15.97], [0, 16.15], ...arc(0, 19.4, 3.5, D, 12)], coverSide, null, (xx, yy, z) => { const f = Math.min(1, Math.max(0, (z - 19.4)/3.5)); tmp.copy(cS).lerp(cF, f*f); return [tmp.r, tmp.g, tmp.b]; })); }
-  add(g, cap(P, 3.5, D, cover, true));
+  { const cS = new THREE.Color(0xb3b3b2), cF = new THREE.Color(0xeceded), tmp = new THREE.Color();
+    add(g, sweep(P, [[.22, 15.9], [.07, 15.97], [0, 16.15], ...arc(0, D - 1.5, 1.5, D, 12)], coverSide, null, (xx, yy, z) => { const f = Math.min(1, Math.max(0, (z - D + 1.5)/1.5)); tmp.copy(cS).lerp(cF, f*f); return [tmp.r, tmp.g, tmp.b]; })); }
+  add(g, cap(P, 1.5, D, cover, true));
 
   /* ---- right-side button: pill 6 x 12 cap in a 7 x 13 hole with a 0.35 mm 45-degree chamfered lip, cap 0.3 mm below the wall, 0.25 mm dome */
   { const b = G(); b.rotation.y = Math.PI/2; add(g, b, W/2*k, 0, 7*k);
@@ -90,15 +90,15 @@ export default H => {
     add(b, band(pill(7.0, 13.0), -.35, pill(7.0, 13.0), -1.25, pocketM));                            // pocket wall, 0.9 deep
     const fg = new THREE.ShapeGeometry(pill(7.0, 13.0), 32); fg.scale(k,k,k); add(b, new THREE.Mesh(fg, new THREE.MeshStandardMaterial({color:0x9a9a98, roughness:.7})), 0, 0, -1.25*k);
     const cb = .45, cg = new THREE.ExtrudeGeometry(pill(6, 12), {depth:.1, bevelEnabled:true, bevelThickness:cb, bevelSize:cb, bevelOffset:-cb, bevelSegments:6, curveSegments:32});
-    cg.translate(0, 0, cb - 1.0 - .3); cg.scale(k,k,k); const cm = add(b, new THREE.Mesh(cg, housing)); cm.castShadow = cm.receiveShadow = true; }
+    cg.translate(0, 0, cb - 1.0 - .3); cg.scale(k,k,k); const cm = add(b, new THREE.Mesh(cg, new THREE.MeshPhysicalMaterial({color:0xa3a3a2, roughness:.6}))); cm.castShadow = cm.receiveShadow = true; }
 
   /* ---- lit display: glyphs glowing white through the dead-front face (10 px per mm, 100 mm square) */
   { const N = 1000, cv = document.createElement('canvas'); cv.width = cv.height = 1024; const x = cv.getContext('2d'); x.setTransform(1.024, 0, 0, 1.024, 0, 0);   // 10 logical px per mm on a power-of-two canvas (mipmaps)
     const F = '"Vivint Sans", "Helvetica Neue", Helvetica, Arial, sans-serif', X = mm => N/2 + mm*10, Y = mm => N/2 - mm*10;
     const chev = (cy, up) => { const s = up ? 1 : -1; x.beginPath(); x.moveTo(X(-2.85), Y(cy - 1.4*s)); x.lineTo(X(0), Y(cy + 1.4*s)); x.lineTo(X(2.85), Y(cy - 1.4*s)); x.stroke(); };
     const flake = (cx, cy, r) => { for(let i=0;i<6;i++){ const a = Math.PI/2 + i*Math.PI/3, ca = Math.cos(a), sa = Math.sin(a);
-        x.beginPath(); x.moveTo(X(cx), Y(cy)); x.lineTo(X(cx + ca*r), Y(cy + sa*r)); x.stroke();
-        for(const f of [.66]) for(const sg of [-1, 1]){ const bx = cx + ca*r*f, by = cy + sa*r*f, b = a + sg*.75, L = r*.3;
+        x.beginPath(); x.moveTo(X(cx), Y(cy)); x.lineTo(X(cx + ca*r*.72), Y(cy + sa*r*.72)); x.stroke();
+        for(const f of [.7]) for(const sg of [-1, 1]){ const bx = cx + ca*r*f, by = cy + sa*r*f, b = a + sg*.75, L = r*.36;
           x.beginPath(); x.moveTo(X(bx), Y(by)); x.lineTo(X(bx + Math.cos(b)*L), Y(by + Math.sin(b)*L)); x.stroke(); } } };
     const num = (s, cx, cy, capH, wT, wt) => {            // digits sized by cap height and total ink width, tight tracking
       x.font = `${wt} 100px ${F}`; const asc = x.measureText('7').actualBoundingBoxAscent || 70, fs = 100*capH*10/asc; x.font = `${wt} ${fs}px ${F}`;
