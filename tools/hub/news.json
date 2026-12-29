@@ -2,6 +2,83 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "4df3d462720c",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "The desktop version shows on the laptop and desktop",
+   "s": "Its wide side bar stayed off inside the demo. It is now on in GitHub link and Not published, and in full screen on a computer."
+  },
+  {
+   "k": "597a100659d3",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Fast Recruit runs fully in the handed-over version",
+   "s": "A script in that copy had been cut short here in the hub. The files that were handed over were never affected."
+  },
+  {
+   "k": "f9006674cedb",
+   "d": "2026-12-28",
+   "p": "package",
+   "t": "1 more change to send",
+   "s": "Desktop version: a side bar with words, page previews and Command K."
+  },
+  {
+   "k": "a40050c6009f",
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "1 change published, now v12.28.6",
+   "s": "Desktop version: a side bar with words, page previews and Command K."
+  },
+  {
+   "k": "c14be4a8d0ad",
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "1 change done, not published",
+   "s": "App-wide fixes: about 75 small ones, and menus that never shift."
+  },
+  {
+   "k": "72b073a52184",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "The GitHub link is now v12.28.6",
+   "s": "The version here moved with it."
+  },
+  {
+   "k": "141277554dd5",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "The demo opens with all versions side by side",
+   "s": "Every visit starts that way. On a phone it opens with one."
+  },
+  {
+   "k": "6b72e1699639",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Screens stand closer together, and versions can be moved too",
+   "s": "Grab the six dots, the name or the edge of a device. A faint tile shows what you would pick up. The buttons sit under each screen while you compare."
+  },
+  {
+   "k": "4959b81458e8",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "One switch for the light look",
+   "s": "It changes every device at once. Only the Dashboard has a light look. Fast Pitch and Fast Recruit are always dark."
+  },
+  {
+   "k": "38719506a84b",
+   "d": "2026-12-28",
+   "p": "about",
+   "t": "The menu goes edge to edge",
+   "s": "No sideways scrolling, and on a long page it gets a little smaller instead of hiding."
+  },
+  {
+   "k": "a292ef4e81dd",
+   "d": "2026-12-28",
+   "p": "about",
+   "t": "Buttons change color softly when you point at them",
+   "s": "Everywhere in the hub. Nothing moves or grows."
+  },
+  {
    "k": "c3babb9710a0",
    "d": "2026-12-28",
    "p": "team",
@@ -375,31 +452,23 @@
  ],
  "state": {
   "sent": 6,
-  "live": "12.28.5",
+  "live": "12.28.6",
   "given": "95299c31",
   "shown": {
-   "b1f332f8": "Desktop side bar with words, page previews and Command K search (computers only)",
-   "a1f0e999": "Guards for the desktop side bar; its button names its key",
-   "f462adf9": "Desktop: Contacts as a list with the open team beside it, right-click menus, large-monitor Dashboard",
-   "8aeb1e01": "Desktop side bar: picking something never moves its buttons (page lists open beside it, recents keep their places)",
-   "3ade5a3a": "Desktop: menus over other content are frosted glass; page previews are only the screen with the name over a fade",
    "483": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)"
   },
   "waiting": {
-   "b1f332f8": "Desktop side bar with words, page previews and Command K search (computers only)",
-   "a1f0e999": "Guards for the desktop side bar; its button names its key",
-   "f462adf9": "Desktop: Contacts as a list with the open team beside it, right-click menus, large-monitor Dashboard",
-   "8aeb1e01": "Desktop side bar: picking something never moves its buttons (page lists open beside it, recents keep their places)",
-   "3ade5a3a": "Desktop: menus over other content are frosted glass; page previews are only the screen with the name over a fade",
    "154": "Screenshot tool: side bar on/off, Duo, layout check",
    "266": "Design system: DESIGN.md",
    "296": "Side bar: half of the next button peeks out when the app list scrolls",
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
    "480": "SHP Design Hub: build tools and artifact sync",
    "483": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)",
-   "485": "Contacts and pay scale pages load from the account"
+   "485": "Contacts and pay scale pages load from the account",
+   "486": "App-wide fixes: about 75 small ones, and menus that never shift"
   },
   "since": [
+   "57acecfd",
    "2e06ebb6",
    "a565e76a",
    "48e79e8c",
@@ -604,8 +673,15 @@
    "Contact cards",
    "Page feedback"
   ],
-  "page": "d08891e67032",
+  "page": "bec495e29aa5",
   "log": [
+   "4df3d462720c",
+   "597a100659d3",
+   "141277554dd5",
+   "6b72e1699639",
+   "4959b81458e8",
+   "38719506a84b",
+   "a292ef4e81dd",
    "c3babb9710a0",
    "45f7f8e497a4",
    "86a5ab031379",

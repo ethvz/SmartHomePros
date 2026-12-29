@@ -360,6 +360,9 @@ def art(d, name, ref=None):
         if f == 'recruit/index.html': s = s.replace('new URLSearchParams(location.search)', 'new URLSearchParams(%s)' % SIMQ)
         if f == 'dock.js': s = s.replace('/[?&]sim=/.test(location.search)', '(/^shpsim/.test(window.name)||/[?&]sim=/.test(location.search))')
         if f == 'pitch/index.html': s = join(out, s)
+        if re.match(r'nav/shpnav\.(\w+\.)?js$', f) and 'function deskOn()' in s:   # the desktop layout only starts in the outermost window: in the demo that is the device's own frame
+            if s.count('!deskBad && TOPWIN &&') != 1: raise SystemExit('hub: the desktop layout has no switch to open for the demo (art)')
+            s = s.replace('!deskBad && TOPWIN &&', '!deskBad && (TOPWIN || (function () { try { return !!parent.HubSync; } catch (e) { return false; } })()) &&')
         if f in PAGES or f == 'recruit/social.html': s = re.sub(r'(<head>\s*(?:<meta charset=[^>]*>)?)', lambda m: m.group(1) + SIMJS, s, count=1)
         if s != o: p.write_text(s, encoding='utf-8')
     return out
@@ -481,7 +484,7 @@ def trim(d):
     if s.count(a) != 1: raise SystemExit('hub: the handed-over app has no sign-in switch to turn off (trim)')
     f.write_text(s.replace(a, 'sso: true,'), encoding='utf-8')
     f = d / 'recruit/index.html'; s = f.read_text(encoding='utf-8')   # (the package blanked the old feedback form's key and address too)
-    s, n = re.subn(r"KEY = '[0-9a-f-]{36}'[^\n]*", "KEY = '',", s); s = re.sub(r'[\w.+-]+@gmail\.com', '', s)
+    s, n = re.subn(r"KEY = '[0-9a-f-]{36}'", "KEY = ''", s); s = re.sub(r'[\w.+-]+@gmail\.com', '', s)
     if n != 1: raise SystemExit('hub: the old form key was not found in the handed-over Fast Recruit (trim)')
     f.write_text(s, encoding='utf-8')
     f = d / 'nav/shpnav.css'; s = f.read_text(encoding='utf-8')
