@@ -1198,7 +1198,7 @@ html.pp .xw-pick{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var
 .xw-why.sw div{animation:fadeUp .5s var(--ease) backwards;animation-delay:calc(var(--j)*.07s)}
 .xw-go{top:828px!important}
 /* landscape: five pairings (Doorbell) fit beside the headline */
-html.ipp .xw-pick:has(>button:nth-child(5)){gap:6px}html.ipp .xw-pick:has(>button:nth-child(5)) button{padding:0 12px 0 6px;gap:6px;font-size:15px}html.ipp .xw-pick:has(>button:nth-child(5)) :is(img,.xwa-b i){width:38px;height:38px}
+html.ipp .xw-pick:has(>button:nth-child(5)){gap:6px}html.ipp .xw-pick:has(>button:nth-child(5)) button{padding:0 12px 0 6px;gap:6px;font-size:15px}html.ipp .xw-pick:has(>button:nth-child(5)) img{width:38px;height:38px}
 html:not(.pp):not(.ipp) .xw-pick:has(>button:nth-child(5)){gap:8px}html:not(.pp):not(.ipp) .xw-pick:has(>button:nth-child(5)) button{padding:0 16px 0 8px;gap:8px;font-size:16px}
 .xw-go:not(.on){display:none!important}
 .xw-foot{position:absolute;left:72px;top:846px;display:flex;align-items:center;gap:12px;font-size:18px;color:#8e8e93;opacity:0;transition:opacity .5s .6s}
@@ -3345,8 +3345,8 @@ function go(p){ if(window.__fpOff&&__fpOff[p]) return; closeMenu(); closeModals(
 /* deep links from What's New (Settings): #go=<page>[/<tab>] opens that page (and tab); #go=3d the 3D Home */
 function deepGo(){ const m=/^#go=([\w-]+)(?:\/([\w-]+))?$/.exec(location.hash); if(!m) return; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
   closeMenu(); closeModals();
-  const hla=m[2]==='act'&&XHLA[m[1]]; sa=m[2]==='act'&&!hla; if(hla) m[2]=hla; else if(sa) m[2]='with';   /* (Smart Actions: a tile in Highlights, or a pill in Works With) */
-  const tabGo=()=>{ const f=()=>{ if(hla&&window.HLA) HLA.open(m[1]); if(sa) xwaOpen(); const b=[...document.querySelectorAll('#barRight button')].find(b=>Object.keys(b.dataset).some(k=>/tab$/i.test(k)&&b.dataset[k]===(m[1]==='garage'&&m[2]==='gphone'?'garage':m[2]))); if(b) b.click(); }; if(document.documentElement.classList.contains('booting')) f(); else setTimeout(f,650); };   /* (at launch, still hidden: at once) */
+  const sa=m[2]==='act'; if(sa) m[2]='with';   /* (Smart Actions: a button in Works With) */
+  const tabGo=()=>{ const f=()=>{ if(sa) xwaOpen(); const b=[...document.querySelectorAll('#barRight button')].find(b=>Object.keys(b.dataset).some(k=>/tab$/i.test(k)&&b.dataset[k]===(m[1]==='garage'&&m[2]==='gphone'?'garage':m[2]))); if(b) b.click(); }; if(document.documentElement.classList.contains('booting')) f(); else setTimeout(f,650); };   /* (at launch, still hidden: at once) */
   if(m[1]==='home'||m[1]==='3d'){ if(cur!=='home'){ stack.length=0; stack.push('home'); show('home'); } if(window.HOMEVIEW) HOMEVIEW(m[1]==='3d'?'3d':'grid'); return; }
   { const pi=document.querySelector('#psheet .pi[data-pk="'+m[1]+'"]'); if(pi&&!document.getElementById('p-'+m[1])){ pi.click(); if(m[2]) tabGo(); return; } }   /* a product (Smart Lock, Keypad...): as if picked in All Products */
   go(m[1]); if(m[1]==='compat'){ setTimeout(()=>{ cm(m[2]==='s'?'s':'p'); if(m[2]&&m[2]!=='s') cpGo(m[2]); },0); return; } if(m[2]) tabGo(); }
@@ -4747,12 +4747,12 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-xw]'); if
   sec.classList.toggle('xwa-on',i==='sa'); if(i==='sa'){ xwaFit(sec); return; }
   sec.querySelectorAll('.xw-p.b,.xw-why,.xw-go').forEach(x=>x.classList.toggle('on',x.dataset.i===i));
   const w=sec.querySelector('.xw-why.on'); if(w){ w.classList.remove('sw'); void w.offsetWidth; w.classList.add('sw'); } });
-/* Works With > Smart Actions: the actions take the place of the two cards and their reasons (on a phone down to the View button too; sideways, from right under the pills) */
+/* Works With > Smart Actions: the actions take the place of the two cards and their reasons (on a phone down to the View button too) */
 function xwaFit(sec){ const p=sec.querySelector('.xwa'), st=sec.querySelector('.xw-stage'), why=sec.querySelector('.xw-why.on'), go=sec.querySelector('.xw-go.on'); if(!p||!st.offsetHeight) return;
-  const pp=document.documentElement.classList.contains('pp'), phl=!!sec.closest('#stage.phl'), low=e=>e&&e.offsetHeight?e.offsetTop+e.offsetHeight:0, n=p.children.length, y=phl?low(sec.querySelector('.xw-pick'))+22:st.offsetTop, w=st.offsetWidth, H=Math.max(low(st),low(why),pp||phl?low(go):0)-y, gap=w<700?8:10;
+  const pp=document.documentElement.classList.contains('pp'), phl=!!sec.closest('#stage.phl'), low=e=>e&&e.offsetHeight?e.offsetTop+e.offsetHeight:0, n=p.children.length, y=st.offsetTop, w=st.offsetWidth, H=Math.max(low(st),low(why),pp||phl?low(go):0)-y, gap=w<700?8:10;
   const v={'--hx':st.offsetLeft,'--hy':y-(parseFloat(getComputedStyle(p).marginTop)||0),'--hw':w,'--hh':H,'--hg':gap,'--hr':Math.min(pp?140:170,Math.floor((H-gap*(n-1))/n))};
   p.classList.toggle('st',w<700); for(const k in v) p.style.setProperty(k,v[k].toFixed(1)+'px'); }
-const xwaOpen=()=>{ const b=document.querySelector('.page.on .xs[data-t=with] .xwa-b'); if(b&&!b.classList.contains('on')){ b.click(); const t=b.parentElement; t.scrollLeft=t.scrollWidth; } };   /* (old #go=<product>/act links) */
+const xwaOpen=()=>{ const b=document.querySelector('.page.on .xs[data-t=with] .xwa-b'); if(b&&!b.classList.contains('on'))b.click(); };   /* (old #go=<product>/act links) */
 { const re=()=>document.querySelectorAll('.xwa-on').forEach(xwaFit); addEventListener('resize',()=>{ re(); setTimeout(re,250); setTimeout(re,900); }); }
 /* the pairings row fades only at an end with more chips to scroll (upright iPhone, html.pp .xw-pick above) */
 { const xwFade=t=>{ const m=t.scrollWidth-t.clientWidth, l=t.scrollLeft>2?'56px':'0px', r=t.scrollLeft<m-2?'56px':'0px';
@@ -4760,12 +4760,13 @@ const xwaOpen=()=>{ const b=document.querySelector('.page.on .xs[data-t=with] .x
   document.addEventListener('scroll',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('xw-pick')) xwFade(t); },{capture:true,passive:true});
   new MutationObserver(ms=>ms.forEach(m=>{ const t=m.target.dataset.vis==='1'&&m.target.querySelector(':scope>.xw-pick'); if(t) xwFade(t); })).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['data-vis']});
   addEventListener('resize',()=>requestAnimationFrame(()=>document.querySelectorAll('.xw-pick').forEach(xwFade))); }
-/* one smart action (when -> what happens, with its switch): in Highlights (hlaJs) or in Works With (xwaOn) */
+/* one smart action (when -> what happens, with its switch): in Works With */
 const xaRow=([c,w,th],i)=>`<button type="button" class="hla-r" data-xa aria-pressed="true" style="--i:${i}">${XI(XCAT[c][1],30)}<span><small>When</small><b>${w}</b></span><u>${XARR}</u><span class="t"><small>${XCAT[c][0]}</small><b>${th}</b></span><i></i></button>`;
 function xsHTML(k,t){
-  if(t==='with'){ const L=[XWITH[k]||['hub',[]]].concat(XW2[k]||[]), sa=!XHLA[k]&&XACT[k];   /* (no Highlights to hold its Smart Actions: they are the last pill here) */
-    return `<div class="xeb">Works With</div><h2 class="xh">Better<br><span>together.</span></h2>
-     <div class="xw-pick">`+L.map(([p],i)=>`<button class="${i?'':'on'}" data-xw="${i}"><img src="${XIMG(p)}" alt=""><span>${XSHORT[p]||XNAME[p]}</span></button>`).join('')+(sa?`<button class="xwa-b" data-xw="sa"><i>${XI('<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',24)}</i><span>Smart Actions</span></button>`:'')+`</div>
+  if(t==='with'){ const L=[XWITH[k]||['hub',[]]].concat(XW2[k]||[]), sa=XACT[k];   /* (its Smart Actions: a green button, not one more product) */
+    return `<div class="xeb">Works With</div><h2 class="xh">Better<br><span>together.</span></h2>`+
+     (sa?`<button class="xwa-b" data-xw="sa">${XI('<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z" fill="currentColor"/>',26)}<span>Smart Actions</span></button>`:'')+
+     `<div class="xw-pick">`+L.map(([p],i)=>`<button class="${i?'':'on'}" data-xw="${i}"><img src="${XIMG(p)}" alt=""><span>${XSHORT[p]||XNAME[p]}</span></button>`).join('')+`</div>
      <div class="xw-stage"><div class="xw-p a"><img src="${XIMG(k)}" alt=""><div class="nm"><small>This product</small>${XNAME[k]}</div></div>
       <div class="xw-link"><i></i></div><div class="xw-plus">${XI('<path d="M12 5v14M5 12h14"/>',26)}</div>`+
       L.map(([p],i)=>`<div class="xw-p b${i?'':' on'}" data-i="${i}" ${XGO(p)} style="cursor:pointer"><img src="${XIMG(p)}" alt=""><div class="nm"><small>Pairs with</small>${XNAME[p]}</div></div>`).join('')+`</div>`+
@@ -4779,8 +4780,7 @@ function xsHTML(k,t){
      <div class="xf-list">`+L.map(([q,a],i)=>`<div class="xf${i?'':' on'}" style="--d:${.1+i*.07}s"><div class="xf-q" data-xf><span>${q}</span><i>${XI('<path d="M12 6v12M6 12h12"/>',18)}</i></div><div class="xf-a"><p>${a}</p></div></div>`).join('')+`</div>`; }
   return ''; }
 const XS_TABS=['with','faq'];
-/* Smart Actions are no section of their own (Ethan 2026-12-28): a tile in Highlights on these products (hlaJs), the last pill of Works With on the others */
-const XHLA={ocp:'feat',dbcp:'feat',icp:'feat',therm:'feat',lock:'lock',garage:'garage'};
+/* Smart Actions are no section of their own (Ethan 2026-12-28, 12-29): a button of its own look in Works With, on every product */
 
 /* Outdoor Camera: Spotlight is implied, lead with the Smart Plug */
 if(XWITH.ocp&&XWITH.ocp[0]==='ocspot'&&XW2.ocp.length) XWITH.ocp=XW2.ocp.shift();
@@ -6057,7 +6057,6 @@ $$('.lpage').forEach(b=>b.addEventListener('scroll',()=>{ if(b.scrollLeft) b.scr
     const sec=t.closest('.otab,.psec'); if(!sec) return;
     for(const a of TABS){ const items=[...new Map([...sec.querySelectorAll('['+a+']')].map(x=>[x.getAttribute(a),x])).values()]; if(items.length<2) continue;
       const i=curIdx(a,items,sec), vals=items.map(x=>x.getAttribute(a)), cur=(a==='data-feat'||a==='data-ph'||a==='data-prsub')?vals.indexOf(String(i)):i;
-      const st=sec.querySelector('.hla-t'); if(st){ if(sec.classList.contains('hla-on')){ items[0].click(); return; } if(cur===items.length-1){ st.click(); return; } }   /* (Smart Actions, the last tile, takes its turn) */
       items[(cur+1)%items.length].click(); return; } },false);
 }
 
@@ -8661,7 +8660,7 @@ function close(){ if(!cur) return; var c=cur; cur=null;
   c.sec.classList.remove('hlbig'); c.bar.classList.remove('on'); var z=c.el.querySelector('.hlz'); if(z) z.setAttribute('aria-label','Enlarge');
   setTimeout(function(){ c.bar.remove(); if(!cur||cur.el!==c.el) c.el.classList.remove('hlzT'); },600); }
 /* back / next: the neighbouring tile that shows the phone (tiles with only a photo are skipped) */
-function step(d){ if(!cur||!cur.list) return; var bs=[].slice.call(cur.list.querySelectorAll('button:not(.hla-t)')), n=bs.length, i=bs.findIndex(function(b){ return b.classList.contains('on'); });
+function step(d){ if(!cur||!cur.list) return; var bs=[].slice.call(cur.list.querySelectorAll('button')), n=bs.length, i=bs.findIndex(function(b){ return b.classList.contains('on'); });
   stepping=1; try{ for(var j=1;j<=n;j++){ var b=bs[((i+d*j)%n+n)%n]; b.click(); if(!cur) return; if(shows(cur.el)) break; } } finally{ stepping=0; }   /* (these clicks are ours: not a tap outside, crash 51/52/56/64) */
   name(); refit(); }
 document.addEventListener('click',function(e){ var z=e.target.closest&&e.target.closest('.hlz');
@@ -8805,18 +8804,15 @@ setInterval(run,400);
 })();
 </script>
 <style id="hlaCss">
-/* Smart Actions inside Highlights (Ethan 2026-12-28: it was a section of its own on every product). One more tile in the list; its actions
-   (When -> what happens, with their switches) take the place of the phone and pictures. #hlaJs places the list (--hx/--hy/--hw/--hh). */
+/* Smart Actions in Works With (Ethan 2026-12-29: on every product). The actions (When -> what happens, with their switches) take the place of
+   the two cards and their reasons; xwaFit places them (--hx/--hy/--hw/--hh). */
 .hla{position:absolute;z-index:7;left:var(--hx,452px);top:var(--hy,92px);width:var(--hw,880px);height:var(--hh,700px);display:flex;flex-direction:column;justify-content:center;gap:var(--hg,10px);opacity:0;visibility:hidden;pointer-events:none;margin:0!important}
-:is(.hla-on,.xwa-on)>.hla{opacity:1;visibility:visible;pointer-events:auto}
-.hla-on>:not(.hla):not(.dbm-col):not(.thc-col):not(.rb-col):not(.nxa):not(.hlbar){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
-.hla-on>:not(.hla):not(.dbm-col):not(.thc-col):not(.rb-col):not(.nxa) *{visibility:hidden!important}
-#stage:not(#hl0):not(#hl1) .hla-on :is(.dbm-h,.rb-h,.thc-col>h2,.thc-col>.sub):not(.hla-h),#stage:not(#hl0):not(#hl1) :not(.hla-on)>:is(.dbm-col,.thc-col,.rb-col)>.hla-h{display:none!important}
+.xwa-on>.hla{opacity:1;visibility:visible;pointer-events:auto}
 .hla-r{appearance:none;display:flex;align-items:center;gap:22px;width:100%;min-height:var(--hr,112px);margin:0;padding:14px 26px;border:0;border-radius:20px;background:rgba(255,255,255,.045);color:#fff;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .25s}
 .hla-r:active{background:rgba(255,255,255,.1)}
-:is(.hla-on,.xwa-on) .hla-r{animation:hlaIn .5s cubic-bezier(.22,.9,.2,1) backwards;animation-delay:calc(var(--i)*60ms + 40ms)}
+.xwa-on .hla-r{animation:hlaIn .5s cubic-bezier(.22,.9,.2,1) backwards;animation-delay:calc(var(--i)*60ms + 40ms)}
 @keyframes hlaIn{from{opacity:0;transform:translateY(16px)}}
-@media (prefers-reduced-motion:reduce){:is(.hla-on,.xwa-on) .hla-r{animation:none}}
+@media (prefers-reduced-motion:reduce){.xwa-on .hla-r{animation:none}}
 .hla-r>svg{flex:none;width:30px;height:30px;color:var(--vg);transition:color .3s}
 .hla-r>span{flex:1 1 0;min-width:0}.hla-r>span.t{flex:1.25 1 0}
 .hla-r small{display:block;margin-bottom:5px;font-size:14px;line-height:1.2;color:rgba(255,255,255,.5)}
@@ -8827,14 +8823,15 @@ setInterval(run,400);
 .hla-r.off i{background:#3a3a3c}.hla-r.off i::after{transform:none;background:#8e8e93}
 .hla-r.off b,.hla-r.off>svg{color:rgba(255,255,255,.38)}
 @media (hover:hover) and (pointer:fine){.hla-r:hover{background:rgba(255,255,255,.1)}}
-/* the list: the open tile is the lit one */
-#stage:not(#hl0):not(#hl1) .hla-on :is(.dbm-list,#thfL,.rb-list) button:not(.hla-t){background:rgba(255,255,255,.045)!important;color:rgba(255,255,255,.62)!important;font-weight:400!important}
-#stage:not(#hl0):not(#hl1) .hla-on :is(.dbm-list,#thfL,.rb-list) button:not(.hla-t) .lvi:not(.red){color:inherit!important}
-#stage:not(#hl0):not(#hl1) .hla-on #thfL button:not(.hla-t) *{color:inherit!important}
-#stage:not(#hl0):not(#hl1) .hla-on :is(.dbm-list,#thfL,.rb-list) button.hla-t{background:#1b2a26!important;color:var(--vg)!important;font-weight:500}
-/* the products without Highlights: the last pill of Works With */
-.xw-pick .xwa-b i{flex:none;width:46px;height:46px;border-radius:50%;background:#2c2c2e;display:grid;place-items:center}
-html.pp .xw-pick .xwa-b i{width:48px;height:48px}
+/* the button: brand green and squarer, with no product picture, so it never reads as one more product */
+.xwa-b{position:absolute;z-index:3;right:72px;top:84px;height:58px;display:flex;align-items:center;gap:10px;padding:0 22px 0 18px;border:0;border-radius:16px;background:var(--vg);color:#04120e;font-size:19px;font-weight:700;white-space:nowrap;cursor:pointer;opacity:0;transform:translateY(12px);transition:opacity .45s ease .25s,transform .6s cubic-bezier(.22,.9,.2,1) .25s,background .25s}
+.xs[data-vis="1"] .xwa-b{opacity:1;transform:none}.xs[data-vis="1"] .xwa-b:active{transform:scale(.96);transition-delay:0s}
+.xwa-b.on{background:rgb(223,255,26)}
+.xwa-b svg{flex:none}
+html.ipp #stage .xwa-b{right:var(--ipR,40px);top:calc(var(--ipTop,90px) + 116px)}
+html.ipp #stage :is(#ocScroll,#dbScroll) .xwa-b{right:36px;top:calc(var(--bT,96px) + 166px)}
+html.pp #stage .xwa-b{right:20px;top:186px;height:62px}
+#stage.phl .xwa-b{left:470px;right:auto;top:122px;height:54px}
 #stage:not(#hl0) .xwa-on>:is(.xw-stage,.xw-why,.xw-go,.xw-foot:not(.xwa-foot)),#stage:not(#hl0) .xs:not(.xwa-on)>.xwa-foot{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 #stage:not(#hl0) .xwa-on>.xw-stage *{visibility:hidden!important}
 .xwa{justify-content:flex-start}
@@ -8845,64 +8842,7 @@ html.pp .xw-pick .xwa-b i{width:48px;height:48px}
 .hla.st .hla-r u,.hla.st .hla-r small{display:none}
 .hla.st .hla-r>span:not(.t) b{font-size:17px;font-weight:400;color:rgba(255,255,255,.62)}.hla.st .hla-r b{font-size:20px;line-height:1.2}
 .hla.st .hla-r.off b{color:rgba(255,255,255,.38)!important}
-/* upright, Smart Lock and Garage: five tiles fill two rows, three over two */
-html:is(.pp,.ipp) #stage #prScroll :is(.rb-lock-lock,.rb-garage-garage) .rb-list:has(.hla-t){grid-template-columns:repeat(6,minmax(0,1fr))}
-html:is(.pp,.ipp) #stage #prScroll :is(.rb-lock-lock,.rb-garage-garage) .rb-list:has(.hla-t) button{grid-column:span 2}
-html:is(.pp,.ipp) #stage #prScroll :is(.rb-lock-lock,.rb-garage-garage) .rb-list:has(.hla-t) button:nth-child(n+4){grid-column:span 3}
-html.pp #stage #prScroll .rb-garage-garage .rb-m{bottom:calc(var(--ppFoot,86px) + 292px)}
-html.ipp #stage #prScroll .rb-garage-garage .rb-m{bottom:calc(var(--ipBot,84px) + 332px)}
-/* upright, Outdoor Camera Pro: 13 tiles in the same four-row space; Smart Actions is a slim row under them, so nothing above it moves */
-html:is(.pp,.ipp) #stage #ocScroll #ocmList:has(.hla-t){grid-template-rows:repeat(4,calc((4*var(--hlh,88px) - 24px - 48px + 16px)/4)) 48px!important}
-html:is(.pp,.ipp) #stage #ocScroll #ocmList .hla-t{grid-column:1/-1;flex-direction:row!important;gap:12px!important}
-html:is(.pp,.ipp) #stage #ocScroll #ocmList:has(.hla-t) button:not(.hla-t){gap:4px!important;padding:4px 6px!important}
-html.pp #stage #ocScroll #ocmList:has(.hla-t) button:not(.hla-t){gap:3px!important;padding:2px 4px!important;line-height:1.2!important}
-html.pp #stage #ocScroll #ocmList:has(.hla-t) button:not(.hla-t) .lvi{width:22px!important;height:22px!important}
-/* iPhone on its side: the heading on one line; Outdoor Camera Pro's slim row under its three; the Lock's and Garage's five over two rows */
-#stage.phl .hla-h br{display:none}
-#stage.phl #ocScroll #ocmList:has(.hla-t){grid-template-rows:repeat(3,72px) 44px!important}
-#stage.phl #ocScroll #ocmList:has(.hla-t) button:not(.hla-t){height:72px!important;min-height:0!important;gap:3px!important;padding:2px 6px!important;line-height:1.12!important}
-#stage.phl #ocScroll #ocmList .hla-t{grid-column:1/-1;height:44px!important;min-height:0!important;flex-direction:row!important;gap:12px!important}
-#stage.phl #prScroll :is(.rb-lock-lock,.rb-garage-garage) .rb-list:has(.hla-t){grid-template-columns:repeat(6,minmax(0,1fr))}
-#stage.phl #prScroll :is(.rb-lock-lock,.rb-garage-garage) .rb-list:has(.hla-t) button{grid-column:span 2}
-#stage.phl #prScroll :is(.rb-lock-lock,.rb-garage-garage) .rb-list:has(.hla-t) button:nth-child(n+4){grid-column:span 3}
 </style>
-<script id="hlaJs">/* Smart Actions as a Highlights tile (see #hlaCss). HLA.open(product) opens it (old #go=<product>/act links). */
-window.HLA=(()=>{
-  const LISTS='.dbm-list,#thfL,.rb-list', BOLT='<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>';
-  const secOf=k=>k==='ocp'?$('#ocScroll>[data-t=feat]'):k==='dbcp'?$('#dbScroll>[data-t=feat]'):k==='therm'?$('#thScroll>[data-t=feat]'):PR.id===k?$('#prScroll>[data-t='+XHLA[k]+']'):null;
-  const all=()=>Object.keys(XHLA).map(secOf).filter(Boolean);
-  const colOf=s=>s.querySelector(':scope>:is(.dbm-col,.thc-col,.rb-col)');
-  function ensure(k){ const s=secOf(k); if(!s||s.querySelector(':scope>.hla')) return s; const L=s.querySelector(LISTS), col=colOf(s); if(!L||!col||!XACT[k]) return null;
-    L.insertAdjacentHTML('beforeend',`<button type="button" class="hla-t" aria-pressed="false">${XI(BOLT,28)}<span>Smart Actions</span></button>`);
-    const H=col.querySelector(':scope>:is(.dbm-h,.rb-h,h2)'), sub=col.querySelector(':scope>.sub'), T='Set It Once. <br>It Just Happens.', P='Tap any action to switch it. Build your own in the Vivint app › Smart Actions.';
-    const h=H.cloneNode(false); h.removeAttribute('id'); h.removeAttribute('data-i'); h.classList.remove('swap'); h.classList.add('hla-h'); h.innerHTML=sub?T:T+`<small>${P}</small>`; (sub||H).after(h);
-    if(sub){ const p=sub.cloneNode(false); p.removeAttribute('id'); p.classList.add('hla-h'); p.textContent=P; h.after(p); }
-    s.insertAdjacentHTML('beforeend',`<div class="hla">${XACT[k].map(xaRow).join('')}</div>`); return s; }
-  /* where the actions go: right of the tiles, or (upright) between the heading and the tiles */
-  function fit(s){ const p=s.querySelector(':scope>.hla'), L=s.querySelector(LISTS), h=[...s.querySelectorAll('.hla-h')].pop(), box=s.parentElement; if(!p||!L||!s.classList.contains('hla-on')) return;
-    const sr=s.getBoundingClientRect(), k=sr.width/s.offsetWidth; if(!k) return; const lr=L.getBoundingClientRect(), hr=h.getBoundingClientRect(), br=box.getBoundingClientRect(), n=p.children.length, up=document.documentElement.matches('.pp,.ipp'), phl=!!s.closest('#stage.phl');
-    const X=v=>(v-sr.left)/k, Y=v=>(v-sr.top)/k; let x,y,w,H;
-    if(up){ x=X(lr.left); w=lr.width/k; const g=document.createRange(); g.selectNodeContents(h); y=Y(g.getBoundingClientRect().bottom)+20; H=Y(lr.top)-20-y; }
-    else { x=X(lr.right)+(phl?26:44); w=X(Math.min(br.right,innerWidth))-(phl?40:50)-x; y=phl?64:96; H=s.offsetHeight-y-(phl?134:120); }
-    const st=w<700, gap=st?8:10, rh=Math.min(st?up?124:118:124,Math.floor((H-gap*(n-1))/n));
-    p.classList.toggle('st',st); for(const [a,v] of [['--hx',x],['--hy',y],['--hw',w],['--hh',H],['--hr',rh],['--hg',gap]]) p.style.setProperty(a,v.toFixed(1)+'px'); }
-  const refit=()=>all().forEach(fit);
-  function close(s){ if(!s||!s.classList.contains('hla-on')) return; s.classList.remove('hla-on'); const t=s.querySelector('.hla-t'); if(t) t.setAttribute('aria-pressed','false'); }
-  function open(k){ const s=ensure(k); if(!s) return; s.classList.add('hla-on'); s.querySelector('.hla-t').setAttribute('aria-pressed','true');
-    s.querySelectorAll('video').forEach(v=>v.pause()); try{ if(window.DBCH) DBCH.stop(); }catch(e){} fit(s); requestAnimationFrame(()=>fit(s)); setTimeout(()=>fit(s),350); }
-  /* the page's own clips stay quiet behind it (each page starts its clip again whenever its section comes back on screen) */
-  document.addEventListener('play',e=>{ if(e.target.closest&&e.target.closest('.hla-on')) e.target.pause(); },true);
-  window.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button'); if(!b) return; const L=b.closest(LISTS), s=L&&L.closest('.otab,.psec'); if(!s) return;
-    if(!b.classList.contains('hla-t')) return close(s);   /* (another highlight: the page's own code shows it) */
-    const k=Object.keys(XHLA).find(x=>secOf(x)===s); if(k) open(k); },true);
-  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.hla-r'); if(b) b.setAttribute('aria-pressed',String(!b.classList.contains('off'))); });
-  const mk=()=>Object.keys(XHLA).forEach(ensure);
-  { const _pb=prBuild; prBuild=function(){ const r=_pb.apply(this,arguments); mk(); return r; }; }
-  { const _go=go; go=function(p){ if(p!==cur) all().forEach(close); return _go.apply(this,arguments); }; }   /* (a page opened again starts on its first highlight) */
-  addEventListener('resize',()=>{ refit(); setTimeout(refit,250); setTimeout(refit,900); });
-  try{ const ro=new ResizeObserver(refit); ['#ocScroll','#dbScroll','#thScroll','#prScroll'].forEach(q=>{ const b=$(q); if(b) ro.observe(b); }); }catch(e){}
-  mk(); return {open,refit}; })();
-</script>
 <style id="iphCss">
 /* One drawn iPhone (thin bezels, Dynamic Island) around every Highlights phone clip. The clips are cropped to the phone's screen
    (the recorded phone was cut out of each one), so the frame stays sharp at any size and the same frame serves every product,
