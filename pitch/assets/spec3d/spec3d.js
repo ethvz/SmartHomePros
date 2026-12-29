@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three';
-/* ?k product, t size (s | l), d how many screen dots per page dot (the parent already counted its own zoom and the cap), y / p the angle it
-   rests at (degrees), ly / lp how far it may turn from the front (0 = all the way round), f how much of the frame it fills */
-const SP3V = 2, Q = new URLSearchParams(location.search), num = (k, d) => { const v = parseFloat(Q.get(k)); return isFinite(v) ? v : d; }, RAD = Math.PI / 180;
-const K = Q.get('k'), T = Q.get('t') === 's' ? 's' : 'l', Y0 = num('y', 0) * RAD, P0 = num('p', 0) * RAD, LY = num('ly', 0) * RAD, LP = num('lp', 60) * RAD, FILL = num('f', .9);
+/* ?k product, d how many screen dots per page dot (the parent already counted its own zoom and the cap), ly / lp how far it may turn from the
+   front (0 = all the way round). Where it stands and which way it faces comes from the page, every frame it moves: SP3I.put. */
+const SP3V = 3, Q = new URLSearchParams(location.search), num = (k, d) => { const v = parseFloat(Q.get(k)); return isFinite(v) ? v : d; }, RAD = Math.PI / 180;
+const K = Q.get('k'), LY = num('ly', 0) * RAD, LP = num('lp', 60) * RAD;
 const tell = (ph, o) => { try { parent.postMessage(Object.assign({ fpSp3: ph, k: K }, o), '*'); } catch (e) {} };
 let R = null, freed = false, raf = 0;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, .01, 20), rig = new THREE.Group(); scene.add(rig);
@@ -16,7 +16,7 @@ window.__free = free; addEventListener('pagehide', free);
 const fail = e => { console.warn('spec3d', K, e); free(); tell('fail'); };
 
 /* ---------- the product file (named .jpg like the 3D Home's packs: every host serves that; tools/spec3d/bake.py) ---------- */
-async function load() { const get = t => fetch(`./${K}.${t}.jpg?v=${SP3V}`); let r = await get(T); if (!r.ok && T === 's') r = await get('l');   // (the artifact has no room for the phone copies: tools/art.py)
+async function load() { const r = await fetch(`./${K}.l.jpg?v=${SP3V}`);
   if (!r.ok) throw new Error('file ' + r.status);
   const buf = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); if (freed) return;
   const n = new DataView(buf).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), B = 4 + n, at = (C, [o, c]) => new C(buf.slice(B + o, B + o + c * C.BYTES_PER_ELEMENT));
@@ -36,33 +36,38 @@ async function load() { const get = t => fetch(`./${K}.${t}.jpg?v=${SP3V}`); let
   return J; }
 
 /* ---------- light, frame, turning ---------- */
-let EXT = null, size = null, W = 0, H = 0, live = false; const S = { y: Y0, p: P0, vy: 0, vp: 0, to: null };
-const clampY = v => LY ? Math.max(-LY, Math.min(LY, v)) : v, clampP = v => Math.max(-LP, Math.min(LP, v));
-function fit() { if (!R || !size) return; W = innerWidth; H = innerHeight; if (!W || !H) return; R.setPixelRatio(num('d', 1)); R.setSize(W, H, false); cam.aspect = W / H;
-  /* far enough that the product fits the frame at rest; a turn may use the air around it */
-  const e = new THREE.Euler(P0, Y0, 0), m = new THREE.Matrix4().makeRotationFromEuler(e), v = new THREE.Vector3(); let x = 0, y = 0, z = 0; for (let i = 0; i < 8; i++) { v.set((i & 1 ? 1 : -1) * size[0] / 2, (i & 2 ? 1 : -1) * size[1] / 2, (i & 4 ? 1 : -1) * size[2] / 2).applyMatrix4(m); x = Math.max(x, Math.abs(v.x)); y = Math.max(y, Math.abs(v.y)); z = Math.max(z, Math.abs(v.z)); }
-  const t = Math.tan(cam.fov * RAD / 2), d = Math.max(y / FILL / t, x / FILL / t / cam.aspect) + z * .6; cam.position.set(0, 0, d); cam.near = d / 20; cam.far = d * 4; cam.updateProjectionMatrix(); const near = d - z * .6; EXT = { w: Math.min(1, x / (t * cam.aspect * near)), h: Math.min(1, y / (t * near)) }; kick(); }
-function draw() { rig.rotation.set(S.p, S.y, 0); R.render(scene, cam); }
+/* the product inside one square as wide as the ball it turns in, always seen from the same distance: its starting pictures and the iPhones' turn
+   (tools/spec3d/turn.py) are drawn the same way, so one can take the other's place without anything moving */
+let size = null, W = 0, H = 0, B = null; const S = { y: 0, p: 0, vy: 0, vp: 0, to: null };
+const far = () => Math.hypot(...size) / 2 / Math.sin(cam.fov * RAD / 2) * 1.02;
+const clampY = v => LY && B ? Math.max(-LY - B.y, Math.min(LY - B.y, v)) : v, clampP = v => B ? Math.max(-LP - B.p, Math.min(LP - B.p, v)) : v;
+function look() { const d = far(); cam.aspect = 1; cam.position.set(0, 0, d); cam.near = d / 20; cam.far = d * 4; }
+function fit() { if (!R || !size) return; W = innerWidth; H = innerHeight; if (!W || !H) return; R.setPixelRatio(num('d', 1)); R.setSize(W, H, false); if (B) draw(); }
+function draw() { if (!B || !R) return; look(); cam.setViewOffset(B.s, B.s, B.s / 2 - B.x, B.s / 2 - B.cy, W, H); cam.updateProjectionMatrix(); rig.rotation.set(B.p + S.p, B.y + S.y, B.r); R.render(scene, cam); }
 let last = 0;
 function step(now) { raf = 0; if (freed || !R || document.hidden) return; const dt = Math.min(.04, (now - last) / 1000 || .016); last = now; let go = !!drag;
-  if (S.to) { const a = 1 - Math.exp(-dt * 9), dy = S.to.y - S.y, dp = S.to.p - S.p; S.y += dy * a; S.p += dp * a; if (Math.abs(dy) + Math.abs(dp) < .002) { S.y = S.to.y; S.p = S.to.p; S.to = null; moved(false); } else go = true; }
+  if (S.to) { const a = 1 - Math.pow(.8, dt * 60); S.y -= S.y * a; S.p -= S.p * a; if (Math.abs(S.y) + Math.abs(S.p) < .002) { S.y = S.p = 0; S.to = null; } else go = true; }
   else if (!drag && (Math.abs(S.vy) > .02 || Math.abs(S.vp) > .02)) { S.y = clampY(S.y + S.vy * dt); S.p = clampP(S.p + S.vp * dt); const f = Math.exp(-dt * 4.2); S.vy *= f; S.vp *= f; go = true; }
-  draw(); if (!live) { live = true; tell('live', EXT); } if (go) raf = requestAnimationFrame(step); }
-function kick() { if (!raf && !freed && R && size) { last = performance.now(); raf = requestAnimationFrame(step); } }
+  draw(); if (go) raf = requestAnimationFrame(step); }
+function kick() { if (!raf && !freed && R && size && B) { last = performance.now(); raf = requestAnimationFrame(step); } }
 let isMoved = false; function moved(v) { if (v !== isMoved) { isMoved = v; tell('moved', { on: v }); } }
-function reset() { S.vy = S.vp = 0; const turn = Math.PI * 2; S.y = Y0 + ((S.y - Y0 + Math.PI) % turn + turn) % turn - Math.PI; S.to = { y: Y0, p: P0 }; kick(); }
+function reset() { S.vy = S.vp = 0; drag = null; const turn = Math.PI * 2; S.y = ((S.y + Math.PI) % turn + turn) % turn - Math.PI; S.to = 1; moved(false); kick(); }
 
 /* a finger on the product turns it. Next to it, or two fingers, the page gets the touch (scroll, swipe, pinch) */
-let drag = null, tap = 0; const ray = new THREE.Raycaster(), sph = new THREE.Vector3();
-const hit = (x, y) => { ray.setFromCamera(new THREE.Vector2(x / W * 2 - 1, 1 - y / H * 2), cam); rig.updateMatrixWorld(true); const b = new THREE.Box3(new THREE.Vector3(...size).multiplyScalar(-.5), new THREE.Vector3(...size).multiplyScalar(.5)).expandByScalar(Math.max(...size) * .08), r = ray.ray.clone().applyMatrix4(rig.matrixWorld.clone().invert()); return !!r.intersectBox(b, sph); };
-window.SP3I = { hit: (x, y) => !!size && !freed && hit(x, y), reset,
+let drag = null;
+window.SP3I = { reset,
+  /* x, cy: the middle of its square in this frame; s: how wide the square is; y, p, r: turn, tilt and roll in degrees. Draws at once. */
+  put(o) { if (freed || !size) return false; B = { x: o.x, cy: o.cy, s: o.s, y: o.y * RAD, p: o.p * RAD, r: o.r * RAD }; if (!raf) draw(); return true; },
   down(x, y) { S.to = null; S.vy = S.vp = 0; drag = { x, y, t: performance.now(), x0: x, y0: y }; kick(); },
-  move(x, y) { if (!drag) return; const now = performance.now(), dt = Math.max(8, now - drag.t) / 1000, k = 3.4 / Math.max(220, Math.min(W, H)), dy = (x - drag.x) * k, dp = (y - drag.y) * k; S.y = clampY(S.y + dy); S.p = clampP(S.p + dp); S.vy = .6 * dy / dt + .4 * S.vy; S.vp = .6 * dp / dt + .4 * S.vp; const top = 7; S.vy = Math.max(-top, Math.min(top, S.vy)); S.vp = Math.max(-top, Math.min(top, S.vp)); drag.x = x; drag.y = y; drag.t = now; if (Math.hypot(x - drag.x0, y - drag.y0) > 6) moved(true); kick(); },
-  up() { if (!drag) return; const d = drag; drag = null; if (performance.now() - d.t > 90) S.vy = S.vp = 0; const now = Date.now(); if (Math.hypot(d.x - d.x0, d.y - d.y0) < 8) { if (now - tap < 320) { tap = 0; reset(); } else tap = now; } kick(); },
+  move(x, y) { if (!drag) return; const now = performance.now(), dt = Math.max(8, now - drag.t) / 1000, k = .0045,   /* (as fast as the Smart Hub turns) */
+     dy = (x - drag.x) * k, dp = (y - drag.y) * k; S.y = clampY(S.y + dy); S.p = clampP(S.p + dp); S.vy = .6 * dy / dt + .4 * S.vy; S.vp = .6 * dp / dt + .4 * S.vp; const top = 7; S.vy = Math.max(-top, Math.min(top, S.vy)); S.vp = Math.max(-top, Math.min(top, S.vp)); drag.x = x; drag.y = y; drag.t = now; if (Math.hypot(x - drag.x0, y - drag.y0) > 6) moved(true); kick(); },
+  up() { if (!drag) return; const d = drag; drag = null; if (performance.now() - d.t > 90) S.vy = S.vp = 0; kick(); },
   /* an estimate of the graphics memory it holds, MB (tools/spec3d/memcheck.py) */
   mem: () => { let g = 0, t = 0; const seen = new Set(); scene.traverse(o => { if (o.geometry) for (const a of [...Object.values(o.geometry.attributes), o.geometry.index]) if (a) g += a.array.byteLength; for (const m of [].concat(o.material || [])) for (const k in m) { const x = m[k]; if (x && x.isTexture && x.image && !seen.has(x.image)) { seen.add(x.image); t += x.image.width * x.image.height * 4 * 1.333; } } });
     const e = scene.environment; if (e && e.image) t += e.image.width * e.image.height * 8; const c = R.domElement, f = c.width * c.height * (4 * 2 + 4 + 32); return { shape: g / 1e6, pictures: t / 1e6, frame: f / 1e6, total: (g + t + f) / 1e6 }; },
-  state: () => ({ y: S.y / RAD, p: S.p / RAD, tris: R ? R.info.render.triangles : 0, geo: R ? R.info.memory.geometries : 0, tex: R ? R.info.memory.textures : 0, w: R ? R.domElement.width : 0, h: R ? R.domElement.height : 0, freed }) };
+  /* one picture at one angle, the square filling the frame (tools/spec3d/turn.py) */
+  pose: (y, p, r = 0) => { if (!size || freed) return null; look(); cam.clearViewOffset(); cam.updateProjectionMatrix(); rig.rotation.set(p * RAD, y * RAD, r * RAD); R.render(scene, cam); return R.domElement; },
+  state: () => ({ y: ((B ? B.y : 0) + S.y) / RAD, p: ((B ? B.p : 0) + S.p) / RAD, turned: isMoved, tris: R ? R.info.render.triangles : 0, geo: R ? R.info.memory.geometries : 0, tex: R ? R.info.memory.textures : 0, w: R ? R.domElement.width : 0, h: R ? R.domElement.height : 0, freed }) };
 document.addEventListener('visibilitychange', kick); addEventListener('resize', fit);
 
 (async () => { try {
@@ -71,5 +76,5 @@ document.addEventListener('visibilitychange', kick); addEventListener('resize', 
   R.setClearColor(0, 0); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.outputColorSpace = THREE.SRGBColorSpace; R.debug.checkShaderErrors = false;
   const pm = new THREE.PMREMGenerator(R), room = new RoomEnvironment(); scene.environment = pm.fromScene(room, .04).texture; pm.dispose(); room.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); scene.environmentIntensity = .5;
   scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3f44, .35)); const key = new THREE.DirectionalLight(0xffffff, 1.7); key.position.set(-1, 1.4, 1.2); const fill = new THREE.DirectionalLight(0xdfe8ff, .3); fill.position.set(1.2, .2, .8); scene.add(key, fill);
-  const J = await load(); if (freed || !J) return; size = J.size; fit();
+  const J = await load(); if (freed || !J) return; size = J.size; fit(); tell('ready');
 } catch (e) { fail(e); } })();

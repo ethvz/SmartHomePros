@@ -144,9 +144,7 @@
       b.querySelectorAll('.strip.fsx>.fsp-pane').forEach((pn,pi)=>{ const ims=[...pn.querySelectorAll(':scope>img.fsp-im')]; if(!ims.length) return;
         if(!pp){ ims.forEach(im=>{ if(!im.dataset.ppo) return; const o=JSON.parse(im.dataset.ppo); im.style.removeProperty('z-index'); ['left','top','width','height'].forEach(p=>{ im.style.removeProperty(p); im.style[p]=o[p]; });
             if(o.src&&im.getAttribute('src')!==o.src) im.src=o.src; delete im.dataset.ppo; }); pn.classList.remove('ppA-bl','ppA-br'); return; }
-        ims.forEach(im=>{ if(!im.dataset.ppo) im.dataset.ppo=JSON.stringify({left:im.style.left,top:im.style.top,width:im.style.width,height:im.style.height,src:im.getAttribute('src')});
-          /* the Firefighter side view is a photo on a grey wall: use the clean render instead */
-          if(/fs\/fire_s\./.test(im.getAttribute('src'))) im.src=im.getAttribute('src').replace('fire_s.','fire_f.'); });
+        ims.forEach(im=>{ if(!im.dataset.ppo) im.dataset.ppo=JSON.stringify({left:im.style.left,top:im.style.top,width:im.style.width,height:im.style.height,src:im.getAttribute('src')}); });
         const O=ims.map(im=>JSON.parse(im.dataset.ppo)), R=O.map(o=>[parseFloat(o.left),parseFloat(o.top),parseFloat(o.width),parseFloat(o.height)]);
         if(R.some(r=>r.some(isNaN))) return;
         /* the product is the hero: size and place it alone; an app phone shown with it tucks in behind it on the inner side */

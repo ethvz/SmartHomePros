@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Makes the small product models Fast Pitch's Specs sections turn (pitch/assets/spec3d/<k>.<s|l>.jpg), from the 3D Home's own models.
+"""Makes the small product models Fast Pitch's Specs sections turn (pitch/assets/spec3d/<k>.l.jpg), from the 3D Home's own models.
 
   ~/.shp-sweep/bin/python tools/spec3d/bake.py [k ...] [--root <copy of the repo whose 3D Home models to use>]
 
 Opens pitch/assets/tour in a headless browser, builds each product with the page's MODELS, drops the lights and glow, shares equal
 corners, joins parts of one material, takes away triangles nobody can see at the size it is shown (meshoptimizer, lib/, MIT) and shrinks
-the textures. Two sizes: s for phones, l for iPads and computers. Specs then never loads the house (three.js + one small file).
+the textures. For iPads and computers (iPhones get pictures of it: turn.py, run it next). Specs then never loads the house (three.js + one small file).
 Re-run after changing a product's model (tour/prod/*.js), then bump SP3V in pitch/assets/spec3d/spec3d.js.
 File (gzip): uint32 length of the JSON, the JSON ({parts, mats, tex, size}), then the buffers it points at (4-byte aligned)."""
 import argparse, base64, functools, gzip, http.server, pathlib, threading
@@ -16,7 +16,7 @@ EDGES = {'motion', 'fire'}   # two surfaces meet along an open edge: its corners
 FOLDS = {'motion'}           # the lens opening is a hair wider than the flat face round it, so the face folds under itself there: dark specks
 KEYS = ['ocp', 'ocspot', 'dbcp', 'icp', 'lock', 'therm', 'plug', 'keypad', 'motion', 'glass', 'window', 'water', 'smokeco', 'fire', 'pendant', 'fob', 'chime']
 # tier: error (part of the product's size a surface may move), widest texture
-TIERS = {'s': (.0004, 512), 'l': (.00016, 1024)}
+TIERS = {'l': (.00016, 1024)}
 JS = r"""
 async ([k, err, TEX, lock, fold]) => {
   const T = __tour, H = T.THREE, { MeshoptSimplifier: MS } = await import('/__sp/meshopt_simplifier.module.js'); await MS.ready; MS.useExperimentalFeatures = true;

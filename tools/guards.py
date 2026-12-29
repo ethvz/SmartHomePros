@@ -2066,44 +2066,66 @@ def highlights_photos_keep_their_size_beside_the_phone(page):
 
 @guard('ipad ipad-portrait iphone duo')
 def specs_3d_view_turns_and_shuts_down(page):
-    """2026-12-29: each product's Specs shows the product in 3D in front of the booth. Most crashes came from pages with live 3D, so: only
-    one 3D scene is ever open, it is gone once Specs closes, iPhones start on the still picture, dragging turns the product without
-    flipping to Hardware (letting go counts as a click, which did that), its buttons never move, and nothing sits on the table or switches."""
+    """2026-12-29: each product stands in 3D in front of the booth on Hardware and Specs, one 3D product shared by both, like the Smart Hub's.
+    Ethan saw it start as a photo, blink and fade into the 3D: from the first moment to the last the product must be there, fully shown and in
+    one place. Most crashes came from pages with live 3D, so only one 3D scene is ever open and it is gone once Specs closes; iPhones and the
+    Duo never open one and play a ready-made turn. The tabs turn it to each side's own angle without jumps, the words come in after it
+    lands, a drag turns it without flipping the tab (letting go counts as a click, which did that) and Reset view brings it back."""
     phone = page.evaluate("() => /iPhone/.test(navigator.userAgent)")
     FR = "() => [...document.querySelectorAll('iframe')].filter(f => /assets\\/(tour|emu|spec3d)\\//.test(f.src || '')).map(f => f.src.split('assets/')[1].split('/')[0])"
-    SPEC = "() => { const b = [...document.querySelectorAll('.page.on .fsp [data-fs=s]')].find(e => e.offsetWidth); if (b) b.click(); }"
-    BTN = "() => [...document.querySelectorAll('.sp3-r button.on')].map(b => { const r = b.getBoundingClientRect(); return [r.left, r.top].map(Math.round); })"
-    pitch(page, 'ocp/specs', 3000); page.evaluate(SPEC); page.wait_for_timeout(2500)
-    if phone:
-        if page.evaluate(FR): return 'an iPhone opened live 3D in Specs (it starts on the still picture)'
-        if not page.evaluate("() => [...document.querySelectorAll('.page.on [data-t=specs] .fsp-im')].some(i => i.offsetWidth && +getComputedStyle(i).opacity > .9)"): return 'the still picture is missing from Specs on an iPhone'
-        page.evaluate("() => localStorage.setItem('fp_sp3', '1')")
+    TAB = "n => { const b = [...document.querySelectorAll(`.page.on .fsp [data-fs=${n}]`)].find(e => e.offsetWidth); if (b) b.click(); }"
+    BTN = "() => JSON.stringify([...document.querySelectorAll('.page.on .fsp [data-fs]')].filter(b => b.offsetWidth).map(b => { const r = b.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); }))"
+    # every frame: is a picture of the product, the live 3D or the ready-made turn on show, and how far the turn is
+    page.add_init_script("""(() => { window.__spF = []; const f = () => { requestAnimationFrame(f); const s = document.querySelector('.page.on [data-t=specs]'); if (!window.SP3 || !s || s.dataset.vis !== '1') return;
+      const im = [...s.querySelectorAll('.strip>.fsp-pane')].map(p => [...p.querySelectorAll(':scope>.fsp-im')].pop()).filter(Boolean), v = e => e && getComputedStyle(e).visibility === 'visible', t = SP3.turn(), l = SP3.state();
+      const op = Math.max(...im.map(i => i.classList.contains('sp3h') ? 0 : +getComputedStyle(i).opacity)); __spF.push([op, v(document.querySelector('.sp3')) || v(document.querySelector('.sp3c')) && t && t.w > 0 ? 1 : 0, l ? l.t : t ? t.t : null, (s.className.match(/pop[HS]/) || [''])[0], im[0] ? +(s.contains(im[0]) && +getComputedStyle(im[0]).opacity < .01 && !im[0].classList.contains('sp3h')) : 0]); }; f(); })()""")
     for go in ('ocp', 'motion'):
-        page.goto('about:blank'); pitch(page, go + '/specs', 3000); page.evaluate(SPEC)
-        try: page.wait_for_function("() => window.SP3 && SP3.state() && document.querySelector('.sp3live')", timeout=15000)
-        except Exception: return f'{go}: the 3D product never showed in Specs'
-        page.wait_for_timeout(500)
-        hit = page.evaluate("""() => { const R = e => e.getBoundingClientRect(), t = R(document.querySelector('.sp3-t')), s = document.querySelector('.page.on [data-t=specs]'), o = [];
-          const P = [...document.querySelectorAll('.sp3-r button.on')].map(b => ['a button', R(b)]).concat([['the product', { left: t.left + t.width * .12, right: t.right - t.width * .12, top: t.top + t.height * .04, bottom: t.bottom - t.height * .04 }]]);
-          const T = [...s.querySelectorAll('.fst b,.fst span')].concat([...s.querySelectorAll('.fsp')]).filter(e => e.offsetWidth).map(e => { const g = document.createRange(); g.selectNodeContents(e); return e.matches('.fsp') ? R(e) : g.getBoundingClientRect(); });
-          for (const [n, a] of P) for (const b of T) if (a.left < b.right - 2 && a.right > b.left + 2 && a.top < b.bottom - 2 && a.bottom > b.top + 2) { o.push(n); break; } return o; }""")
-        if hit: return f'{go}: {hit[0]} sits on the specs or a switch'
-        b0 = page.evaluate(BTN); y0 = page.evaluate("() => SP3.state().y")
-        x, y = page.evaluate("() => { const r = document.querySelector('.sp3-t').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }")
-        page.mouse.move(x, y); page.mouse.down()
-        for i in range(1, 9): page.mouse.move(x + i * 8, y); page.wait_for_timeout(16)
-        page.mouse.up(); page.wait_for_timeout(900)
-        s = page.evaluate("() => SP3.state()")
-        if not s: return f'{go}: dragging the product closed the 3D view'
-        if abs(s['y'] - y0) < 8: return f'{go}: dragging does not turn the product'
-        if len(page.evaluate(BTN)) and b0 and page.evaluate(BTN)[0] != b0[0]: return f'{go}: the buttons moved after a drag'
+        page.goto('about:blank'); pitch(page, go + '/specs', 2500)
+        try: page.wait_for_function("() => window.SP3 && " + ("SP3.turn()" if phone else "SP3.state()"), timeout=15000)
+        except Exception: return f'{go}: the product never got ready to turn in Specs'
+        page.wait_for_timeout(500); fr = page.evaluate(FR)
+        if phone and fr: return 'an iPhone opened live 3D in Specs'
+        if not phone and fr != ['spec3d']: return f'{go}: expected one 3D product on Hardware, found {fr}'
+        F = page.evaluate("() => __spF.splice(0)"); seen = next((i for i, f in enumerate(F) if f[0] > .99), len(F))
+        if any(f[0] < .99 and not f[1] for f in F[seen:]): return f'{go}: the product blinks while Specs opens (a moment with neither the picture nor the 3D)'
+        b0 = page.evaluate(BTN)
+        for n, end in (('s', 1), ('f', 0)):
+            page.evaluate("() => { __spF.length = 0; }"); page.evaluate(TAB, n); page.wait_for_timeout(2200); F = page.evaluate("() => __spF.splice(0)"); t = [f[2] for f in F if f[2] is not None]
+            if any(f[0] < .99 and not f[1] for f in F): return f'{go}: the product is gone for a moment while the tabs change'
+            if not t or abs(t[-1] - end) > .001: return f'{go}: the product does not turn to the other tab\'s angle'
+            if sum(.02 < v < .98 for v in t) < 5: return f'{go}: the product jumps to the other angle instead of turning'
+            if any((b - a) * (1 if end else -1) < -.001 for a, b in zip(t, t[1:])): return f'{go}: the turn goes back and forth'
+            if F[-1][3] != ('popS' if end else 'popH') or not any(f[3] == '' for f in F): return f'{go}: the words do not come in after the turn'
+        if page.evaluate(BTN) != b0: return f'{go}: Hardware and Specs moved when the tab changed'
+        page.evaluate(TAB, 's'); page.wait_for_timeout(1800)
+        if phone:
+            c = page.evaluate("() => { const t = SP3.turn(), c = document.querySelector('.sp3c'); return [t.moving, c.width]; }")
+            if c != [False, 0]: return f'{go}: the ready-made turn stays unpacked once it has landed'
+        else:
+            hit = page.evaluate("""() => { const R = e => e.getBoundingClientRect(), t = R(document.querySelector('.sp3-t')), a = { left: t.left + 16, right: t.right - 16, top: t.top + 16, bottom: t.bottom - 16 }, s = document.querySelector('.page.on [data-t=specs]');
+              const T = [...s.querySelectorAll('.fst b,.fst span')].concat([...s.querySelectorAll('.fsp')]).filter(e => e.offsetWidth).map(e => { const g = document.createRange(); g.selectNodeContents(e); return e.matches('.fsp') ? R(e) : g.getBoundingClientRect(); });
+              return T.some(b => a.left < b.right - 2 && a.right > b.left + 2 && a.top < b.bottom - 2 && a.bottom > b.top + 2); }""")
+            if hit: return f'{go}: the product sits on the specs or a switch'
+            y0 = page.evaluate("() => SP3.state().y"); x, y = page.evaluate("() => { const r = document.querySelector('.sp3-t').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }")
+            if page.evaluate("() => !!document.querySelector('.sp3-r.on')"): return f'{go}: Reset view shows before the product was turned by hand'
+            page.mouse.move(x, y); page.mouse.down()
+            for i in range(1, 9): page.mouse.move(x + i * 8, y); page.wait_for_timeout(16)
+            page.mouse.up(); page.wait_for_timeout(900); s = page.evaluate("() => SP3.state()")
+            if not s: return f'{go}: dragging the product closed the 3D view'
+            if abs(s['y'] - y0) < 8: return f'{go}: dragging does not turn the product'
+            if s['t'] != 1: return f'{go}: dragging the product flips the tab'
+            if not page.evaluate("() => { const b = document.querySelector('.sp3-r.on'); if (b) b.click(); return !!b; }"): return f'{go}: no Reset view after turning the product by hand'
+            page.wait_for_timeout(1200)
+            if abs(page.evaluate("() => SP3.state().y") - y0) > .5: return f'{go}: Reset view does not bring the product back'
         page.evaluate("() => { document.querySelector('.page.on .lpage').scrollTop = 0; }"); page.wait_for_timeout(1800)
-        if page.evaluate("() => SP3.live()") or 'spec3d' in page.evaluate(FR): return f'{go}: the 3D view stays open after Specs closes'
-    page.goto('about:blank'); pitch(page, 'ocp/specs', 3000); page.evaluate(SPEC)
-    page.wait_for_function("() => window.SP3 && SP3.live()", timeout=15000); page.evaluate("() => go('hub')")
+        if page.evaluate("() => !!(SP3.live() || SP3.turn() || document.querySelector('.sp3,.sp3c,.sp3-t,.sp3h'))") or 'spec3d' in page.evaluate(FR): return f'{go}: the product\'s 3D stays open after Specs closes'
+    if phone: return None
+    page.goto('about:blank'); pitch(page, 'ocp/specs', 3000); page.wait_for_function("() => window.SP3 && SP3.live()", timeout=15000); page.evaluate("() => go('hub')")
     for i in range(12):
         page.wait_for_timeout(200); f = page.evaluate(FR)
         if len(f) > 1: return f'two 3D scenes open at once ({", ".join(f)})'
+    page.route('**/spec3d/*.l.jpg*', lambda r: r.abort()); page.goto('about:blank'); pitch(page, 'motion/specs', 5000)
+    if not page.evaluate("() => [...document.querySelectorAll('.page.on [data-t=specs] .fsp-im')].some(i => i.offsetWidth && +getComputedStyle(i).opacity > .99)"): return 'the picture is gone when the 3D file cannot load'
     return None
 
 

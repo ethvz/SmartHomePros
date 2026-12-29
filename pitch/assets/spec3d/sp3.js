@@ -1,83 +1,109 @@
-/* Specs in 3D: on a product page's Specs, the product itself (assets/spec3d/index.html, its own small frame) stands where its picture was,
-   in front of the Smart Hub's recording booth (a still picture), and a finger turns it. Loaded into pitch/index.html after the main script.
-   Memory: the frame is made only when Specs is open and taken away, with everything it held, when Specs closes. Never next to another
-   3D scene: the 3D Home and the Smart Hub are let go of first, and starting either lets go of this one.
-   ON: live 3D per kind of device. Off (or no 3D, or a file that would not load) = the still picture, as before. iPhones start on the still
-   picture until the cause of their 3D crashes is known (Ethan, 2026-12-29). To try it on one device: ?sp3=1 / ?sp3=0 (remembered). */
+/* Specs in 3D: one product shared by Hardware and Specs on every product page, working like the Smart Hub's own (Ethan, 2026-12-29). It turns
+   to each tab's angle as the strip slides, a finger too; the words come in once it lands; a finger on the product turns it freely and Reset
+   view brings it back. In front of the Smart Hub's recording booth (a still picture). Loaded into pitch/index.html after the main script.
+   What you see first is a picture made from the same 3D model at the same angle, distance and light (tools/spec3d/turn.py), and it stays until
+   the 3D has drawn in its exact place, so nothing blinks. No 3D, or a file that would not load = the picture.
+   iPads and computers: live 3D (index.html here, its own small frame). iPhones and the Duo: never live 3D; the turn plays as a short run of
+   small ready-made pictures, one unpacked at a time (turn_<n>.jpg), and at rest there is only the picture.
+   Memory: made only while Specs is open and taken away, with everything it held, when it closes. Never next to another 3D scene: the 3D Home
+   and the Smart Hub are let go of first, and starting either lets go of this one. To try live 3D on one device: ?sp3=1 / ?sp3=0. */
 (function () {
-  const ON = { phone: false, tablet: true, computer: true };
-  /* y / p: the angle it rests at (as in its picture); ly / lp: how far it turns from the front (ly 0 = all the way round; the rest have plain backs) */
-  const M = { ocp0: ['ocp', -34, 10, 0, 75, 'alt'], ocp1: ['ocspot', -36, 8, 0, 75], dbcp: ['dbcp', -30, 4, 0, 75], ic: ['icp', -16, 18, 0, 75], chime: ['chime', -38, 8, 0, 75], water: ['water', -28, 22, 0, 80],
-    lock: ['lock', -10, 5, 60, 40], therm: ['therm', 26, 8, 78, 50], plug: ['plug', -26, 14, 78, 50], keypad: ['keypad', -28, 6, 78, 50], motion: ['motion', -26, 10, 78, 50], glass: ['glass', -30, 6, 78, 50],
-    window: ['window', -26, 8, 78, 50], smokeco: ['smokeco', -28, 14, 78, 55], fire: ['fire', -28, 8, 78, 50], pendant: ['pendant', -24, 6, 78, 50], fob: ['fob', -24, 6, 78, 50] };
+  const ON = { phone: false, tablet: true, computer: true }, TV = 1;
+  /* the model, and how far a finger may turn it from the front: around (0 = all the way; the rest have plain backs) and up or down */
+  const M = { ocp0: ['ocp', 0, 75], ocp1: ['ocspot', 0, 75], dbcp: ['dbcp', 0, 75], ic: ['icp', 0, 75], chime: ['chime', 0, 75], water: ['water', 0, 89], lock: ['lock', 60, 40], therm: ['therm', 78, 50], plug: ['plug', 78, 50], keypad: ['keypad', 78, 50],
+    motion: ['motion', 78, 50], glass: ['glass', 78, 50], window: ['window', 78, 50], smokeco: ['smokeco', 78, 55], fire: ['fire', 78, 50], pendant: ['pendant', 78, 50], fob: ['fob', 78, 50] };
+  /* written by turn.py: a / b = the product's own box in its square on Hardware / Specs, u = the box of the whole turn, p = turn, tilt, turn, tilt, roll, n = its file */
+  const G = {"ocp":{"a":[0.14313,0.19062,0.83813,0.77625],"b":[0.24938,0.2,0.6925,0.73875],"u":[0.14062,0.18812,0.84062,0.77875],"p":[-47,5,-6,8,0],"n":1},"ocspot":{"a":[0.275,0.16187,0.815,0.85375],"b":[0.2475,0.16562,0.77438,0.8275],"u":[0.245,0.15937,0.82125,0.85625],"p":[-45,6,-4,8,0],"n":1},"dbcp":{"a":[0.34187,0.04188,0.64125,0.9575],"b":[0.34813,0.0425,0.67437,0.96125],"u":[0.33937,0.03938,0.67688,0.96375],"p":[-9,0,32,4,0],"n":2},"chime":{"a":[0.27875,0.08188,0.72062,0.91812],"b":[0.29375,0.10125,0.74687,0.92],"u":[0.27625,0.07938,0.7875,0.93188],"p":[0,0,70,6,0],"n":2},"icp":{"a":[0.26625,0.11063,0.73375,0.89687],"b":[0.23125,0.13875,0.75,0.94125],"u":[0.22875,0.10812,0.7525,0.94375],"p":[0,0,-28,16,0],"n":2},"lock":{"a":[0.21875,0.13937,0.77563,0.87562],"b":[0.23875,0.13,0.81875,0.87813],"u":[0.21625,0.1275,0.82125,0.88062],"p":[-8,3,-32,6,0],"n":2},"therm":{"a":[0.15563,0.15563,0.84437,0.84437],"b":[0.15875,0.11875,0.80688,0.84875],"u":[0.14875,0.11625,0.8475,0.85125],"p":[0,0,32,-12,0],"n":3},"plug":{"a":[0.12437,0.27063,0.90875,0.78375],"b":[0.07,0.2475,0.90187,0.7975],"u":[0.0675,0.245,0.92,0.8],"p":[-40,8,28,14,0],"n":3},"keypad":{"a":[0.27125,0.0775,0.72813,0.92875],"b":[0.29313,0.0675,0.72,0.94375],"u":[0.26875,0.065,0.73062,0.94625],"p":[0,0,-30,6,0],"n":3},"motion":{"a":[0.19562,0.15875,0.80437,0.84125],"b":[0.18,0.17313,0.8175,0.86938],"u":[0.17313,0.15625,0.82,0.87187],"p":[0,0,-34,8,0],"n":3},"glass":{"a":[0.23125,0.0975,0.7675,0.9025],"b":[0.25375,0.095,0.77312,0.92063],"u":[0.22562,0.09062,0.7775,0.92312],"p":[0,0,-34,6,0],"n":3},"window":{"a":[0.23563,0.09563,0.76438,0.90438],"b":[0.23375,0.09062,0.74125,0.9225],"u":[0.22687,0.0875,0.7675,0.925],"p":[0,0,32,6,90],"n":3},"water":{"a":[0.15812,0.15687,0.84188,0.83875],"b":[0.08563,0.27187,0.8925,0.74062],"u":[0.08313,0.13437,0.895,0.85188],"p":[0,88,-30,22,0],"n":4},"smokeco":{"a":[0.1825,0.1825,0.8175,0.8175],"b":[0.25375,0.165,0.86,0.80375],"u":[0.18,0.1625,0.8625,0.82],"p":[0,0,-34,14,0],"n":4},"fire":{"a":[0.2625,0.09125,0.7375,0.9175],"b":[0.25875,0.08812,0.76812,0.94437],"u":[0.24938,0.0825,0.77063,0.94688],"p":[0,0,-32,8,0],"n":4},"pendant":{"a":[0.26875,0.08812,0.73125,0.91187],"b":[0.29938,0.0825,0.71562,0.9125],"u":[0.26625,0.08,0.735,0.915],"p":[0,0,-32,6,0],"n":4},"fob":{"a":[0.29875,0.09625,0.70125,0.90375],"b":[0.32375,0.09125,0.6875,0.905],"u":[0.29625,0.08875,0.705,0.9075],"p":[0,0,-32,6,0],"n":4}};
   const PH = /iPhone|iPod/.test(navigator.userAgent) || Math.min(screen.width || 0, screen.height || 0) < 600, KIND = PH ? 'phone' : navigator.maxTouchPoints > 1 ? 'tablet' : 'computer';
   let on = ON[KIND]; try { const q = new URLSearchParams(location.search).get('sp3'); if (q === '1' || q === '0') localStorage.setItem('fp_sp3', q); const s = localStorage.getItem('fp_sp3'); if (s) on = s === '1'; } catch (e) {}
   if (!window.DecompressionStream || !window.createImageBitmap) on = false;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)'), W1 = ':is(.fsp-co,.fsp-lst>div,.fst-h,.fst>.r)', LN = '.fsp-ln';
   document.head.insertAdjacentHTML('beforeend', `<style>
 .sp3bg{position:absolute;left:-80px;right:-80px;top:0;bottom:0;z-index:0;pointer-events:none;opacity:0;visibility:hidden;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42)),url(assets/spec3d/booth_w.webp?v=1) center/cover no-repeat}
 html.pp .sp3bg,html.ipp .sp3bg{background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42)),url(assets/spec3d/booth_t.webp?v=1) center/cover no-repeat}
 .sp3bg~.lpage{background:transparent!important}.sp3bg~.lpage>[data-t=specs]{background:transparent!important}
-.fsp-pane.sp3on>.fsp-im{transition:opacity .35s}.fsp-pane.sp3live:not(.sp3alt)>.fsp-im,.fsp-pane.sp3wait>.fsp-im{opacity:0}
-.sp3{position:absolute;pointer-events:none;z-index:1}
-.sp3>iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;color-scheme:dark;opacity:0;transition:opacity .35s;pointer-events:none}
-.sp3live:not(.sp3alt)>.sp3>iframe{opacity:1}
-.sp3-t{position:absolute;pointer-events:auto;touch-action:none;cursor:grab}.sp3-t.dn{cursor:grabbing}.sp3alt .sp3-t,.fsp-pane:not(.sp3live) .sp3-t{display:none}
-.sp3-r{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:10px;transform-origin:50% 0}
-.sp3-r button{pointer-events:auto;height:40px;padding:0 18px;border:0;border-radius:20px;background:rgba(40,40,42,.9);color:#fff;font:500 15px VS,Helvetica,Arial,sans-serif;white-space:nowrap;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
-.sp3live>.sp3 .sp3-r button.on{opacity:1;visibility:visible}.sp3-r button.hint{pointer-events:none}
-.sp3-r .sl{display:grid}.sp3-r .sl>button{grid-area:1/1}.sp3live>.sp3 .sp3-r button.on.dim{opacity:.4;pointer-events:none}.sp3-r button{min-width:118px}
+.fsp-im.sp3h{opacity:0!important;transition:none!important}
+.sp3,.sp3c{position:absolute;left:0;top:0;pointer-events:none;visibility:hidden}.sp3.on,.sp3c.on{visibility:visible}.sp3.gl,.sp3c.gl{visibility:hidden}
+.sp3>iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;color-scheme:dark;pointer-events:none}.sp3c{transform-origin:0 0}
+.sp3-t{position:absolute;left:0;top:0;z-index:1;touch-action:none;cursor:grab}.sp3-t.dn{cursor:grabbing}
+.sp3-r{position:absolute;z-index:6;left:50%;margin-left:-68px;width:136px;height:42px;padding:0;border:0;border-radius:21px;background:rgba(40,40,42,.9);color:#fff;font:500 15px VS,Helvetica,Arial,sans-serif;display:flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;opacity:0;pointer-events:none;translate:0 -8px;transition:opacity .35s,translate .45s cubic-bezier(.22,.8,.24,1)}
+.sp3-r.on{opacity:1;pointer-events:auto;translate:0 0}
+.sp3w .fsp-pane ${W1}{opacity:0;translate:0 14px;transition:opacity .45s ease,translate .6s cubic-bezier(.22,.9,.2,1)}.sp3w .fsp-pane ${LN}{opacity:0;transition:opacity .5s ease}
+.sp3w.popH .fsp-pane:first-child ${W1},.sp3w.popS .fsp-pane:nth-child(2) ${W1}{opacity:1;translate:0 0;transition-delay:calc(var(--i,0)*55ms)}.sp3w.popH .fsp-pane:first-child ${LN}{opacity:1;transition-delay:.15s}
+.sp3w.sp3fit .fsp-pane ${W1}{translate:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.sp3w .fsp-pane ${W1},.sp3w .fsp-pane ${LN},.sp3-r{transition:none!important;translate:none!important}}
 </style>`);
   /* the booth behind the whole Specs section, edge to edge like the Smart Hub's: one still picture per page, in and out with the scroll */
   document.querySelectorAll('.lpage').forEach(box => { if (box.id === 'hbScroll' || !['ocScroll', 'dbScroll', 'thScroll', 'prScroll'].includes(box.id)) return; const bg = document.createElement('div'); bg.className = 'sp3bg'; box.before(bg); let q = 0, was = -1;
     const run = () => { q = 0; const s = box.querySelector(':scope>[data-t=specs]'), H = box.clientHeight || 1, v = s && s.offsetHeight && !s.hidden ? Math.max(0, Math.min(1, 1.25 - Math.abs(s.offsetTop + s.offsetHeight / 2 - box.scrollTop - H / 2) / H * 1.6)) : 0;
-      if (Math.abs(v - was) > .004) { was = v; bg.style.opacity = v.toFixed(3); bg.style.visibility = v ? 'visible' : 'hidden'; } }, soon = () => { if (!q) q = requestAnimationFrame(run); };
-    box.addEventListener('scroll', soon, { passive: true }); new ResizeObserver(soon).observe(box); new MutationObserver(soon).observe(box, { childList: true }); });
-  let F = null, off = 0, seen = 0, failed = {};
+      if (Math.abs(v - was) > .004) { was = v; bg.style.opacity = v.toFixed(3); bg.style.visibility = v ? 'visible' : 'hidden'; } words(box, s); }, soon = () => { if (!q) q = requestAnimationFrame(run); };
+    box.addEventListener('scroll', soon, { passive: true }); new ResizeObserver(soon).observe(box); new MutationObserver(soon).observe(box, { childList: true }); setInterval(() => { if (box.offsetWidth) soon(); }, 400); });
+
+  /* ---- the words: in one after another once the section is on screen or the turn has landed, away while it slides (the Smart Hub's timing) ---- */
+  const step = st => st.classList.contains('wide') ? st.children[0].offsetWidth || 1376 : 1376;
+  const goal = st => { const m = /translate3d\((-?[\d.]+)px/.exec(st.style.transform || ''); return m ? Math.max(0, Math.min(1, -m[1] / step(st))) : 0; };
+  const pop = (s, w) => { s.classList.toggle('popH', w === 0); s.classList.toggle('popS', w === 1); };
+  function words(box, s) { const st = s && s.querySelector(':scope>.strip.fsx'); if (!st || !s.offsetHeight) return; if (st.__k !== st.dataset.fs) { st.__k = st.dataset.fs; [...st.children].forEach(p => { [`:scope>.fsp-co`, `:scope>.fsp-lst>div`, `:scope>.fst>*`].forEach(q => p.querySelectorAll(q).forEach((e, i) => e.style.setProperty('--i', i))); }); }
+    s.classList.add('sp3w'); const H = box.clientHeight || 1, a = s.offsetTop - box.scrollTop, seen = (Math.min(H, a + s.offsetHeight) - Math.max(0, a)) / Math.min(H, s.offsetHeight);
+    if (seen > .9) { if (!s.__pt && !s.classList.contains('popH') && !s.classList.contains('popS')) pop(s, goal(st) > .5 ? 1 : 0); } else if (seen < .6) pop(s, -1); }
+  { const _ss = stripSet; stripSet = function (s, p, anim) { _ss.apply(this, arguments); if (!anim || !s.classList.contains('sp3w')) return; pop(s, -1); clearTimeout(s.__pt); s.__pt = setTimeout(() => { s.__pt = 0; const st = s.querySelector('.strip'); if (s.dataset.vis === '1') pop(s, goal(st) > .5 ? 1 : 0); }, 420); }; }
+
+  /* ---- the product ---- */
+  let U = null, failed = {};
   const page = () => document.querySelector('.page.on .lpage>[data-t=specs]:not(.fb)');
-  const open = () => { if (!on || document.hidden) return null; const s = page(); if (!s || s.dataset.vis !== '1' || !s.offsetWidth) return null; const st = s.querySelector('.strip'), k = st && st.dataset.fs; if (!M[k] || failed[k]) return null;
-    const m = /translate3d\((-?[\d.]+)px/.exec(st.style.transform || ''); if (!m || +m[1] > -600) return null; const pn = st.children[1]; return pn && pn.querySelector('.fst') ? { s, pn, k } : null; };
-  /* the frame around the product: its picture's own place, with air to turn in; all in the pane's own px */
-  function geo(pn) { const im = pn.querySelector(':scope>.fsp-im'), fst = pn.querySelector('.fst'), sec = pn.closest('[data-t=specs]'); if (!im || !im.naturalWidth) return null; const P = pn.getBoundingClientRect(), k = P.width / (pn.offsetWidth || 1); if (!k || !P.width) return null;
-    const r = im.getBoundingClientRect(), q = Math.min(r.width / im.naturalWidth, r.height / im.naturalHeight), cx = (r.left + r.width / 2 - P.left) / k, T = (fst.querySelector('.fst-h') || fst).getBoundingClientRect(), beside = T.left >= r.left + r.width * .6; let w = im.naturalWidth * q / k, h = im.naturalHeight * q / k, cy = (r.top + r.height / 2 - P.top) / k;
-    /* room for the button row (bh) between the product and what comes under it: the table, or the switches at the bottom */
-    const bh = 40 / Math.max(.55, Math.min(1.2, k)); let lim = beside ? 1e9 : T.top; sec.querySelectorAll('.fsp').forEach(e => { const b = e.getBoundingClientRect(); if (b.width && b.top > r.top + r.height / 2) lim = Math.min(lim, b.top); }); const bar = document.querySelector('#stage.phl #bar'); if (bar) lim = Math.min(lim, bar.getBoundingClientRect().top - 4); lim = (lim - P.top) / k - 12;
-    const over = cy + h / 2 + 14 + bh - lim; if (over > 0) { const h1 = Math.max(h * .6, h - over); cy -= (h - h1) / 2; w *= h1 / h; h = h1; }
-    const side = Math.max(w, h) * 1.3; let W = Math.max(side, w * 1.5), H = side; if (beside) W = Math.min(W, 2 * ((T.left - P.left) / k - cx) - 8);
-    return { k, x: cx - W / 2, y: cy - H / 2, W, H, w, h, bh, lim, f: Math.min(.97, Math.max(h / H, w / W)) }; }
-  const css = (e, o) => { for (const n in o) e.style[n] = typeof o[n] === 'number' ? o[n].toFixed(1) + 'px' : o[n]; };
-  const FIT = { fire: .87 };   /* (a deep box: its near corners draw past the photo's height) */
-  /* the buttons sit just under the product as it is drawn (F.ph: its height), clear of the switches at the bottom of the section */
-  const place = () => { const { g } = F, want = (g.H + (F.ph ? F.ph * g.H : g.h)) / 2 + 14, most = g.lim - g.y - g.bh; F.up = F.ph ? Math.max(0, Math.min(want - most, 60)) : 0;   /* (a product drawn taller than its photo moves up a little, so the buttons stay under it) */
-    F.box.style.top = (g.y - F.up).toFixed(1) + 'px'; css(F.r, { top: Math.min(want, most + F.up) }); };
-  const sizes = g => { const b = Math.min(g.W, g.H * 1.1), rk = 1 / Math.max(.55, Math.min(1.2, g.k)); css(F.box, { left: g.x, top: g.y, width: g.W, height: g.H }); css(F.t, { left: (g.W - Math.max(g.w, b * .5)) / 2, top: (g.H - g.h) / 2, width: Math.max(g.w, b * .5), height: g.h });
-    F.g = g; place(); F.r.style.transform = `scale(${rk.toFixed(3)})`; };
-  function make(o) { const g = geo(o.pn); if (!g) return; if (window.__tourDrop) __tourDrop(); if (window.__hubDrop) __hubDrop();
-    const [m, y, p, ly, lp, alt] = M[o.k], box = document.createElement('div'); box.className = 'sp3'; box.innerHTML = `<iframe title="3D product" tabindex="-1"></iframe><div class="sp3-t"></div><div class="sp3-r"><span class="sl"><button class="hint">Drag to turn</button><button data-a="r">Reset view</button></span>${alt ? '<button data-a="i">See inside</button>' : ''}</div>`;
-    F = { o, box, f: box.firstChild, t: box.children[1], r: box.children[2], g }; o.pn.classList.add('sp3on'); if (alt) o.pn.classList.add('sp3wait'); sizes(g);
-    /* dots per px: the stage's own zoom counted in, 2 at most (phones 1.5), and never more than 2 million in all */
-    let d = g.k * Math.min(devicePixelRatio || 1, PH ? 1.5 : 2); d = Math.min(d, Math.sqrt(2e6 / (g.W * g.H)));
-    F.f.src = `assets/spec3d/index.html?k=${m}&t=${PH ? 's' : 'l'}&d=${d.toFixed(3)}&y=${y}&p=${p}&ly=${ly}&lp=${lp}&f=${(g.f * (FIT[o.k] || 1)).toFixed(3)}`; o.pn.appendChild(box); hands(F); if (window.fpHeavy) fpHeavy(); }
-  function drop() { if (!F) return; const x = F; F = null; off = 0; clearTimeout(x.ht); x.o.pn.classList.remove('sp3on', 'sp3live', 'sp3wait', 'sp3alt'); if (window.fpFree3d) fpFree3d(x.f); try { x.f.src = 'about:blank'; } catch (e) {} x.box.remove(); if (window.fpHeavy) fpHeavy(); }
-  const api = () => { try { return F && F.f.contentWindow.SP3I; } catch (e) { return null; } };
-  /* a finger on the product turns it; the page never sees that finger. A second finger gives the touch back to the page (pinch) */
-  function hands(x) { const at = e => { const r = x.box.getBoundingClientRect(); return [(e.clientX - r.left) * x.box.offsetWidth / r.width, (e.clientY - r.top) * x.box.offsetHeight / r.height]; }; let id = null;
-    const end = e => { if (id === null || (e && e.pointerId !== id)) return; id = null; x.t.classList.remove('dn'); const a = api(); if (a) a.up(); };
-    x.t.addEventListener('pointerdown', e => { if (e.button) return; if (id !== null) { end(); return; } const a = api(); if (!a) return; e.stopPropagation(); id = e.pointerId; x.t.classList.add('dn'); try { x.t.setPointerCapture(id); } catch (_) {} a.down(...at(e)); seen = 1; hint(false); });
-    x.t.addEventListener('pointermove', e => { if (e.pointerId !== id) return; e.stopPropagation(); const a = api(); if (a) a.move(...at(e)); }); x.t.addEventListener('pointerup', end); x.t.addEventListener('pointercancel', end);
-    for (const n of ['touchstart', 'touchmove', 'touchend']) x.t.addEventListener(n, e => { if (e.touches.length < 2) e.stopPropagation(); }, { passive: true });
-    x.t.addEventListener('click', e => e.stopPropagation());   /* (letting go is a click too, and the page reads a click in the strip as Hardware) */
-    x.r.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); if (b.dataset.a === 'r') { const a = api(); if (a) a.reset(); } if (b.dataset.a === 'i') { const v = x.o.pn.classList.toggle('sp3alt'); b.textContent = v ? 'See it in 3D' : 'See inside'; hint(false); } }); }
-  /* the hint and Reset view share one spot, so nothing beside them ever moves; with See inside next to it that spot is never empty (Reset view waits, dimmed) */
-  const pills = () => { if (!F) return; const q = n => F.r.querySelector(n), h = q('.hint'), r = q('[data-a=r]'), i = q('[data-a=i]'), alt = F.o.pn.classList.contains('sp3alt'), hot = !!F.mv && !alt; h.classList.toggle('on', !!F.hint); r.classList.toggle('on', !F.hint && (hot || !!i)); r.classList.toggle('dim', !hot); if (i) i.classList.add('on'); };
-  const hint = v => { if (F) { F.hint = v; pills(); } };
-  addEventListener('message', e => { const d = e.data; if (!d || !d.fpSp3 || !F || e.source !== F.f.contentWindow) return;
-    if (d.fpSp3 === 'live') { F.ph = d.h / (FIT[F.o.k] || 1); place(); css(F.t, { left: F.g.W * (1 - d.w) / 2, width: F.g.W * d.w, top: F.g.H * (1 - d.h) / 2, height: F.g.H * d.h }); F.o.pn.classList.remove('sp3wait'); F.o.pn.classList.add('sp3live'); hint(!seen); F.ht = setTimeout(() => hint(false), 3200); }
-    if (d.fpSp3 === 'moved') { F.mv = d.on; pills(); }
-    if (d.fpSp3 === 'fail') { failed[F.o.k] = 1; drop(); } });
-  function sync() { const o = open(); if (F && (!F.box.isConnected || (o && (o.pn !== F.o.pn || o.k !== F.o.k)))) drop();
-    if (!o) { if (F) { if (!off) off = Date.now(); else if (Date.now() - off > 450) drop(); } return; } off = 0;
-    if (!F) { if (!o.pn.getAnimations || !o.pn.parentElement.getAnimations().length) make(o); return; }
-    const g = geo(o.pn); if (g && ['k', 'x', 'y', 'W', 'H'].some(n => Math.abs(g[n] - F.g[n]) > (n === 'k' ? .01 : 1.5))) { if (Math.abs(g.k / F.g.k - 1) > .15) drop(); else sizes(g); } }
-  window.SP3 = { drop, sync, on: () => on, live: () => !!F, kind: KIND, state: () => { const a = api(); return a ? a.state() : null; } };
+  const open = () => { if (document.hidden) return null; const s = page(), st = s && s.dataset.vis === '1' && s.offsetWidth ? s.querySelector(':scope>.strip.fsx') : null, k = st && st.dataset.fs; return M[k] && G[M[k][0]] && failed[k] !== 1 && st.children[1] ? { s, st, k } : null; };
+  /* where its square stands on a tab, from the picture there: middle and width, in the section's own px. Layout sizes, so an entrance or a slide on the way changes nothing */
+  function spot(x, n) { const pn = x.st.children[n], im = x.ims[n], P = pn.getBoundingClientRect(), S = x.s.getBoundingClientRect(), sk = S.width / (x.s.offsetWidth || 1); if (!sk || !im.naturalWidth || !im.offsetWidth || !P.width) return null;
+    const k = P.width / pn.offsetWidth / sk, m = new DOMMatrix(getComputedStyle(x.st).transform).m41 + step(x.st) * n, w = im.offsetWidth, h = im.offsetHeight, q = Math.min(w / im.naturalWidth, h / im.naturalHeight), c = getComputedStyle(im), op = c.objectPosition.split(' ').map(v => /%$/.test(v) ? parseFloat(v) / 100 : .5), tr = c.translate === 'none' ? [0, 0] : c.translate.split(' ').map(parseFloat);
+    const pw = im.naturalWidth * q, ph = im.naturalHeight * q, b = n ? x.g.b : x.g.a, s = pw / (b[2] - b[0]), ox = (P.left - S.left) / sk - m, oy = (P.top - S.top) / sk;
+    const cx = im.offsetLeft + (tr[0] || 0) + (w - pw) * op[0] + pw / 2, cy = im.offsetTop + (tr[1] || 0) + (h - ph) * (op[1] == null ? .5 : op[1]) + ph / 2;
+    return { s: s * k, x: ox + (cx - ((b[0] + b[2]) / 2 - .5) * s) * k, y: oy + (cy - ((b[1] + b[3]) / 2 - .5) * s) * k, b }; }
+  const at = x => { const [a, b] = x.at, l = (p, q) => p + (q - p) * x.t, p = x.g.p; return { x: l(a.x, b.x), cy: l(a.y, b.y), s: l(a.s, b.s), y: l(p[0], p[2]), p: l(p[1], p[3]), r: p[4] }; };
+  const api = () => { try { return U && U.f && U.f.contentWindow.SP3I; } catch (e) { return null; } };
+  const css = (e, o) => { for (const n in o) e.style[n] = o[n].toFixed(1) + 'px'; };
+  /* a live frame covers the product's square on both tabs and nothing more */
+  function region(x) { const [a, b] = x.at, w = x.s.offsetWidth, h = x.s.offsetHeight, L = Math.max(0, Math.min(a.x - a.s / 2, b.x - b.s / 2)), T = Math.max(0, Math.min(a.y - a.s / 2, b.y - b.s / 2)), R = Math.min(w, Math.max(a.x + a.s / 2, b.x + b.s / 2)), B = Math.min(h, Math.max(a.y + a.s / 2, b.y + b.s / 2)); return { x: L, y: T, w: R - L, h: B - T }; }
+  function put(x) { const o = at(x); if (x.live) { const a = api(); if (a) a.put({ ...o, x: o.x - x.R.x, cy: o.cy - x.R.y }); } else if (x.c && x.c.width) x.c.style.transform = `translate(${(o.x + (x.g.u[0] - .5) * o.s).toFixed(2)}px,${(o.cy + (x.g.u[1] - .5) * o.s).toFixed(2)}px) scale(${((x.g.u[2] - x.g.u[0]) * o.s / x.c.width).toFixed(5)})`; }
+  function touchAt(x) { if (!x.T) return; const o = x.at[x.go > .5 ? 1 : 0], b = o.b, m = 14, l = o.x + (b[0] - .5) * o.s - m, t = o.y + (b[1] - .5) * o.s - m; css(x.T, { left: l, top: t, width: (b[2] - b[0]) * o.s + 2 * m, height: (b[3] - b[1]) * o.s + 2 * m }); css(x.r, { left: o.x + ((b[0] + b[2]) / 2 - .5) * o.s, top: Math.max(44, Math.min(118, t + m - 54)) }); }   /* (Reset view: over the product) */
+  function place(x) { const a = spot(x, 0), b = spot(x, 1); if (!a || !b) return false; const w = x.at; if (w && [0, 1].every(i => ['x', 'y', 's'].every(n => Math.abs(w[i][n] - [a, b][i][n]) < .3))) return true; x.at = [a, b]; if (x.box) { x.R = region(x); css(x.box, { left: x.R.x, top: x.R.y, width: x.R.w, height: x.R.h }); } touchAt(x); put(x); return true; }
+  const hide = (x, v) => x.ims.forEach(m => m.classList.toggle('sp3h', v));
+  /* the turn trails the slide the way the Smart Hub's does: one easing after the target, a second after that */
+  function tick(x, now) { x.raf = 0; if (x.dead) return; const n = Math.min(4, (now - x.last) / 16.67 || 1); x.last = now; const g = goal(x.st); if ((g > .5) !== (x.go > .5)) { x.go = g; touchAt(x); } if (g !== x.go || g !== x.t) { const a = api(); if (a && x.turned) a.reset(); } x.go = g;
+    if (RM.matches) x.q = x.t = Math.round(g); else { x.q += (g - x.q) * (1 - Math.pow(.88, n)); x.t += (x.q - x.t) * (1 - Math.pow(.8, n)); if (Math.abs(g - x.q) + Math.abs(g - x.t) < .003) x.q = x.t = g; }
+    if (x.live) put(x); else if (x.blob) film(x); if (x.t !== x.go || x.q !== x.go) x.raf = requestAnimationFrame(m => tick(x, m)); }
+  const kick = x => { if (!x.raf && !x.dead && x.at && (x.live || x.blob) && goal(x.st) !== x.t) { x.last = performance.now(); x.raf = requestAnimationFrame(m => tick(x, m)); } };
+  /* iPhones and the Duo: the picture of this moment of the turn, one unpacked at a time, skipping any already passed; at either end the sharp picture is back and the canvas is empty */
+  async function film(x) { if (x.t === x.go && (x.t === 0 || x.t === 1)) { x.i = -1; hide(x, false); x.c.classList.remove('on'); x.c.width = x.c.height = 0; return; } put(x); if (x.busy) return; x.busy = 1;
+    try { for (;;) { const n = x.j.f.length - 1, i = Math.round(x.t * n); if (i === x.i || x.dead || (x.t === x.go && x.t % 1 === 0)) break; const [o, l] = x.j.f[i], b = await createImageBitmap(x.blob.slice(o, o + l, 'image/webp')); if (x.dead || (x.t === x.go && x.t % 1 === 0)) { b.close(); break; }
+      if (x.c.width !== x.j.w) { x.c.width = x.j.w; x.c.height = x.j.h; } const g = x.c.getContext('2d'); g.clearRect(0, 0, x.j.w, x.j.h); g.drawImage(b, 0, 0); b.close(); x.i = i; put(x); x.c.classList.add('on'); hide(x, true); x.seen = (x.seen || 0) + 1; } } catch (e) { failed[x.k] = 1; drop(); } x.busy = 0; }
+  /* on phones and upright iPads the product glides in from the section before as a picture: the 3D waits behind it and shows the moment it has landed */
+  const glide = x => { const e = x.box || x.c; if (e) e.classList.toggle('gl', x.ims.some(i => i.classList.contains('pg-hide'))); };
+  function make(o) { const m = M[o.k][0], a = [...o.st.children[0].querySelectorAll(':scope>.fsp-im')], x = { ...o, g: G[m], ims: [a[a.length - 1], o.st.children[1].querySelector(':scope>.fsp-im')], turned: false }; if (x.ims.some(i => !i || !i.complete || !i.naturalWidth)) return; x.t = x.q = x.go = goal(o.st); if (x.t % 1) return;
+    if (!place(x)) return; U = x; x.mo = new MutationObserver(() => kick(x)); x.mo.observe(o.st, { attributes: true, attributeFilter: ['style'] }); x.gl = new MutationObserver(() => glide(x)); x.ims.forEach(i => x.gl.observe(i, { attributes: true, attributeFilter: ['class'] })); if (on && failed[o.k] !== 2) live(x, m); else film0(x, m); }
+  async function film0(x, m) { try { const r = await fetch(`assets/spec3d/turn_${x.g.n}.jpg?v=${TV}`); if (!r.ok) throw 0; const b = await r.blob(), n = new DataView(await b.slice(0, 4).arrayBuffer()).getUint32(0, true), j = JSON.parse(await b.slice(4, 4 + n).text())[m], d = await b.slice(4 + n + j.o, 4 + n + j.o + j.l).arrayBuffer(); if (x.dead) return;
+      x.j = j; x.c = document.createElement('canvas'); x.c.className = 'sp3c'; x.c.width = x.c.height = 0; x.st.before(x.c); x.t = x.q = Math.round(goal(x.st)); x.blob = new Blob([d]); kick(x); } catch (e) { if (!x.dead) failed[x.k] = Date.now(); } }
+  function live(x, m) { if (window.__tourDrop) __tourDrop(); if (window.__hubDrop) __hubDrop(); x.R = region(x); const box = x.box = document.createElement('div'); box.className = 'sp3'; box.innerHTML = '<iframe title="3D product" tabindex="-1"></iframe>'; css(box, { left: x.R.x, top: x.R.y, width: x.R.w, height: x.R.h }); x.f = box.firstChild; x.zoom = x.s.getBoundingClientRect().width / x.s.offsetWidth;
+    /* dots per px: the stage's own zoom counted in, 2 at most (phones 1.5), and never more than 1.5 million in all (the frame is most of the memory) */
+    const d = Math.min(x.zoom * Math.min(devicePixelRatio || 1, PH ? 1.5 : 2), Math.sqrt(1.5e6 / (x.R.w * x.R.h))); x.f.src = `assets/spec3d/index.html?k=${m}&d=${d.toFixed(3)}&ly=${M[x.k][1]}&lp=${M[x.k][2]}`; x.st.before(box); if (window.fpHeavy) fpHeavy(); }
+  function ready(x) { x.T = document.createElement('div'); x.T.className = 'sp3-t'; x.r = document.createElement('button'); x.r.className = 'sp3-r'; x.r.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#05E5AF" stroke-width="2" stroke-linecap="round"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4"/><path d="M2 2v3.3h3.3"/></svg><span>Reset view</span>'; x.st.after(x.T, x.r); hands(x); x.live = 1; x.t = x.q = Math.round(goal(x.st)); x.at = null; place(x); put(x);
+    /* it has drawn: shown on top of the picture first, and only then the picture goes */
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (x.dead) return; x.box.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => { if (!x.dead) { hide(x, true); x.up = 1; } })); })); kick(x); }
+  function drop() { if (!U) return; const x = U; U = null; x.dead = 1; cancelAnimationFrame(x.raf); x.mo.disconnect(); x.gl.disconnect(); hide(x, false); if (x.f) { if (window.fpFree3d) fpFree3d(x.f); try { x.f.src = 'about:blank'; } catch (e) {} } if (x.c) x.c.width = x.c.height = 0; [x.box, x.c, x.T, x.r].forEach(e => e && e.remove()); if (window.fpHeavy) fpHeavy(); }
+  /* a finger on the product turns it; the page never sees that finger. A second finger gives the touch back to the page (pinch), and next to the product the page scrolls or slides between the tabs */
+  function hands(x) { const T = x.T, xy = e => { const r = x.box.getBoundingClientRect(); return [(e.clientX - r.left) * x.box.offsetWidth / r.width, (e.clientY - r.top) * x.box.offsetHeight / r.height]; }; let id = null;
+    const end = e => { if (id === null || (e && e.pointerId !== id)) return; id = null; T.classList.remove('dn'); const a = api(); if (a) a.up(); };
+    T.addEventListener('pointerdown', e => { if (e.button) return; if (id !== null) { end(); return; } const a = api(); if (!a) return; e.stopPropagation(); id = e.pointerId; T.classList.add('dn'); try { T.setPointerCapture(id); } catch (_) {} a.down(...xy(e)); });
+    T.addEventListener('pointermove', e => { if (e.pointerId !== id) return; e.stopPropagation(); const a = api(); if (a) a.move(...xy(e)); }); T.addEventListener('pointerup', end); T.addEventListener('pointercancel', end);
+    for (const n of ['touchstart', 'touchmove', 'touchend']) T.addEventListener(n, e => { if (e.touches.length < 2) e.stopPropagation(); }, { passive: true });
+    T.addEventListener('click', e => e.stopPropagation());   /* (letting go is a click too, and the page reads a click in the section as Hardware) */
+    x.r.addEventListener('click', e => { e.stopPropagation(); const a = api(); if (a) a.reset(); }); }
+  addEventListener('message', e => { const d = e.data; if (!d || !d.fpSp3 || !U || !U.f || e.source !== U.f.contentWindow) return;
+    if (d.fpSp3 === 'ready') ready(U); if (d.fpSp3 === 'moved') { U.turned = d.on; if (U.r) U.r.classList.toggle('on', d.on); } if (d.fpSp3 === 'fail') { failed[U.k] = 2; drop(); } });
+  let off = 0;
+  function sync() { const o = open(); if (U && (!U.ims[0].isConnected || (o && (o.st !== U.st || o.k !== U.k)))) drop();
+    if (!o) { if (U) { if (!off) off = Date.now(); else if (Date.now() - off > 450) drop(); } return; } off = 0;
+    if (!U) { if (failed[o.k] > 2 && Date.now() - failed[o.k] < 8000) return; make(o); return; }
+    if (U.box) { glide(U); if (Math.abs(U.s.getBoundingClientRect().width / U.s.offsetWidth / U.zoom - 1) > .15) { drop(); return; } } if (!U.raf) { place(U); kick(U); } }
+  window.SP3 = { drop, sync, on: () => on, live: () => !!(U && U.box), kind: KIND, state: () => { const a = U && U.up && api(); return a ? { ...a.state(), t: U.t } : null; }, turn: () => U && U.blob ? { k: U.k, t: U.t, i: U.i, seen: U.seen || 0, w: U.c.width, h: U.c.height, moving: !!U.raf, held: U.blob.size } : null };
   setInterval(sync, 250); document.addEventListener('visibilitychange', sync);
 })();

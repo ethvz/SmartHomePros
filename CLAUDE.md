@@ -85,13 +85,16 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   close-up the benefits are a still list beside the product and, in landscape, the product carousel stands down the left edge. In the Smart Hub / Vivint App
   emulator close-ups a pinch in goes back to the whole home (`pinchWatch` in demo.js, also inside each emulator frame); while an
   automation plays, holding the 2× pill in its caption doubles the speed (`CLK` / `setSpeed`: tweens, waits and flights) and a pinch in ends it like Skip. See `tools/house/README.md`.
-  **3D in Specs** (Ethan 2026-12-29): every product's Specs shows the product itself in 3D on the audio-booth wall (`pitch/assets/spec3d/`: `sp3.js`
-  watches the page and puts one small frame, `index.html` + `spec3d.js`, over the still photo; drag turns it, Reset view, See inside on the
-  Outdoor Camera). Only while Specs is open, never two 3D scenes at once (it closes for the 3D Home and the Smart Hub, and they for it), and
-  leaving takes the whole frame away. The still photo stays until the 3D is ready, or for good if it fails. `ON` in sp3.js switches it per
-  kind of device (phones start on the photo; `?sp3=1|0` on one device). No 3D for the recessed door sensor and myQ (no model). The product files are light
-  copies of the 3D Home's models, `<k>.l.jpg` / `.s.jpg` (phones), made by `tools/spec3d/bake.py [k]`: run it when a model in `assets/tour` changes.
-  `tools/spec3d/memcheck.py` = memory per product and screen (budgets 60 MB phone, 120 MB others). Guard `specs_3d_view_turns_and_shuts_down`.
+  **3D in Specs** (Ethan 2026-12-29: "match the Specs section of the Smart Hub"): Hardware and Specs share one product in front of the audio-booth
+  wall (`pitch/assets/spec3d/sp3.js`). It turns to each tab's angle as the strip slides, the words pop in 420 ms after a tab change, a finger on the
+  product turns it, Reset view (only after a hand turn) brings it back; beside the product the page scrolls and swipes. **iPads and computers**: live 3D,
+  one small frame (`index.html` + `spec3d.js`). **iPhones and the Duo**: never live 3D (Ethan), a ready-made turn of 15 small pictures
+  (`turn_<n>.jpg`), nothing unpacked at rest. The pictures in the page (`pitch/assets/fs/t_<k>_<f|s>.webp`, `FST` in index.html) are drawn from the
+  same model at the same angle, distance and light, so the 3D takes their place without a blink (never fade one into the other); no 3D = the picture.
+  Only while Specs is open, never two 3D scenes at once, and leaving takes everything away. The recessed door sensor and myQ keep their photos.
+  The Door and Window Sensor always stands upright (Ethan 2026-12-29). When a model in `assets/tour` changes: `tools/spec3d/bake.py [k]` (writes
+  `<k>.l.jpg`), then `tools/spec3d/turn.py` (stills, turns, the angles `POSE`, the `G` line in sp3.js), then bump SP3V, TV and FSTV; Hardware's dots
+  are in `FSD`. `tools/spec3d/memcheck.py` = memory per product and screen (budgets 12 MB phone, 100 MB others). Guard `specs_3d_view_turns_and_shuts_down`.
   **PreView is not in this app** (Ethan 2026-12-29: a browser has no ARKit, so its AR only half worked): the camera / Object page, `assets/tour/preview.js` and
   `pitch/assets/ar/` live only in the Design Hub's Not published version. Old `#go=preview` links open the 3D Home; its switch `fppv` is in `GONE` (shp-data.js). `tools/ar/export.py` stays for the native app.
   On the camera pages Bird's-eye view is its own button just under the section menu, the menu's width and look, dimming with
