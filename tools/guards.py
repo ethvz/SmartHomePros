@@ -5301,6 +5301,31 @@ def search_finds_the_tools_and_the_contacts_as_edited(page):
     return None
 
 
+@guard('ipad ipad-portrait iphone iphone-landscape duo duo-up')
+def customer_videos_send_the_video_itself(page):
+    """2026-12-29 (Ethan): every video in Fast Pitch's Video Library is in Shareable content > Customer videos, for customers who aren't there in
+    person. They have no sign-in, so Share must hand over the video file, never a link; the names match the library; the tabs stay put."""
+    page.add_init_script("""window.__sh = []; navigator.canShare = d => !!(d && d.files); navigator.share = d => { __sh.push({ n: (d.files || []).map(f => [f.name, f.type, f.size]), url: d.url || '' }); return Promise.resolve(); };""")
+    mine(page); tool(page, 'social')
+    want = page.evaluate("""async () => { const d = new DOMParser().parseFromString(await (await fetch('pitch/index.html')).text(), 'text/html');
+      return [...d.querySelectorAll('#p-videos .vl2-c[data-vid]:not([data-noshare])')].map(c => c.dataset.vt); }""")
+    box = "() => JSON.stringify([...document.querySelectorAll('.soc-tabs button')].map(b => { const r = b.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); }))"
+    was = page.evaluate(box); page.evaluate("() => document.querySelector('.soc-tabs [data-lib=videos]').click()"); page.wait_for_timeout(900)
+    if page.evaluate(box) != was: return 'choosing Customer videos moves the tabs'
+    if page.evaluate("() => [...document.querySelectorAll('.soc-tabs button')].some(b => b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().height > 60)"): return 'a tab name is cut off'
+    got = page.evaluate("() => [...document.querySelectorAll('.soc-cv .soc-i b')].map(b => b.textContent)")
+    if got != want: return 'Customer videos (%d) is not the Fast Pitch Video Library (%d): run tools/navstamp.py' % (len(got), len(want))
+    page.evaluate("() => document.querySelector('.soc-cv [data-k=\"v:chime_ad\"]').click()")
+    try: page.wait_for_function("() => document.querySelector('.soc-v [data-sa=share] span').textContent === 'Share'", timeout=20000)
+    except Exception: return 'the video never gets ready to share'
+    if not page.evaluate("() => ['[data-sa=share]', '[data-sa=save]', '.x'].every(q => { const e = document.querySelector('.soc-v ' + q), r = e.getBoundingClientRect(); return [r.left + 3, r.right - 3].every(x => e.contains(document.elementFromPoint(x, r.top + r.height / 2))); })"):
+        return 'a button on the open video is cut off or covered'
+    page.evaluate("() => document.querySelector('.soc-v [data-sa=share]').click()"); page.wait_for_timeout(300)
+    r = page.evaluate('() => __sh')
+    if len(r) != 1 or r[0]['url'] or not r[0]['n'] or r[0]['n'][0][:2] != ['Vivint Chime Extender.mp4', 'video/mp4'] or r[0]['n'][0][2] < 1e6: return 'Share does not send the video itself: %s' % r
+    return None
+
+
 @guard('ipad')
 def pop_ups_take_the_keyboard_and_escape_closes_the_top_one(page):
     """2026-12-28: with a keyboard, a pop-up opened but the keys stayed on the page behind it, Escape on an open post closed the whole
