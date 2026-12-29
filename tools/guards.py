@@ -4799,6 +4799,8 @@ def yard_sign_post_reaches_the_ground_and_its_name_reads(page):
       if (a.content === 'none' || !(parseFloat(a.width) > 10)) return 'the post stops above the bottom of the screen'; if (parseFloat(a.bottom) > 1) return 'the post ends ' + a.bottom + ' above the bottom';
       const top = parseFloat(a.top), end = i.offsetTop + i.offsetWidth * 1735 / 995, mid = parseFloat(a.left) + parseFloat(a.width) / 2, want = i.offsetLeft + i.offsetWidth * 499.5 / 995;
       return top > end ? 'a gap in the post' : Math.abs(mid - want) > 2 ? 'the post is bent (' + mid + ', ' + want + ')' : null; }""")
+
+
 @guard('ipad-portrait iphone-landscape')
 def chime_top_row_reads_on_the_cream_wall(page):
     """Fast Pitch Chime Extender: Tiles | 3D Home | PreView could not be read on the cream wall (upright iPad), nor the green page name (sideways iPhone) (nightly design sweep 2026-12-29)"""
@@ -4809,12 +4811,17 @@ def chime_top_row_reads_on_the_cream_wall(page):
     bg = page.evaluate("() => getComputedStyle(document.querySelector('#prScroll .lhero .lh-scrim')).backgroundImage")
     a = re.search(r'linear-gradient\((?:180deg, )?rgba\(0, 0, 0, ([.\d]+)\) 0', bg)
     if not a or float(a.group(1)) < .7: return f'the shade behind the top row is too light ({bg[:70]})'
+
+
 @guard('ipad-portrait')
 def reviews_words_stay_off_the_faces(page):
     """Fast Pitch Reviews, upright iPad: "Real homeowners. Real peace of mind." ran across the homeowner's head (nightly design sweep 2026-12-29)"""
     page.goto(sweep.BASE + 'pitch/index.html?art#go=reviews', timeout=60000); page.wait_for_timeout(4500)
     return page.evaluate("""() => { const h = document.querySelector('#p-reviews .rv2-hero').getBoundingClientRect(), t = document.querySelector('#p-reviews .rv2-hero .tx').getBoundingClientRect();
       return t.top < h.top + h.height * .72 ? 'the words start ' + Math.round((t.top - h.top) / h.height * 100) + '% down the photo, on the faces' : t.bottom > h.bottom - 8 ? 'the words run off the photo' : null; }""")
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape')
 def recruit_product_popup_has_no_cut_words_around_it(page):
     """Fast Recruit product pop-up: half letters and slivers of the page behind (and on iPhones of the header) showed around the card (nightly design sweep 2026-12-29)"""
     page.goto(sweep.BASE + 'recruit/index.html?art#products', timeout=60000); page.wait_for_timeout(6000)
@@ -4826,11 +4833,16 @@ def recruit_product_popup_has_no_cut_words_around_it(page):
     if r: return r
     page.evaluate("() => document.querySelector('#frpd .fd-x').click()"); page.wait_for_timeout(1200)
     return page.evaluate("() => { const t = [...document.querySelectorAll('#sec-products > .pcont')].find(e => e.offsetWidth); return t && +getComputedStyle(t).opacity < .95 ? 'the page did not come back after closing' : null; }")
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape')
 def experience_words_have_a_shade_behind_them(page):
     """Fast Recruit Experience: the trophy shone through the small green name and the line under the title (nightly design sweep 2026-12-29)"""
     page.goto(sweep.BASE + 'recruit/index.html?art#experience', timeout=60000); page.wait_for_timeout(5000)
     return page.evaluate("""() => { const b = [...document.querySelectorAll(':is(#sec-experience, .pbsec[data-sid="sec-experience"]) > [data-name^="Background"]')].filter(e => e.offsetWidth); if (!b.length) return 'no photo';
       return b.some(e => /radial-gradient/.test(getComputedStyle(e, '::before').backgroundImage)) ? null : 'no shade behind the words'; }""")
+
+
 @guard('ipad ipad-portrait iphone')
 def housing_place_names_sit_on_a_shade(page):
     """Fast Recruit Housing: the small green place name was lost on bright roofs and sky (nightly design sweep 2026-12-29)"""
