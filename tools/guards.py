@@ -3089,13 +3089,13 @@ def smart_hub_tab_headlines_pin_to_the_top_on_upright_ipad(page):
     down) than the same tab on Doorbell Camera Pro (about 130 px): product pages keep the headline in one spot per size. The Smart
     Hub's tabs pin to the top like the camera pages (pitch/ipp/prodA.css #hbScroll)."""
     y = "() => { const e = [...document.querySelectorAll('.page.on .otab.in .xh')].find(x => { const t = x.getBoundingClientRect().top; return x.offsetParent && t >= 0 && t < innerHeight; }); return e ? Math.round(e.getBoundingClientRect().top) : null; }"
-    # (the camera pages pin every tab's headline at one spot, so Doorbell Smart Actions is the yardstick; a fresh load per tab, since a
+    # (the camera pages pin every tab's headline at one spot, so Doorbell FAQs is the yardstick (its Smart Actions moved into Highlights 2026-12-28); a fresh load per tab, since a
     #  hash change mid-scroll reads the wrong spot, and Doorbell Works With alone takes minutes to load headless)
     at = lambda p, t: (page.goto(sweep.BASE + 'pitch/index.html?art&g=%s%s#go=%s/%s' % (p, t, p, t)), page.wait_for_timeout(5000), page.evaluate(y))[2]
-    d = at('dbcp', 'act')
+    d = at('dbcp', 'faq')
     for t in ('act', 'with', 'play'):
         h = at('hub', t)
-        if d is None or h is None: return 'the %s tab headline was not found (Doorbell %s, Smart Hub %s)' % (t, d, h)
+        if d is None or h is None: return 'the %s tab headline was not found (Doorbell FAQs %s, Smart Hub %s)' % (t, d, h)
         if abs(d - h) > 6: return 'the Smart Hub %s headline sits at %d px, the Doorbell Camera Pro one at %d px' % (t, h, d)
 @guard('ipad-portrait')
 def thermostat_and_product_tab_headlines_pin_to_the_top_on_upright_ipad(page):
@@ -3104,8 +3104,8 @@ def thermostat_and_product_tab_headlines_pin_to_the_top_on_upright_ipad(page):
     every product. Their tabs pin to the top like the cameras and the Smart Hub (pitch/ipp/prodA.css #prScroll / #thScroll)."""
     y = "() => { const e = [...document.querySelectorAll('.page.on .xh')].find(x => { const t = x.getBoundingClientRect().top; return x.offsetParent && t >= 0 && t < innerHeight; }); return e ? Math.round(e.getBoundingClientRect().top) : null; }"   # (the product page has no .otab: its tabs are one scroll)
     at = lambda p, t: (page.goto(sweep.BASE + 'pitch/index.html?art&g=%s%s#go=%s/%s' % (p, t, p, t)), page.wait_for_timeout(5000), page.evaluate(y))[2]
-    d = at('dbcp', 'act')
-    for p, t in (('therm', 'with'), ('therm', 'videos'), ('therm', 'act'), ('prod', 'with'), ('prod', 'play'), ('prod', 'act')):
+    d = at('dbcp', 'faq')
+    for p, t in (('therm', 'with'), ('therm', 'videos'), ('therm', 'faq'), ('prod', 'with'), ('prod', 'play'), ('prod', 'act')):
         h = at(p, t)
         if d is None or h is None: return 'the %s/%s headline was not found (Doorbell %s, here %s)' % (p, t, d, h)
         if abs(d - h) > 6: return 'the %s/%s headline sits at %d px, the Doorbell Camera Pro one at %d px' % (p, t, h, d)
@@ -4306,10 +4306,33 @@ def page_names_read_on_pale_photos(page):
 @guard('iphone-landscape')
 def smart_actions_rows_hold_their_text(page):
     """Fast Pitch Smart Actions on a sideways iPhone: three-line rows touched the card's top and the lines between rows (nightly design sweep 2026-12-28)"""
-    for go, box in (('hub/act', '#hbScroll'), ('ocp/act', '#ocScroll'), ('therm/act', '#thScroll')):
+    for go, box in (('hub/act', '#hbScroll'), ('motion/act', '#prScroll'), ('window/act', '#prScroll')):
         page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(4500)
         r = page.evaluate("""b => { const l = [...document.querySelectorAll(b + ' .xa')]; if (!l.length) return 'no rows'; for (const x of l) for (const c of x.querySelectorAll('.xa-col')) if (c.offsetHeight > x.offsetHeight - 16) return c.innerText.replace(/\\n/g, ' ') + ' (' + c.offsetHeight + ' of ' + x.offsetHeight + ')'; return null; }""", box)
         if r: return f'{go}: {r}'
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def smart_actions_live_inside_highlights(page):
+    """Ethan 2026-12-28: a product's Smart Actions are a tile in its Highlights, not a section of their own (fewer sections). Old
+    #go=<product>/act links open that tile, its switches work, the list never moves, and any other tile brings its highlight back."""
+    for k in ('ocp', 'dbcp', 'icp', 'therm', 'lock', 'garage'):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=%s/act' % k, timeout=60000); page.wait_for_timeout(5000)
+        r = page.evaluate("""async () => { const w = t => new Promise(r => setTimeout(r, t)), pg = document.querySelector('#screen .page.on') || document.querySelector('.page.on');
+          if (pg.querySelector('[data-t=act]') || document.querySelector('#barRight :is([data-octab=act],[data-dbtab=act],[data-thtab=act],[data-prtab=act])')) return 'Smart Actions is a section of its own again';
+          const s = pg.querySelector('.hla-on'); if (!s) return 'an old Smart Actions link does not open them in Highlights';
+          const L = s.querySelector('.dbm-list,#thfL,.rb-list'), B = [...L.querySelectorAll('button')], R = e => e.getBoundingClientRect(), p = [...s.querySelectorAll('.hla-r')], heads = () => [...s.querySelectorAll('.dbm-h,.rb-h,.thc-col>h2')].filter(e => e.offsetHeight);
+          if (p.length < 3) return 'only ' + p.length + ' actions'; const bar = document.querySelector('#stage.phl') || document.documentElement.matches('.pp') ? innerHeight : innerHeight - 10;
+          for (const e of p) { const q = R(e); if (q.left < 0 || q.right > innerWidth || q.top < 0 || q.bottom > bar) return 'an action runs off the screen'; if (e.scrollHeight > e.clientHeight + 1) return 'an action does not hold its text: ' + e.innerText; }
+          const l = R(L), a = R(p[0]), z = R(p[p.length - 1]), h = R([...s.querySelectorAll('.hla-h')].pop()); if (a.left < l.right && l.left < a.right && a.top < l.bottom && l.top < z.bottom) return 'the actions sit on the tiles';
+          if (h.bottom > l.top + 1) return 'the heading runs into the tiles'; if (heads().length !== 1) return heads().length + ' headings show';
+          const lit = B.filter(b => getComputedStyle(b).backgroundColor === 'rgb(27, 42, 38)'); if (lit.length !== 1 || !lit[0].matches('.hla-t')) return lit.length + ' tiles are lit';
+          for (const b of B) if (b.scrollHeight > b.clientHeight + 1) return 'a tile does not hold its text: ' + b.innerText;
+          p[0].click(); if (!p[0].classList.contains('off')) return 'a tap does not switch an action'; p[0].click(); if (p[0].classList.contains('off')) return 'a second tap does not switch it back';
+          const top = R(L).top; B[1].click(); await w(500); if (s.classList.contains('hla-on') || getComputedStyle(s.querySelector('.hla')).visibility !== 'hidden') return 'another tile leaves the actions open';
+          if (!B[1].classList.contains('on') || heads().length !== 1 || heads()[0].matches('.hla-h')) return 'another tile does not bring its own highlight back'; if (Math.abs(R(L).top - top) > 1) return 'the tiles move'; return null; }""")
+        if r: return k + ': ' + r
+    return None
 
 
 @guard('iphone-landscape ipad duo')
