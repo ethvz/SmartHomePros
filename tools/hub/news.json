@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "bdd1f7c694e9",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "3 changes done, not published",
+   "s": "3D Home: Vivint App phone with rounder corners, antenna lines, charging port, speaker holes, sharper screen and a soft shadow; smoother countertop veins; 3D Home: laundry room lit like the rooms beside it (its two lights were too weak for its size); 3D Home: thermostat numbers, keypad emergency icons, chime fabric and window sensor corners redrawn from the photos."
+  },
+  {
+   "k": "b2c948931be0",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "3 changes added to Not published",
+   "s": "3D Home: Vivint App phone with rounder corners, antenna lines, charging port, speaker holes, sharper screen and a soft shadow; smoother countertop veins; 3D Home: laundry room lit like the rooms beside it (its two lights were too weak for its size); 3D Home: thermostat numbers, keypad emergency icons, chime fabric and window sensor corners redrawn from the photos."
+  },
+  {
    "k": "a2ca801afb0d",
    "d": "2026-12-29",
    "p": "changes",
@@ -481,13 +495,6 @@
    "s": "Take unreleased and placeholder pages off the live app."
   },
   {
-   "k": "c4ff2eb74b5b",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "The GitHub link is now v12.28.5",
-   "s": "The version here moved with it."
-  },
-  {
    "k": "2e0f3f7d4d79",
    "d": "2026-12-28",
    "p": "changes",
@@ -671,6 +678,9 @@
    "ee9faace": "3D Home: true colours on the thermostat, plug, fire sensor, keyfob, pendant, motion, glass break, chime, keypad and lock; pendant width and motion window edge from the photos",
    "e12236ec": "3D Home: independent check's fixes: plug outlet and seams, fuller corners and bolder logos on the key fob and pendant, thermostat edge, glass break button, keypad emergency buttons, lock inside",
    "3187a5cb": "3D Home: beds and plants rebuilt, house lit again at higher quality without smudges on walls, doors and trim, smooth car paint, brighter garage",
+   "c0a9e3de": "3D Home: Vivint App phone with rounder corners, antenna lines, charging port, speaker holes, sharper screen and a soft shadow; smoother countertop veins",
+   "6393e900": "3D Home: laundry room lit like the rooms beside it (its two lights were too weak for its size)",
+   "d998a08d": "3D Home: thermostat numbers, keypad emergency icons, chime fabric and window sensor corners redrawn from the photos",
    "7f43adbd": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage",
    "d44b8b98": "Works With: Smart Actions is the last pill on the products without Highlights",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
@@ -686,6 +696,9 @@
    "ee9faace": "3D Home: true colours on the thermostat, plug, fire sensor, keyfob, pendant, motion, glass break, chime, keypad and lock; pendant width and motion window edge from the photos",
    "e12236ec": "3D Home: independent check's fixes: plug outlet and seams, fuller corners and bolder logos on the key fob and pendant, thermostat edge, glass break button, keypad emergency buttons, lock inside",
    "3187a5cb": "3D Home: beds and plants rebuilt, house lit again at higher quality without smudges on walls, doors and trim, smooth car paint, brighter garage",
+   "c0a9e3de": "3D Home: Vivint App phone with rounder corners, antenna lines, charging port, speaker holes, sharper screen and a soft shadow; smoother countertop veins",
+   "6393e900": "3D Home: laundry room lit like the rooms beside it (its two lights were too weak for its size)",
+   "d998a08d": "3D Home: thermostat numbers, keypad emergency icons, chime fabric and window sensor corners redrawn from the photos",
    "7f43adbd": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage",
    "d44b8b98": "Works With: Smart Actions is the last pill on the products without Highlights",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
