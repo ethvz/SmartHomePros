@@ -4790,6 +4790,15 @@ def page_names_read_on_pale_photos(page):
         if c != 'rgb(255, 255, 255)': return f'{go}: the page name is {c}'
 
 
+@guard('ipad ipad-portrait iphone')
+def housing_place_names_sit_on_a_shade(page):
+    """Fast Recruit Housing: the small green place name was lost on bright roofs and sky (nightly design sweep 2026-12-29)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#housing', timeout=60000); page.wait_for_timeout(5000)
+    bg = page.evaluate("""() => { const e = document.querySelector('#sec-housing [data-name="Housing card"] > div[aria-hidden="true"]'); return e ? getComputedStyle(e).backgroundImage : 'missing'; }""")
+    a = re.search(r'rgba\(8, 10, 10, ([.\d]+)\) 3[0-9]%', bg)
+    if not a or float(a.group(1)) < .7: return f'the shade behind the place name is too light ({bg[:110]})'
+
+
 @guard('iphone-landscape')
 def smart_actions_rows_hold_their_text(page):
     """Fast Pitch Smart Actions on a sideways iPhone: three-line rows touched the card's top and the lines between rows (nightly design sweep 2026-12-28)"""

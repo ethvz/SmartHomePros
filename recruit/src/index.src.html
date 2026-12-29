@@ -705,6 +705,9 @@
   html.pland #sec-guests [data-cf] div[style*="font-size: 16px"] { font-size: 30px !important; line-height: 1.15 !important; }
   html.pland #sec-guests [data-cf] [data-name="Year"] { font-size: 29px !important; line-height: 32px !important; border-radius: 22px !important; letter-spacing: .06em !important; }
   html.pland :is(#sec-why, #sec-experience, #sec-opportunity) [data-name="Eyebrow"] { font-size: 21px !important; line-height: 24px !important; letter-spacing: .12em !important; }
+  /* Housing: the small green place name sat on bright roofs and sky, so each card's shade starts a little higher and deeper (nightly design sweep 2026-12-29) */
+  #sec-housing [data-name="Housing card"] > div[aria-hidden="true"] { background: linear-gradient(180deg, rgba(8,10,10,0) 6%, rgba(8,10,10,.78) 36%, rgba(8,10,10,.82) 74%, rgba(8,10,10,.88) 100%) !important; }
+  #sec-housing [data-name="Housing card"] > div[style*="top: 152px"] { color: rgba(255,255,255,.8) !important; }
   html.pland .board #sec-faqs div:is([style*="font-size: 15px"], [style*="font-size: 18px"]) { font-size: 32px !important; line-height: 40px !important; }
   html.pland .board #sec-faqs div[style*="font-size: 26px"] { font-size: 33px !important; line-height: 40px !important; }
   html.pland .board #sec-faqs button[aria-expanded] + div div[style*="font-size: 20px"] { font-size: 37px !important; line-height: 53px !important; }
