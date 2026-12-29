@@ -8,7 +8,7 @@ tools/build.py patch_recruit(). The edit is a version string only (exact pattern
 import datetime, hashlib, json, os, re, subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILES = ('nav/shpnav.css', 'nav/shpnav.js')
+FILES = ('nav/shpnav.css', 'nav/shpnav.js', 'connect/desk/desk.js', 'connect/desk/pages.json', 'connect/desk/tools.js', 'connect/desk/tools.css')
 PAGES = ('index.html', 'pitch/index.html')
 PAT = re.compile(r'(nav/shpnav\.(?:css|js))\?v=[0-9A-Za-z]+')
 
