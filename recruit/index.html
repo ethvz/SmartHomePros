@@ -2210,9 +2210,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
      Upright and sideways phones, and any window whose shortest side is under 600. 11px is the smallest text */
   html.sm5 { --shpn-k: .78 !important; --shpn-x0: 0px !important; --shpn-y0: env(safe-area-inset-top, 0px) !important; }
   html.pland .board [data-name="Header"] p.hot[data-pc] { scale: calc(var(--CS, 1) * 1.19); }
-  html.pland .board [data-x="Guide button"] { scale: calc(var(--CS, 1) * 1.15) !important; font-size: 16px !important; letter-spacing: .16em !important; } html.pland .board [data-x="Guide button"] * { font-size: 16px !important; letter-spacing: .16em !important; }
-  html.pland .layer:not([data-fn="Main.dc.html"]) .board .pgflow { max-width: calc(210px * var(--isc, 1) / 1.3) !important; font-size: calc(11px * var(--isc, 1) / 1.3); line-height: 1.5; letter-spacing: 0; }
-  html.pland .layer[data-fn="Main.dc.html"] .board .pgflow { font-size: calc(11px * var(--isc, 1) / 1.3); line-height: 1.5; letter-spacing: 0; } html.pland .layer[data-fn="Main.dc.html"] .board .pgflow .pgf-t { overflow: visible; min-width: max-content; }
+  html.pland .board [data-x="Guide button"] { scale: calc(var(--CS, 1) * 1.18) !important; font-size: 16px !important; letter-spacing: .16em !important; } html.pland .board [data-x="Guide button"] * { font-size: 16px !important; letter-spacing: .16em !important; }
+  html.pland .layer:not([data-fn="Main.dc.html"]) .board .pgflow { max-width: calc(210px * var(--isc, 1) / 1.3) !important; font-size: calc(11.5px * var(--isc, 1) / 1.3); line-height: 1.5; letter-spacing: 0; }
+  html.pland .layer[data-fn="Main.dc.html"] .board .pgflow { font-size: calc(11.5px * var(--isc, 1) / 1.3); line-height: 1.5; letter-spacing: 0; } html.pland .layer[data-fn="Main.dc.html"] .board .pgflow .pgf-t { overflow: visible; min-width: max-content; }
   /* US salaries: the chart takes the card's width, its bars as wide as on an iPad */
   html.phone .pf:not(.mf) > .icx[data-name="Income chart"] > * { zoom: 1 !important; }
   html.phone .pf:not(.mf) > .icx[data-name="Income chart"] > div:is([style*="font-size: 12.5px"], [style*="font-size: 13px"], [style*="font-size: 14px"]) { font-size: 11px !important; letter-spacing: 0 !important; }
@@ -2591,6 +2591,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (relayout) frame.querySelectorAll('.layer').forEach(l => { navFor(l); if (l._sdim) l._sdim(); });
     if (relayout) setTimeout(() => frame.querySelectorAll('.layer').forEach(l => { if (l._pinReset) l._pinReset(); }), 0);   // (a new layout mode: the pinned photos are copied again with its crop)
     if (relayout || hrCh) saved.forEach(([l, sc, v, vt, A]) => { if (sc) { sc.__map = null; sc.style.scrollBehavior = 'auto'; sc.scrollTop = rScroll(sc, v); sc.style.scrollBehavior = ''; if (vt != null && sc.__retarget) sc.__retarget(Math.max(0, Math.min(rScroll(sc, vt), sc.scrollHeight - sc.clientHeight))); sc.dispatchEvent(new Event('scroll')); if (A) ancHold(l, sc, A); } if (l._vupdate) l._vupdate(true); });   // (a jump still gliding keeps its section: the side bar coming out with the menu and going away again re-sizes the page mid-glide, and the old pixel target then landed part-way into the next section)
+    else if (fit.s0 && Math.abs(fit.s0 - scale) > 1e-4) saved.forEach(([l, sc, v, vt, A]) => { if (A) ancHold(l, sc, A); });   // (a window made bigger or smaller at the same layout: the section slid back into place over three seconds, its name in the section menu unmarked meanwhile)
+    fit.s0 = scale;
     viewport.style.width = Math.round(FW * scale) + 'px';
     viewport.style.height = Math.round(H * scale) + 'px';
     // The page is designed 1466 wide and shrunk to the screen. Shrunk with zoom it is drawn at its size on screen; shrunk with
