@@ -4831,6 +4831,13 @@ def experience_words_have_a_shade_behind_them(page):
     page.goto(sweep.BASE + 'recruit/index.html?art#experience', timeout=60000); page.wait_for_timeout(5000)
     return page.evaluate("""() => { const b = [...document.querySelectorAll(':is(#sec-experience, .pbsec[data-sid="sec-experience"]) > [data-name^="Background"]')].filter(e => e.offsetWidth); if (!b.length) return 'no photo';
       return b.some(e => /radial-gradient/.test(getComputedStyle(e, '::before').backgroundImage)) ? null : 'no shade behind the words'; }""")
+@guard('ipad ipad-portrait iphone')
+def housing_place_names_sit_on_a_shade(page):
+    """Fast Recruit Housing: the small green place name was lost on bright roofs and sky (nightly design sweep 2026-12-29)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#housing', timeout=60000); page.wait_for_timeout(5000)
+    bg = page.evaluate("""() => { const e = document.querySelector('#sec-housing [data-name="Housing card"] > div[aria-hidden="true"]'); return e ? getComputedStyle(e).backgroundImage : 'missing'; }""")
+    a = re.search(r'rgba\(8, 10, 10, ([.\d]+)\) 3[0-9]%', bg)
+    if not a or float(a.group(1)) < .7: return f'the shade behind the place name is too light ({bg[:110]})'
 
 
 @guard('iphone-landscape')
