@@ -2,6 +2,41 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "89632d31f60f",
+   "d": "2026-12-29",
+   "p": "package",
+   "t": "1 more change to send",
+   "s": "A link to a product section stays on its spot when a section above grows late."
+  },
+  {
+   "k": "646c6912c8c4",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "1 change published, now v12.29.1",
+   "s": "A link to a product section stays on its spot when a section above grows late."
+  },
+  {
+   "k": "31a58531aead",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "6 changes done, not published",
+   "s": "Fast Pitch: the yard sign post reaches the ground; Fast Pitch: Chime Extender top row reads on the cream wall; Fast Pitch: Reviews words move off the homeowner's face; Fast Recruit: product pop-up without cut words around it; and 2 more."
+  },
+  {
+   "k": "e3fb7268c19a",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "5 changes added to Not published",
+   "s": "Search works again on older iPads; Fast Pitch: the yard sign post reaches the ground; Fast Pitch: Reviews words move off the homeowner's face; Fast Recruit: product pop-up without cut words around it; and 1 more."
+  },
+  {
+   "k": "ebbe3efa227e",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "The GitHub link is now v12.29.1",
+   "s": "The version here moved with it."
+  },
+  {
    "k": "65133c98995b",
    "d": "2026-12-29",
    "p": "changes",
@@ -423,22 +458,6 @@
    "at": "cmp=v;el=.dev"
   },
   {
-   "k": "6b72e1699639",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "Screens stand closer together, and versions can be moved too",
-   "s": "Grab the six dots, the name or the edge of a device. A faint tile shows what you would pick up. The buttons sit under each screen while you compare.",
-   "at": "cmp;el=.tt"
-  },
-  {
-   "k": "4959b81458e8",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "One switch for the light look",
-   "s": "It changes every device at once. Only the Dashboard has a light look. Fast Pitch and Fast Recruit are always dark.",
-   "at": "el=#lt"
-  },
-  {
    "k": "38719506a84b",
    "d": "2026-12-28",
    "p": "about",
@@ -674,7 +693,7 @@
  ],
  "state": {
   "sent": 6,
-  "live": "12.28.9",
+  "live": "12.29.1",
   "given": "95299c31",
   "shown": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -693,7 +712,12 @@
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
    "001e4197": "Fast Pitch home on iPhone: no more skinny tiles",
    "35639dcc": "Fast Recruit Products on iPhone: no more skinny tiles, the Smart Hub has its name",
-   "490": "Fast Pitch section menu: even spacing and new icons (preview)"
+   "490": "Fast Pitch section menu: even spacing and new icons (preview)",
+   "492": "Search works again on older iPads",
+   "493": "Fast Pitch: the yard sign post reaches the ground",
+   "495": "Fast Pitch: Reviews words move off the homeowner's face",
+   "496": "Fast Recruit: product pop-up without cut words around it",
+   "497": "Fast Recruit: Experience title words read over the trophy"
   },
   "waiting": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -718,9 +742,16 @@
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
    "480": "SHP Design Hub: build tools and artifact sync",
    "490": "Fast Pitch section menu: even spacing and new icons (preview)",
-   "492": "Search works again on older iPads"
+   "492": "Search works again on older iPads",
+   "493": "Fast Pitch: the yard sign post reaches the ground",
+   "494": "Fast Pitch: Chime Extender top row reads on the cream wall",
+   "495": "Fast Pitch: Reviews words move off the homeowner's face",
+   "496": "Fast Recruit: product pop-up without cut words around it",
+   "497": "Fast Recruit: Experience title words read over the trophy",
+   "498": "Fast Recruit: Housing city names read on their photos"
   },
   "since": [
+   "d25dac6c",
    "5fa826da",
    "2739b7a8",
    "c5d9c56d",

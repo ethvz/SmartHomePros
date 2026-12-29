@@ -44,9 +44,10 @@ PIN = {'claude/project-thread-42zz2x': 'bedc530a', 'claude/smart-actions-highlig
 # clearer words for a change whose own title is out of date ('' = not listed: another entry says it)
 TITLE = {'7f43adbd': 'Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage', 'd71d36e0': '',
          'd44b8b98': 'Works With: Smart Actions is the last pill on the products without Highlights', 'f4511fab': 'Fast Pitch: a link to a section lands on it even when the page above is still loading'}
-GOES = {'d44b8b98': 'pitch:hub/act', '7f43adbd': 'pitch:ocp/act'}   # where a tap on one of them goes, when the words point elsewhere
+GOES = {'d44b8b98': 'pitch:hub/act', '7f43adbd': 'pitch:ocp/act', 493: 'pitch:sign', 494: 'pitch:chime', 495: 'pitch:reviews', 496: 'recruit:products', 497: 'recruit:experience', 498: 'recruit:housing'}   # where a tap on one of them goes, when the words point elsewhere
 # open pull requests the demo leaves out, and why
-LEAVE_OUT = {492: 'Not in the demo yet: it is new and comes in with a later update.'}
+LEAVE_OUT = {494: 'Not in the demo: it changes the same spot as the Yard Sign fix (493), so it has to be brought up to date first.',
+             498: 'Not in the demo: it changes the same spot as the Experience fix (497), so it has to be brought up to date first.'}
 # unreleased pages Ethan took off the GitHub link but keeps here (2026-12-28): the merge that removed them is undone in Not published.
 # Bringing one back for real: put its parts back in the app and take its line out here (the whole entry once none is left)
 KEPT = {'2e06ebb6': [('Fast Recruit: %s section' % n, 'recruit:' + k) for n, k in (('Vs. Pest Control', 'vs-pest-control'), ('Vs. Solar', 'vs-solar'), ('Vs. Life Insurance', 'vs-life-insurance'),
@@ -268,6 +269,7 @@ def build_next(live, warn):
         git('fetch', '-q', 'origin', '+refs/heads/%s:refs/remotes/%s' % (p['head']['ref'], ref))
         base = git('merge-base', live, ref); fs = real_files(base, ref); ar = areas(fs)
         item = {'pr': p['number'], 't': tidy(p['title']), 's': what_changed(p.get('body')), 'd': p['updated_at'][:10], 'a': ar, 'draft': p['draft'], 'shown': False}; place(item, p.get('body'))
+        if p['number'] in GOES: item['go'] = GOES[p['number']]
         out.append(item)
         if not ar:
             off = {f for f in fs if SERVED.search(f)} & {'pitch/offline.json', 'sw.js', 'recruit/sw.js'}
