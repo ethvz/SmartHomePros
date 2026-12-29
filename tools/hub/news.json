@@ -2,6 +2,27 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "1f570926fe6f",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Flag and Rotate stay in reach",
+   "s": "Beside a big device they sat behind the two lists. They now sit just below them."
+  },
+  {
+   "k": "626604e9653e",
+   "d": "2026-12-28",
+   "p": "about",
+   "t": "More had to be left out of the demo",
+   "s": "Other files."
+  },
+  {
+   "k": "ade1f0395e34",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "iPad mini and iPad Pro 13-inch",
+   "s": "These are now the two iPads in the demo, at their real size, borders and corners. The 11-inch iPad is gone."
+  },
+  {
    "k": "11aa4edb2aa7",
    "d": "2026-12-28",
    "p": "changes",
@@ -387,20 +408,6 @@
    "s": "Compare two or three versions, or one version on up to four screens."
   },
   {
-   "k": "786ff8132b13",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "Side by side moves together",
-   "s": "Menus, pop-ups and scrolling follow in every copy, matched by section. Something a version does not have stays where it is."
-  },
-  {
-   "k": "212c5b758ad0",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "New names for the versions",
-   "s": "The last package, the GitHub link and Not published, from oldest to newest."
-  },
-  {
    "k": "ae997ffbd00e",
    "d": "2026-12-28",
    "p": "decide",
@@ -680,10 +687,13 @@
    "Extra shapes of the Opportunity background clips",
    "Doorbell seasons loop",
    "Contact cards",
+   "Other files",
    "Page feedback"
   ],
-  "page": "5873c29e831c",
+  "page": "49fc3eb5ff75",
   "log": [
+   "1f570926fe6f",
+   "ade1f0395e34",
    "569f19707636",
    "4df3d462720c",
    "597a100659d3",

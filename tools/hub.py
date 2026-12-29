@@ -27,7 +27,7 @@ not in the artifact, so a new gap shows up by itself).
 Private things never go in this public repo. They sit in git's shared folder on Ethan's Mac, shp-hub-private/ (person.txt: who gets the
 packages; *.md: plans), and are published in hub/private.json. A copy built elsewhere leaves the published one in place.
 """
-import collections, datetime, hashlib, json, os, re, shutil, subprocess, sys, urllib.request
+import base64, collections, datetime, hashlib, json, os, re, shutil, subprocess, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -167,7 +167,7 @@ PLACES = tuple((re.compile(a, re.I), g) for a, g in (
     (r'recently deleted|calendar', 'shp:cal'), (r'contacts', 'shp:calls'), (r'counter', 'shp:doors'), (r'insights', 'shp:insights'), (r'admin >|permissions|view as', 'shp:admin'), (r'^push the owner|gear icon', 'shp:settings'),
     (r'sign-in|sign in with|first and last name', 'shp:account'), (r'feedback|edit mode', 'shp:sendfb')))
 HOME = {'Fast Pitch': 'pitch:home', 'Fast Recruit': 'recruit:recruiting-home', 'Dashboard': 'shp:', 'Side bar and menus': 'shp:'}
-SEEN_ON = tuple((re.compile(a, re.I), e) for a, e in ((r'sideways[^.]*ipad', 'pad side'), (r'upright[^.]*ipad|upright ipad', 'pad up'), (r'sideways[^.]*iphone|iphone[^.]*sideways', 'ip side'), (r'iphone', 'ip up'), (r'desktop|computer|command k|mouse|wheel|control\+|on a mac|escape|hover', 'mac'), (r'upright', 'pad up')))
+SEEN_ON = tuple((re.compile(a, re.I), e) for a, e in ((r'sideways[^.]*ipad', 'pro side'), (r'upright[^.]*ipad|upright ipad', 'pro up'), (r'sideways[^.]*iphone|iphone[^.]*sideways', 'ip side'), (r'iphone', 'ip up'), (r'desktop|computer|command k|mouse|wheel|control\+|on a mac|escape|hover', 'mac'), (r'upright', 'pro up')))
 
 
 def place(x, body=''):
@@ -354,18 +354,31 @@ def art(d, name, ref=None):
     for f in sorted(files(out), key=lambda f: f == 'pitch/index.html'):   # (Fast Pitch's page last: it joins files done before it)
         p = out / f
         if DROP.search(f) or f.startswith(SITE): p.unlink(); continue
-        if not f.endswith(('.html', '.css', '.js')): continue
+        if not f.endswith(('.html', '.css', '.js')) or not p.exists(): continue
         s = o = p.read_text(encoding='utf-8')
         s = SAFE.sub(lambda m: 'var(--sim%s,%s)' % (m.group(1)[0], m.group(0)), s)   # (a desktop browser reports no margins: the hub gives them)
         if f == 'recruit/index.html': s = s.replace('new URLSearchParams(location.search)', 'new URLSearchParams(%s)' % SIMQ)
         if f == 'dock.js': s = s.replace('/[?&]sim=/.test(location.search)', '(/^shpsim/.test(window.name)||/[?&]sim=/.test(location.search))')
         if f == 'pitch/index.html': s = join(out, s)
+        if f == 'pitch/assets/tour/index.html': s = models(out, s)
         if re.match(r'nav/shpnav\.(\w+\.)?js$', f) and 'function deskOn()' in s:   # the desktop layout only starts in the outermost window: in the demo that is the device's own frame
             if s.count('!deskBad && TOPWIN &&') != 1: raise SystemExit('hub: the desktop layout has no switch to open for the demo (art)')
             s = s.replace('!deskBad && TOPWIN &&', '!deskBad && (TOPWIN || (function () { try { return !!parent.HubSync; } catch (e) { return false; } })()) &&')
         if f in PAGES or f == 'recruit/social.html': s = re.sub(r'(<head>\s*(?:<meta charset=[^>]*>)?)', lambda m: m.group(1) + SIMJS, s, count=1)
         if s != o: p.write_text(s, encoding='utf-8')
     return out
+
+
+def models(out, s):
+    """The 3D Home's products are one small script each: here one file, each product in its own block."""
+    old = "import('./prod/' + k + '.js?v=' + bust + (n ? '&r=' + n : ''))"; d = out / 'pitch/assets/tour/prod'; ps = sorted(d.glob('*.js')); parts = []
+    if s.count(old) != 1 or not ps: raise SystemExit('hub: the 3D Home loads its products another way now (models)')
+    for p in ps:
+        t = p.read_text(encoding='utf-8'); n = re.subn(r'^export default (?=H => )', 'M[%s] = ' % json.dumps(p.stem), t, flags=re.M)
+        if n[1] != 1 or re.search(r'^(?:import|export)\b', n[0], re.M): raise SystemExit('hub: %s is not a plain product file any more (models)' % p.name)
+        parts.append('{\n%s\n}' % n[0]); p.unlink()
+    (d / 'all.js').write_text('const M = {};\n' + '\n'.join(parts) + '\nexport default M;\n', encoding='utf-8')
+    return s.replace(old, "import('./prod/all.js?v=' + bust + (n ? '&r=' + n : '')).then(m => ({ default: m.default[k] }))")
 
 
 def join(out, s):
@@ -388,9 +401,8 @@ def files(d):
             if f != '.DS_Store': yield os.path.relpath(os.path.join(dp, f), d)
 
 
-# names put together while the app runs ('boards_' + page + '.json'): the whole family is copied, and the ending in the code changes
-FAMILY = (('recruit/boards_', '.json'), ('recruit/pv_', '.webp'))
-FAM_RX = re.compile(r"((?:boards_|pv_)' \+ [\w.]+(?:\('\.dc\.html', ''\))? \+ ')(\.(?:json|webp))")
+# names put together while the app runs ('boards_' + page + '.json'): the code gets the list of the pages this version has its own copy of
+FAM_RX = re.compile(r"(boards_|pv_)' \+ ([\w.]+(?:\('\.dc\.html', ''\))?) \+ '(\.(?:json|webp))")
 REF = re.compile(r'(?<![\w.\-])((?:\.{1,2}/)*(?:[\w\-]+/)*)([\w\-]+)(\\?\.)([a-z0-9]{2,11})(?![\w.])')
 
 
@@ -400,12 +412,12 @@ NOTES = re.compile(r'(?:(?<=[\s;{}(),>])|^)/\*.*?\*/|<!--.*?-->|(?:(?<=\s)|^)//[
 def variant(live, d, name, out):
     """Adds one version to the artifact: only the files that differ from live's, under their own names. Returns (files added, warnings)."""
     L, V = set(files(live)), set(files(d))
-    same = lambda f: f in L and os.path.getsize(live / f) == os.path.getsize(d / f) and (live / f).read_bytes() == (d / f).read_bytes()
+    def same(f):
+        if f not in L: return False
+        a, b = (live / f).read_bytes(), (d / f).read_bytes()
+        return a == b or (f.endswith('.json') and json.loads(a) == json.loads(b))   # (the same data written in another order)
     diff = {f for f in V if not same(f)}
     if not diff: return [], []
-    for pre, ext in FAMILY:
-        fam = {f for f in V if f.startswith(pre) and f.endswith(ext)}
-        if fam & diff: diff |= fam
     new = {f for f in diff if f not in L and not (out / f).exists() and not f.endswith(TEXT)}   # a picture only this version has keeps its name
     ren = {f: re.sub(r'(\.[^./]+)$', '.' + name + r'\1', f) for f in (diff - new) | set(PAGES)}
     texts = {f: (d / f).read_text(encoding='utf-8') for f in V if f.endswith(TEXT)}
@@ -422,9 +434,9 @@ def variant(live, d, name, out):
         s = REF.sub(sub, s)
         if f == 'recruit/index.html':
             def fam(m):
-                k = 'recruit/' + m.group(1).split("'")[0]
-                mine = [x for x in ren if x.startswith(k)]
-                hit.update(mine); return m.group(1) + ('.' + name if mine else '') + m.group(2)
+                k = 'recruit/' + m.group(1); mine = sorted(x for x in ren if x.startswith(k) and x.endswith(m.group(3)))
+                hit.update(mine); own = json.dumps([x[len(k):-len(m.group(3))] for x in mine]).replace('"', "'")
+                return m.group(1) + "' + " + m.group(2) + (" + (%s.includes(%s) ? '.%s' : '') + '" % (own, m.group(2), name) if mine else " + '") + m.group(3)
             s = FAM_RX.sub(fam, s)
         return s
     while True:   # a file that points to a renamed one is a copy too, and so is what points to that
@@ -495,6 +507,16 @@ def trim(d):
     f.write_text(rx.sub(lambda m: '<div class="lb hubcut">' + m.group(1) + '<div class="grp hubcut">' + m.group(2) + '<p class="note hubcut" id="dlNote">', s), encoding='utf-8')
 
 
+def inline(app):
+    """The app list's small icons and covers travel inside resources.json."""
+    p = app / 'connect/res/resources.json'; t = p.read_text(encoding='utf-8'); d = app / 'connect/res/apps'
+    for f in sorted(d.glob('*.webp')) if d.is_dir() else []:
+        u = 'connect/res/apps/' + f.name
+        if '"%s"' % u in t and not any(u in q.read_text(encoding='utf-8') for q in app.rglob('*') if q.suffix in ('.js', '.html', '.css')):
+            t = t.replace('"%s"' % u, '"data:image/webp;base64,%s"' % base64.b64encode(f.read_bytes()).decode()); f.unlink()
+    json.loads(t); p.write_text(t, encoding='utf-8')
+
+
 # ---- the hub's own page ------------------------------------------------------------------------------------------------------------
 def page():
     """tools/hub/ -> the artifact's root (index.html, hub/...)."""
@@ -531,7 +553,7 @@ def main():
     if OUT.exists(): shutil.rmtree(OUT)
     app = OUT / 'app'; shutil.copytree(al, app)
     res = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')) / 'shp-artifact-resources.json'
-    if res.exists(): (app / 'connect' / 'res').mkdir(parents=True, exist_ok=True); shutil.copyfile(res, app / 'connect/res/resources.json')
+    if res.exists(): (app / 'connect' / 'res').mkdir(parents=True, exist_ok=True); shutil.copyfile(res, app / 'connect/res/resources.json'); inline(app)
     count = {}
     for name, d in (('next', an), ('given', ag)):
         added, lost = variant(al, d, name, app); count[name] = len(added)

@@ -222,7 +222,7 @@ const slim = () => { const on = document.body.classList.contains('small'); docum
 /* ---- demo ---- */
 /* what the app sees on each device: page size, notch and home bar margins (top, right, bottom, left), and the device's own screen */
 const DEV = [
-  { k: 'fill', t: 'Fill the window' }, { k: 'ip', t: 'iPhone', o: 'up' }, { k: 'duo', t: 'iPhone Duo', o: 'up' }, { k: 'pad', t: 'iPad', o: 'side' }, { k: 'pro', t: 'iPad 13-inch', o: 'side' },
+  { k: 'fill', t: 'Fill the window' }, { k: 'ip', t: 'iPhone', o: 'up' }, { k: 'duo', t: 'iPhone Duo', o: 'up' }, { k: 'mini', t: 'iPad mini', o: 'side' }, { k: 'pro', t: 'iPad Pro 13-inch', o: 'side' },
   { k: 'mac', t: 'Laptop, 1440 × 860' }, { k: 'mac2', t: 'Desktop, 1920 × 1080' }, { k: 'wide', t: 'Ultra-wide, 3440 × 1440' }];
 /* mm = the real size of one point, from the makers' screen specs (inches and pixels), so devices stand beside each other at their true size. bar = the parts iOS draws over the app, see ios().
    iPhone Duo: closed and open sizes as Ethan's own Duo reports them (tools/guards.py). Its clock column is 84 points wide on the right */
@@ -230,7 +230,7 @@ const SPEC = {
   ip: { w: 402, h: 874, s: [62, 0, 34, 0], ua: 'i', kind: 'phone', scr: [402, 874], r: 55, mm: .1657, bar: 'ip' }, ip_side: { w: 874, h: 402, s: [0, 62, 20, 62], ua: 'i', kind: 'phone', scr: [402, 874], r: 55, mm: .1657, bar: 'ips' },
   duo: { w: 466, h: 678, s: [0, 84, 34, 0], ua: 'i', kind: 'phone', scr: [466, 678], r: 46, mm: .1657, bar: 'col' }, duo_side: { w: 678, h: 466, s: [0, 0, 34, 84], ua: 'i', kind: 'phone', scr: [466, 678], r: 46, mm: .1657, bar: 'colq' },   /* (closed and sideways: the camera's column is on the left, and iOS shows no clock) */
   duo_open: { w: 604, h: 859, s: [62, 0, 20, 0], ua: 'i', kind: 'tablet', scr: [466, 678], r: 36, mm: .1836, bar: 'band' }, duo_open_side: { w: 859, h: 604, s: [0, 84, 20, 0], ua: 'i', kind: 'tablet', scr: [466, 678], r: 36, mm: .1836, bar: 'cols' },
-  pad: { w: 820, h: 1180, s: [32, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [820, 1180], r: 18, mm: .1924, bar: 'pad' }, pad_side: { w: 1180, h: 820, s: [32, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [820, 1180], r: 18, mm: .1924, bar: 'pad' },
+  mini: { w: 756, h: 1158, s: [32, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [756, 1158], r: 47, mm: .1558, bar: 'pad' }, mini_side: { w: 1158, h: 756, s: [32, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [756, 1158], r: 47, mm: .1558, bar: 'pad' },   /* (the 2026 one, A20 Pro) */
   pro: { w: 1032, h: 1376, s: [32, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [1032, 1376], r: 18, mm: .1924, bar: 'pad' }, pro_side: { w: 1376, h: 1032, s: [32, 0, 20, 0], ua: 'p', kind: 'tablet', scr: [1032, 1376], r: 18, mm: .1924, bar: 'pad' },
   mac: { w: 1440, h: 860, s: [0, 0, 0, 0], ua: 'm', kind: 'tablet', scr: [1440, 900], r: 8, mm: .2111 }, mac2: { w: 1920, h: 1080, s: [0, 0, 0, 0], ua: 'm', kind: 'tablet', scr: [1920, 1200], r: 8, mm: .2767 }, wide: { w: 3440, h: 1440, s: [0, 0, 0, 0], ua: 'm', kind: 'tablet', scr: [3440, 1440], r: 8, mm: .2325 }, fill: {} };
 /* the device around the screen, upright, in the same points: b = border (top, right, bottom, left), R = outer corners and r = the screen's (top left, then clockwise),
@@ -240,7 +240,7 @@ const BODY = {
   ip: { b: [15, 15, 15, 15], R: [77, 77, 77, 77], r: [62, 62, 62, 62], btn: [['l', 160, 34], ['l', 221, 64], ['l', 300, 64], ['r', 262, 101]] },
   duo: { b: [14, 22, 14, 26], R: [3, 74, 74, 3], r: [8, 59, 59, 8], btn: [['t', 236, 66], ['t', 316, 66], ['r', 202, 113]], spine: 10 },
   duo_open: { b: [16, 16, 16, 16], R: [66, 66, 66, 66], r: [50, 50, 50, 50], btn: [['l', 110, 60], ['l', 181, 60], ['t', 189, 103]], fold: 1, cw: 1 },
-  pad: { b: [54, 54, 54, 54], R: [72, 72, 72, 72], r: [18, 18, 18, 18], btn: [['r', 120, 52], ['r', 182, 52], ['t', 755, 89]], eye: 1 },
+  mini: { b: [47, 47, 47, 47], R: [83, 83, 83, 83], r: [47, 47, 47, 47], btn: [['t', 90, 52], ['t', 165, 52], ['t', 697, 63]], eye: 1 },
   pro: { b: [44, 44, 44, 44], R: [74, 74, 74, 74], r: [30, 30, 30, 30], btn: [['r', 100, 52], ['r', 163, 52], ['t', 983, 63]], eye: 1 },
   mac: { b: [30, 26, 50, 26], R: [28, 28, 12, 12], r: [10, 10, 10, 10], btn: [], base: 24, win: 32 }, mac2: { b: [22, 22, 22, 22], R: [20, 20, 20, 20], r: [10, 10, 10, 10], btn: [], win: 32 }, wide: { b: [24, 24, 24, 24], R: [22, 22, 22, 22], r: [10, 10, 10, 10], btn: [], win: 32 } };
 for (const k in SPEC) { const z = SPEC[k], side = /_side$/.test(k), g = BODY[k.replace(/_side$/, '')]; if (!g) continue; const t = a => side ? g.cw ? [a[3], a[0], a[1], a[2]] : [a[1], a[2], a[3], a[0]] : a; z.g = g; z.side = side; z.r = t(g.r); z.R = t(g.R); z.b = t(g.b).slice(); if (g.win) { z.b[0] += g.win; z.r = [0, 0, z.r[2], z.r[3]]; } z.W = z.w + z.b[1] + z.b[3]; z.H = z.h + z.b[0] + z.b[2]; }
@@ -267,28 +267,28 @@ function ios(z) {
   const cam = (x, y) => `<circle cx="${x}" cy="${y}" r="18.500" fill="#000"/>`, inner = g => `<g transform="translate(${W} 0) scale(.9032)">${g}</g>`;   /* (Ethan's Duo shows the open screen a little larger than the simulator does) */
   const o = { ip: () => `<rect x="${W / 2 - 63}" y="14" width="126" height="37" rx="18.500" fill="#000"/>` + t(74.3, 38.6, 17) + sig(W - 113.500, 26.500) + wifi(W - 88, 26) + bat(W - 63, 26), ips: () => `<rect x="14" y="${H / 2 - 63}" width="37" height="126" rx="18.500" fill="#000"/>`,
     col: () => cam(W - 48, 48) + t(W - 48, 98.6, 17) + duo(W - 48, 130), colq: () => cam(48, 48), cols: () => inner(t(-48, 46, 17) + duo(-48, 77.500)), band: () => inner(t(-99, 54.500, 17) + duo(-48, 48)),
-    pad: () => { const e = z.k === 'pro' ? 26 : 17, q = W - e; return t(e, 21.500, 14.600, 500, 'start', tm + '&#8239;' + (d.getHours() < 12 ? 'AM' : 'PM') + '<tspan dx="12">' + d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '') + '</tspan><tspan dx="12" font-weight="700">Smart Home Pros</tspan>') + `<g transform="translate(${q - 48} 9.500) scale(.92)">${wifi(0, 0)}</g><rect x="${q - 27}" y="9.500" width="26" height="13" rx="4"/><path d="M${q} ${14}c1.200 .3 1.800 1 1.800 2s-.6 1.700-1.800 2z" fill-opacity=".5"/><g fill="#000">${t(q - 14, 20, 11, 700, 'middle', '100')}</g>`; } }[b]();
+    pad: () => { const e = z.k === 'pro' ? 26 : 36, q = W - e; return t(e, 21.500, 14.600, 500, 'start', tm + '&#8239;' + (d.getHours() < 12 ? 'AM' : 'PM') + '<tspan dx="12">' + d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '') + '</tspan><tspan dx="12" font-weight="700">Smart Home Pros</tspan>') + `<g transform="translate(${q - 48} 9.500) scale(.92)">${wifi(0, 0)}</g><rect x="${q - 27}" y="9.500" width="26" height="13" rx="4"/><path d="M${q} ${14}c1.200 .3 1.800 1 1.800 2s-.6 1.700-1.800 2z" fill-opacity=".5"/><g fill="#000">${t(q - 14, 20, 11, 700, 'middle', '100')}</g>`; } }[b]();
   const n = z.kind === 'phone' ? W > H ? 174 : 139 : W > 700 ? 260 : 200; return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" fill="#fff">${o}<rect x="${(W - n) / 2}" y="${H - 13}" width="${n}" height="5" rx="2.500" fill-opacity=".8"/></svg>`;
 }
 setInterval(() => { if (cur === 'demo' && !document.hidden) frames.forEach(f => { const e = $('.ios', f.sc); if (e) e.innerHTML = ios(f.z); }); }, 20000);
 /* one screen in the demo: which device, which way up, and for the Duo open or closed */
-const dev = k => DEV.find(d => d.k === k), fresh1 = k => ({ k, o: dev(k).o || '', open: false }), fine = e => e && dev(e.k) ? { k: e.k, o: dev(e.k).o ? e.o === 'side' ? 'side' : 'up' : '', open: e.k === 'duo' && !!e.open, ...(Array.isArray(e.p) && e.p.every(Number.isFinite) ? { p: e.p } : {}) } : null;
+const dev = k => DEV.find(d => d.k === k), fresh1 = k => ({ k, o: dev(k).o || '', open: false }), fine = e => (e && e.k === 'pad' && (e = { ...e, k: 'pro' }), e) && dev(e.k) ? { k: e.k, o: dev(e.k).o ? e.o === 'side' ? 'side' : 'up' : '', open: e.k === 'duo' && !!e.open, ...(Array.isArray(e.p) && e.p.every(Number.isFinite) ? { p: e.p } : {}) } : null;
 const spec = e => ({ k: e.k, t: dev(e.k).t, ...SPEC[e.k + (e.open ? '_open' : '') + (e.o === 'side' ? '_side' : '')] });
 const FILE = { home: 'index', pitch: 'pitch/index', recruit: 'recruit/index' }, narrow = () => innerWidth < 600;
 const touch = navigator.maxTouchPoints > 1, VK = ['given', 'live', 'next'];
 /* cmp: '' one screen, 'v' versions on one size, 's' sizes of one version. Every visit opens with all the versions side by side (a phone shows one) */
-let FS = false, S = { v: ls.g('ver', 'next'), e: fine(ls.g('one', null)) || fresh1(touch ? 'fill' : 'pad'), cmp: ses.g('cmp', 'v'), vs: ses.g('cmpv', VK), zs: ls.g('many', []).map(fine).filter(e => e && e.k !== 'fill').slice(0, 4) }, at = { app: 'home', go: '' }, frames = [], lead = null, seq = 0, held = [];
-if (!VK.includes(S.v)) S.v = 'next'; S.vs = [...new Set(S.vs)].filter(v => VK.includes(v)); if (S.vs.length < 2) S.vs = VK.slice(); if (S.zs.length < 2) S.zs = [fresh1('ip'), fresh1('pad'), fresh1('mac')];
+let FS = false, S = { v: ls.g('ver', 'next'), e: fine(ls.g('one', null)) || fresh1(touch ? 'fill' : 'pro'), cmp: ses.g('cmp', 'v'), vs: ses.g('cmpv', VK), zs: ls.g('many', []).map(fine).filter(e => e && e.k !== 'fill').slice(0, 4) }, at = { app: 'home', go: '' }, frames = [], lead = null, seq = 0, held = [];
+if (!VK.includes(S.v)) S.v = 'next'; S.vs = [...new Set(S.vs)].filter(v => VK.includes(v)); if (S.vs.length < 2) S.vs = VK.slice(); if (S.zs.length < 2) S.zs = [fresh1('ip'), fresh1('pro'), fresh1('mac')];
 /* an iPad or iPhone has far less memory than a computer: only so many copies of an app run at once, the others open with a tap.
    If iOS still closed the page last time, one fewer runs from then on. */
 const RUN = { home: 4, recruit: 3, pitch: 2 }; { const b = ls.g('busy', 0); if (touch && b > 1) { ls.s('cap', b - 1); setTimeout(() => toast('This device ran short of memory, so fewer screens run at once'), 900); } ls.s('busy', 0); }
 const cap = a => touch ? Math.min(RUN[a] || 2, ls.g('cap', 4)) : 4;
 const VERS = () => [['given', P.person ? 'Given to ' + P.person : 'Last package', 'v' + D.given.v], ['live', 'GitHub link', 'v' + D.live.v], ['next', 'Not published', D.next.n ? many(D.next.n, 'change') : 'Nothing new']];
 const vname = k => VERS().find(v => v[0] === k), cmp = () => narrow() || FS ? '' : S.cmp;
-const ONE = () => narrow() || FS ? fresh1('fill') : S.cmp === 'v' && S.e.k === 'fill' ? fresh1('pad') : S.e;
+const ONE = () => narrow() || FS ? fresh1('fill') : S.cmp === 'v' && S.e.k === 'fill' ? fresh1('pro') : S.e;
 /* the two lists beside the demo: what the GitHub link does not have yet, and what the last package does not have. The build works out both and which page shows each change */
 let sideOn = ls.g('side', innerWidth >= 1200), shutL = ['hub', 'pack'], pickd = '';
-const ONN = { 'ip up': 'iPhone', 'ip side': 'iPhone, sideways', 'pad up': 'iPad, upright', 'pad side': 'iPad, sideways', mac: 'a computer' };
+const ONN = { 'ip up': 'iPhone', 'ip side': 'iPhone, sideways', 'pro up': 'iPad, upright', 'pro side': 'iPad, sideways', mac: 'a computer' };
 function lists() {
   $('#demo').classList.toggle('lists', sideOn); $('#sl').setAttribute('aria-pressed', String(sideOn)); if (!sideOn) return;
   const who = P.person || 'the company app', G = ['Fast Pitch', 'Fast Recruit', 'Dashboard', 'Side bar and menus'], box = $('#lists'), y = $$('.in', box).map(e => e.scrollTop), L = [];
@@ -302,13 +302,13 @@ function lists() {
     + one('pack', 'Not given to ' + who + ' yet', N.length + left.length, byApp(see, x => item(x, 's', 'live', 'given')) + grp('package', 'Left out of the files on purpose', left.map(x => x.go === '-' ? dead(x, x.s) : item(x, 'l', 'live', 'given'))) + grp('tool', 'Nothing to see', qN.map(x => dead(x, 'v' + x.v + ' · Works in the background'))));
   $$('.in', box).forEach((e, i) => e.scrollTop = y[i] || 0);
   $$('[data-l]', box).forEach(b => b.onclick = () => { const k = b.dataset.l; shutL = shutL.includes(k) ? shutL.filter(x => x !== k) : [...shutL, k]; lists(); });
-  $$('[data-i]', box).forEach(b => b.onclick = () => { const [x, nw, old, id] = L[+b.dataset.i]; pickd = id; visit(x, nw, 'two' in b.dataset ? old : ''); });
+  $$('[data-i]', box).forEach(b => b.onclick = () => { const [x, nw, old, id] = L[+b.dataset.i]; pickd = id; visit(x, nw, 'two' in b.dataset ? old : ''); }); if (frames.length) hold();
 }
 /* one switch for the look of every device: the app's own setting (Settings > Appearance), which all the copies share. Only the Dashboard has a light look */
 const isLight = () => { let v = 'dark'; try { v = localStorage.getItem('shpc_theme') || v; } catch (e) {} return v === 'light' || v === 'auto' && matchMedia('(prefers-color-scheme: light)').matches; }, lit = () => $('#lt').setAttribute('aria-pressed', String(isLight()));
 const onlyDark = a => a !== 'home' && toast(APPN[a] + ' has no light look. Only the Dashboard has one.');
 $('#lt').onclick = () => { try { localStorage.setItem('shpc_theme', isLight() ? 'dark' : 'light'); } catch (e) {} lit(); if (isLight()) onlyDark(at.app); }; addEventListener('storage', e => { if (e.key === 'shpc_theme') lit(); }); lit();
-$('#sl').onclick = () => { sideOn = !sideOn; ls.s('side', sideOn); lists(); };
+$('#sl').onclick = () => { sideOn = !sideOn; ls.s('side', sideOn); lists(); hold(); };
 /* open the page that shows a change, in the version that has it, on the kind of device it is about; with old, that version beside it */
 function visit(x, nw, old) {
   const m = /^(pitch|recruit|shp):(.*)$/.exec(x.go); if (!m) return; const app = m[1] === 'shp' ? 'home' : m[1];
@@ -410,9 +410,12 @@ function heads() {
   hold(); }
 const short = k => dev(k).t.replace(/,.*/, '');
 /* the name above a device. Its buttons: just outside its top right corner, or under it while comparing, so devices can stand close together. They travel with it, also while the zoomed stage scrolls */
+/* beside one device the buttons slide down past the lists, when those are open over that corner */
+function clear(e, x, y, c, end) { if (!sideOn) return y; const h = $('#heads').getBoundingClientRect(), L = $$('#lists .lb2').map(q => q.getBoundingClientRect()).filter(q => q.height); if (!L.length) return y;
+  const l = Math.min(...L.map(q => q.left)) - h.left, b = Math.max(...L.map(q => q.bottom)) - h.top + 12, t = Math.max(y, b); return x + 46 * c > l && y < b && t + e.offsetHeight * c <= end ? t : y; }
 function hold() {
   const box = $('#heads'), T = $$('.tt,.nm', box), s = cam.s, c = Math.min(1, s); if (T.length !== frames.length) return; const px = (e, x, y, w) => Object.assign(e.style, { left: x + 'px', top: y + 'px', transform: c < 1 ? 'scale(' + c + ')' : '', ...(w ? { width: w + 'px' } : {}) });
-  $$('.hd', box).forEach((e, i) => { const f = frames[i], x = cam.x + f.x * s, y = TOP + cam.y + f.y * s; if (cmp()) { const w = Math.max(f.bw * s / c, TITLE()), b = knobs(f) * 56 - 4, m = x + f.bw * s / 2; px(e, m - b * c / 2, y + f.bh * s + GUT * c); px(T[i], m - w * c / 2, y - 40 * c, w); } else { px(e, x + f.bw * s + GUT * c, y); px(T[i], x, y - 26 * c, Math.max(f.bw * s / c, 200)); } });
+  $$('.hd', box).forEach((e, i) => { const f = frames[i], x = cam.x + f.x * s, y = TOP + cam.y + f.y * s; if (cmp()) { const w = Math.max(f.bw * s / c, TITLE()), b = knobs(f) * 56 - 4, m = x + f.bw * s / 2; px(e, m - b * c / 2, y + f.bh * s + GUT * c); px(T[i], m - w * c / 2, y - 40 * c, w); } else { px(e, x + f.bw * s + GUT * c, clear(e, x + f.bw * s + GUT * c, y, c, y + f.bh * s)); px(T[i], x, y - 26 * c, Math.max(f.bw * s / c, 200)); } });
 }
 /* the menu under a title: another version, or another device, in that place. i = -1: add one */
 function closeTitle() { const m = $('#ttm'); if (m) m.classList.remove('on'); }
@@ -422,7 +425,7 @@ function titleMenu(by, i) {
   $$('button', m).forEach(b => b.onclick = () => { const k = b.dataset.k; closeTitle(); if (k === now) return; if (s) { if (i < 0) S.zs.push(fresh1(k)); else S.zs[i] = { ...fresh1(k), ...(S.zs[i].p ? { p: S.zs[i].p } : {}) }; if (free()) free().a = i; } else if (i < 0) S.vs.push(k); else { const j = S.vs.indexOf(k), a = VP[now], b = VP[k]; if (j >= 0) S.vs[j] = now; S.vs[i] = k; VP[k] = a || {}; VP[now] = j >= 0 && b || {}; ls.s('vplace', VP); } again(); });
 }
 /* take one out of the comparison. With one left it is the normal single view of that one */
-function without(i) { keep(); if (cmp() === 's') { S.zs.splice(i, 1); if (S.zs.length < 2) { S.e = S.zs[0]; delete S.e.p; setFree(null); lent = null; ls.s('one', S.e); S.zs = [S.e, fresh1(S.e.k === 'pad' ? 'ip' : 'pad')]; S.cmp = ''; } } else { delete VP[S.vs[i]]; S.vs.splice(i, 1); if (S.vs.length < 2) { setFree(null); VP = {}; ls.s('vplace', VP); S.v = S.vs[0]; ls.s('ver', S.v); S.vs = VK.slice(); S.cmp = ''; } } again(true); }
+function without(i) { keep(); if (cmp() === 's') { S.zs.splice(i, 1); if (S.zs.length < 2) { S.e = S.zs[0]; delete S.e.p; setFree(null); lent = null; ls.s('one', S.e); S.zs = [S.e, fresh1(S.e.k === 'pro' ? 'ip' : 'pro')]; S.cmp = ''; } } else { delete VP[S.vs[i]]; S.vs.splice(i, 1); if (S.vs.length < 2) { setFree(null); VP = {}; ls.s('vplace', VP); S.v = S.vs[0]; ls.s('ver', S.v); S.vs = VK.slice(); S.cmp = ''; } } again(true); }
 function again(kept) { if (!kept) keep(); ses.s('cmp', S.cmp); ses.s('cmpv', S.vs); ls.s('many', S.zs); cam.auto = true; bar(); build(); }
 addEventListener('pointerdown', e => { if (!e.target.closest('#ttm,[data-tt],#more')) closeTitle(); }, true); addEventListener('blur', () => closeTitle());
 const stow = () => cmp() === 's' ? ls.s('many', S.zs) : lent ? 0 : ls.s('one', S.e);
