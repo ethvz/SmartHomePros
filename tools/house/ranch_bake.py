@@ -160,7 +160,7 @@ def light(kind, name, loc, e, col, **kw):
   o = bpy.data.objects.new(name, L); sc.collection.objects.link(o); o.location = T(*loc); return o
 WARM = (1, .85, .69)   # recessed cans as the eye sees them once it has adapted (3000 K): warm white, not orange
 for room, cx, cz in cans:
-  o = light('AREA', 'can', (cx, FL + CH - .01, cz), 26 if room != 'garage' else 58, WARM, shape='DISK', size=.1, spread=math.radians(105))   # a real downlight throws a cone: pools on the floor, scallops on the walls
+  o = light('AREA', 'can', (cx, FL + CH - .01, cz), {'garage':58, 'laundry':38}.get(room, 26), WARM, shape='DISK', size=.1, spread=math.radians(105))   # a real downlight throws a cone: pools on the floor, scallops on the walls
 for (x, y, z, e) in CJ['lamps']: light('POINT', 'lamp', (x, y, z), e * 1.3, (1, .77, .54), shadow_soft_size=.08)
 for (x, y, z, e) in CJ['fx']: light('POINT', 'fx', (x, y, z), e * (.5 if z > ZF + 2 and z < GZ else 1.2), (1, .76, .52), shadow_soft_size=.12)
 for (x, y, z, e) in CJ.get('spots', []):
