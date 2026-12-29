@@ -40,15 +40,16 @@ OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
 BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'), ('claude/highlights-clear-of-menu', 'Fast Pitch Highlights'), ('claude/smart-actions-highlights', 'Fast Pitch Highlights'), ('claude/project-thread-hmed8m', 'Wider product tiles'))   # shown in the demo before they are live
 SAY = {'claude/project-thread-42zz2x': 'Ready to look at: the Indoor, Outdoor and Doorbell cameras, Spotlight Pro, the Smart Lock, and every room of the house.'}   # what to say about a branch, in place of its own notes
-PIN = {'claude/project-thread-42zz2x': 'bedc530a', 'claude/smart-actions-highlights': '13cf1210', 'claude/project-thread-hmed8m': '35639dcc'}   # a branch shown only up to this commit: what came after is not ready to look at
+PIN = {'claude/project-thread-42zz2x': '4f21e822', 'claude/project-thread-jqh2lv': '206bef60', 'claude/smart-actions-highlights': '13cf1210', 'claude/project-thread-hmed8m': '35639dcc'}   # a branch shown only up to this commit: what came after is not ready to look at
 # clearer words for a change whose own title is out of date ('' = not listed: another entry says it)
-TITLE = {490: 'Fast Pitch section menu: even spacing and new icons', '7f43adbd': 'Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage', 'd71d36e0': '',
+TITLE = {'4f21e822': '3D Home: the cameras always keep their new look', 490: 'Fast Pitch section menu: even spacing and new icons', '7f43adbd': 'Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage', 'd71d36e0': '',
          'd44b8b98': 'Works With: Smart Actions is the last pill on the products without Highlights', 'f4511fab': 'Fast Pitch: a link to a section lands on it even when the page above is still loading'}
 GOES = {'d44b8b98': 'pitch:hub/act', '7f43adbd': 'pitch:ocp/act', 490: 'pitch:history', 493: 'pitch:sign', 494: 'pitch:chime', 495: 'pitch:reviews', 496: 'recruit:products', 497: 'recruit:experience', 498: 'recruit:housing'}   # where a tap on one of them goes, when the words point elsewhere
 # open pull requests the demo leaves out, and why
 LEAVE_OUT = {501: 'Not in the demo yet: it is about crash reports, with nothing to look at.'}
 # a second thing in the same pull request that gets a line of its own on the list
-ALSO = {490: {'c': '490-pill', 't': 'Fast Recruit on iPhone: the bottom menu looks like Fast Pitch’s', 's': 'Dark, with new icons, and green for the page you are on. On an upright iPhone and the closed Duo.', 'a': ['Fast Recruit'], 'go': 'recruit:experience', 'on': 'ip up'}}
+ALSO = {490: [{'c': '490-pill', 't': 'Fast Recruit on iPhone: the bottom menu looks like Fast Pitch’s', 's': 'Dark, with new icons, and green for the page you are on. On an upright iPhone and the closed Duo.', 'a': ['Fast Recruit'], 'go': 'recruit:experience', 'on': 'ip up'},
+              {'c': '490-overview', 'b': 'New icons', 't': 'Overview icon is the product itself', 's': 'In Fast Pitch, the Overview button in each product\u2019s section menu shows that product instead of one shared icon.', 'a': ['Fast Pitch'], 'go': 'pitch:lock', 'on': 'ip up'}]}
 # one branch that holds several pull requests at once (they clash one by one): it goes in instead of them, they stay listed one by one
 TOGETHER = {500: ('claude/design-all-six-12291103', '4342d044', (493, 494, 495, 496, 497, 498))}
 # unreleased pages Ethan took off the GitHub link but keeps here (2026-12-28): the merge that removed them is undone in Not published.
@@ -279,6 +280,11 @@ def build_next(live, warn):
         if p['head']['ref'] in dict(BRANCHES): continue
         ref = 'origin/' + p['head']['ref']
         git('fetch', '-q', 'origin', '+refs/heads/%s:refs/remotes/%s' % (p['head']['ref'], ref))
+        if p['head']['ref'] in PIN:
+            c = git('rev-parse', PIN[p['head']['ref']])
+            if git('merge-base', '--is-ancestor', c, ref, check=False).returncode: raise SystemExit('hub: %s no longer holds %s (PIN)' % (p['head']['ref'], c[:8]))
+            if c != git('rev-parse', ref): warn.append('%s has newer work that is not shown (PIN %s)' % (p['head']['ref'], c[:8]))
+            ref = c
         base = git('merge-base', live, ref); fs = real_files(base, ref); ar = areas(fs)
         item = {'pr': p['number'], 't': TITLE.get(p['number']) or tidy(p['title']), 's': what_changed(p.get('body')), 'd': p['updated_at'][:10], 'a': ar, 'draft': p['draft'], 'shown': False}; place(item, p.get('body'))
         if p['number'] in GOES: item['go'] = GOES[p['number']]
@@ -292,7 +298,7 @@ def build_next(live, warn):
         if why: item['why'] = why; continue
         item['shown'] = True
         if n not in byone: refs.append(ref)
-        if n in ALSO: out.append({'d': item['d'], 'shown': True, **ALSO[n]})
+        for x in ALSO.get(n, []): out.append({'d': item['d'], 'shown': True, **x})
     if any(i['shown'] for i in kept + out):
         sh(sys.executable, 'tools/build.py', cwd=d); sh(sys.executable, 'tools/navstamp.py', cwd=d)
         f = d / 'nav/ver.js'; s = re.sub(r"(SHP_VER = ')[^']+", lambda m: m[1] + ver(live) + ' preview', f.read_text())   # never a number a launch has used or will use
@@ -428,6 +434,11 @@ def full(s):
     """The 3D Home takes "it was still open" as a crash and shows a plainer house for a month (no reflections, rough edges). In the demo several versions
     are open at once in one browser, so each took the other for a crash (Ethan 2026-12-29: the cameras lost their gloss). Here only a touch device whose whole
     page went away counts, under names of its own, so what a browser remembered before is ignored."""
+    new = "if(dead.length){ LS('fpTourLite', String(Date.now()));"   # since 4f21e822 the app tells two open homes apart itself, but not from an older version's note, and a computer never needs the plainer house
+    if s.count(new) == 1 and s.count("LS('fpTourLite')") == 1 and s.count("K = 'fpTourOpen'") == 1:
+        s = s.replace(new, "if(dead.length){ if(navigator.maxTouchPoints > 1) LS('fpTourLite', String(Date.now()));")
+        s = s.replace("K = 'fpTourOpen'", "K = 'hubTourOpen2'").replace("'fpTourLite'", "'hubTourLite'")
+        return s.replace("const SS = (k, v) => {", "const SS = (k, v) => { k += location.pathname.split('/').pop();", 1)
     a = "if(+LS('fpTourOpen') > 0){ LS('fpTourLite', String(Date.now())); LS('fpTourOpen', null); }"
     if s.count(a) != 1 or s.count("? String(Date.now()) : null") != 2 or s.count("LS('fpTourLite')") != 1 or s.count("const SS = (k, v) => {") != 1:
         raise SystemExit('hub: the 3D Home notices a crash another way now (full)')

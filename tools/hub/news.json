@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "2deb57648c32",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "2 changes done, not published",
+   "s": "3D Home: the cameras always keep their new look; Overview icon is the product itself."
+  },
+  {
+   "k": "cbca147f4dc5",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "2 changes added to Not published",
+   "s": "3D Home: the cameras always keep their new look; Overview icon is the product itself."
+  },
+  {
    "k": "c9755576b046",
    "d": "2026-12-29",
    "p": "changes",
@@ -454,13 +468,6 @@
    "s": "Fast Recruit Products: pictures match Fast Pitch's size."
   },
   {
-   "k": "bb5a1f7508e8",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "1 change added to Not published",
-   "s": "Fast Recruit Products: pictures match Fast Pitch's size."
-  },
-  {
    "k": "f9006674cedb",
    "d": "2026-12-28",
    "p": "package",
@@ -659,14 +666,6 @@
    "at": "el=.q"
   },
   {
-   "k": "a819503e20bd",
-   "d": "2026-12-28",
-   "p": "changes",
-   "t": "Not published",
-   "s": "What is done and not on the GitHub link yet.",
-   "at": "el=.sec"
-  },
-  {
    "k": "15489ce0d069",
    "d": "2026-12-28",
    "p": "about",
@@ -723,6 +722,7 @@
    "6393e900": "3D Home: laundry room lit like the rooms beside it (its two lights were too weak for its size)",
    "d998a08d": "3D Home: thermostat numbers, keypad emergency icons, chime fabric and window sensor corners redrawn from the photos",
    "bedc530a": "3D Home: countertop veins drawn sharp at any distance, so they are no longer jagged behind the phone",
+   "4f21e822": "3D Home: the cameras always keep their new look",
    "7f43adbd": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage",
    "d44b8b98": "Works With: Smart Actions is the last pill on the products without Highlights",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
@@ -730,6 +730,7 @@
    "35639dcc": "Fast Recruit Products on iPhone: no more skinny tiles, the Smart Hub has its name",
    "490": "Fast Pitch section menu: even spacing and new icons",
    "490-pill": "Fast Recruit on iPhone: the bottom menu looks like Fast Pitch’s",
+   "490-overview": "Overview icon is the product itself",
    "493": "Fast Pitch: the yard sign post reaches the ground",
    "494": "Fast Pitch: Chime Extender top row reads on the cream wall",
    "495": "Fast Pitch: Reviews words move off the homeowner's face",
@@ -749,6 +750,7 @@
    "6393e900": "3D Home: laundry room lit like the rooms beside it (its two lights were too weak for its size)",
    "d998a08d": "3D Home: thermostat numbers, keypad emergency icons, chime fabric and window sensor corners redrawn from the photos",
    "bedc530a": "3D Home: countertop veins drawn sharp at any distance, so they are no longer jagged behind the phone",
+   "4f21e822": "3D Home: the cameras always keep their new look",
    "7f43adbd": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage",
    "d44b8b98": "Works With: Smart Actions is the last pill on the products without Highlights",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
@@ -761,6 +763,7 @@
    "480": "SHP Design Hub: build tools and artifact sync",
    "490": "Fast Pitch section menu: even spacing and new icons",
    "490-pill": "Fast Recruit on iPhone: the bottom menu looks like Fast Pitch’s",
+   "490-overview": "Overview icon is the product itself",
    "493": "Fast Pitch: the yard sign post reaches the ground",
    "494": "Fast Pitch: Chime Extender top row reads on the cream wall",
    "495": "Fast Pitch: Reviews words move off the homeowner's face",
