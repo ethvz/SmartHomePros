@@ -37,4 +37,17 @@
   addEventListener('pointerup',up,true); rail.addEventListener('touchend',up); rail.addEventListener('touchcancel',up);
   addEventListener('pointercancel',()=>{ if(S&&!S.on&&S.id==null) S=null; },true);   /* (iPad Safari cancels the pointer when it hands over to touch events: they carry the slide on) */
   addEventListener('click',e=>{ if(e.isTrusted&&Date.now()-last<450&&e.target.closest&&rail.contains(e.target)){ e.stopPropagation(); e.preventDefault(); } },true);
+
+  /* ---- the Outdoor Camera's sections (sec.css): History is as tall as the table shown (it scrolls), the note under Actions follows its list ---- */
+  const oc=$('#ocScroll');
+  function secs(){ if(!oc||!D.classList.contains('sz')){ if(oc) ['--hxH','--xaE'].forEach(k=>oc.style.removeProperty(k)); return; }
+    const put=(k,v)=>{ v=Math.round(v)+'px'; if(oc.style.getPropertyValue(k)!==v) oc.style.setProperty(k,v); };
+    const hx=$('#ocHist'), pn=hx&&hx.querySelectorAll('.hxs>.hxp'), sec=hx&&hx.closest('.otab');
+    if(pn&&pn.length&&sec&&sec.offsetHeight){ const p=pn[hx.__p>.5?1:0]||pn[0], z=p.getBoundingClientRect().width/(p.offsetWidth||1)||1, top=(p.getBoundingClientRect().top-sec.getBoundingClientRect().top)/z, fn=p.querySelector('.fnote');
+      let h=p.offsetHeight; if(fn&&fn.offsetParent) h=Math.max(h,(fn.getBoundingClientRect().bottom-p.getBoundingClientRect().top)/z);
+      const c=getComputedStyle(oc), f=D.classList.contains('ipp')?parseFloat(getComputedStyle(st).getPropertyValue('--ippFoot'))||104:D.classList.contains('pp')?170:128; put('--hxH',top+h+f+24); }
+    const l=oc.querySelector('.xa-list'); if(l&&l.offsetHeight) put('--xaE',l.offsetTop+l.offsetHeight); }
+  if(oc){ let q=0; const soon=()=>{ if(!q) q=requestAnimationFrame(()=>{ q=0; secs(); }); }, ro=window.ResizeObserver&&new ResizeObserver(soon),
+      watch=()=>{ if(ro) oc.querySelectorAll('#ocHist .hxp,.xa-list').forEach(e=>{ if(!e.__sz){ e.__sz=1; ro.observe(e); } }); soon(); };
+    watch(); new MutationObserver(watch).observe(oc,{childList:true,subtree:true}); new MutationObserver(soon).observe(D,{attributes:true,attributeFilter:['class']}); addEventListener('resize',()=>setTimeout(soon,60)); }
 })();

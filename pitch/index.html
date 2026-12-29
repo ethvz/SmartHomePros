@@ -6728,19 +6728,22 @@ html:not(.pp) #bar:not(.home) #barRight.pnav{top:calc(var(--H,1032px)/2 - var(--
     const rail=$('#barRight.pnav'), rr=rail&&rail.getBoundingClientRect(), vr=rr&&rr.width&&rr.height>rr.width, onL=vr&&rr.left<br.left+br.width/2, railL=vr&&!onL?rr.left:br.right, railR=onL?rr.right:null; const tt=$('#gTitle'), tr=tt&&tt.getBoundingClientRect();
     const cx=br.left+br.width/2, X=x=>(x-sr.left)/k, Y=y=>(y-snapTop)/k;
     const L=X(railR!=null?railR+22:br.left+28), R=X(railL-22), C=X(cx), WL=X(innerWidth)-1376+8, WR=1376+X(0)-8, T=Math.max(Y(tr&&tr.height?tr.bottom+14:br.top+70),20), B=sec.closest('#stage.phl')?sec.offsetHeight-132:pill.offsetTop-16;   /* iPhone landscape: the switch is top right (lp/lp.css) */
-    if(sec.__lh&&!sec.closest('#stage.phl')){ sec.style.removeProperty('height'); sec.__lh=0; }
+    if(sec.__lh&&(!sec.closest('#stage.phl')||panes.some(p=>p.__fit!==key))){ panes.forEach(p=>p.__fit=null); sec.style.removeProperty('height'); sec.__lh=0; }
     /* a monitor shows more than one pane is wide: the panes stand further apart there (they used to be squeezed out of the neighbour's way, down to nothing and then upside down) */
     const stp=panes[0].parentElement, big=innerWidth>=1600&&stp.classList.contains('strip')&&!stp.classList.contains('wide')&&!document.documentElement.matches('.pp,.ipp'), gap=big?Math.ceil(Math.max(0,X(innerWidth)-1376,-X(0)))+8:0;
     if((stp.__gap||0)!==gap){ const q=new DOMMatrix(getComputedStyle(stp).transform), p=Math.max(0,Math.min(1,Math.round(-q.m41/stripStep(stp)))); stp.__gap=gap; stp.style.gap=gap?gap+'px':''; if(!sec.__drag) stripSet(sec,p,false); }
-    panes.forEach(pn=>{ if(pn.__fit===key) return; pn.style.transform=''; pn.querySelectorAll(':scope>.fsp-im').forEach(i=>i.style.removeProperty('translate')); const pr=pn.getBoundingClientRect(); const ls=leafs(pn); if(!ls.length) return;
-      const lst=sec.closest('#stage.phl')&&pn.querySelector(':scope>.fsp-lst'); if(lst){   /* iPhone landscape Hardware: the product whole on the left inside the safe margin, its callouts as a list at real size beside it */
-        const sg=$('#stage').getBoundingClientRect(), lp=(parseFloat(getComputedStyle($('#stage')).getPropertyValue('--lpx'))||0)*k, SL=X(sg.left+lp)+8, SR=X(sg.right-lp)-8, T2=Math.max(T,86), B2=sec.offsetHeight-84;
-        const [a0,b0,a1,b1]=lst.dataset.b.split(',').map(Number); let ox=0,oy=0; for(let e=pn;e&&e!==sec&&sec.contains(e);e=e.offsetParent){ ox+=e.offsetLeft; oy+=e.offsetTop; }   /* product box from fsFeat's data: no measuring mid-animation */
-        const s2=Math.min(1.45,(B2-T2)/(b1-b0),.4*(SR-SL)/(a1-a0)), top=(T2+B2)/2-s2*(b1-b0)/2, lx=SL+s2*(a1-a0)+56;
+    panes.forEach(pn=>{ if(pn.__fit===key) return; pn.style.transform=''; { const t=pn.querySelector(':scope>.fst'); if(t&&t.dataset.b&&!document.documentElement.matches('.sz:not(.pp):not(.ipp)')){ t.style.cssText=t.dataset.s||''; delete t.dataset.b; } else if(t&&!t.dataset.b) t.dataset.s=t.style.cssText; } pn.querySelectorAll(':scope>.fsp-im').forEach(i=>i.style.removeProperty('translate')); const pr=pn.getBoundingClientRect(); const ls=leafs(pn); if(!ls.length) return;
+      const small=document.documentElement.matches('.sz:not(.pp):not(.ipp)')&&!sec.closest('#stage.phl'), tbl=small||sec.closest('#ocScroll')&&sec.closest('#stage.phl')?pn.querySelector(':scope>.fst'):null, lst=tbl||(small||sec.closest('#stage.phl'))&&pn.querySelector(':scope>.fsp-lst')||null;
+      if(tbl&&!tbl.dataset.b){ const im=[...pn.querySelectorAll(':scope>.fsp-im')]; tbl.dataset.b=[Math.min(...im.map(i=>i.offsetLeft)),Math.min(...im.map(i=>i.offsetTop)),Math.max(...im.map(i=>i.offsetLeft+i.offsetWidth)),Math.max(...im.map(i=>i.offsetTop+i.offsetHeight))]; }   /* (the open Duo on its side: its table the same way) */
+      if(lst){   /* iPhone landscape (and the open Duo on its side) Hardware: the product whole on the left inside the safe margin, its callouts as a list at real size beside it */
+        const sg=$('#stage').getBoundingClientRect(), lp=(parseFloat(getComputedStyle($('#stage')).getPropertyValue('--lpx'))||0)*k, SL=small?L:X(sg.left+lp)+8, SR=small?R:X(sg.right-lp)-8, T2=small?T:sec.closest('#ocScroll')?Math.max(T,22+44/k):Math.max(T,86), B2=small?B:sec.offsetHeight-84;
+        const [a0,b0,a1,b1]=lst.dataset.b.split(',').map(Number); let ox=0,oy=0; for(let e=pn;e&&e!==sec&&sec.contains(e);e=e.offsetParent){ ox+=e.offsetLeft; oy+=e.offsetTop; } ox-=pn.offsetLeft-pn.parentElement.firstElementChild.offsetLeft;   /* product box from fsFeat's data: no measuring mid-animation */
+        const s2=Math.min(1.45,(B2-T2)/(b1-b0),.4*(SR-SL)/(a1-a0)*(sec.closest('#ocScroll')&&!small?.85:1)), top=(T2+B2)/2-s2*(b1-b0)/2, lx=SL+s2*(a1-a0)+56;
         const tx=SL-ox-s2*a0, ty=top-oy-s2*b0; const put=()=>{ pn.style.transformOrigin='0 0'; pn.style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s2.toFixed(4)})`; };
         put();
         Object.assign(lst.style,{left:(a0+(lx-SL)/s2).toFixed(1)+'px',top:(b0+(T2-top)/s2).toFixed(1)+'px',width:Math.round(SR-lx)+'px',height:'auto',transform:`scale(${(1/s2).toFixed(4)})`,transformOrigin:'0 0'});
-        const lh=lst.offsetHeight; if(lh>B2-T2){ sec.style.setProperty('height',Math.ceil(T2+lh+110)+'px','important'); sec.__lh=1; } else lst.style.height=Math.round(B2-T2)+'px';   /* a long list: the section grows and scrolls rather than running under the bar */
+        if(tbl){ lst.style.setProperty('top',lst.style.top,'important'); lst.style.setProperty('translate','none','important'); }
+        const lh=lst.offsetHeight; if(lh>B2-T2&&!small){ sec.style.setProperty('height',Math.ceil(T2+lh+110)+'px','important'); sec.__lh=1; } else if(tbl) lst.style.setProperty('top',(b0+(T2+Math.max(0,(B2-T2-lh)/2)-top)/s2).toFixed(1)+'px','important'); else lst.style.height=Math.round(B2-T2)+'px';   /* a long list: the section grows and scrolls rather than running under the bar */
         pn.__fit=key; return; }
       let u0=1e9,v0=1e9,u1=-1e9,v1=-1e9; ls.forEach(e=>{ const r=e.getBoundingClientRect(); u0=Math.min(u0,(r.left-pr.left)/k); v0=Math.min(v0,(r.top-pr.top)/k); u1=Math.max(u1,(r.right-pr.left)/k); v1=Math.max(v1,(r.bottom-pr.top)/k); });
       const bw=u1-u0, bh=v1-v0;
@@ -8929,4 +8932,4 @@ addEventListener('keydown',function(k){ if(k.key==='Tab'){ tag(); return; }
 <link rel="stylesheet" href="lp/lp.css?v=20">
 <link rel="stylesheet" href="rb/rb.css?v=5">
 <!-- screen sizes: the upright iPad / Duo footer pill, text floors, wide screens, the light look (after everything else) -->
-<link rel="stylesheet" href="sz/sz.css?v=1"><link rel="stylesheet" href="sz/lt.css?v=1"><script src="sz/sz.js?v=1"></script>
+<link rel="stylesheet" href="sz/sz.css?v=1"><link rel="stylesheet" href="sz/sec.css?v=1"><link rel="stylesheet" href="sz/lt.css?v=1"><script src="sz/sz.js?v=1"></script>
