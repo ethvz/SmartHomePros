@@ -1,0 +1,43 @@
+/* Smart Home Pros on a computer: the Dashboard's Tools (connect/desk/tools.js turns this on: html.dkt; phones and iPads never load it) */
+html.dkt { --dkf: rgba(255, 255, 255, .07); --dkf2: rgba(255, 255, 255, .12); --dkt2: rgba(255, 255, 255, .58); }
+html.dkt.lt { --dkf: rgba(16, 24, 32, .05); --dkf2: rgba(16, 24, 32, .1); --dkt2: rgba(14, 18, 22, .6); }
+
+/* Contacts: the list, its edge, the open team */
+html.dkt .mc-pn { max-width: 1320px; }
+html.dkt .mc:not(.pc):not(.cce) .mc-pn { display: grid; grid-template: auto minmax(0, 1fr) / var(--dkw, minmax(360px, 46%)) 0 minmax(0, 1fr); }
+html.dkt .mc:not(.pc):not(.cce) .mc-hd { grid-area: 1 / 1 / 2 / -1; }
+html.dkt .mc:not(.pc):not(.cce) .mc-ls { grid-area: 2 / 1; padding: 4px 10px 20px 18px; }
+.dk-d, .dk-h { display: none; }
+html.dkt .mc:not(.pc):not(.cce) .dk-h { display: block; grid-area: 2 / 2; position: relative; z-index: 2; width: 14px; margin-left: -7px; cursor: col-resize; outline: 0; touch-action: none; }
+html.dkt .dk-h::after { content: ''; position: absolute; left: 6px; top: 8px; bottom: 24px; width: 2px; border-radius: 1px; background: var(--dkf); transition: background .2s; }
+html.dkt .dk-h:is(:hover, :focus-visible)::after, html.dk-drag .dk-h::after { background: rgb(var(--g)); }
+html.dk-drag, html.dk-drag * { cursor: col-resize !important; }
+html.dkt .mc:not(.pc):not(.cce) .dk-d { display: block; grid-area: 2 / 3; overflow-y: auto; overscroll-behavior: contain; padding: 14px 30px 30px 34px; scrollbar-width: none; }
+html.dkt .dk-d::-webkit-scrollbar { display: none; }
+html.dkt .dk-d h3 { margin: 0 0 12px; font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+html.dkt .dk-d .mc-d { margin: 0 0 18px; } html.dkt .dk-d .mc-d p { display: block; font-size: 15.5px; line-height: 1.45; }
+html.dkt .dk-d .mc-p { font-size: 15px; margin-bottom: 8px; }
+html.dkt .dk-d .mc-as { max-width: 520px; gap: 8px; }
+html.dkt .dk-d .mc-sv { max-width: 520px; margin-top: 8px; }
+
+/* one row a team: its name, what it is for, and its buttons under the mouse */
+html.dkt .mc:not(.pc):not(.cce) .mc-gr { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+html.dkt .mc:not(.cce) .mc-gr .mc-c { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 54px; padding: 7px 46px 7px 12px; border-radius: 12px; background: none !important; box-shadow: none !important; box-sizing: border-box; animation: none; }
+html.dkt .mc:not(.cce) .mc-gr .mc-c[hidden] { display: none; }
+html.dkt .mc:not(.cce) .mc-gr .mc-c:hover { background: var(--dkf) !important; }
+html.dkt .mc:not(.cce) .mc-gr .mc-c.open { background: rgba(var(--g), .14) !important; }
+html.dkt .mc:not(.cce) .mc-gr .mc-h { grid-area: 1 / 1; height: auto; padding: 0; }
+html.dkt .mc:not(.cce) .mc-gr .mc-h h3 { font-size: 15.5px; font-weight: 500; } html.dkt .mc:not(.cce) .mc-gr .mc-h h3 span { display: block; white-space: nowrap; text-overflow: ellipsis; }
+html.dkt .mc:not(.cce) .mc-gr .mc-h > svg, html.dkt .mc:not(.cce) .mc-gr .mc-dw, html.dkt .mc:not(.cce) .mc-gr .mc-p { display: none; }
+html.dkt .mc:not(.cce) .mc-gr .mc-d { grid-area: 2 / 1; margin: 2px 0 0; } html.dkt .mc:not(.cce) .mc-gr .mc-d p { display: block; font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
+html.dkt .mc:not(.cce) .mc-gr .mc-c .mc-bs { grid-area: 1 / 2 / 3 / 3; padding-left: 10px; visibility: hidden; width: 0; overflow: hidden; }
+html.dkt .mc:not(.cce) .mc-gr .mc-c:is(:hover, :focus-within) .mc-bs { visibility: visible; width: auto; }
+html.dkt .mc:not(.cce) .mc-gr .mc-c .mc-b { flex: none; width: 36px; height: 36px; padding: 0; border-radius: 10px; } html.dkt .mc:not(.cce) .mc-gr .mc-c .mc-b :is(span, em) { display: none; }
+html.dkt .mc:not(.cce) .mc-gr .mc-c .mc-fav { top: 50%; right: 6px; margin-top: -18px; width: 36px; height: 36px; }
+html.dkt .mc:not(.cce) .mc-gr .mc-c:not(.fav):not(:hover):not(:focus-within) .mc-fav { visibility: hidden; }
+
+/* a large monitor: the Dashboard uses the room */
+@media (min-width: 1680px) {
+  html.dkt .cards, html.dkt .more .in, html.dkt .fbar { max-width: 1560px; }
+  html.dkt .cards { height: clamp(400px, 44vh, 520px); }
+}
