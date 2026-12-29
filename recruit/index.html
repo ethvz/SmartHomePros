@@ -1123,7 +1123,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
      --phGW and --phR) use these, so changing them changes both */
   html.pph { --phGW: 80px; --phOW: 128px; --phPH: 28.8px; --phGap: 5.6px; --phR: 12px; }   /* (fit() sets --phR wider on the iPhone Duo's outer screen: its clock column) */
   html.pph #phdr .ph-scroll { padding-right: var(--phR); -webkit-mask-image: none; mask-image: none; }
-  html.pph #phdr .ph-p:not(.ic) { box-sizing: border-box; width: var(--phGW); height: var(--phPH); line-height: calc(var(--phPH) - 2px); padding: 0; text-align: center; font-size: calc(var(--phPH) * .3472); font-weight: 600; letter-spacing: .22em; text-indent: .22em; }
+  html.pph #phdr .ph-p:not(.ic) { box-sizing: border-box; width: var(--phGW); height: var(--phPH); line-height: calc(var(--phPH) - 2px); padding: 0; text-align: center; font-size: max(11px, calc(var(--phPH) * .3472)); font-weight: 600; letter-spacing: .18em; text-indent: .18em; }
   html.pph #phdr .ph-p.g:not(.ic) { width: var(--phOW); font-weight: 700; letter-spacing: .2em; text-indent: .2em; }
   html.pph #phdr .ph-p:not(.ic) + .ph-p.g { margin-left: var(--phGap); }
   /* upright iPhone, FAQs: the intro stacks (heading, then its line at full width) and every size steps up to read at arm's length
@@ -1158,11 +1158,11 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
     grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);   /* (one equal column per page button, however many pages there are) */ gap: 2px; background: rgba(250,250,250,.86);
     -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8); box-shadow: 0 8px 28px rgba(0,0,0,.22);
     transform-origin: 50% 100%; transition: transform .38s cubic-bezier(.2,.8,.2,1), opacity .38s ease; }
-  html.pph #pfoot.on { display: grid; }
+  html.pph #pfoot.on { display: grid; max-width: 560px; margin: 0 auto; }
   #pfoot.sm { transform: scale(.94); opacity: .92; }
   #pfoot.idle { opacity: 0; transform: translateY(14px) scale(.94); pointer-events: none; }
-  #pfoot button { position: relative; min-width: 0; height: 50px; padding: 0 2px; border: 0; border-radius: 25px; background: none; color: #16191a; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 600 9.5px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .01em;
+  #pfoot button { position: relative; min-width: 0; height: 50px; padding: 0 1px; border: 0; border-radius: 25px; background: none; color: #16191a; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 600 11px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: -.01em;   /* (the same pill as the Dashboard's .hfoot: text, icons, height) */
     white-space: nowrap; transition: background .3s ease, transform .2s ease; }
   #pfoot button :is(svg, .vh) { transition: color .3s ease; }
   #pfoot button svg { display: block; width: 22px; height: 22px; flex: none; fill: currentColor; stroke: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -1170,7 +1170,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   #pfoot button svg .k { fill: none; stroke: #f2f2f2; stroke-width: 2; } #pfoot button svg .kd { fill: #f2f2f2; }   /* (the question mark, cut out of its circle) */
   #pfoot button .vh, .dw-pt > .vh { display: block; flex: none; width: 21px; height: 22.5px; margin: 0 0 .5px; background: currentColor; -webkit-mask: url(data:image/png;base64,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) center / contain no-repeat; mask: url(data:image/png;base64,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) center / contain no-repeat; }
   #pfoot button .vh { width: 19px; height: 20.4px; margin: .8px 0; }   /* (drawn as tall as the other icons, in the same 22px row, so every label lines up) */
-  #pfoot button span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; line-height: 13px; opacity: .8; }   /* (13px: at 9.5 the tails of y and p were cut off) */
+  #pfoot button span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; line-height: 13px; }
   #pfoot button:active { transform: scale(.92); }
   #pfoot button.cur { background: rgba(0,0,0,.075); }
   #pfoot button.cur span { opacity: 1; font-weight: 700; }
@@ -2094,15 +2094,29 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
 
   /* ---- Products ---- */
   .frpt img.pk { transition: none; }
-  html.med .frpt .pl { font-size: calc(11px * var(--isc, 1)); line-height: 1.1; left: 1px; right: 1px; bottom: calc(5px * var(--isc, 1)); letter-spacing: -.015em; color: rgba(255,255,255,.8); }
+  html.med .frpt .pl { text-wrap: balance; font-size: calc(11px * var(--isc, 1)); line-height: 1.1; left: 1px; right: 1px; bottom: calc(5px * var(--isc, 1)); letter-spacing: -.015em; color: rgba(255,255,255,.8); }
   html.med .frpt img.cp { top: calc(50% - 13px * var(--isc, 1)); height: calc(100% - 42px * var(--isc, 1)); }
   html.med .frpt img.cp.big { top: calc(50% - 13px * var(--isc, 1)); height: calc(100% - 44px * var(--isc, 1)); }
   html.med:not(.tport) .frpt[data-pk="dbcp"] .pl { left: 6px; right: 6px; }
   html.med:not(.tport) .frpt[data-pk="window"] .pl { letter-spacing: -.045em; }
   html.med .frpt[data-pk="ocspot"] img.pk { inset: 0 0 auto; height: calc(100% - 26px * var(--isc, 1)); object-position: 50% 0; }
   html.med:not(.tport) .board #sec-products > .pcont > [data-name="Section heading"], html.med:not(.tport) .board #sec-products > .pcont > .frpg { left: 262px !important; }
-  html.med:not(.tport) .board #sec-products > .pcont > .frpg { width: 1174px !important; height: 780px !important; }
+  html.med:not(.tport) .board #sec-products > .pcont > .frpg { width: calc(1174px - var(--duoR, 0px)) !important; height: min(780px, calc(var(--H, 1024px) / 2 + 290px - 46px * var(--isc, 1))) !important; }   /* (ends above the arrow and Create Custom Flow however short the window) */
+  html.shp-duo-in.med:not(.tport) .board { --duoR: calc(84px * var(--isc, 1)); }   /* (the opened Duo sideways: its clock column down the right edge stays clear, right edges on Guide's) */
   html.med:not(.tport) .board #sec-products > .pcont > [data-name="Section heading"] > div:first-child, html.med:not(.tport) .board #sec-us-annual-salaries > .pcont > [data-name="Section eyebrow"] { font-size: calc(11.5px * var(--isc, 1)) !important; letter-spacing: .2em !important; }
+  html.med .frpt:is([data-pk="keypad"], [data-pk="app"]) img.pk { display: block !important; } html.med .frpt:is([data-pk="keypad"], [data-pk="app"]) img.ph { display: none !important; }   /* (a narrow tile took the iPhone's small picture as well) */
+  /* (there the small sensors' names need a wider first column) */
+  html.shp-duo-in.med:not(.tport) .frpt[data-pk="ocp"] { width: 40.5%; }
+  html.shp-duo-in.med:not(.tport) .frpt:is([data-pk="motion"], [data-pk="water"], [data-pk="pendant"]) { left: 0.00%; width: 12.63%; }
+  html.shp-duo-in.med:not(.tport) .frpt:is([data-pk="glass"], [data-pk="smokeco"], [data-pk="fob"]) { left: 13.94%; width: 12.63%; }
+  html.shp-duo-in.med:not(.tport) .frpt:is([data-pk="window"], [data-pk="fire"], [data-pk="chime"]) { left: 27.87%; width: 12.63%; }
+  html.shp-duo-in.med:not(.tport) .frpt:is([data-pk="dbcp"], [data-pk="keypad"]) { left: 41.8%; width: 13.58%; }
+  html.shp-duo-in.med:not(.tport) .frpt:is([data-pk="icp"], [data-pk="app"]) { left: 56.67%; width: 13.58%; }
+  html.shp-duo-in.med:not(.tport) .frpt[data-pk="shp2"] { left: 41.8%; width: 28.45%; }
+  html.shp-duo-in.med:not(.tport) .frpt[data-pk="ocspot"] { left: 71.55%; width: 28.45%; }
+  html.shp-duo-in.med:not(.tport) .frpt:is([data-pk="lock"], [data-pk="therm"]) { left: 71.55%; width: 13.58%; }
+  html.shp-duo-in.med:not(.tport) .frpt:is([data-pk="garage"], [data-pk="plug"]) { left: 86.42%; width: 13.58%; }
+  html.shp-duo-in.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Headline line"] > div { font-size: 64px !important; }
   /* upright: the same mosaic, as tall as the room under the title */
   .pcont.mf > [data-name="Section heading"] > div:first-child:not(:last-child), .pcont.mf > [data-name="Section eyebrow"] { font-size: 12px !important; line-height: 16px !important; }
   .pcont.mf > [data-name="Section heading"] > div:nth-child(2) { font-size: clamp(25px, 4.4vw, 36px) !important; line-height: 1.12 !important; }
@@ -2147,25 +2161,29 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   /* several columns of ages, top to bottom, each under its own header */
   .icx:not([data-cols="1"]) .icxh { display: flex !important; position: absolute; top: 0; }
   .icx:not([data-cols="1"]) [data-name="Income rows"] { display: grid; grid-auto-flow: column; column-gap: var(--lg); align-content: start; }
-  .icx[data-cols="2"] { --lg: 18px; --lw: calc((100% - var(--lg)) / 2); } .icx[data-cols="4"] { --lg: 34px; --lw: calc((100% - 3 * var(--lg)) / 4); }
+  .icx[data-cols="2"] { --lg: 18px; --lw: calc((100% - var(--lg)) / 2); } .icx[data-cols="3"] { --lg: 34px; --lw: calc((100% - 2 * var(--lg)) / 3); } .icx[data-cols="4"] { --lg: 34px; --lw: calc((100% - 3 * var(--lg)) / 4); }
   .icx:not([data-cols="1"]) [data-name="Income list"] > div:first-child { width: var(--lw); box-sizing: border-box; }
   .icx:not([data-cols="1"]) .icxh { width: var(--lw); box-sizing: border-box; left: calc(var(--k) * (var(--lw) + var(--lg))); }
   .icx[data-cols="2"] .icxh:not([style*="--k: 1"]):not([style*="--k:1"]) { display: none !important; }
+  .icx[data-cols="3"] .icxh:is([style*="--k: 3"], [style*="--k:3"]) { display: none !important; }
+  .icx[data-cols="3"] [data-name="Income rows"] { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(20, 27px); overflow: hidden !important; }
+  .icx[data-cols="3"] [data-name="Income rows"] button { height: 27px !important; }
   .icx[data-cols="2"] [data-name="Income rows"] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(29, 36px); }
   .icx[data-cols="4"] [data-name="Income rows"] { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(15, 36px); overflow: hidden !important; }
   html.wide .icx > button > span:nth-child(1) { left: 5.7% !important; width: 29% !important; } html.wide .icx > button > span:nth-child(2) { left: 35.9% !important; width: 29% !important; } html.wide .icx > button > span:nth-child(3) { left: 66.1% !important; width: 29% !important; }
   /* Medium: the three bars of an age share its whole width (median in front of average in front of top 1%), so they are 3 times as wide */
-  html.med .icx > button > span { left: 6% !important; width: 88% !important; }
-  html.med .icx > button > span:nth-child(1) { z-index: 3; } html.med .icx > button > span:nth-child(2) { z-index: 2; }
-  html.med .icx > button > span:nth-child(1)[style*="rgba(223,255,26,0.45)"] { background: #98ad1f !important; }
-  html.med .icx > button > span:nth-child(2)[style*="rgba(255,255,255,0.42)"] { background: #a9adab !important; }
-  html.med .icx > button > span:nth-child(3)[style*="rgba(5,229,175,0.32)"] { background: rgba(5,229,175,.42) !important; }
+  html:is(.med, .phone) .icx > button > span { left: 6% !important; width: 88% !important; }
+  html:is(.med, .phone) .icx > button > span:nth-child(1) { z-index: 3; } html:is(.med, .phone) .icx > button > span:nth-child(2) { z-index: 2; }
+  html:is(.med, .phone) .icx > button > span:nth-child(1)[style*="rgba(223,255,26,0.45)"] { background: #98ad1f !important; }
+  html:is(.med, .phone) .icx > button > span:nth-child(2)[style*="rgba(255,255,255,0.42)"] { background: #a9adab !important; }
+  html:is(.med, .phone) .icx > button > span:nth-child(3)[style*="rgba(5,229,175,0.32)"] { background: rgba(5,229,175,.42) !important; }
   html.med .icx { --fa: calc(11.5px * var(--isc, 1)); }
-  html.med .icx > div:not([data-name]) { color: rgba(255,255,255,.78); }
-  html.med:not(.tport) #sec-us-annual-salaries > .pcont > .icx { left: 352px !important; width: 1084px !important; height: 660px !important; --cx: 96px; --cr: 434px; --cy: 62px; --cb: 122px; }
+  html:is(.med, .phone) .icx > div:not([data-name]) { color: rgba(255,255,255,.78); }
+  html.med:not(.tport) #sec-us-annual-salaries > .pcont > .icx { left: 352px !important; width: calc(1084px - var(--duoR, 0px)) !important; height: min(660px, calc(var(--H, 1024px) / 2 + 186px - 62px * var(--isc, 1))) !important; --cx: 96px; --cr: 434px; --cy: 62px; --cb: 122px; }
   html.med:not(.tport) #sec-us-annual-salaries > .pcont > :is([data-name="Section eyebrow"], [data-name="Headline line"], [data-name="Income source"]) { left: 352px !important; }
-  html.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Chart legend"] { left: 976px !important; width: 440px !important; font-size: calc(12px * var(--isc, 1)) !important; }
-  html.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Income source"] { top: 988px !important; font-size: calc(11.7px * var(--isc, 1)) !important; white-space: nowrap; letter-spacing: -.01em; }
+  html.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Chart legend"] { left: calc(976px - var(--duoR, 0px)) !important; width: 440px !important; font-size: calc(12px * var(--isc, 1)) !important; }
+  html.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Income source"] { top: min(988px, calc(var(--H, 1024px) / 2 + 512px - 62px * var(--isc, 1))) !important; font-size: calc(11.7px * var(--isc, 1)) !important; white-space: nowrap; letter-spacing: -.01em; }
+  html.shp-duo-in.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Income source"] { font-size: calc(11px * var(--isc, 1)) !important; letter-spacing: -.02em; }
   html.med:not(.tport) .icx > div[style*="font-size: 12.5px"], html.med:not(.tport) .icx > div[style*="font-size: 15px"] { font-size: calc(12px * var(--isc, 1)) !important; letter-spacing: 0 !important; line-height: 1.2 !important; }
   html.med:not(.tport) .icx > div[style*="width: 1px; height: 532px"] { left: calc(100% - 416px) !important; height: calc(100% - 52px) !important; }
   html.med:not(.tport) .icx [data-name="Income list"] { left: auto !important; right: 14px; width: 390px !important; height: calc(100% - 36px) !important; }
@@ -2181,10 +2199,38 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   .pcont.mf > .icx > div[style*="font-size: 12.5px"] { font-size: 11.5px !important; letter-spacing: .14em !important; }
   .pcont.mf > .icx > div[style*="font-size: 15px"] { font-size: 14px !important; line-height: 18px !important; top: calc(100% - var(--cb) + 28px) !important; }
   .pcont.mf > .icx > div[style*="width: 1px; height: 532px"] { display: none !important; }
-  .pcont.mf .icx [data-name="Income list"] { left: 12px !important; right: 12px; top: auto !important; bottom: 8px; width: auto !important; height: 48% !important; }
+  .pcont.mf .icx [data-name="Income list"] { left: 12px !important; right: 12px; top: auto !important; bottom: 8px; width: auto !important; height: 48% !important; -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent); mask-image: linear-gradient(#000 calc(100% - 22px), transparent); }   /* (its last row fades instead of being cut in half) */
   .pcont.mf .icx [data-name="Income list"] > div > span { font-size: 11.5px !important; }
   .pcont.mf .icx [data-name="Income list"] button { font-size: 15px !important; }
-  .pcont.mf > [data-name="Income source"] { font-size: 11px !important; line-height: 14px !important; margin-top: 8px !important; }
+  .pcont.mf > [data-name="Income source"] { font-size: 11px !important; line-height: 14px !important; margin-top: 8px !important; margin-right: -14px !important; white-space: nowrap !important; }
+  @media (max-width: 699px) { html.shpn-railon .pcont.mf > [data-name="Income source"] { letter-spacing: -.035em !important; } }   /* (one line: a second one ran into the arrow) */
+
+  /* ================ Small ================
+     Upright and sideways phones, and any window whose shortest side is under 600. 11px is the smallest text */
+  html.sm5 { --shpn-k: .78 !important; --shpn-x0: 0px !important; --shpn-y0: env(safe-area-inset-top, 0px) !important; }
+  html.pland .board [data-name="Header"] p.hot[data-pc] { scale: calc(var(--CS, 1) * 1.19); }
+  html.pland .board [data-x="Guide button"] { scale: calc(var(--CS, 1) * 1.15) !important; font-size: 16px !important; letter-spacing: .16em !important; } html.pland .board [data-x="Guide button"] * { font-size: 16px !important; letter-spacing: .16em !important; }
+  html.pland .layer:not([data-fn="Main.dc.html"]) .board .pgflow { max-width: calc(210px * var(--isc, 1) / 1.3) !important; font-size: calc(11px * var(--isc, 1) / 1.3); line-height: 1.5; letter-spacing: 0; }
+  /* US salaries: the chart takes the card's width, its bars as wide as on an iPad */
+  html.phone .pf:not(.mf) > .icx[data-name="Income chart"] > * { zoom: 1 !important; }
+  html.phone .pf:not(.mf) > .icx[data-name="Income chart"] > div:is([style*="font-size: 12.5px"], [style*="font-size: 13px"], [style*="font-size: 14px"]) { font-size: 11px !important; letter-spacing: 0 !important; }
+  html.phone .pf:not(.mf) > .icx[data-name="Income chart"] > div[style*="font-size: 12.5px"] { letter-spacing: .1em !important; }
+  html.phone .pf:not(.mf) > .icx[data-name="Income chart"] > div[style*="font-size: 15px"] { left: var(--cx) !important; width: auto !important; font-size: 13.5px !important; line-height: 18px !important; letter-spacing: 0 !important; top: calc(100% - var(--cb) + 25px) !important; }
+  html.pph .pf:not(.mf) > .icx { --cx: 48px; --cr: 14px; --cy: 34px; --cb: 366px; }
+  /* sideways: the whole section on one screen, everything above the menu button and the flow button */
+  html.pland #sec-us-annual-salaries > .pcont.pf { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; padding-top: 56px; padding-bottom: 54px; }
+  html.pland #sec-us-annual-salaries > .pcont.pf > [data-name="Section eyebrow"] { grid-area: 1 / 1 / 2 / 3; }
+  html.pland #sec-us-annual-salaries > .pcont.pf > [data-name="Chart legend"] { grid-area: 1 / 3 / 2 / 4; justify-self: end; margin: 0 !important; gap: 14px !important; font-size: 12px !important; line-height: 16px !important; }
+  html.pland #sec-us-annual-salaries > .pcont.pf > [data-name="Headline line"] { grid-row: 2; grid-column: 1; margin-top: 3px !important; }
+  html.pland #sec-us-annual-salaries > .pcont.pf > [data-name="Headline line"] + [data-name="Headline line"] { grid-column: 2 / 4; margin-left: .3em !important; font-size: min(24px, 3.4vw); }
+  html.pland #sec-us-annual-salaries > .pcont.pf > [data-name="Headline line"] > div { font-size: min(24px, 3.4vw) !important; line-height: 28px !important; white-space: nowrap !important; }
+  html.pland #sec-us-annual-salaries > .pcont.pf > .icx { grid-area: 3 / 1 / 4 / 4; margin-top: 8px !important; padding: 0 !important; min-height: 178px !important; height: auto !important; --cx: 46px; --cr: 53%; --cy: 26px; --cb: 50px; }
+  html.pland #sec-us-annual-salaries > .pcont.pf .icx [data-name="Income list"] { position: absolute !important; left: 49% !important; right: 10px !important; top: 6px !important; bottom: 6px; height: auto !important; -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent); mask-image: linear-gradient(#000 calc(100% - 22px), transparent); }
+  html.pland #sec-us-annual-salaries > .pcont.pf > [data-name="Income source"] { grid-area: 4 / 1 / 5 / 4; margin-top: 5px !important; font-size: 11px !important; line-height: 14px !important; }
+  @media (max-width: 740px) { html.pland .pf:not(.mf) > .icx[data-name="Income chart"] > div[style*="font-size: 15px"] { font-size: 12px !important; } }
+  html.pland #sec-products > .pcont.pf { padding-top: 56px; }
+  html.pland #sec-products > .pcont.pf > [data-name="Section heading"] > div:nth-child(2) { font-size: 24px !important; line-height: 28px !important; margin-top: 3px !important; }
+  html.pland #sec-products .pf:not(.mf) .frpg { margin-top: 8px !important; grid-template-rows: max(150px, calc(var(--pfH) - 167px)) 208px; }
 
   /* ================ Wide: the section takes the whole width ================
      310 = clear of the section names, 60 from the right edge */
@@ -2195,10 +2241,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   html.wide .board #sec-us-annual-salaries > .pcont > [data-name="Chart legend"] { left: auto !important; right: 60px; }
   html.wide .icx > div[style*="width: 1px; height: 532px"] { left: calc(100% - var(--cr) + 26px) !important; }
   html.wide .icx [data-name="Income list"] { left: auto !important; right: 24px; width: calc(var(--cr) - 70px) !important; }
-  html.wide .icx[data-cols="4"] { --cr: 1580px; height: 604px !important; }
-  html.wide .icx[data-cols="4"] [data-name="Income list"] { top: 14px !important; height: 580px !important; }
-  html.wide .icx[data-cols="4"] [data-name="Income list"] :is(button, div) > span:first-child { width: 34px !important; }
-  html.wide #sec-us-annual-salaries > .pcont > .icx[data-cols="4"] + [data-name="Income source"] { top: 932px !important; }
+  html.wide .icx[data-cols="2"] { --cr: 808px; } html.wide .icx[data-cols="3"] { --cr: 1194px; } html.wide .icx[data-cols="4"] { --cr: 1580px; }
+  html.wide .icx:is([data-cols="3"], [data-cols="4"]) { height: 604px !important; }
+  html.wide .icx:is([data-cols="3"], [data-cols="4"]) [data-name="Income list"] { top: 14px !important; height: 580px !important; }
+  html.wide .icx:not([data-cols="1"]) [data-name="Income list"] :is(button, div) > span:first-child { width: 34px !important; }
+  html.wide #sec-us-annual-salaries > .pcont > .icx:is([data-cols="3"], [data-cols="4"]) + [data-name="Income source"] { top: 932px !important; }
   html.wide .board #sec-products > .pcont > .frpg { height: 704px !important; }
   html.wide .frpt[data-pk="ocspot"] img.pk { inset: 0 0 auto; height: calc(100% - 46px); object-position: 50% 0; }
   /* the glow reaches the right edge and fades out well inside the screen */
@@ -2437,6 +2484,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   const DUO = /iPhone/.test(navigator.userAgent);   // (any iPhone: decided by the window, since a real Duo's screen.* may not match the simulator's 466x678)
   const SMALL = () => Math.min(innerWidth, innerHeight) < 600;   // Small (screen-size rules): the shortest side of the window under 600, on any device: iPhones, the closed Duo, a narrow window or Split View
   const PHONE = SIM ? SIM.phone : SMALL();
+  // The menu button and logo (nav/shpnav.js) take their phone places under 500 wide; from 500 to 599 they take them here (upright: top left, at
+  // the closed Duo's size; sideways: the row's own size)
+  if (PHONE && !SIM) { const R = document.documentElement, set = () => { const iw = innerWidth, ih = innerHeight, m = Math.min(iw, ih), on = m >= 500 && m < 600, up = on && ih > iw, sd = on && iw >= ih;
+      if (R.classList.contains('sm5') !== up) R.classList.toggle('sm5', up); if (up && !R.classList.contains('shpn-top')) R.classList.add('shpn-top'); if (sd && R.classList.contains('shpn-pk')) R.classList.remove('shpn-pk'); };
+    new MutationObserver(set).observe(R, { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', set); set(); }
   if (!SIM) { let dt = 0; addEventListener('resize', () => { clearTimeout(dt); dt = setTimeout(() => { const a = document.activeElement; if (SMALL() !== PHONE && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) { savePos(); location.reload(); } }, 400); }); }   // (never while typing: some keyboards make the window shorter)
   // Portrait layout v2: sections reflow into one column — boxes that sat side by side are stacked and each block is sized
   // to the screen width, sections grow taller when their content needs it. On for everyone (approved by Ethan 2026-11-21);
@@ -2915,7 +2967,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   function ancHold(l, sc, A) { if (!A) return; const T0 = performance.now(); A.end = T0 + 1700; l.__anc = A; clearInterval(l.__ancT);
     const put = () => { if (!l.isConnected || l.__gone || l.__anc !== A) { clearInterval(l.__ancT); return; } if (performance.now() > A.end) { clearInterval(l.__ancT); l.__anc = null; return; }
       const y = Math.min(sc.scrollHeight - sc.clientHeight, A.sec.offsetTop - SP() + A.f * Math.max(0, A.sec.offsetHeight - sc.clientHeight));
-      if (Math.abs(sc.scrollTop - y) > 1.5 / (scale || 1)) { if (sc.__stopSpring) sc.__stopSpring(); sc.style.scrollBehavior = 'auto'; sc.scrollTop = y; sc.style.scrollBehavior = ''; if (sc.__shift) sc.__shift(0); sc.dispatchEvent(new Event('scroll')); } };
+      if (Math.abs(sc.scrollTop - y) > 4 / (scale || 1)) { if (sc.__stopSpring) sc.__stopSpring(); sc.style.scrollBehavior = 'auto'; sc.scrollTop = y; sc.style.scrollBehavior = ''; if (sc.__shift) sc.__shift(0); sc.dispatchEvent(new Event('scroll')); } };   // (4: a page can rest a few screen pixels off its section, see vHere)
     put(); l.__ancT = setInterval(put, 90); }
   { const drop = () => { document.querySelectorAll('.layer').forEach(l => { if (l.__anc) { l.__anc = null; clearInterval(l.__ancT); } }); }; ['pointerdown', 'touchstart', 'wheel', 'keydown', 'hashchange'].forEach(t => addEventListener(t, drop, { capture: true, passive: true })); }
   // portrait: the section menu starts collapsed to its dots so the bigger content has room (the + still opens it)
@@ -3427,7 +3479,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   const flowOn = sec => PHONE ? PFLOW.has(sec.id) && (pphOn() || plandOn()) : MED && MFLOW.has(sec.id) && pstackOn();
   function flowBox() {
     const sab = fit.sab || 0, vw = FW * scale, vh = H * scale;
-    if (!PHONE) { const k = Math.max(1, Math.min(1.25, vw / 600)); return { L: 14, W: Math.round(vw) - 28, H: Math.round(vh), T: Math.round(EDT * scale) + Math.round(60 + 18 * k), B: Math.round(vh * .058 + sab) + 18 }; }   // (Medium: right of the section dots, under the header, above the bottom row)
+    if (!PHONE) { const k = Math.max(1, Math.min(1.25, vw / 600)); const L = document.documentElement.matches('.shpn-hasrail:not(.shpn-railon)') ? 36 : 14; return { L, W: Math.round(vw) - L - 14, H: Math.round(vh), T: Math.round(EDT * scale) + Math.round(60 + 18 * k), B: Math.round(vh * .058 + sab) + 18 }; }   // (Medium: right of the section dots, which stand further in with the side bar hidden, under the header, above the bottom row)
     if (plandOn()) { const l = (fit.sal || 0) + 56; return { L: l, W: Math.round(vw - l - (fit.sar || 0) - 8), H: Math.round(vh), T: 74, B: 58 }; }   // (right of the section dots, under the header, above the bottom row)
     return { L: 0, W: Math.round(vw), H: Math.round(vh), T: Math.round(EDT * scale) + 120, B: Math.round(Math.max(8, 4 + 0.42 * sab)) + 76 };
   }
@@ -3486,11 +3538,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     icxCss = document.createElement('style'); icxCss.id = 'icxCss'; icxCss.textContent = o; document.head.appendChild(icxCss);
   }
   function icxSet(sec) {
-    const c = sec.querySelector(':scope > .pcont > [data-name="Income chart"]'); if (!c) return; const on = MED || WIDE;
+    const c = sec.querySelector(':scope > .pcont > [data-name="Income chart"]'); if (!c) return; const on = MED || WIDE || PHONE;
     if (on) { icxRules(c); const L = c.querySelector('[data-name="Income list"]');
       if (!L.querySelector('.icxh')) { const h = L.firstElementChild; for (let k = 3; k >= 1; k--) { const d = h.cloneNode(true); d.classList.add('icxh'); d.setAttribute('aria-hidden', 'true'); d.style.setProperty('--k', k); h.after(d); } } }
     if (c.classList.contains('icx') !== on) c.classList.toggle('icx', on);
-    const cols = String(!on ? 1 : WIDE ? (FW >= 2600 ? 4 : 1) : pstackOn() && FW * scale > 640 ? 2 : 1); if (c.dataset.cols !== cols) c.dataset.cols = cols;
+    const cols = String(!on ? 1 : WIDE ? (FW >= 2640 ? 4 : FW >= 2240 ? 3 : FW >= 1860 ? 2 : 1) : pstackOn() && FW * scale > 640 ? 2 : 1); if (c.dataset.cols !== cols) c.dataset.cols = cols;
     if (!on) return;
     const b = c.querySelector(':scope > button'); let ru = c.querySelector(':scope > .icxr'); if (!ru) { ru = document.createElement('i'); ru.className = 'icxr'; c.appendChild(ru); }
     const ky = () => { const h = b.getBoundingClientRect().height, r = ru.getBoundingClientRect().height, v = h && r ? (h / r).toFixed(4) : ''; if (v && c.style.getPropertyValue('--ky') !== v) c.style.setProperty('--ky', v); };
@@ -3827,6 +3879,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       { const AC = { 'Main.dc.html': '5,229,175' };   /* every page green */ document.documentElement.style.setProperty('--acr', AC[t.board] || '5,229,175'); }
       try { evenHeader(layer); } catch (e) {}
       await settle(layer, booted ? 450 : 1500);
+      // (sections above can still change height just after it lands, e.g. pictures arriving on an upright phone: it rested some 24px into
+      // Products, its name behind the section list button. It stays on its section until things have settled or you touch the page)
+      if (sc && !restore && !FLOW && t.section) { const el = layer.querySelector('#sec-' + CSS.escape(String((P.boards[t.board].sections[t.section] || {}).sid))); if (el) ancHold(layer, sc, { sec: el, f: 0 }); }
       // laid out again now that it has settled (the side list centres once it can be measured), then everything the page sets up on
       // arrival (backgrounds, copy reveal, pinned header band, side-rail scrubber, down arrow), all before it is seen
       try { hdrRoom(layer); } catch (e) {} try { homeRight(layer); } catch (e) {} try { fitNavTrack(layer); } catch (e) {}
@@ -5497,7 +5552,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if ((only || (current && current.layer === L)) && frame.style.getPropertyValue('--cfy') !== d + 'px') frame.style.setProperty('--cfy', d + 'px');
       // its right edge on ONBOARD NOW's (already so sideways; upright iPads scale the header and the row differently)
       const ob = L.querySelector('.board [data-x="Onboard button"]'), pf = ref.classList.contains('pgflow') ? ref : null;
-      if (pf && ob && ob.offsetWidth) nudgeVar(L, '--cfx', pf, r => r.right, ob.getBoundingClientRect().right);
+      if (pf && ob && ob.offsetWidth) { const duo = R.classList.contains('shp-duo-in') && !R.classList.contains('tport') && !PHONE && innerWidth > innerHeight ? 84 : 0; nudgeVar(L, '--cfx', pf, r => r.right, ob.getBoundingClientRect().right - duo, 260); }   // (the opened Duo sideways: left of its clock column, like Guide)
       // phone sideways: the section's star (and Sales rules) sit in the same row, just left of it
       if (pf && R.classList.contains('pland')) { const r = pf.getBoundingClientRect(), lr = L.getBoundingClientRect(), k = lr.height / H, fw = L.querySelector('section.frcur > .favpin > .favw') || L.querySelector('section > .favpin > .favw'), fh = fw ? fw.offsetHeight : 36;
         const sr = fw && fw.parentElement ? fw.parentElement.getBoundingClientRect().right : lr.right;   // (from the section's own right edge: FAQs is narrower than the screen)
