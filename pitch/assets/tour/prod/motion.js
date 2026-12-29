@@ -1,6 +1,7 @@
 // Vivint Motion Sensor (VS-PIR300): 70 W x 78.5 H x 50 D mm, wall mounted (back at z=0, face +z).
-// Grey body and white front cover share ONE continuous side wall (flush hairline split at z=35.5), R15 squircle corners,
-// top/bottom bowed 1 mm, R7-8 front roll into a 2.5 mm crowned face, Fresnel lens recessed 1 mm behind a thin inner lip, mounting-plate step at the back, tone-on-tone wordmark,
+// The white front rolls over softly to a thin seam; behind it the grey body carries on flush, its flat sides leaning in gently to a slightly
+// smaller back (Ethan's picture, 2026-12-29). R15 squircle corners,
+// top/bottom bowed 1 mm, a deep front roll into a 2.5 mm crowned face, Fresnel lens recessed 1 mm behind a thin inner lip, tone-on-tone wordmark,
 // recessed TEST pill on the right side. Built in millimetres inside a 0.001-scaled group.
 export default H => {
   const { THREE, G, add, DEC, decal, printPlane, rslab } = H;
@@ -9,19 +10,19 @@ export default H => {
   const grain = K.noiseTex();                                          // fine bead-blast texture on every moulded surface
 
   const W = 70, HT = 76.5, RC = 17, P = 2.5, BOW = 1;                     // squircle corners read as R15; bow brings H to 78.5
-  const ring = (d, z) => K.rr(W - 2 * d, HT - 2 * d, RC - d, { p: P, bow: BOW * (1 - d / 20) }).map(([x, y]) => [x, y, z]);
+  const ring = (d, z) => K.rr(W - 2 * d, HT - 2 * d, RC - d * .45, { p: P, bow: BOW * (1 - d / 20) }).map(([x, y]) => [x, y, z]);
 
   /* crown of the front face: 0 (with zero slope) at the edge of the flat, 2.5 mm at the centre (front-most z = 50) */
   const RR = 7, FX = W / 2 - RR, FY = HT / 2 - RR, FZ = 47.5;
   const crown = (x, y) => { const r = Math.pow(Math.pow(Math.abs(x) / FX, 4) + Math.pow(Math.abs(y) / FY, 4), .25); return 2.5 * Math.pow(Math.max(0, 1 - r * r), 1.5); };
 
-  /* side profile [inset, z]: mounting plate inset 0.4 (R0.4 at the wall) with a shadow step at z 1.9, straight wall,
-     front roll 7 in x 6 (z 41.5 to 47.5) */
+  /* side profile [inset, z], back to front: rounded back edge, flat sides leaning out to the seam, the cover's short flat band, then its roll */
+  const SLOPE = 4.2, TAP = z => SLOPE * Math.max(0, 35.2 - z) / 35.2, TILT = Math.atan(SLOPE / 35.2), BR = 3, CZ = 38.4;
   const prof = [];
-  for (let i = 0; i <= 4; i++){ const a = i / 4 * Math.PI / 2; prof.push([.4 + .4 * (1 - Math.sin(a)), .4 * (1 - Math.cos(a))]); }
-  prof.push([.4, 1.7], [.75, 1.82], [.75, 1.98], [.2, 2.08], [.04, 2.2], [0, 2.4]);
-  for (const z of [9, 17, 26, 35.5, 38.5, 41.5]) prof.push([0, z]);
-  for (let i = 1; i <= 14; i++){ const a = i / 14 * Math.PI / 2; prof.push([RR * (1 - Math.cos(a)), 41.5 + 6 * Math.sin(a)]); }
+  for (let i = 0; i <= 8; i++){ const a = i / 8 * Math.PI / 2, z = BR * (1 - Math.cos(a)); prof.push([TAP(z) + BR * (1 - Math.sin(a)), z]); }
+  for (const z of [5, 12, 20, 28, 34.8]) prof.push([TAP(z), z]);
+  prof.push([.32, 35.05], [.32, 35.35], [0, 35.6], [0, CZ]);
+  for (let i = 1; i <= 16; i++){ const a = i / 16 * Math.PI / 2; prof.push([RR * (1 - Math.cos(a)), CZ + (FZ - CZ) * Math.sin(a)]); }
   const rings = prof.map(([d, z]) => ring(d, z));
 
   /* face: from the edge of the flat to the lens opening (top R4, bottom R6), then the 1.5 mm recess wall */
@@ -36,19 +37,19 @@ export default H => {
   const lip = rings[rings.length - 1];
   rings.push(lip.map(([x, y, z]) => [x, y, z - .2]), lip.map(([x, y, z]) => [x, y, z - .5]));   // inner lip wall, then the lens
 
-  const grey = 0x929397, white = 0xf2f2f0;
-  const PILL = { y: 8, z: 14.5, len: 21, wid: 7.5, gap: .45 };
+  const grey = 0xc4c4c3, white = 0xf2f2f0;
+  const PILL = { y: 8, z: 14.5, len: 21, wid: 7.5, gap: .32 };
   const pa = (PILL.len + 2 * PILL.gap) / 2 - (PILL.wid + 2 * PILL.gap) / 2, pr = (PILL.wid + 2 * PILL.gap) / 2;
-  const cut = `vOP.x > 34.0 && length(vec2(vOP.z - ${PILL.z.toFixed(3)}, max(abs(vOP.y - ${PILL.y.toFixed(3)}) - ${pa.toFixed(3)}, 0.0))) < ${pr.toFixed(3)}`;
+  const cut = `vOP.x > 25.0 && length(vec2(vOP.z - ${PILL.z.toFixed(3)}, max(abs(vOP.y - ${PILL.y.toFixed(3)}) - ${pa.toFixed(3)}, 0.0))) < ${pr.toFixed(3)}`;
   const bodyM = K.bandMat({ color: grey, roughness: .6, bumpMap: grain, bumpScale: .15 }, 'z',
-    [[35.5, white, .5]], [['z', 1.9, .3, 0x3e4043, .8], ['z', 35.5, .3, 0x5b5e61, .85]], cut);
+    [[35.2, white, .5]], [['z', 4.6, .25, 0x4a4c4f, .7], ['z', 35.2, .3, 0x4b4e51, .85]], cut);
   const body = add(u, new THREE.Mesh(K.skin(rings, { start: true }), bodyM));
   body.castShadow = body.receiveShadow = true;
 
   /* Fresnel lens: frosted neutral grey (a hint of lavender), broad soft vertical facet bands (about +/-6 %), shade under the top lip; follows the crown 1 mm down */
   const lensRings = [];
   for (const s of [1, .92, .8, .65, .5, .35, .2, .08]) lensRings.push(lensO.map(([x, y]) => { const X = x * s, Y = LCY + (y - LCY) * s; return [X, Y, FZ + crown(X, Y) - 2.0 + .2 * (1 - (X / 27) ** 2)]; }));
-  const lensM = new THREE.MeshPhysicalMaterial({ color: 0xdadbde, roughness: .5, map: K.bandsTex(true), specularIntensity: .15 });
+  const lensM = new THREE.MeshPhysicalMaterial({ color: 0xc6c8cc, roughness: .5, map: K.bandsTex(true), specularIntensity: .15 });
   add(u, new THREE.Mesh(K.skin(lensRings, { end: [0, LCY, FZ + crown(0, LCY) - 1.8], uv: (x, y) => [(x + LX / 2) / LX, (y - LY0) / (LY1 - LY0)] }), lensM));
 
   /* wordmark, tone-on-tone, flush on the crowned face */
@@ -56,10 +57,11 @@ export default H => {
 
   /* TEST pill: dark gap ring pocket (1.5 mm deep), grey cap with a soft 0.35 edge whose top is 0.25 mm below the side surface,
      printed TEST reading downward */
-  K.pocket(u, K.pill(PILL.len + 2 * PILL.gap, PILL.wid + 2 * PILL.gap), 1.5, 'x', 35, PILL.y, PILL.z, 0x2e3033);
-  const cap = add(u, rslab(PILL.wid, PILL.len, 2, PILL.wid / 2, .35, new THREE.MeshPhysicalMaterial({ color: grey, roughness: .45, bumpMap: grain, bumpScale: .15 })), 35 - .25 - 1, PILL.y, PILL.z);
+  const sd = add(u, G(), 35 - TAP(PILL.z), PILL.y, PILL.z); sd.rotation.y = TILT;      // everything on the side leans with the taper
+  K.pocket(sd, K.pill(PILL.len + 2 * PILL.gap, PILL.wid + 2 * PILL.gap), 1.5, 'x', 0, 0, 0, 0x5c5e61);
+  const cap = add(sd, rslab(PILL.wid, PILL.len, 2, PILL.wid / 2, .35, new THREE.MeshPhysicalMaterial({ color: grey, roughness: .45, bumpMap: grain, bumpScale: .15 })), -.25 - 1, 0, 0);
   cap.rotation.y = Math.PI / 2;
-  const tg = add(u, G(), 35 - .25 + .04, PILL.y, PILL.z); tg.rotation.y = Math.PI / 2;
+  const tg = add(sd, G(), -.25 + .04, 0, 0); tg.rotation.y = Math.PI / 2;
   const tx = add(tg, printPlane(.014, .006, (x, Pp) => { x.fillStyle = '#6e6f72'; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.font = '400 24px "Vivint Sans", "Helvetica Neue", Helvetica, Arial, sans-serif'; x.letterSpacing = '3px'; x.fillText('TEST', ...Pp(0, 0)); }));
   tx.scale.setScalar(1000); tx.rotation.z = -Math.PI / 2;

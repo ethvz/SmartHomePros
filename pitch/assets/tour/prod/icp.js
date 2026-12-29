@@ -1,7 +1,7 @@
 // Indoor Camera Pro: 106.7 x 66 x 66 mm, stands on a table (base bottom at y = 0, base centre / tilt hinge at x = z = 0, face +z).
 // Built in millimetres inside a 0.001-scaled group (V2 renders). Black rounded-square base with a turntable and tilt knuckle, one
 // closed stirrup loop of soft bar folded once (leaning back, then vertical behind the head) wrapping a mushroom hub on the head back;
-// grey pillow-backed head with a flush gloss-black front.
+// grey pillow-backed head whose shell is the thin border round the front; the gloss-black glass sits inside it.
 export default H => {
   const { THREE, G, add } = H;
   const PI = Math.PI, DS = THREE.DoubleSide;
@@ -36,7 +36,7 @@ export default H => {
   const pp = (wmm, hmm, draw) => { const p = H.printPlane(wmm / 1000, hmm / 1000, (x, P) => draw(x, (a, b) => P(a / 1000, b / 1000))); p.scale.setScalar(1000); return p; };
 
   /* ---------- materials ---------- */
-  const satin = phys(0x212122, { roughness: .44, specularIntensity: .8 }), rimM = phys(0x19191a, { roughness: .48, specularIntensity: .8 });
+  const satin = phys(0x212122, { roughness: .44, specularIntensity: .8 });
   const foot = phys(0x5a5a5b, { roughness: .62 }), hubM = phys(0x4c4c4e, { roughness: .42, metalness: .3, specularIntensity: .8 });
   const pivot = phys(0x1c1c1d, { roughness: .42, specularIntensity: .8 });
   const grey = phys(0x58585a, { roughness: .42, metalness: .35, specularIntensity: .8 });
@@ -127,18 +127,20 @@ export default H => {
   const HD = [[1.95, 0], [4, .03], [7, .12], [10, .27], [14, .46], [16, .6], [18, .8], [20, 1.05], [22, 1.42], [24, 1.88], [26, 2.42], [28, 3.05], [30, 3.9], [31, 4.42], [32, 5.05], [33, 5.8], [34, 6.7], [35, 7.85], [36, 9.35], [36.8, 11], [37.4, 13], [37.8, 15.4], [38, 18.5]];
   const inB = z => { const d = ZF - z; let i = 1; while (i < HD.length - 1 && HD[i][0] < d) i++; const a = HD[i - 1], b = HD[i]; return a[1] + (b[1] - a[1]) * Math.max(0, Math.min(1, (d - a[0]) / (b[0] - a[0]))); };
   const gS = HD.map(([d, s]) => [ZF - d, 60 - 2 * s, 60 - 2 * s, 14 + .32 * Math.min(s, 6), 0]), ZC = 9.8;
-  add(hd, shell(gS, grey, { front: false }));
+  // the grey shell runs on to the very front and rolls over into a thin border; the glass sits inside it, never over it (Ethan, 2026-12-29)
+  { const lip = []; for (let i = 0; i <= 8; i++) { const a = i / 8 * PI / 2, s = 1.05 * (1 - Math.cos(a)); lip.push([ZF - 1.35 + 1.3 * Math.sin(a), 60 - 2 * s, 60 - 2 * s, 14 - s]); }
+    lip.push([ZF - .04, 57.2, 57.2, 12.6]);                                                  // (shell() sorts by depth, so the border keeps rising to its inner edge)
+    add(hd, shell(gS.concat(lip), grey, { front: false }));
+    add(hd, shell([[ZF - .9, 57, 57, 12.5], [ZF - .04, 57.2, 57.2, 12.6]], voidM, { front: false, back: false })); }   // the dark gap's outer wall
   { const S = new THREE.Shape([[-18, ZC], [18, ZC], [18, 22.5], [-18, 22.5]].map(([x, z]) => new THREE.Vector2(x, z)));
     [7, 10, 11, 12, 11, 10, 7].forEach((n, r) => { for (let i = 0; i < n; i++) S.holes.push(circ((i - (n - 1) / 2) * 2, 15 + (r - 3) * 1.73, .58)); });
     const toB = (geo, dy) => { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i), -30 + inB(p.getY(i)) + dy, p.getY(i)); geo.computeVertexNormals(); return geo; };
     for (const h of S.holes) { const [q] = h.getPoints(1), cx = q.x - .58, cz = q.y; const o = new THREE.Shape(); o.absarc(cx, cz, .58, 0, 2 * PI, false); add(hd, new THREE.Mesh(toB(new THREE.ShapeGeometry(o, 6), -.02), voidM)); } }
-  const cS = [];                                                          // the satin rim tapers in 1.8 mm over its last 1.9 mm
-  for (let i = 0; i <= 14; i++) { const t = i / 14, s = 1.8 * (.85 * t + .15 * t * t), d = 1.6 * (1 - t) + .3 * (1 - t) ** 4; cS.push([ZF - d, 60 - 2 * s, 60 - 2 * s, 14 - s]); }
-  add(hd, shell(cS, rimM, { front: false, back: false }));   // (open at the back: a closed one cut a glossy wall through the lens dish)
-  add(hd, shell([[21.5, 59.8, 59.8, 13.9], [22.1, 59.8, 59.8, 13.9]], voidM, { front: false, back: false }));   // fills the hairline seam
-  { const k = rrS(57.4, 57.4, 12.7); k.holes.push(circ(0, 0, 17)); add(hd, new THREE.Mesh(new THREE.ShapeGeometry(k, 24), voidM), 0, 0, ZF - .35); }   // the fine black groove round the glass
-  const face = rrS(55.9, 55.9, 11.95); face.holes.push(circ(0, 0, 16.12), circ(-21.4, 0, .7), circ(21.4, 0, .7));
-  add(hd, new THREE.Mesh(new THREE.ShapeGeometry(face, 48), glass), 0, 0, ZF);
+  { const k = rrS(57.3, 57.3, 12.6); k.holes.push(circ(0, 0, 17)); add(hd, new THREE.Mesh(new THREE.ShapeGeometry(k, 24), voidM), 0, 0, ZF - .7); }   // the fine dark groove round the glass
+  { const e = []; for (let i = 0; i <= 8; i++) { const a = i / 8 * PI / 2, s = .95 * (1 - Math.cos(a)); e.push([ZF - .6 + .6 * Math.sin(a), 56.5 - 2 * s, 56.5 - 2 * s, 12.25 - s]); }
+    e.unshift([ZF - .75, 56.5, 56.5, 12.25]); e.push([ZF + .0005, 54.2, 54.2, 11.1]); add(hd, shell(e, glass, { front: false, back: false })); }   // the glass's softly rounded edge
+  const face = rrS(54.5, 54.5, 11.25); face.holes.push(circ(0, 0, 16.12), circ(-21.4, 0, .7), circ(21.4, 0, .7));
+  add(hd, new THREE.Mesh(new THREE.ShapeGeometry(face, 48), glass), 0, 0, ZF + .001);
   // lens surround: a satin dish sinking 3.2 mm to a flat raised collar round the glass
   add(hd, lathe([[16.13, -.6], [16.13, 0], [16.0, .02], [15.75, -.06], [15.55, -.2]], discM), 0, 0, ZF);
   add(hd, lathe([[15.55, -.2], [12, -1.35], [9.6, -2.3], [8.2, -3]], discM), 0, 0, ZF);

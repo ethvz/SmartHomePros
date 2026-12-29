@@ -1979,8 +1979,7 @@ const MODELS = {
     const b = add(g, rslab(.0055, .016, .0014, .0027, .0005, mat(0xe4e5e4,{r:.4})), -.0291, .004, .016); b.rotation.y = -Math.PI/2;
     return g; },
   fire(){ const g=G();                                  // Smoke & CO Monitor (listens for the existing alarms): 38 x 76 x 25 mm white block,
-    add(g, rslab(.038, .076, .022, .006, .003, PM.whiteM), 0, 0, .011);                   // a raised band across the top, a single mic hole
-    add(g, rslab(.0384, .0085, .0245, .004, .0015, PM.whiteM), 0, .0275, .01225);
+    add(g, rslab(.038, .076, .022, .006, .003, PM.whiteM), 0, 0, .011);                   // a single mic hole (the stand-in only: prod/fire.js is the real one)
     add(g, faceZ(cyl(.0012, .0008, mat(0x3a2e26,{r:.5}), 20)), 0, .009, .0222);
     return g; },
   garage(){ const g=G(), W=.114;                        // Garage Door Controller (myQ hub): 114 mm squircle, 38 mm deep. Soft white body on a grey rim,
@@ -2107,7 +2106,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 117;
+const TOURV = 120;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };

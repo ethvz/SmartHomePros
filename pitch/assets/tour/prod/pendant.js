@@ -48,6 +48,29 @@ export default H => { const { THREE, G, add, rslab, rr4, DEC } = H;
     for (const u of T) { const t = u * Math.PI / 2; a.push([rb * (1 - Math.sin(t)), rb * (1 - Math.cos(t))]); }
     for (const u of T) { const t = u * Math.PI / 2; a.push([rf * (1 - Math.cos(t)), D - rf + rf * Math.sin(t)]); }
     return a; };
+  /* the edge: one round from the face down to the middle seam and the same round again to the back. ins(x, y) = how far in it reaches there */
+  const pillow = (D, ins, st = 8) => (x, y, nx, ny) => { const a = [], f = ins(x, y);
+    for (let i = 0; i <= 2 * st; i++) { const t = (i / st - 1) * Math.PI / 2, d = f * (1 - Math.cos(t)); a.push([x + nx * d, y + ny * d, D / 2 * (1 + Math.sin(t))]); }
+    return a; };
+  /* both faces are gently domed, the same front and back (Ethan, 2026-12-29: no flat side, face or back; the seam runs down the middle).
+     bend() splits long triangles, then squeezes every point toward the mid plane the nearer it is to the outline */
+  const bend = (root, hw, hh, D, c, L = 5) => { root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), M = new THREE.Matrix4(), v = new THREE.Vector3();
+    root.traverse(o => { if (!o.isMesh) return; let geo = o.geometry = o.geometry.clone(); if (!geo.index) geo.setIndex([...Array(geo.attributes.position.count).keys()]); if (!geo.attributes.normal) geo.computeVertexNormals();
+      const at = Object.entries(geo.attributes).map(([k, a]) => ({ k, s: a.itemSize, v: Array.from(a.array) })), P = at.find(a => a.k === 'position').v, Q = at.find(a => a.k === 'normal').v; let I = Array.from(geo.index.array);
+      for (let pass = 0; pass < 7; pass++) { const mid = new Map(), out = []; let hit = false;
+        const cut = (a, b) => { if (Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1]) <= L) return -1; const k = a < b ? a + '_' + b : b + '_' + a; let m = mid.get(k);
+          if (m == null) { m = P.length / 3; for (const q of at) for (let i = 0; i < q.s; i++) q.v.push((q.v[a * q.s + i] + q.v[b * q.s + i]) / 2); mid.set(k, m); } hit = true; return m; };
+        for (let t = 0; t < I.length; t += 3) { let [a, b, d] = [I[t], I[t + 1], I[t + 2]], x = cut(a, b), y = cut(b, d), z = cut(d, a);
+          for (let r = 0; r < 2 && !(x >= 0 && (z < 0 || y >= 0)); r++) { [a, b, d] = [b, d, a]; [x, y, z] = [y, z, x]; }      // turn it so the cut edges come first
+          if (x < 0) out.push(a, b, d); else if (y < 0) out.push(a, x, d, x, b, d); else if (z < 0) out.push(x, b, y, a, x, y, a, y, d); else out.push(a, x, z, x, b, y, z, y, d, x, y, z); }
+        I = out; if (!hit) break; }
+      M.multiplyMatrices(inv, o.matrixWorld); const N = M.clone().invert(), n = new THREE.Vector3();
+      for (let i = 0; i < P.length; i += 3) { v.set(P[i], P[i + 1], P[i + 2]).applyMatrix4(M); n.set(Q[i], Q[i + 1], Q[i + 2]).transformDirection(M);
+        const a = v.x / hw, b = v.y / hh, s = 1 - c * (Math.min(1, a * a) + .55 * Math.min(1, b ** 4)), h = v.z - D / 2;
+        const sx = Math.abs(a) < 1 ? -2 * c * a / hw : 0, sy = Math.abs(b) < 1 ? -2.2 * c * b ** 3 / hh : 0, nz = n.z / s;      // the light follows the new curve exactly, no facets
+        n.set(n.x - h * sx * nz, n.y - h * sy * nz, nz).normalize().transformDirection(N); v.z = D / 2 + h * s; v.applyMatrix4(N);
+        P[i] = v.x; P[i + 1] = v.y; P[i + 2] = v.z; Q[i] = n.x; Q[i + 1] = n.y; Q[i + 2] = n.z; }
+      geo = new THREE.BufferGeometry(); for (const q of at) geo.setAttribute(q.k, new THREE.Float32BufferAttribute(q.v, q.s)); geo.setIndex(I); o.geometry = geo; }); };
   const pts = (shape, n) => shape.getSpacedPoints(n);
   const offs = (P, dx, dy) => P.map(q => new THREE.Vector2(q.x + dx, q.y + dy));
   const circ = (cx, cy, r, n = 64) => { const a = []; for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; a.push(new THREE.Vector2(cx + r * Math.cos(t), cy + r * Math.sin(t))); } return a; };
@@ -111,19 +134,15 @@ export default H => { const { THREE, G, add, rslab, rr4, DEC } = H;
       o.push(new THREE.Vector2(cx + Math.sign(c) * rx * Math.pow(Math.abs(c), 2 / p), cy + Math.sign(s) * ry * Math.pow(Math.abs(s), 2 / p))); } };
     q(w / 2 - ax, h / 2 - ay, ax, ay, 0); q(-w / 2 + ax, h / 2 - ay, ax, ay, Math.PI / 2); q(-w / 2 + bx, -h / 2 + by, bx, by, Math.PI); q(w / 2 - bx, -h / 2 + by, bx, by, Math.PI * 1.5); return new THREE.Shape(o); };
 
-  /* 1-3. shell: white body, grey cap above y = +10 (flush hairline), back-cover hairline at z = 2.5 */
+  /* 1-3. shell: white body, grey cap above y = +10 (flush hairline), back-cover seam at z = SEAM */
   const body = new THREE.MeshPhysicalMaterial({ color: 0xfcfcfb, roughness: .5, clearcoat: .06, clearcoatRoughness: .6 });
-  const shell = lineMat(body, [{ ax: 'y', at: 9.5, B: 0xa6a6a5, rB: .55, w: .3, col: 0x8d8d8b, k: 1 }, { ax: 'y', at: 9.15, w: .35, col: 0xffffff, k: .6 }, { ax: 'z', at: 2.5, w: .25, col: 0x8a8a88, k: .75 }]);
-  const outerProf = (x, y, nx, ny) => { const u = sm(12, 27, y), rb = 2.5 + 1.6 * u, rf = 4, st = 8, out = [];
-    const T = []; for (let i = 0; i <= st; i++) T.push(i / st); T.splice(1, 0, .03); T.splice(T.length - 1, 0, .97, .985, .995);
-    for (const u of T) { const t = u * Math.PI / 2, d = rb * (1 - Math.sin(t)); out.push([x + nx * d, y + ny * d, rb * (1 - Math.cos(t))]); }
-    for (const u of T) { const t = u * Math.PI / 2, d = rf * Math.pow(1 - Math.cos(t), 1.6); out.push([x + nx * d, y + ny * d, D - rf + rf * Math.sin(t)]); }   // G2-ish blend into the face
-    return out; };
+  const SEAM = D / 2;
+  const shell = lineMat(body, [{ ax: 'y', at: 9.5, B: 0xa6a6a5, rB: .55, w: .3, col: 0x8d8d8b, k: 1 }, { ax: 'y', at: 9.15, w: .35, col: 0xffffff, k: .6 }, { ax: 'z', at: SEAM, w: .28, col: 0x5c5c5a, k: .85 }]);
   // 4. dish (pocket): cone from the button gap (r 6.25, 2 mm down) up to an 18 mm rim with a 1 mm fillet onto the face
   const dishP = [[-2.8, D - 4.1], [-2.8, D - 3.5], [-1.9, D - 2.45], [-1.0, D - 1.25], [-.3, D - .4], [-.08, D - .15], [.15, D - .03], [.4, D]];   // crisp ~53-degree cone, 3.5 mm deep, 0.4 mm rim fillet
   const loops = [
-    { type: 'outer', pts: pts(sq(W, HT, [13, 15], [12.5, 13]), 260), prof: outerProf },
-    { type: 'pocket', pts: circ(0, -6.5, 9, 140), prof: uni(dishP), col: (k, K, v) => (.55 + .45 * sm(D - 3.5, D - .1, v[2])) * (1 - .45 * sm(-2, 8, v[1] + 6.5 - .5 * v[0]) * (1 - sm(D - .3, D, v[2]))) },
+    { type: 'outer', pts: pts(sq(W, HT, [13, 15], [12.5, 13]), 160), prof: pillow(D, () => 5.2) },
+    { type: 'pocket', pts: circ(0, -6.5, 9, 96), prof: uni(dishP), col: (k, K, v) => (.55 + .45 * sm(D - 3.5, D - .1, v[2])) * (1 - .45 * sm(-2, 8, v[1] + 6.5 - .5 * v[0]) * (1 - sm(D - .3, D, v[2]))) },
     { type: 'hole', pts: circ(0, 17.6, 3.0, 72), prof: uni(rrP(D, 1.0, 1.0, 9)) }];
   shell.vertexColors = true; add(B, solid(loops, shell, true));
 
@@ -135,7 +154,7 @@ export default H => { const { THREE, G, add, rslab, rr4, DEC } = H;
   /* 3. pry notch on the back-cover seam, bottom centre */
   const notch = plane(7, 1.6, 60, (x, Pp) => { const [a, b] = Pp(-3, .5), [c, d] = Pp(3, -.5), gr = x.createLinearGradient(0, b, 0, d);
     gr.addColorStop(0, 'rgba(60,60,58,.85)'); gr.addColorStop(1, 'rgba(150,150,148,.6)'); x.fillStyle = gr; x.beginPath(); x.roundRect(a, b, c - a, d - b, 18); x.fill(); });
-  notch.rotation.x = Math.PI / 2; add(B, notch, 0, -HT / 2 - .02, 2.5);
+  notch.rotation.x = Math.PI / 2; add(B, notch, 0, -HT / 2 - .02, SEAM);
 
   /* 7. debossed "vivint" on the cap (tone on tone) */
   const logo = plane(30, 10, 40, () => {});
@@ -143,6 +162,7 @@ export default H => { const { THREE, G, add, rslab, rr4, DEC } = H;
   whenImg(DEC.logo, img => { const x = logo.material.map.image.getContext('2d'); x.clearRect(0, 0, 1200, 400); deboss(x, fat(img, .005), 600, 200, 20.5 * 40, 4,
     'rgba(30,30,30,.85)', 'rgba(255,255,255,.75)', 'rgba(0,0,0,.06)'); logo.material.map.needsUpdate = true; });
 
+  bend(B, W / 2, HT / 2, D, .16);
   if ((/[?&](bare|studio)=/.test(location.search) && !/[?&]full/.test(location.search))) return g;   // product-photo studio views: the pendant alone
   /* hook on the wall */
   const blk = new THREE.MeshPhysicalMaterial({ color: 0x161718, roughness: .42, metalness: .5, clearcoat: .3, clearcoatRoughness: .4 });
