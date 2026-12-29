@@ -7499,7 +7499,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   .pnavw { transition: opacity 0.3s ease; }
   html.frpd-on .pnavw { opacity: 0; pointer-events: none; }   /* (the section menu steps out while the pop-up is open: the card would cut its names) */
   /* big screens: the page's own words and tiles step out too, only its photo stays (the card cut them: half a letter showed beside it) */
-  @media (min-width: 1280px) and (orientation: landscape) { html.frpd-on .layer:has(.frpt) .board section[id^="sec-"] > .pcont { opacity: 0; transition: opacity 0.3s ease; } }
+  @media (min-width: 1280px) and (orientation: landscape) { html.frpd-on .board section[id^="sec-"] > .pcont { opacity: 0; transition: opacity 0.3s ease; } }
   #frpd .fd-sc { position: absolute; inset: 0; background: rgba(0,0,0,0.38); }   /* (light dim, no blur: the page stays in view around the card) */
   #frpd .fd-cd { position: relative; width: min(86%, 1180px); height: 84%; border-radius: 28px; overflow: hidden; background: #000; container-type: size;
     box-shadow: 0 30px 90px rgba(0,0,0,0.55); transform: translate3d(0, 40px, 0) scale(0.94); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -7764,8 +7764,10 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     if (sec.offsetWidth > H) sec.style.setProperty('--tt', Math.max(b + 5, (H - g.offsetHeight) / 2) - L.offsetTop + 'px');
     const y = L.offsetTop + g.offsetTop; sec.style.setProperty('--bt', b + 4 + 'px'); sec.style.setProperty('--bh', Math.max(120, y - b - 10) + 'px');
   }
+  /* the page moved on under the pop-up (the browser's Back / Forward, Search): it closes, so it never sits over another section */
+  let gone = 0; const spot = () => { try { const a = window.FR.snapshot().at; return a.fn + '#' + a.sid; } catch (e) { return ''; } };
   function close() {
-    if (!box) return; const b = box; box = null; key = null; document.documentElement.classList.remove('frpd-on');
+    if (!box) return; const b = box; box = null; key = null; clearInterval(gone); document.documentElement.classList.remove('frpd-on');
     b.classList.remove('on'); setTimeout(() => { b.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); b.remove(); }, 320);
   }
   /* phones: how far up from the bottom Fast Recruit's tab bar / footer row reaches (the card stops above it) */
@@ -7777,6 +7779,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   }
   function open(k) {
     if (!k || box) return; key = k;
+    const from = spot(); gone = setInterval(() => { if (spot() !== from) close(); }, 250);
     box = document.createElement('div'); box.id = 'frpd'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
     box.innerHTML = `<div class="fd-sc"></div><div class="fd-cd"><div class="fd-in"></div><button type="button" class="fd-x" aria-label="Close">${X}</button></div>`;
     box.querySelector('.fd-sc').addEventListener('click', close);

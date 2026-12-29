@@ -3394,6 +3394,19 @@ def recruit_product_phones_wear_one_drawn_iphone(page):
     return '; '.join(bad) or None
 
 
+@guard('ipad')
+def recruit_product_popup_closes_when_the_page_changes(page):
+    """2026-12-29: the browser's Forward with a product pop-up open changed the page behind it and left the pop-up over History."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#products'); page.wait_for_timeout(4500)
+    page.evaluate("() => { location.hash = '#history'; }"); page.wait_for_timeout(2000); page.go_back(); page.wait_for_timeout(2000)
+    page.locator('.frpt[data-pk="ocp"]:visible').first.click(timeout=5000); page.wait_for_timeout(1500)
+    if not page.evaluate("() => FRPD.isOpen()"): return 'a tap on the camera tile did not keep its pop-up open'
+    page.go_forward(); page.wait_for_timeout(2500)
+    at, up = page.evaluate("() => [FR.snapshot().at.sid, FRPD.isOpen() || !!document.getElementById('frpd')]")
+    if at != 'history': return f'Forward did not go to History ({at})'
+    return 'the product pop-up stayed open over another section' if up else None
+
+
 @guard('ipad ipad-portrait iphone')
 def recruit_product_pictures_keep_fast_pitch_proportions(page):
     """2026-12-29 (Ethan: the Outdoor Camera photos in Fast Recruit > Products were "super tiny"): the pop-up fitted each picture whole
