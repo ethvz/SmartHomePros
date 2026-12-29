@@ -4,9 +4,9 @@
 export default H => {
   const { THREE, G, add, mat, DEC, decal, dome, ext, rrShape } = H;
   const g = G(), M = add(g, G()); M.scale.setScalar(.001);
-  // no separate wall plate (owner, from the product photos): the mount's own shell runs straight back to the wall. The measurements
-  // keep the plate's 7 mm in their numbers, so the whole camera sits DZ closer to the wall.
-  const DZ = -7; M.position.z = DZ*.001;
+  // the thin back layer (owner: like the real one, never a block): the same outline as the front shell, meeting it at a hairline
+  // seam 8.5 mm off the wall, where the mount is widest, drawing in a touch from there and rounding 2 mm into the wall
+  const DZ = 0, SEAM = 8.5;
   const V2 = (x, y) => new THREE.Vector2(x, y);
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -20,23 +20,25 @@ export default H => {
   const dimK = mat(0x1e1e1f, {r:.35});
 
   // ---------------------------------------------------------------- mount, measured off the official side and from-below renders:
-  // one smooth shell, 77 x 98, whose front edge rolls over in a wide curve; the speaker mesh wraps round that curve. z = 7 is the wall.
-  const C = { x:0, y:21, zf:48.8, r:19.4 };                 // collar axis, front face, radius
+  // one smooth shell, 77 x 98, whose front edge rolls over in a wide curve; the speaker mesh wraps round that curve. z = 0 is the wall.
+  const C = { x:0, y:21, zf:47.8, r:19.4 };                 // collar axis, front face, radius
   const MT = 48.45, MB = -49.5, MC = (MT + MB)/2, MH = MT - MB, MR = 18;
-  const PROF = [[7,.05],[8,0],[12,0],[15.7,.15],[17.7,.4],[19.7,.75],[21.7,1.2],[23.7,2],[25.7,3.3],[27.2,4.9],[28.2,6.5],[29,8.4],[29.6,10.6],[29.95,12.8],[30,14.5]];   // [z, inset from the widest outline]
+  const PROF = [[0,2.25],[.1,1.63],[.25,1.28],[.5,.9],[.8,.63],[1.2,.4],[1.6,.28],[2.1,.23],[3.5,.16],[6,.07],[8.5,0],[11,0],[14.5,.12],[16.5,.3],[18.7,.6],[20.7,1],[22.6,1.75],[24.3,2.9],[25.6,4.4],[26.5,6.1],[27.2,8.1],[27.68,10.4],[27.94,12.7],[28,14.5]];   // [z, inset from the widest outline]
   const profAt = z => { let i = 1; while(i < PROF.length-1 && PROF[i][0] < z) i++; const a = PROF[i-1], b = PROF[i]; return a[1] + (b[1]-a[1])*Math.max(0, Math.min(1, (z-a[0])/(b[0]-a[0]))); };
   const mR = q => Math.max(9, MR - .55*q);                  // plan corner radius at an inset
   { // white shell: rounded-rectangle rings from the wall to the flat front, closed by a cap
     const nA = 14, nS = 6, ringM = q => { const w = 38.5 - q, h = MH/2 - q, rr = mR(q), cs = [[w-rr, h-rr], [-(w-rr), h-rr], [-(w-rr), -(h-rr)], [w-rr, -(h-rr)]], P = [];
       cs.forEach(([ax, ay], k) => { const [bx, by] = cs[(k+1)%4], a0 = k*Math.PI/2, a1 = a0 + Math.PI/2; for(let i=0;i<nA;i++){ const a = a0 + i/nA*Math.PI/2; P.push([ax + rr*Math.cos(a), MC + ay + rr*Math.sin(a)]); }
         for(let i=0;i<nS;i++){ const t = i/nS; P.push([ax + (bx-ax)*t + rr*Math.cos(a1), MC + ay + (by-ay)*t + rr*Math.sin(a1)]); } }); return P; };
-    const zs = [7,7.4,8,12,14,16,17.7,18.7,19.7,20.7,21.7,22.7,23.7,24.7,25.7,26.5,27.2,27.7,28.2,28.6,29,29.3,29.6,29.8,29.95,30], pos = [], idx = [], N = 4*(nA+nS);
+    const zs = [0,.1,.25,.5,.8,1.2,1.6,2.1,3.5,6,8.5,11,12,14,15.7,16.7,17.7,18.7,19.7,20.7,21.7,22.7,23.7,24.5,25.2,25.7,26.2,26.6,27,27.3,27.6,27.8,27.95,28], pos = [], idx = [], N = 4*(nA+nS);
     zs.forEach(z => ringM(profAt(z)).forEach(([x, y]) => pos.push(x, y, z)));
     for(let k=0;k<zs.length-1;k++) for(let i=0;i<N;i++){ const a = k*N+i, b = k*N+(i+1)%N, c = a+N, d = b+N; idx.push(a,b,c, b,d,c); }
-    const c0 = pos.length/3; pos.push(0, MC, 30); for(let i=0;i<N;i++) idx.push(c0, c0-N+i, c0-N+(i+1)%N);
+    const c0 = pos.length/3; pos.push(0, MC, 28); for(let i=0;i<N;i++) idx.push(c0, c0-N+i, c0-N+(i+1)%N);
     const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); mg.setIndex(idx); mg.computeVertexNormals();
     const m = add(M, new THREE.Mesh(mg, mountW)); m.castShadow = m.receiveShadow = true;
-    const rimS = H.rr4(76.9, MH - .1, [MR, MR, MR, MR], 0, MC); rimS.holes.push(H.rr4(73.4, MH - 3.6, [16, 16, 16, 16], 0, MC)); add(M, ext(rimS, 9, .3, mountW), 0, 0, 7); }   // the wall's edge, open behind
+    { const q = [], ix = [], rs = [ringM(-.09), ringM(-.09)]; rs.forEach((R, k) => R.forEach(([x, y]) => q.push(x, y, SEAM + (k ? .11 : -.11)))); for(let i=0;i<N;i++){ const a = i, b = (i+1)%N; ix.push(a,b,a+N, b,b+N,a+N); }
+      const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(q, 3)); sg.setIndex(ix); add(M, new THREE.Mesh(sg, new THREE.MeshBasicMaterial({color:0x5f6163, side:THREE.DoubleSide}))); }   // the hairline seam
+    const rimS = H.rr4(72.5, MH - 4.5, [16, 16, 16, 16], 0, MC); rimS.holes.push(H.rr4(69.6, MH - 7.4, [14.5, 14.5, 14.5, 14.5], 0, MC)); add(M, ext(rimS, 15.6, .3, mountW), 0, 0, 0); }   // the wall's edge, open behind
   { // speaker mesh: sides and bottom from 9 mm off the wall, round the curve and up the front to y = -4.6; round holes in staggered rows
     const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = '#d9dadb'; x.fillRect(0,0,64,64); x.fillStyle = '#0d0e0f';
     for(const [u, v] of [[0,0],[64,0],[0,64],[64,64],[32,32]]){ x.beginPath(); x.arc(u, v, 15.5, 0, Math.PI*2); x.fill(); }
@@ -50,18 +52,18 @@ export default H => {
     const sheet = (zs, out, dy, m) => { const pos = [], uv = [], idx = []; let N = 0;
       // hole pattern: flat on the front, and rolled on outward over the edge from there (so the rows run straight round every side)
       const run = z => { let a = 0; for(let i=zs.length-1;i>0 && zs[i] > z + 1e-6;i--) a += Math.hypot(zs[i]-zs[i-1], profAt(zs[i])-profAt(zs[i-1])); return a; };
-      zs.forEach(z => { const q = profAt(z), P = curve(z, out, dy), a = run(z) - (profAt(30) - q); N = P.length;
+      zs.forEach(z => { const q = profAt(z), P = curve(z, out, dy), a = run(z) - (profAt(28) - q); N = P.length;
         P.forEach((p, i) => { const f = i < nV ? 0 : i < nV+nA ? -(i-nV)/nA*Math.PI/2 : i < nV+nA+nS ? -Math.PI/2 : i < nV+2*nA+nS ? -Math.PI/2 - (i-nV-nA-nS)/nA*Math.PI/2 : -Math.PI, side = Math.abs(Math.sin(f)) < .01;
           pos.push(p[0], p[1], z + out*Math.min(1, q/6)); uv.push(p[0] + a*Math.cos(f), p[1] + (side ? 0 : a*Math.sin(f))); }); });
       for(let k=0;k<zs.length-1;k++) for(let i=0;i<N-1;i++){ const a = k*N+i, b = a+1, c = a+N, d = c+1; idx.push(a,c,b, b,c,d); }
       const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); sg.setIndex(idx); sg.computeVertexNormals(); return add(M, new THREE.Mesh(sg, m)); };
-    const zs = [17.4,17.7,18.7,19.7,20.7,21.7,22.7,23.7,24.7,25.7,26.5,27.2,27.7,28.2,28.6,29,29.3,29.6,29.8,29.95,30];
-    sheet([14.45, 16, ...zs], .06, .2, gapM); sheet([14.9, 16, ...zs], .1, 0, rimM); sheet(zs, .15, -1, meshM);
-    const P = curve(30, .1), cap = (dy, z, m) => add(M, new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(curve(30, .1, dy).map(([a, b]) => V2(a, b)))), m), 0, 0, z); cap(0, 30.1, rimM); cap(-1, 30.15, meshM).receiveShadow = true;
-    add(M, new THREE.Mesh(new THREE.PlaneGeometry(2*P[0][0], .2), gapM), 0, P[0][1] + .1, 30.05); }
+    const zs = [17,17.7,18.7,19.7,20.7,21.7,22.7,23.7,24.5,25.2,25.7,26.2,26.6,27,27.3,27.6,27.8,27.95,28];
+    sheet([15.6, 16.3, ...zs], .06, .2, gapM); sheet([16, 16.4, ...zs], .1, 0, rimM); sheet(zs, .15, -1, meshM);
+    const P = curve(28, .1), cap = (dy, z, m) => add(M, new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(curve(28, .1, dy).map(([a, b]) => V2(a, b)))), m), 0, 0, z); cap(0, 28.1, rimM); cap(-1, 28.15, meshM).receiveShadow = true;
+    add(M, new THREE.Mesh(new THREE.PlaneGeometry(2*P[0][0], .2), gapM), 0, P[0][1] + .1, 28.05); }
   // back of the mount (open toward the wall, ocp_back_1 / detail_back): floor 15 mm in, thin centre plate (face 6 mm off the wall),
   // four tall U-shaped screw towers with real keyholes, channel walls, the brass insert tube standing 4 mm proud, cable slot
-  { const BK = add(M, G()); BK.scale.z = 9/14; BK.position.z = 7 - 2*9/14;   // the back details were drawn 2..16 off the wall; now 0..9
+  { const BK = add(M, G()); BK.scale.z = 16.7/14; BK.position.z = -.7 - 2*16.7/14;   // drawn 2..16 off the wall; the screw pads stand .7 proud of the rim, like the real one
     const inner = new THREE.MeshPhysicalMaterial({color:0xd6d7d8, roughness:.6, side:THREE.DoubleSide});
     const dark = mat(0x2e3032, {r:.85});
     add(BK, H.rslab(74.5, 95.5, 1, 16, .3, inner), 0, MC, 15.5);                      // cavity floor
@@ -77,7 +79,7 @@ export default H => {
     for(const rx of [-21.5, 21.5]) add(BK, H.rslab(1.8, 58, 12, .8, .4, inner), rx, 10, 9.3);
     for(const [rx, ry] of [[-34.6, 12], [34.6, 8]]) add(BK, H.rslab(2.2, 24, 12, .8, .4, inner), rx, ry, 9);   // side rails between the pads   // channel walls
     const brass = new THREE.MeshPhysicalMaterial({color:0xd8c48f, roughness:.35, metalness:.9, side:THREE.DoubleSide});
-    const tube = new THREE.LatheGeometry([[3.6,0],[3.6,4.3],[3.8,4.5],[4.3,4.5],[4.5,4.3],[4.5,0]].map(([r,y]) => new THREE.Vector2(r, y)), 48);
+    const tube = new THREE.LatheGeometry([[3.6,0],[3.6,3.6],[3.8,3.8],[4.3,3.8],[4.5,3.6],[4.5,0]].map(([r,y]) => new THREE.Vector2(r, y)), 48);
     { const t = add(BK, new THREE.Mesh(tube, brass), 0, 6, 6); t.rotation.x = -Math.PI/2; }   // brass tube OD 9, 4.5 mm proud of the plate
     add(BK, H.faceZ(new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, .1, 24), mat(0x6b5a34, {r:.6}))), 0, 6, 4);
     { const sl = add(BK, H.rslab(3.5, 10, .2, 1.75, .05, mat(0xb4b6b8, {r:.7})), -8, -8, 5.9); sl.rotation.z = Math.PI/2; g.userData.backSlot = sl; } }
@@ -86,16 +88,16 @@ export default H => {
 
   // ---------------------------------------------------------------- dimpled locking collar (white, small raised bumps, a boss flowing out of the shell)
   {
-    const zRoot = 27, zA = 32.7, zB = 46.4, zF = C.zf, R = C.r, bore = 13.55;
+    const zRoot = 25, zA = 31.7, zB = 45.4, zF = C.zf, R = C.r, bore = 13.55;
     // lathe: plain root band, dark shadow groove, (textured band added separately), plain front band, R1.5 front edge, front face, bore
-    const prof = [[R+1.3, zRoot], [R+1.3, 29.8], [R+.75, 30.15], [R+.3, 30.6], [R+.05, 31.3], [R, 32], [R-.4, 32.1], [R-.4, 32.6], [R, zA]];
+    const prof = [[R+2, zRoot], [R+1.75, 26.4], [R+1.25, 27.3], [R+.75, 28.2], [R+.32, 29.2], [R+.08, 30.2], [R, 31], [R-.4, 31.1], [R-.4, 31.6], [R, zA]];
     const L1 = new THREE.LatheGeometry(prof.map(([r,z]) => new THREE.Vector2(r, z)), 96);
     const front = [[R, zB]]; for(let i=1;i<=8;i++){ const a = i/8*Math.PI/2; front.push([R-2.4+2.4*Math.cos(a), zF-2.4+2.4*Math.sin(a)]); }
     front.push([bore+.5, zF], [bore+.06, zF-.3], [bore, zF-1.2], [bore, zF-6]);
     const L2 = new THREE.LatheGeometry(front.map(([r,z]) => new THREE.Vector2(r, z)), 96);
     const colM = new THREE.MeshPhysicalMaterial({color:0xeeeff0, roughness:.6, sheen:.3, sheenRoughness:.8, sheenColor:0xffffff});
     for(const L of [L1, L2]){ const m = add(M, new THREE.Mesh(L, colM), C.x, C.y, 0); m.rotation.x = Math.PI/2; m.castShadow = true; }
-    add(M, H.faceZ(new THREE.Mesh(new THREE.CylinderGeometry(R+.04, R+.04, .35, 96, 1, true), mat(0x4a4c4e, {r:.9}))), C.x, C.y, 32.35);   // the thin dark seam at its foot
+    add(M, H.faceZ(new THREE.Mesh(new THREE.CylinderGeometry(R+.04, R+.04, .35, 96, 1, true), mat(0x4a4c4e, {r:.9}))), C.x, C.y, 31.35);   // the thin dark seam at its foot
     // the bore floor in shadow
     add(M, H.faceZ(new THREE.Mesh(new THREE.CylinderGeometry(bore, bore, .2, 48), mat(0x6c6e70,{r:.8}))), C.x, C.y, zF-6);
     // dimpled band: 54 dimples round x 8 staggered rows at 1.8 pitch, as a bump + shade texture
@@ -123,9 +125,10 @@ export default H => {
   const hwS = z => 42 - .11*Math.max(0, -z-2);
   // side profile (top and bottom) measured off the official side render (ODCP Gen 3 + Spotlight, face 84 tall): the top runs almost
   // level back and rolls into the back over ~20 mm; the bottom stays level two thirds of the way, then a long slant into the neck.
-  // (top and bottom each end as a quarter ellipse, tangent to the flat back, so the back is one smooth curve with no corner)
-  const qe = (d0, k, h) => d => d <= d0 ? k*(Math.max(0, d)/d0)**2 : k + h*(1 - Math.sqrt(Math.max(0, 1 - ((d - d0)/(43.5 - d0))**2)));
-  const fT = qe(23.5, 1, 19), fB = qe(22, .8, 26);
+  // both corners measured off the official side render squared to the face: a slow draw-in, then one full round corner into the flat back
+  // (lower corner: 3.7 mm in at 35 mm deep, as full as the top one; the neck comes out of it)
+  const cor = (k, d0, h, n) => d => { d = Math.max(0, d); return d <= d0 ? k*(d/d0)**2 : k*(2*d/d0 - 1) + h*(1 - Math.pow(Math.max(0, 1 - Math.min(1, (d - d0)/(43.5 - d0))**n), 1/n)); };
+  const fT = cor(.65, 15, 22, 3.3), fB = cor(.25, 11, 18, 3.3);
   const yTs = z => 42 - fT(-z);
   const yBs = z => -(42 - fB(-z));
   const ins = (R, z) => z >= Zb+R ? 0 : R - Math.sqrt(Math.max(0, R*R - (z-(Zb+R))**2));
@@ -145,7 +148,7 @@ export default H => {
   rings.push(R_(-3, 37.3, 13.8), R_(-3, 37.3, 13.8), R_(-.02, 37.5, 14), R_(-.02, 37.5, 14), R_(0, 37.6, 14.1), R_(0, 39.3, 14.6));   // recess floor, lip, front flat
   for(let i=1;i<=9;i++){ const a = i/9*Math.PI/2; rings.push(R_(-2.7 + 2.7*Math.cos(a), 39.3 + 2.7*Math.sin(a), 14.6 + 2.4*Math.sin(a))); }  // R2.7 front edge, off the side render
   rings.push(sec(-2.75)); split = rings.length - 1;                                                 // flush black/white colour split
-  const zs = new Set(); for(let z=-3.5; z>-24; z-=1.6) zs.add(+z.toFixed(3)); for(let z=-24; z>Zb; z-=.4) zs.add(+z.toFixed(3));
+  const zs = new Set(); for(let z=-3.5; z>-24; z-=1.6) zs.add(+z.toFixed(3)); for(let z=-24; z>Zb; z-=.4) zs.add(+z.toFixed(3)); for(let i=0;i<26;i++) zs.add(+(Zb + .8*Math.pow(.76, i)).toFixed(4));   // fine rows where the corner turns into the back
   for(const R of [Rt, Rs, Rbt]) for(let i=0;i<=60;i++){ const a = i/60*Math.PI/2; zs.add(+(Zb + R*Math.cos(a)).toFixed(3)); }
   [...zs].sort((a,b) => b-a).forEach(z => { if(z < -2.6 && z >= Zb) rings.push(sec(z)); });
   const last = sec(Zb), yc = (last.yT + last.yB)/2;
@@ -191,8 +194,9 @@ export default H => {
 
   // ---------------------------------------------------------------- ball, neck and pose
   const B = V3(0, C.y, 51.4), rBall = 13.4, up = 15*Math.PI/180, tilt = +(new URLSearchParams(location.search).get('ocppitch') || 30)*Math.PI/180;   // studio-only ?ocppitch= to match posed photos
-  const dN = 39.3, slN = (fB(dN + .2) - fB(dN - .2))/.4, Th = V3(0, yBs(-dN), -dN);              // neck target on the lower-back slant (head-local)
-  const nT = V3(0, -1, -slN).normalize(); Th.addScaledVector(nT, -2);
+  const dN = 40.5, slN = (fB(dN + .2) - fB(dN - .2))/.4, Th = V3(0, yBs(-dN), -dN);              // neck target on the lower-back slant (head-local)
+  const nT = V3(0, -1, -slN).normalize(); Th.addScaledVector(nT, -2); Th.y += 6.9;   // the neck comes out of the lower back corner (side render, squared to the wall)
+ 
   const u = V3(0, Math.sin(up), Math.cos(up)), Dn = 18.4, Tm = B.clone().addScaledVector(u, Dn);
   head.rotation.x = tilt; head.updateMatrix();
   const Gp = Tm.clone().sub(Th.clone().applyEuler(head.rotation));
