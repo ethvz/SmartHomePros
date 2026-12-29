@@ -833,18 +833,18 @@ let actK = null;
    the product and the bar (the thermostat's downcast glow stays clear) */
 function adoptTherm(){ const p = parts('therm'); if(!p.getState) return; const st = p.getState();   // someone else may have set it
   if(st.mode) M.th.mode = st.mode; if(st.setpoint != null) M.th.sp = st.setpoint; if(st.current != null) M.th.cur = st.current; }
-const T_ = s => `<span class="t">${s}</span>`;
+const T_ = (s, o) => `<span class="t"${o ? ` data-o="${o}"` : ''}>${s}</span>`;   // o: the label's other state; the button is always as wide as the longer one, so a tap never moves its neighbours
 function syncAct(){ const f = !MODE.kind && !MODE.run && state.focus ? state.focus.k : null;
   const want = ['lock', 'garage', 'therm', 'plug', 'keypad', 'hub', 'app', 'smokeco', 'fire', ...DCAM].includes(f) ? f : null;
   if(!want){ if(actK){ actEl.classList.add('off'); tour.card.classList.remove('dmHas'); actK = null; } showTry(false); showTryApp(false); return; }
   if(want === 'therm') adoptTherm();
   const a = TH.active(), lab = a === 'cool' ? 'Cooling' : a === 'heat' ? 'Heating' : M.th.mode === 'off' ? 'Off' : 'Idle';
   let H = {
-    lock:`<button class="pri" data-a="pad" aria-label="Enter code">${IC.keys}${T_('Enter code')}</button><button data-a="lock" aria-label="${M.locked ? 'Unlock' : 'Lock'}">${M.locked ? IC.unlock + T_('Unlock') : IC.lock + T_('Lock')}</button>`,
-    garage:`<button class="pri" data-a="gar">${IC.garage}${M.garageOpen ? 'Close' : 'Open'}</button>`,
+    lock:`<button class="pri" data-a="pad" aria-label="Enter code">${IC.keys}${T_('Enter code')}</button><button data-a="lock" aria-label="${M.locked ? 'Unlock' : 'Lock'}">${M.locked ? IC.unlock + T_('Unlock', 'Lock') : IC.lock + T_('Lock', 'Unlock')}</button>`,
+    garage:`<button class="pri" data-a="gar">${IC.garage}${M.garageOpen ? T_('Close', 'Open') : T_('Open', 'Close')}</button>`,
     therm:`<button class="rnd" data-a="tdn" aria-label="Cooler">${IC.down}</button><div class="tv">${M.th.sp}°<small class="${a || ''}">${lab}</small></div><button class="rnd" data-a="tup" aria-label="Warmer">${IC.up}</button>`,
     keypad:`<button class="pri" data-a="kpad" aria-label="Enter code">${IC.keys}${T_('Enter code')}</button><button data-a="away">Away</button><button data-a="stay">Stay</button>`,
-    plug:`<button class="pri" data-a="lamp" aria-pressed="${M.lamp}">${IC.bulb}${T_(M.lamp ? 'Lamp off' : 'Lamp on')}</button><button class="tog${M.lampAuto ? ' on' : ''}" data-a="lampauto" aria-pressed="${M.lampAuto}" aria-label="Person detected turns the lamp on: ${M.lampAuto ? 'on' : 'off'}">${IC.person}${T_('Person → Lamp')}</button>`,
+    plug:`<button class="pri" data-a="lamp" aria-pressed="${M.lamp}">${IC.bulb}${T_(M.lamp ? 'Lamp off' : 'Lamp on', M.lamp ? 'Lamp on' : 'Lamp off')}</button><button class="tog${M.lampAuto ? ' on' : ''}" data-a="lampauto" aria-pressed="${M.lampAuto}" aria-label="Person detected turns the lamp on: ${M.lampAuto ? 'on' : 'off'}">${IC.person}${T_('Person → Lamp')}</button>`,
     hub:`<button class="pri" data-a="panel">${IC.hub}${T_('Use the hub')}</button><button data-a="alarm" aria-label="Trigger an alarm">${IC.siren}${T_('Trigger alarm')}</button>`,
     smokeco:`<button class="pri" data-a="smoke" aria-label="Trigger smoke">${IC.fire}${T_('Trigger smoke')}</button>`,
     fire:`<button class="pri" data-a="smoke" aria-label="Trigger smoke">${IC.fire}${T_('Trigger smoke')}</button>`,
@@ -859,7 +859,7 @@ function syncAct(){ const f = !MODE.kind && !MODE.run && state.focus ? state.foc
   showTry(want === 'hub'); showTryApp(want === 'app'); }
 /* a camera's bar: Deter on/off; with deter on, "Visitor" plays the demo (and the Spotlight Pro sets its linger time) */
 function deterBar(k){ const on = M.deter[k];
-  return (k === 'ocspot' ? `<button class="tog${SPOT.on ? ' on' : ''}" data-a="spot" aria-pressed="${SPOT.on}" aria-label="Spotlight ${SPOT.on ? 'on' : 'off'}">${IC.bulb}${T_(SPOT.on ? 'Light on' : 'Light')}</button>` : '') + `<button class="dtr${on ? ' on' : ''}" data-a="deter" aria-pressed="${on}" aria-label="Deter ${on ? 'on' : 'off'}">${IC.deter}${T_(on ? 'Deter on' : 'Deter off')}</button>`
+  return (k === 'ocspot' ? `<button class="tog${SPOT.on ? ' on' : ''}" data-a="spot" aria-pressed="${SPOT.on}" aria-label="Spotlight ${SPOT.on ? 'on' : 'off'}">${IC.bulb}${T_(SPOT.on ? 'Light on' : 'Light', SPOT.on ? 'Light' : 'Light on')}</button>` : '') + `<button class="dtr${on ? ' on' : ''}" data-a="deter" aria-pressed="${on}" aria-label="Deter ${on ? 'on' : 'off'}">${IC.deter}${T_(on ? 'Deter on' : 'Deter off', on ? 'Deter off' : 'Deter on')}</button>`
     + `<button class="pri" data-a="visit" aria-label="Simulate a person">${IC.person}${T_(k === 'dbcp' ? 'Visitor' : 'Person')}</button>`; }
 { const p = parts('therm'); if(p.setState){ const set0 = p.setState; p.setState = o => { const r = set0(o); if(actK === 'therm') queueMicrotask(syncAct); return r; }; } }
 function showTryApp(on){ if(on){ appShowDock(true); tryApp.classList.add('vis'); } else { tryApp.classList.remove('vis'); if(!MODE.kind && !MODE.run && APP.docked) appShowDock(false); } }

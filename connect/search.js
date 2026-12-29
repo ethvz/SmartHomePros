@@ -50,23 +50,28 @@
     });
     return o;
   }
-  var IDX = null, loading = null;
+  var IDX = null, JS = null, SIG = '', loading = null;
   function build(json) {
+    SIG = sig();
     var items = (json && json.items || []).map(function (it) { return { t: it.t, p: it.p || '', g: it.g, go: it.go, x: it.x || '' }; });
     var D = window.__shpSearch ? window.__shpSearch() : { ann: [], cal: '' };
     var lv = (window.SHPData && SHPData.me && SHPData.me() && SHPData.me().lv) || 0;
     [['Calendar', 'shp:cal', 'Calendar of events, trainings, competitions, blitzes and holidays. Coming up: ' + D.cal],
      ['Who to call', 'shp:calls', 'Phone numbers and texts for Vivint support teams.'],
      ['Door counter', 'shp:doors', 'Count doors knocked, installs and your own counters; goals and past days.'],
+     ['Forum', 'shp:forum', 'Ask the team, answer each other: posts, comments and votes.'],
+     ['Resources', 'shp:res', 'Links to the apps, documents and HR pages reps use.'],
+     ['Video library', 'shp:videos', 'Every video in Fast Pitch and Fast Recruit in one place.'],
      ['Notifications', 'shp:ann', 'Announcements, What\u2019s new and every post.'],
      ['Shareable content', 'shp:social', 'Social media posts to share: recruiting and selling photos and videos, with captions.'],
-     ['Account settings', 'shp:account', 'Your photo, email and password.'],
+     ['Account settings', 'shp:account', 'Your name, photo, email, phone and badge ID.'],
      ['Settings', 'shp:settings', 'Open on launch, offline downloads, What’s New, Add to Home Screen.'],
      ['Admin', 'shp:admin', 'People, roles, divisions and app usage.', 1],
      ['New announcement', 'shp:newann', 'Post an announcement with photos and an optional date.', 2]
     ].forEach(function (a) { if (!a[3] || lv >= a[3]) items.push({ t: a[0], g: 'Dashboard', go: a[1], x: a[2] }); });
     D.ann.forEach(function (a) { items.push({ t: a.t, g: 'Announcement', ann: a.id, x: a.x }); });
-    (window.__contacts || []).forEach(function (c) { items.push({ t: c.name, g: 'Contact', go: 'shp:calls', x: c.name + ' ' + [].concat(c.call || [], c.text || []).join(' '), tel: (c.call || [])[0] }); });
+    /* the teams as Contacts has them now (an admin's new number, a hidden or removed team) */
+    ((window.shpcContacts && shpcContacts.list && shpcContacts.list()) || []).forEach(function (c) { items.push({ t: c.n, g: 'Contact', go: 'shp:calls', cc: c.n, x: c.n + ' ' + [].concat(c.c, c.t).map(function (p) { return p.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3'); }).join(' ') }); });
     /* a Tool turned off for this person (Admin > People > Tools) is not found */
     /* ...and nothing switched off for this person on Admin > Permissions (apps, pages, features) */
     items = items.filter(function (it) { return !window.SHPData || !SHPData.goOff || !SHPData.goOff(it.go || ''); });
@@ -85,12 +90,14 @@
     });
     IDX = { items: items, P: P, df: df, N: N, avg: tl / Math.max(1, N) };
   }
+  /* the calendar, announcements, contacts and permissions as they are now: the index is made again only when one of them changed
+     (after the panel is up, so opening never waits for it) */
+  function sig() { try { return JSON.stringify([window.__shpSearch ? __shpSearch() : 0, window.shpcContacts && shpcContacts.list ? shpcContacts.list() : 0, window.SHPData && SHPData.me && SHPData.me() ? SHPData.me().access : 0]); } catch (e) { return ''; } }
+  function fresh() { if (!JS || sig() === SIG) return; build(JS); if (ov.classList.contains('on')) draw(); }
+  addEventListener('shp:cc', function () { if (ov.classList.contains('on')) fresh(); });   /* (the teams arrive from the account a moment after the page, connect/contacts.js) */
   function load() {
     if (loading) return loading;
-    loading = Promise.all([
-      fetch('connect/search.json?v=2').then(function (r) { return r.json(); }).catch(function () { return { items: [] }; }),
-      window.__contacts ? null : fetch('connect/contacts.json').then(function (r) { return r.json(); }).then(function (d) { window.__contacts = d.contacts || []; }).catch(function () {})
-    ]).then(function (r) { build(r[0]); });
+    loading = fetch('connect/search.json?v=3').then(function (r) { return r.json(); }).catch(function () { return { items: [] }; }).then(function (j) { JS = j; build(j); });
     return loading;
   }
 
@@ -150,7 +157,9 @@
   function where(it) { return it.g + (it.p ? ' › ' + it.p : ''); }
 
   /* ---------- drawing ---------- */
-  var SUG = ['Outdoor Camera Pro', 'Commission Calculator', 'Calendar', 'How much is the Smart Lock?', 'When is the next TNT?', 'What is the Military policy?'];
+  /* what to try: only things that lead somewhere (each question here is one the app answers; TNT only while one is coming up) */
+  var SUG = [['Outdoor Camera Pro', 'pitch:ocp'], ['Commission Calculator', 'recruit:commission-calculator'], ['Calendar', 'shp:cal'], ['How do I get paid?', 'recruit:5-streams-of-income'], ['When is the next TNT?', 'shp:cal'], ['What is the Military policy?', 'pitch:military']];
+  function sugs() { var c = window.__shpSearch ? __shpSearch().cal : ''; return SUG.filter(function (s) { return !(/TNT/.test(s[0]) && !/\bTNT\b/.test(c)) && !(window.SHPData && SHPData.goOff && SHPData.goOff(s[1])); }).map(function (s) { return s[0]; }); }
   var res = [];
   function row(it, i) {
     return '<button type="button" class="sr-r" data-i="' + i + '" style="--c:' + (COL[it.g] || '255,255,255') + '"><span class="sr-ic">' + (IC[it.g] || IC.find) + '</span><span class="sr-tx"><b>' + esc(it.t) + '</b><small>' + esc(where(it)) + '</small></span><i>' + IC.go + '</i></button>';
@@ -159,7 +168,7 @@
     var q = inp.value; ov.classList.toggle('has', !!q);
     if (!q.trim()) {
       res = [];
-      body.innerHTML = '<div class="sr-h">Try</div><div class="sr-sug">' + SUG.map(function (s) { return '<button type="button" data-q="' + esc(s) + '">' + (/\?$/.test(s) ? IC.spark : IC.find) + esc(s) + '</button>'; }).join('') + '</div>' +
+      body.innerHTML = '<div class="sr-h">Try</div><div class="sr-sug">' + sugs().map(function (s) { return '<button type="button" data-q="' + esc(s) + '">' + (/\?$/.test(s) ? IC.spark : IC.find) + esc(s) + '</button>'; }).join('') + '</div>' +
         '<p class="sr-note">' + IC.spark + 'Ask about anything in Fast Pitch, Fast Recruit or the Dashboard. Answers come from what’s in the app.</p>';
       return;
     }
@@ -171,12 +180,13 @@
     }
     var pl = r.places.filter(function (p) { return !r.ans || p.it !== r.ans.it || p.name > 0; });
     if (pl.length) h += '<div class="sr-h">' + (r.ans ? 'Places' : 'Results') + '</div><div class="sr-list">' + pl.map(function (p) { res.push(p.it); return row(p.it, res.length - 1); }).join('') + '</div>';
-    if (!h) h = '<div class="sr-none"><b>Nothing found</b><span>Try other words, or a product, section or person’s name.</span></div>';
+    if (!h) h = '<div class="sr-none"><b>No matches</b><span>Try other words, or a product, section or person’s name.</span></div>';
     body.innerHTML = h; body.scrollTop = 0;
   }
   function openIt(it) {
     if (!it) return; close();
     setTimeout(function () {
+      if (it.cc && window.shpcContacts && shpcContacts.find) { shpcContacts.find(it.cc); return; }
       if (it.ann) { if (window.__annOpen) __annOpen(it.ann); return; }
       if (it.go && window.shpcGo) shpcGo(it.go);
       else if (it.go) { var m = /^(pitch|recruit):(.*)$/.exec(it.go); if (m) location.href = m[1] === 'pitch' ? 'pitch/index.html#go=' + m[2] : 'recruit/index.html#' + m[2]; }
@@ -184,7 +194,8 @@
   }
   var tmr = 0;
   inp.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(draw, 90); });
-  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (res[0]) openIt(res[0]); } else if (e.key === 'Escape') close(); });
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (res[0]) openIt(res[0]); } });
+  ov.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } });   /* (from a result or a button too, not only the field) */
   body.addEventListener('click', function (e) {
     var s = e.target.closest('[data-q]'); if (s) { inp.value = s.dataset.q; draw(); inp.focus(); return; }
     var b = e.target.closest('[data-i]'); if (b) openIt(res[+b.dataset.i]);
@@ -192,7 +203,8 @@
   $('.sr-clr', ov).addEventListener('click', function () { inp.value = ''; draw(); inp.focus(); });
   $('.sr-x', ov).addEventListener('click', close);
   function open() {
-    opener = document.activeElement; load(); inp.value = ''; draw();
+    opener = document.activeElement; load(); setTimeout(fresh, 400);
+    inp.value = ''; draw();
     ov.classList.add('on'); document.documentElement.classList.add('sr-open');
     inp.focus({ preventScroll: true });   // (inside the tap, so iOS raises the keyboard)
   }

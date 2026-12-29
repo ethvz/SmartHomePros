@@ -459,10 +459,11 @@ the `comments` switch), a list of open rows for admins/owners (no `shot`), `shp_
 
 ## 13. Contacts > Corporate: admin edits and order, table `corp_contacts`
 
-Optional: without `ccList` / `ccSave` the sheet shows the built-in list (connect/contacts.json) and admin edits stay on the device.
+Required for Contacts > Corporate, Who to call and contact search to show anything: since 2026-12-28 the app carries no built-in list (it is for
+signed-in people only), so the whole corporate list is these rows.
 
-**`ccList()`.** Every row, `[{ id, data, ord, hidden, updated_at }]`, ordered by `ord`. A row is an admin's change on top of the built-in
-list: `id` is a built-in team's key (e.g. `1stop`) or `x-<random>` for a team an admin added; `data` is the team
+**`ccList()`.** Every row, `[{ id, data, ord, hidden, updated_at }]`, ordered by `ord`. A row is one team:
+`id` is its key (e.g. `1stop`; the Dashboard's Who to call reads `1stop`, `account-creation`, `sos` and `assets`) or `x-<random>` for a team an admin added; `data` is the team
 `{ n name, d what they help with, p keys to press after dialing, w website, c [call-only numbers, 10 digits], t [text-only numbers], e [emails], s main line }`;
 `ord` its place in the shared order; `hidden` true = removed. Everyone signed in reads it. Resolve with `null` when the backend can't be
 reached (the sheet keeps its last copy).
@@ -487,6 +488,13 @@ row stays, so it stays removed).
 - Built-in announcements and dates (in the page's own files) are still removed with `cal_events` hides rows (`annr:<id>`, `b:<date>:<title>`);
   their `created_at` is when they went, and restoring one deletes the hides row (`calDel`). A hides row with title `~edit` is an edit's
   stand-in, not a deletion. An edited calendar event still replaces the old one outright (`calDel`).
+
+## 15. Private files (signed-in people only)
+
+**`privateFile(path)` → `Blob` or `null`.** A file only signed-in people may have, by its path (today: `recruit/ps-2027-*.jpg`, the pay scale
+pages Fast Recruit's "Save pay scales" hands over). The page never has these among its own files; `SHPPrivate` (nav/shpnav.js) asks for one
+when it is needed and keeps it on the device (Cache Storage `shp-private-1`). `null` when there is no such file: the page then draws the
+sheet itself. Supabase: storage bucket `private`, read by any signed-in account that is not turned off (supabase/private-files.sql).
 
 ## Errors the page knows
 
