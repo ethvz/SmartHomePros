@@ -5332,6 +5332,58 @@ def a_section_that_grows_late_keeps_the_open_one_in_place(page):
         if abs(d) > 4: return f'a section above grew and pushed Firefighter {t} {d}px away'
 
 
+@guard('iphone')
+def the_3d_home_prepares_itself_a_little_at_a_time(page):
+    """2026-12-29 (Ethan: "when it's loading, sometimes it sticks and none of the buttons or other menus work"): the 3D Home made all
+    its ~100 shaders and handed over its ~200 pictures inside its first frame, in one go. The frame shares the page's thread with Fast
+    Pitch, so Tiles, the menus and the side bar were dead until that ended. They are now made a few at a time with a pause between
+    (warmSliced), and the first frame finds them ready."""
+    pitch(page, '3d', 7000)
+    warm = False
+    for _ in range(60):
+        warm = page.evaluate("() => { const f = document.querySelector('#tour3d>iframe'); try { return !!(f && f.contentWindow.__warm); } catch(e) { return false; } }")
+        if warm: break
+        page.wait_for_timeout(1500)
+    if not warm: return 'the 3D Home did not finish loading'
+    page.wait_for_timeout(4000)
+    r = page.evaluate("() => { const w = document.querySelector('#tour3d>iframe').contentWindow; return { st: w.__warmStat || null, all: (w.__tour.renderer.info.programs || []).length }; }")
+    st = r['st']
+    if not st or not st.get('done'): return 'the 3D Home still prepares everything inside its first frame (no step-by-step warm-up ran)'
+    if st['n'] < 50 or st.get('tex', 0) < 100: return f"the warm-up only prepared {st['n']} shaders and {st.get('tex', 0)} pictures ahead of the first frame"
+    if st['steps'] < 20: return f"the warm-up paused only {st['steps']} times: taps cannot get through"
+    if r['all'] - st['n'] > 25: return f"{r['all'] - st['n']} shaders were still left for the first frame to make in one go"
+    return None
+
+
+@guard('iphone')
+def a_3d_home_that_never_finishes_loading_leaves_a_way_out(page):
+    """2026-12-29 (Ethan: the 3D Home stuck while loading and would not let him switch back to Tiles): with a file that never
+    arrives, Tiles must answer at once and stop the load (the frame is let go, not kept 4 s); and a load that stops starts over once
+    by itself, then shows Try again and Back to tiles, which goes back to the tiles."""
+    page.route('**/pack.jpg*', lambda route: None)   # never answered
+    pitch(page, '3d', 4000)
+    if not page.evaluate("() => !!document.querySelector('#tour3d>iframe')"): return 'the 3D Home did not open'
+    page.evaluate("() => document.querySelector('#hmode [data-hm=\"grid\"]').click()"); page.wait_for_timeout(700)
+    r = page.evaluate("() => ({ f: !!document.querySelector('#tour3d>iframe'), on: document.querySelector('#hmode [data-hm=\"grid\"]').classList.contains('on'), d3: document.body.classList.contains('hd3') })")
+    if not r['on'] or r['d3']: return 'Tiles did not answer while the 3D Home was loading'
+    if r['f']: return 'leaving a 3D Home that is still loading did not stop the load (its frame was kept)'
+    page.evaluate("() => { window.__lds = 0; new MutationObserver(() => { const f = document.querySelector('#tour3d>iframe'); if (f && !f.__w) { f.__w = 1; f.addEventListener('load', () => window.__lds++); } }).observe(document.querySelector('#tour3d'), { childList: true }); HOMEVIEW('3d'); }")
+    back = False
+    for _ in range(40):
+        page.wait_for_timeout(1500)
+        back = page.evaluate("() => { const f = document.querySelector('#tour3d>iframe'); try { return !!(f && f.contentDocument.querySelector('#ldBack')); } catch(e) { return false; } }")
+        if back: break
+    if not back: return 'a load that never finishes showed no "Back to tiles" within a minute'
+    r = page.evaluate("() => { const d = document.querySelector('#tour3d>iframe').contentDocument; return { lds: window.__lds, retry: !!d.querySelector('#ldRetry') }; }")
+    if r['lds'] < 2: return 'the stopped load did not start over once by itself before giving up'
+    if r['lds'] > 2: return f"the stopped load started over {r['lds'] - 1} times (once is the rule)"
+    if not r['retry']: return 'no "Try again" beside "Back to tiles"'
+    page.evaluate("() => document.querySelector('#tour3d>iframe').contentDocument.querySelector('#ldBack').click()"); page.wait_for_timeout(700)
+    r = page.evaluate("() => ({ on: document.querySelector('#hmode [data-hm=\"grid\"]').classList.contains('on'), d3: document.body.classList.contains('hd3') })")
+    if not r['on'] or r['d3']: return '"Back to tiles" did not go back to the tiles'
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()

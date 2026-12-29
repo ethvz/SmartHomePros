@@ -7002,12 +7002,14 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   let pvOn=false, pvUsed=false; window.__pvK=null;
   const pvSend=on=>{ pvOn=on; if(!on&&!pvUsed) return; pvUsed=true; const f=box.firstChild; if(f&&f.contentWindow) f.contentWindow.postMessage({fpTourCtl:'pv',on,k:window.__pvK},'*'); };
   addEventListener('message',e=>{ if(e.data&&e.data.fpTour==='ready'&&pvOn) pvSend(true); });
-  const mk=pv=>{ if(box.firstChild) return; if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=122&fb=76'+(pv?'&pv=1':'');   /* (pv: opened for PreView, its own loading screen) */   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); box.appendChild(f); fpHeavy(); };
+  const mk=pv=>{ if(box.firstChild) return; if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=123&fb=76'+(pv?'&pv=1':'');   /* (pv: opened for PreView, its own loading screen) */   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); tourRdy=false; box.appendChild(f); fpHeavy(); };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); if(b.dataset.hm==='pv') fpMotionAsk(); set(b.dataset.hm); } });
   /* PreView's AR follows the iPad's motion sensors; iOS asks for them only during a tap, so the taps that open PreView ask */
   window.fpMotionAsk=()=>{ try{ const D=window.DeviceOrientationEvent; if(D&&typeof D.requestPermission==='function'&&!fpMotionAsk.done){ fpMotionAsk.done=1; D.requestPermission().catch(()=>{ fpMotionAsk.done=0; }); } }catch(_){} };
   /* the 3D Home's "See it here" opens PreView on that product */
   addEventListener('message',e=>{ const d=e.data; if(!d||d.fpTour!=='pv'||!d.k) return; window.__pvK=d.k; set('pv'); });
+  /* a house that could not load offers Back to tiles; and one still loading is let go the moment you leave it (below), so leaving stops the load */
+  let tourRdy=false; addEventListener('message',e=>{ const d=e.data; if(!d) return; if(d.fpTour==='tiles') set('grid'); else if(d.fpTour==='ready'&&box.firstChild&&e.source===box.firstChild.contentWindow) tourRdy=true; });
   window.HOMEVIEW=set;
   /* the 3D Home never leaves the page scrolled out of place (a double tap on iOS could push it up, with no way back) */
   document.addEventListener('scroll',e=>{ if(!document.body.classList.contains('hd3')) return; const t=e.target===document?document.scrollingElement:e.target;
@@ -7049,7 +7051,8 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   const FREE=navigator.maxTouchPoints>1; let freeT=0;
   window.__tourDrop=()=>{ clearTimeout(freeT); const g=box.firstChild; if(g&&!(pg.classList.contains('on')&&pg.classList.contains('d3'))){ fpFree3d(g); try{ g.src='about:blank'; }catch(_){} g.remove(); } fpHeavy(); };
   const ctl=()=>{ const here=pg.classList.contains('on'), d3=pg.classList.contains('d3');
-    if(FREE){ clearTimeout(freeT); if(here&&d3) mk(document.body.classList.contains('hpv')); else if(box.firstChild) freeT=setTimeout(__tourDrop,4000); }   /* (another page, or Tiles) */
+    if(FREE){ clearTimeout(freeT); if(here&&d3) mk(document.body.classList.contains('hpv')); else if(box.firstChild) freeT=setTimeout(__tourDrop,tourRdy?4000:0); }
+    else if(here&&d3) mk(document.body.classList.contains('hpv')); else if(box.firstChild&&!tourRdy) __tourDrop();   /* (a computer keeps a finished house, but a load you walked away from stops there too) */   /* (another page, or Tiles) */
     fpHeavy();
     const f=box.firstChild; if(!f||!f.contentWindow) return; const on=d3&&here&&!document.hidden; f.contentWindow.postMessage({fpTourCtl:on?'resume':'pause'},'*'); };
   new MutationObserver(ctl).observe(pg,{attributes:true,attributeFilter:['class']}); document.addEventListener('visibilitychange',ctl);
