@@ -110,3 +110,6 @@ html.ipp .cmp tr:has(td.l){height:104px}
 html.ipp .cmp tr:has(td.l){height:min(104px,calc((var(--H) - var(--isT) - 100px - var(--isB) - 24px - 62px) / var(--cmpN,12)))}
 /* Reviews: the hero text on the 72px headline line */
 html.ipp #p-reviews .rv2-hero .tx{margin-left:4px}
+/* the words sit bottom left over a soft shade, as on the iPhone: at the top the line ran across a face (nightly design sweep 2026-12-29) */
+html.ipp #p-reviews .rv2-hero .tx{top:auto;bottom:40px}
+html.ipp #p-reviews .rv2-hero i{background:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,.4) 18%,rgba(0,0,0,0) 40%)}

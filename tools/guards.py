@@ -4790,6 +4790,14 @@ def page_names_read_on_pale_photos(page):
         if c != 'rgb(255, 255, 255)': return f'{go}: the page name is {c}'
 
 
+@guard('ipad-portrait')
+def reviews_words_stay_off_the_faces(page):
+    """Fast Pitch Reviews, upright iPad: "Real homeowners. Real peace of mind." ran across the homeowner's head (nightly design sweep 2026-12-29)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=reviews', timeout=60000); page.wait_for_timeout(4500)
+    return page.evaluate("""() => { const h = document.querySelector('#p-reviews .rv2-hero').getBoundingClientRect(), t = document.querySelector('#p-reviews .rv2-hero .tx').getBoundingClientRect();
+      return t.top < h.top + h.height * .72 ? 'the words start ' + Math.round((t.top - h.top) / h.height * 100) + '% down the photo, on the faces' : t.bottom > h.bottom - 8 ? 'the words run off the photo' : null; }""")
+
+
 @guard('iphone-landscape')
 def smart_actions_rows_hold_their_text(page):
     """Fast Pitch Smart Actions on a sideways iPhone: three-line rows touched the card's top and the lines between rows (nightly design sweep 2026-12-28)"""
