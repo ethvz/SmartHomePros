@@ -5277,6 +5277,26 @@ def turning_the_device_keeps_the_section(page):
             if abs(d) > 4: return f'{go} {k}, {name}: the section stands {d}px off the top'
 
 
+@guard('iphone iphone-landscape duo-out')
+def recruit_product_tiles_are_not_skinny_on_phones(page):
+    """2026-12-29, the same fault as pitch_home_tiles_are_not_skinny_on_phones on Fast Recruit > Products: Doorbell and Indoor were 83 x 208
+    on an iPhone, the Smart Hub had no name, and the Keypad and the App showed twice. No tile narrower than 3/4 of its height, every tile
+    one picture and a name of 11 px or more inside it, and no picture on its name (the two outdoor cameras sideways: their name sits
+    beside the mount, see outdoor_camera_name_clears_the_camera)."""
+    for size in (None, {'width': 678, 'height': 466}) if page.viewport_size['width'] == 466 else (None,):
+        if size: page.set_viewport_size(size)
+        page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#products', timeout=60000); page.wait_for_timeout(6000)
+        bad = page.evaluate("""() => { const T = [...document.querySelectorAll('.frpt[data-pk]')].filter(t => t.offsetWidth), up = innerHeight > innerWidth; if (T.length < 20) return 'only ' + T.length + ' tiles';
+          for (const t of T) { const r = t.getBoundingClientRect(), k = t.dataset.pk, z = r.width / t.offsetWidth; if (r.width / r.height < .75) return k + ' is ' + Math.round(r.width) + ' x ' + Math.round(r.height);
+            const im = [...t.querySelectorAll('img')].filter(i => i.offsetHeight); if (im.length !== 1) return k + ' shows ' + im.length + ' pictures'; const m = im[0].getBoundingClientRect();
+            if (k === 'shp2') { const c = getComputedStyle(t, '::after'); if (!/Smart Hub Pro 2/.test(c.content) || parseFloat(c.fontSize) * z < 11) return 'the Smart Hub has no readable name'; if (m.bottom > r.bottom - 22 * z) return 'the Smart Hub picture is on its name'; continue; }
+            const n = [...t.querySelectorAll('.pl')].find(e => e.offsetHeight); if (!n) return k + ' has no name'; const q = n.getBoundingClientRect(), f = parseFloat(getComputedStyle(n).fontSize) * z; if (f < 11) return 'the name of ' + k + ' is ' + f.toFixed(1) + ' px';
+            if (q.bottom > r.bottom + .5 || q.top < r.top || n.scrollWidth > n.clientWidth + 1) return 'the name of ' + k + ' leaves its tile';
+            if ((up || !/^oc/.test(k)) && m.bottom > q.top + 1.5 && m.top < q.bottom - 1.5) return 'the picture of ' + k + ' touches its name'; } return null; }""")
+        if bad: return ('closed Duo sideways: ' if size else '') + bad
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
