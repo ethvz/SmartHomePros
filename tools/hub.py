@@ -39,8 +39,8 @@ OWNER = WORK / 'owner'   # plans, decisions and their news: never a file of the 
 OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
 BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'), ('claude/highlights-clear-of-menu', 'Fast Pitch Highlights'))   # shown in the demo before they are live
-SAY = {'claude/project-thread-42zz2x': 'Ready to look at: Doorbell Camera Pro, and the great room and kitchen. In progress: Indoor Camera Pro, its last fixes are not checked yet.'}   # what to say about a branch, in place of its own notes
-PIN = {'claude/project-thread-42zz2x': 'f230a1a7'}   # a branch shown only up to this commit: what came after is not ready to look at
+SAY = {'claude/project-thread-42zz2x': 'Ready to look at: the Indoor, Outdoor and Doorbell cameras, Spotlight Pro, the Smart Lock, and the great room and kitchen.'}   # what to say about a branch, in place of its own notes
+PIN = {'claude/project-thread-42zz2x': '87521747'}   # a branch shown only up to this commit: what came after is not ready to look at
 # open pull requests the demo leaves out, and why
 LEAVE_OUT = {485: 'Waits for its database step. Until then its pages could come up empty here.'}
 # unreleased pages Ethan took off the GitHub link but keeps here (2026-12-28): the merge that removed them is undone in Not published.

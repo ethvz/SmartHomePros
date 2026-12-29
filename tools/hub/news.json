@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "94cd5fd8595a",
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "4 changes done, not published",
+   "s": "3D Home: Indoor, Outdoor and Spotlight cameras rebuilt from the Gen 3 pictures; 3D Home: Outdoor and Spotlight cameras, second round of fixes; fair camera distance in the match tool; 3D Home: thin back layer on both outdoor cameras, head's lower back corner and Spotlight glass corners measured off the photos; Smart Lock details; Highlights: on a sideways iPhone the Indoor Camera's phone sits at the Outdoor Camera's height too."
+  },
+  {
+   "k": "e890eccc22ff",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "4 changes added to Not published",
+   "s": "3D Home: Indoor, Outdoor and Spotlight cameras rebuilt from the Gen 3 pictures; 3D Home: Outdoor and Spotlight cameras, second round of fixes; fair camera distance in the match tool; 3D Home: thin back layer on both outdoor cameras, head's lower back corner and Spotlight glass corners measured off the photos; Smart Lock details; Highlights: on a sideways iPhone the Indoor Camera's phone sits at the Outdoor Camera's height too."
+  },
+  {
    "k": "8dfcc6071695",
    "d": "2026-12-28",
    "p": "changes",
@@ -405,14 +419,6 @@
    "s": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)."
   },
   {
-   "k": "aab87a383ab9",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "Devices at their real size",
-   "s": "An iPhone now looks as small beside an iPad as it is. The small buttons in the corner turn, fold and enlarge it.",
-   "at": "cmp=s;el=#same"
-  },
-  {
    "k": "63e5a9d7c143",
    "d": "2026-12-28",
    "p": "tasks",
@@ -569,13 +575,21 @@
   "given": "95299c31",
   "shown": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
+   "4527c970": "3D Home: Indoor, Outdoor and Spotlight cameras rebuilt from the Gen 3 pictures",
+   "742b96d0": "3D Home: Outdoor and Spotlight cameras, second round of fixes; fair camera distance in the match tool",
+   "87521747": "3D Home: thin back layer on both outdoor cameras, head's lower back corner and Spotlight glass corners measured off the photos; Smart Lock details",
    "efdf8f2c": "Highlights: the Indoor Camera's phone sits where the Outdoor Camera's does, and the page never stays scrolled sideways",
+   "5b95516a": "Highlights: on a sideways iPhone the Indoor Camera's phone sits at the Outdoor Camera's height too",
    "483": "Mouse wheel works over buttons (iPad with a mouse, demo sizes, side bar)",
    "487": "Fast Recruit Products: pictures match Fast Pitch's size"
   },
   "waiting": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
+   "4527c970": "3D Home: Indoor, Outdoor and Spotlight cameras rebuilt from the Gen 3 pictures",
+   "742b96d0": "3D Home: Outdoor and Spotlight cameras, second round of fixes; fair camera distance in the match tool",
+   "87521747": "3D Home: thin back layer on both outdoor cameras, head's lower back corner and Spotlight glass corners measured off the photos; Smart Lock details",
    "efdf8f2c": "Highlights: the Indoor Camera's phone sits where the Outdoor Camera's does, and the page never stays scrolled sideways",
+   "5b95516a": "Highlights: on a sideways iPhone the Indoor Camera's phone sits at the Outdoor Camera's height too",
    "154": "Screenshot tool: side bar on/off, Duo, layout check",
    "266": "Design system: DESIGN.md",
    "296": "Side bar: half of the next button peeks out when the app list scrolls",
