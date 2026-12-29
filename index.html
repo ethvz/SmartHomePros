@@ -2362,14 +2362,14 @@ html.shp-ft:not(.shpn-hasrail) .hstrip { background: #000; } html.lt.shp-ft:not(
   /* one header line: every button 44 px and clear of the X */
   .wov .wx:has(> .calv) :is(.cadd, .cnav, .tdy, .og), .wov .wx:has(> .calv) .seg button { height: 44px; } .wov .wx:has(> .calv) :is(.cadd, .cnav) { width: 44px; }
   .wov .wp:has(.wb > .wx > .calv) .x, .wov .wp:has(.wb > .wx > .calhd:first-child ~ .calv) .x { top: 11px; right: 12px; width: 44px; height: 44px; }
-  .wov .wx:has(> .calv) .cnav.nx, html .wov .wx:has(> .calv) .cnav.nx { margin-right: 50px; }
-  .wov .wx:has(> .calv) .calbar .ttl { width: 146px; font-size: min(1.0625rem, 21.25px); } .wov .wx:has(> .calv) .seg button { padding: 0 9px; } .wov .wx:has(> .calv) .tdy { padding: 0 10px; }
+  .wov .wx:has(> .calv) .cnav.nx, html .wov .wx:has(> .calv) .cnav.nx { margin-right: 54px; }
+  .wov .wx:has(> .calv) .calbar .ttl { width: 144px; font-size: min(1.0625rem, 21.25px); } .wov .wx:has(> .calv) .seg button { padding: 0 9px; } .wov .wx:has(> .calv) .tdy { padding: 0 10px; }
   .wov .wb > .wx:has(> .calv) { column-gap: 6px; }
 }
 /* ---- the Light look in the screen rules' colours ---- */
 html.lt.shp-embed, html.lt.shp-embed body { background: transparent !important; }
 html.lt body :is(.annx, .annx .pn) { background: linear-gradient(180deg, #f6f6f8, #ebebef); }
-html.lt :is(.seg, .mc-f, .mc-q, .pc-sec) { background: #e4e4e9; }
+html.lt :is(.seg, .mc-f, .mc-q:not(:focus-within), .pc-sec) { background: #e4e4e9; }
 html.lt .dc.out .n { color: rgba(18,18,20,.62); font-weight: 400; } html.lt .bar.past { opacity: 1; }
 @media (max-width: 999px), (max-height: 599px) {
   html.lt body .hfeat.whl .fdots i { background: rgba(255,255,255,.5); box-shadow: 0 1px 4px rgba(0,0,0,.45); }
