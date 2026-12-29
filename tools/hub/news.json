@@ -2,6 +2,41 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "04f6e47e1e1e",
+   "d": "2026-12-29",
+   "p": "package",
+   "t": "1 more change to send",
+   "s": "Side menu blink on a computer, and Fast Pitch keeps its place when the device turns."
+  },
+  {
+   "k": "0222b7d20a34",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "1 change published, now v12.28.9",
+   "s": "Side menu blink on a computer, and Fast Pitch keeps its place when the device turns."
+  },
+  {
+   "k": "a08a50d483af",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "1 change done, not published",
+   "s": "Fast Pitch home on iPhone: no more skinny tiles."
+  },
+  {
+   "k": "de191f7da6ba",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "1 change added to Not published",
+   "s": "Fast Pitch home on iPhone: no more skinny tiles."
+  },
+  {
+   "k": "63644b4a6ae9",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "The GitHub link is now v12.28.9",
+   "s": "The version here moved with it."
+  },
+  {
    "k": "1f102c653cee",
    "d": "2026-12-28",
    "p": "changes",
@@ -447,27 +482,11 @@
    "s": "Desktop: Contacts as a list with the open team beside it, right-click menus, large-monitor Dashboard; Desktop side bar: picking something never moves its buttons (page lists open beside it, recents keep their places); Desktop: menus over other content are frosted glass; page previews are only the screen with the name over a fade."
   },
   {
-   "k": "b6b1828824f2",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "Devices look like the real ones",
-   "s": "Each border, corner, side button and hinge follows Xcode's simulator. The laptop and desktop show a Mac window with its three buttons.",
-   "at": "zs=ip,duo,pro,mac;el=.dev"
-  },
-  {
    "k": "67cf4f33d0a2",
    "d": "2026-12-28",
    "p": "changes",
    "t": "1 change done, not published",
    "s": "Contacts and pay scale pages load from the account."
-  },
-  {
-   "k": "036d2640d0da",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "Frosted glass over the whole page",
-   "s": "The demo fills the window. Zoom in and the screens pass behind the menus. The lists open on top and move nothing.",
-   "at": "el=#bar"
   },
   {
    "k": "0049db766723",
@@ -629,7 +648,7 @@
  ],
  "state": {
   "sent": 6,
-  "live": "12.28.8",
+  "live": "12.28.9",
   "given": "95299c31",
   "shown": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -641,7 +660,7 @@
    "7f43adbd": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage",
    "d44b8b98": "Works With: Smart Actions is the last pill on the products without Highlights",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
-   "489": "Side menu blink on a computer, and Fast Pitch keeps its place when the device turns",
+   "001e4197": "Fast Pitch home on iPhone: no more skinny tiles",
    "490": "Fast Pitch section menu: even spacing and new icons (preview)"
   },
   "waiting": {
@@ -654,15 +673,16 @@
    "7f43adbd": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage",
    "d44b8b98": "Works With: Smart Actions is the last pill on the products without Highlights",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
+   "001e4197": "Fast Pitch home on iPhone: no more skinny tiles",
    "154": "Screenshot tool: side bar on/off, Duo, layout check",
    "266": "Design system: DESIGN.md",
    "296": "Side bar: half of the next button peeks out when the app list scrolls",
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
    "480": "SHP Design Hub: build tools and artifact sync",
-   "489": "Side menu blink on a computer, and Fast Pitch keeps its place when the device turns",
    "490": "Fast Pitch section menu: even spacing and new icons (preview)"
   },
   "since": [
+   "5fa826da",
    "2739b7a8",
    "c5d9c56d",
    "57acecfd",
