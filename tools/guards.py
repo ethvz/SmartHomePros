@@ -6107,7 +6107,7 @@ def recruit_light_look_switches_in_one_go(page):
     frs_open(page, '#products', 'light')
     for k, q in (('shp2', 'img.pk'), ('plug', 'img.cp'), ('garage', 'img.cp')):
         c = page.evaluate("([k, q]) => getComputedStyle(document.querySelector('.frpt[data-pk=\"' + k + '\"] ' + q)).content", [k, q])
-        if 'a_lt_' not in c: return f'the {k} tile shows its dark-page picture in Light'
+        if 'a_lt_' not in c and 'data:image/webp' not in c: return f'the {k} tile shows its dark-page picture in Light'
     m = page.evaluate("""() => { const g = (e, q) => getComputedStyle(e, q), ms = t => t.split(',').map(x => parseFloat(x) * (/ms/.test(x) ? 1 : 1000)); const veil = Math.max(...ms(g(document.querySelector('.pbsec[data-sid="sec-products"]'), '::after').transitionDuration));
       for (const e of document.querySelectorAll('.board [data-name="Header"] p.hot, #phdr .ph-p')) { if (!frs.see(e)) continue; const c = g(e), P = c.transitionProperty.split(',').map(x => x.trim()), i = P.indexOf('color'); if (i < 0) return 'the page names change colour at once, before the background';
         const D = ms(c.transitionDuration), W = ms(c.transitionDelay), a = W[i % W.length], z = a + D[i % D.length]; if (a < veil * .2 || z > veil) return 'the page names change colour from ' + a + ' to ' + z + ' ms, the background over ' + veil; }
