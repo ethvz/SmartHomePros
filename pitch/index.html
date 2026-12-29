@@ -5880,6 +5880,7 @@ IP.gal='<rect x="6.5" y="3.5" width="14" height="11" rx="2"/><path d="M3.5 7.5v1
   const hgAdd=(box,k)=>{ if(!box||!GN[k]) return; const h=box.querySelector(':scope>[data-t=hero]'); if(!h||h.querySelector(':scope>.hgl')) return;
     h.insertAdjacentHTML('beforeend',`<div class="hgl" data-n="${GN[k]}"><div class="hgl-tr">${Array.from({length:GN[k]},(_,i)=>`<figure><img src="assets/gal/${k}_${GI(k,i)}.webp?v=196" alt="" loading="lazy" decoding="async"></figure>`).join('')}</div></div><div class="hg-dots">${Array.from({length:GN[k]+1},(_,i)=>`<i class="${i?'':'on'}" data-hgi="${i}"></i>`).join('')}</div>`);
     h.classList.add('hgw'); hgSet(h,0,false);
+    if(window.ResizeObserver){ const g=h.querySelector(':scope>.hgl'); let w=g.offsetWidth; new ResizeObserver(()=>{ if(g.offsetWidth&&g.offsetWidth!==w&&g.isConnected){ w=g.offsetWidth; hgSet(h,Math.round(h.__hp||0),false); } }).observe(g); }   /* (a turned iPhone kept the upright spot of the next photo: it lay over half the page) */
     if(h.__hgBound) return; h.__hgBound=1; let d=null;
     h.addEventListener('pointerdown',e=>{ if(e.target.closest('.hg-dots')) return; d={x:e.clientX,y:e.clientY,t:Date.now(),p0:h.__hp||0,axis:null,sc:h.getBoundingClientRect().width/h.offsetWidth}; },{passive:true});
     h.addEventListener('pointermove',e=>{ if(!d) return; const dx=e.clientX-d.x, dy=e.clientY-d.y;
@@ -6692,6 +6693,8 @@ html:not(.pp) #bar:not(.home) #barRight.pnav{top:calc(var(--H,1032px)/2 - var(--
     box.querySelectorAll('.fsp.spill').forEach(el=>{ const r=el.getBoundingClientRect(); if(!r.width) return; const k=r.width/(el.offsetWidth||1)||1;
       el.style.left=(parseFloat(el.style.left||getComputedStyle(el).left)+(cx-(r.left+r.width/2))/k)+'px'; }); };
   window.addEventListener('resize',()=>setTimeout(()=>$$('.page.on .lpage').forEach(center),120));
+  /* (turned: what lies under an arrow is another layout, so it is measured again; it stayed hidden, or on top of something, from the other way up) */
+  { let up=innerHeight>innerWidth, t; window.addEventListener('resize',()=>{ const u=innerHeight>innerWidth; if(u===up) return; up=u; clearTimeout(t); t=setTimeout(()=>$$('.lpage>*>.nxa').forEach(a=>{ a.__fit=0; a.classList.remove('sm','ov'); io.unobserve(a); io.observe(a); }),700); }); }
   /* keep arrows centered through any size change (fullscreen toggle, rotation, split view, iOS toolbars) */
   { const rc=()=>$$('.page.on .lpage').forEach(center); let t; const kick=()=>{ clearTimeout(t); rc(); requestAnimationFrame(rc); t=setTimeout(rc,350); };
     if(window.visualViewport) visualViewport.addEventListener('resize',kick); window.addEventListener('orientationchange',()=>setTimeout(kick,300));
