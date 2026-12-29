@@ -40,9 +40,11 @@ OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
 BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'), ('claude/highlights-clear-of-menu', 'Fast Pitch Highlights'), ('claude/smart-actions-highlights', 'Fast Pitch Highlights'))   # shown in the demo before they are live
 SAY = {'claude/project-thread-42zz2x': 'Ready to look at: the Indoor, Outdoor and Doorbell cameras, Spotlight Pro, the Smart Lock, and the great room and kitchen.'}   # what to say about a branch, in place of its own notes
-PIN = {'claude/project-thread-42zz2x': 'e12236ec', 'claude/smart-actions-highlights': '84913d1d'}   # a branch shown only up to this commit: what came after is not ready to look at
+PIN = {'claude/project-thread-42zz2x': 'e12236ec', 'claude/smart-actions-highlights': '13cf1210'}   # a branch shown only up to this commit: what came after is not ready to look at
 # clearer words for a change whose own title is out of date ('' = not listed: another entry says it)
-TITLE = {'7f43adbd': 'Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage', 'd71d36e0': ''}
+TITLE = {'7f43adbd': 'Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage', 'd71d36e0': '',
+         'd44b8b98': 'Works With: Smart Actions is the last pill on the products without Highlights', 'f4511fab': 'Fast Pitch: a link to a section lands on it even when the page above is still loading'}
+GOES = {'d44b8b98': 'pitch:hub/act', '7f43adbd': 'pitch:ocp/act'}   # where a tap on one of them goes, when the words point elsewhere
 # open pull requests the demo leaves out, and why
 LEAVE_OUT = {}
 # unreleased pages Ethan took off the GitHub link but keeps here (2026-12-28): the merge that removed them is undone in Not published.
@@ -259,6 +261,7 @@ def build_next(live, warn):
             h, day, t, body = rec.strip('\n').split('\x1f'); ar = areas(real_files(h + '^', h))
             t = TITLE.get(h[:8], t)
             if ar and t: out.append(place({'c': h[:8], 'b': name, 't': tidy(t), 's': SAY.get(b) or what_changed(re.sub(r'^[A-Z][\w-]+: .*$', '', body, flags=re.M)), 'd': day, 'a': ar, 'shown': not why, **({'why': why} if why else {})}, body))
+            if ar and t and h[:8] in GOES: out[-1]['go'] = GOES[h[:8]]
     for p in sorted(prs, key=lambda p: p['number']):
         if p['head']['ref'] in dict(BRANCHES): continue
         ref = 'origin/' + p['head']['ref']

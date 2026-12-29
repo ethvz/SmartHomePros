@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "1f102c653cee",
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "2 changes done, not published",
+   "s": "Works With: Smart Actions is the last pill on the products without Highlights; Fast Pitch: a link to a section lands on it even when the page above is still loading."
+  },
+  {
+   "k": "5d4b730b1784",
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "2 changes added to Not published",
+   "s": "Works With: Smart Actions is the last pill on the products without Highlights; Fast Pitch: a link to a section lands on it even when the page above is still loading."
+  },
+  {
    "k": "a53553a064b1",
    "d": "2026-12-28",
    "p": "package",
@@ -463,14 +477,6 @@
    "s": "Take unreleased and placeholder pages off the live app."
   },
   {
-   "k": "8af35a93e436",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "The demo is a canvas",
-   "s": "Scroll the mouse wheel to zoom, drag empty space to move around. Over a device both belong to the app.",
-   "at": "el=#zoom"
-  },
-  {
    "k": "63e5a9d7c143",
    "d": "2026-12-28",
    "p": "tasks",
@@ -633,7 +639,9 @@
    "ee9faace": "3D Home: true colours on the thermostat, plug, fire sensor, keyfob, pendant, motion, glass break, chime, keypad and lock; pendant width and motion window edge from the photos",
    "e12236ec": "3D Home: independent check's fixes: plug outlet and seams, fuller corners and bolder logos on the key fob and pendant, thermostat edge, glass break button, keypad emergency buttons, lock inside",
    "7f43adbd": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage",
-   "489": "Side menu on a computer: no blink going to the Dashboard",
+   "d44b8b98": "Works With: Smart Actions is the last pill on the products without Highlights",
+   "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
+   "489": "Side menu blink on a computer, and Fast Pitch keeps its place when the device turns",
    "490": "Fast Pitch section menu: even spacing and new icons (preview)"
   },
   "waiting": {
@@ -644,12 +652,14 @@
    "ee9faace": "3D Home: true colours on the thermostat, plug, fire sensor, keyfob, pendant, motion, glass break, chime, keypad and lock; pendant width and motion window edge from the photos",
    "e12236ec": "3D Home: independent check's fixes: plug outlet and seams, fuller corners and bolder logos on the key fob and pendant, thermostat edge, glass break button, keypad emergency buttons, lock inside",
    "7f43adbd": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage",
+   "d44b8b98": "Works With: Smart Actions is the last pill on the products without Highlights",
+   "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
    "154": "Screenshot tool: side bar on/off, Duo, layout check",
    "266": "Design system: DESIGN.md",
    "296": "Side bar: half of the next button peeks out when the app list scrolls",
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
    "480": "SHP Design Hub: build tools and artifact sync",
-   "489": "Side menu on a computer: no blink going to the Dashboard",
+   "489": "Side menu blink on a computer, and Fast Pitch keeps its place when the device turns",
    "490": "Fast Pitch section menu: even spacing and new icons (preview)"
   },
   "since": [
