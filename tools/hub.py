@@ -38,18 +38,20 @@ WORK = Path(os.environ.get('SHPC_HUB_WORK') or Path.home() / '.shp-hub')   # the
 OWNER = WORK / 'owner'   # plans, decisions and their news: never a file of the artifact. They go in its database under owner/ (only Ethan reads it)
 OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
-BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'), ('claude/highlights-clear-of-menu', 'Fast Pitch Highlights'), ('claude/smart-actions-highlights', 'Fast Pitch Highlights'), ('claude/project-thread-hmed8m', 'Wider product tiles'))   # shown in the demo before they are live
-SAY = {'claude/project-thread-42zz2x': 'Ready to look at: the Indoor, Outdoor and Doorbell cameras, Spotlight Pro, the Smart Lock, and every room of the house.'}   # what to say about a branch, in place of its own notes
-PIN = {'claude/project-thread-42zz2x': '4f21e822', 'claude/project-thread-jqh2lv': '206bef60', 'claude/smart-actions-highlights': '13cf1210', 'claude/project-thread-hmed8m': '35639dcc'}   # a branch shown only up to this commit: what came after is not ready to look at
+BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'), ('claude/highlights-clear-of-menu', 'Fast Pitch Highlights'), ('claude/smart-actions-highlights', 'Fast Pitch Highlights'), ('claude/project-thread-hmed8m', 'Wider product tiles'), ('claude/specs-3d-view', 'Specs in 3D'))   # shown in the demo before they are live
+SAY = {'claude/specs-3d-view': 'Drag a product in Specs to turn it, on iPads and computers. iPhones start on the still photo. The cameras, Chime and Water Sensor turn all the way round; the rest turn to show the front and sides.', 'claude/project-thread-42zz2x': 'Ready to look at: the Indoor, Outdoor and Doorbell cameras, Spotlight Pro, the Smart Lock, and every room of the house.'}   # what to say about a branch, in place of its own notes
+PIN = {'claude/project-thread-42zz2x': '4f21e822', 'claude/project-thread-jqh2lv': '5598f063', 'claude/smart-actions-highlights': '6c734f91', 'claude/project-thread-hmed8m': '35639dcc', 'claude/specs-3d-view': '46264336'}   # a branch shown only up to this commit: what came after is not ready to look at
+# a version number on a line both sides changed: the demo's copy takes the branch's number for the merge, and its own again after it
+STAMP = {'claude/specs-3d-view': ('pitch/index.html', r'(assets/tour/index\.html\?v=)(\d+)')}
 # clearer words for a change whose own title is out of date ('' = not listed: another entry says it)
-TITLE = {'4f21e822': '3D Home: the cameras always keep their new look', 490: 'Fast Pitch section menu: even spacing and new icons', '7f43adbd': 'Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage', 'd71d36e0': '',
-         'd44b8b98': 'Works With: Smart Actions is the last pill on the products without Highlights', 'f4511fab': 'Fast Pitch: a link to a section lands on it even when the page above is still loading'}
-GOES = {'d44b8b98': 'pitch:hub/act', '7f43adbd': 'pitch:ocp/act', 490: 'pitch:history', 493: 'pitch:sign', 494: 'pitch:chime', 495: 'pitch:reviews', 496: 'recruit:products', 497: 'recruit:experience', 498: 'recruit:housing'}   # where a tap on one of them goes, when the words point elsewhere
+TITLE = {'4f21e822': '3D Home: the cameras always keep their new look', 490: 'Fast Pitch section menu: even spacing and new icons', '7f43adbd': '', 'd71d36e0': '',
+         'd44b8b98': '', '6c734f91': 'Works With: Smart Actions on every product, behind its own green button', '46264336': 'Specs: turn each product in 3D', 'f4511fab': 'Fast Pitch: a link to a section lands on it even when the page above is still loading'}
+GOES = {'6c734f91': 'pitch:ocp/act', '46264336': 'pitch:ocp/specs', 490: 'pitch:history', 493: 'pitch:sign', 494: 'pitch:chime', 495: 'pitch:reviews', 496: 'recruit:products', 497: 'recruit:experience', 498: 'recruit:housing'}   # where a tap on one of them goes, when the words point elsewhere
 # open pull requests the demo leaves out, and why
 LEAVE_OUT = {501: 'Not in the demo yet: it is about crash reports, with nothing to look at.'}
 # a second thing in the same pull request that gets a line of its own on the list
 ALSO = {490: [{'c': '490-pill', 't': 'Fast Recruit on iPhone: the bottom menu looks like Fast Pitch’s', 's': 'Dark, with new icons, and green for the page you are on. On an upright iPhone and the closed Duo.', 'a': ['Fast Recruit'], 'go': 'recruit:experience', 'on': 'ip up'},
-              {'c': '490-overview', 'b': 'New icons', 't': 'Overview icon is the product itself', 's': 'In Fast Pitch, the Overview button in each product\u2019s section menu shows that product instead of one shared icon.', 'a': ['Fast Pitch'], 'go': 'pitch:lock', 'on': 'ip up'}]}
+              {'c': '490-overview', 'b': 'New icons', 't': 'Overview icon is the product itself', 's': 'In Fast Pitch, the Overview button in each product\u2019s section menu shows that product instead of one shared icon. Approved, and waiting for its turn to go live.', 'a': ['Fast Pitch'], 'go': 'pitch:lock', 'on': 'ip up'}]}
 # one branch that holds several pull requests at once (they clash one by one): it goes in instead of them, they stay listed one by one
 TOGETHER = {500: ('claude/design-all-six-12291103', '4342d044', (493, 494, 495, 496, 497, 498))}
 # unreleased pages Ethan took off the GitHub link but keeps here (2026-12-28): the merge that removed them is undone in Not published.
@@ -259,7 +261,12 @@ def build_next(live, warn):
             if git('merge-base', '--is-ancestor', PIN[b], ref, check=False).returncode: raise SystemExit('hub: %s no longer holds %s (PIN)' % (b, PIN[b]))
             if git('rev-parse', PIN[b]) != git('rev-parse', ref): warn.append('%s has newer work that is not shown (PIN %s)' % (b, PIN[b]))
             ref = git('rev-parse', PIN[b])
-        refs.append(ref); why = merge(d, ref)
+        refs.append(ref); f, rx = STAMP.get(b, ('', '')); mine = re.search(rx, (d / f).read_text(encoding='utf-8')) if f else None
+        def num(n):
+            (d / f).write_text(re.sub(rx, lambda m: m[1] + n, (d / f).read_text(encoding='utf-8')), encoding='utf-8'); git('commit', '-qam', 'version number', cwd=d, check=False)
+        if mine: num(re.search(rx, git('show', '%s:%s' % (ref, f)))[2])
+        why = merge(d, ref)
+        if mine: num(mine[2])
         if why: warn.append('%s is NOT in the demo: %s' % (b, why))
         for rec in git('log', '--reverse', '--no-merges', '--first-parent', '--format=%H%x1f%cs%x1f%s%x1f%b%x1e', '%s..%s' % (live, ref)).split('\x1e'):
             if not rec.strip(): continue

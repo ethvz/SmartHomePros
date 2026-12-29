@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "348799ccea13",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "2 changes done, not published",
+   "s": "Works With: Smart Actions on every product, behind its own green button; Specs: turn each product in 3D."
+  },
+  {
+   "k": "739872366a50",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "2 changes added to Not published",
+   "s": "Works With: Smart Actions on every product, behind its own green button; Specs: turn each product in 3D."
+  },
+  {
    "k": "2deb57648c32",
    "d": "2026-12-29",
    "p": "changes",
@@ -453,14 +467,6 @@
    "s": "Other files."
   },
   {
-   "k": "ade1f0395e34",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "iPad mini and iPad Pro 13-inch",
-   "s": "These are now the two iPads in the demo, at their real size, borders and corners. The 11-inch iPad is gone.",
-   "at": "zs=mini,pro;el=.dev"
-  },
-  {
    "k": "11aa4edb2aa7",
    "d": "2026-12-28",
    "p": "changes",
@@ -603,13 +609,6 @@
    "at": "txt=buttons stay still"
   },
   {
-   "k": "a9a4738bd465",
-   "d": "2026-12-28",
-   "p": "changes",
-   "t": "2 changes done, not published",
-   "s": "Desktop side bar with words, page previews and Command K search (computers only); Guards for the desktop side bar; its button names its key."
-  },
-  {
    "k": "3e822ba56645",
    "d": "2026-12-28",
    "p": "package",
@@ -723,11 +722,11 @@
    "d998a08d": "3D Home: thermostat numbers, keypad emergency icons, chime fabric and window sensor corners redrawn from the photos",
    "bedc530a": "3D Home: countertop veins drawn sharp at any distance, so they are no longer jagged behind the phone",
    "4f21e822": "3D Home: the cameras always keep their new look",
-   "7f43adbd": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage",
-   "d44b8b98": "Works With: Smart Actions is the last pill on the products without Highlights",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
+   "6c734f91": "Works With: Smart Actions on every product, behind its own green button",
    "001e4197": "Fast Pitch home on iPhone: no more skinny tiles",
    "35639dcc": "Fast Recruit Products on iPhone: no more skinny tiles, the Smart Hub has its name",
+   "46264336": "Specs: turn each product in 3D",
    "490": "Fast Pitch section menu: even spacing and new icons",
    "490-pill": "Fast Recruit on iPhone: the bottom menu looks like Fast Pitch’s",
    "490-overview": "Overview icon is the product itself",
@@ -751,11 +750,11 @@
    "d998a08d": "3D Home: thermostat numbers, keypad emergency icons, chime fabric and window sensor corners redrawn from the photos",
    "bedc530a": "3D Home: countertop veins drawn sharp at any distance, so they are no longer jagged behind the phone",
    "4f21e822": "3D Home: the cameras always keep their new look",
-   "7f43adbd": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage",
-   "d44b8b98": "Works With: Smart Actions is the last pill on the products without Highlights",
    "f4511fab": "Fast Pitch: a link to a section lands on it even when the page above is still loading",
+   "6c734f91": "Works With: Smart Actions on every product, behind its own green button",
    "001e4197": "Fast Pitch home on iPhone: no more skinny tiles",
    "35639dcc": "Fast Recruit Products on iPhone: no more skinny tiles, the Smart Hub has its name",
+   "46264336": "Specs: turn each product in 3D",
    "154": "Screenshot tool: side bar on/off, Duo, layout check",
    "266": "Design system: DESIGN.md",
    "296": "Side bar: half of the next button peeks out when the app list scrolls",
