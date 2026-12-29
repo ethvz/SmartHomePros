@@ -730,6 +730,12 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pland #sec-guests [data-cf] div[style*="font-size: 16px"] { font-size: 30px !important; line-height: 1.15 !important; }
   html.pland #sec-guests [data-cf] [data-name="Year"] { font-size: 29px !important; line-height: 32px !important; border-radius: 22px !important; letter-spacing: .06em !important; }
   html.pland :is(#sec-why, #sec-experience, #sec-opportunity) [data-name="Eyebrow"] { font-size: 21px !important; line-height: 24px !important; letter-spacing: .12em !important; }
+  /* Experience: the trophy shone through the small green name and the line under the title, so the photo is darker right behind the words (nightly design sweep 2026-12-29) */
+  :is(#sec-experience, .pbsec[data-sid="sec-experience"]) > [data-name^="Background"]::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(ellipse 62% 24% at 50% 58%, rgba(0,0,0,.72) 0%, rgba(0,0,0,.62) 45%, rgba(0,0,0,.28) 75%, rgba(0,0,0,0) 100%); }
+  /* Housing: the small green place name sat on bright roofs and sky, so each card's shade starts a little higher and deeper (nightly design sweep 2026-12-29) */
+  #sec-housing [data-name="Housing card"] > div[aria-hidden="true"] { background: linear-gradient(180deg, rgba(8,10,10,0) 6%, rgba(8,10,10,.78) 36%, rgba(8,10,10,.82) 74%, rgba(8,10,10,.88) 100%) !important; }
+  #sec-housing [data-name="Housing card"] > div[style*="top: 152px"] { color: rgba(255,255,255,.8) !important; }
   html.pland .board #sec-faqs div:is([style*="font-size: 15px"], [style*="font-size: 18px"]) { font-size: 32px !important; line-height: 40px !important; }
   html.pland .board #sec-faqs div[style*="font-size: 26px"] { font-size: 33px !important; line-height: 40px !important; }
   html.pland .board #sec-faqs button[aria-expanded] + div div[style*="font-size: 20px"] { font-size: 37px !important; line-height: 53px !important; }
@@ -2022,8 +2028,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   @container (max-aspect-ratio: 3/4) { .frpt[data-pk="ocspot"]{left:51.06%;top:0%;width:48.94%;height:28.97%}.frpt[data-pk="ocp"]{left:0%;top:0%;width:48.94%;height:28.97%}.frpt[data-pk="dbcp"]{left:0%;top:30.04%;width:23.42%;height:28.97%}.frpt[data-pk="icp"]{left:25.53%;top:30.04%;width:23.42%;height:28.97%}.frpt[data-pk="shp2"]{left:51.06%;top:30.04%;width:48.94%;height:28.97%}.frpt[data-pk="motion"]{left:20.42%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="glass"]{left:40.85%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="window"]{left:61.27%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="lock"]{left:40.85%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="garage"]{left:61.27%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="water"]{left:81.69%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="smokeco"]{left:0%;top:87.41%;width:18.31%;height:12.59%}.frpt[data-pk="fire"]{left:20.42%;top:87.41%;width:18.31%;height:12.59%}.frpt[data-pk="keypad"]{left:0%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="app"]{left:20.42%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="therm"]{left:81.69%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="plug"]{left:0%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="pendant"]{left:40.85%;top:87.41%;width:18.31%;height:12.59%}.frpt[data-pk="fob"]{left:61.27%;top:87.41%;width:18.31%;height:12.59%}.frpt[data-pk="chime"]{left:81.69%;top:87.41%;width:18.31%;height:12.59%} .frpt[data-pk="keypad"] img.pk, .frpt[data-pk="app"] img.pk { display: none; } .frpt .ph { display: block; } .frpt { border-radius: 16px; } }
 </style>
 <script src="../nav/ver.js" defer></script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=6f4d819e">
-<script src="../nav/shpnav.js?v=6f4d819e" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=379008af">
+<script src="../nav/shpnav.js?v=379008af" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -7548,8 +7554,10 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   #frpd.on { opacity: 1; }
   .pnavw { transition: opacity 0.3s ease; }
   html.frpd-on .pnavw { opacity: 0; pointer-events: none; }   /* (the section menu steps out while the pop-up is open: the card would cut its names) */
-  /* big screens: the page's own words and tiles step out too, only its photo stays (the card cut them: half a letter showed beside it) */
-  @media (min-width: 1280px) and (orientation: landscape) { html.frpd-on .board section[id^="sec-"] > .pcont { opacity: 0; transition: opacity 0.3s ease; } }
+  /* the page's own words and tiles step out too, only its photo stays (the card cut them: half a letter showed beside it; every size since the nightly design sweep 2026-12-29) */
+  html.frpd-on .board section[id^="sec-"] > .pcont { opacity: 0; transition: opacity 0.3s ease; }
+  /* phones: the card covers half of the header row, so that steps out as well (the X is the way back) */
+  html.pph.frpd-on #phdr, html.pph.frpd-on .shpn-corner, html.pland.frpd-on .board [data-name="Header"] { opacity: 0 !important; pointer-events: none !important; }
   #frpd .fd-sc { position: absolute; inset: 0; background: rgba(0,0,0,0.38); }   /* (light dim, no blur: the page stays in view around the card) */
   #frpd .fd-cd { position: relative; width: min(86%, 1180px); height: 84%; border-radius: 28px; overflow: hidden; background: #000; container-type: size;
     box-shadow: 0 30px 90px rgba(0,0,0,0.55); transform: translate3d(0, 40px, 0) scale(0.94); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }

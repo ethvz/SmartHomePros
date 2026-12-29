@@ -720,7 +720,7 @@
       var pl = (more && more.place) || place();
       /* every distinct crash counts once a page load for Insights (by section, screen and version), even when the report itself is held back */
       if (!counted[sig] && nCounted < 10) { counted[sig] = 1; nCounted++; try { if (window.SHPTrack && SHPTrack.crash) SHPTrack.crash(pl, more && more.app); } catch (e) {} }
-      if (seen[sig]) return; seen[sig] = now; lss('shpf_seen', seen); sent++;
+      if (seen[sig] && !(more && more.hit)) return; seen[sig] = now; lss('shpf_seen', seen); sent++;   /* (the app closing by itself: every time, each is a hit the server keeps) */
       var info = { error: String(msg || '').slice(0, 500), at: at || '' }, m2 = /^(.*?):(\d+):(\d+)$/.exec(at || ''); if (m2) { info.file = m2[1]; info.line = +m2[2]; info.col = +m2[3]; }
       if (more) Object.keys(more).forEach(function (k) { if (k !== 'app') info[k] = more[k]; });
       if (info.trail && info.trail.length) info.trailBefore = info.trail, delete info.trail;
@@ -740,23 +740,56 @@
       var at = (st.match(/[\w.-]+\.(?:js|html)(?:\?[^:]*)?:\d+:\d+/) || [''])[0].replace(/\?[^:]*/, '');
       crash('Unhandled: ' + m, at, { stack: st.slice(0, 4000), name: (r && r.name) || '' });
     }
-    function hook(w) { try { if (!w || w.__shpfh) return; w.__shpfh = 1; w.addEventListener('error', onErr); w.addEventListener('unhandledrejection', onRej);
+    function hook(w) { try { if (!w || w.__shpfh) return; w.__shpfh = 1; w.addEventListener('error', onErr); w.addEventListener('unhandledrejection', onRej); w.addEventListener('webglcontextlost', function () { lostN++; lostT = Date.now(); }, true);
       var c = w.console; if (c && !c.__shpf) { c.__shpf = 1; ['error', 'warn'].forEach(function (lv) { var o = c[lv]; if (typeof o !== 'function') return; c[lv] = function () { keepLog(lv, arguments); return o.apply(this, arguments); }; }); } } catch (e) {} }
     var EMB = /[?&](embed|peek)\b/.test(location.search);
+    var lostN = 0, lostT = 0, bye = function () {};   /* (graphics iOS took away, seen in this page or its frames; bye: the app reloading itself on purpose is not a crash) */
     if (!EMB) {
       hook(window);
       setInterval(function () { var f = document.getElementsByTagName('iframe'); for (var i = 0; i < f.length; i++) { try { if (f[i].contentWindow && f[i].contentWindow.location.origin === location.origin) hook(f[i].contentWindow); } catch (e) {} } }, 4000);
-      /* the app closed while it was on screen: the next open reports it (Fast Recruit has its own report for this, FR.crash) */
+      /* the app closed while it was on screen: the next open reports it (Fast Recruit has its own report for this, FR.crash).
+         Dec 29 2026 (report #37 kept coming back after four memory fixes, and the report held too little to say why): every
+         one is now kept as a small "hit" (the server keeps the last 40, supabase/crash-hits.sql) that says how the page came back
+         (gap: ms from its last sign of life to the new page; nav: 'reload' or 'navigate'; same: the same app session, so iOS
+         reloaded it in place, not a person opening it again), how long the page, the place and this time on screen had lasted,
+         and what the live 3D held in its last seconds (gl: big canvases, their pixels, the frames, the 3D Home's own counts;
+         lag: the longest the page stood still; lost: graphics dropped by iOS). Each one is sent, not one per 6 hours. */
       var A = 'shpf_alive', prev = lsg(A), T0 = Date.now();
       var SA = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+      var same = false; try { same = !!sessionStorage.getItem('shpf_s'); sessionStorage.setItem('shpf_s', String(T0)); } catch (e) {}
       if (APP !== 'recruit' && prev && prev.ok === false && prev.app === APP && Date.now() - prev.t < 25e3 && (prev.sa == null || prev.sa === SA) && (prev.s == null || prev.t - prev.s >= 3000))   /* (open under 3 s: a reload or redirect as the page opened, not a crash - report #9; iOS reloads a page that ran out of memory at once, so one that comes back later than 25 s was closed in the background or by hand - reports #17, #31) */
-        setTimeout(function () { crash('The app closed by itself and reopened (likely out of memory)', prev.app + ':reload', { place: prev.p, closedAt: new Date(prev.t).toISOString(), trail: prev.tr, mediaBefore: prev.m || null }); }, 3000);
+        (function () {
+          var nav = '', t0 = T0; try { nav = (performance.getEntriesByType('navigation')[0] || {}).type || ''; if (performance.timeOrigin) t0 = performance.timeOrigin; } catch (e) {}
+          var hit = { t: prev.t, gap: Math.round(t0 - prev.t), nav: nav, same: same, up: Math.round((prev.t - (prev.s || prev.t)) / 1000), p: prev.p, ps: prev.ps == null ? null : Math.round((prev.t - prev.ps) / 1000), vs: prev.vs == null ? null : Math.round((prev.t - prev.vs) / 1000),
+            gl: prev.g || null, lag: prev.lag || 0, lost: prev.lost || null, m: prev.m || null, d: model(), scr: innerWidth + 'x' + innerHeight + '@' + (window.devicePixelRatio || 1), sa: SA, u: me() };
+          try { hit.v = version(); hit.emu = localStorage.getItem('fpEmuDied'); hit.lite = localStorage.getItem('fpTourLite'); } catch (e) {}
+          setTimeout(function () { crash('The app closed by itself and reopened (likely out of memory)', prev.app + ':reload', { place: prev.p, closedAt: new Date(prev.t).toISOString(), trail: prev.tr, mediaBefore: prev.m || null, hit: hit }); }, 3000);
+        })();
       var held = function () { var g = function (t) { return document.getElementsByTagName(t).length; }, v = document.getElementsByTagName('video'), pl = 0, ld = 0;
         for (var i = 0; i < v.length; i++) { if (!v[i].paused) pl++; if (v[i].readyState > 0) ld++; } return { video: v.length, loaded: ld, playing: pl, img: g('img'), iframe: g('iframe'), canvas: g('canvas') }; };
-      var alive = function (ok) { var m = null; try { m = held(); } catch (e) {} lss(A, { app: APP, t: Date.now(), s: T0, ok: ok, sa: SA, p: place(), tr: trail.slice(-6), m: m }); };
+      /* the live 3D on screen: canvases over 300x300 in this page and its own frames (never asks a canvas for a context: that would make one) */
+      var gl3d = function () {
+        var o = { n: 0, mp: 0, f: [] }, px = 0;
+        var scan = function (w, name) {
+          var d = null; try { d = w.document; } catch (e) {} if (!d) return;
+          var c = d.getElementsByTagName('canvas'), big = 0; for (var i = 0; i < c.length; i++) { var a = c[i].width * c[i].height; if (a >= 9e4) { big++; px += a; } }
+          o.n += big; if (name && (big || /tour|emu|cover/.test(name))) o.f.push(name + (big ? '' : '-'));
+          try { var r = w.__tour && w.__tour.renderer, q = r && r.info; if (q) o.t = [q.memory.textures, q.memory.geometries, (q.programs || []).length, q.render.calls, q.render.triangles]; } catch (e) {}
+          if (name) return; var f = d.getElementsByTagName('iframe');
+          for (var j = 0; j < f.length && j < 8; j++) { var src = f[j].getAttribute('src') || ''; if (!src || src === 'about:blank') continue; try { scan(f[j].contentWindow, (src.split('?')[0].split('/').slice(-2, -1)[0] || 'frame') + (/[?&]flat/.test(src) ? '.flat' : '')); } catch (e) {} }
+        };
+        scan(window, ''); o.mp = Math.round(px / 1e5) / 10; return o.n || o.f.length ? o : null; };
+      /* the longest the page stood still (a 1 s timer running late), kept over the last two notes */
+      var lagNow = 0, lagPrev = 0, lagT = Date.now(); setInterval(function () { var n = Date.now(), l = n - lagT - 1000; lagT = n; if (!document.hidden && l > lagNow && l < 6e4) lagNow = Math.round(l); }, 1000);
+      var visT = T0, gone = false;
+      var alive = function (ok) { if (gone && !ok) return; var m = null, g = null; try { m = held(); } catch (e) {} try { g = gl3d(); } catch (e) {}
+        var lg = Math.max(lagNow, lagPrev); lagPrev = lagNow; lagNow = 0;
+        lss(A, { app: APP, t: Date.now(), s: T0, ok: ok, sa: SA, p: place(), ps: trail.length ? trail[trail.length - 1][1] : T0, vs: visT, tr: trail.slice(-6), m: m, g: g, lag: lg, lost: lostN ? [lostN, lostT] : null }); };
+      bye = function () { gone = true; alive(true); };
+      addEventListener('pageshow', function (e) { if (e.persisted) { gone = false; visT = Date.now(); alive(document.hidden); } });
       alive(false); setInterval(function () { if (!document.hidden) { step(); alive(false); } }, 5000);
       var stT = 0; addEventListener('pointerup', function () { clearTimeout(stT); stT = setTimeout(step, 700); }, { capture: true, passive: true });
-      document.addEventListener('visibilitychange', function () { alive(document.hidden); });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) { visT = Date.now(); lagT = Date.now(); } alive(document.hidden); });
       addEventListener('pagehide', function () { alive(true); }); document.addEventListener('freeze', function () { alive(true); });
       addEventListener('online', flush); setTimeout(flush, 5000);
     }
@@ -765,7 +798,7 @@
       if (m[1] === 'Duo') return +m[2] >= 600 ? 'iPhone Duo open' : 'iPhone Duo closed';
       if (m[1] === 'iPhone' && +m[3] < 1.7 * +m[2]) return 'iPhone Duo';   /* (older rows: the Duo's outer screen, open or closed) */
       return m[1] === 'iPad' ? IPAD[d] || 'iPad' : m[1] === 'iPhone' ? IPH[d] || 'iPhone' : m[1]; }
-    return { ctx: ctx, send: send, crash: crash, place: place, model: model, device: device, flush: flush, sizeName: sizeName,
+    return { ctx: ctx, send: send, crash: crash, place: place, model: model, device: device, flush: flush, bye: function () { bye(); }, sizeName: sizeName,
       local: function () { return lsg('shpf_local') || []; }, setLocal: function (l) { lss('shpf_local', l); } };
   })();
   /* return check (owner's iPads only, temporary, Dec 11 2026): Ethan still saw Fast Pitch jump and resize coming back from another app,
@@ -1561,7 +1594,7 @@
       var u = APP === 'home' && /[?&]pick\b/.test(location.search) ? location.pathname + location.search.replace(/([?&])(embed|peek)(=[^&]*)?&?/g, '$1').replace(/[?&]$/, '') : here();
       if (APP === 'home' && /[?&]art\b/.test(location.search) && !/[?&]art\b/.test(u)) u += (u.indexOf('?') < 0 ? '?' : '&') + 'art';   /* (the Dashboard: as it is, but always ?pick so the launch setting can't send it elsewhere) */
       try { var a = new URL(u, location.href).href; if (a !== location.href) history.replaceState(history.state, '', a); } catch (e) {}
-      leaving = true; location.reload();
+      leaving = true; try { SHPFeedback.bye(); } catch (e) {} location.reload();   /* (bye: this reload is ours, never an "app closed by itself" report) */
     }
     function check(idle) {
       var run = window.SHP_VER; if (asking || leaving || !run || document.hidden || navigator.onLine === false || !window.fetch) return;
@@ -1597,7 +1630,7 @@
     if (!u) { if (APP !== 'home' && !NODASH) leave(PICK); return; }
     trailSet(t); ssSet('shpn_viaback', '1');
     var same = false; try { same = new URL(u, location.href).pathname === location.pathname; } catch (e) {}
-    if (same) { leaving = true; location.href = u; setTimeout(function () { location.reload(); }, 60); return; }   /* (same page, other place: a hash alone would not reload it) */
+    if (same) { leaving = true; try { SHPFeedback.bye(); } catch (e) {} location.href = u; setTimeout(function () { location.reload(); }, 60); return; }   /* (same page, other place: a hash alone would not reload it) */
     leave(u);
   }
   function backSync() { if (rail && !leaving) H.classList.toggle('shpn-noback', !canBack()); }
