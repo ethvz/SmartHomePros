@@ -927,6 +927,7 @@ def a_second_window_is_not_a_closed_by_itself_report(page):
     rows = two.evaluate("() => (JSON.parse(localStorage.getItem('shpf_local') || '[]')).filter(r => r.kind === 'crash' && /closed by itself/.test(r.body)).length")
     if rows: two.close(); return 'opening Fast Pitch in a second window while the first is open sent a "closed by itself" report'
     note = two.evaluate("() => localStorage.getItem('shpf_alive')"); two.close(); page.goto('about:blank')
+    page.wait_for_timeout(3000)   # the window just closed writes its own "closed properly" note up to a second late: planted earlier, the dead note below was overwritten by it one run in three (traced 2026-12-29: the test's timing, not the recorder)
     page.add_init_script("""(() => { try { const a = sessionStorage.getItem('gd_alive2') || %s; if (window.top === window && /pitch/.test(location.pathname)) { const o = JSON.parse(a); o.t = Date.now() - 1500; o.s = o.t - 60000; o.ok = false;
       localStorage.setItem('shpf_alive', JSON.stringify(o)); } } catch (e) {} })()""" % json.dumps(note))
     pitch(page, 'home', 6000)
