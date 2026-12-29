@@ -141,6 +141,16 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Pinch in on Fast Pitch's or Fast Recruit's home screen (every size) to go to the Dashboard (`pinchHome` in shpnav.js: the app's
   #stage shrinks with `scale` + `translate` over the real Dashboard, `index.html?peek` in a frame loaded while on the home screen; Pitch's 3D Home and other pages keep their own pinch).
   On phones (no side bar) the Dashboard's header is menu (hamburger), title, stories, Notifications, settings, your photo.
+- `connect/desk/` - the app on a computer (Ethan, 2026-12-28): a mouse, no touch, 1000+ px wide (`deskOn` in nav/shpnav.js, `html.shpn-desk`); phones, iPads
+  and the Duo never load it. `desk.js` draws the side bar with words (`.shpd`, 232 px, 264 from 1680 px, 72 as icons: `shpc_deskmin`; the icon bar stays the
+  fallback when the file is missing): main pages 1-5 (the arrow opens an app's page list beside the bar), pinned Tools (`shpc_deskpin`), All tools, recents (`shpc_deskrec`, four fixed places), Settings; page
+  pictures under the mouse; Command+K; `?`; right-click menus (`SHPDesk.menu`). It follows `shp_gate` like every menu. Control+B = words or icons. **Picking something never moves or resizes a
+  menu's buttons** (Ethan, 2026-12-28): nothing opens inside the bar, Back keeps its space, icons and words share the same rows.
+  Menus over other content are frosted glass and a page picture is only the screen, its name top left over a fade (Ethan, 2026-12-28; Settings over an app gets
+  its glass from `glass()` in desk.js, under the frame). Playwright's WebKit draws no backdrop blur: look at glass in Chromium.
+  `pages.json` is written by `tools/desk_pages.py` (every build), the pictures `pv_*.webp` by `tools/desk_previews.py [main|tool|pitch|recruit]`: run it when a
+  page's look changes. `tools.js` / `tools.css` (`html.dkt`): Contacts as a list with the open team beside it (drag the edge, `shpc_deskcw`), large monitors.
+  Not in any offline list yet. Fast Pitch's section rail has no pictures (Ethan, 2026-12-16). Guards: `desktop_*`, `control_b_*`.
 - `nav/editmode.js` + `nav/comments.js` - Feedback on any spot (Ethan 2026-12-15; replaced the admins' floating Edit mode pill the same day).
   Who: managers and up, plus reps an owner switches on (FEATS `comments`, off for `role:rep`; server `shp_perm('comments', ['role:rep'])`).
   The Feedback button (speech bubble, `.shpn-rcm`) sits in the side bar above your photo; every menu's Feedback link (`SHPNav.feedback`,
