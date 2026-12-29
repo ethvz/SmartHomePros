@@ -42,11 +42,13 @@ BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42z
 SAY = {'claude/project-thread-42zz2x': 'Ready to look at: the Indoor, Outdoor and Doorbell cameras, Spotlight Pro, the Smart Lock, and every room of the house.'}   # what to say about a branch, in place of its own notes
 PIN = {'claude/project-thread-42zz2x': 'bedc530a', 'claude/smart-actions-highlights': '13cf1210', 'claude/project-thread-hmed8m': '35639dcc'}   # a branch shown only up to this commit: what came after is not ready to look at
 # clearer words for a change whose own title is out of date ('' = not listed: another entry says it)
-TITLE = {'7f43adbd': 'Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage', 'd71d36e0': '',
+TITLE = {490: 'Fast Pitch section menu: even spacing and new icons', '7f43adbd': 'Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage', 'd71d36e0': '',
          'd44b8b98': 'Works With: Smart Actions is the last pill on the products without Highlights', 'f4511fab': 'Fast Pitch: a link to a section lands on it even when the page above is still loading'}
 GOES = {'d44b8b98': 'pitch:hub/act', '7f43adbd': 'pitch:ocp/act', 490: 'pitch:history', 493: 'pitch:sign', 494: 'pitch:chime', 495: 'pitch:reviews', 496: 'recruit:products', 497: 'recruit:experience', 498: 'recruit:housing'}   # where a tap on one of them goes, when the words point elsewhere
 # open pull requests the demo leaves out, and why
 LEAVE_OUT = {}
+# a second thing in the same pull request that gets a line of its own on the list
+ALSO = {490: {'c': '490-pill', 't': 'Fast Recruit on iPhone: the bottom menu looks like Fast Pitch’s', 's': 'Dark, with line icons, and green for the page you are on. On an upright iPhone and the closed Duo.', 'a': ['Fast Recruit'], 'go': 'recruit:experience', 'on': 'ip up'}}
 # one branch that holds several pull requests at once (they clash one by one): it goes in instead of them, they stay listed one by one
 TOGETHER = {500: ('claude/design-all-six-12291103', '4342d044', (493, 494, 495, 496, 497, 498))}
 # unreleased pages Ethan took off the GitHub link but keeps here (2026-12-28): the merge that removed them is undone in Not published.
@@ -278,7 +280,7 @@ def build_next(live, warn):
         ref = 'origin/' + p['head']['ref']
         git('fetch', '-q', 'origin', '+refs/heads/%s:refs/remotes/%s' % (p['head']['ref'], ref))
         base = git('merge-base', live, ref); fs = real_files(base, ref); ar = areas(fs)
-        item = {'pr': p['number'], 't': tidy(p['title']), 's': what_changed(p.get('body')), 'd': p['updated_at'][:10], 'a': ar, 'draft': p['draft'], 'shown': False}; place(item, p.get('body'))
+        item = {'pr': p['number'], 't': TITLE.get(p['number']) or tidy(p['title']), 's': what_changed(p.get('body')), 'd': p['updated_at'][:10], 'a': ar, 'draft': p['draft'], 'shown': False}; place(item, p.get('body'))
         if p['number'] in GOES: item['go'] = GOES[p['number']]
         out.append(item)
         if not ar:
@@ -290,6 +292,7 @@ def build_next(live, warn):
         if why: item['why'] = why; continue
         item['shown'] = True
         if n not in byone: refs.append(ref)
+        if n in ALSO: out.append({'d': item['d'], 'shown': True, **ALSO[n]})
     if any(i['shown'] for i in kept + out):
         sh(sys.executable, 'tools/build.py', cwd=d); sh(sys.executable, 'tools/navstamp.py', cwd=d)
         f = d / 'nav/ver.js'; s = re.sub(r"(SHP_VER = ')[^']+", lambda m: m[1] + ver(live) + ' preview', f.read_text())   # never a number a launch has used or will use
