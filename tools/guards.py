@@ -1471,7 +1471,7 @@ def specs_stay_dark_in_light_mode(page):
     for go in ('ocp', 'lock', 'hub'):
         page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(5000)
         K = "() => { const h = document.documentElement.classList; return [h.contains('lt'), h.contains('shpn-day')]; }"
-        page.wait_for_selector('.page.on [data-t=specs], #hbScroll > [data-t=feat]', state='attached', timeout=20000); k0 = page.evaluate(K)   # (only some pages have a light look so far; the menus are light on all)
+        page.wait_for_selector('.page.on [data-t=specs], #hbScroll > [data-t=feat]', state='attached', timeout=20000); k0 = page.evaluate(K)   # (a page that opens on a full photo has only light menus there: ltph)
         if not k0[1] or (go == 'ocp' and not k0[0]): return f'{go}: not light to start with: {k0}'
         TO = """d => { const s = document.querySelector('.page.on [data-t=specs]:not(.fb)') || document.querySelector('#hbScroll > [data-t=feat]'); if (!s) return false; let p = s.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 40 && /auto|scroll|hidden/.test(getComputedStyle(p).overflowY))) p = p.parentElement;
           if (!p) return 'x ' + s.parentElement.id + ' ' + s.parentElement.scrollHeight + ' ' + getComputedStyle(s.parentElement).overflowY; const k = s.getBoundingClientRect().height / s.offsetHeight || 1; p.style.scrollBehavior = 'auto'; p.scrollTop += (s.getBoundingClientRect().top - p.getBoundingClientRect().top) / k + d * p.clientHeight; return true; }"""
@@ -1482,7 +1482,7 @@ def specs_stay_dark_in_light_mode(page):
             if page.evaluate(K) != [False, False]: return f'{go}: Specs is not dark in Light ({page.evaluate(K)})'
             page.evaluate(TO, back); page.wait_for_timeout(1500)
             at = page.evaluate("() => { const s = document.querySelector('.page.on [data-t=specs]:not(.fb)') || document.querySelector('#hbScroll > [data-t=feat]'), r = s.getBoundingClientRect(); return r.top < innerHeight * .4 && r.bottom > innerHeight * .6; }")
-            if not at and page.evaluate(K) != k0: return f'{go}: still dark after leaving Specs ({"up" if back < 0 else "down"})'
+            if not at and (not page.evaluate(K)[1] or not page.evaluate("() => ['lt', 'ltph'].some(c => document.documentElement.classList.contains(c))")): return f'{go}: still dark after leaving Specs ({"up" if back < 0 else "down"})'
 
 
 @guard('duo-up')
@@ -6099,24 +6099,50 @@ def recruit_pilot_sections_use_a_wide_monitor(page):
 
 @guard('ipad ipad-portrait iphone')
 def recruit_light_look_only_on_ready_sections(page):
-    """2026-12-29: with Light chosen in Settings, Products and US salaries by age are light, words dark on it and dark from the first frame;
-    any other section, and Home, is fully dark, never half. Dark stays dark. The side bar follows the setting: white in Light, black in Dark."""
+    """2026-12-29: with Light chosen in Settings, sections are light, words dark on it and light from the first frame; since 2026-12-30 all but
+    the full photos (PHOTO in recruit/src), which stay fully dark like Home, never half. Dark stays dark. The side bar follows the setting: white in Light, black in Dark."""
     page.evaluate("() => localStorage.setItem('shpc_theme', 'light')"); page.goto('about:blank')
     page.goto(sweep.BASE + 'recruit/index.html?art#products', wait_until='commit'); page.wait_for_function("() => document.body", timeout=15000)
     if not page.evaluate("() => document.documentElement.classList.contains('lt')"): return 'Products does not start light (Light chosen)'
     st = """sid => { const lt = document.documentElement.classList.contains('lt'), L = document.querySelector('.layer'), l2 = L.classList.contains('lt'), s = document.getElementById(sid), w = s && [...s.querySelectorAll('.pcont div')].filter(e => frs.see(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) > 24)[0];
       const rail = document.querySelector('.shpn-rail'), rc = rail && frs.see(rail) ? frs.lum(getComputedStyle(rail).backgroundColor) : null; return [lt, l2, w ? frs.lum(getComputedStyle(w).color) : null, rc]; }"""
-    for look, sec, sid, want in (('light', '#products', 'sec-products', True), ('light', '#us-salaries-by-age', 'sec-us-annual-salaries', True), ('light', '#career-comparison', 'sec-career-comparison', False), ('light', '#home-page', None, False), ('dark', '#products', 'sec-products', False)):
+    for look, sec, sid, want in (('light', '#products', 'sec-products', True), ('light', '#us-salaries-by-age', 'sec-us-annual-salaries', True), ('light', '#career-comparison', 'sec-career-comparison', True), ('light', '#history', 'sec-history', False), ('light', '#home-page', None, False), ('dark', '#products', 'sec-products', False)):
         frs_open(page, sec, look); lt, l2, ink, rail = page.evaluate(st, sid or 'none')
         if lt != want or l2 != want: return f'{sec} is {"light" if lt or l2 else "dark"} with {look} chosen'
         if ink is not None and (ink < .35) != want: return f'the title of {sec} does not read on its background with {look} chosen'
         if rail is not None and (rail > .8) != (look == 'light'): return f'{sec}: the side bar is not {"white" if look == "light" else "black"}'
     frs_open(page, '#products', 'light')
-    page.evaluate("() => document.querySelector('.board nav a[href=\"#sec-package-costs\"]').click()"); page.wait_for_timeout(2600)
-    if page.evaluate("() => document.documentElement.classList.contains('lt') || !!document.querySelector('.layer.lt')"): return 'Package Costs keeps the light page after leaving Products'
+    page.evaluate("() => document.querySelector('.board nav a[href=\"#sec-history\"]').click()"); page.wait_for_timeout(2600)
+    if page.evaluate("() => document.documentElement.classList.contains('lt') || !!document.querySelector('.layer.lt')"): return 'History keeps the light page after leaving Products'
     page.evaluate("() => document.querySelector('.board nav a[href=\"#sec-products\"]').click()")
     try: page.wait_for_function("() => document.documentElement.classList.contains('lt') && !!document.querySelector('.layer.lt')", timeout=9000)   # (the scroll there takes longer on a busy computer)
-    except Exception: return 'Products does not turn light again after Package Costs'
+    except Exception: return 'Products does not turn light again after History'
+
+
+@guard('ipad iphone')
+def recruit_light_look_reads_on_every_section(page):
+    """2026-12-30 (Ethan: "The light mode looks amazing", so the rest of Fast Recruit got it): on the way, tiles stayed dark on iPhones, a tap that redraws a
+    calculator dropped the light colours, and the details pop-ups were dark or see-through. In Light no section keeps white words or dark tiles (words on
+    photos and the boarding pass aside), also after a tap; a section that is one full photo keeps its white words."""
+    J = """() => { const o = [], s = document.querySelector('.layer section.frcur') || document.querySelector('.layer section[id]'), L = t => { const m = t.match(/[\\d.]+/g).map(Number); return m.length < 4 ? m.concat(1) : m; };
+      if (!s.closest('.layer').classList.contains('lt')) return ['is not light'];
+      for (const e of s.querySelectorAll('*')) { if (e.__ltKeep || e.closest('[data-name^="Background"], [data-name="Housing card"]') || !e.getClientRects().length) continue; const c = getComputedStyle(e), q = L(c.color), b = L(c.backgroundColor);
+        for (let k = e; k && k !== s; k = k.parentElement) if (k.__ltKeep) { q[0] = 0; break; }
+        if ([...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && Math.min(q[0], q[1], q[2]) > 175 && q[3] > .1) o.push('white words: ' + e.textContent.trim().slice(0, 30));
+        if (b[3] > .3 && Math.max(b[0], b[1], b[2]) < 70 && e.offsetWidth > 90 && e.offsetHeight > 50) o.push('a dark tile: ' + (e.dataset.name || e.textContent.trim().slice(0, 30))); }
+      return [...new Set(o)].slice(0, 3); }"""
+    page.evaluate("() => { localStorage.setItem('shpc_theme', 'light'); localStorage.setItem('fr_a2hs', 'never'); }"); bad = []
+    try:
+        for g in ('averages', 'nrg', 'package-costs', 'growth', '3-year-plan', 'override-calculator', 'awards', 'path-to-progression', 'schedule', 'faqs', 'commission-calculator'):
+            page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#' + g); page.wait_for_timeout(4000); bad += [f'{g}: {x}' for x in page.evaluate(J)]
+        for t in ('Leader', "How it.s calculated"):   # (still on the commission calculator)
+            page.evaluate("""t => { const e = [...document.querySelectorAll('.layer section *')].filter(e => e.offsetWidth && new RegExp('^' + t + '$').test(e.textContent.trim()) && e.getBoundingClientRect().top > 50 && e.getBoundingClientRect().bottom < innerHeight)[0]; if (e) e.click(); }""", t)
+            page.wait_for_timeout(1500); bad += [f'commission calculator after a tap on {t}: {x}' for x in page.evaluate(J)]
+        if not page.evaluate("() => [...document.querySelectorAll('[data-name$=\"details sheet\"]')].some(e => e.offsetWidth && getComputedStyle(e).backgroundColor === 'rgb(251, 251, 253)')"): bad.append('the details pop-up is not solid white')
+        page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#history'); page.wait_for_timeout(3500)
+        if page.evaluate("() => document.querySelector('.layer').classList.contains('lt')"): bad.append('History, a full photo, turned light')
+    finally: page.evaluate("() => localStorage.removeItem('shpc_theme')")
+    return '; '.join(bad[:5]) or None
 
 
 @guard('ipad ipad-portrait iphone duo-up desktop')

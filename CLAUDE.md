@@ -154,6 +154,11 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Every Duo pill is frosted glass with small names (`--dg*` in nav/shpnav.css). The upright one is slim, 48 px like the round buttons (Ethan liked the live app's width), 9 px names
   (`DUOW` in nav/shpnav.js: 56 = 10 px names). More in the Dashboard's pill = tools of the whole app (`SHPNav.tools`).
   Specs is always dark, in Light too, and turns the menus dark while it is on screen (`__fpDark`). Guards `duo_*`, `specs_stay_dark_in_light_mode`.
+- Light look (Settings > Light; Ethan 2026-12-30: every page). Fast Pitch: `READY` in pitch/index.html's head (1 = light, 2 / 3 = one full photo: words stay
+  white, `html.ltph` turns only the menus white). Fast Recruit: every section but the full photos (`PHOTO` in recruit/src's head script); `ltPaint` reads a
+  section's dark colours once and gives each element a light one (`.lc` words, `.lb` fills, `.lr` lines; `.ltm` stops transitions while it reads, `ltBack`
+  puts them back when a page rewrites its styles), so new sections turn light by themselves. Specs always stay dark, menus too. Same place and size in both looks.
+  Dashboard banner: the app writes each flyer's words (`tx` in POSTS, below the header); a posted picture stands whole beside its title.
 - `connect/desk/` - the app on a computer (Ethan, 2026-12-28): a mouse, no touch, 1000+ px wide (`deskOn` in nav/shpnav.js, `html.shpn-desk`); phones, iPads
   and the Duo never load it. `desk.js` draws the side bar with words (`.shpd`, 232 px, 264 from 1680 px, 72 as icons: `shpc_deskmin`; the icon bar stays the
   fallback when the file is missing): main pages 1-5 (the arrow opens an app's page list beside the bar), pinned Tools (`shpc_deskpin`), All tools, recents (`shpc_deskrec`, four fixed places), Settings; page
