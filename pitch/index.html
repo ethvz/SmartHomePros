@@ -3190,7 +3190,7 @@ function fit(){ const st=$('#stage'), sb=safeBox(), vw=sb.w, vh=sb.h; window.__f
   st.style.left=(bx+bw/2+Z.x)+'px'; st.style.top=(sb.y+vh/2+Z.y)+'px'; st.style.transformOrigin='50% 50%'; st.style.transform=`translate(-50%,-50%) scale(${sc*Z.z})`;
   /* side bar hidden (iPads): the footer wordmark steps right of the bar's menu button in the bottom left corner (--fpLgL, stage px:
      viewport x 66; nav/shpnav.css puts the button on the wordmark's middle line) */
-  { const z=sc*Z.z, sl=(bx+bw/2+Z.x)-W*z/2; st.style.setProperty('--fpLgL',((66-sl)/z).toFixed(2)+'px');
+  { const z=sc*Z.z, sl=(bx+bw/2+Z.x)-W*z/2; st.style.setProperty('--fpLgL',(((document.documentElement.classList.contains('shp-duo-in')?18:66)-sl)/z).toFixed(2)+'px');   /* (the open Duo's menu button is at the top left) */
     /* the footer row on the side bar's footer line (the bar's menu button, nav/shpnav.css .shpn-rmn): the line where the row sits on the full
        screen; with the bar open the upright stage is narrower and its row would sit a few px off it */
     const R=document.documentElement, k=R.classList.contains('shp-duo-in')?1.4:1, up=innerHeight>innerWidth, o=up?32:12,
@@ -3236,13 +3236,13 @@ function orbPlace(row,ly){ const R=document.documentElement, st=$('#stage'), g=$
     const band=R.classList.contains('ipp')&&(window.__satPx||0)>=60;   /* upright Duo: on the show / Back row, under the status band (never in it: iOS keeps those taps) */
     if(band){ const tg=row&&document.querySelector('body > .shpn-rtg:not(.shpn-rbk)'), b=tg&&tg.getBoundingClientRect(); cy=b&&b.height?b.top+b.height/2:(window.__satPx||0)+30; }
     else if(!row){ const sp=g&&g.querySelector('span:not(.out)'); if(!sp||!sp.textContent.trim()) return; const q=restRect(g); if(!q.height||!sp.offsetHeight) return; cy=q.top+(sp.offsetTop+sp.offsetHeight/2)*k; }   /* (the current label, not the one leaving, by its layout box: its slide-in, .in, used to put the button ~20px off, then a timer moved it) */
-    const dx=(row||(st&&!st.classList.contains('phl')&&R.classList.contains('shpn-hasrail')))?(innerWidth-20-r.right)/k:0, dy=(cy-(r.top+r.height/2))/k; o.style.translate=dx.toFixed(1)+'px '+dy.toFixed(1)+'px'; });
+    const dx=(row||(st&&!st.classList.contains('phl')&&R.classList.contains('shpn-hasrail')))?(innerWidth-(R.classList.contains('shp-duo-up')?122:20)-r.right)/k:0, dy=(cy-(r.top+r.height/2))/k; o.style.translate=dx.toFixed(1)+'px '+dy.toFixed(1)+'px'; });
   /* the Tiles | 3D Home menu owns the top right corner on product pages too (#tourBack, same spot as the landing page's): an AI button
      that would touch it steps to its left, on its centre line (on a monitor always, so it stands in one place) */
   const tb=document.querySelector('#tourBack.on'), q=tb&&!R.classList.contains('pp')?restRect(tb):null;   /* (where it comes to rest: measured mid-slide, the AI button was re-placed a few px off after the page showed) */
   document.querySelectorAll('.aiorb').forEach(o=>{ if(gone(o)) return; const own=o.classList.contains('dbai'); if(!own){ o.style.translate=''; o.style.removeProperty('animation'); } if(!q||!q.width||!o.offsetWidth) return;
     if(!own) o.style.setProperty('animation','none','important');   /* (its gentle float animates translate, which would win over the step aside) */
-    const r=restRect(o), G=10; if(!R.classList.contains('mon')&&(r.right<q.left-G||r.left>q.right+G||r.bottom<q.top-G||r.top>q.bottom+G)){ if(!own) o.style.removeProperty('animation'); return; }
+    const r=restRect(o), G=10; if(!R.classList.contains('mon')&&!R.classList.contains('shp-duo-up')&&(r.right<q.left-G||r.left>q.right+G||r.bottom<q.top-G||r.top>q.bottom+G)){ if(!own) o.style.removeProperty('animation'); return; }
     const k=r.width/o.offsetWidth||1, c=(own&&o.style.translate||'0 0').split(' ').map(parseFloat), x=(c[0]||0)+(q.left-14-r.right)/k, y=(c[1]||0)+((q.top+q.bottom)/2-(r.top+r.height/2))/k;
     o.style.translate=x.toFixed(1)+'px '+y.toFixed(1)+'px'; }); }
 /* an element's box where its own and its parents' animations and transitions leave it (not mid-slide, nor where a page's
@@ -3967,9 +3967,12 @@ const paneOf=c=>c==='all'?$('#homeAll'):$(`.hpane[data-c="${c}"]`);
 $$('.hpane.hcat').forEach(box=>{ const c=box.dataset.c, rw=HCAT[c].map((r,i)=>[r.filter(k=>!tileOff(k)),HROW[c][i]]).filter(x=>x[0].length), rows=rw.map(x=>x[0]), w=rw.map(x=>x[1]);
   box.innerHTML=`<div class="hhead"><div class="eb">${HHEAD[c][0]}</div><h2>${HHEAD[c][1]}</h2></div>`+rows.map((r,ri)=>`<div class="hrow" style="flex:${w[ri]} 1 0">`+r.map(k=>`<div class="ht" data-k="${k}" ${TACT[k]} style="flex-grow:${TILE[k][0]}"><div class="lg"></div><img class="cp hcp" src="assets/cat/${k==='shp2'?HUBC[c]:k}.webp?v=176" alt=""><div class="cl hcl">${CNAME[k]}</div></div>`).join('')+'</div>').join(''); });
 const TEASE='cubic-bezier(.22,.9,.2,1)';
+/* iPhone Duo, closed or open and held sideways (html.shp-strip): the category menu stands in the strip down the right edge, so the panes are stacked and a
+   swipe up / down goes from one to the next (Ethan 2026-12-30). Every other screen: side by side, a swipe left / right. */
+const HV=()=>document.documentElement.classList.contains('shp-strip'), HP=()=>window.SH||1032;
 /* p = fractional pane index (0..3); moves track + pill indicator together */
 function trackSet(p,anim){ const tr=$('#homeTrack'), ind=$('#homeSeg .sind'), bs=$$('#homeSeg button');
-  const t=anim?`transform .45s ${TEASE}`:'none'; tr.style.transition=t; tr.style.transform=`translate3d(${-HW*p}px,0,0)`;
+  const t=anim?`transform .45s ${TEASE}`:'none'; tr.style.transition=t; tr.style.transform=HV()?`translate3d(0,${-HP()*p}px,0)`:`translate3d(${-HW*p}px,0,0)`;
   const i=Math.max(0,Math.min(bs.length-1,Math.floor(p))), j=Math.min(bs.length-1,i+1), f=Math.max(0,Math.min(1,p-i));
   const L=bs[i].offsetLeft+(bs[j].offsetLeft-bs[i].offsetLeft)*f, W=bs[i].offsetWidth+(bs[j].offsetWidth-bs[i].offsetWidth)*f;
   ind.style.transition=anim?`transform .45s ${TEASE},width .45s ${TEASE}`:'none'; ind.style.width=W+'px'; ind.style.transform=`translateX(${L-4}px)`; ind.style.left='4px';
@@ -4029,7 +4032,7 @@ function szGrid(Wt,lp){ const st=$('#stage'), phl=st.classList.contains('phl'), 
   return W/H>2.9?cut([...big,['keypad',1],['app',1]],sm.filter(k=>k!=='keypad'&&k!=='app'),13,1.35)[1]:cut(big,sm,8,1.25)[1]; }
 window.homeLayout=function(){ const P=allGrid(HW-41.2,window.HLP||0);
   $$('#allTiles .ht[data-k]').forEach(el=>{ const r=P[el.dataset.k]; if(!r) return; const [x,y,w,h]=r; Object.assign(el.style,{left:x.toFixed(1)+'px',top:y.toFixed(1)+'px',width:w.toFixed(1)+'px',height:h.toFixed(1)+'px'}); });
-  $$('#homeTrack .hcat').forEach(pn=>pn.style.left=(HW*HORD.indexOf(pn.dataset.c))+'px');
+  $$('#homeTrack .hcat').forEach(pn=>{ const i=HORD.indexOf(pn.dataset.c), v=HV(); pn.style.left=(v?0:HW*i)+'px'; v?pn.style.setProperty('top',HP()*i+'px','important'):pn.style.removeProperty('top'); });
   if(typeof hcat!=='undefined') trackSet(HORD.indexOf(hcat),false); };
 homeLayout();
 function tileRects(view){ const o=$('#p-home').getBoundingClientRect(), sc=o.width/HW, m={};
@@ -4058,9 +4061,9 @@ let sw=null, swiped=0; const ph=$('#p-home'); const hv=()=>paneOf(hcat);
 ph.addEventListener('pointerdown',e=>{ if(e.target.closest('#homeSeg')) return; sw={x:e.clientX,y:e.clientY,t:Date.now(),axis:null,id:e.pointerId,p0:HORD.indexOf(hcat),sc:ph.getBoundingClientRect().width/HW}; },{passive:true});
 ph.addEventListener('pointermove',e=>{ if(!sw||e.pointerId!==sw.id) return; const dx=e.clientX-sw.x, dy=e.clientY-sw.y;
   if(!sw.axis){ if(Math.abs(dx)<8&&Math.abs(dy)<8) return; sw.axis=Math.abs(dx)>Math.abs(dy)?'x':'y'; }
-  if(sw.axis!=='x') return; let p=sw.p0-dx/sw.sc/HW; if(p<0) p*=.3; if(p>3) p=3+(p-3)*.3; sw.p=p; trackSet(p,false); },{passive:true});
-function swEnd(e){ if(!sw) return; const s0=sw; sw=null; if(s0.axis!=='x') return; swiped=Date.now();
-  const dx=e?e.clientX-s0.x:0, v=dx/Math.max(Date.now()-s0.t,1), p=s0.p??s0.p0;
+  if(sw.axis!==(HV()?'y':'x')) return; let p=HV()?sw.p0-dy/sw.sc/HP():sw.p0-dx/sw.sc/HW; if(p<0) p*=.3; if(p>3) p=3+(p-3)*.3; sw.p=p; trackSet(p,false); },{passive:true});
+function swEnd(e){ if(!sw) return; const s0=sw; sw=null; const V=HV(); if(V&&s0.axis) swiped=Date.now();   /* (a drag across is never a tap on the tile under it) */ if(s0.axis!==(V?'y':'x')) return; swiped=Date.now();
+  const dx=e?(V?e.clientY-s0.y:e.clientX-s0.x):0, v=dx/Math.max(Date.now()-s0.t,1), p=s0.p??s0.p0;
   let tgt=Math.abs(v)>.45?s0.p0+(v<0?1:-1):Math.round(p); tgt=Math.max(0,Math.min(3,tgt)); setHcat(HORD[tgt],true); }
 ph.addEventListener('pointerup',swEnd,{passive:true});
 ph.addEventListener('pointercancel',()=>swEnd(null));
@@ -7149,8 +7152,8 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   const padSpot=()=>{ const bar=$('#bar'), sg=$('#stage'); if(!bar||!sg) return; const b=bar.getBoundingClientRect(), kv=b.height/(bar.offsetHeight||1), row=document.documentElement.classList.contains('shpn-hasrail')&&window.hmRow?hmRow():null, sr=sg.getBoundingClientRect();
     const yc=row?(row.top+row.bottom)/2:sr.top+(window.HMT||68)/2*kv;
     const ph=pill.offsetHeight, Kp=document.documentElement.classList.contains('shp-duo-in')?1.4:1;   /* (never above the stage's top edge, which clips it; Kp: the Duo's bigger menu, on the home page and on product pages alike) */
-    pill.style.top=Math.max((sr.top-b.top)/kv+4+ph*(Kp-1)/2,(yc-b.top)/kv-ph/2).toFixed(1)+'px'; const sat=window.__satPx||0, band=document.documentElement.classList.contains('ipp')&&sat>=60&&yc<sat;   /* upright Duo, side bar hidden: the row is up in the status band, so the menu stops left of the clock */
-    pill.style.left=(bar.offsetWidth-(band?128/(b.width/(bar.offsetWidth||1)||1):20.6)-pill.offsetWidth).toFixed(1)+'px'; };
+    pill.style.top=Math.max((sr.top-b.top)/kv+4+ph*(Kp-1)/2,(yc-b.top)/kv-ph/2).toFixed(1)+'px'; const sat=window.__satPx||0, band=document.documentElement.classList.contains('shp-duo-up');   /* upright Duo, side bar hidden: the row is up in the status band, so the menu stops left of the clock */
+    pill.style.left=(bar.offsetWidth-(band?122/(b.width/(bar.offsetWidth||1)||1):20.6)-pill.offsetWidth).toFixed(1)+'px'; };
   window.__hmSpot=()=>{ if(document.documentElement.classList.contains('pp')) return; const sg=$('#stage.phl');
     if(!sg){ padSpot(); return; }
     pill.style.top=''; pill.style.left=phlL||(((parseFloat(getComputedStyle(sg).getPropertyValue('--lpx'))||0)*.72+220).toFixed(1)+'px'); };   /* (iPhone landscape: where the home page last put it, else right after the menu + logo pill) */
@@ -9166,5 +9169,63 @@ addEventListener('keydown',function(k){ if(k.key==='Tab'){ tag(); return; }
     new MutationObserver(later).observe(L,{subtree:true,attributes:true,attributeFilter:['class']}); new MutationObserver(later).observe(D,{attributes:true,attributeFilter:['class']});
     new MutationObserver(soon).observe(om,{attributes:true,attributeFilter:['class','style']}); const p=$('#ocmPhone'); if(p) new MutationObserver(later).observe(p,{attributes:true,attributeFilter:['class','style']});
     addEventListener('resize',later); if(window.ResizeObserver) new ResizeObserver(later).observe(L); later(); }
+})();
+</script>
+<style id="duoStripCss">
+/* iPhone Duo, closed or open and held sideways: this page's menu stands in the strip down the right edge, under iOS's clock (Ethan 2026-12-30). It is a copy of
+   #barRight's buttons (which stay in the page, unseen): a tap goes to the real button. More buttons than fit: the list scrolls inside the pill. */
+#duoStrip,#duoTool{display:none}
+html.shp-strip #duoStrip.on{display:flex;flex-direction:column;position:fixed;z-index:30;right:var(--st-r);bottom:var(--st-b);width:var(--st-w);max-height:calc(100% - var(--st-t) - var(--st-b));box-sizing:border-box;padding:4px;border-radius:32px;background:#1c1c1e;
+  overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;transition:opacity .25s ease;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.shp-strip #duoStrip.tool{bottom:calc(var(--st-b) + var(--st-w) + 8px);max-height:calc(100% - var(--st-t) - var(--st-b) - var(--st-w) - 8px)}
+#duoStrip.scrub{overflow:visible}
+#duoStrip::-webkit-scrollbar{display:none}
+#duoStrip:not(.scrub)::before,#duoStrip:not(.scrub)::after{content:"";position:sticky;z-index:2;flex:none;height:30px;margin:0 -4px;pointer-events:none;opacity:0;transition:opacity .2s}
+#duoStrip::before{top:-4px;margin-bottom:-30px!important;background:linear-gradient(180deg,var(--dsb,#1c1c1e) 20%,transparent)} #duoStrip::after{bottom:-4px;margin-top:-30px!important;background:linear-gradient(0deg,var(--dsb,#1c1c1e) 20%,transparent)}
+#duoStrip.up::before,#duoStrip.dn::after{opacity:1!important}
+#duoStrip button{flex:0 0 auto;position:relative;width:56px;height:var(--dsh,56px);border:0;border-radius:28px;background:none;color:#a9a9a9;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:500 11px/1 'Vivint Sans',Helvetica,Arial,sans-serif;letter-spacing:-.03em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;--shp-hover:shade}
+#duoStrip button .ic{width:22px;height:22px;flex:none;overflow:visible} #duoStrip button .ic.nlogo{scale:.84}
+#duoStrip button.on{background:rgba(5,229,175,.16);color:#05e5af} #duoStrip.scrub button.on{background:none}
+#duoStrip button.near{color:#fff}
+#duoStrip .scrubBg{position:absolute;pointer-events:none;z-index:-1} #duoStrip.scrub{background:none} #duoStrip .scrubDot{position:absolute;border-radius:50%;background:rgba(5,229,175,.24);pointer-events:none;z-index:-1}
+html.shp-strip #duoTool.on{display:flex;align-items:center;justify-content:center;position:fixed;z-index:30;right:var(--st-r);bottom:var(--st-b);width:var(--st-w);height:var(--st-w);border:0;padding:0;border-radius:50%;background:#1c1c1e;color:#fff;-webkit-tap-highlight-color:transparent;--shp-hover:shade}
+#duoTool svg{width:24px;height:24px} #duoTool:active,#duoStrip button:active{scale:.94}
+body.menu :is(#duoStrip,#duoTool){opacity:0!important;pointer-events:none!important}
+html.shpn-day #duoStrip{--dsb:#fff} html.shpn-day #duoStrip:not(.scrub),html.shpn-day.shp-strip #duoTool.on{background:#fff;box-shadow:0 8px 26px rgba(16,24,32,.18)} html.shpn-day #duoStrip button{color:#5B5B63} html.shpn-day #duoStrip button.on{background:rgba(0,150,108,.13);color:#00704F} html.shpn-day #duoTool{color:#121214}
+html.shp-strip #stage #bar #barRight.pnav,html.shp-strip #stage #bar #barRight.pnav *,html.shp-strip #stage #bar #fpTools,html.shp-strip #stage #bar #fpTools *{visibility:hidden!important;pointer-events:none!important}
+html.shp-strip #stage #bar #barRight.pnav{opacity:0!important}
+html.shp-strip #p-home{touch-action:none}
+</style>
+<script id="duoStripJs">
+(function(){ const D=document.documentElement, rail=document.getElementById('barRight'), bar=document.getElementById('bar'), st=document.getElementById('stage'), tools=document.getElementById('fpTools'); if(!rail||!bar) return;
+  /* the category icons (Fast Pitch home): one stroke set, as the section menus' */
+  const I=(b)=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+b+'</svg>';
+  const HI={ all:I('<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'),
+    sensors:I('<circle cx="12" cy="12" r="2.2"/><path d="M8 16a5.7 5.7 0 0 1 0-8M16 8a5.7 5.7 0 0 1 0 8M5 19a9.9 9.9 0 0 1 0-14M19 5a9.9 9.9 0 0 1 0 14"/>'),
+    smart:I('<path d="M3.5 11 12 3.8 20.5 11"/><path d="M5.7 9.4V18a2.3 2.3 0 0 0 2.3 2.3h8a2.3 2.3 0 0 0 2.3-2.3V9.4"/><path d="M9.3 13.4a4 4 0 0 1 5.4 0"/><circle cx="12" cy="16.4" r=".9" fill="currentColor" stroke="none"/>'),
+    cams:I('<rect x="3.2" y="5" width="13.4" height="10.4" rx="3.4"/><circle cx="9.9" cy="10.2" r="2.5"/><path d="M16.6 10.2h2.2M18.8 6.6v7.2M9.9 15.4v3.8M6.6 19.2h6.6"/>') };
+  const box=document.createElement('nav'); box.id='duoStrip'; box.setAttribute('aria-label','Sections'); document.body.appendChild(box);
+  const tb=document.createElement('button'); tb.id='duoTool'; tb.type='button'; document.body.appendChild(tb);
+  const src=new Map(); let sig='', last=null, raf=0;
+  const ends=()=>{ const m=box.scrollHeight-box.clientHeight, u=box.scrollTop>2&&m>2, d=box.scrollTop<m-2; box.classList.toggle('up',u); box.classList.toggle('dn',d); };
+  function sync(){ raf=0; const S=D.classList.contains('shp-strip'), home=bar.classList.contains('home'), its=[...rail.children].filter(e=>e.matches('.bbtn')&&!e.hidden);
+    const on=S&&rail.classList.contains('pnav')&&its.length>0&&getComputedStyle(rail).display!=='none', tl=S&&!home&&tools&&tools.classList.contains('on')&&[...tools.querySelectorAll('button')].find(b=>!b.hidden);
+    tb.classList.toggle('on',!!tl); if(tl){ if(tb.__s!==tl.innerHTML){ tb.__s=tl.innerHTML; tb.innerHTML=(tl.querySelector('svg')||{outerHTML:''}).outerHTML; } tb.setAttribute('aria-label',tl.getAttribute('aria-label')||tl.textContent.trim()); }
+    box.classList.toggle('on',on); box.classList.toggle('tool',!!tl); if(!on||box.classList.contains('scrub')) return;
+    const k=(home?'h':'')+its.map(b=>b.innerHTML).join('|');
+    if(k!==sig){ sig=k; last=null; src.clear(); box.innerHTML=''; its.forEach(b=>{ const c=document.createElement('button'); c.type='button'; for(const x in b.dataset) c.dataset[x]=b.dataset[x]; c.innerHTML=(home?(HI[b.dataset.hcat]||''):'')+b.innerHTML; c.querySelectorAll('[style]').forEach(e=>e.removeAttribute('style')); src.set(c,b); box.appendChild(c); }); }
+    let cur=null; src.forEach((b,c)=>{ const o=b.classList.contains('on'); if(c.classList.contains('on')!==o) c.classList.toggle('on',o); if(o) cur=c; });
+    if(cur&&cur!==last){ const f=!last; last=cur; const w=Math.max(0,cur.offsetTop+cur.offsetHeight/2-box.clientHeight/2); if(box.scrollHeight>box.clientHeight+2) box.scrollTo({top:w,behavior:f?'auto':'smooth'}); }
+    ends(); }
+  const soon=()=>{ if(!raf) raf=requestAnimationFrame(sync); };
+  /* a tap goes to the real button; the copies never reach the page's own click handlers */
+  box.addEventListener('click',e=>{ const c=e.target.closest('button'); e.stopPropagation(); if(!c||!src.has(c)) return; src.get(c).click(); soon(); });
+  tb.addEventListener('click',e=>{ e.stopPropagation(); const b=tools&&[...tools.querySelectorAll('button')].find(x=>!x.hidden); if(b) b.click(); });
+  box.addEventListener('scroll',ends,{passive:true});
+  /* sliding a finger along it flies through the page's sections, as on the iPad's rail; a menu that scrolls inside just scrolls */
+  if(window.fpDock) fpDock(box,{ items:'button', flip:true, active:()=>!bar.classList.contains('home')&&box.scrollHeight<=box.clientHeight+2 });
+  new MutationObserver(soon).observe(rail,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']}); [bar,D].concat(tools||[]).forEach(e=>new MutationObserver(soon).observe(e,{attributes:true,attributeFilter:['class']}));
+  if(window.ResizeObserver) new ResizeObserver(soon).observe(box); addEventListener('resize',soon); soon();
+  let was=null; const turn=()=>{ const v=D.classList.contains('shp-strip'); if(v!==was){ was=v; try{ window.homeLayout&&homeLayout(); }catch(e){} } }; new MutationObserver(turn).observe(D,{attributes:true,attributeFilter:['class']}); turn();
 })();
 </script>
