@@ -286,13 +286,13 @@ Ethan runs several sessions at once, and changes used to break each other. Every
 - `tools/hub.py` + `tools/hub/` - the private claude.ai artifact **"SHP Design Hub"** (was "Smart Home Pros";
   https://claude.ai/artifact/Te4syByxZ1wBLsGHmGYf63): one page (`tools/hub/index.html`): Demo, Tasks, Decisions, Not published, the hand-over page, Design
   system, Plans, About. The app sits in `app/` in three versions, named in the demo **Given to <person>** (`*.given.*`, the last hand-over),
-  **GitHub link** (origin/main) and **Not published** (`*.next.*`: main + `BRANCHES` + every open pull request that merges cleanly, except `LEAVE_OUT` in hub.py).
+  **Main Branch** (origin/main, what reps get; called "GitHub link" until Ethan renamed it 2026-12-29) and **Dev Branch** (`*.next.*`: main + `BRANCHES` + every open pull request that merges cleanly, except `LEAVE_OUT` in hub.py).
   Ethan (2026-12-28): unreleased pages taken off the GitHub link stay in Not published.
   `tools/art.py` packs each one (pictures in `packs/*.jpg`; caps 512 files / 256 MiB, the build stops above them). hub.py works in `~/.shp-hub/`.
   What shipped, what is waiting, what changed since the hand-over and what is missing are worked out at each build: never type them in.
   - **Ideas** (Ethan 2026-12-29, was the wish list): its own page, rows `own-*` in the db's `hub` (`t`, `s`, `st` idea | plan | prog | done, `on` = planned date). New ideas he moves to later go there. When one is built, its
     point in `launch.json` gets `"idea": "<row id>"`: it leaves Ideas and is tracked in the Dev Branch list only.
-  - **Two What's new lists** (Ethan 2026-12-29): the hub's own, top right in the header (`#hn`), and the app's, in the demo under Lists (On GitHub | On the Dev Branch, before and after pictures from
+  - **Two What's new lists** (Ethan 2026-12-29): the hub's own, top right in the header (`#hn`), and the app's, in the demo under Lists (On the Main Branch | On the Dev Branch, before and after pictures from
     `launch.json` `pics`, a button to the spot). A badge on a menu item means news about the app on that page; news about the hub badges only `#hn`.
   - **What's new** is written by the build (`news.json`, never by hand; commit it with the manifest). New hub features go at the top of `tools/hub/log.json`;
     the build stops if the hub's page changed and nothing was added (`HUB_NOTHING_NEW=1` for an invisible fix).

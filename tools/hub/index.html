@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>SHP Design Hub</title>
-<meta name="claude:search" content="Design hub for the Smart Home Pros app. A demo that switches between the last package handed over, the GitHub link, and the Dev Branch with everything that is not on GitHub yet, or shows them side by side, at every iPhone, iPhone Duo, iPad and computer size. With a task list, release lists, the design system and plans.">
+<meta name="claude:search" content="Design hub for the Smart Home Pros app. A demo that switches between the last package handed over, the Main Branch, and the Dev Branch with everything that is not on the Main Branch yet, or shows them side by side, at every iPhone, iPhone Duo, iPad and computer size. With a task list, release lists, the design system and plans.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <style>
@@ -186,7 +186,7 @@ const day = d => { const [y, m, n] = d.slice(0, 10).split('-').map(Number); retu
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const many = (n, a, b) => n + ' ' + (n === 1 ? a : b || a + 's');
 /* older What's new lines still say Not published, the Dev Branch's name until Dec 29 2026 */
-const DEVB = l => l.map(x => x.t === 'Not published is now called Dev Branch' ? x : { ...x, t: devb(x.t), s: devb(x.s) }), devb = s => String(s || '').replace(/\b(to|in|on) (the )?Not published( version)?/g, '$1 the Dev Branch').replace(/\b(the )?Not published( version)?\b/g, 'the Dev Branch').replace(/done, not published/g, 'done, not on GitHub yet').replace(/^the/, 'The');
+const DEVB = l => l.map(x => / is now called (Dev|Main) Branch$/.test(x.t) ? x : { ...x, t: devb(x.t), s: devb(x.s) }), devb = s => String(s || '').replace(/\b(to|in|on) (the )?Not published( version)?/g, '$1 the Dev Branch').replace(/\b(the )?Not published( version)?\b/g, 'the Dev Branch').replace(/done, not published/g, 'done, not on GitHub yet').replace(/GitHub link/g, 'Main Branch').replace(/\b(on|to|off) GitHub\b/g, '$1 the Main Branch').replace(/Push to the Main/g, 'Push to Main').replace(/\bin Main Branch\b/g, 'in the Main Branch').replace(/^the/, 'The');
 let D = null, TK = null, Q = [], ready = false, P = { person: '', plans: [] }, DB = null, MINE = {}, cur = '', OW = true, BASE = [], ME = '', OWN = true, HUB = {}, ANS = {}, SEEN = {}, X = { tasks: [], hide: [], have: [] };   /* OW: this viewer may read Ethan's own pages (the database decides) */
 const toast = (t, ms = 2600) => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), ms); };
 async function copy(t) { try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } toast('Copied'); }
@@ -249,7 +249,7 @@ function spotOn(x) {
   const p = x.p, A = Object.fromEntries((x.at || '').split(';').filter(Boolean).map(s => { const i = s.indexOf('='); return i < 0 ? [s, '1'] : [s.slice(0, i), s.slice(i + 1)]; })), names = x.at ? [] : (x.s || '').replace(/; and \d+ more\.$/, '').replace(/\.$/, '').split('; ').filter(Boolean), name = (p !== 'demo' && names.find(n => rowOf(p, n) || p === 'tasks' && all().some(y => y.t === n))) || names[0] || '', wide = !narrow(); let find = null;
   if (p !== cur) open(p); NW[p] = NW.hub = false; delete fresh[p]; delete fresh.hub; paint(p); paint('hub');
   if (p === 'demo') {
-    if (FS) full(false); if (!x.at && name) { const u = [...D.unreleased].find(y => y.t === name && y.shown && y.go && y.go !== '-'); if (u) { visit(u, 'next', ''); A.el = '.dev'; A.ver = 'next'; } else if (/^The GitHub link is now/.test(x.t)) A.el = '#ver [data-v=live]'; }
+    if (FS) full(false); if (!x.at && name) { const u = [...D.unreleased].find(y => y.t === name && y.shown && y.go && y.go !== '-'); if (u) { visit(u, 'next', ''); A.el = '.dev'; A.ver = 'next'; } else if (/^The (GitHub link|Main Branch) is now/.test(x.t)) A.el = '#ver [data-v=live]'; }
     let ch = false; const was = JSON.stringify([S.cmp, S.v, S.e, S.zs, at.app]);
     if (A.v || A.app || A.dev || A.zs || A.cmp) { keep(); if (A.v) S.v = A.v; if (A.app && A.app !== at.app) { at = { app: A.app, go: '' }; tool = ''; held = []; }
       if (wide) { if (A.dev) { S.cmp = ''; if (S.e.k !== A.dev) { if (!lent) lent = S.e; S.e = fresh1(A.dev); } } else if (A.zs) { S.cmp = 's'; S.zs = A.zs.split(',').map(fresh1); } else if (A.cmp) { if (A.cmp !== '1') S.cmp = A.cmp; else if (!S.cmp) S.cmp = 'v'; } else if (A.v) S.cmp = ''; } ch = was !== JSON.stringify([S.cmp, S.v, S.e, S.zs, at.app]); }
@@ -357,10 +357,10 @@ if (!VK.includes(S.v)) S.v = 'next'; S.vs = [...new Set(S.vs)].filter(v => VK.in
    If iOS still closed the page last time, one fewer runs from then on. */
 const RUN = { home: 4, recruit: 3, pitch: 2 }; { const b = ls.g('busy', 0); if (touch && b > 1) { ls.s('cap', b - 1); setTimeout(() => toast('This device ran short of memory, so fewer screens run at once'), 900); } ls.s('busy', 0); }
 const cap = a => touch ? Math.min(RUN[a] || 2, ls.g('cap', 4)) : 4;
-const VERS = () => [['given', P.person ? 'Given to ' + P.person : 'Last package', 'v' + D.given.v], ['live', 'GitHub link', 'v' + D.live.v], ['next', 'Dev Branch', waiting() ? many(waiting(), 'change') : 'Nothing new']];
+const VERS = () => [['given', P.person ? 'Given to ' + P.person : 'Last package', 'v' + D.given.v], ['live', 'Main Branch', 'v' + D.live.v], ['next', 'Dev Branch', waiting() ? many(waiting(), 'change') : 'Nothing new']];
 const vname = k => VERS().find(v => v[0] === k), cmp = () => narrow() || FS ? '' : S.cmp;
 const ONE = () => narrow() || FS ? fresh1('fill') : S.cmp === 'v' && S.e.k === 'fill' ? fresh1('pro') : S.e;
-/* the two lists beside the demo: what the GitHub link does not have yet, and what the last package does not have. The build works out both and which page shows each change */
+/* the two lists beside the demo: what the Main Branch does not have yet, and what the last package does not have. The build works out both and which page shows each change */
 let sideOn = false, /* the lists start hidden each time (Ethan 2026-12-28); the Lists button shows them */ shutL = ['new', 'hub', 'pack'], pickd = '';
 const ONN = { 'ip up': 'iPhone', 'ip side': 'iPhone, sideways', 'pro up': 'iPad, upright', 'pro side': 'iPad, sideways', mac: 'a computer' };
 function lists() {
@@ -371,7 +371,7 @@ function lists() {
   const byApp = (l, f) => G.map(g => grp(AI[g], g, l.filter(x => (x.a[0] || '') === g).map(f))).join('');
   const N = D.since.filter(x => x.a.length), see = N.filter(x => x.go !== '-' && G.includes(x.a[0])), qN = N.filter(x => !see.includes(x)), left = D.given.left;
   const one = (k, t, n, h) => `<section class="lb2${shutL.includes(k) ? '' : ' on'}"><button data-l="${k}" aria-expanded="${!shutL.includes(k)}">${E(t)}<b>${n}</b><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="in">${h}</div></section>`;
-  box.innerHTML = appNew(one) + one('hub', 'Not on GitHub yet', waiting(), groups().map(g => grp(g.ic, g.t, g.l.map(p => { const t = tagOf(p); return `<details class="bl" data-b="${E(p.id)}"${opnB.has(p.id) ? ' open' : ''}><summary>${st8(t[2], t[1])}<span>${E(p.t)}<small>${E(t[1])}</small></span></summary><div class="pt">${blade(p)}</div></details>`; }))).join(''))
+  box.innerHTML = appNew(one) + one('hub', 'Not on the Main Branch yet', waiting(), groups().map(g => grp(g.ic, g.t, g.l.map(p => { const t = tagOf(p); return `<details class="bl" data-b="${E(p.id)}"${opnB.has(p.id) ? ' open' : ''}><summary>${st8(t[2], t[1])}<span>${E(p.t)}<small>${E(t[1])}</small></span></summary><div class="pt">${blade(p)}</div></details>`; }))).join(''))
     + one('pack', 'Not given to ' + who + ' yet', N.length + left.length, byApp(see, x => item(x, 's', 'live', 'given')) + grp('package', 'Left out of the files on purpose', left.map(x => x.go === '-' ? dead(x, x.s) : item(x, 'l', 'live', 'given'))) + grp('tool', 'Nothing to see', qN.map(x => dead(x, 'v' + x.v + ' · Works in the background'))));
   $$('.in', box).forEach((e, i) => e.scrollTop = y[i] || 0);
   $$('[data-l]', box).forEach(b => b.onclick = () => { const k = b.dataset.l; shutL = shutL.includes(k) ? shutL.filter(x => x !== k) : [...shutL, k]; if (k === 'new') seeNew(); lists(); });
@@ -408,7 +408,7 @@ const keep = () => { const on = f => f.el && where(f.el), f = frames.find(f => f
 $('#size').onchange = e => { keep(); lent = null; S.e = fresh1(e.target.value); ls.s('one', S.e); cam.auto = true; build(); };
 $('#app').onchange = e => { at = { app: e.target.value, go: '' }; if (isLight()) onlyDark(at.app); tool = ''; held = []; build(); };
 $('#full').onclick = () => full(true);
-/* ---- full screen: the app alone, as big as the window, the way the GitHub link shows it. No bezel, no drawn clock, no hub ----
+/* ---- full screen: the app alone, as big as the window, the way the Main Branch shows it. No bezel, no drawn clock, no hub ----
    The X and the version menu hide by themselves. A mouse brings them back in an empty part of the top right corner, or at the very top edge there:
    never over one of the app's own buttons, which sit in the same corner. A finger brings them back with the small handle at the top */
 let fsT = 0;
@@ -718,18 +718,18 @@ setInterval(() => {
 function pop(h) { $('#pop').innerHTML = '<button class="ib x" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' + h; $('#pop .x').onclick = closePop; $('#pop').classList.add('on'); $('#dim').classList.remove('clear'); $('#dim').classList.add('on'); $$('#pop [data-p]').forEach(b => b.onclick = () => open(b.dataset.p)); $('#pop .x').focus({ preventScroll: true }); }
 function closePop() { $('#pop').classList.remove('on'); $('#cmp').classList.remove('on'); $('#cb').setAttribute('aria-expanded', 'false'); $('#dim').classList.remove('on', 'clear'); }
 $('#dim').onclick = closePop; addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (FS) { if ($('#fsm').classList.contains('on')) fsMenu(false); else full(false); return; } if ($('#pkm').classList.contains('on')) endPick(); else if (FL) closeFlag(); else closePop(); });
-const missLine = () => many(D.missing.length, 'thing') + ' from the GitHub link ' + (D.missing.length === 1 ? 'is' : 'are') + ' left out here to save space';
+const missLine = () => many(D.missing.length, 'thing') + ' from the Main Branch ' + (D.missing.length === 1 ? 'is' : 'are') + ' left out here to save space';
 $('#stat').onclick = () => {
   const miss = `<p>${missLine()}, mostly long videos.</p><div class="bt"><button class="b" data-p="about">See what’s missing</button>`;
-  if (S.v === 'live') pop(`<h2>GitHub link, v${E(D.live.v)}</h2><p>What reps get today. Published ${day(D.live.d)}.</p>${miss}<button class="b" data-p="changes">What was published</button></div>`);
-  else if (S.v === 'next') pop(`<h2>Dev Branch</h2><p>The GitHub link’s app plus everything that is done and not on GitHub yet.</p><ul>${pts().filter(p => p.st !== 'live').map(p => `<li>${E(p.t)}</li>`).join('')}</ul>${miss}<button class="b" data-p="changes">Details</button></div>`);
+  if (S.v === 'live') pop(`<h2>Main Branch, v${E(D.live.v)}</h2><p>What reps get today. Published ${day(D.live.d)}.</p>${miss}<button class="b" data-p="changes">What was published</button></div>`);
+  else if (S.v === 'next') pop(`<h2>Dev Branch</h2><p>The Main Branch’s app plus everything that is done and not on it yet.</p><ul>${pts().filter(p => p.st !== 'live').map(p => `<li>${E(p.t)}</li>`).join('')}</ul>${miss}<button class="b" data-p="changes">Details</button></div>`);
   else pop(`<h2>${E(vname('given')[1])}, v${E(D.given.v)}</h2><p>Only what was in the files handed over on ${day(D.given.d)}. It does not say what has been loaded since. Left out on purpose:</p><ul>${(D.given.left).map(x => `<li>${E(x.t)}<small>${E(x.s)}</small></li>`).join('')}</ul>${miss}<button class="b" data-p="package">What changed since</button></div>`);
 };
 
 const strip = () => '<div data-news></div>';
 
 /* ---- tasks: checked off by the build when there is proof (tools/hub.py). Seen on a real device is a mark only you set ---- */
-const NAMES = { art: 'Done, in the Dev Branch', done: 'Done and on the GitHub link', dev: 'Not checked on a real device' }, NIC = { art: 'art', done: 'done', dev: 'wait' };
+const NAMES = { art: 'Done, in the Dev Branch', done: 'Done and on the Main Branch', dev: 'Not checked on a real device' }, NIC = { art: 'art', done: 'done', dev: 'wait' };
 const LISTS = { att: ['bad', 'Needs your attention', 'Problems found in the app. Claude adds to this list by itself, and the ones that need you come first.'], flag: ['flag', 'Flagged', 'Screens you flagged in the demo. Open one to go back to that exact screen, or copy its prompt when you are ready to fix it.'], rec: ['star', 'Recommended', 'Things good apps usually have that this one does not have yet. Each one says what it is in plain words. Nothing here is urgent.'], done: ['tasks', 'Done', 'Everything finished, each with its proof. Your own check on a real device is kept apart.'] };
 function all() {
   const rel = {}, un = {}; D.since.forEach(x => { if (x.pr) rel[x.pr] = x; }); D.unreleased.forEach(x => { if (x.pr) un[x.pr] = x; });
@@ -741,7 +741,7 @@ function all() {
 }
 let part = ls.g('part2', 'att'), only = ls.g('only', ''); if (!['art', 'done', 'dev'].includes(only)) only = '';
 function proof(t) {
-  const o = []; if (t.f) o.push(t.f.proof); if (t.v) o.push('On the GitHub link since v' + t.v + '.'); else if (t.hub) o.push('In this hub since ' + day(t.hub) + '.'); else if (t.f) o.push('In the demo’s Dev Branch since ' + day(t.f.d) + '.'); else if (t.u) o.push('Pull request ' + t.pr + ', not on GitHub yet.' + (t.u.shown ? ' It is in the demo’s Dev Branch.' : ' ' + t.u.why));
+  const o = []; if (t.f) o.push(t.f.proof); if (t.v) o.push('On the Main Branch since v' + t.v + '.'); else if (t.hub) o.push('In this hub since ' + day(t.hub) + '.'); else if (t.f) o.push('In the demo’s Dev Branch since ' + day(t.f.d) + '.'); else if (t.u) o.push('Pull request ' + t.pr + ', not on the Main Branch yet.' + (t.u.shown ? ' It is in the demo’s Dev Branch.' : ' ' + t.u.why));
   if (t.doc) o.push(t.doc); if (t.sim && !/simulation/.test(t.s || '')) o.push('Tested in simulation, not on a real device.'); if (t.on && !t.f) o.push('Work started ' + day(t.on.d) + '.');
   if (t.m.ok) o.push('Checked by you ' + (t.m.ok.on === 'Done' ? '' : 'on ' + t.m.ok.on + ' ') + day(t.m.ok.d) + (t.m.ok.v ? ', v' + t.m.ok.v : '') + '.'); return o.join(' ');
 }
@@ -773,7 +773,7 @@ function tasks() {
 const FLAGS = () => Object.entries(MINE).filter(([k, m]) => m.flag && !m.gone).sort((a, b) => a[0] < b[0] ? 1 : -1);
 const where2 = m => { const e = m.e || {}, d = dev(e.k); return [APPN[m.app] + (m.page ? ', ' + m.page : '') + (m.tool ? ', ' + m.tool : ''), e.k === 'fill' ? 'the whole window' : d ? d.t.replace(/,.*/, '') + (e.k === 'duo' ? e.open ? ' open' : ' closed' : '') + (e.o === 'side' ? ', sideways' : e.o ? ', upright' : '') : '', vname(m.v)[1] + (m.v === 'given' ? ' ' + m.ver : ' (v' + m.live + ')')]; };
 /* the message Ethan pastes into the project chat. It has to make sense on its own */
-const RULES = 'Change only this. Everything else stays exactly as it is: other pages, the side bar, sign-in, offline use and saved data. Follow the design system (Vivint green, no fill with a border, nothing overlapping, buttons that never move when something is picked). No real rep or company data.', FIRST = 'Put it in the Dev Branch of the SHP Design Hub first, so I can try it there. Do not put it on the GitHub link until I say so.';
+const RULES = 'Change only this. Everything else stays exactly as it is: other pages, the side bar, sign-in, offline use and saved data. Follow the design system (Vivint green, no fill with a border, nothing overlapping, buttons that never move when something is picked). No real rep or company data.', FIRST = 'Put it in the Dev Branch of the SHP Design Hub first, so I can try it there. Do not put it on the Main Branch until I say so.';
 function askFor(t) {
   const wh = t.where || { Dashboard: 'The Dashboard.', Apps: /^(Fast \w+)/.exec(t.t)?.[1] ? RegExp.$1 + '.' : 'Fast Pitch and Fast Recruit.', 'The hub': 'The SHP Design Hub.' }[t.a] || 'The Dashboard, Fast Pitch and Fast Recruit.';
   return `Smart Home Pros app. Please do this task from my Design Hub list: ${t.t}\n\nWHERE THE APP IS NOW\n${t.now || t.s || (t.u ? 'It is built in pull request ' + t.pr + ' but has to be brought up to date with the live app first.' : 'Not looked at yet.')}\n\nWHERE IT SHOULD BE\n${t.goal || t.t}\n${t.need ? '\nWHAT IT TAKES\n' + [].concat(t.need).map(x => '- ' + x).join('\n') + '\n' : ''}${t.why ? '\nWHY\n' + t.why + '\n' : ''}\nWHICH PAGES AND DEVICES\n${wh} iPhone and iPad both ways up, the iPhone Duo closed and open, and a computer.\n\nWHAT MUST NOT CHANGE\n${RULES}\n\nWHERE TO SHOW IT\n${FIRST}\n\nDONE WHEN\n${t.goal || t.t} Check it on every device above, tell me which screens changed, what you tested and what you could not. Then mark task “${t.id}” done in the hub, with the proof.`;
@@ -927,25 +927,25 @@ async function connect() {
 /* ---- released and not, next package ---- */
 const li = x => `<li class="k">${st8('done', 'Published')}<span>${E(x.t)}</span><span class="v">v${E(x.v)}</span><small>${day(x.d)} · ${x.a.join(', ')}</small></li>`;
 let more = false;
-/* one change that can go live by itself (tools/hub/launch.json): the same blade on the Dev Branch page and in the demo's list. A press on Push to GitHub is Ethan's yes to
+/* one change that can go live by itself (tools/hub/launch.json): the same blade on the Dev Branch page and in the demo's list. A press on Push to Main Branch is Ethan's yes to
    that commit, answers/push-<id> {push, c, what, by, d, ts}; a newer commit needs a new press. Its pictures are cut out of one file, hub/shots.webp (tools/hub/shoot.py) */
 const opnB = new Set(), num = v => String(v || '').split('.').reduce((n, x) => n * 1000 + (+x || 0), 0);
 /* a status can change without a new build: answers/status-<id> {st, c, v, why, d} (only the owner writes there) is read over the built-in one. It counts for the commit it names; live always counts */
 const STG = { ask: 0, line: 1, hold: 2, fix: 2, off: 3, live: 4 };
 const pts = () => (D.points || []).map(p => { const m = ANS['status-' + p.id]; return p.st === 'live' || p.st === 'off' || !m || !(m.st in STG) || (m.st === 'live' ? !m.v : m.c !== p.c) ? p : { ...p, st: m.st, v: m.v || '', why: m.why || (m.st === p.st ? p.why : '') || (m.st === 'fix' ? 'A fault is being fixed first.' : 'Not ready yet.') }; });
-/* the one list of what is not on GitHub yet: the Dev Branch page and the demo both draw exactly this, so points, order, words and count cannot differ */
-const groups = () => { const l = pts(); return [['send', 'Ready to push', ''], ['layers', 'In line', ''], ['tool', 'Being worked on', ''], ['flag', 'Staying off GitHub', 'Kept in this hub on purpose, so there is nothing to push.'], ['send', 'Recently live', '']].map(([ic, t, s], n) => ({ ic, t, s, l: l.filter(p => STG[p.st] === n) })).filter(g => g.l.length); };
+/* the one list of what is not on the Main Branch yet: the Dev Branch page and the demo both draw exactly this, so points, order, words and count cannot differ */
+const groups = () => { const l = pts(); return [['send', 'Ready to push', ''], ['layers', 'In line', ''], ['tool', 'Being worked on', ''], ['flag', 'Staying off the Main Branch', 'Kept in this hub on purpose, so there is nothing to push.'], ['send', 'Recently live', '']].map(([ic, t, s], n) => ({ ic, t, s, l: l.filter(p => STG[p.st] === n) })).filter(g => g.l.length); };
 const waiting = () => pts().filter(p => p.st !== 'live').length, liveV = () => pts().filter(p => p.st === 'live').map(p => p.v).concat(D.live.v).sort((a, b) => num(b) - num(a))[0];
 const wants = p => { const m = ANS['push-' + p.id]; return !!(m && m.push && [p.c, ...(p.same || [])].includes(m.c)); }, stale = p => { const m = ANS['push-' + p.id]; return p.st === 'ask' && !!(m && m.push) && !wants(p); };
 const stOf = p => p.st === 'ask' && wants(p) ? 'yes' : p.st, tagOf = p => ({ ask: ['built', OWN ? 'Waiting for you' : 'Waiting for Ethan', 'art'], yes: ['done', 'Asked to push', 'done'], line: ['done', 'In line', 'done'], hold: ['todo', 'Not ready', 'wait'], off: ['todo', 'Stays here', 'todo'], fix: ['todo', 'Being fixed', 'wait'], live: ['done', 'Live v' + p.v, 'done'] })[stOf(p)];
 const cut = (a, z, t) => `<svg viewBox="${a.slice(0, 4).join(' ')}" role="img" aria-label="${E(t)}"><image href="hub/shots${a[4] || ''}.webp?v=${encodeURIComponent(D.built)}" width="${z[0]}" height="${z[1]}"/></svg>`;
-const duo2 = (p, A, B) => (p.shots || []).map((s, n) => { const pic = (a, t, m) => `<figure><figcaption>${t}</figcaption>${a ? `<button data-big="${E(p.id)},${n},${m},${t}" aria-label="${t}: larger" style="aspect-ratio:${a[2]}/${a[3]}">${cut(a, s['z' + m] || s.z, t + ': ' + p.t)}</button>` : '<div class="none">Not on GitHub yet</div>'}</figure>`; return `<div class="duo2${s.b[3] > s.b[2] ? ' up' : ''}">${pic(s.a, A, 'a')}${pic(s.b, B, 'b')}</div>${s.move ? `<small>${E(s.move)}</small>` : ''}`; }).join('');
+const duo2 = (p, A, B) => (p.shots || []).map((s, n) => { const pic = (a, t, m) => `<figure><figcaption>${t}</figcaption>${a ? `<button data-big="${E(p.id)},${n},${m},${t}" aria-label="${t}: larger" style="aspect-ratio:${a[2]}/${a[3]}">${cut(a, s['z' + m] || s.z, t + ': ' + p.t)}</button>` : '<div class="none">Not on the Main Branch yet</div>'}</figure>`; return `<div class="duo2${s.b[3] > s.b[2] ? ' up' : ''}">${pic(s.a, A, 'a')}${pic(s.b, B, 'b')}</div>${s.move ? `<small>${E(s.move)}</small>` : ''}`; }).join('');
 function blade(p) {
   const k = stOf(p), say = k === 'hold' || k === 'fix' ? p.why : k === 'line' ? 'Approved. It goes live when its turn comes.' : '', sm = (t, c) => t ? `<small${c ? ' class="say"' : ''}>${E(t)}</small>` : '';
   return sm(p.s) + sm(say, 1) + sm(p.with, 1) + sm(stale(p) && 'It changed after you asked, so please look again and press again.', 1)
-    + (p.st === 'ask' ? duo2(p, 'On GitHub now', 'Ready to push') : '')
+    + (p.st === 'ask' ? duo2(p, 'On the Main Branch now', 'Ready to push') : '')
     + (p.parts && p.parts.length ? `<details><summary>${many(p.parts.length, 'part')}</summary><ul>${p.parts.map((x, i) => `<li>${x.go ? `<button class="lk" data-part="${E(p.id)},${i}">${E(x.t)}</button>` : E(x.t || x)}</li>`).join('')}</ul></details>` : '')
-    + `<div class="pb">${OWN && p.st === 'ask' ? `<button class="b pu" data-push="${E(p.id)}" aria-pressed="${k === 'yes'}">${I('send')}${k === 'yes' ? 'Take it back' : 'Push to GitHub'}</button>` : ''}${p.try ? `<button class="b" data-try="${E(p.id)}">${I('play')}Try it</button>` : ''}</div>`;
+    + `<div class="pb">${OWN && p.st === 'ask' ? `<button class="b pu" data-push="${E(p.id)}" aria-pressed="${k === 'yes'}">${I('send')}${k === 'yes' ? 'Take it back' : 'Push to Main Branch'}</button>` : ''}${p.try ? `<button class="b" data-try="${E(p.id)}">${I('play')}Try it</button>` : ''}</div>`;
 }
 let from = '';   /* the change Try it was pressed on, on the Dev Branch page: the demo shows a way back to it */
 function wire(box, page) {
@@ -967,9 +967,9 @@ const newN = () => { const h = hadN(); return h && ready ? keysN().filter(k => !
 let freshN = new Set();
 function seeNew() { if (!ready || shutL.includes('new')) { freshN = new Set(); return; } freshN = new Set(newN()); const k = keysN(); ls.s('open_app', k); if (DB && ME) { SEEN['open-app'] = { k }; DB.doc('data/users/' + ME + '/open-app').set({ k }).catch(() => {}); } }
 function appNew(one) {
-  const n = newL(), l = n[partN], T = { live: 'On GitHub', next: 'On the Dev Branch' }, c = newN().length;
+  const n = newL(), l = n[partN], T = { live: 'On the Main Branch', next: 'On the Dev Branch' }, c = newN().length;
   return one('new', 'What’s new in the app', c ? c + ' new' : '', `<div class="sg2" role="group" aria-label="Which version">${Object.keys(T).map(k => `<button data-pn="${k}" aria-pressed="${k === partN}">${T[k]}</button>`).join('')}</div>`
-    + (l.length ? l.slice(0, partN === 'live' ? moreN : 99).map(x => `<details class="bl nw" data-n="${E(x.id)}"${opnN.has(x.id) ? ' open' : ''}><summary><span>${E(x.t)}<small>${E([day(x.d), x.v && 'v' + x.v, (x.a || []).join(', ')].filter(Boolean).join(' · '))}</small></span>${freshN.has(x.id) ? '<span class="tag new">New</span>' : ''}</summary><div class="pt">${opnN.has(x.id) ? inNew(x) : ''}</div></details>`).join('') : '<p>Nothing is waiting. GitHub has everything.</p>')
+    + (l.length ? l.slice(0, partN === 'live' ? moreN : 99).map(x => `<details class="bl nw" data-n="${E(x.id)}"${opnN.has(x.id) ? ' open' : ''}><summary><span>${E(x.t)}<small>${E([day(x.d), x.v && 'v' + x.v, (x.a || []).join(', ')].filter(Boolean).join(' · '))}</small></span>${freshN.has(x.id) ? '<span class="tag new">New</span>' : ''}</summary><div class="pt">${opnN.has(x.id) ? inNew(x) : ''}</div></details>`).join('') : '<p>Nothing is waiting. The Main Branch has everything.</p>')
     + (partN === 'live' && l.length > moreN ? '<button class="b mo" data-mn>Show more</button>' : ''));
 }
 const inNew = x => (x.s ? `<small>${E(x.s)}</small>` : '') + (x.p ? duo2(x.p, 'Before', 'After') : '') + (x.go && x.go !== '-' ? `<div class="pb"><button class="b" data-gn="${E(x.id)}">${I('demo')}Show in the demo</button></div>` : '<small>There is no screen to show for this one.</small>');
@@ -989,7 +989,7 @@ function changes() {
   const vis = D.since.filter(x => x.a.length), quiet = D.since.length - vis.length;
   const n = waiting(), lv = liveV();
   const openPt = new Set($$('#changes .pt details[open]').map(e => e.closest('.pt').id));
-  $('#changes').innerHTML = `<h1>${n ? many(n, 'change') + ' not on GitHub yet' : 'Everything is on GitHub'}</h1><p class="lead">GitHub runs v${E(lv)}.${lv !== D.live.v ? ` The copy in the demo is still v${E(D.live.v)} until this hub is updated.` : ''}${OWN ? ' Push to GitHub tells Claude you want that change live. It goes out after its checks pass, and not the moment you press. Changes to the database, sign-in or permissions still get their own question.' : ''}</p>${strip()}
+  $('#changes').innerHTML = `<h1>${n ? many(n, 'change') + ' not on the Main Branch yet' : 'Everything is on the Main Branch'}</h1><p class="lead">The Main Branch is v${E(lv)}.${lv !== D.live.v ? ` The copy in the demo is still v${E(D.live.v)} until this hub is updated.` : ''}${OWN ? ' Push to Main Branch tells Claude you want that change live. It goes out after its checks pass, and not the moment you press. Changes to the database, sign-in or permissions still get their own question.' : ''}</p>${strip()}
   ${groups().map(g => `<div class="sec"><h2>${I(g.ic)}${g.t}</h2>${g.s ? `<p class="lead">${g.s}</p>` : ''}<ul class="ls">${g.l.map(p => { const t = tagOf(p); return `<li class="k pt" id="pt-${E(p.id)}">${st8(t[2], t[1])}<span>${E(p.t)}</span><span class="tag ${t[0]}">${E(t[1])}</span>${blade(p)}</li>`; }).join('')}</ul></div>`).join('')}
   <div class="sec"><h2>${I('send')}Published since ${day(D.given.d)}</h2><ul class="ls">${vis.slice(0, more ? 999 : 25).map(li).join('')}</ul>${more || vis.length <= 25 ? '' : `<div class="bt"><button class="b" id="mo">Show all ${vis.length}</button></div>`}${quiet ? `<p class="lead">${many(quiet, 'more update')} changed only tests, notes or this hub.</p>` : ''}</div>`;
   const m = $('#mo'); if (m) m.onclick = () => { more = true; changes(); }; openPt.forEach(id => { const e = $('#' + id + ' details'); if (e) e.open = true; });
@@ -1042,7 +1042,7 @@ ${by.map(([g, l]) => g + '\n' + l.map(x => '- ' + x.t).join('\n')).join('\n\n')}
 HOW TO CHECK IT
 1. Compare the SHA-256 of every added and replaced file with the file I gave you. List any that differ.
 2. Open the app. The version at the bottom of the menu must say v${D.live.v}.
-3. Look at the Dashboard, Fast Pitch and Fast Recruit at 1180 x 820, 820 x 1180 and 390 x 844. They must look the same as the "GitHub link" version in the Design Hub at the same size.
+3. Look at the Dashboard, Fast Pitch and Fast Recruit at 1180 x 820, 820 x 1180 and 390 x 844. They must look the same as the "Main Branch" version in the Design Hub at the same size.
 4. Report what you added, replaced and removed, the result of each check, and anything you could not do.`;
 }
 function pack() {
@@ -1050,7 +1050,7 @@ function pack() {
   const by = G.map(g => [g, vis.filter(x => x.a[0] === g)]).filter(g => g[1].length), text = by.map(([g, l]) => g + '\n' + l.map(x => '- ' + x.t + (x.a.length > 1 ? ' (also ' + x.a.slice(1).join(', ') + ')' : '') + ' [v' + x.v + ']').join('\n')).join('\n\n');
   const next = nextPrompt(by);
   $('#package').innerHTML = `<h1>What to send ${who ? E(who) + ' ' : ''}next</h1><p class="lead">Everything published since the last package. This starts from what was handed over, not from what has been loaded.</p>${strip()}
-  <div class="facts"><div><b>v${E(D.given.v)}</b>handed over ${day(D.given.d)}</div><div><b>v${E(D.live.v)}</b>on the GitHub link</div><div><b>${vis.length}</b>changes</div><div><b>${F.added.length + F.changed.length + F.deleted.length}</b>files</div></div>
+  <div class="facts"><div><b>v${E(D.given.v)}</b>handed over ${day(D.given.d)}</div><div><b>v${E(D.live.v)}</b>on the Main Branch</div><div><b>${vis.length}</b>changes</div><div><b>${F.added.length + F.changed.length + F.deleted.length}</b>files</div></div>
   <div class="bt"><button class="b go" id="cp">${I('copy')}Copy the prompt</button><button class="b" id="ct">${I('copy')}Copy the list</button><button class="b" id="cf">${I('file')}Copy the file names</button></div>
   <details class="fx"><summary>${I('send')}Prompt for Snowflake’s AI, for the next handoff</summary><p class="lead" style="margin:0 0 10px">Paste it in together with the new files. It is written from what changed since v${E(D.given.v)}, and updates itself with the hub.</p><pre class="wrap">${E(next)}</pre></details>
   <div class="sec"><h2>${I('package')}Handoff history <span class="tag">${D.given.history.length}</span></h2><p class="lead" style="margin:-6px 0 12px">Newest first. Times are when the files were made, in Denver time. When you share new files, tell Claude and it is added here.</p><div class="rows">${D.given.history.map(hand).join('')}</div></div>
@@ -1086,11 +1086,11 @@ async function design() {
 function plans() { $('#plans').innerHTML = `<h1>Plans</h1>${strip()}` + (P.plans.length ? P.plans.map(p => { const t = (/^# (.*)/m.exec(p.md) || [])[1] || p.k; return `<div class="sec"><h2>${E(t)}</h2>${md(p.md.replace(/^# .*\n/, ''))}</div>`; }).join('') : '<p class="lead">Loading…</p>'); }
 function about() {
   const mb = b => b > 1e6 ? Math.round(b / 1e6) + ' MB' : 'under 1 MB';
-  $('#about').innerHTML = `<h1>What this demo leaves out</h1><p class="lead">A hub like this one holds 512 files and 256 MB, and the app is bigger than that. Everything below works on the GitHub link.</p>${strip()}
+  $('#about').innerHTML = `<h1>What this demo leaves out</h1><p class="lead">A hub like this one holds 512 files and 256 MB, and the app is bigger than that. Everything below works on the Main Branch.</p>${strip()}
   <div class="sec"><ul class="ls">${D.missing.map(m => `<li class="k">${/^(Nothing is missing|You are always)/.test(m.s) ? st8('todo', 'Nothing missing on screen') : st8('bad', 'Missing in the demo')}<span>${E(m.t)}</span><span class="v">${many(m.n, 'file')}, ${mb(m.b)}</span><small>${E(m.s)}</small></li>`).join('')}</ul></div>
   <div class="sec"><h2>${I('demo')}Also different here</h2><ul class="ls"><li>No offline downloads and no notifications<small>The demo always needs a connection.</small></li><li>A practice account<small>You are signed in as a practice owner. Nothing you do in the demo reaches real accounts.</small></li><li>Device sizes are drawn, not real devices<small>The iPhone Duo closed and sideways is an estimate. Layout and margins match. Speed, memory and touch only show on the real thing.</small></li></ul></div>
   <div class="sec" id="vtest"><h2>${I('demo')}Video test</h2><p class="lead">One video kept in this hub’s file store. It should say “Works”.</p><iframe class="vt" src="hub/vtest.html" title="Video test" allow="autoplay; fullscreen"></iframe></div>
-  <div class="sec"><h2>${I('shield')}How it stays right</h2><ul class="ls"><li>GitHub link is a copy of what reps get<small>v${E(D.live.v)}, released ${day(D.live.d)}.${D.live.on && D.live.on !== D.live.v ? ' The GitHub link was still showing v' + E(D.live.on) + ' when this was built.' : ''}</small></li><li>Dev Branch is that app plus everything done since<small>A change moves over by itself once it is published and the hub is updated.</small></li><li>${DB ? 'Badges, checks and answers follow your account' : 'Badges are kept on this device only'}<small>${DB ? 'Open a page on your MacBook and its badge clears on your iPad too.' : 'Open the hub on claude.ai while signed in, and they follow you to every device.'}</small></li><li>What’s new writes itself<small>Each update compares the hub with the one before and lists what is different.</small></li><li>On an iPad, side by side runs fewer apps at once<small>Fast Pitch two, Fast Recruit three, Dashboard four, so the iPad does not run out of memory. The others open with a tap. A computer runs all four.</small></li><li>This list is worked out each time<small>By comparing the live app’s files with the ones here. Last built ${day(D.built)}.</small></li></ul></div>`;
+  <div class="sec"><h2>${I('shield')}How it stays right</h2><ul class="ls"><li>The Main Branch is a copy of what reps get<small>v${E(D.live.v)}, released ${day(D.live.d)}.${D.live.on && D.live.on !== D.live.v ? ' The live link was still showing v' + E(D.live.on) + ' when this was built.' : ''}</small></li><li>Dev Branch is that app plus everything done since<small>A change moves over by itself once it is published and the hub is updated.</small></li><li>${DB ? 'Badges, checks and answers follow your account' : 'Badges are kept on this device only'}<small>${DB ? 'Open a page on your MacBook and its badge clears on your iPad too.' : 'Open the hub on claude.ai while signed in, and they follow you to every device.'}</small></li><li>What’s new writes itself<small>Each update compares the hub with the one before and lists what is different.</small></li><li>On an iPad, side by side runs fewer apps at once<small>Fast Pitch two, Fast Recruit three, Dashboard four, so the iPad does not run out of memory. The others open with a tap. A computer runs all four.</small></li><li>This list is worked out each time<small>By comparing the live app’s files with the ones here. Last built ${day(D.built)}.</small></li></ul></div>`;
 }
 (async () => {
   const get = async (f, d) => { try { const r = await fetch('hub/' + f); if (!r.ok) throw 0; return await r.json(); } catch (e) { if (d === undefined) throw e; return d; } };

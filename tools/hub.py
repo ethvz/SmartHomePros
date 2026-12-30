@@ -59,7 +59,7 @@ TITLE = {'4f2596b6': '3D Home: sunset and sunrise with a moving sun', 'cb8a4a86'
 GOES = {'206bef60': 'pitch:lock', '1381b5f7': 'pitch:ocp/with', '43b1d87e': 'pitch:3d', 'a302afa5': 'pitch:3d', '6c734f91': 'pitch:ocp/act', '46264336': 'pitch:ocp/specs'}   # where a tap on one of them goes, when the words point elsewhere
 # open pull requests the demo leaves out, and why
 # 504, once it is on main: undo ONLY its Forum commits here (ce3b80be and any Forum follow-ups), never the whole merge: it also carries the Fast Pitch videos in Shareable content, which stay.
-LEAVE_OUT = {504: 'Not in the demo: it takes the Forum off the GitHub app. The Dev Branch keeps the Forum.'}
+LEAVE_OUT = {504: 'Not in the demo: it takes the Forum off the Main Branch. The Dev Branch keeps the Forum.'}
 # a second thing in the same pull request that gets a line of its own on the list
 ALSO = {}
 # one branch that holds several pull requests at once (they clash one by one): it goes in instead of them, they stay listed one by one
@@ -263,7 +263,7 @@ def build_next(live, warn):
         if git('merge-base', '--is-ancestor', c, live, check=False).returncode: continue
         why = settle(d, 'revert', git('revert', '--no-edit', '-m', '1', c, cwd=d, check=False)); day = git('show', '-s', '--format=%cs', c)
         if why: warn.append('unreleased pages are NOT in Not published: ' + why)
-        kept += [{'c': c + '-' + str(i), 'b': 'Unreleased pages', 't': t, 's': 'Unreleased. Taken off the GitHub link and kept here.', 'd': day, 'a': [t.split(':')[0].replace('Notifications', 'Dashboard')], 'go': go, 'shown': not why, 'kept': 1, **({'why': why} if why else {})} for i, (t, go) in enumerate(names)]
+        kept += [{'c': c + '-' + str(i), 'b': 'Unreleased pages', 't': t, 's': 'Unreleased. Taken off the Main Branch and kept here.', 'd': day, 'a': [t.split(':')[0].replace('Notifications', 'Dashboard')], 'go': go, 'shown': not why, 'kept': 1, **({'why': why} if why else {})} for i, (t, go) in enumerate(names)]
     for b, name in BRANCHES:
         ref = 'refs/heads/' + b if b in LOCAL else 'origin/' + b
         if b not in LOCAL and git('fetch', '-q', 'origin', '+refs/heads/%s:refs/remotes/%s' % (b, ref), check=False).returncode:
@@ -460,11 +460,11 @@ def news(data):
         title = {t['id']: t['t'] for t in T}; new = lambda k: [i for i in now[k] if i not in was[k]]
         if len(data['given']['history']) > was.get('sent', 0) and was.get('sent'): say('package', 'A handoff was added to the history', data['given']['history'][0]['t'] + '.')
         if now['given'] != was['given']: say('demo', 'A new package was handed over', 'The comparison now starts from v%s.' % data['given']['v']); say('package', 'A new package was handed over', 'This list starts again from v%s.' % data['given']['v'])
-        if now['live'] != was['live']: say('demo', 'The GitHub link is now v' + now['live'], 'The version here moved with it.')
+        if now['live'] != was['live']: say('demo', 'The Main Branch is now v' + now['live'], 'The version here moved with it.')
         a = [now['shown'][i] for i in new('shown')]
         if a: say('demo', one(len(a), 'change') + ' added to the Dev Branch', names(a))
         a = [now['waiting'][i] for i in new('waiting')]
-        if a: say('changes', one(len(a), 'change') + ' done, not on GitHub yet', names(a))
+        if a: say('changes', one(len(a), 'change') + ' done, not on the Main Branch yet', names(a))
         a = [x['t'] for x in data['since'] if x['a'] and x['c'] not in was['since']]
         if a and now['given'] == was['given']: say('changes', one(len(a), 'change') + ' published, now v' + now['live'], names(a)); say('package', one(len(a), 'more change') + ' to send', names(a))
         hubs = {t['id'] for t in T if t.get('hub')}; a = [title[i] for i, v in now['tasks'].items() if v and not was['tasks'].get(i) and i not in hubs]   # (the hub's own tasks are news of the hub: log.json)

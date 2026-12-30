@@ -2,6 +2,13 @@
  "about": "What changed in the hub itself, newest first: d, p = the page it is on, t, s. The build stops if the hub's page changed and nothing was added here. What changed in the app is added by the build (news.json).",
  "log": [
   {
+   "p": "demo",
+   "d": "2026-12-29",
+   "t": "GitHub link is now called Main Branch",
+   "s": "It pairs with Dev Branch and matches the two branches on GitHub. It is still what reps get today.",
+   "at": "el=#ver"
+  },
+  {
    "p": "ideas",
    "d": "2026-12-29",
    "t": "Ideas has its own page",
