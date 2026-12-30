@@ -6265,8 +6265,9 @@ def recruit_light_look_only_on_ready_sections(page):
         if ink is not None and (ink < .35) != want: return f'the title of {sec} does not read on its background with {look} chosen'
         if rail is not None and (rail > .8) != (look == 'light'): return f'{sec}: the side bar is not {"white" if look == "light" else "black"}'
     frs_open(page, '#products', 'light')
-    page.evaluate("() => document.querySelector('.board nav a[href=\"#sec-history\"]').click()"); page.wait_for_timeout(2600)
-    if page.evaluate("() => document.documentElement.classList.contains('lt') || !!document.querySelector('.layer.lt')"): return 'History keeps the light page after leaving Products'
+    page.evaluate("() => document.querySelector('.board nav a[href=\"#sec-history\"]').click()")
+    try: page.wait_for_function("() => !document.documentElement.classList.contains('lt') && !document.querySelector('.layer.lt')", timeout=9000)   # (same: the scroll takes longer on a busy computer)
+    except Exception: return 'History keeps the light page after leaving Products'
     page.evaluate("() => document.querySelector('.board nav a[href=\"#sec-products\"]').click()")
     try: page.wait_for_function("() => document.documentElement.classList.contains('lt') && !!document.querySelector('.layer.lt')", timeout=9000)   # (the scroll there takes longer on a busy computer)
     except Exception: return 'Products does not turn light again after History'
