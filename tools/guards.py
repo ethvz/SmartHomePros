@@ -2242,6 +2242,12 @@ def specs_3d_view_turns_and_shuts_down(page):
     page.add_init_script("""(() => { window.__spF = []; const f = () => { requestAnimationFrame(f); const s = document.querySelector('.page.on [data-t=specs]'); if (!window.SP3 || !s || s.dataset.vis !== '1') return;
       const im = [...s.querySelectorAll('.strip>.fsp-pane')].map(p => [...p.querySelectorAll(':scope>.fsp-im')].pop()).filter(Boolean), v = e => e && getComputedStyle(e).visibility === 'visible', t = SP3.turn(), l = SP3.state();
       const op = Math.max(...im.map(i => i.classList.contains('sp3h') ? 0 : +getComputedStyle(i).opacity)); __spF.push([op, v(document.querySelector('.sp3')) || v(document.querySelector('.sp3c')) && t && t.w > 0 ? 1 : 0, l ? l.t : t ? t.t : null, (s.className.match(/pop[HS]/) || [''])[0], im[0] ? +(s.contains(im[0]) && +getComputedStyle(im[0]).opacity < .01 && !im[0].classList.contains('sp3h')) : 0]); }; f(); })()""")
+    # A busy Mac draws few frames a second, and the turn moves by frames (Dec 29 2026: this failed beside other checks, with nothing wrong): wait for
+    # the landing, then count its frames. It must still land exactly on the angle, within the 132 frames that 2.2 seconds are on an iPad.
+    def landed(n, ms):
+        page.wait_for_timeout(ms)
+        try: page.wait_for_function("n => { const f = __spF[__spF.length - 1], a = SP3.turn(); return f && f[2] === n && f[3] === (n ? 'popS' : 'popH') && !(a && a.moving); }", arg=n, timeout=12000)
+        except Exception: pass   # (what is wrong is said by the checks after it)
     for go in ('ocp', 'motion'):
         page.goto('about:blank'); pitch(page, go + '/specs', 2500)
         try: page.wait_for_function("() => window.SP3 && " + ("SP3.turn()" if phone else "SP3.state()"), timeout=15000)
@@ -2253,14 +2259,15 @@ def specs_3d_view_turns_and_shuts_down(page):
         if any(f[0] < .99 and not f[1] for f in F[seen:]): return f'{go}: the product blinks while Specs opens (a moment with neither the picture nor the 3D)'
         b0 = page.evaluate(BTN)
         for n, end in (('s', 1), ('f', 0)):
-            page.evaluate("() => { __spF.length = 0; }"); page.evaluate(TAB, n); page.wait_for_timeout(2200); F = page.evaluate("() => __spF.splice(0)"); t = [f[2] for f in F if f[2] is not None]
+            page.evaluate("() => { __spF.length = 0; }"); page.evaluate(TAB, n); landed(end, 2200); F = page.evaluate("() => __spF.splice(0)"); t = [f[2] for f in F if f[2] is not None]
             if any(f[0] < .99 and not f[1] for f in F): return f'{go}: the product is gone for a moment while the tabs change'
             if not t or abs(t[-1] - end) > .001: return f'{go}: the product does not turn to the other tab\'s angle'
+            if next(i for i, v in enumerate(t) if abs(v - end) <= .001) > 132: return f'{go}: the turn to the other tab takes too long'
             if sum(.02 < v < .98 for v in t) < 5: return f'{go}: the product jumps to the other angle instead of turning'
             if any((b - a) * (1 if end else -1) < -.001 for a, b in zip(t, t[1:])): return f'{go}: the turn goes back and forth'
             if F[-1][3] != ('popS' if end else 'popH') or not any(f[3] == '' for f in F): return f'{go}: the words do not come in after the turn'
         if page.evaluate(BTN) != b0: return f'{go}: Hardware and Specs moved when the tab changed'
-        page.evaluate(TAB, 's'); page.wait_for_timeout(1800)
+        page.evaluate(TAB, 's'); landed(1, 1800)
         if phone:
             c = page.evaluate("() => { const t = SP3.turn(), c = document.querySelector('.sp3c'); return [t.moving, c.width]; }")
             if c != [False, 0]: return f'{go}: the ready-made turn stays unpacked once it has landed'
@@ -2822,9 +2829,10 @@ def dashboard_menu_lists_only_what_the_bar_lacks(page):
       if (H.classList.contains('shpn-hasrail') && !H.classList.contains('shpn-railon')) return 'the menu opened without the side bar';
       const first = c.querySelector('.shpn-mbody > *'); if (!first || !first.classList.contains('shpn-sb')) return 'search is not the field at the top of the menu';
       const apps = [...c.querySelectorAll('.shpn-ap span')].map(e => e.textContent), tools = [...c.querySelectorAll('.shpn-g .shpn-t span')].map(e => e.textContent);
-      const wa = bar ? ['Conveyour'] : ['Fast Pitch', 'Fast Recruit', 'Pulse', 'Conveyour'], wt = bar ? ['Calendar'] : ['Calendar', 'Contacts', 'Forum', 'Door counter'];
+      const wa = bar ? [] : ['Fast Pitch', 'Fast Recruit', 'Pulse', 'Conveyour'], wt = bar ? ['Calendar'] : ['Calendar', 'Contacts', 'Forum', 'Door counter'];
       if (apps.join() !== wa.join()) return 'menu apps ' + apps.join(', ') + ', wanted ' + wa.join(', ');
       if (tools.join() !== wt.join()) return 'menu Tools ' + tools.join(', ') + ', wanted ' + wt.join(', ');
+      if ([...c.querySelectorAll('.shpn-lb')].filter(e => /^(Apps|Tools)$/.test(e.textContent)).map(e => e.textContent).join() !== 'Tools') return 'the menu does not list the apps and Tools under one Tools title';
       const set = c.querySelector('.shpn-ft .shpn-set'); if (!set) return 'Settings is not on the bottom line';
       const lb = [...c.querySelectorAll('.shpn-lb')].map(e => e.textContent); if (lb.some(t => /settings/i.test(t))) return 'Settings still has a title';
       if ([...c.querySelectorAll('.shpn-t, .shpn-s')].some(e => /Search|Settings/.test(e.textContent))) return 'Search or Settings is still a tile';
@@ -5589,13 +5597,15 @@ def _dash(page, q='', wait=3600):
 
 @guard('iphone iphone-landscape duo-out')
 def dashboard_footer_pill_on_phones(page):
-    """2026-12-29 (screen rules): phones have a footer pill on the Dashboard: Dashboard, Fast Pitch, Fast Recruit, Contacts, More. Five buttons
-    of 44 px, none moves when one is chosen, More opens the menu, the Door counter tile stays clear of it, the end of the page scrolls above
+    """2026-12-29 (screen rules): phones have a footer pill on the Dashboard: Dashboard, the four apps (locked in, Ethan 2026-12-29:
+    "I still want the 4 apps to be locked in on the master navbar and the pill at the bottom") and More. Buttons of 44 px, no name cut, none moves when one is chosen, More opens the menu, the Door counter tile stays clear of it, the end of the page scrolls above
     it, and an app switched off for the person is not there."""
     _dash(page)
     B = "() => [...document.querySelectorAll('.hfoot button')].filter(b => b.offsetWidth).map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), b.textContent.trim()]; })"
     b = page.evaluate(B)
-    if [x[4] for x in b] != ['Dashboard', 'Fast Pitch', 'Fast Recruit', 'Contacts', 'More']: return 'the footer pill shows ' + str([x[4] for x in b])
+    if [x[4] for x in b] != ['Dashboard', 'Pitch', 'Recruit', 'Pulse', 'Conveyour', 'More']: return 'the footer pill shows ' + str([x[4] for x in b])
+    cut = page.evaluate("() => { const e = [...document.querySelectorAll('.hfoot button')].find(b => { const s = b.querySelector('span'), i = b.querySelector('svg').getBBox(); return s.scrollWidth > s.clientWidth + 1 || !i.width; }); return e && e.textContent; }")
+    if cut: return cut + ' is cut or has no icon in the pill'
     if any(x[2] < 44 or x[3] < 44 for x in b): return 'a button is smaller than 44: ' + str(b)
     dim = page.evaluate("() => { const D = document.documentElement, was = D.classList.contains('lt'); D.classList.add('lt'); const c = [...document.querySelectorAll('.hfoot button')].map(b => { b.style.transition = 'none'; const v = getComputedStyle(b).color.match(/[\\d.]+/g).map(Number); return Math.max(v[0], v[1], v[2]); }), bg = getComputedStyle(document.querySelector('.hfoot')).backgroundColor.match(/[\\d.]+/g).map(Number); D.classList.toggle('lt', was); return [Math.max(...c), bg[0]]; }")
     if dim[1] < 250: return 'the pill is not white in the Light look'
@@ -5604,16 +5614,65 @@ def dashboard_footer_pill_on_phones(page):
       const t = f.getBoundingClientRect().top, e = Math.max(...[...document.querySelectorAll('.more .wg')].filter(x => x.offsetHeight).map(x => x.getBoundingClientRect().bottom)); a.scrollTop = 0;
       return e > t ? 'the last widget ends at ' + Math.round(e) + ', under the pill at ' + Math.round(t) : null; }""")
     if bad: return bad
-    page.wait_for_timeout(500); page.evaluate("() => [...document.querySelectorAll('.hfoot button')].find(b => /Contacts/.test(b.textContent)).click()"); page.wait_for_timeout(1300)
-    if not page.evaluate("() => { const e = document.querySelector('.mc.on, .mc'); return !!(e && e.offsetHeight); }"): return 'Contacts did not open'
-    if page.evaluate(B) != b: return 'choosing Contacts moved the buttons'
+    page.wait_for_timeout(500); page.evaluate("() => [...document.querySelectorAll('.hfoot button')].find(b => /Dashboard/.test(b.textContent)).click()"); page.wait_for_timeout(900)
+    if page.evaluate(B) != b: return 'choosing Dashboard moved the buttons'
     _dash(page); page.evaluate("() => [...document.querySelectorAll('.hfoot button')].pop().click()"); page.wait_for_timeout(1200)
     if not page.evaluate("() => { const r = document.elementFromPoint(innerWidth / 3, innerHeight / 2); return !!(r && r.closest('.shpn-drawer, .shpn-dw, .drawer, .shpn-menu, [class*=shpn-d]')); }"): return 'More did not open the menu'
     page.add_init_script("try{const g=JSON.parse(localStorage.getItem('shp_gate')||'{}');g.apps=Object.assign({},g.apps,{recruit:false});localStorage.setItem('shp_gate',JSON.stringify(g))}catch(e){}")
     page.goto('about:blank'); page.goto(sweep.BASE + 'index.html?pick', timeout=60000); page.wait_for_timeout(3600)
     page.evaluate("() => { const g = JSON.parse(localStorage.getItem('shp_gate') || '{}'); g.apps = Object.assign({}, g.apps, { recruit: false }); localStorage.setItem('shp_gate', JSON.stringify(g)); if (window.shpcFoot) shpcFoot(); }")
-    if any(x[4] == 'Fast Recruit' for x in page.evaluate(B)): return 'Fast Recruit is switched off and still in the pill'
+    if any(x[4] == 'Recruit' for x in page.evaluate(B)): return 'Fast Recruit is switched off and still in the pill'
     return None
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape duo duo-up desktop desktop-big')
+def the_four_apps_are_widgets(page):
+    """Ethan 2026-12-29: "making the 4 apps be resizable widgets, just like all the other widgets ... keep them at the top by default", "still allow them
+    to do the super small sizes", "I like a reset layout button ... only when it's in edit mode", "I still want the 4 apps to be locked in on the
+    master navbar and the pill". Drag one over a widget, make one Mini, take one off, open the page again, then Reset layout: every tile is
+    whole and nothing overlaps, the bar and the pill keep all four, and the reset gives back exactly the layout it started with."""
+    _dash(page); page.evaluate("() => { localStorage.setItem('shpc_dlsig', 'x'); localStorage.setItem('shpc_a2hs', '1'); localStorage.setItem('shpc_betaok', 'art-owner'); }"); _dash(page)
+    R = "() => { const a = document.querySelector('.app'), y = a.scrollTop; return [...document.querySelectorAll('main .card, .more .wg')].filter(e => e.offsetWidth).map(e => [e.dataset.k, e.offsetLeft, e.offsetTop + e.offsetParent.offsetTop, e.offsetWidth, e.offsetHeight].join(' ')); }"
+    OV = """() => { const q = [...document.querySelectorAll('main .card, .more .wg')].filter(e => e.offsetWidth).map(e => [e.dataset.k, e.offsetLeft, e.offsetTop + e.offsetParent.offsetTop, e.offsetWidth, e.offsetHeight]);
+      for (let i = 0; i < q.length; i++) for (let j = i + 1; j < q.length; j++) { const a = q[i], b = q[j]; if (a[1] < b[1] + b[3] - 2 && b[1] < a[1] + a[3] - 2 && a[2] < b[2] + b[4] - 2 && b[2] < a[2] + a[4] - 2) return a[0] + ' covers ' + b[0]; }
+      for (const c of document.querySelectorAll('main .card')) { if (!c.offsetWidth) continue; const n = c.querySelector('.nm'), b = c.querySelector('.bd'); if (n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 6 || b.offsetTop < -1) return c.dataset.n + ' is cut on its tile'; if (!c.querySelector('video')) return c.dataset.n + ' lost its video'; } return null; }"""
+    BAR = """() => { const v = q => [...document.querySelectorAll(q)].filter(e => getComputedStyle(e).display !== 'none' && e.getClientRects().length), want = ['pitch', 'recruit', 'pulse', 'book'], rl = document.querySelector('.shpn-rail'), dk = document.querySelector('.shpd'), pl = document.querySelector('.hfoot');
+      const has = dk && dk.offsetWidth ? v('.shpd [data-k]').map(e => e.dataset.k) : pl && pl.offsetWidth ? v('.hfoot [data-f]').map(e => e.dataset.f) : v('.shpn-rail .shpn-ra[data-ra]').map(e => e.dataset.ra);
+      const no = want.filter(k => has.indexOf(k) < 0); if (no.length) return no.join() + ' is not in the side bar or the pill'; if (document.querySelector('.shpn-ra:is([data-ra=pitch],[data-ra=recruit],[data-ra=pulse],[data-ra=book]) .shpn-rdel')) return 'an app can be taken off the side bar'; return null; }"""
+    was = page.evaluate(R)
+    if page.evaluate("() => getComputedStyle(document.querySelector('.rbar')).opacity") != '0': return 'Reset layout shows outside edit mode'
+    if not page.evaluate("() => document.querySelectorAll('.hero > .cards > .card').length === 4"): return 'the four apps do not start in their block on top'
+    page.evaluate("() => shpcWidget.edit()"); page.wait_for_timeout(600)
+    if page.evaluate("() => { const b = document.querySelector('.rbar .rreset'); return b.textContent !== 'Reset layout' || b.offsetHeight > 50 || getComputedStyle(b.parentNode).opacity !== '1' ? 1 : 0; }"): return 'no Reset layout button in edit mode'
+    page.evaluate("() => { const a = document.querySelector('.app'), c = document.querySelector('.card.pulse').getBoundingClientRect(); a.scrollTop += Math.max(0, c.bottom + 150 - innerHeight); }"); page.wait_for_timeout(300)
+    a, b = page.evaluate("() => { const r = e => { const q = document.querySelector(e).getBoundingClientRect(); return [q.left + q.width / 2, Math.min(q.top + 50, q.top + q.height / 2)]; }; return [r('.card.pulse'), r('#secDoors')]; }")
+    page.mouse.move(*a); page.mouse.down(); page.wait_for_timeout(250); page.mouse.move(a[0] + 12, a[1] + 12); page.mouse.move(b[0], min(b[1], page.viewport_size['height'] - 12), steps=8); page.wait_for_timeout(1500); page.mouse.up(); page.wait_for_timeout(700)
+    if not page.evaluate("() => document.querySelectorAll('.more .in > .card').length === 4"): return 'an app dragged over a widget did not go in among the widgets'
+    bad = page.evaluate(OV)
+    if bad: return 'after a drag: ' + bad
+    page.evaluate("() => document.querySelector('.card.pitch').scrollIntoView({ block: 'center' })"); page.wait_for_timeout(500)
+    def corner(k, z):
+        page.evaluate("k => document.querySelector('.card.' + k + ' > .wrz').scrollIntoView({ block: 'center' })", k); page.wait_for_timeout(300)
+        x, y = page.evaluate("k => { const q = document.querySelector('.card.' + k + ' > .wrz').getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }", k)
+        page.mouse.click(x, y); page.wait_for_timeout(500)
+        if not page.evaluate("z => { const b = document.querySelector('.wsm [data-z=' + z + ']'); if (b) b.click(); return !!b; }", z): return False
+        page.wait_for_timeout(700); return True
+    for z in ('l', 'm', 's', 'xs'):
+        if not corner('pitch', z): return 'the size menu has no ' + z
+        page.evaluate("() => document.querySelector('.card.pitch').scrollIntoView({ block: 'center' })"); page.wait_for_timeout(300)
+        bad = page.evaluate(OV)
+        if bad: return f'size {z}: {bad}'
+    page.evaluate("() => document.querySelector('.card.book > .pz-rm').click()"); page.wait_for_timeout(600)
+    if page.evaluate("() => document.querySelector('.card.book').offsetWidth"): return 'the - did not take Conveyour off'
+    page.evaluate("() => shpcWidget.done()"); page.wait_for_timeout(400); now = page.evaluate(R); _dash(page)
+    if page.evaluate(R) != now: return 'the layout is not the same after opening the page again'
+    if page.evaluate("() => { const c = document.querySelector('.card.pitch'), w = document.querySelector('#secDoors'); return c.dataset.sz !== 'xs' || c.offsetHeight > w.offsetHeight * .6 || document.querySelector('.card.book').offsetWidth ? 1 : 0; }"): return 'Mini or a tile taken off did not last'
+    bad = page.evaluate(OV) or page.evaluate(BAR)
+    if bad: return bad
+    page.evaluate("() => shpcWidget.edit()"); page.wait_for_timeout(500); page.evaluate("() => document.querySelector('.rreset').click()"); page.wait_for_timeout(900)
+    page.evaluate("() => shpcWidget.done()"); page.wait_for_timeout(500); got = page.evaluate(R)
+    if got != was: return 'Reset layout gave ' + str([x for x in got if x not in was][:3]) + ', not the start: ' + str([x for x in was if x not in got][:3])
+    return page.evaluate(BAR)
 
 
 @guard('ipad iphone iphone-landscape ipad-portrait duo duo-up duo-out desktop desktop-big')

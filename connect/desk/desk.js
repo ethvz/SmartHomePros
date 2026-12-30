@@ -34,6 +34,7 @@
     { k: 'admin', n: 'Admin', ic: IC.adm, go: 'shp:admin', x: 'People and permissions' }
   ];
   /* (Admin is for managers and up, as in the Settings menu; anything switched off for this person is not there at all) */
+  var APPX = { pitch: 'Win the door, build the package', recruit: 'Show them the opportunity', pulse: 'Your numbers and leaderboard', book: 'Every training video' };
   function toolOk(t) { if (t.k === 'admin') { var r = gate().role; return !!r && r !== 'rep'; } if (t.k === 'ann') return K.can('ann'); return !K.off(t.k); }
   function tools() { return TOOLS.filter(toolOk); }
   function tool(k) { return TOOLS.filter(function (t) { return t.k === k; })[0]; }
@@ -227,11 +228,13 @@
   function allTools(b) {
     if (pop && pop.dataset.p === 'all') return closePop(); closePop();
     pop = document.createElement('div'); pop.className = 'shpd-pop shpd-all'; pop.dataset.p = 'all'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'All tools');
-    var fill = function () { pop.innerHTML = '<h3>All tools</h3><div class="shpd-ag">' + tools().map(function (t) { var on = pins().indexOf(t.k) >= 0;
+    /* (the four apps are Tools too, Ethan 2026-12-29: first, and always on the bar, so without a pin) */
+    var fill = function () { pop.innerHTML = '<h3>All tools</h3><div class="shpd-ag">' + mains().filter(function (k) { return k !== 'home'; }).map(function (k) { var a = mainInfo(k);
+      return '<div class="shpd-tc"><button type="button" class="shpd-tb" data-k="' + k + '"><i>' + a.ic + '</i><span><b>' + esc(a.n) + '</b><small>' + esc(APPX[k] || '') + '</small></span></button></div>'; }).join('') + tools().map(function (t) { var on = pins().indexOf(t.k) >= 0;
       return '<div class="shpd-tc"><button type="button" class="shpd-tb" data-t="' + t.k + '"><i>' + t.ic + '</i><span><b>' + esc(t.n) + '</b><small>' + esc(t.x) + '</small></span></button><button type="button" class="shpd-pn' + (on ? ' on' : '') + '" data-pin="' + t.k + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Unpin ' : 'Pin ') + esc(t.n) + '">' + IC.pin + '</button></div>'; }).join('') + '</div>'; };
     fill(); document.body.appendChild(pop);
     var r = b.getBoundingClientRect(); pop.style.left = bar.getBoundingClientRect().right + 10 + 'px'; pop.style.top = Math.max(12, Math.min(innerHeight - pop.offsetHeight - 12, r.top - 60)) + 'px';
-    pop.addEventListener('click', function (e) { var t = e.target.closest('button'); if (!t) return; e.stopPropagation(); if (t.dataset.pin) { pin(t.dataset.pin, pins().indexOf(t.dataset.pin) < 0); fill(); return; } openTool(t.dataset.t); });
+    pop.addEventListener('click', function (e) { var t = e.target.closest('button'); if (!t) return; e.stopPropagation(); if (t.dataset.pin) { pin(t.dataset.pin, pins().indexOf(t.dataset.pin) < 0); fill(); return; } if (t.dataset.k) return openMain(t.dataset.k); openTool(t.dataset.t); });
   }
   /* menu(x, y, [[name, fn, key], ...]): any page may use it for its own right-click menu (SHPDesk.menu) */
   function menu(x, y, list) {
