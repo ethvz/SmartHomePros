@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "f9fa3ff3c39c",
+   "d": "2026-12-30",
+   "p": "changes",
+   "t": "2 changes done, not on the Main Branch yet",
+   "s": "iPhone Duo: the side menu has larger icons and Apple’s spacing; Full-width Fast Pitch photos reach both edges on the 11-inch iPad."
+  },
+  {
+   "k": "4927c006c223",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "2 changes added to the Dev Branch",
+   "s": "iPhone Duo: the side menu has larger icons and Apple’s spacing; Full-width Fast Pitch photos reach both edges on the 11-inch iPad."
+  },
+  {
    "k": "42f8c7b44298",
    "d": "2026-12-30",
    "p": "changes",
@@ -406,13 +420,6 @@
    "s": "Fast Recruit on iPhone: the bottom menu looks like Fast Pitch’s."
   },
   {
-   "k": "1a38504e70b1",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "1 change added to Not published",
-   "s": "Fast Recruit on iPhone: the bottom menu looks like Fast Pitch’s."
-  },
-  {
    "k": "502ef9eda457",
    "d": "2026-12-29",
    "p": "package",
@@ -480,13 +487,6 @@
    "d": "2026-12-29",
    "p": "package",
    "t": "1 more change to send",
-   "s": "Side menu blink on a computer, and Fast Pitch keeps its place when the device turns."
-  },
-  {
-   "k": "0222b7d20a34",
-   "d": "2026-12-29",
-   "p": "changes",
-   "t": "1 change published, now v12.28.9",
    "s": "Side menu blink on a computer, and Fast Pitch keeps its place when the device turns."
   },
   {
@@ -789,7 +789,9 @@
    "3989fc76": "Three small fixes",
    "8aa110d1": "3D Home: the house rebuilt inside and out",
    "60f6e592": "3D Home: move freely around the house",
-   "24fbceb7": "PreView: products open upright and turn freely"
+   "24fbceb7": "PreView: products open upright and turn freely",
+   "dd320b11": "iPhone Duo: the side menu has larger icons and Apple’s spacing",
+   "61f06032": "Full-width Fast Pitch photos reach both edges on the 11-inch iPad"
   },
   "waiting": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -836,7 +838,9 @@
    "3989fc76": "Three small fixes",
    "8aa110d1": "3D Home: the house rebuilt inside and out",
    "60f6e592": "3D Home: move freely around the house",
-   "24fbceb7": "PreView: products open upright and turn freely"
+   "24fbceb7": "PreView: products open upright and turn freely",
+   "dd320b11": "iPhone Duo: the side menu has larger icons and Apple’s spacing",
+   "61f06032": "Full-width Fast Pitch photos reach both edges on the 11-inch iPad"
   },
   "since": [
    "1128083d",
