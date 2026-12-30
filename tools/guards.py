@@ -112,14 +112,12 @@ def pitch_small_buttons_have_finger_sized_tap_areas(page):
 
 @guard('ipad')
 def pitch_reduce_motion_holds_still(page):
-    """2026-12-28: with Reduce Motion on, Fast Pitch ran every looping animation at a hundredth of a second instead of stopping it: the
-    patents rows jumped about 700px every frame. Nothing may loop, and the rows stay put."""
+    """2026-12-28: with Reduce Motion on, Fast Pitch ran every looping animation at a hundredth of a second instead of stopping it: rows
+    of cards jumped about 700px every frame. Nothing may loop."""
     page.emulate_media(reduced_motion='reduce')
-    for where in ('patents', 'ai', 'lock'):
+    for where in ('reviews', 'ai', 'lock'):
         pitch(page, where, 3000)
-        bad = page.evaluate("""async () => { const x = () => { const r = document.querySelector('.page.on .prow'); return r ? r.getBoundingClientRect().left : 0; }, seen = new Set();
-          for (let i = 0; i < 20; i++) { seen.add(Math.round(x())); await new Promise(r => requestAnimationFrame(r)); }
-          if (seen.size > 1) return 'the patents rows jump between ' + [...seen].join(', ');
+        bad = page.evaluate("""() => {
           const l = document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations === Infinity && a.playState === 'running' && a.effect.target && a.effect.target.closest('.page.on')); return l.length ? l.length + ' animations still loop: ' + [...new Set(l.map(a => a.animationName || a.id))].join(', ') : ''; }""")
         if bad: return f'{where}: {bad}'
     return None
@@ -209,9 +207,10 @@ def pitch_section_jump_always_lands(page):
 @guard('ipad ipad-portrait iphone')
 def about_nrg_tile_opens_the_nrg_page(page):
     """2026-12-16: Fast Pitch > About's NRG tile ("Backed by NRG") did nothing when tapped: it had no link and ignored taps, so the
-    NRG page could only be found in the menu. Every About tile must take taps and go somewhere, and the NRG tile must open NRG."""
+    NRG page could only be found in the menu. Every About tile must take taps and go somewhere (but the patents one, Ethan 2026-12-30:
+    about_arrows_only_on_tiles_that_open), and the NRG tile must open NRG."""
     pitch(page, 'about', 3500)
-    bad = page.evaluate("""() => [...document.querySelectorAll('#p-about .ab')].filter(t => { const r = t.getBoundingClientRect();
+    bad = page.evaluate("""() => [...document.querySelectorAll('#p-about .ab:not([data-still])')].filter(t => { const r = t.getBoundingClientRect();
       const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !t.dataset.go || !(e && t.contains(e)); })
       .map(t => (t.textContent || '').trim().slice(0, 30) || t.className)""")
     if bad: return 'About tiles that do nothing when tapped: ' + ', '.join(bad)
@@ -2369,7 +2368,7 @@ def pitch_packages_light_rows_have_room_for_the_words(page):
 
 @guard('ipad')
 def pitch_all_products_button_is_whole_on_the_13_inch_ipad(page):
-    """2026-12-30: on the 13-inch iPad the pages that keep their 4:3 stage (Packages, Patents and 25 more) end 28 pt above the screen's edge, and the
+    """2026-12-30: on the 13-inch iPad the pages that keep their 4:3 stage (Packages and 25 more) end 28 pt above the screen's edge, and the
     stage's edge cut the bottom off the All Products button, whose row is lowered onto the side bar's menu button line."""
     for w, h in ((1366, 1024), (1376, 1032)):
         page.set_viewport_size({'width': w, 'height': h}); page.goto('about:blank'); pitch(page, 'packages', 4000)
@@ -4149,24 +4148,15 @@ def awards_list_fades_out_above_all_products(page):
 
 
 @guard('ipad iphone')
-def reviews_and_patents_rows_fade_at_the_edge(page):
+def reviews_row_fades_at_the_edge(page):
     """2026-12-17 design sweep: Fast Pitch's Reviews card row ended in a hard cut at the screen's right edge (the last card's words cut
-    mid-word, "B…", "P…") and the Patents card rows were hard-cut at both edges (worst on iPhone). Both now fade softly where more cards
-    continue: Reviews only at an end with more to scroll (--rvL/--rvR), Patents (#prows) on both sides (pitch/index.html)."""
+    mid-word, "B…", "P…"). It fades softly only at an end with more to scroll (--rvL/--rvR, pitch/index.html)."""
     pitch(page, 'reviews', 3000)
-    r = page.evaluate("""() => { const t = document.getElementById('rtrack'); if (!t || !t.offsetWidth) return 'no Reviews row';
+    return page.evaluate("""() => { const t = document.getElementById('rtrack'); if (!t || !t.offsetWidth) return 'no Reviews row';
       const cs = getComputedStyle(t), m = cs.webkitMaskImage || cs.maskImage || 'none';
       if (m === 'none') return 'the Reviews row has no edge fade: the last card is hard-cut at the screen edge';
       if (t.scrollWidth - t.clientWidth > 4 && !(parseFloat(t.style.getPropertyValue('--rvR')) > 0)) return 'the Reviews row does not fade on the right while more cards continue';
       if (t.scrollLeft < 2 && parseFloat(t.style.getPropertyValue('--rvL')) > 0) return 'the Reviews row fades its first card before it is scrolled';
-      return null; }""")
-    if r: return r
-    pitch(page, 'patents', 3000)
-    return page.evaluate("""() => { const p = document.getElementById('prows'), s = document.getElementById('p-patents'); if (!p || !s) return 'no Patents rows';
-      const cs = getComputedStyle(p), m = cs.webkitMaskImage || cs.maskImage || 'none';
-      if (m === 'none') return 'the Patents rows have no edge fade: cards are hard-cut at both screen edges';
-      const a = p.getBoundingClientRect(), b = s.getBoundingClientRect();
-      if (Math.abs(a.left - b.left) > 2 || Math.abs(a.right - b.right) > 2 || a.height < 100) return 'the Patents fade box (#prows) does not span the page, so the fade misses the screen edges';
       return null; }""")
 
 
@@ -5158,13 +5148,26 @@ def side_bar_line_under_dashboard_never_blinks_off(page):
 DIED = re.compile(r'^(\w+\.\w+: )?((Page|Target) crashed|Navigation failed because page crashed!)$')
 
 
-@guard('ipad')
-def pitch_patents_end_above_the_footer(page):
-    """Fast Pitch Patents, sideways: the last row of cards ran under All Products and the wordmark (nightly design sweep 2026-12-24)"""
-    page.goto(sweep.BASE + 'pitch/index.html?art#go=patents', timeout=60000); page.wait_for_timeout(4500)
-    return page.evaluate(r"""() => { const p = [...document.querySelectorAll('#p-patents .prow')], f = document.querySelector('#prodBtn').getBoundingClientRect();
-      if (p.length !== 4 || !f.height) return 'patent rows or All Products missing';
-      const b = p[3].getBoundingClientRect().bottom; return b > f.top - 4 ? 'the last row ends ' + (b - f.top).toFixed(1) + 'px into the footer row' : null; }""")
+@guard('ipad ipad-portrait iphone')
+def about_arrows_only_on_tiles_that_open(page):
+    """2026-12-30 (Ethan: "Remove the patents page... keep that tile in about. I just don't want it to be clickable. I also want the clickable tiles to have that
+    little arrow in the top right corner"): in Light the arrow was white on white, and Yard Sign had none on iPhones and upright iPads. Every About tile that
+    opens a page shows an arrow you can see at its top right, in Dark and Light; the patents tile stays, has none and does nothing; old links open About."""
+    if '#p-patents' in Path(sweep.ROOT, 'pitch/index.html').read_text() or 'pitch:patents' in Path(sweep.ROOT, 'connect/search.json').read_text(): return 'the Patents page is still in the app'
+    J = r"""() => { const L = c => { const q = c.map(v => { v /= 255; return v <= .04 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * q[0] + .7152 * q[1] + .0722 * q[2]; }, P = s => { const m = (s.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number); return m.length < 4 ? [...m, 1] : m; };
+      const out = [], T = [...document.querySelectorAll('#p-about .ab')]; if (T.length !== 9) return [T.length + ' tiles in About'];
+      for (const e of T) { const a = e.querySelector('.arr'), n = e.textContent.trim().slice(0, 24), r = e.getBoundingClientRect(); if (!e.dataset.go) { if (a || getComputedStyle(e).cursor === 'pointer') out.push(n + ' looks like a button'); continue; }
+        if (!a || !a.offsetWidth || +getComputedStyle(a).opacity < 1) { out.push(n + ' has no arrow'); continue; } const q = a.getBoundingClientRect(); if (r.right - q.right > 24 || q.top - r.top > 24 || q.right > r.right) out.push(n + ': the arrow is not at the top right');
+        if (!e.querySelector(':scope > img')) { const s = P(getComputedStyle(a.querySelector('svg')).stroke), b = P(getComputedStyle(a).backgroundColor), t = P(getComputedStyle(e).backgroundColor), m = [0, 1, 2].map(i => b[i] * b[3] + t[i] * (1 - b[3])), x = L(s), y = L(m); if ((Math.max(x, y) + .05) / (Math.min(x, y) + .05) < 4.5) out.push(n + ': the arrow can hardly be seen'); } }
+      const s = T.filter(e => !e.dataset.go); if (s.length !== 1 || !/patents/.test(s[0].textContent)) out.push(s.length + ' tiles open nothing'); return out; }"""
+    for look in ('dark', 'light'):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art'); page.evaluate("v => localStorage.setItem('shpc_theme', v)", look)
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=patents', timeout=60000); page.wait_for_timeout(3500)
+        if not page.evaluate("() => !!document.querySelector('#p-about.on')"): return look + ': an old Patents link does not open About'
+        bad = page.evaluate(J)
+        if bad: return look + ': ' + '; '.join(bad)
+        page.evaluate("() => [...document.querySelectorAll('#p-about .ab')].find(e => /patents/.test(e.textContent)).click()"); page.wait_for_timeout(700)
+        if not page.evaluate("() => !!document.querySelector('#p-about.on')"): return look + ': the patents tile opens something'
 
 
 @guard('iphone-landscape')
@@ -7072,6 +7075,96 @@ def the_door_sensor_stands_upright_across_the_gap_and_the_light_bars_shine(page)
         if abs(c['x']) > .003: return f'the light under the {k} is off centre'
         if k != 'therm' and not c['on']: return f'the light under the {k} is off'
     return None
+
+
+@guard('ipad iphone')
+def staff_can_change_everything_about_an_announcement_and_an_event(page):
+    """Ethan, Dec 30 2026: announcements and calendar items are kept up to date in the app, by staff, with no developer. After posting, only an
+    announcement's words could change; editing a built-in one took its dates off the calendar; an announcement's own date turned into a plain
+    event when edited; and an admin fixing an event of someone else's organization shared it with everyone."""
+    page.goto(sweep.BASE + 'recruit/proto.json'); page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('shpc_pushask', '1'); localStorage.setItem('shpc_a2hs', '1'); }")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4000)
+    page.evaluate("() => { localStorage.setItem('shpc_betaok', SHPData.me().id); document.querySelectorAll('.pz-sh.on').forEach(e => e.remove()); }")
+    px = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+    top = "[...document.querySelectorAll('.pz-sh.on')].pop()"
+    def form(set_js):
+        page.wait_for_timeout(900)
+        r = page.evaluate("() => { const s = %s; if (!s) return 'no form opened'; const f = s.querySelector('form'), q = x => s.querySelector(x), put = (n, v) => { const i = f.elements[n]; i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); }; const r = (() => { %s })(); if (r) return r; f.requestSubmit(); }" % (top, set_js))
+        page.wait_for_timeout(1500)
+        return r or page.evaluate("() => { const s = %s; return s ? 'the form did not save: ' + ((s.querySelector('.pz-err.on') || {}).textContent || '') : null; }" % top)
+    state = "async () => { const c = await SHPData.calendar(), a = await SHPData.announcements(); return { ev: c.events.map(e => [e.t, e.k, e.s, e.e, e.divs.join(), e.org || '', e.ann != null]), an: a.map(x => [x.title, x.body, x.aud + ':' + (x.div || ''), x.files.map(f => f.n).join()]) }; }"
+    ann = "async t => { const a = (await SHPData.announcements()).filter(x => x.title === t)[0]; shpcAnnEdit(a); }"
+    page.evaluate("() => { localStorage.setItem('shpd_ann2', '[]'); localStorage.setItem('shpd_cal', '[]'); }")
+    page.evaluate("async u => { const r = await SHPData.post({ title: 'Kickoff', body: 'Old words', aud: 'all', files: [{ n: 'old.png', u: u, ty: 'image/png', sz: 1 }] }); await SHPData.calAdd({ t: 'Kickoff', k: 'post', s: '2027-02-03', e: '2027-02-03', ann: r.id }); }", px)
+    # new words, date and audience, the picture gone
+    page.evaluate(ann, 'Kickoff')
+    m = form("if (f.elements.when.disabled || !/Feb 3/.test(f.elements.when.value)) return 'the date is not in the form (' + f.elements.when.value + ')'; if (!q('.pz-fi img')) return 'its picture is not in the form'; put('title', 'Big kickoff'); put('body', 'New words'); put('when', '2/10/2027 to 2/12/2027'); q('[data-aud=\"div:puma\"]').click(); q('[data-rm]').click();")
+    if m: return m
+    s = page.evaluate(state)
+    if s['an'] != [['Big kickoff', 'New words', 'division:puma', '']]: return 'the announcement did not take the edit: %r' % s['an']
+    if s['ev'] != [['Big kickoff', 'post', '2027-02-10', '2027-02-12', 'puma', '', True]]: return 'its date on the calendar did not follow: %r' % s['ev']
+    # clear the date; nothing else moves
+    page.evaluate(ann, 'Big kickoff'); m = form("put('when', '');")
+    if m: return m
+    s = page.evaluate(state)
+    if s['ev'] or s['an'][0][2] != 'division:puma': return 'clearing the date left %r' % s
+    # deleting one takes its date along; Undo brings both back
+    page.evaluate(ann, 'Big kickoff'); m = form("put('when', '3/1/2027');")
+    if m: return m
+    page.evaluate("async () => { const a = (await SHPData.announcements())[0]; await SHPData.removeAnn(a); }")
+    s = page.evaluate(state)
+    if s['ev'] or s['an']: return 'a deleted announcement left %r' % s
+    page.evaluate("async () => { const a = (await SHPData.annTrash())[0]; await SHPData.restoreAnn(a.id); }")
+    s = page.evaluate(state)
+    if len(s['ev']) != 1 or len(s['an']) != 1: return 'restoring it brought back %r' % s
+    # a built-in one with four weeks keeps them all
+    page.evaluate("() => { localStorage.setItem('shpd_ann2', '[]'); localStorage.setItem('shpd_cal', '[]'); }")
+    page.evaluate("() => { __annOpen('race3'); }"); page.wait_for_timeout(900)
+    page.evaluate("() => { const b = [...document.querySelectorAll('.story button')].find(x => /^edit/i.test((x.getAttribute('aria-label') || x.textContent).trim())); b.click(); }")
+    m = form("if (!f.elements.when.hidden) return 'a race with four dates shows one date box'; put('body', 'Race three');")
+    if m: return m
+    s = page.evaluate(state)
+    if len(s['ev']) != 4 or not all(e[1] == 'race' and e[6] for e in s['ev']) or len(s['an']) != 1 or not s['an'][0][3]: return 'editing a built-in race left %r' % s
+    # an announcement's own date stays a Posts date when edited in Calendar, and someone else's organization event stays theirs
+    page.evaluate("() => { localStorage.setItem('shpd_cal', JSON.stringify([{ id: 'c1', author: 'x', title: 'Theirs', kind: 'event', s: '2027-02-03', e: '2027-02-03', divs: [], org: 'someone' }, { id: 'c2', author: 'x', title: 'Mine', kind: 'post', s: '2027-02-04', e: '2027-02-04', divs: [] }])); }")
+    for i, t in ((0, 'Theirs 2'), (1, 'Mine 2')):
+        page.evaluate("async i => { const e = (await SHPData.calendar()).events[i]; shpcCalAdd(e.s, { id: e.id, key: 'x:' + e.id, t: e.t, k: e.k, s: e.s, e: e.e, divs: e.divs, org: e.org, aud: e.audName, ed: e.ed }); }", i)
+        m = form("put('t', '%s');" % t)
+        if m: return m
+    s = page.evaluate(state)
+    if [e[:6] for e in s['ev']] != [['Theirs 2', 'event', '2027-02-03', '2027-02-03', '', 'someone'], ['Mine 2', 'post', '2027-02-04', '2027-02-04', '', '']]: return 'editing in Calendar gave %r' % s['ev']
+    return None
+
+
+@guard('ipad')
+def the_two_editor_switches_open_only_their_own_tool(page):
+    """Dec 30 2026: a corporate employee with Manage all announcements or Manage the whole calendar edits that one for everyone, and is a rep
+    everywhere else. Off (every rank to start), a rep has neither."""
+    page.goto(sweep.BASE + 'recruit/proto.json'); page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('shpc_pushask', '1'); localStorage.setItem('shpc_a2hs', '1'); }")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4000)
+    look = "() => ({ ann: SHPData.annAll(), cal: SHPData.calAll(), post: SHPData.canPost(), all: SHPData.audiences().some(a => a.k === 'all'), plus: document.documentElement.classList.contains('shp-caled'), tile: !!window.shpcNewAnn, admin: SHPData.me().access.caps.perms || SHPData.me().access.caps.usage })"
+    for on, want in (([], (0, 0, 0, 0, 0, 0, 0)), (['annall'], (1, 0, 1, 1, 0, 1, 0)), (['calall'], (0, 1, 0, 0, 1, 0, 0))):
+        page.evaluate("async on => { SHPData.viewAs('owner'); for (const k of ['annall', 'calall']) await SHPData.setPerm(k, 'role:rep', on.includes(k) ? true : null); SHPData.viewAs('rep'); }", on)
+        page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3500)
+        g = page.evaluate(look)
+        if tuple(int(bool(g[k])) for k in ('ann', 'cal', 'post', 'all', 'plus', 'tile', 'admin')) != want: return 'a rep with %s on gets %r' % (on or 'neither', g)
+    page.evaluate("async () => { SHPData.viewAs('owner'); for (const k of ['annall', 'calall']) await SHPData.setPerm(k, 'role:rep', null); }")
+    return None
+
+
+@guard('ipad iphone')
+def the_clear_button_never_sits_over_a_form_title(page):
+    """2026-12-30: in a long form (Edit announcement) the title box's small clear x stayed on screen after its box scrolled away, on top of
+    the form's own close button. It must show beside its box and go when the box scrolls out."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("() => { localStorage.setItem('shpc_betaok', SHPData.me().id); document.querySelectorAll('.pz-sh').forEach(e => e.remove()); }")
+    page.evaluate("async () => { await SHPData.post({ title: 'Guard', body: 'Words', aud: 'all' }); shpcAnnEdit((await SHPData.announcements())[0]); }"); page.wait_for_timeout(1000)
+    page.evaluate("() => { const s = [...document.querySelectorAll('.pz-sh.on')].pop(); window._bd = s.querySelector('.bd'); _bd.style.maxHeight = '320px'; s.querySelector('input').focus(); }"); page.wait_for_timeout(500)
+    on = "() => !!document.querySelector('.shpx.on')"
+    if not page.evaluate(on): return 'the clear button does not show beside the title box'
+    page.evaluate("() => { _bd.scrollTop = 9999; }"); page.wait_for_timeout(500)
+    if page.evaluate("() => _bd.scrollTop") < 100: return 'the form jumps back up when you scroll the box you are typing in out of sight'
+    return 'the clear button stays over the form after its box scrolled away' if page.evaluate(on) else None
 
 
 def main():

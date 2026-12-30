@@ -125,7 +125,9 @@ templates also carry `resend`, `reset`, `newPassword`, `checkPw`, `setEmail`, `s
 - `aud = 'all'` is a company-wide post: the page shows it from "Smart Home Pros", never the author's name.
 - `files` is a JSON array of `{ n: name, u: url, ty: mime type, sz: bytes }`.
 
-**`annEdit(id, { title, body, urgent })` → updated row.** Admins and owners only.
+**`annEdit(id, patch)` → updated row.** `patch` has any of `title`, `body`, `urgent`, `aud`, `division`, `files` (same rules as
+`post`; a field left out stays as it is). Only people with `annall` (Manage all announcements: admins and owners to start). That switch
+also lets someone post to everyone or any division, and read, delete and restore every announcement.
 
 **`annDel(id)`.** The author, or an admin or owner.
 
@@ -150,6 +152,13 @@ The season's built-in events live in the page (`connect/cal-base.json`). Rows he
 - Admins and owners anything. A leader (manager to partner) with Calendar > Add to calendar (`caladd`) on only
   `org` = themselves, `divs = []`, no `hides` ("My organization").
 - Rows carry `author` and `org` back (the page shows "<first name>'s organization" and lets the author edit their own).
+
+**`calEdit(id, patch)` → updated row.** `patch` has any of `title, kind, s, e, st, et, divs, org, ann`. The row keeps its id and author.
+People with `calall` (Manage the whole calendar: admins and owners to start) any row; a leader only the `org` rows they added, and
+`org` stays themselves. `calall` also gives what this section says admins and owners may do with events.
+
+**`ann`** (a column on `cal_events`, id or null): the announcement this date came with. `calPost` may set it, `cals()` returns it. The page
+uses it to change, delete and restore an announcement together with its dates.
 
 **`calDel(id)`.** Admins and owners any row; a leader the `org` rows they added. Reject with a sentence otherwise.
 
@@ -412,7 +421,7 @@ Without `whereSet` the page sends nothing. In Pulse, the rep's office or market 
 
 What each role and each division sees, switched by owners in the app so nobody needs a code change. One row per switch an
 owner moved off its default: `feature` (a key from `FEATS` in shp-data.js: the app keys `home pitch recruit pulse book`, the Feedback keys `fb` (the form) `comments` (page comments) `editmode` (Send to Claude; off for every rank and the Admins column to start), the Tool
-keys `cal calls forum doors rec`, `ann` (announcements), feature keys inside them (`fp3d` 3D Home, `fppv` PreView, `fpbe` Bird's-eye
+keys `cal calls forum doors rec`, `ann` (announcements), `annall` / `calall` (manage every announcement / the whole calendar; off for every rank, on for admins), feature keys inside them (`fp3d` 3D Home, `fppv` PreView, `fpbe` Bird's-eye
 view, `fpsoc` / `frsoc` each app's Shareable content, `frsoon` Fast Recruit's coming-soon sections, `caladd` Add to calendar, `annpost`
 post announcements, `fmpost` post and comment, `fmdel` delete other people's posts and comments, `rcalc`; the old `fpx` still counts for
 `fppv` and `fpbe` until they have their own rows), and page keys `fp_<page>` / `fr_<section>`, at most 24 characters), `scope`
@@ -490,7 +499,7 @@ row stays, so it stays removed).
   restores it (clears it; for `cc` also `hidden` false). Same permission rules as above. Resolve with the id; reject with a plain message when not allowed.
 - Built-in announcements and dates (in the page's own files) are still removed with `cal_events` hides rows (`annr:<id>`, `b:<date>:<title>`);
   their `created_at` is when they went, and restoring one deletes the hides row (`calDel`). A hides row with title `~edit` is an edit's
-  stand-in, not a deletion. An edited calendar event still replaces the old one outright (`calDel`).
+  stand-in, not a deletion. An edited calendar event is changed in place (`calEdit`).
 
 ## 15. Private files (signed-in people only)
 

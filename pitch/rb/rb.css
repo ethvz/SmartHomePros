@@ -844,12 +844,13 @@ html:is(.lt,.ltph):not(.ltdk) #stage #bar:not(.home) #barRight.pnav .bbtn.on,htm
 
 /* ---------- light look, the rest of Fast Pitch (Ethan 2026-12-30: "The light mode looks amazing"). Colours only: nothing here moves or resizes.
    Sections that are one full photo keep their white words (html.ltph, specsDark in index.html); Specs is always dark. ---------- */
-html.lt #stage#stage :is(#p-awards,#p-buyouts,#p-comparisons,#p-gives,#p-map,#p-moves,#p-packages,#p-about,#p-compat,#p-patents,#p-pricing,#p-protection,#p-reviews,#p-social,#p-videos,#p-history,#p-ai,#p-whatsnew):not(.ltkd,.ltkd *){background-color:var(--lp)!important;color:var(--li)}
-html.lt #stage#stage :is(#p-awards,#p-buyouts,#p-comparisons,#p-gives,#p-moves,#p-packages,#p-compat,#p-patents,#p-pricing,#p-protection,#p-social,#p-history,#p-ai) :is(h1,h2,h3,h4,b,strong,.v,.v span,.lbl,.kbf-i,.st,.mo):not(.ltkd,.ltkd *){color:var(--li)!important;text-shadow:none!important}
-html.lt #stage#stage :is(#p-awards,#p-buyouts,#p-comparisons,#p-gives,#p-moves,#p-packages,#p-compat,#p-patents,#p-pricing,#p-protection,#p-reviews,#p-social,#p-history) :is(p,small,.yr,.dt,.fine,.lab,.no,.sc:empty~.no,.k,.s,.qc,.d,.pk-fine,.in,.cpb-p,.cmp-nt,th):not(.ltkd,.ltkd *){color:var(--lq)!important;text-shadow:none!important}
+html.lt #stage#stage :is(#p-awards,#p-buyouts,#p-comparisons,#p-gives,#p-map,#p-moves,#p-packages,#p-about,#p-compat,#p-pricing,#p-protection,#p-reviews,#p-social,#p-videos,#p-history,#p-ai,#p-whatsnew):not(.ltkd,.ltkd *){background-color:var(--lp)!important;color:var(--li)}
+html.lt #stage#stage :is(#p-awards,#p-buyouts,#p-comparisons,#p-gives,#p-moves,#p-packages,#p-compat,#p-pricing,#p-protection,#p-social,#p-history,#p-ai) :is(h1,h2,h3,h4,b,strong,.v,.v span,.lbl,.kbf-i,.st,.mo):not(.ltkd,.ltkd *){color:var(--li)!important;text-shadow:none!important}
+html.lt #stage#stage :is(#p-awards,#p-buyouts,#p-comparisons,#p-gives,#p-moves,#p-packages,#p-compat,#p-pricing,#p-protection,#p-reviews,#p-social,#p-history) :is(p,small,.yr,.dt,.fine,.lab,.no,.sc:empty~.no,.k,.s,.qc,.d,.pk-fine,.in,.cpb-p,.cmp-nt,th):not(.ltkd,.ltkd *){color:var(--lq)!important;text-shadow:none!important}
 html.lt:not(.ltph,.ltdk) #stage#stage :is(#pTitle,.ptitle,#pEb,.pEb):not(.ltkd,.ltkd *){color:var(--lg)!important;text-shadow:none!important}
+html.lt #stage#stage #p-about .ab:not(:has(>img)) .arr{background:rgba(0,0,0,.06)} html.lt #stage#stage #p-about .ab:not(:has(>img)) .arr svg{stroke:var(--li)}   /* (white on white: nobody could see it) */
 /* tiles: white on the grey page */
-html.lt #stage#stage :is(#p-awards .aw-c,#p-awards .aw-row,#p-moves .mcard,#p-patents .pc,#p-pricing .kit,#p-protection .ptab,#p-reviews .rc,#p-about .ab:not(:has(img.cv,.sc)),#p-history .fnote):not(.ltkd,.ltkd *){background:var(--lw)!important;box-shadow:none!important}
+html.lt #stage#stage :is(#p-awards .aw-c,#p-awards .aw-row,#p-moves .mcard,#p-pricing .kit,#p-protection .ptab,#p-reviews .rc,#p-about .ab:not(:has(img.cv,.sc)),#p-history .fnote):not(.ltkd,.ltkd *){background:var(--lw)!important;box-shadow:none!important}
 html.lt #stage#stage :is(#p-gives .gvb-g section,#p-gives .gvb-g>*>section,#p-compat .cmp-b,#p-compat .cpt>div,#p-compat .cut):not(.ltkd,.ltkd *){background:var(--lw)!important;box-shadow:none!important}
 html.lt #stage#stage :is(#p-awards .go,#p-moves .price,#p-buyouts .n):not(.ltkd,.ltkd *){background:var(--lb)!important;color:var(--li)!important}
 html.lt #stage#stage #p-awards .aw-b i:not(.ltkd,.ltkd *){background:rgba(18,18,20,.2)!important}

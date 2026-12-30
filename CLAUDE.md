@@ -286,6 +286,12 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Without a server (tests, `?art`) Contacts shows the placeholder list `connect/contacts-sample.json` and SHPPrivate reads the git-ignored folder `private/`;
   the artifact build takes the real copies from `.git/shp-artifact-contacts.json` and `.git/shp-private/` on Ethan's Mac (`tools/artifact-sync.sh`).
   Never commit real numbers, emails, pay pages or names. Guard `contacts_and_pay_scale_pages_come_from_the_account`.
+- Content staff keep up in the app (Ethan 2026-12-30: corporate employees without Claude must be able to change it all themselves):
+  announcements, the calendar and corporate contacts are added, edited and removed in the app, never in code. Three switches in Admin >
+  Permissions, admins and owners to start, any one person through Admin > People: `annall`, `calall` (`D.annAll()` / `D.calAll()`; server
+  `supabase/content-editors.sql`) and `ccedit`. `newAnn(ed)` in shp-poc.js edits everything about an announcement; its dates are `cal_events`
+  rows linked by `ann` and go and come back with it. Editing a built-in one (in index.html) saves a posted copy with its dates.
+  Guards `staff_can_change_everything_*`, `the_two_editor_switches_*`.
 - Recently deleted (Ethan 2026-12-16): removing a corporate team, a calendar event or an announcement sets `deleted_at` (rpc `shp_trash`,
   `supabase/recently-deleted.sql`; `SHPData.trash` / `ccTrash` / `annTrash`); it shows for 30 days in that Tool's Recently deleted (Contacts > Edit's
   last row, the open Calendar's bin pill `shpcCalTrash`, Notifications > Announcements' grid section after Archive) with Restore, then pg_cron
