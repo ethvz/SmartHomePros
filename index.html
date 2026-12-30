@@ -2310,6 +2310,9 @@ html.shp-ft.shp-strip.shp-strip { --sar: var(--st-in); --ftr: 12px; }
 html.shp-ft.shp-strip.shp-strip:not(.shp-embed):not(.shp-peek) .hfoot { left: auto; right: var(--st-r); bottom: var(--st-b); width: var(--st-w); max-width: none; height: auto; max-height: calc(100% - var(--st-t) - var(--st-b)); padding: 4px; border-radius: 32px; transform-origin: 100% 60%;
   grid-auto-flow: row; grid-auto-rows: 54px; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 html.shp-ft.shp-strip.shp-strip .hfoot button { flex-direction: column; gap: 4px; height: 54px; border-radius: 28px; font-size: 11px; letter-spacing: -.03em; } html.shp-ft.shp-strip.shp-strip .hfoot button svg { width: 23px; height: 23px; }
+/* the main menu is icons only there, a circle behind the one you are on (Ethan 2026-12-30: the Facebook layout on the Duo); the names stay for VoiceOver */
+html.shp-ft.shp-strip.shp-strip:not(.shp-embed):not(.shp-peek) .hfoot { width: 56px; right: calc(var(--st-r) + 4px); border-radius: 28px; grid-auto-rows: 48px; gap: 4px; }
+html.shp-ft.shp-strip.shp-strip .hfoot button { height: 48px; border-radius: 50%; font-size: 0; gap: 0; } html.shp-ft.shp-strip.shp-strip .hfoot button svg { width: 25px; height: 25px; }
 /* open and upright: the header row level with iOS's clock, ending left of it (--duo-ht / --duo-hr, nav/shpnav.js) */
 html.shpn-home.shp-duo-in.shpn-hasrail.shpn-hasrail:not(.shpn-railon):not(.shp-embed) :is(.hero, .more) { padding-left: calc(var(--sal) + var(--pad)); }
 html.shpn-home.shp-duo-in.shpn-hasrail.shpn-float:not(.shpn-railon) .hero .brand { padding-left: 78px !important; } html.shpn-home.shp-duo-in.shpn-hasrail.shpn-float:not(.shpn-railon):not(.shpn-noback) .hero .brand { padding-left: 128px !important; }

@@ -9191,7 +9191,7 @@ html.shp-strip #duoStrip.tool{bottom:calc(var(--st-b) + var(--st-w) + 8px);max-h
 html.shp-strip #duoTool.on{display:flex;align-items:center;justify-content:center;position:fixed;z-index:30;right:var(--st-r);bottom:var(--st-b);width:var(--st-w);height:var(--st-w);border:0;padding:0;border-radius:50%;background:#1c1c1e;color:#fff;-webkit-tap-highlight-color:transparent;--shp-hover:shade}
 #duoTool svg{width:24px;height:24px} #duoTool:active,#duoStrip button:active{scale:.94}
 body.menu :is(#duoStrip,#duoTool){opacity:0!important;pointer-events:none!important}
-html.shpn-day #duoStrip{--dsb:#fff} html.shpn-day #duoStrip:not(.scrub),html.shpn-day.shp-strip #duoTool.on{background:#fff;box-shadow:0 8px 26px rgba(16,24,32,.18)} html.shpn-day #duoStrip button{color:#5B5B63} html.shpn-day #duoStrip button.on{background:rgba(0,150,108,.13);color:#00704F} html.shpn-day #duoTool{color:#121214}
+html.shpn-day #duoStrip{--dsb:#fff} html.shpn-day #duoStrip:not(.scrub),html.shpn-day.shp-strip #duoTool.on{background:#fff;box-shadow:0 8px 26px rgba(16,24,32,.18)} html.shpn-day #duoStrip button{color:#5B5B63} html.shpn-day #duoStrip button.on{background:rgba(0,150,108,.13);color:#00704F} html.shpn-day.shp-strip #duoTool.on{color:#121214}
 html.shp-strip #stage #bar #barRight.pnav,html.shp-strip #stage #bar #barRight.pnav *,html.shp-strip #stage #bar #fpTools,html.shp-strip #stage #bar #fpTools *{visibility:hidden!important;pointer-events:none!important}
 html.shp-strip #stage #bar #barRight.pnav{opacity:0!important}
 html.shp-strip #stage #bar #pnBack{display:none!important}
@@ -9263,6 +9263,9 @@ html.shp-strip.shp-duo-in #stage:not(#_a):not(#_b):not(#_c) .ocm-phone:not(.port
       if(!cut) put(e,pic||c.position==='absolute'&&!e.children.length?'dxe':'dxb');
       for(let p=e.parentElement;p&&p!==pg;p=p.parentElement){ const s=getComputedStyle(p), q=p.getBoundingClientRect(), only=pic&&p===e.parentElement&&!p.matches('.lpage,.otab')&&[...p.children].every(x=>/^(IMG|VIDEO|I)$/.test(x.tagName));
         if(only&&at(q)) put(p,'dxe'); else if((s.overflowX!=='visible'||s.overflowY!=='visible')&&q.right>R-30&&q.right<R+130) /auto|scroll/.test(s.overflowY)?put(p,'dxs',s.paddingRight):put(p,'dxc'); } });
+    /* rows that scroll sideways run on too (Ethan 2026-12-30, the Facebook layout); their last tile still stops before the strip */
+    pg.querySelectorAll('div,ul').forEach(e=>{ if(e.scrollWidth<e.clientWidth+8||e.offsetHeight<60||e.closest('.hgl,.gal')) return; const s=getComputedStyle(e), r=e.getBoundingClientRect(); if(!/auto|scroll/.test(s.overflowX)||r.right<R-60||r.right>R+4||r.width<S.width*.5) return;
+      put(e,'dxs',s.paddingRight); for(let p=e.parentElement;p&&p!==pg;p=p.parentElement){ const t=getComputedStyle(p); if(t.overflowX!=='visible'||t.overflowY!=='visible') /auto|scroll/.test(t.overflowY)?put(p,'dxs',t.paddingRight):put(p,'dxc'); } });
     todo.forEach(([e,c,w,W,P,L])=>{ if(c!=='dxc'){ if(L!==null){ e.style.setProperty('--dxL',L+'px'); e.classList.add('dxl'); } e.style.setProperty('--dxW',(W+w).toFixed(1)+'px'); e.style.setProperty('--dxX',w.toFixed(1)+'px'); if(P) e.style.setProperty('--dxP',P); } e.classList.add(c); had=true; }); }
   /* its own marks never wake it again */
   let T=[], last=0; const go=()=>{ last=Date.now(); run(); mo.takeRecords(); }, soon=()=>{ if(!ON()&&!had) return; T.forEach(clearTimeout); T=[Math.max(0,200-(Date.now()-last)),450,1100].map(t=>setTimeout(go,t)); };
