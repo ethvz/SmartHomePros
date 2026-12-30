@@ -52,10 +52,10 @@ export default H => {
     s.absarc(cx, cy+e, r, 0, Math.PI, false); s.absarc(cx, cy-e, r, Math.PI, 2*Math.PI, false); return s; };
 
   /* ---- materials */
-  const cover = new THREE.MeshPhysicalMaterial({color:0xbababa, roughness:.7, sheen:.15, sheenRoughness:.85, sheenColor:0xffffff, clearcoat:.08, clearcoatRoughness:.35});
+  const cover = new THREE.MeshPhysicalMaterial({color:0xeceded, roughness:.62, sheen:.15, sheenRoughness:.85, sheenColor:0xffffff, clearcoat:.08, clearcoatRoughness:.35});
   const coverSide = cover.clone(); coverSide.color.set(0xffffff); coverSide.vertexColors = true;          // side band greyer than the face, blending over the roll
-  const housing = new THREE.MeshPhysicalMaterial({color:0xcacac8, roughness:.56, clearcoat:.1, clearcoatRoughness:.5});
-  const groove = new THREE.MeshStandardMaterial({color:0x666666, roughness:.8});
+  const housing = new THREE.MeshPhysicalMaterial({color:0xd9d9d8, roughness:.56, clearcoat:.1, clearcoatRoughness:.5});
+  const groove = new THREE.MeshStandardMaterial({color:0x8e8e8d, roughness:.8});
   const pocketM = housing.clone(); pocketM.side = THREE.DoubleSide;
   const hidden = new THREE.MeshBasicMaterial({visible:false});
 
@@ -72,9 +72,9 @@ export default H => {
   add(g, sweep(P, [[1, 14.2], [1, 15.9]], groove));
   add(g, sweep(P, [[1, 15.9], [.22, 15.9]], groove));
   /* ---- front cover z 15.9 -> 22.9, flush side wall, 3.5 mm soft front roll, flat face */
-  { const cS = new THREE.Color(0x9c9c9a), cF = new THREE.Color(0xbababa), tmp = new THREE.Color();
-    add(g, sweep(P, [[.22, 15.9], [.07, 15.97], [0, 16.15], ...arc(0, 19.4, 3.5, D, 12)], coverSide, null, (xx, yy, z) => { const f = Math.min(1, Math.max(0, (z - 19.4)/3.5)); tmp.copy(cS).lerp(cF, f*f); return [tmp.r, tmp.g, tmp.b]; })); }
-  add(g, cap(P, 3.5, D, cover, true));
+  { const cS = new THREE.Color(0xb3b3b2), cF = new THREE.Color(0xeceded), tmp = new THREE.Color();
+    add(g, sweep(P, [[.22, 15.9], [.07, 15.97], [0, 16.15], ...arc(0, D - 1.5, 1.5, D, 12)], coverSide, null, (xx, yy, z) => { const f = Math.min(1, Math.max(0, (z - D + 1.5)/1.5)); tmp.copy(cS).lerp(cF, f*f); return [tmp.r, tmp.g, tmp.b]; })); }
+  add(g, cap(P, 1.5, D, cover, true));
 
   /* ---- right-side button: pill 6 x 12 cap in a 7 x 13 hole with a 0.35 mm 45-degree chamfered lip, cap 0.3 mm below the wall, 0.25 mm dome */
   { const b = G(); b.rotation.y = Math.PI/2; add(g, b, W/2*k, 0, 7*k);
@@ -90,31 +90,36 @@ export default H => {
     add(b, band(pill(7.0, 13.0), -.35, pill(7.0, 13.0), -1.25, pocketM));                            // pocket wall, 0.9 deep
     const fg = new THREE.ShapeGeometry(pill(7.0, 13.0), 32); fg.scale(k,k,k); add(b, new THREE.Mesh(fg, new THREE.MeshStandardMaterial({color:0x9a9a98, roughness:.7})), 0, 0, -1.25*k);
     const cb = .45, cg = new THREE.ExtrudeGeometry(pill(6, 12), {depth:.1, bevelEnabled:true, bevelThickness:cb, bevelSize:cb, bevelOffset:-cb, bevelSegments:6, curveSegments:32});
-    cg.translate(0, 0, cb - 1.0 - .3); cg.scale(k,k,k); const cm = add(b, new THREE.Mesh(cg, housing)); cm.castShadow = cm.receiveShadow = true; }
+    cg.translate(0, 0, cb - 1.0 - .3); cg.scale(k,k,k); const cm = add(b, new THREE.Mesh(cg, new THREE.MeshPhysicalMaterial({color:0xa3a3a2, roughness:.6}))); cm.castShadow = cm.receiveShadow = true; }
 
   /* ---- lit display: glyphs glowing white through the dead-front face (10 px per mm, 100 mm square) */
   { const N = 1000, cv = document.createElement('canvas'); cv.width = cv.height = 1024; const x = cv.getContext('2d'); x.setTransform(1.024, 0, 0, 1.024, 0, 0);   // 10 logical px per mm on a power-of-two canvas (mipmaps)
     const F = '"Vivint Sans", "Helvetica Neue", Helvetica, Arial, sans-serif', X = mm => N/2 + mm*10, Y = mm => N/2 - mm*10;
     const chev = (cy, up) => { const s = up ? 1 : -1; x.beginPath(); x.moveTo(X(-2.85), Y(cy - 1.4*s)); x.lineTo(X(0), Y(cy + 1.4*s)); x.lineTo(X(2.85), Y(cy - 1.4*s)); x.stroke(); };
     const flake = (cx, cy, r) => { for(let i=0;i<6;i++){ const a = Math.PI/2 + i*Math.PI/3, ca = Math.cos(a), sa = Math.sin(a);
-        x.beginPath(); x.moveTo(X(cx), Y(cy)); x.lineTo(X(cx + ca*r), Y(cy + sa*r)); x.stroke();
-        for(const f of [.66]) for(const sg of [-1, 1]){ const bx = cx + ca*r*f, by = cy + sa*r*f, b = a + sg*.75, L = r*.3;
+        x.beginPath(); x.moveTo(X(cx), Y(cy)); x.lineTo(X(cx + ca*r*.72), Y(cy + sa*r*.72)); x.stroke();
+        for(const f of [.7]) for(const sg of [-1, 1]){ const bx = cx + ca*r*f, by = cy + sa*r*f, b = a + sg*.75, L = r*.36;
           x.beginPath(); x.moveTo(X(bx), Y(by)); x.lineTo(X(bx + Math.cos(b)*L), Y(by + Math.sin(b)*L)); x.stroke(); } } };
+    const own = c => c === '7' || c === '3', digit = (c, px, y0, H) => { const w = H*.72, l = H*.115; x.save(); x.lineCap = 'butt'; x.lineJoin = 'miter'; x.miterLimit = 6; x.lineWidth = l; x.beginPath();      // the display's own 7 and 3
+      if(c === '7'){ x.moveTo(px, y0 + l/2); x.lineTo(px + w - l*.62, y0 + l/2); x.quadraticCurveTo(px + w*.36, y0 + H*.42, px + w*.32, y0 + H); }
+      else { x.moveTo(px + w*.03, y0 + l/2); x.lineTo(px + w*.86, y0 + l/2); x.lineTo(px + w*.33, y0 + H*.47); x.stroke(); x.beginPath(); x.ellipse(px + w/2, y0 + H*.7, w/2 - l/2, H*.3 - l/2, 0, -1.95, Math.PI*1.02); }
+      x.stroke(); x.restore(); };
     const num = (s, cx, cy, capH, wT, wt) => {            // digits sized by cap height and total ink width, tight tracking
       x.font = `${wt} 100px ${F}`; const asc = x.measureText('7').actualBoundingBoxAscent || 70, fs = 100*capH*10/asc; x.font = `${wt} ${fs}px ${F}`;
-      x.textAlign = 'left'; x.textBaseline = 'alphabetic'; const ms = [...s].map(c => x.measureText(c)), iw = ms.map(m => m.actualBoundingBoxLeft + m.actualBoundingBoxRight);
+      x.textAlign = 'left'; x.textBaseline = 'alphabetic'; const ms = [...s].map(c => x.measureText(c)), iw = ms.map((m, i) => own(s[i]) ? capH*7.2 : m.actualBoundingBoxLeft + m.actualBoundingBoxRight);
       const gap = s.length > 1 ? Math.max(capH*1.6, (wT*10 - iw.reduce((a, b) => a+b, 0))/(s.length-1)) : 0, wI = iw.reduce((a, b) => a+b, 0) + gap*(s.length-1); let px = X(cx) - wI/2;
-      [...s].forEach((c, i) => { x.fillText(c, px + ms[i].actualBoundingBoxLeft, Y(cy) + capH*5); px += iw[i] + gap; }); };
+      const H = capH*10, y0 = Y(cy) - H/2;
+      [...s].forEach((c, i) => { if(own(c)) digit(c, px, y0, H); else x.fillText(c, px + ms[i].actualBoundingBoxLeft, Y(cy) + capH*5); px += iw[i] + gap; }); };
     const flame = (cx, cy, h) => { const s2 = h/7.7; x.beginPath(); x.moveTo(X(cx), Y(cy - 3.85*s2));
       x.bezierCurveTo(X(cx - 3.2*s2), Y(cy - 3.6*s2), X(cx - 3*s2), Y(cy + .4*s2), X(cx - .6*s2), Y(cy + 3.85*s2));
       x.bezierCurveTo(X(cx - .5*s2), Y(cy + 1.6*s2), X(cx + .9*s2), Y(cy + 1.4*s2), X(cx + 1.2*s2), Y(cy + 2.2*s2));
       x.bezierCurveTo(X(cx + 3.4*s2), Y(cy - .2*s2), X(cx + 3*s2), Y(cy - 3.6*s2), X(cx), Y(cy - 3.85*s2)); x.stroke(); };
     const ST = {mode:'cool', current:73, setpoint:75, display:true};
     const big = () => { x.strokeStyle = x.fillStyle = '#fff'; x.lineCap = x.lineJoin = 'round';
-      x.lineWidth = 13; chev(46.5, true); chev(-46.5, false); num(String(Math.round(ST.current)), 0, 2.4, 15.6, String(Math.round(ST.current)).length > 1 ? 23.7 : 11, 300); };
+      x.lineWidth = 13; chev(46.5, true); chev(-46.5, false); num(String(Math.round(ST.current)), 0, 2.4, 15.6, String(Math.round(ST.current)).length > 1 ? 23.7 : 11, 400); };
     const small = () => { x.strokeStyle = x.fillStyle = '#fff'; x.lineCap = x.lineJoin = 'round';
       x.lineWidth = 3; if(ST.mode === 'cool') flake(0, 18.3, 3.85); else if(ST.mode === 'heat') flame(0, 18.3, 7.7);
-      if(ST.mode !== 'off') num(String(Math.round(ST.setpoint)), 0, -13.2, 6.0, 9.4, 500); };
+      if(ST.mode !== 'off') num(String(Math.round(ST.setpoint)), 0, -13.2, 6.0, 9.2, 400); };
     const draw = () => { x.clearRect(0, 0, N, N); x.fillStyle = 'rgba(255,255,255,0.004)'; x.fillRect(0, 0, N, N);   // white (near-zero alpha) under everything so edge texels filter to white, not grey
       if(!ST.display){ t && (t.needsUpdate = true); return; }
       const halo = (fn, blur, col) => { x.save(); x.translate(-4000, 0); x.shadowOffsetX = 4096; x.shadowColor = col; x.shadowBlur = blur; fn(); x.restore(); };   // shadow only, glyphs stay thin
@@ -134,29 +139,22 @@ export default H => {
     const draw = () => { x.clearRect(0, 0, 256, 64); x.fillStyle = 'rgba(120,120,120,1)'; x.font = `500 100px ${F}`; const w0 = x.measureText('vivint').width;
       x.font = `500 ${100*232/w0}px ${F}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('vivint', 128, 34); t.needsUpdate = true; };
     draw(); if(document.fonts) document.fonts.load('500 60px "Vivint Sans"').then(draw).catch(() => {});
-    add(g, new THREE.Mesh(new THREE.PlaneGeometry(.0132, .0033), new THREE.MeshStandardMaterial({map:t, transparent:true, opacity:.45, roughness:.7, depthWrite:false,
+    add(g, new THREE.Mesh(new THREE.PlaneGeometry(.0132, .0033), new THREE.MeshStandardMaterial({map:t, transparent:true, opacity:.2, roughness:.7, depthWrite:false,
       polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2})), 0, -36.6*k, (D + .02)*k); }
 
   /* ---- status light: blue glow out of the BOTTOM of the groove only, strongest over the central ~70 mm */
-  { const blue = new THREE.Color(0x2060ff), fall = x => { const a = Math.abs(x); return a < 30 ? 1 : a > 50 ? 0 : (t => 1 - t*t*(3-2*t))((a-30)/20); };
+  { const blue = new THREE.Color(0x6fb0ff), fall = x => { const a = Math.abs(x); return a < 30 ? 1 : a > 50 ? 0 : (t => 1 - t*t*(3-2*t))((a-30)/20); };
     const colFn = (xx, y) => { const f = y < -W/2 + 3 ? fall(xx) : 0; return [1, 1, 1, f]; };          // falloff as per-vertex alpha; the colour lives on the material
     const gm = new THREE.MeshBasicMaterial({color:blue, vertexColors:true, transparent:true, opacity:.95, depthWrite:false, toneMapped:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1});
     const bar = add(g, sweep(P, [[.98, 14.25], [.98, 15.85]], gm, (mx, my) => my > -W/2 + 3, colFn)); bar.castShadow = bar.receiveShadow = false;
     const lip = add(g, sweep(P, [[.3, 14.2], [.95, 14.2]], gm, (mx, my) => my > -W/2 + 3, colFn)); lip.material = gm.clone(); lip.material.opacity = .35; lip.castShadow = lip.receiveShadow = false;
-    // soft fan on the wall below
-    const c = document.createElement('canvas'), CW = 512, CH = 236; c.width = CW; c.height = CH; const x = c.getContext('2d'), id = x.createImageData(CW, CH);
-    const stops = [[0, .45], [.3, .25], [.65, .08], [1, 0]], I = yn => { for(let i=1;i<stops.length;i++) if(yn <= stops[i][0]){ const [a0, v0] = stops[i-1], [a1, v1] = stops[i], t = (yn - a0)/(a1 - a0); return v0 + (v1 - v0)*t*t*(3 - 2*t); } return 0; };
-    for(let py=0;py<CH;py++){ const yn = py/(CH-1), w = .55 + .7*yn, iv = I(yn);                 // soft downcast cone: widens as it falls, fades with distance
-      for(let px=0;px<CW;px++){ const xn = (px/(CW-1))*2 - 1, h = Math.exp(-2.1*(xn/w)**2)*(1 - xn**8), o = (py*CW + px)*4;
-        id.data[o] = id.data[o+1] = id.data[o+2] = 255; id.data[o+3] = Math.round(255*iv*h*(xn*xn < 1 ? 1 : 0)); } }
-    x.putImageData(id, 0, 0);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-    const wash = new THREE.Mesh(new THREE.PlaneGeometry(.13, .06), new THREE.MeshBasicMaterial({color:blue, map:t, transparent:true, depthWrite:false, toneMapped:false}));   // normal blend: tints the wall a saturated blue/orange (additive washes out to white on a light wall)
-    wash.position.set(0, (-W/2 + 2 - 30)*k, .4*k); wash.renderOrder = 2;
+    // the light on the wall below: a cone from the whole bar (measured off the official wall photos)
+    const wash = H.lightCone({ bar:66, w:170, h:58, spread:.5, soft:20, a:.4, near:5, far:24 }); wash.material.color.set(blue);
+    wash.position.set(0, (-W/2 + 1.2 - 29)*k, .4*k);
     bar.onBeforeRender = () => { if(!wash.parent) g.add(wash); };   // a wall effect: attached on the first frame so it stays out of the product's size/framing box
-    var led = { meshes:[bar, lip, wash], material:gm, washMaterial:wash.material, colors:{cool:0x2060ff, heat:0xff6a10},
+    var led = { meshes:[bar, lip, wash], material:gm, washMaterial:wash.material, colors:{cool:0x6fb0ff, heat:0xff9422},
       setColor(hex){ gm.color.set(hex); lip.material.color.set(hex); wash.material.color.set(hex); },
-      setIntensity(v){ gm.opacity = .95*v; lip.material.opacity = .35*v; wash.material.opacity = v; [bar, lip, wash].forEach(o => o.visible = v > 0); } };
+      setIntensity(v){ gm.opacity = .95*v; lip.material.opacity = .35*v; wash.material.opacity = .8*v; [bar, lip, wash].forEach(o => o.visible = v > 0); } };
   }
   /* ---- live state for the interactive demo: g.userData.parts.setState({mode:'cool'|'heat'|'off', setpoint, current, display}) */
   const setState = (o = {}) => { Object.assign(display.state, o); display.redraw();

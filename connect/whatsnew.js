@@ -10,6 +10,7 @@
    since they decide who gets each entry on the lock screen.
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). div (optional): only that division sees it (e.g. 'evolution'; admins and up see all). */
 window.SHP_WN = [
+  { d: '2026-12-29', t: 'The 3D Home looks real', s: 'Every product is remodelled from its real photos, and the whole house has new light, shadows and reflections: oak floors, stone countertops, and a Vivint App phone you can look at up close.', go: 'pitch:3d' },
   { d: '2026-12-28', t: 'Made for your computer', s: 'Open Smart Home Pros on a computer: a side bar with every page, pictures as you point, Command K (Ctrl K) to search everything, right-click menus and Contacts as a list.', go: 'shp:calls' },
   { d: '2026-12-28', t: 'Compatibility, every brand', s: 'Google Home, Philips Hue, Z-Wave, Google Nest, solar, Reliant and myQ join the sensors: what each one does with our system, its limits, and why Alexa ended.', go: 'pitch:compat/google' },
   { d: '2026-12-27', t: 'Every product, then and now', s: 'Fast Pitch > History now scrolls: under the timeline, every generation of our cameras, doorbells and Smart Hub is compared side by side, with footage. The timeline also has six new product milestones.', go: 'pitch:history' },

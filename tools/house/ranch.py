@@ -13,7 +13,7 @@ for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 for m in list(bpy.data.meshes): bpy.data.meshes.remove(m)
 
 # ---------------------------------------------------------------- materials (bake albedo; the page swaps in its own textured ones by name)
-COL = dict(walnut=(.16, .09, .05), felt=(.03, .03, .03), leaf=(.05, .16, .05), pot=(.85, .84, .8), led=(1, .9, .75), paint=(.86, .85, .82), ceil=(.9, .9, .89), siding=(.74, .74, .72), batten=(.12, .13, .14), trim=(.9, .9, .88), black=(.03, .03, .035),
+COL = dict(walnut=(.16, .09, .05), felt=(.03, .03, .03), leaf=(.05, .16, .05), stem=(.12, .24, .08), pot=(.85, .84, .8), led=(1, .9, .75), paint=(.86, .85, .82), ceil=(.9, .9, .89), siding=(.74, .74, .72), batten=(.12, .13, .14), trim=(.9, .9, .88), black=(.03, .03, .035),
   wood=(.45, .32, .21), tile=(.72, .71, .69), tilew=(.85, .85, .84), conc=(.55, .54, .52), drive=(.6, .59, .57), asphalt=(.12, .12, .13),
   grass=(.16, .26, .08), mulch=(.12, .08, .06), roof=(.12, .12, .13), soffit=(.85, .85, .83), cab=(.86, .85, .8), cab2=(.2, .27, .25),
   quartz=(.88, .87, .85), steel=(.55, .55, .55), oak=(.5, .36, .22), linen=(.88, .87, .84), fabric=(.42, .41, .4), rug=(.6, .57, .52),
@@ -79,6 +79,66 @@ def tube(g, p0, p1, r, m, seg=16):
 def quad(g, pts, m):
   g = GR[g]; bm = g.bm; vs = [bm.verts.new(T(*p)) for p in pts]
   f = bm.faces.new(vs); f.material_index = g.mi(m); return f
+
+def sheet(g, rows, m):
+  """a smooth surface over a grid of three-space points (rows of equal length); wind it so its normal faces the room. Its lightmap piece is
+  the grid itself, kept whole (layer 'SH', used by ranch_bake.py): cut up by angle, a pillow showed a jagged seam where the pieces met"""
+  g = GR[g]; bm = g.bm; sh = bm.loops.layers.uv.get('SH') or bm.loops.layers.uv.new('SH'); g.ns = getattr(g, 'ns', 0) + 1; ox = 8. * (1 + g.ns % 60)
+  run = lambda L: [sum(math.dist(q[k], q[k + 1]) for k in range(n)) for q in [L] for n in range(len(L))]
+  mean = lambda Q: [sum(c) / len(c) for c in zip(*[run(q) for q in Q])]
+  U, W = mean([list(c) for c in zip(*rows)]), mean([list(q) for q in rows]); V = [[bm.verts.new(T(*p)) for p in row] for row in rows]; i = g.mi(m)
+  for n_, (a, b) in enumerate(zip(V, V[1:])):
+    for j in range(len(a) - 1):
+      f = bm.faces.new((a[j], a[j + 1], b[j + 1], b[j])); f.material_index = i; f.smooth = True
+      for l, (r_, c_) in zip(f.loops, ((n_, j), (n_, j + 1), (n_ + 1, j + 1), (n_ + 1, j))): l[sh].uv = (ox + U[r_], 1 + W[c_])
+
+def crease(x, z, k):
+  """soft cloth wrinkles, about -1..1: a few long ridges running different ways, bent by each other"""
+  a = x * 7.1 + 1.7 * math.sin(z * 3.3 + k) + k * 1.9; b = z * 8.3 + 1.4 * math.sin(x * 4.1 + k * 2.3); c = (x + z) * 12.7 + 1.1 * math.sin(z * 6.1 - k)
+  return .5 * (1 - 2 * abs(math.sin(a * .5)) ** .7) * math.sin(z * 2.3 + k * 1.3) + .35 * math.sin(b) * math.sin(x * 2.9 + k) + .15 * math.sin(c)
+
+def cloth(x0, x1, z0, z1, y, drop, m, k=1., amp=.009, step=.05, r=.045, wave=.014, out=0):
+  """bedding laid over a box top at height y: wrinkled on top, rolling over the edges and hanging in soft folds. drop = how far it hangs at (x0, x1, z0, z1);
+  a second layer takes the same k (so the same folds) and sits `out` further off"""
+  def ax(a, b, da, db):
+    n = max(2, round((b - a) / step)); A = [a + (b - a) * i / n for i in range(n + 1)]
+    def hang_(d): c = max(2, math.ceil(d / step)); return [d * (i + 1) / c for i in range(c)]
+    return [(a, -d) for d in reversed(hang_(da))] + [(v, 0) for v in A] + [(b, d) for d in hang_(db)]
+  XS, ZS = ax(x0, x1, drop[0], drop[1]), ax(z0, z1, drop[2], drop[3]); rows = []
+  for (x, dx) in XS:
+    row = []
+    for (z, dz) in ZS:
+      l = max(abs(dx), abs(dz)); h = math.hypot(dx, dz)
+      edge = min(1, min(x - x0 + .02, x1 - x + .02, z - z0 + .02, z1 - z + .02) / .12)
+      if l < 1e-6: row.append((x, y + amp * crease(x, z, k) * (.35 + .65 * edge), z)); continue
+      ux, uz = dx / h, dz / h; q = min(l / r, math.pi / 2); o = r * math.sin(q) * .55; dn = r * (1 - math.cos(q)) + max(0, l - r * math.pi / 2)
+      s_ = (z if abs(dx) > abs(dz) else x) * 1.0 + (math.atan2(uz, ux) * .12 if dx and dz else 0)
+      f = min(1, dn / .22); o += wave * f * (1 + math.sin(s_ * 21 + 1.6 * math.sin(s_ * 5.3 + k) + k * 2)) + .006 * f + out * min(1, l / .06)
+      row.append((x + ux * o, y + amp * crease(x, z, k) * .35 * (1 - f) - dn + .006 * f * math.sin(s_ * 9 + k), z + uz * o))
+    rows.append(row)
+  sheet('house', rows, m)
+
+def pillow(cx, y, cz, w, d, h, m='linen', tilt=.0, k=1.):
+  """a stuffed pillow, w along z, d along x, lying at height y; tilt lifts its -x (headboard) edge"""
+  n1, n2 = 12, 16
+  for up in (1, -1):
+    rows = []
+    for i in range(n1 + 1):
+      u = -math.cos(math.pi * i / n1); row = []
+      for j in range(n2 + 1):
+        v = -math.cos(math.pi * j / n2); px = d / 2 * u * (1 - .10 * (1 - v * v) * abs(u) ** 3); pz = w / 2 * v * (1 - .055 * (1 - u * u) * abs(v) ** 3)
+        t = max(0, (1 - abs(u) ** 2.6) * (1 - abs(v) ** 3.2)) ** .55; e = max(abs(u), abs(v))
+        py = up * h / 2 * t * (1 if up > 0 else .8) + (.006 * crease(px * 1.7, pz * 1.7, k) + .005 * math.sin(math.atan2(v, u) * 14 + k) * e ** 3) * t * up
+        c, s_ = math.cos(tilt), math.sin(tilt); row.append((cx + px * c + py * s_, y + h * .4 + (d / 2) * s_ - px * s_ + py * c, cz + pz))
+      rows.append(row)
+    sheet('house', rows if up > 0 else [list(reversed(q)) for q in rows], m)
+
+def leaf(p, d, L, w, m='leaf', bend=.35, fold=.18):
+  """one plain leaf: from p along d, pointed oval, folded along its middle and bending down toward the tip"""
+  d = Vector(d).normalized(); sd = d.cross(Vector((0, 1, 0))); sd = sd.normalized() if sd.length > 1e-3 else Vector((1, 0, 0)); up = sd.cross(d); rows = []
+  for t, k in ((0, .12), (.22, .8), (.5, 1), (.78, .62), (1, .04)):
+    c = Vector(p) + d * (L * t) - Vector((0, 1, 0)) * (bend * L * t * t); rows.append([tuple(c + sd * (w / 2 * k * v) + up * (fold * w * k * abs(v))) for v in (1, 0, -1)])
+  sheet('house', rows, m)
 
 def prism(g, pts, y0, y1, m):
   """vertical prism over a polygon (three x,z points, counter-clockwise seen from above)"""
@@ -461,16 +521,16 @@ def bed(x0, x1, z0, z1, head):   # head: '-x' / '-z' (headboard side)
   if head == '-x': box('house', x0, x0 + .08, FL, FL + 1.25, z0 - .05, z1 + .05, 'fabric', bevel=.03, seg=3, smooth=True)
   else: box('house', x0 - .05, x1 + .05, FL, FL + 1.25, z0, z0 + .08, 'fabric', bevel=.03, seg=3, smooth=True)
   box('house', x0, x1, FL + .08, FL + .32, z0, z1, 'fabric', bevel=.02, seg=2, smooth=True)                        # frame
-  box('house', x0 + .02, x1 - .02, FL + .32, FL + .55, z0 + .02, z1 - .02, 'linen', bevel=.06, seg=3, smooth=True)   # mattress + duvet
-  if head == '-x':
-    box('house', x0 + .55, x1 + .02, FL + .4, FL + .58, z0 - .01, z1 + .01, 'linen', bevel=.07, seg=3, smooth=True)  # duvet fold
-    box('house', x0 + .95, x0 + 1.35, FL + .55, FL + .6, z0 - .015, z1 + .015, 'fabric', bevel=.02, seg=2, smooth=True)   # throw
-    for zz in ((z0 + .12, (z0 + z1) / 2 - .03), ((z0 + z1) / 2 + .03, z1 - .12)):
-      box('house', x0 + .12, x0 + .48, FL + .55, FL + .7, zz[0], zz[1], 'linen', bevel=.06, seg=3, smooth=True)
-  else:
-    box('house', x0 - .01, x1 + .01, FL + .4, FL + .58, z0 + .55, z1 + .02, 'linen', bevel=.07, seg=3, smooth=True)
-    for xx in ((x0 + .12, (x0 + x1) / 2 - .03), ((x0 + x1) / 2 + .03, x1 - .12)):
-      box('house', xx[0], xx[1], FL + .55, FL + .7, z0 + .12, z0 + .48, 'linen', bevel=.06, seg=3, smooth=True)
+  assert head == '-x'
+  box('house', x0 + .08, x1 - .02, FL + .32, FL + .555, z0 + .02, z1 - .02, 'linen', bevel=.05, seg=3, smooth=True)          # mattress in its sheet
+  k = x0 * 3 + z0; y = FL + .575
+  cloth(x0 + .62, x1 - .01, z0, z1, y, (.03, .3, .3, .3), 'linen', k, amp=.018)                                             # duvet, hanging at the foot and both sides
+  cloth(x0 + .6, x0 + .86, z0, z1, y + .02, (.03, .035, .27, .27), 'linen', k, amp=.018, out=.012)           # its top edge turned back
+  cloth(x0 + 1.12, x0 + 1.52, z0, z1, y + .012, (.014, .014, .33, .33), 'fabric', k, amp=.018, out=.012)   # throw
+  W = z1 - z0; n = 2 if W > 1.2 else 1; pw = min(.72, (W - .12) / n)
+  for i in range(n):
+    c = (z0 + z1) / 2 + (i - (n - 1) / 2) * (pw + .03)
+    pillow(x0 + .27, FL + .57, c, pw, .44, .17, tilt=.62, k=k + i); pillow(x0 + .43, FL + .575, c + .015 * (1 - 2 * i), pw * .95, .42, .15, tilt=.3, k=k + i + 5)
 def nstand(x0, x1, z0, z1, lamp=True):
   box('house', x0, x1, FL + .1, FL + .58, z0, z1, 'oak', bevel=.008, seg=1)
   for xx in (x0 + .03, x1 - .05):
@@ -587,23 +647,28 @@ def monstera(px, pz, s=1.0, seed=1, face=0.0):
     a = face + (i / 8 - .5) * 2.6 + R.uniform(-.2, .2); h = top + R.uniform(.35, 1.0) * s; rr = R.uniform(.18, .42) * s
     d = Vector((math.cos(a), 0, math.sin(a))); B = (x + d.x * rr, h, z + d.z * rr)
     base = (x + d.x * .03, top, z + d.z * .03); mid = (x + d.x * rr * .5, (top + h) / 2 + .08 * s, z + d.z * rr * .5)
-    tube('house', base, mid, .009 * s, 'leaf', seg=6); tube('house', mid, B, .008 * s, 'leaf', seg=6)
+    tube('house', base, mid, .009 * s, 'stem', seg=6); tube('house', mid, B, .008 * s, 'stem', seg=6)
     L = R.uniform(.36, .5) * s; Wd = L * .9; p = R.uniform(.15, .55); droop = R.uniform(.5, .9) / L
     side = Vector((-d.z, 0, d.x))
     def P(u, v):   # u along the midrib (0..L), v across (-1..1 of the half width)
       cu = u * math.cos(p); up = u * math.sin(p) - droop * u * u + .05 * abs(v) * Wd
       return (B[0] + d.x * cu + side.x * v * Wd / 2, B[1] + up, B[2] + d.z * cu + side.z * v * Wd / 2)
     def hw(t): return max(.06, math.sin(math.pi * min(1, t * .92 + .08)) ** .6)
-    N = 8
+    # a split leaf: a solid band down the middle, and fingers that sweep toward the tip and round off at their ends
+    N = 7; tb = [j / N for j in range(N + 1)]; V_ = [P(t * L, 0) for t in (0, .2, .4, .6, .8, .98)]
+    for q, (a_, b_) in enumerate(zip(V_, V_[1:])): tube('house', a_, b_, (.0055 - .0009 * q) * s, 'stem', seg=5)
     for sg in (-1, 1):
-      for j in range(N):
-        t0, t1 = j / N, (j + 1) / N
-        quad('house', [P(t0 * L, 0), P(t1 * L, 0), P(t1 * L, sg * .32 * hw(t1)), P(t0 * L, sg * .32 * hw(t0))][::sg], 'leaf')
-        if j < N - 1 and j > 0:
-          g0, g1 = t0 + .012, t1 - .012
-          quad('house', [P(g0 * L, sg * .32 * hw(g0)), P(g1 * L, sg * .32 * hw(g1)), P(g1 * L, sg * hw(g1)), P(g0 * L, sg * hw(g0))][::sg], 'leaf')
-        else:
-          quad('house', [P(t0 * L, sg * .32 * hw(t0)), P(t1 * L, sg * .32 * hw(t1)), P(t1 * L, sg * hw(t1) * (.6 if j else 1)), P(t0 * L, sg * hw(t0) * (.9 if j else .5))][::sg], 'leaf')
+      I = lambda t: .34 * hw(t)
+      band = [[P(t * L, 0), P((t + .012) * L, sg * I(t) * .5), P((t + .03) * L, sg * I(t))] for t in tb[:-1]]
+      sheet('house', band if sg > 0 else [q[::-1] for q in band], 'leaf')
+      tip = [[P((tb[-2] + (1.12 - tb[-2]) * a) * L, sg * I(tb[-2]) * e * (1 - a ** 1.5)) for e in (0, .5, 1)] for a in (0, .25, .5, .75, 1)]      # the leaf's own point
+      sheet('house', tip if sg > 0 else [q[::-1] for q in tip], 'leaf')
+      for j in range(N - 1):
+        t0, t1 = tb[j], tb[j + 1]; tm = (t0 + t1) / 2; H = hw(tm); rows = []
+        for v, w, sw in ((0, 1, 0), (.3, .92, .03), (.6, .86, .075), (.85, .66, .125), (1, .22, .16)):
+          c = tm + .03 + sw * (1.15 - .5 * tm); hwid = (t1 - t0) / 2 * w; o = I(tm) + (H - I(tm)) * v
+          rows.append([P(min(1.04, c + e * hwid) * L, sg * (I(t0 if e < 0 else t1) if v == 0 and e else o)) for e in (-1, 0, 1)])
+        sheet('house', [q[::-1] for q in rows] if sg > 0 else rows, 'leaf')
 monstera(11.1, -4.1, 1.1, 3, 3 * math.pi / 4)    # great room, by the slat wall
 monstera(3.5, 4.15, .95, 7, -math.pi / 4)       # dining corner (clear of the wall: no leaves through into the garage)
 monstera(18.0, 4.3, .85, 11, -3 * math.pi / 4)       # bedroom 3 corner
@@ -780,7 +845,7 @@ def potted(x, y, z, kind, R, s=1.0, pot='pot', out=(0, 0)):
       a = R.uniform(0, math.tau); el = R.uniform(.25, 1.35); L = R.uniform(.07, .13) * s
       d = (math.cos(a) * math.cos(el), math.sin(el), math.sin(a) * math.cos(el)); e = (x + d[0] * L, ty + d[1] * L, z + d[2] * L)
       tube('house', (x, ty, z), e, .0025, 'leaf', seg=4)
-      w = .028 * s; box('house', e[0] - w, e[0] + w, e[1] - .004, e[1] + .004, e[2] - w, e[2] + w, 'leaf', bevel=.012, seg=1)
+      leaf(e, (d[0], d[1] * .6, d[2]), .06 * s, .042 * s)
   else:
     for i in range(6):
       a = math.atan2(out[1], out[0]) + R.uniform(-1.1, 1.1); L = R.uniform(.2, .48) * s; rr = r + R.uniform(.02, .06)
@@ -788,11 +853,9 @@ def potted(x, y, z, kind, R, s=1.0, pot='pot', out=(0, 0)):
       n = max(3, int(L / .06)); prev = p
       for j in range(1, n + 1):
         q = (p[0] + math.cos(a) * .012 * j, p[1] - L * j / n, p[2] + math.sin(a) * .012 * j); tube('house', prev, q, .0025, 'leaf', seg=4); prev = q
-        w = .02 * s; ox = R.uniform(-.02, .02); oz = R.uniform(-.02, .02)
-        box('house', q[0] + ox - w, q[0] + ox + w, q[1] - w, q[1] + w, q[2] + oz - .004, q[2] + oz + .004, 'leaf', bevel=.008, seg=1)
+        b = a + (1.1 if j % 2 else -1.1) + R.uniform(-.4, .4); leaf(q, (math.cos(b), -.35, math.sin(b)), .05 * s, .038 * s, bend=.5)
     for i in range(8):
-      a = R.uniform(0, math.tau); e = (x + math.cos(a) * r * .9, ty + R.uniform(.02, .06), z + math.sin(a) * r * .9); w = .022 * s
-      box('house', e[0] - w, e[0] + w, e[1] - .004, e[1] + .004, e[2] - w, e[2] + w, 'leaf', bevel=.01, seg=1)
+      a = R.uniform(0, math.tau); e = (x + math.cos(a) * r * .9, ty + R.uniform(.02, .06), z + math.sin(a) * r * .9); leaf(e, (math.cos(a), .35, math.sin(a)), .055 * s, .042 * s)
 BOOKS = ('felt', 'copper', 'linen', 'p_olive', 'p_plum', 'p_clay', 'walnut', 'p_sage')
 def shelf(rk, side, a, b, y, items, seed=1, m='oak', dep=.2):
   """a floating shelf on the wall of a room from a to b (plan coordinate along the wall) at height y above the floor, dressed

@@ -95,7 +95,7 @@ def pitch():
     base = os.path.join(ROOT, 'pitch')
     groups = {}
     for f in files_under(base):
-        if not f.startswith('assets/') or not f.lower().endswith(IMG) or f.startswith(('assets/emu/', 'assets/tour/', 'assets/seq/')) or f.endswith('_lt.webp'):   # (_lt: the light look's, used by rb.css alone, so they ship as plain files only)
+        if not f.startswith('assets/') or not f.lower().endswith(IMG) or f.startswith(('assets/emu/', 'assets/tour/', 'assets/seq/', 'assets/spec3d/')) or f.endswith('_lt.webp'):   # (_lt: the light look's, used by rb.css alone, so they ship as plain files only)
             continue
         parts = f.split('/')
         g = parts[1] if len(parts) > 2 else 'root'

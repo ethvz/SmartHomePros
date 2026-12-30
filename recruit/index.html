@@ -221,7 +221,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .board .fx-r[aria-label="Open the recruiting guide"] { margin-left: calc(var(--X2, 0px) + 172px) !important; }
   html.pph .layer[data-fn="Main.dc.html"] .board [aria-label="Open the recruiting guide"] { margin-left: 0 !important; }   /* (upright iPhone Home: phHome puts Guide at the right edge itself) */   /* (pinned right: plus the shift every right-hand item gets) */
   /* never a fill and a border together (Dec 2 2026): filled shapes keep the fill, outline-only shapes keep the outline */
-  .board :is([data-name="Average cards"], [data-name="Weekly schedule"]) > div, .pguide .pg-panel,
+  .board :is([data-name="Average cards"], [data-name="Weekly schedule"]) > div, .board [data-name="Rep cards"] > button, .pguide .pg-panel,
   #phdr :is(.ph-prog b.f, .ph-p.g) { border-color: transparent !important; }
   .board div > button > span[style*="border: 1px"] { background: transparent !important; }
   /* (the rail dots' dark fill only masks the line behind them: they stay rings) */
@@ -599,10 +599,11 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* iPhones upright: no forced layers or live background blurs inside sections (each costs graphics memory; Marketing alone
      had 22 forced layers and 14 blurred pills, and iPhones closed the page) */
   html.pph .board section[id^="sec-"] * { will-change: auto !important; }
-  html.pph .board section[id^="sec-"] :is(#sec-marketing, #sec-guests, #sec-incentive-trips) *, html.pph :is(#sec-marketing, #sec-guests, #sec-incentive-trips) * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-  /* iPhone upright: Freedom no longer pins its background photo while scrolling: pinned layers are redrawn on every scroll
-     frame, which ran iPhone Safari out of memory here */
-  html.pph #sec-freedom [data-name="Background (stays put while this section scrolls)"] { position: relative !important; top: 0 !important; isolation: isolate; }   /* (isolate: keeps its own stacking like sticky did, so its fades stay under the text) */
+  html.pph .board section[id^="sec-"] :is(#sec-marketing, #sec-swag, #sec-guests, #sec-incentive-trips) *, html.pph :is(#sec-marketing, #sec-swag, #sec-guests, #sec-incentive-trips) * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  /* iPhone upright: Swag (and Freedom just above it) no longer pin their background photo / stat panel while scrolling:
+     pinned layers are redrawn on every scroll frame, which ran iPhone Safari out of memory here */
+  html.pph :is(#sec-swag, #sec-freedom) [data-name="Background (stays put while this section scrolls)"], html.pph #sec-swag [data-name="Stat stage"] > div { position: relative !important; top: 0 !important; isolation: isolate; }   /* (isolate: keep their own stacking like sticky did, so their fades stay under the text) */
+  html.pph #sec-swag [style*="mix-blend-mode"] { mix-blend-mode: normal !important; opacity: .7; }
   html.pph #sec-marketing [data-name="Partner marquee"] { -webkit-mask-image: none !important; mask-image: none !important; }
   /* iPhones upright, Marketing (still closing the page): every photo and line is drawn flat — no clipping, no 3D/scale
      transforms, no layer promotion — so the section paints like a plain page */
@@ -626,6 +627,16 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .board #sec-incentive-trips [data-name="Destination backdrop"].fx-full, .board #sec-incentive-trips [data-name="Destination backdrop"] { width: calc(var(--FW, 1466px) + 120px) !important; }
   .board #sec-incentive-trips [data-name="Destination backdrop"] > .fx-full, .board #sec-incentive-trips [data-name="Destination backdrop"] img { width: 100% !important; max-width: none !important; }
   html.pph #sec-incentive-trips [data-name="Destination backdrop"] { filter: none !important; transform: none !important; opacity: .35 !important; }
+  /* upright, Pro spotlight: the rep tile runs to the bottom of the screen — name, then the production chart, then the bio */
+  html.pstack #sec-pro-highlights [data-name="Rep detail"] > div[style*="gap: 40px"] { flex-direction: column !important; gap: 0 !important; }
+  html.pstack #sec-pro-highlights [data-name="Rep detail"] > div[style*="gap: 40px"] > div { display: contents !important; }
+  html.pstack #sec-pro-highlights [data-name="Rep detail"] > div[style*="gap: 40px"] > div:nth-child(2) > :nth-child(1) { order: 1; }
+  html.pstack #sec-pro-highlights [data-name="Rep detail"] > div[style*="gap: 40px"] > div:nth-child(2) > :nth-child(2) { order: 2; }
+  html.pstack #sec-pro-highlights [data-name="Rep detail"] > div[style*="gap: 40px"] > div:nth-child(2) > :nth-child(3) { order: 3; }
+  html.pstack #sec-pro-highlights [data-name="Rep detail"] > div[style*="gap: 40px"] > div:nth-child(1) > :nth-child(1) { order: 4; margin-top: 22px; }
+  html.pstack #sec-pro-highlights [data-name="Rep detail"] > div[style*="gap: 40px"] > div:nth-child(1) > :nth-child(2) { order: 5; }
+  html.pstack #sec-pro-highlights [data-name="Rep detail"] > div[style*="gap: 40px"] > div:nth-child(1) > :nth-child(3) { order: 6; flex: 1 1 auto; height: auto !important; min-height: 90px; }
+  html.pstack #sec-pro-highlights [data-name="Rep detail"] > div[style*="gap: 40px"] > div:nth-child(2) > :nth-child(n+4) { order: 7; }
   /* upright, 5 keys: the words wrap inside their tile, whatever width the tile is re-cut to */
   html.pstack #sec-matts-big-3 [data-name="Rule card"] > div[style*="left: 28px"] { right: 28px; width: auto !important; }
   html.pstack #sec-matts-big-3 [data-name="Rule card"] > div[style*="left: 28px"] > div { width: auto !important; max-width: 100%; }
@@ -1117,6 +1128,20 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .pf > [data-name="Position detail"] > div > div:nth-child(4) > div { flex: none !important; }
   .pf > [data-name="Position detail"] > div > div:nth-child(4) span { font-size: 14px !important; min-width: 0; }
   .pf > [data-name="Position detail"] > div > div:last-child { position: relative !important; left: auto !important; right: auto !important; bottom: auto !important; margin-top: 12px; letter-spacing: 0 !important; text-transform: none !important; line-height: 16px; }
+  /* Pro spotlight */
+  .pf > [data-name="Tap hint"] { text-align: left !important; margin-top: 6px !important; }
+  .pf > [data-name="Rep cards"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .pf > [data-name="Rep cards"] > button { position: relative !important; left: auto !important; top: auto !important; width: auto !important; height: 154px !important; min-width: 0; }
+  .pf > [data-name="Rep cards"] > button > div:first-child { height: 94px !important; }
+  .pf > [data-name="Rep cards"] > button > div:last-child { padding: 8px 10px 0 !important; }
+  .pf > [data-name="Rep cards"] > button > div:last-child > div:first-child { font-size: 16px !important; line-height: 20px !important; }
+  .pf > [data-name="Rep cards"] > button > div:last-child > div:last-child { letter-spacing: .06em !important; }
+  html.pland .pf > [data-name="Rep detail"] > div { flex-direction: column; gap: 14px !important; }
+  .pf > [data-name="Rep detail"] > div { height: auto !important; padding: 18px !important; }
+  .pf > [data-name="Rep detail"] div[style*="font-size: 34px"] { font-size: 24px !important; line-height: 29px !important; }
+  .pf > [data-name="Rep detail"] div[style*="height: 180px"] { height: 190px !important; min-height: 0 !important; flex: none !important; align-items: stretch; }
+  .pf > [data-name="Rep detail"] div[style*="height: 180px"] > div { height: 187px !important; }
+  .pf > [data-name="Rep detail"] div[style*="letter-spacing: 0.12em"] { letter-spacing: .02em !important; white-space: nowrap; }
   /* Preseason projections, sideways: "blitz trips every preseason" takes three lines beside the open side bar, which pushed the card's last
      line onto its bottom edge. The card is taller and the one under it, which had room to spare, shorter (nightly design sweep 2026-12-23) */
   html:not(.pph):not(.tport):not(.pland):not(.shp-duo-in) #sec-preseason-projections [data-name="Blitz card"] { height: 262px !important; }
@@ -2381,8 +2406,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   @media (prefers-reduced-motion: reduce) { html.ltw .pbsec::after, html.ltw .layer.pinon section[id^="sec-"] > :is(.pcont, .favpin) { transition-duration: .2s; } }
 </style>
 <script src="../nav/ver.js" defer></script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=bf1d1e04">
-<script src="../nav/shpnav.js?v=bf1d1e04" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=5d8d6e4b">
+<script src="../nav/shpnav.js?v=5d8d6e4b" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -2517,7 +2542,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   const pstackOn = () => PSTACK && upright && H !== 1024 && !stk;
   const plandOn = () => document.documentElement.classList.contains('pland');   // phone held sideways
   const pphOn = () => pstackOn() && PHONE;   // phones also get the compact header and the tucked-away section menu
-  const PM = new Set(/*PM*/["1b48837719f96a87e2b2cfe5e00346dc", "1d17da7e3562b1a110b7b09ae99010f6", "1f3d709c32dbf093df6058f97a065641", "242f58b1436638aa5d29b0be31eca403", "27974bda65412130fb0b1a0180854d97", "2eab26d6191eb75606adaa42923a536a", "3796b33cd0cc8a96d19cb4a99123b36c", "38162b275fae6a8eafdb61fc5e384668", "3b0d5c51a89c14bea925cd241350a524", "42cae177dbf79313c5934dab3c3a7f2d", "47c0c6cf3618c5c0122410c6f6a37e38", "47c14db229ad23d71d8a7cad89c4e43c", "4c54ea5a368d41c1370d8f42bd358f40", "52eac5d62e395739f7b8e3b9c2b70515", "53a4e94a2219624d3d93646b7280df96", "559acad5ae1afbaa1a07ab562568c842", "603bb16680e43b65aa02dbc28e2c013f", "6136d8598de34dfb02d8d5ecb97d510c", "61e371568ed904f426b41958220c1603", "623129128d2c0c71a36aa8cc1e636f1d", "6721230c3ebd9ae91f943e5d829309b0", "6bd23956d9f566bc19a788f4c7ee7b41", "6c29f25842e1f7717406736e1e091fda", "6c69e336cca8c7a1880b2d8afd97465c", "703e423ff80101dab818d16f2eff4e12", "7981db00c6b51e1aeb0905e3190b3782", "7bb8c1b0aea1d21a786469b94284e33a", "82b676794961c05b65aeca2bbded97e3", "8b858fe21afb6c3c63a26a44ddddf5a0", "8c8b7db52ce1c0a7ed3b1cb2a4d6c799", "92713904c7fb1bf9225b19e0f3c9e748", "971f9d9f94efd2f4bd9a233f51926f6d", "9f3bf660b6eb1ce16cd77e37f8bc7707", "a661bcc467d3c851dbcb1983a26ff820", "b0145f4c014443135ff90c7fec0d2a12", "bdd6b4fe4a2b52d907d354736c5dcdff", "be3a7b2cc5c42f12e6fb1b4ab62727dd", "d58b5be8e666f1e54d679244df1a046e", "dcb95084f01d957fcc91fe21982a44f4", "de9eed867877409028061b22235fb468", "e34b82d397ba79fb1ddf5160c815287c", "ec32d7235fa090a892ecaf4849a5ff2e", "f9d6d41fd957efa1b2bebdc58f7d670f", "fb737a5fe9ec3193ba239f5a589dcb66", "fb9b1a4fed5c17172ce9dba78f99c32f", "ff412b1956c7660da83a2975c3e29a8e", "05907ad564dbbee1b725e11dfe61c164", "0ae914cc303f1b14d10398f409e89f2d", "12c880a04bc45bd5295bba6da7c4c811", "1670aaaa901b257243c17e74d5e70c2f", "19a9f30b96da1c37c75b45712cce806f", "1b9d736047fcdf3e5414c04bfa499fc5", "1c98b66b51ca0675993321e95a01adc0", "355f9936f19ec153715b1946202beb5b", "453898bb40a590bec02c96072ecdfa06", "48ee496ca0b2ca47f73ee8922fa920f3", "5280c3f3d0f6da932ce1b43035e6b12a", "5d97f06d266185fa60dec1e5027d9243", "675c63b4e94b022eb2cc5010da119b80", "71657b01c835ce6e55e751af2ab0ef18", "7cebbf09967857148e7a37ea060aa39e", "7cf127109cf683ca2c040533c6c9aee8", "858f0c6afb1bddb0d50e7c5325d74dfc", "8599b9782d9049397002b3cac22994e3", "8ea796e98761b3176b69fa2b3666ce20", "91778effb50c25d8cc4c319beeed6287", "9607a9522dd50fe97b0bc18097c6e255", "9694a9e4fe16263a16d97581e3cd7edf", "9b0ad1860e2b6446d96c2ba73803707c", "a17b67c1050b5160ea9875fa56dfb3a7", "aa16ac714dff2392ae2418ca3bdcc754", "adabc795359a0b2ec2996347af1a22c0", "b0537f226465fdf740812e5983b9db0f", "b1737d73b2d22f159840f6378141adb0", "b9d785296cf8448714bbe53f09be1e4e", "bb84cb5b5d533d10ca8b3abae1e11e1c", "bba15889688ee105fc0410405a8166f8", "bdf2c0d7eaa637cd592f34050ac8d9ff", "c2e862b99c546805c64a9ff7a1f8c762", "c3fe7ad545a80070379bcb8cbbadab27", "c493941f8350fc9d6320e592f6cab613", "c941727c6d34a1cda7852cdf7ebbd68c", "cbeba98ecc3471538804c6d9df0c2f88", "db60120848e353dcda3101af17db5b8f", "de596b031edb77b80fbf49bdf8146683", "e1b2b76c7984dd11ef99c10cad36b44a", "f8319d6755d98fc68fdd7cf9ccf4353c"]/*PM*/);
+  const PM = new Set(/*PM*/["1b48837719f96a87e2b2cfe5e00346dc", "1d17da7e3562b1a110b7b09ae99010f6", "1f3d709c32dbf093df6058f97a065641", "242f58b1436638aa5d29b0be31eca403", "27974bda65412130fb0b1a0180854d97", "2eab26d6191eb75606adaa42923a536a", "3796b33cd0cc8a96d19cb4a99123b36c", "38162b275fae6a8eafdb61fc5e384668", "39fe3c98e1c5bcea7ff0bf6de0a49b7a", "3b0d5c51a89c14bea925cd241350a524", "42cae177dbf79313c5934dab3c3a7f2d", "47c0c6cf3618c5c0122410c6f6a37e38", "47c14db229ad23d71d8a7cad89c4e43c", "4c54ea5a368d41c1370d8f42bd358f40", "52eac5d62e395739f7b8e3b9c2b70515", "53a4e94a2219624d3d93646b7280df96", "559acad5ae1afbaa1a07ab562568c842", "603bb16680e43b65aa02dbc28e2c013f", "6136d8598de34dfb02d8d5ecb97d510c", "61e371568ed904f426b41958220c1603", "623129128d2c0c71a36aa8cc1e636f1d", "6721230c3ebd9ae91f943e5d829309b0", "6bd23956d9f566bc19a788f4c7ee7b41", "6c29f25842e1f7717406736e1e091fda", "6c69e336cca8c7a1880b2d8afd97465c", "703e423ff80101dab818d16f2eff4e12", "7981db00c6b51e1aeb0905e3190b3782", "7bb8c1b0aea1d21a786469b94284e33a", "82b676794961c05b65aeca2bbded97e3", "8b858fe21afb6c3c63a26a44ddddf5a0", "8c8b7db52ce1c0a7ed3b1cb2a4d6c799", "92713904c7fb1bf9225b19e0f3c9e748", "971f9d9f94efd2f4bd9a233f51926f6d", "9f3bf660b6eb1ce16cd77e37f8bc7707", "a661bcc467d3c851dbcb1983a26ff820", "b0145f4c014443135ff90c7fec0d2a12", "bdd6b4fe4a2b52d907d354736c5dcdff", "be3a7b2cc5c42f12e6fb1b4ab62727dd", "c4514d8bae30da00c9166cc05f0ff764", "d58b5be8e666f1e54d679244df1a046e", "dcb95084f01d957fcc91fe21982a44f4", "de9eed867877409028061b22235fb468", "e34b82d397ba79fb1ddf5160c815287c", "ec32d7235fa090a892ecaf4849a5ff2e", "f9d6d41fd957efa1b2bebdc58f7d670f", "fb737a5fe9ec3193ba239f5a589dcb66", "fb9b1a4fed5c17172ce9dba78f99c32f", "ff412b1956c7660da83a2975c3e29a8e", "05907ad564dbbee1b725e11dfe61c164", "0ae914cc303f1b14d10398f409e89f2d", "12c880a04bc45bd5295bba6da7c4c811", "1670aaaa901b257243c17e74d5e70c2f", "19a9f30b96da1c37c75b45712cce806f", "1b9d736047fcdf3e5414c04bfa499fc5", "1c98b66b51ca0675993321e95a01adc0", "2028ceacef7a3d9794d62b457e037e65", "355f9936f19ec153715b1946202beb5b", "453898bb40a590bec02c96072ecdfa06", "48ee496ca0b2ca47f73ee8922fa920f3", "5280c3f3d0f6da932ce1b43035e6b12a", "5d97f06d266185fa60dec1e5027d9243", "675c63b4e94b022eb2cc5010da119b80", "71657b01c835ce6e55e751af2ab0ef18", "7cebbf09967857148e7a37ea060aa39e", "7cf127109cf683ca2c040533c6c9aee8", "858f0c6afb1bddb0d50e7c5325d74dfc", "8599b9782d9049397002b3cac22994e3", "8ea796e98761b3176b69fa2b3666ce20", "91778effb50c25d8cc4c319beeed6287", "9607a9522dd50fe97b0bc18097c6e255", "9694a9e4fe16263a16d97581e3cd7edf", "9b0ad1860e2b6446d96c2ba73803707c", "a17b67c1050b5160ea9875fa56dfb3a7", "aa16ac714dff2392ae2418ca3bdcc754", "adabc795359a0b2ec2996347af1a22c0", "b0537f226465fdf740812e5983b9db0f", "b1737d73b2d22f159840f6378141adb0", "b9d785296cf8448714bbe53f09be1e4e", "bb84cb5b5d533d10ca8b3abae1e11e1c", "bba15889688ee105fc0410405a8166f8", "bdf2c0d7eaa637cd592f34050ac8d9ff", "c2e862b99c546805c64a9ff7a1f8c762", "c3fe7ad545a80070379bcb8cbbadab27", "c493941f8350fc9d6320e592f6cab613", "c941727c6d34a1cda7852cdf7ebbd68c", "cbeba98ecc3471538804c6d9df0c2f88", "db60120848e353dcda3101af17db5b8f", "de596b031edb77b80fbf49bdf8146683", "e1b2b76c7984dd11ef99c10cad36b44a", "f8319d6755d98fc68fdd7cf9ccf4353c"]/*PM*/);
   const SP = () => (stk ? (H - 1024) / 2 : 0);   // phone portrait: empty room above/below so a section can sit in the middle
   const st2pre = st => { const X = (FW - W) / 2; st.setProperty('--FW', FW + 'px'); st.setProperty('--X', X + 'px'); st.setProperty('--X2', 2 * X + 'px'); };
   const viewport = document.getElementById('viewport'), frame = document.getElementById('frame');
@@ -2731,7 +2756,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // the photo's width / height. Every orientation and size: the photo always covers its whole screen (never shrunk, nothing
   // drawn around it) and is slid so the people sit in the middle of what you can see; when they are taller than the screen
   // their heads stay in view.
-  const PPL = { f6fd4a97a792c6c571f512c72e5949f7: '0.09,0.17,0.9,1,0.6668', '148a5196e8d0aebf44aa8a6a7b7a2389': '0.46,0.19,0.81,1,1.4997', e6ca90f8c8503af205a84db216d5d3a1: '0.03,0.19,0.61,1,1.4997', '0a7b17c73e613a22ecd0ff3b5047d8cc': '0.41,0.23,0.58,0.92,1.4997', a5e40b16988afc285b2fca98513efc2e: '0.43,0.3,0.53,0.74,1.4985', a77d547cdc0f16c4249cdc92d96394b0: '0.2,0.12,0.37,0.97,1.4993', '2eab26d6191eb75606adaa42923a536a': '0.21,0.12,0.65,0.97,0.6670', '12c880a04bc45bd5295bba6da7c4c811': '0.26,0.13,0.54,1,1.4988', 'e34b82d397ba79fb1ddf5160c815287c': '0.22,0.11,0.5,1,1.4312', 'b23e0c00eb3fa1c96f93c6adf72230ea': '0.28,0.24,0.89,1,1.5009', 'c4153cc59dcd5b3845cfdc97dd908f19': '0.07,0.15,0.99,1,1.5000', '703e423ff80101dab818d16f2eff4e12': '0.47,0.1,0.95,1,1.4991', '623129128d2c0c71a36aa8cc1e636f1d': '0.1,0.11,0.9,0.95,0.6836', '971f9d9f94efd2f4bd9a233f51926f6d': '0.04,0.12,0.9,1,0.7422', 'f9d6d41fd957efa1b2bebdc58f7d670f': '0.39,0.39,0.55,0.76,1.4991', 'b0145f4c014443135ff90c7fec0d2a12': '0.39,0.39,0.55,0.76,1.4312', '6c29f25842e1f7717406736e1e091fda': '0.5,0.24,0.74,1,1.4995', 'de9eed867877409028061b22235fb468': '0.1,0.2,1,1,0.8789', '2cf1141ea024d7b06156b9c1da976cdf': '0.15,0.1,0.89,1,0.6664', '1f3d709c32dbf093df6058f97a065641': '0.15,0.12,0.89,1,0.6836', 'fb737a5fe9ec3193ba239f5a589dcb66': '0.18,0.42,0.84,0.82,0.6836', '6721230c3ebd9ae91f943e5d829309b0': '0.29,0.31,0.39,0.67,1.4988', 'bba15889688ee105fc0410405a8166f8': '0.31,0.27,0.76,1,1.4988', '52eac5d62e395739f7b8e3b9c2b70515': '0.17,0.15,0.6,1,0.8008' };
+  const PPL = { f6fd4a97a792c6c571f512c72e5949f7: '0.09,0.17,0.9,1,0.6668', '148a5196e8d0aebf44aa8a6a7b7a2389': '0.46,0.19,0.81,1,1.4997', e6ca90f8c8503af205a84db216d5d3a1: '0.03,0.19,0.61,1,1.4997', '0a7b17c73e613a22ecd0ff3b5047d8cc': '0.41,0.23,0.58,0.92,1.4997', a5e40b16988afc285b2fca98513efc2e: '0.43,0.3,0.53,0.74,1.4985', a77d547cdc0f16c4249cdc92d96394b0: '0.2,0.12,0.37,0.97,1.4993', '2eab26d6191eb75606adaa42923a536a': '0.21,0.12,0.65,0.97,0.6670', '12c880a04bc45bd5295bba6da7c4c811': '0.26,0.13,0.54,1,1.4988', 'e34b82d397ba79fb1ddf5160c815287c': '0.22,0.11,0.5,1,1.4312', 'b23e0c00eb3fa1c96f93c6adf72230ea': '0.28,0.24,0.89,1,1.5009', 'c4153cc59dcd5b3845cfdc97dd908f19': '0.07,0.15,0.99,1,1.5000', '703e423ff80101dab818d16f2eff4e12': '0.47,0.1,0.95,1,1.4991', '623129128d2c0c71a36aa8cc1e636f1d': '0.1,0.11,0.9,0.95,0.6836', '971f9d9f94efd2f4bd9a233f51926f6d': '0.04,0.12,0.9,1,0.7422', 'f9d6d41fd957efa1b2bebdc58f7d670f': '0.39,0.39,0.55,0.76,1.4991', 'b0145f4c014443135ff90c7fec0d2a12': '0.39,0.39,0.55,0.76,1.4312', '6c29f25842e1f7717406736e1e091fda': '0.5,0.24,0.74,1,1.4995', 'de9eed867877409028061b22235fb468': '0.1,0.2,1,1,0.8789', '2cf1141ea024d7b06156b9c1da976cdf': '0.15,0.1,0.89,1,0.6664', '1f3d709c32dbf093df6058f97a065641': '0.15,0.12,0.89,1,0.6836', 'fb737a5fe9ec3193ba239f5a589dcb66': '0.18,0.42,0.84,0.82,0.6836', '6721230c3ebd9ae91f943e5d829309b0': '0.29,0.31,0.39,0.67,1.4988', 'bba15889688ee105fc0410405a8166f8': '0.31,0.27,0.76,1,1.4988', '52eac5d62e395739f7b8e3b9c2b70515': '0.17,0.15,0.6,1,0.8008', 'c4514d8bae30da00c9166cc05f0ff764': '0.38,0.05,0.79,1,1.5278' };
   const pplRO = typeof ResizeObserver === 'function' ? new ResizeObserver(es => es.forEach(e => { const b = e.target; if (!b.isConnected) { pplRO.unobserve(b); return; } const im = b.querySelector(':scope > img[data-ppl]'); if (im) fitPpl(im); })) : null;
   function fitPpl(im) {
     const box = im.parentElement; if (!box || !im.closest('.layer[data-fn="Opportunity.dc.html"] [data-name^="Background (stays"]')) return;   // (Opportunity only: Experience shares three of these photos and keeps its own layout)
@@ -2826,6 +2851,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (STD) { phSt.textContent = nv.replace(/ > span:last-child/g, '') + ', ' + nm + ' { display: none !important; }'; return; }
     phSt.textContent = nv + ', ' + nm + ' { opacity: .45 !important; }\n'
       + [...PHS].map(x => '.board nav a[href="#sec-' + x + '"] > span:last-child::before').join(', ') + " { content: 'Coming soon'; display: block; font-size: 9px; line-height: 11px; font-weight: 600; letter-spacing: .2em; color: #05E5AF; }\n"
+      + 'html.lt .board nav a[href^="#sec-"] > span:last-child::before { color: #00704F !important; }\n'
       // (iPhones: beside the name instead of over it, so both are big enough to read)
       + 'html.pph .board nav a > span:last-child { flex-direction: row-reverse !important; align-items: center; gap: 14px !important; }\n'
       + [...PHS].map(x => 'html.pph .board nav a[href="#sec-' + x + '"] > span:last-child::before').join(', ') + ' { font-size: 20.5px; line-height: 30px; letter-spacing: .06em; }\n'
@@ -2914,7 +2940,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     flowCompact(layer);   // before the phone layout, so it lays out the trimmed header
     phoneChrome(layer); stackDim(layer);
     addStars(layer); setupFlowBtn(layer); buildFlowNav(layer);
-    // sideways galleries scroll on their own: a sideways swipe there moves the photos, not the page
+    // sideways galleries (Swag) scroll on their own: a sideways swipe there moves the photos, not the page
     layer.querySelectorAll('[data-hscroll]').forEach(h => { if (h._hs) return; h._hs = 1; noDrag(h); h.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) e.stopPropagation(); }, { passive: true }); });
     layer.querySelectorAll('video[data-name="Hero reel"]').forEach(reelFade);
     setupScrollGroups(layer);
@@ -3310,6 +3336,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     'sec-matts-big-3': ph => ph ? { lo: 1, hi: 8, sel: '[data-name="Rule card"]', cols: 2, span: { 2: 2 }, k: 0.5 } : { lo: 1, hi: 8, sel: '[data-name="Rule card"]', cols: 2, span: { 2: 2 } },
     'sec-housing': ph => ({ sel: '[data-name="Housing card"]', cols: ph ? 2 : 3, fit: true }),   // (iPads upright: the two rows of three, as sideways)
   };
+  // iPhone upright "fill the screen": the tile(s) take all the height left under the title (kw = width the content is laid
+  // out at; vs = rows inside the tile spread out over the extra height; rev = tiles in reverse order)
+  const FILL = { lo: 1, hi: 8 };
+  Object.assign(PGRID, {
+    'sec-pro-highlights': ph => ({ ...FILL, sel: '[data-name="Rep detail"]', kw: ph ? 560 : 820 }),
+  });
   // phones: these stay one screen (the body is fitted, not allowed to run on)
   const PFIT = { 'sec-sales-tools': 1, 'sec-travel': 1 };
   // iPads: right edge of the page's section list (design px, the side menu down the left), with every title at full length
@@ -3495,7 +3527,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // ---- iPhones: sections laid out at real phone size (.pcont.pf, see the CSS) ----
   // The section's content is one column as wide as the phone, measured once per width; the section is as tall as it needs, one
   // screen at least. Upright and sideways use the same rules. Everything here is in screen px; only __hr is in design px.
-  const PFLOW = new Set('awards nrg marketing products package-costs sales-tools job-description matts-big-3 growth environment travel housing schedule freedom amenities us-annual-salaries career-comparison summer-jobs hourly-comparison rookie-scenarios preseason-projections averages six-streams pay-scales override-calculator wealth-multiplier three-year-plan positions'.split(' ').map(x => 'sec-' + x));
+  const PFLOW = new Set('awards nrg marketing products package-costs sales-tools vs-pest-control vs-solar vs-life-insurance job-description matts-big-3 growth environment travel housing schedule freedom swag competitions amenities us-annual-salaries career-comparison summer-jobs hourly-comparison rookie-scenarios preseason-projections averages actual-earnings six-streams pay-scales override-calculator wealth-multiplier three-year-plan positions pro-highlights'.split(' ').map(x => 'sec-' + x));
   // Medium screens (iPad upright, the opened Duo) lay out the sections in MFLOW the same way when upright (.pcont.pf.mf): decided by the
   // room there is, not by the device. Sideways they keep the board, with its sizes set by the "Screen sizes" CSS block.
   const MFLOW = new Set(['sec-products', 'sec-us-annual-salaries']);
@@ -4277,6 +4309,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       ['Who gets housing', ['Summer reps with an account installed in preseason. Not offered for year-round sales.']],
       ['Weekly cost', { h: ['Room', 'Rent', 'Utilities', 'Cleaning (once)'], r: [['Shared room', '$200', '$35', '$75'], ['Own room', '$375', '$45', '$75'], ['Married/family · 1 bed', '$400', '$50', '$125'], ['Married/family · 2 bed', '$425', '$50', '$125'], ['Married/family · 3 bed', '$450', '$50', '$125']] }],
       ['When you pay', ['Rent starts on your confirmed start date or the day you arrive, whichever is first, and ends on your confirmed end date or the day you leave, whichever is last.', 'Rent and utilities come out of weekly upfront pay; cleaning and one-time fees come out of backend pay.']]
+    ],
+    'Experience.dc.html#competitions': [
+      ['Office rewards', ['Dinner goals: hit the office\'s weekly goal and each rep gets $20 for dinner (paid to the Area Director).', 'Incentive money: managers get $50 per rep per month in summer to spend on incentives.', 'Summer program offices only.']]
     ],
     'Opportunity.dc.html#rookie-scenarios': [
       ['Rookie rules', ['Rookie = sold fewer than 10 FP in a prior season.', 'Paid $4 per $1 of funded PRMR upfront; the rest comes on the backend.', 'Rep Assist: the rookie gets the $4 upfront but the account doesn\'t count toward their level.', '3rd Look accounts are paid upfront to rookies only.']]
@@ -5701,8 +5736,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // Sideways (every screen size): a section's photo fills the whole screen, kept on its focal point, with a fade along the
   // bottom only (the old fades on the left, top and right are taken away). Upright photos instead fill the right half of the
   // screen to its edge, fading in from the left. (Portrait screens keep their own layout.)
-  const LBG_HALF = new Set(['opportunity', 'environment', 'rookie-scenarios', 'preseason-projections', 'six-streams', 'pay-scales', 'override-calculator', 'positions']);
-  const LBG_SKIP = new Set(['awards', 'nrg', 'marketing', 'products', 'package-costs', 'sales-tools', 'schedule']);
+  const LBG_HALF = new Set(['opportunity', 'environment', 'swag', 'rookie-scenarios', 'preseason-projections', 'six-streams', 'pay-scales', 'override-calculator', 'positions']);
+  const LBG_SKIP = new Set(['awards', 'nrg', 'marketing', 'products', 'package-costs', 'sales-tools', 'schedule', 'vs-pest-control', 'vs-solar', 'vs-life-insurance']);
   const LBG_KEEP = new Set(['incentive-trips']);   // (its own sliding destination photos: only the fades change)
   const LBG_OV = /^(Scrim|Fade to black|Blend to black|Sky shade|Photo fade|Seam)$/;
   function landSec(sec) {
@@ -6239,8 +6274,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // download) just stays on that first frame.
   const BGV = { 'opportunity': ['289501e7caa1851f6dd453a3709eb92d', '0ac5d5762fd79cf9ff6ccd126b42a2ee', 'pro-highlights'], 'us-annual-salaries': ['0bc67f13fd56508ca65cd9b4079bd790', '49217c2a546fdc379ca12d1bd22f8a9e'], 'career-comparison': ['3d0911494f656d32486ea1b58742cd07', 'c075cd191fc957ad5043ecf8acfb0c85'], 'summer-jobs': ['94f9f4e2ccedc9cc43cc2efe4fc36f01', '26aafecf297ae2e630235ee5c5487e9d'],
     'hourly-comparison': ['b6129ebd10ac2d436de5a2ecf2474454', '2fefa95601b646a81aa41323fb94ebc2'], 'rookie-scenarios': ['25d082d9f9a515a3d59287f008700ad2', '763ac5d89dd70a7784d7f4dfdd7be024'], 'preseason-projections': ['1cc2d75f948ba02c6957d0f5bab00aa0', '25073170910ef8ca95651ea4f484c16b'], 'averages': ['23e284531ec3039e6a607c9fccd01c76', '1a5de751197a45f5a96e582dcee30a41'],
-    'six-streams': ['1702591a166e18731facd7e79f9aa918', 'e082b3dbab6c7bd652ebf7051b606004'], 'pay-scales': ['43a403df3e9a907ba6deef780eb548c0', '60f61bd6454bc8f5d46c51a6d1825066'], 'override-calculator': ['f0010e65ad3f5fecd0c39bf16fb5fdc9', 'e851045a30e99d8b994e6f27a9cf5c2f'],
-    'wealth-multiplier': ['ede6ad780648610dee979582e23a660f', 'e9c0acf01204e47703b05d4afe3c5311'], 'three-year-plan': ['daf7a36fb27a00a8ddbf1f6a9097d13a', 'da9ac9d4fe2135a55f310cb0c669b3ba'], 'positions': ['67de06457af190e170945ac459aca834', 'a6c448b79145c4c332ca4ac6d956b3b2'] };
+    'actual-earnings': ['8b598d58e5cb1c072cd9732f150d2026', 'e4f636c4e8f30e30a68bbb7b35b163a1'], 'six-streams': ['1702591a166e18731facd7e79f9aa918', 'e082b3dbab6c7bd652ebf7051b606004'], 'pay-scales': ['43a403df3e9a907ba6deef780eb548c0', '60f61bd6454bc8f5d46c51a6d1825066'], 'override-calculator': ['f0010e65ad3f5fecd0c39bf16fb5fdc9', 'e851045a30e99d8b994e6f27a9cf5c2f'],
+    'wealth-multiplier': ['ede6ad780648610dee979582e23a660f', 'e9c0acf01204e47703b05d4afe3c5311'], 'three-year-plan': ['daf7a36fb27a00a8ddbf1f6a9097d13a', 'da9ac9d4fe2135a55f310cb0c669b3ba'], 'positions': ['67de06457af190e170945ac459aca834', 'a6c448b79145c4c332ca4ac6d956b3b2'], 'pro-highlights': ['3a3ca7198c6bbb9684d5fd6c2384d0d9', '924bbd7e6150023e017a125f7d6ab37b', 'opportunity'] };
   const bgvSmall = () => PHONE || /iPhone/.test(navigator.userAgent);   // (the iPhone Duo opened shows the iPad layout on an iPhone's memory)
   // Experience's title page plays the Fast Recruit tile's reel from the Dashboard (the same file, so nothing new to download):
   // its own photo stays until the reel really plays, then the reel fades in over it, under the page's own dim and fade
@@ -6252,7 +6287,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     }
     const k = sec.id.slice(4), pv = BGV[k]; if (!pv || !sec.closest('.layer[data-fn="Opportunity.dc.html"]')) return;
     const im = cl.querySelector('img[data-ppl]'); if (!im || !im.parentElement) return;
-    const ck = pv[2] || k;   // (a section can play a clip kept under another name: Opportunity's is vid_bg_pro-highlights)
+    const ck = pv[2] || k;   // (a section can play another section's clip: Opportunity and Pro Spotlight swapped theirs)
     let tall = upright, u = 'vid_bg_' + ck + '_' + (tall ? 'p' : 'l') + (bgvSmall() ? 's' : '') + '.mp4';
     // (the claude.ai copy holds only the iPad wide and iPhone tall clips, for its size cap: the other kinds use those, cropped)
     if (window.PK_MAP && !window.PK_MAP[u]) { tall = !tall; u = 'vid_bg_' + ck + '_' + (tall ? 'ps' : 'l') + '.mp4'; }
@@ -7163,15 +7198,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   let fitRaf = 0; addEventListener('resize', () => { if (!fitRaf) fitRaf = requestAnimationFrame(() => { fitRaf = 0; fit(); }); });
   addEventListener('orientationchange', () => setTimeout(fit, 250));
   addEventListener('pageshow', () => setTimeout(fit, 50));
-  // sections taken off the app (Ethan 2026-12-28: unreleased ones live only in the Design Hub's Not published version): an old link to one
-  // opens the start of the page it was on
-  const GONE = { 'vs-pest-control': 'Why-Vivint', 'vs-solar': 'Why-Vivint', 'vs-life-insurance': 'Why-Vivint', 'swag': 'Experience', 'competitions': 'Experience', 'actual-earnings': 'Opportunity', 'pro-spotlight': 'Opportunity', 'pro-highlights': 'Opportunity' };
-  const hashAid = h => Object.keys(P.artboards).find(k => slug(P.artboards[k].name) === h)
-    || (Object.prototype.hasOwnProperty.call(GONE, h) ? ((secList(GONE[h] + '.dc.html')[0] || {}).aid) : undefined);
   addEventListener('hashchange', () => {
     if (!P) return;
     const h = decodeURIComponent(location.hash.slice(1));
-    const aid = hashAid(h);
+    const aid = Object.keys(P.artboards).find(k => slug(P.artboards[k].name) === h);
     if (aid === GUIDE_AID) { if (!overlay) openOverlay(aid, 'dissolve', 0.3, 'ease-out'); return; }   // (the recruiting guide: its pop-over, as from the Guide button)
     if (aid && overlay) closeOverlay(true);
     if (aid && aid !== currentAid()) go(aid, 'dissolve', 0.3, 'ease-out');
@@ -7183,7 +7213,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     fit();
     const home = Object.keys(P.artboards).find(k => P.artboards[k].name === 'Recruiting Home');
     const h = decodeURIComponent(location.hash.slice(1));
-    let start = hashAid(h) || home;
+    let start = Object.keys(P.artboards).find(k => slug(P.artboards[k].name) === h) || home;
     // every weight the pages use (600 and 800 draw with the 700 and 900 files): a weight first met on a later page was
     // invisible (font-display: block) until its file loaded, then the words popped in after the page had shown
     try { await Promise.race([Promise.all([400, 500, 700, 900].map(w => document.fonts.load(w + " 16px 'Vivint Sans'"))), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}

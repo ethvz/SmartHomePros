@@ -22,11 +22,11 @@ it as it is**, from the `D2H_PROS_APP` repo as its own Snowpark Container Servic
   library), shown as four tiles.
 - **Widgets below the tiles:**
   - Everyone sees Calendar and Who to call.
-  - Admins and up can add more with the + tile in Edit mode: Announcements and Forum.
-  - My FP+, Watch list and Team board come later, with real Pulse production data. They are not in the page now.
+  - Admins and up can add more with the + tile in Edit mode: My FP+, Watch list, Team board, Announcements and Forum.
+  - My FP+ shows **sample numbers** until real Pulse production data is connected. That is a later phase, not this one.
 - **Door tracker, contacts, season calendar, feedback bar:** further down the page.
 - **Panels that open over the page:**
-  - Notifications, with Announcements, What's new and Forum pills
+  - Notifications, with Announcements, What's new, Forum and Activity pills
   - Settings
   - Account settings
   - Admin dashboard (people, usage, insights, reports)
