@@ -1,0 +1,146 @@
+[
+{
+"k": "imagine",
+"t": "Imagine",
+"d": "0:30",
+"src": "assets/vl/imagine.mp4?v=2",
+"img": "assets/vl/imagine.webp?v=1",
+"mb": 11.7
+},
+{
+"k": "ocp_ad",
+"t": "Outdoor Camera Pro 3",
+"d": "1:18",
+"src": "assets/vl/ocp_ad.mp4?v=1",
+"img": "assets/vl/ocp_ad.webp?v=1",
+"mb": 9.5
+},
+{
+"k": "hub_ad",
+"t": "Smart Hub Pro 2",
+"d": "1:05",
+"src": "assets/vl/hub_ad.mp4?v=1",
+"img": "assets/vl/hub_ad.webp?v=1",
+"mb": 8.0
+},
+{
+"k": "icp_ad",
+"t": "Indoor Camera Pro",
+"d": "1:35",
+"src": "assets/vl/icp_ad.mp4?v=1",
+"img": "assets/vl/icp_ad.webp?v=1",
+"mb": 8.5
+},
+{
+"k": "dbcp_ad",
+"t": "Doorbell Camera Pro 2",
+"d": "1:11",
+"src": "assets/vl/dbcp_ad.mp4?v=1",
+"img": "assets/vl/dbcp_ad.webp?v=1",
+"mb": 4.2
+},
+{
+"k": "therm_ad",
+"t": "Smart Thermostat · Comfort IQ",
+"d": "0:59",
+"src": "assets/vl/therm_ad.mp4?v=1",
+"img": "assets/vl/therm_ad.webp?v=1",
+"mb": 6.1
+},
+{
+"k": "smokeco_ad",
+"t": "Smoke & CO Detector",
+"d": "0:49",
+"src": "assets/vl/smokeco_ad.mp4?v=1",
+"img": "assets/vl/smokeco_ad.webp?v=2",
+"mb": 3.6
+},
+{
+"k": "chime_ad",
+"t": "Chime Extender",
+"d": "0:27",
+"src": "assets/vl/chime_ad.mp4?v=1",
+"img": "assets/vl/chime_ad.webp?v=1",
+"mb": 2.3
+},
+{
+"k": "farfield",
+"t": "Outdoor Camera Pro · Far-Field Mic",
+"d": "0:57",
+"src": "assets/vl/farfield.mp4?v=1",
+"img": "assets/vl/farfield.webp?v=1",
+"mb": 6.7
+},
+{
+"k": "welcome",
+"t": "Welcome to Vivint",
+"d": "1:19",
+"src": "assets/vl/welcome.mp4?v=1",
+"img": "assets/vl/welcome.webp?v=1",
+"mb": 8.8
+},
+{
+"k": "welcome_es",
+"t": "Bienvenido a Vivint",
+"d": "1:22",
+"src": "assets/vl/welcome_es.mp4?v=1",
+"img": "assets/vl/welcome_es.webp?v=1",
+"mb": 9.4
+},
+{
+"k": "bigdom",
+"t": "Big Dom × Comfort IQ",
+"d": "0:15",
+"src": "assets/vl/bigdom.mp4?v=1",
+"img": "assets/vl/bigdom.webp?v=1",
+"mb": 2.7
+},
+{
+"k": "keyonte",
+"t": "Keyonte George · Home Court Advantage",
+"d": "0:30",
+"src": "assets/vl/keyonte.mp4?v=1",
+"img": "assets/vl/keyonte.webp?v=1",
+"mb": 2.7
+},
+{
+"k": "ty",
+"t": "Ty Burrell · D.I.Why?",
+"d": "0:30",
+"src": "assets/vl/ty.mp4?v=1",
+"img": "assets/vl/ty.webp?v=1",
+"mb": 5.6
+},
+{
+"k": "ty2",
+"t": "Ty Burrell · Chores",
+"d": "0:30",
+"src": "assets/vl/ty2.mp4?v=1",
+"img": "assets/vl/ty2.webp?v=1",
+"mb": 3.5
+},
+{
+"k": "crime",
+"t": "The Crime That Never Happened",
+"d": "0:31",
+"src": "assets/vl/crime.mp4?v=1",
+"img": "assets/vl/crime.webp?v=1",
+"mb": 2.6
+},
+{
+"k": "housefire",
+"t": "House Fire · Angelo Peralta",
+"d": "1:01",
+"src": "assets/vl/housefire.mp4?v=1",
+"img": "assets/vl/housefire.webp?v=3",
+"mb": 5.3
+},
+{
+"k": "jammers",
+"t": "Wi-Fi Jammers on Fox & Friends",
+"d": "1:50",
+"src": "assets/vl/jammers.mp4?v=1",
+"img": "assets/vl/jammers.webp?v=1",
+"mb": 7.7
+}
+]

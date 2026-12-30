@@ -45,7 +45,7 @@ html.pp .sp3bg,html.ipp .sp3bg{background:linear-gradient(rgba(0,0,0,.42),rgba(0
     box.addEventListener('scroll', soon, { passive: true }); new ResizeObserver(soon).observe(box); new MutationObserver(soon).observe(box, { childList: true }); setInterval(() => { if (box.offsetWidth) soon(); }, 400); });
 
   /* ---- the words: in one after another once the section is on screen or the turn has landed, away while it slides (the Smart Hub's timing) ---- */
-  const step = st => st.classList.contains('wide') ? st.children[0].offsetWidth || 1376 : 1376;
+  const step = st => st.classList.contains('wide') ? st.children[0].offsetWidth || 1376 : 1376 + (st.__gap || 0);   // (__gap: the wider step on a monitor or a Mac, stripStep in index.html)
   const goal = st => { const m = /translate3d\((-?[\d.]+)px/.exec(st.style.transform || ''); return m ? Math.max(0, Math.min(1, -m[1] / step(st))) : 0; };
   const pop = (s, w) => { s.classList.toggle('popH', w === 0); s.classList.toggle('popS', w === 1); };
   function words(box, s) { const st = s && s.querySelector(':scope>.strip.fsx'); if (!st || !s.offsetHeight) return; if (st.__k !== st.dataset.fs) { st.__k = st.dataset.fs; [...st.children].forEach(p => { [`:scope>.fsp-co`, `:scope>.fsp-lst>div`, `:scope>.fst>*`].forEach(q => p.querySelectorAll(q).forEach((e, i) => e.style.setProperty('--i', i))); }); }
@@ -135,6 +135,6 @@ html.pp .sp3bg,html.ipp .sp3bg{background:linear-gradient(rgba(0,0,0,.42),rgba(0
     if (!o) { if (U) { if (!off) off = Date.now(); else if (Date.now() - off > 450) drop(); } return; } off = 0;
     if (!U) { if (failed[o.k] > 2 && Date.now() - failed[o.k] < 8000) return; make(o); return; }
     if (U.box) { glide(U); if (Math.abs(U.s.getBoundingClientRect().width / U.s.offsetWidth / U.zoom - 1) > .15) { drop(); return; } } if (!U.raf) { place(U); kick(U); } }
-  window.SP3 = { drop, sync, swap, mix: () => { const x = P || U; return x && x.fi != null ? { k: x.k, m: x.fi ? x.mt : 1 - x.mt, pend: !!(x.pend || x.ft), flat: !!P } : null; }, on: () => on, live: () => !!(U && U.box), kind: KIND, state: () => { const a = U && U.up && api(); return a ? { ...a.state(), t: U.t } : null; }, turn: () => U && U.blob ? { k: U.k, t: U.t, i: U.i, seen: U.seen || 0, w: U.c.width, h: U.c.height, moving: !!U.raf, held: U.blob.size } : null };
+  window.SP3 = { drop, sync, swap, mix: () => { const x = P || U; return x && x.fi != null ? { k: x.k, m: x.fi ? x.mt : 1 - x.mt, pend: !!(x.pend || x.ft), flat: !!P } : null; }, on: () => on, live: () => !!(U && U.box), kind: KIND, state: () => { const a = U && U.up && api(); return a ? { ...a.state(), t: U.t, x: at(U).x } : null; }, turn: () => U && U.blob ? { k: U.k, t: U.t, i: U.i, seen: U.seen || 0, w: U.c.width, h: U.c.height, moving: !!U.raf, held: U.blob.size } : null };
   setInterval(sync, 250); document.addEventListener('visibilitychange', sync);
 })();

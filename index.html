@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="shp-mix">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -11,7 +11,7 @@ img,svg,video,canvas,a{-webkit-user-drag:none;user-drag:none}
 html,body,*{overscroll-behavior:none!important}   /* no rubber band anywhere: the app stays put, only its own scroll areas scroll, and they stop dead at their ends */
 html{dynamic-range-limit:standard}   /* HDR photos (an iPhone shot in an announcement) show as normal photos: Safari 26 lit them brighter than white and dimmed the rest of the app beside them; the Home Screen app never did (Ethan, Dec 17 2026) */
 @media (prefers-color-scheme:dark){html{color-scheme:dark only}}   /* the app is already dark: says so the way dark-mode extensions (Noir) look for, so they leave it alone (Ethan, Dec 17 2026) */</style>
-<script id="shprail">/* iPad / iPhone Duo, signed in: the side bar from the first frame on the Dashboard too (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar), so it never blinks off between the Dashboard and the apps */try{(function(){var h=document.documentElement;if(/[?&](embed|peek)\b/.test(location.search))return;var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off)return;var u=/iPhone/.test(navigator.userAgent);if(Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in',innerWidth>innerHeight?'shp-strip':'shp-duo-up');h.classList.add('shpn-home','shpn-hasrail','shpn-noback');if(!u&&!navigator.maxTouchPoints&&innerWidth>=1000&&matchMedia('(hover: hover) and (pointer: fine)').matches){/* a computer: the bar with words (connect/desk/desk.js) */var mn=localStorage.getItem('shpc_deskmin')==='1',w=(mn?72:innerWidth>=1680?264:232)+'px';h.classList.add('shpn-railon','shpn-desk');if(mn)h.classList.add('shpn-deskmin');h.style.setProperty('--shpn-rw',w);h.style.setProperty('--shpn-rx',w);var dc=localStorage.getItem('shpc_deskc');if(dc){var n=document.createElement('nav');n.className='shpd shpd-pre noback';n.setAttribute('aria-hidden','true');n.innerHTML=dc;var q=n.querySelector('[data-k="home"]');if(q)q.classList.add('shpd-on');h.appendChild(n);var md=n.querySelector('.shpd-mid'),sy=0,k=0,fx=function(){if(!md||!n.parentNode)return;if(getComputedStyle(n).position!=='fixed'){if(++k<60)requestAnimationFrame(fx);return}try{sy=+sessionStorage.getItem('shpc_desksc')||0}catch(e){}md.scrollTop=sy;md.classList.toggle('up',md.scrollTop>1);md.classList.toggle('dn',md.scrollTop<md.scrollHeight-md.clientHeight-1)};requestAnimationFrame(fx)}return}var z=null;try{z=(JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{})[innerWidth]||null}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(!u&&localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('.shpn-rhome');if(o)o.classList.add('shpn-ron');[].forEach.call(d.querySelectorAll('.shpn-rbk'),function(x){x.remove()});while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;if(z&&z.st!=null)sc.scrollTop=z.st};requestAnimationFrame(f)}})()}catch(e){}</script><style id="shpvt">@view-transition{navigation:auto}::view-transition-group(root){animation-duration:.24s;animation-timing-function:ease-out}</style><script id="shpvtj">/* app switches (Ethan, Dec 13 2026: "the whole app stutters"): the old screen stays on until this one is drawn, then blends across (cross-document view transitions, Safari 18.2+) */try{addEventListener('pagereveal',function(e){if(e.viewTransition){var h=document.documentElement;h.classList.add('shpn-vt')}})}catch(e){}</script><script id="shpdp">/* switching apps: the Door counter dim backdrop (full counter open) and the minimized counter (tile or edge tab) from the first frame, a copy of the last page's (sessionStorage shpc_dpillc), so it stays put through the blend; nav/shpnav.js swaps in the live one */try{(function(){if(window.top!==window||/[?&](embed|peek)\b/.test(location.search))return;var t=+sessionStorage.getItem('shpn_dcopen')||0;if(t&&Date.now()-t<6e3){var m=document.createElement('div');m.className='shpn-dcdim';document.documentElement.appendChild(m)}var o=JSON.parse(localStorage.getItem('shpc_dpill')||'null'),c=JSON.parse(sessionStorage.getItem('shpc_dpillc')||'null');if(!o||!o.on||!c||c.w!==innerWidth||c.h!==innerHeight||Date.now()-c.t>6e4)return;var d=document.createElement('div');d.className=c.c+' shpn-dpre';d.setAttribute('aria-hidden','true');d.style.cssText=c.s;d.innerHTML=c.x;document.documentElement.appendChild(d)})()}catch(e){}</script><link rel="expect" href="#shpvt-end" blocking="render"><!-- (the Dashboard draws its first frame whole: nothing shows until the page is read to the end) -->
+<script id="shprail">/* iPad / iPhone Duo, signed in: the side bar from the first frame on the Dashboard too (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar), so it never blinks off between the Dashboard and the apps */try{(function(){var h=document.documentElement;if(/[?&](embed|peek)\b/.test(location.search))return;var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off)return;var u=/iPhone/.test(navigator.userAgent),mn0=Math.min(innerWidth,innerHeight),sa=Math.max(screen.width,screen.height),sb=Math.max(1,Math.min(screen.width,screen.height));/* phones: the bottom pill's room, and the Duo's strip, from the first frame too (they set how wide the widgets are); the same rule as duoTag in nav/shpnav.js */if(mn0<600||u)h.classList.add('shp-ft');if(u&&(mn0>=600||sa/sb<1.7)){var i=document.createElement('i');i.style.cssText='position:fixed;visibility:hidden;width:env(safe-area-inset-right,0px);height:env(safe-area-inset-top,0px)';h.appendChild(i);var ir=i.offsetWidth,it=i.offsetHeight,op=mn0>=600,up=innerHeight>innerWidth,st=ir>=40&&!(op&&up);i.remove();h.classList.add('shp-duo',op?'shp-duo-in':'shp-duo-out');if(st)h.classList.add('shp-strip');if(op&&!st)h.classList.add(up?'shp-duo-up':'shp-duo-side');h.style.setProperty('--duo-ht',(it?it+2:12)+'px')}if(mn0<600||(!u&&Math.min(screen.width,screen.height)<600))return;h.classList.add('shpn-home','shpn-hasrail','shpn-noback');if(!u&&!navigator.maxTouchPoints&&innerWidth>=1000&&matchMedia('(hover: hover) and (pointer: fine)').matches){/* a computer: the bar with words (connect/desk/desk.js) */var mn=localStorage.getItem('shpc_deskmin')==='1',w=(mn?72:innerWidth>=1680?264:232)+'px';h.classList.add('shpn-railon','shpn-desk');if(mn)h.classList.add('shpn-deskmin');h.style.setProperty('--shpn-rw',w);h.style.setProperty('--shpn-rx',w);var dc=localStorage.getItem('shpc_deskc');if(dc){var n=document.createElement('nav');n.className='shpd shpd-pre noback';n.setAttribute('aria-hidden','true');n.innerHTML=dc;var q=n.querySelector('[data-k="home"]');if(q)q.classList.add('shpd-on');h.appendChild(n);var md=n.querySelector('.shpd-mid'),sy=0,k=0,fx=function(){if(!md||!n.parentNode)return;if(getComputedStyle(n).position!=='fixed'){if(++k<60)requestAnimationFrame(fx);return}try{sy=+sessionStorage.getItem('shpc_desksc')||0}catch(e){}md.scrollTop=sy;md.classList.toggle('up',md.scrollTop>1);md.classList.toggle('dn',md.scrollTop<md.scrollHeight-md.clientHeight-1)};requestAnimationFrame(fx)}return}var z=null;try{z=(JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{})[innerWidth]||null}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(!u&&localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('.shpn-rhome');if(o)o.classList.add('shpn-ron');[].forEach.call(d.querySelectorAll('.shpn-rbk'),function(x){x.remove()});while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;if(z&&z.st!=null)sc.scrollTop=z.st};requestAnimationFrame(f)}})()}catch(e){}</script><style id="shpvt">@view-transition{navigation:auto}::view-transition-group(root){animation-duration:.24s;animation-timing-function:ease-out}</style><script id="shpvtj">/* app switches (Ethan, Dec 13 2026: "the whole app stutters"): the old screen stays on until this one is drawn, then blends across (cross-document view transitions, Safari 18.2+) */try{addEventListener('pagereveal',function(e){if(e.viewTransition){var h=document.documentElement;h.classList.add('shpn-vt')}})}catch(e){}</script><script id="shpdp">/* switching apps: the Door counter dim backdrop (full counter open) and the minimized counter (tile or edge tab) from the first frame, a copy of the last page's (sessionStorage shpc_dpillc), so it stays put through the blend; nav/shpnav.js swaps in the live one */try{(function(){if(window.top!==window||/[?&](embed|peek)\b/.test(location.search))return;var t=+sessionStorage.getItem('shpn_dcopen')||0;if(t&&Date.now()-t<6e3){var m=document.createElement('div');m.className='shpn-dcdim';document.documentElement.appendChild(m)}var o=JSON.parse(localStorage.getItem('shpc_dpill')||'null'),c=JSON.parse(sessionStorage.getItem('shpc_dpillc')||'null');if(!o||!o.on||!c||c.w!==innerWidth||c.h!==innerHeight||Date.now()-c.t>6e4)return;var d=document.createElement('div');d.className=c.c+' shpn-dpre';d.setAttribute('aria-hidden','true');d.style.cssText=c.s;d.innerHTML=c.x;document.documentElement.appendChild(d)})()}catch(e){}</script><link rel="expect" href="#shpvt-end" blocking="render"><!-- (the Dashboard draws its first frame whole: nothing shows until the page is read to the end) -->
 <style id="shpEmbed">/* ?embed: see-through, only the menus and sheets */
 html.shp-embed,html.shp-embed body{background:transparent!important}
 html.shp-embed body>:is(.pz-site,.pz-in,.bg,.app,.rbar,#lyBtn,#shpcDock,#shpcTab,#shpcScr,.upd,.shpn-rail,.shpn-rtg,.shpn-corner){display:none!important}
@@ -764,7 +764,7 @@ body.pz-in-ok .brand .gear, html.shp-in .brand .gear { display: none; }   /* (ht
 /* ---- widgets: the sections under the apps are iOS-style tiles on a square grid. Sizes in grid units:
    s 2x2, m 4x2, l 4x4 (8 columns on iPad, 4 on phones). Each size has its own face (.wf, built by SHPW.render);
    the enlarge button opens the full section (.wx) over the page. ---- */
-html:not(.pz-wset) .more .in { visibility: hidden; }   /* until the signed-in widget set is applied (shp-poc.js boot): no tiles swapping places */
+html:not(.pz-wset) .more .in > :not(.card) { visibility: hidden; }   /* until the signed-in widget set is applied (shp-poc.js boot): no tiles swapping places */
 .more .in { --cols: 8; --wgap: 14px; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--wgap); grid-auto-flow: row dense;
   grid-auto-rows: var(--u, calc((min(100vw - 2 * var(--pad) - var(--sal) - var(--sar), 1240px) - (var(--cols) - 1) * var(--wgap)) / var(--cols)));
   padding-top: clamp(16px, 2.6vmin, 26px); transition: padding .4s var(--ease); }
@@ -860,6 +860,7 @@ body.wedit .wg > .wx { pointer-events: none; }
 .wsm.out { animation: wsmOut .18s ease-in forwards; pointer-events: none; }
 @keyframes wsmIn { from { opacity: 0; transform: scale(.85); } } @keyframes wsmOut { to { opacity: 0; transform: scale(.9); } }
 .wsm button { min-width: 76px; height: 80px; padding: 0 8px; border: 0; border-radius: 18px; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; font-size: min(.8125rem, 16.25px); font-weight: 500; color: rgba(255,255,255,.78); cursor: pointer; transition: background .2s, transform .2s var(--ease); }
+@media (max-width: 440px) { .wsm { max-width: calc(100vw - 20px); box-sizing: border-box; gap: 2px; } .wsm button { flex: 0 1 auto; width: 76px; min-width: 0; padding: 0 2px; } }   /* (five sizes on a phone) */
 .wsm button:active { transform: scale(.92); background: rgba(255,255,255,.1); }
 .wsm button i { display: grid; place-items: end start; height: 30px; }
 .wsm button i b { display: block; width: calc(var(--w) * 7.5px); height: calc(var(--h) * 7.5px); border-radius: 5px; box-shadow: none; background: rgba(255,255,255,.06); }
@@ -1064,8 +1065,8 @@ html.shpn-home.shpn-float.shpn-scrolled body .hero .brand { background-color: tr
   /* Settings keeps two columns (Open on launch | Offline downloads) down to 640 px wide */
   .sheet .bdy { grid-template-columns: 1fr 1fr; }
 }
-/* (also on the opened iPhone Duo sideways, 859x604: with the key and a two-line header its month showed only 2.5 weeks) */
-@media (orientation: landscape) and (max-height: 640px) {
+/* (also on the opened iPhone Duo sideways, 867x669: with the key and a two-line header its month showed only 2.5 weeks) */
+@media (orientation: landscape) and (max-height: 680px) {
   /* enlarged calendar: one header line (month, Day/Week/Month, running-now chips, + Today ‹ ›, close), short month rows, no legend */
   .wov .wb:has(> .wx > .calv) { padding: 8px 12px 8px; }
   .wov .wb > .wx:has(> .calv) { flex-flow: row wrap; align-items: center; gap: 8px; }
@@ -1092,7 +1093,7 @@ html.shpn-home.shpn-float.shpn-scrolled body .hero .brand { background-color: tr
   .wov .pl { padding: 0; } .wov .pl span { display: none; } .wov .pl i { width: 6px; height: 6px; }
   .wov .dc .mo { font-size: min(.6875rem, 12.32px); padding: 0; line-height: 8px; }
 }
-@media (orientation: landscape) and (min-height: 501px) and (max-height: 640px) {   /* (the Duo: the month takes the card's height, Add to my calendar at its foot) */
+@media (orientation: landscape) and (min-height: 501px) and (max-height: 680px) {   /* (the Duo: the month takes the card's height, Add to my calendar at its foot) */
   .wov .wb > .wx:has(> .calv) { align-content: flex-start; }
   .wov .wx:has(> .calv) > .calv { min-height: calc(100vh - 2 * var(--tlm) - 178px); }
   /* (the side bar leaves the card too narrow for the running-now chips in the header line: "Fast Start: D" was cut by the +, and the
@@ -1149,21 +1150,22 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
 .hfeat.paused .fs.on img { animation-play-state: paused; }
 .hfeat .fb { display: none; }
 .hfeat .fsl .fs.tx { background: rgb(21,17,13); text-align: left; } .hfeat .fs.tx img:not(.fbg) { inset: auto; object-fit: fill; max-width: none; transform-origin: 62% 45%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%); mask-image: linear-gradient(90deg, transparent, #000 34%); }
-.hfeat .fs.tx .fbg { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 45%; filter: blur(26px) brightness(.5); transform: scale(1.14); }   /* the same picture, soft and dim, from edge to edge under the words (Ethan 2026-12-29: the full faded picture on every size) */
+.hfeat .fs.tx .fbg { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 45%; filter: blur(26px) brightness(.5); transform: scale(1.14); } .hfeat .fs.wd .fbg { object-position: 50% 0; filter: blur(26px) brightness(.5) saturate(2); }   /* the same picture, soft and dim, from edge to edge under the words (Ethan 2026-12-29: the full faded picture on every size) */
    /* (a photo without words, placed by fLay; the words are the app's own) */
 .hfeat .fw { position: absolute; left: var(--pad, 16px); display: flex; flex-direction: column; justify-content: center; gap: .32em; color: #fff; line-height: 1.12; letter-spacing: -.015em; white-space: nowrap; text-shadow: 0 1px .3em rgba(0,0,0,.4); }
 .hfeat .fw > span { display: block; } .hfeat .fw :is(em, b, u, s, small) { display: block; text-decoration: none; }
 .hfeat .fw em { font-size: .52em; font-weight: 500; margin-bottom: .2em; } .hfeat .fw b { font-size: 1em; font-weight: 700; }
 .hfeat .fw u { font-size: .5em; font-weight: 500; } .hfeat .fw :is(s, small) { font-size: max(.32em, 11px); margin-top: .3em; } .hfeat .fw s { color: #ff66cc; }
 .hfeat .two .fw { flex-direction: row; justify-content: flex-start; align-items: center; gap: 1.4em; } .hfeat .two .fw2 { padding-left: 1.4em; box-shadow: -1px 0 0 rgba(255,255,255,.22); }
-.hfeat.tight .fw { display: none; }
+.hfeat .fs.any img:not(.fbg) { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%); mask-image: linear-gradient(90deg, transparent, #000 12%); }
+.hfeat.tight :is(.fw, .fs.any img:not(.fbg)) { display: none; }
 .hfeat .fs.pt img { object-position: 50% 22% !important; }   /* over the inline focus point: a flyer's headline is near its top */
 .hfeat .fs.ct .fb { display: block; position: absolute; inset: -8%; background: #121212 center / cover no-repeat; filter: blur(36px) saturate(1.4) brightness(.55); }
 .hfeat .fs.ct img { inset: auto; left: 50%; top: calc((var(--hb, 80px) + var(--ft, 60%) - 40px) / 2); translate: -50% -50%; width: auto; height: auto; max-width: calc(100% - 2 * var(--pad, 16px));
   max-height: calc(var(--ft, 60%) - var(--hb, 80px) - 60px); object-fit: contain; border-radius: clamp(10px, 1.6vmin, 16px); box-shadow: 0 24px 60px -18px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.08); transform: none; }
 .hfeat .fs.ct.on img { animation: fin2 .8s var(--ease); }
 @keyframes fin2 { from { opacity: 0; translate: calc(-50% + var(--fx, 0)) -50%; } to { opacity: 1; translate: -50% -50%; } }
-.hfeat .ft { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 0 12%; background: linear-gradient(140deg, #0d3b36, #12584f 50%, #0b2522); color: #fff; }
+.hfeat .ft { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: var(--fwt, 0px) 12% 110px; background: linear-gradient(140deg, #0d3b36, #12584f 50%, #0b2522); color: #fff; }
 .hfeat .ft svg { width: clamp(40px, 7vmin, 64px); height: auto; fill: none; stroke: rgb(var(--g)); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .hfeat .ft b { font-size: min(clamp(1.5rem, 4.4vmin, 2.75rem), 55px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; text-align: center; }
 /* header readable on any picture; the bottom melts into black under the tiles */
@@ -2309,12 +2311,11 @@ html.shp-ft:is(:not(.shpn-hasrail), .shp-duo-in) .hstrip { height: calc(clamp(17
 html.shp-ft:is(:not(.shpn-hasrail), .shp-duo-in) .hstrip { background: #000; } html.lt.shp-ft:is(:not(.shpn-hasrail), .shp-duo-in) .hstrip { background: none; }
 /* iPhone Duo closed, or open and held sideways (html.shp-strip): the pill stands down the right edge, in iOS's own column, under its clock (Ethan 2026-12-30) */
 html.shp-ft.shp-strip.shp-strip { --sar: var(--st-in); --ftr: 12px; }
-html.shp-ft.shp-strip.shp-strip:not(.shp-embed):not(.shp-peek) .hfoot { left: auto; right: var(--st-r); bottom: var(--st-b); width: var(--st-w); max-width: none; height: auto; max-height: calc(100% - var(--st-t) - var(--st-b)); padding: 4px; border-radius: 32px; transform-origin: 100% 60%;
-  grid-auto-flow: row; grid-auto-rows: 54px; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
-html.shp-ft.shp-strip.shp-strip .hfoot button { flex-direction: column; gap: 4px; height: 54px; border-radius: 28px; font-size: 11px; letter-spacing: -.03em; } html.shp-ft.shp-strip.shp-strip .hfoot button svg { width: 23px; height: 23px; }
-/* the main menu is icons only there, a circle behind the one you are on (Ethan 2026-12-30: the Facebook layout on the Duo); the names stay for VoiceOver */
-html.shp-ft.shp-strip.shp-strip:not(.shp-embed):not(.shp-peek) .hfoot { width: 56px; right: calc(var(--st-r) + 4px); border-radius: 28px; grid-auto-rows: 48px; gap: 4px; }
-html.shp-ft.shp-strip.shp-strip .hfoot button span { line-height: 0; margin: 0; } html.shp-ft.shp-strip.shp-strip .hfoot button { height: 48px; border-radius: 50%; font-size: 0; line-height: 0; gap: 0; } html.shp-ft.shp-strip.shp-strip .hfoot button svg { width: 25px; height: 25px; }
+html.shp-ft.shp-strip.shp-strip:not(.shp-embed):not(.shp-peek) .hfoot { left: auto; right: var(--st-r); bottom: var(--st-b); width: var(--st-w); max-width: none; height: auto; max-height: calc(100% - var(--st-t) - var(--st-b)); padding: 2px; border-radius: calc(var(--st-w) / 2); transform-origin: 100% 60%;
+  grid-auto-flow: row; grid-auto-rows: var(--st-h); grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+html.shp-ft.shp-strip.shp-strip .hfoot button { flex-direction: column; gap: 3px; height: var(--st-h); border-radius: 28px; font-size: var(--st-n); letter-spacing: -.03em; } html.shp-ft.shp-strip.shp-strip .hfoot button { padding: 0; } html.shp-ft.shp-strip.shp-strip .hfoot button span { overflow: visible; max-width: none; } html.shp-ft.shp-strip.shp-strip .hfoot button svg { width: var(--st-i); height: var(--st-i); }
+/* frosted glass, as every pill on the Duo (--dg, nav/shpnav.css); the small names stay (Ethan 2026-12-30) */
+html.shp-duo.shp-ft body .hfoot.hfoot:not(#_):not(#_b) { background: var(--dg) !important; -webkit-backdrop-filter: var(--dgf); backdrop-filter: var(--dgf); box-shadow: var(--dgs); } html.shp-duo body .hfoot:not(#_) button { color: var(--dgi); } html.shp-duo body .hfoot:not(#_) button.cur { color: var(--dgc); background: var(--dgcb); }
 /* open and upright: the header row level with iOS's clock, ending left of it (--duo-ht / --duo-hr, nav/shpnav.js) */
 html.shpn-home.shp-duo-in.shpn-hasrail.shpn-hasrail:not(.shpn-railon):not(.shp-embed) :is(.hero, .more) { padding-left: calc(var(--sal) + var(--pad)); }
 html.shpn-home.shp-duo-in.shpn-hasrail.shpn-float:not(.shpn-railon) .hero .brand { padding-left: 78px !important; } html.shpn-home.shp-duo-in.shpn-hasrail.shpn-float:not(.shpn-railon):not(.shpn-noback) .hero .brand { padding-left: 128px !important; }
@@ -2380,16 +2381,16 @@ html.shp-duo-up.shp-nrow.shpn-hasrail .hero .brand .srp.srp { margin-left: auto;
   .wov .wb > .wx:has(> .calv) { column-gap: 6px; row-gap: 5px; } .wov .mh { padding: 2px 0; } .wov .wx:has(> .calv) > .calv { min-height: calc(100vh - 2 * max(var(--tlm), 8px) - 136px); }
   .wov .pg:has(> .wk) { grid-template-rows: max-content; grid-auto-rows: auto; align-content: stretch; }   /* (spare height is shared between the weeks) */
 }
-@media (orientation: landscape) and (min-height: 501px) and (max-height: 640px) { .wov .wx:has(> .calv) > .calv { min-height: calc(100vh - 2 * var(--tlm) - 188px); } }
+@media (orientation: landscape) and (min-height: 501px) and (max-height: 680px) { .wov .wx:has(> .calv) > .calv { min-height: calc(100vh - 2 * var(--tlm) - 190px); } .wov .dc.dc.dc { min-height: 0; padding: calc(38px + var(--ln) * 25px) 3px 2px; } .wov .dc.dc .n { top: 4px; } }
 /* ---- the Light look in the screen rules' colours ---- */
 html.lt.shp-embed, html.lt.shp-embed body { background: transparent !important; }
 html.lt body :is(.annx, .annx .pn) { background: linear-gradient(180deg, #f6f6f8, #ebebef); }
 html.lt :is(.seg, .mc-f, .mc-q:not(:focus-within), .pc-sec) { background: #e4e4e9; }
 html.lt .dc.out .n { color: rgba(18,18,20,.62); font-weight: 400; } html.lt .bar.past { opacity: 1; }
-/* ==== THE FOUR APPS AS WIDGETS (Ethan 2026-12-29, trial): until a rep moves or resizes one they stand in their own block on top (.cards, the
-   layouts above). From then on (html.shp-mix, shpc_order.mix) they are tiles of the widget grid, which starts where the block stood: the banner and
-   the block keep their room (.cards stays, empty), so nothing above the tiles changes. data-sz: a (or none) = Standard, as wide as in the block; xs Mini
-   2 x 1, s, m, l as the widgets. Mini and Small drop the small words: a big name on the app's own colour over its video, so they stand out ==== */
+/* ==== THE FOUR APPS AS WIDGETS (Ethan 2026-12-29, trial): tiles of the widget grid from the first frame. The grid starts where their room (.cards, empty)
+   stands in the banner, so nothing above the tiles changes. data-sz: a (or none) = Standard; xs Mini 2 x 1, s, m, l as the widgets. Mini and Small drop the
+   small words: a big name on the app's own colour over its video, so they stand out ==== */
+.app:not([style*="--mixh"]) .in > .card { visibility: hidden; } .wph { grid-column: span 4; grid-row: span 2; visibility: hidden; } .wph[data-sz="s"] { grid-column: span 2; } .wph[data-sz="l"] { grid-row: span 4; }
 .card.pitch { --ac: var(--g); } .card.recruit { --ac: var(--y); } .card.pulse { --ac: var(--pk); } .card.book { --ac: var(--or); }
 .card[hidden], .more .in > .card.pz-lock { display: none !important; }
 html.shp-mix:not(.lt) .in > .wg { background-color: #0d0e0f; }   /* (one that stands over the banner stays solid) */
@@ -2422,14 +2423,15 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) .tx { text-shadow: no
 .card > .wrz { right: 1px; bottom: 1px; } .card > .pz-rm { top: 0; left: 0; }
 body.wedit .card > .wrz, body.wedit .card > .pz-rm { pointer-events: auto; } body.wedit .card :is(.kb, .tag, .last) { opacity: 0; }
 body.wedit .card .go { visibility: hidden; }
-html.shp-mix body.wedit .in > .card[data-sz="xs"] .bd { padding-left: 42px; } html.shp-mix body.wedit .in > .card[data-sz="xs"] .nm { font-size: clamp(15px, min(11cqw, 40cqh), 34px); }   /* (clear of the -) */
+html.shp-mix body.wedit .in > .card[data-sz="xs"] .bd { padding-left: 42px; padding-right: 34px; } html.shp-mix body.wedit .in > .card[data-sz="xs"] .nm { font-size: clamp(13px, min(calc((100cqw - 78px) / 6.2), 40cqh), 34px); }   /* (clear of the - and the corner) */
+@container (max-width: 250px) { html.shp-mix body.wedit .in > .card:not([data-sz="xs"]):not([data-sz="s"]) .nm { font-size: clamp(15px, calc((100cqw - 56px) / 6.2), 22px); } }
 .rbar .rreset { white-space: nowrap; }
 html.shp-mix body.wedit .in > .card[data-sz="s"] .bd { padding-right: 34px; } html.shp-mix body.wedit .in > .card[data-sz="s"] .nm { font-size: clamp(15px, 11.4cqw, 40px); }   /* (clear of the corner) */
 .card.rsz .wrz { transform: scale(1.12); } html .card > .wrz svg { stroke: #fff; } html .card.rsz > .wrz svg { stroke: rgb(var(--g)); }
 html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: #06120e; filter: none; }
 .card[data-sz="m"], .card[data-sz="a"] { --ja: .55deg; } .card[data-sz="l"] { --ja: .38deg; }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=bb8f5e38">
+<link rel="stylesheet" href="nav/shpnav.css?v=04a7988b">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=45">
 </head>
 <body>
@@ -2459,7 +2461,11 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     if (window.ResizeObserver) new ResizeObserver(fit).observe(b);
     var im = b.querySelector('.mk'); if (im && !(im.complete && im.naturalWidth)) { im.style.opacity = '0'; var on = function () { im.style.transition = 'opacity .3s'; im.style.opacity = ''; }; im.addEventListener('load', on); im.addEventListener('error', on); } })();   /* (its circles and photo arrive below: re-fitted before the first paint) */</script>
   <div class="spacer"></div>
-  <section class="cards" aria-label="Tools">
+  <div class="cards" aria-hidden="true"></div>   <!-- the room the apps stand in; the tiles themselves are in the widget grid below -->
+  </div>
+
+  <section class="more" aria-label="Tools and widgets">
+    <div class="in">
     <button class="card pitch" data-k="pitch" data-n="Fast Pitch" data-app="pitch" aria-label="Open Fast Pitch" aria-keyshortcuts="Control+P">
       <span class="kb" aria-hidden="true">⌃P</span>
       <span class="ph"><video class="pv" src="pitch/assets/vl/imagine_loop.mp4?v=1" poster="pitch/assets/vl/imagine.webp?v=1" muted playsinline loop autoplay preload="auto" aria-hidden="true"></video></span><span class="sh"></span>
@@ -2501,12 +2507,68 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
       </span>
       <span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span>
     </a>
+      <div class="wg sec" data-k="doors" data-n="Door counter" id="secDoors" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Door counter"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"></div></div>
+      <div class="wg sec" data-k="cal" data-n="Calendar" id="secCal" data-sz="l" data-d="l"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Calendar"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"><div class="calhd"><h2>Calendar</h2><div class="seg" role="tablist" aria-label="Calendar view"><i class="th"></i><button role="tab" data-v="day">Day</button><button role="tab" data-v="week">Week</button><button role="tab" data-v="month">Month</button></div></div>
+        <div class="calbar"><div class="ttl" aria-live="polite"></div><button class="cadd" type="button" aria-label="Add to the calendar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="tdy">Today</button><button class="cnav pv" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="cnav nx" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+        <div class="ongo" aria-label="Running now"></div>
+        <div class="calv"></div>
+        <div class="lg" aria-label="Show or hide"></div></div></div>
+      <div class="wg sec" data-k="calls" data-n="Who to call" id="secCalls" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Who to call"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"><h2>Who to call <small>All hours MST</small><button class="mcb" type="button" data-more-contacts aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5A6.5 6.5 0 0 1 21.5 20"/></svg>More<span class="s"> contacts</span></button></h2><div class="calls"></div></div></div>
+      <div class="wg sec" data-k="res" data-n="Resources" id="secRes" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Open Resources"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span></div>
+    </div>
+    <button class="fbar" type="button" onclick="window.shpcFeedback&&shpcFeedback()"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><b>Feedback</b><span>Tell us what to fix</span><i><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></i></button>
+    <div class="hstrip" aria-hidden="true"></div>
   </section>
+  <script>
+  /* home page layout (hold the home screen, or Settings > Edit home screen), put in place before the first paint: the four apps are widgets among the
+     widgets, on top until someone moves them. Kept in shpc_order: { mix: [every data-k in order, apps too], az: { app: size }, secs: [the widgets alone],
+     tiles: [the apps alone] }. The apps' places and sizes have their own fields because an older version still open on another device (or beside this one)
+     rewrites secs and shpc_wsz without them. No mix yet: tiles, then secs. mix: 1 (Dec 29 2026 trial) = secs holds the apps and shpc_wsz their sizes.
+     Anything not in the saved list (added later) keeps its place after the saved ones. */
+  (function () {
+    var I = document.querySelector('.more .in'), C = document.querySelector('.cards'), A = document.querySelector('.app'), ls = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+    var its = function () { return [].slice.call(I.querySelectorAll(':scope > [data-k]')); }, app = function (x) { return x.classList.contains('card'); }, key = function (x) { return x.dataset.k; };
+    var AP = its().filter(app).map(key); window.SHPC_DEF = { apps: AP, secs: its().filter(function (x) { return !app(x); }).map(key) };
+    /* every key, in the order this layout asks for */
+    window.shpcKeys = function (o) {
+      o = o || {}; var doors = function (l) { return l.indexOf('doors') < 0 ? ['doors'].concat(l) : l; }, noApp = function (l) { return l.filter(function (k) { return AP.indexOf(k) < 0; }); };   /* (the door counter goes first for everyone until they move it) */
+      if (Array.isArray(o.mix)) return AP.filter(function (k) { return o.mix.indexOf(k) < 0; }).concat(o.mix);
+      var tl = (o.tiles || o.apps || AP).filter(function (k) { return AP.indexOf(k) >= 0; }); tl = tl.concat(AP.filter(function (k) { return tl.indexOf(k) < 0; }));
+      var sc = o.secs || SHPC_DEF.secs; if (o.mix && sc.some(function (k) { return AP.indexOf(k) >= 0; })) return tl.filter(function (k) { return sc.indexOf(k) < 0; }).concat(sc);
+      return tl.concat(doors(noApp(sc)));
+    };
+    /* only what is out of place moves */
+    window.shpcOrder = function (o) {
+      var want = window.shpcKeys(o), all = its(), l = want.map(function (k) { return all.filter(function (x) { return x.dataset.k === k; })[0]; }).filter(Boolean), nx = I.querySelector(':scope > .pz-plus');
+      l = l.concat(all.filter(function (x) { return l.indexOf(x) < 0; }));
+      for (var i = l.length - 1; i >= 0; i--) { var n = l[i].nextElementSibling; while (n && !n.dataset.k && n !== nx) n = n.nextElementSibling; if (n !== nx) I.insertBefore(l[i], nx); nx = l[i]; }
+    };
+    /* the size each tile has in this layout */
+    window.shpcSizes = function (o) { var z = ls('shpc_wsz') || {}, az = o && Array.isArray(o.mix) ? o.az || {} : z, ch = [];
+      its().forEach(function (w) { var a = app(w), v = (a ? az : z)[w.dataset.k], ok = (a ? /^(a|xs|s|m|l)$/ : /^(s|m|l|xl)$/).test(v); if (a && !ok) v = ''; else if (!ok) return;
+        if ((w.dataset.sz || '') !== v) { if (v) w.dataset.sz = v; else w.removeAttribute('data-sz'); ch.push(w); } }); return ch; };
+    /* the grid starts where the apps' room starts in the banner; its rows are as high as a column is wide */
+    window.shpcMixFit = function () { var v = Math.round(document.querySelector('.hero').getBoundingClientRect().bottom - C.getBoundingClientRect().top) + 'px'; if (A.style.getPropertyValue('--mixh') !== v) A.style.setProperty('--mixh', v); };
+    var o = ls('shpc_order') || {}; shpcOrder(o); shpcSizes(o);
+    /* apps taken off or switched off for this person are gone from the first frame; a widget shp-poc.js adds later (Forum, Announcements) keeps its room when an app stands after it */
+    var g = ls('shp_gate') || {}, off = ls('shpc_whide2' + (g.u ? '_' + g.u : '')), ks = shpcKeys(o), z = ls('shpc_wsz') || {}, last = Math.max.apply(null, AP.map(function (k) { return ks.indexOf(k); }));
+    its().filter(app).forEach(function (c) { if (off && off.indexOf(c.dataset.k) >= 0) c.hidden = true; if (g.apps && g.apps[c.dataset.k] === false) c.classList.add('pz-lock'); });
+    ks.forEach(function (k, i) { var d = { forum: 'l', ann: 'm' }[k]; if (!d || i > last || (off ? off.indexOf(k) >= 0 : k === 'ann') || (g.apps && g.apps[k] === false) || (k === 'ann' && !/^(admin|owner)$/.test(g.role || ''))) return;
+      var nx = null; for (var j = i + 1; j < ks.length && !nx; j++) nx = I.querySelector(':scope > [data-k="' + ks[j] + '"]'); var p = document.createElement('div'); p.className = 'wph'; p.dataset.sz = /^(s|m|l)$/.test(z[k]) ? z[k] : d; I.insertBefore(p, nx); });
+    (function () { var cs = getComputedStyle(I), n = cs.gridTemplateColumns.split(' ').length || 8, gp = parseFloat(cs.columnGap) || 12; I.style.setProperty('--u', Math.max(40, (I.clientWidth - gp * (n - 1)) / n).toFixed(2) + 'px'); })();
+    shpcMixFit();
+    /* changed somewhere else (another device through the account, another tab): follow it, unless it is being edited here right now */
+    var re = function () { if (document.body.classList.contains('wedit')) return; var o = ls('shpc_order') || {}; shpcOrder(o); var ch = shpcSizes(o); if (window.SHPW) ch.forEach(function (w) { if (!app(w)) SHPW.render(w); }); if (window.shpcFit) shpcFit(); };
+    addEventListener('storage', function (e) { if (e.key === 'shpc_order' || e.key === 'shpc_wsz') re(); });
+    addEventListener('pageshow', function (e) { if (e.persisted) re(); });
+    setTimeout(function () { document.documentElement.classList.add('pz-wset'); }, 1500);   /* never keep the widgets hidden for long */
+  })();
+  </script>
   <script>
   /* tile videos: a still under each (the poster, placed like the video), the video fades in only once it plays; keep asking it to
      play (load, back to the page, first touch: a touch lets iOS play even in Low Power Mode) */
   (function () {
-    var vs = [].slice.call(document.querySelectorAll('.cards video.pv')), peek = /[?&](peek\b|embed=)/.test(location.search);
+    var vs = [].slice.call(document.querySelectorAll('main .card video.pv')), peek = /[?&](peek\b|embed=)/.test(location.search);
     vs.forEach(function (v) {
       var st = document.createElement('span'); st.className = 'pv pvp'; st.setAttribute('aria-hidden', 'true');
       if (v.poster) st.style.backgroundImage = 'url("' + v.poster + '")';
@@ -2533,53 +2595,6 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     document.addEventListener('visibilitychange', back);
     window.shpcPlay = function () { vs.forEach(function (v) { v.__off = false; }); play(); };   /* (a tile moved in the page: its clip stopped) */
     ['touchstart', 'pointerdown', 'keydown'].forEach(function (e) { document.addEventListener(e, play, { passive: true, capture: true }); });
-  })();
-  </script>
-  </div>
-
-  <section class="more" aria-label="More">
-    <div class="in">
-      <div class="wg sec" data-k="doors" data-n="Door counter" id="secDoors" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Door counter"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"></div></div>
-      <div class="wg sec" data-k="cal" data-n="Calendar" id="secCal" data-sz="l" data-d="l"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Calendar"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"><div class="calhd"><h2>Calendar</h2><div class="seg" role="tablist" aria-label="Calendar view"><i class="th"></i><button role="tab" data-v="day">Day</button><button role="tab" data-v="week">Week</button><button role="tab" data-v="month">Month</button></div></div>
-        <div class="calbar"><div class="ttl" aria-live="polite"></div><button class="cadd" type="button" aria-label="Add to the calendar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="tdy">Today</button><button class="cnav pv" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="cnav nx" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
-        <div class="ongo" aria-label="Running now"></div>
-        <div class="calv"></div>
-        <div class="lg" aria-label="Show or hide"></div></div></div>
-      <div class="wg sec" data-k="calls" data-n="Who to call" id="secCalls" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Who to call"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"><h2>Who to call <small>All hours MST</small><button class="mcb" type="button" data-more-contacts aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5A6.5 6.5 0 0 1 21.5 20"/></svg>More<span class="s"> contacts</span></button></h2><div class="calls"></div></div></div>
-      <div class="wg sec" data-k="res" data-n="Resources" id="secRes" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Open Resources"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span></div>
-    </div>
-    <button class="fbar" type="button" onclick="window.shpcFeedback&&shpcFeedback()"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><b>Feedback</b><span>Tell us what to fix</span><i><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></i></button>
-    <div class="hstrip" aria-hidden="true"></div>
-  </section>
-  <script>
-  /* home page order (hold the home screen, or Settings > Edit home screen), applied before the first paint. Saved per device in shpc_order:
-     { tiles: [data-k of the 4 app tiles], secs: [data-k of the widgets under them], mix: 1 once the apps are tiles among the widgets (then secs
-     holds them too) }. (apps = the side bar's own order; it only seeds tiles.) Anything not in the saved list
-     (a section added later) keeps its place after the saved ones. */
-  (function () {
-    var C = document.querySelector('.cards'), I = document.querySelector('.more .in'), keys = function (el, s) { return [].map.call(el.querySelectorAll(s), function (x) { return x.dataset.k; }); };
-    window.SHPC_DEF = { apps: keys(C, ':scope > [data-k]'), secs: keys(I, ':scope > [data-k]') };
-    window.shpcOrder = function (o) {
-      /* the door tracker (added 2026-12-11) goes first for everyone, even with a saved order, until they move it */
-      if (o.secs && o.secs.indexOf('doors') < 0) o = Object.assign({}, o, { secs: ['doors'].concat(o.secs) });
-      var mix = !!o.mix, tl = o.tiles || o.apps || SHPC_DEF.apps, sc = o.secs || SHPC_DEF.secs;
-      document.documentElement.classList.toggle('shp-mix', mix);
-      if (mix) sc = tl.filter(function (k) { return sc.indexOf(k) < 0; }).concat(sc);   /* (an app the list doesn't name goes on top) */
-      [].slice.call(document.querySelectorAll('main .card[data-k]')).forEach(function (c) { var to = mix ? I : C; if (c.parentNode !== to) to.insertBefore(c, mix ? to.firstChild : null); if (!mix) c.removeAttribute('data-sz'); });
-      [[C, tl], [I, sc]].forEach(function (a) {
-        var box = a[0], want = a[1] || [], kids = [].slice.call(box.querySelectorAll(':scope > [data-k]'));
-        want.forEach(function (k) { var el = kids.filter(function (x) { return x.dataset.k === k; })[0]; if (el) box.appendChild(el); });
-        kids.forEach(function (el) { if (want.indexOf(el.dataset.k) < 0) box.appendChild(el); });
-      });
-    };
-    try { var o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); if (o) shpcOrder(o); } catch (e) {}
-    /* the side bar in the apps reorders the same apps: follow it when coming back (or from another tab) */
-    var re = function () { try { var o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); if (o) shpcOrder(o); } catch (e) {} };
-    addEventListener('storage', function (e) { if (e.key === 'shpc_order') re(); });
-    addEventListener('pageshow', function (e) { if (e.persisted) re(); });
-    setTimeout(function () { document.documentElement.classList.add('pz-wset'); }, 1500);   /* never keep the widgets hidden for long */
-    /* widget sizes (s / m / l), shpc_wsz { data-k: size } */
-    try { var z = JSON.parse(localStorage.getItem('shpc_wsz') || 'null'); if (z) [].forEach.call(I.children, function (w) { if ((w.classList.contains('card') ? /^(a|xs|s|m|l)$/ : /^(s|m|l|xl)$/).test(z[w.dataset.k])) w.dataset.sz = z[w.dataset.k]; }); } catch (e) {}
   })();
   </script>
 </main>
@@ -2842,11 +2857,11 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
   var G = '5, 229, 175', Y = '223, 255, 26', PK = '255, 102, 204', OR = '255, 135, 54';
   function race(n, wk) { return wk.map(function (w, j) { return { s: w[0], e: w[1], t: 'Race ' + n + ' · Q' + (j + 1), k: 'race' }; }); }
   var POSTS = [
-    { id: 'upgrade', t: 'Upgrade Discount', l: 'Upgrade', f: [.64, .46, 1.25], tx: { w: 1600, h: 892, x: .62, y: .45, e: 'Existing Customers Only', m: ['10% Off $250+', '15% Of $500+', '20% Off $750+'], d: 'October 16 - October 31', p: 'Maximum Discount of $150', s: '25% Rep Deduction' }, cal: [{ s: '2026-10-16', e: '2026-10-31', t: 'Upgrade discount', k: 'post' }] },
-    { id: 'drug', t: 'Drug Screening Process', l: 'Drug test', ic: 'shield' },
-    { id: 'pulse', t: 'Pulse Release', l: 'Pulse', f: [.68, .45, 1.3], cal: [{ d: '2026-10-16', t: 'Pulse release', k: 'post' }] },
-    { id: 'training', t: 'Quarterly Required Training', l: 'Training', f: [.77, .45, 1.45], cal: [{ d: '2026-10-16', t: 'Quarterly training opens', k: 'post' }, { d: '2026-10-18', t: 'Quarterly training due', k: 'due' }] },
-    { id: 'drop', t: 'The Drop', l: 'The Drop', f: [.78, .21, 2.2], cal: [{ d: '2026-11-05', t: 'The Drop · 8am MST', k: 'post' }] },
+    { id: 'upgrade', t: 'Upgrade Discount', l: 'Upgrade', f: [.64, .46, 1.25], tx: { b: 1, w: 1600, h: 892, x: .62, y: .45, e: 'Existing Customers Only', m: ['10% Off $250+', '15% Of $500+', '20% Off $750+'], d: 'October 16 - October 31', p: 'Maximum Discount of $150', s: '25% Rep Deduction' }, cal: [{ s: '2026-10-16', e: '2026-10-31', t: 'Upgrade discount', k: 'post' }] },
+    { id: 'drug', t: 'Drug Screening Process', l: 'Drug test', ic: 'shield', tx: { bg: 1, e: '2027 Pre-Season', m: ['Drug Screening', 'Process'], d: 'Right after the background check', s: '30 days to complete it' } },
+    { id: 'pulse', t: 'Pulse Release', l: 'Pulse', f: [.68, .45, 1.3], tx: { w: 1600, h: 907, x: .5, y: .45, k: [.395, .425], e: 'Pulse', m: ['Real-time', 'sales tracking'], d: 'Releasing to all reps Oct 16', s: 'Competitions, prizes, calendar' }, cal: [{ d: '2026-10-16', t: 'Pulse release', k: 'post' }] },
+    { id: 'training', t: 'Quarterly Required Training', l: 'Training', f: [.77, .45, 1.45], tx: { w: 1600, h: 907, x: .72, y: .45, k: [.56, .61], e: 'Quarterly', m: ['Required', 'Training'], d: 'Complete by October 18', s: 'Launches October 16' }, cal: [{ d: '2026-10-16', t: 'Quarterly training opens', k: 'post' }, { d: '2026-10-18', t: 'Quarterly training due', k: 'due' }] },
+    { id: 'drop', t: 'The Drop', l: 'The Drop', f: [.78, .21, 2.2], tx: { w: 1600, h: 907, x: .24, y: .45, k: [0, .07, .43, .5], e: 'November 5, 2026', m: ['The Drop'], d: 'Opens at 8 AM MST', s: 'Your summer prizes' }, cal: [{ d: '2026-11-05', t: 'The Drop · 8am MST', k: 'post' }] },
     { id: 'fs-dth', t: 'Fast Start: DTH', l: 'Start: DTH', f: [.22, .55, 2.2], cal: [{ s: '2026-09-28', e: '2026-12-31', t: 'Fast Start: DTH', k: 'post' }] },
     { id: 'fs-gm', t: 'Fast Start: GM', l: 'Start: GM', f: [.12, .86, 2.6], cal: [{ s: '2026-09-28', e: '2026-12-31', t: 'Fast Start: GM', k: 'post' }] },
     { id: 'race1', t: 'Constructors: Race 1', l: 'Race 1', f: [.74, .15, 3], cal: race(1, [['2026-11-03', '2026-11-08'], ['2026-11-10', '2026-11-15'], ['2026-11-17', '2026-11-22'], ['2026-11-24', '2026-11-29']]) },
@@ -3072,16 +3087,20 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
   feat.innerHTML = '<div class="fsl"></div><div class="fdots" role="tablist" aria-label="Choose an announcement"></div>';
   heroEl.insertBefore(feat, heroEl.firstChild);
   var fsl = $('.fsl', feat), fdots = $('.fdots', feat), fRM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  /* the words beside a picture: a built-in flyer's own (POSTS' tx; k = the part of the flyer without words: it fades in from k0 to k1 and out from
+     k2 to k3; bg = nothing but words, so only its colours show), any other one its title, the whole picture beside it below the header */
+  function fTx(p) { if (p.tx) return p.tx; if (p.__tx) return p.__tx; var m = [''];
+    String(p.t || '').split(/\s+/).forEach(function (w) { var i = m.length - 1; if (m[i] && (m[i] + ' ' + w).length > 14 && i < 2) m.push(w); else m[i] += (m[i] ? ' ' : '') + w; });
+    return (p.__tx = { any: 1, m: m.map(function (l) { return l.length > 22 ? l.slice(0, 21) + '…' : l; }) }); }
   function buildFeat() {
     var was = FE.length && POSTS0[FE[fcur]] ? POSTS0[FE[fcur]].id : null;
     FE = POSTS.map(function (_, i) { return i; }).slice(0, 5); fcur = 0; POSTS0 = POSTS;
     fsl.innerHTML = FE.map(function (k, j) {
-      var p = POSTS[k], u = p.db ? p.img : big(p), f = p.f || [.5, .5];
-      if (p.tx) { var x = p.tx; return '<button type="button" class="fs tx" data-j="' + j + '" aria-label="' + esc(p.t + ': ' + [x.e].concat(x.m, x.d, x.p, x.s).join(', ')) + '"><img class="fbg" src="connect/ann/b/' + p.id + '.webp" alt="" draggable="false" decoding="async"><img src="connect/ann/b/' + p.id + '.webp" alt="" draggable="false" decoding="async"><span class="fw"><span><em>' + esc(x.e) + '</em>' +
-        x.m.map(function (l) { return '<b>' + esc(l) + '</b>'; }).join('') + '</span><span class="fw2"><u>' + esc(x.d) + '</u><s>' + esc(x.p) + '</s><small>' + esc(x.s) + '</small></span></span></button>'; }
-      return '<button type="button" class="fs" data-j="' + j + '" aria-label="' + esc(p.t) + '">' + (u
-        ? '<i class="fb" style="background-image:url(' + esc(p.db ? u : small(p)) + ')"></i><img src="' + esc(u) + '" alt="" draggable="false" decoding="async" style="object-position:' + Math.round(f[0] * 100) + '% ' + Math.round(f[1] * 100) + '%">'
-        : '<span class="ft"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.mega + '</svg><b>' + esc(p.t) + '</b></span>') + '</button>';
+      var p = POSTS[k], u = p.db ? p.img : big(p);
+      if (u) { var x = fTx(p), sr = esc(x.b ? 'connect/ann/b/' + p.id + '.webp' : u), tg = function (n, v) { return v ? '<' + n + '>' + esc(v) + '</' + n + '>' : ''; };   /* (a flyer's own words would run under the header: the app writes them, clear of it) */
+        return '<button type="button" class="fs tx' + (x.any ? ' any' : x.bg ? ' wd' : '') + '" data-j="' + j + '" aria-label="' + esc(p.t + (x.any ? '' : ': ' + [x.e].concat(x.m, x.d, x.p, x.s).filter(Boolean).join(', '))) + '"><img class="fbg" src="' + sr + '" alt="" draggable="false" decoding="async">' + (x.bg ? '' : '<img src="' + sr + '" alt="" draggable="false" decoding="async">') + '<span class="fw"><span>' + tg('em', x.e) +
+        x.m.map(function (l) { return '<b>' + esc(l) + '</b>'; }).join('') + '</span>' + (x.d || x.p || x.s ? '<span class="fw2">' + tg('u', x.d) + tg('s', x.p) + tg('small', x.s) + '</span>' : '') + '</span></button>'; }
+      return '<button type="button" class="fs" data-j="' + j + '" aria-label="' + esc(p.t) + '"><span class="ft"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.mega + '</svg><b>' + esc(p.t) + '</b></span></button>';
     }).join('');
     fdots.innerHTML = FE.length > 1 ? FE.map(function (k, j) { return '<button type="button" role="tab" data-j="' + j + '" aria-label="' + esc(POSTS[k].t) + '"><i><b></b></i></button>'; }).join('') : '';
     /* a picture shows once it has loaded and decoded (no black box, then a pop); a cached one shows at once */
@@ -3134,21 +3153,21 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     /* the pictures fill the banner's width on every size (Ethan 2026-12-29), portrait flyers from near their top. Off the reference size (1000 to
        1439 wide, no mouse) the focus point is held in the middle of the open part, between the header and the tiles, so less of it hides under the logo */
     var W = innerWidth, DE = document.documentElement, ref = W >= 1000 && W < 1440 && innerHeight >= 600 && !DE.classList.contains('shpn-desk'), up = W < 1000 && W < innerHeight, sp0 = $('.spacer', heroEl);
-    var row = up && !!sp0 && W <= 700 && (!DE.classList.contains('shpn-hasrail') || DE.classList.contains('shp-duo-in')) && !!$('.brand .news .sc', heroEl) && innerHeight - bb - sp0.offsetWidth * 9 / 16 - 26 - 30 - 84 >= 300; DE.classList.toggle('shp-nrow', row);   /* (the circles' row under the header, when the tiles keep their size) */
+    var row = up && !!sp0 && W <= 700 && (!DE.classList.contains('shpn-hasrail') || DE.classList.contains('shp-duo-in')) && !!$('.brand .news .sc', heroEl) && innerHeight - bb - sp0.offsetWidth * 9 / 16 - 26 - 30 - 84 >= 300; DE.classList.toggle('shp-nrow', row); feat.style.setProperty('--fwt', Math.round(bb + (row ? 58 : 0) + 6) + 'px');   /* (the circles' row under the header, when the tiles keep their size) */
     if (up && c) { ft = c.getBoundingClientRect().top - hr.top; feat.style.setProperty('--ft', Math.round(ft) + 'px'); }
     var bw = feat.offsetWidth, bh = feat.offsetHeight;
-    $$('.fs.tx', fsl).forEach(function (b) { var x = POSTS[FE[+b.dataset.j]].tx, im = $('img:not(.fbg)', b), w = $('.fw', b), top = bb + (row ? 58 : 0) + 6, rm = Math.max(40, ft - (bw < 700 ? 44 : 58) - top);
+    $$('.fs.tx', fsl).forEach(function (b) { var p = POSTS[FE[+b.dataset.j]], x = p && fTx(p); if (!x) return;
+      var im = $('img:not(.fbg)', b), w = $('.fw', b), top = bb + (row ? 58 : 0) + 6, rm = Math.max(40, ft - (bw < 700 ? 44 : 58) - top), two = bw >= 700 && rm < 250, pad = w.offsetLeft, edge = bw * .94, k = x.k, l, iw, ih, t, mk = '';
+      if (im && x.any) {   /* the whole picture, below the header, its left side melting into the soft copy behind it */
+        if (!im.naturalWidth && !im.__fl) { im.__fl = 1; im.addEventListener('load', fLater); }
+        var r = im.naturalWidth / (im.naturalHeight || 1) || 1.6; iw = Math.min(bw * (bw < 700 ? .56 : .5), (ft - 12 - top) * r); ih = iw / r; l = bw - iw - (bw < 700 ? 0 : (bw * .5 - iw) / 2); t = top + (ft - 12 - top - ih) / 2; edge = l; }
       /* the photo covers the right side and melts into the dark left, its subject in the open part; the words stand at the left, one block (or two side by side when it is low), as big as fits */
-      var iw = Math.max(bh * 1.06 * x.w / x.h, bw * (bw > 1000 ? .62 : .9)), ih = iw * x.h / x.w, cx = bw * (bw < 700 ? .8 : .74), l = Math.max(bw - iw, cx - x.x * iw), t = Math.min(0, Math.max(bh - ih, (top + ft - 20) / 2 - x.y * ih));
-      im.style.cssText = 'left:' + Math.round(l) + 'px;top:' + Math.round(t) + 'px;width:' + Math.ceil(iw) + 'px;height:' + Math.ceil(ih) + 'px';
-      var two = bw >= 700 && rm < 250, pad = w.offsetLeft, fs = Math.min(rm / (two ? 4.1 : 6.3), (bw * (two ? .72 : bw < 700 ? .66 : .5) - pad) / (two ? 14.5 : 7.2), 72);
+      else if (im) { var cx = bw * (bw < 700 ? .8 : .74); iw = Math.max(bh * 1.06 * x.w / x.h, bw * (bw > 1000 ? .62 : .9) * (k ? .8 : 1)); ih = iw * x.h / x.w; l = Math.max(bw - iw * (k && k[3] || 1), cx - x.x * iw); t = Math.min(0, Math.max(bh - ih, (top + ft - 20) / 2 - x.y * ih)); edge = l + (k ? k[0] : x.x - .13) * iw;
+        if (k) mk = 'linear-gradient(90deg, transparent ' + k[0] * 100 + '%, #000 ' + k[1] * 100 + '%' + (k[3] ? ', #000 ' + k[2] * 100 + '%, transparent ' + k[3] * 100 + '%' : '') + ')'; }
+      if (im) im.style.cssText = 'left:' + Math.round(l) + 'px;top:' + Math.round(t) + 'px;width:' + Math.ceil(iw) + 'px;height:' + Math.ceil(ih) + 'px' + (mk ? ';-webkit-mask-image:' + mk + ';mask-image:' + mk : '');
+      var fs = Math.min(rm / (two ? 4.1 : 6.3), (bw * (two ? .72 : bw < 700 ? .66 : .5) - pad) / (two ? 14.5 : 7.2), 72);
       b.classList.toggle('two', two); w.style.cssText = 'top:' + Math.round(top) + 'px;height:' + Math.round(rm) + 'px;font-size:' + fs.toFixed(1) + 'px';
-      var over = w.offsetWidth / Math.max(60, l + (x.x - .13) * iw - pad); if (over > 1) w.style.fontSize = (fs / over).toFixed(1) + 'px'; });   /* (never over the hand and the phone) */
-    $$('.fs:not(.tx) img', fsl).forEach(function (im) { var r = im.naturalWidth / (im.naturalHeight || 1), p = POSTS[FE[+im.parentNode.dataset.j]], f = (p && p.f) || [.5, .5], ih = bw / r;
-      if (!im.naturalWidth) { if (!im.__fl) { im.__fl = 1; im.addEventListener('load', fLater); } return; }
-      im.parentNode.classList.toggle('pt', r < 1);
-      var y = f[1]; if (!ref && ih > bh + 1) y = Math.max(0, Math.min(1, (f[1] * ih - (bb + (row ? 58 : 0) + ft) / 2) / (ih - bh)));
-      im.style.objectPosition = Math.round(f[0] * 100) + '% ' + Math.round(y * 100) + '%'; });
+      var over = w.offsetWidth / Math.max(60, edge - pad - (x.any || k ? 10 : 0)); if (over > 1) w.style.fontSize = (fs / over).toFixed(1) + 'px'; });   /* (never over the picture's subject) */
   }
   var fRq = 0, fLater = function () { if (!fRq) fRq = requestAnimationFrame(function () { fRq = 0; fLay(); }); };
   if ('ResizeObserver' in window) { var fro = new ResizeObserver(fLater); fro.observe(heroEl); if ($('.brand', heroEl)) fro.observe($('.brand', heroEl)); } else addEventListener('resize', fLater);
@@ -3735,21 +3754,20 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
 
   /* ---- edit home screen, iOS style: press and hold anywhere on the home screen (or Settings > Edit home screen).
      Tiles wiggle; drag one to move it (the others make room), pull a widget's corner to resize it (a tap on the corner
-     steps s > m > l). The 4 app tiles reorder among themselves in their block; one dragged over a widget (or a widget over one), or resized,
-     puts all four in the widget grid (mixOrder, html.shp-mix). Order in shpc_order, sizes in shpc_wsz. ---- */
+     steps s > m > l). The 4 apps are tiles like the rest. Order and the apps' sizes in shpc_order,
+     the widgets' sizes in shpc_wsz (the script under the grid reads them). ---- */
   var cards = $('.cards'), grid = $('.more .in'), rbar = $('.rbar');
   var SZ = { a: [2, 2], xs: [2, 1], s: [2, 2], m: [4, 2], l: [4, 4], xl: [8, 4] }, SZN = { a: 'Standard', xs: 'Mini', s: 'Small', m: 'Medium', l: 'Large', xl: 'Full' }, cols = 8, gap = 14, u = 128, edit = false, eat = 0;
   function items(box) { return $$(':scope > [data-k]', box); }
   function keys(box) { return items(box).map(function (x) { return x.dataset.k; }); }
-  function sizes() { var o = {}; items(grid).forEach(function (w) { o[w.dataset.k] = w.dataset.sz; }); return o; }
-  function save() { try { var o0 = JSON.parse(localStorage.getItem('shpc_order') || 'null'); var o1 = o0 && typeof o0 === 'object' ? o0 : {}; if (mixed()) o1.mix = 1; else { delete o1.mix; o1.tiles = keys(cards); } o1.secs = keys(grid); localStorage.setItem('shpc_order', JSON.stringify(o1));   /* (keeps the side bar's order and hidden pages) */ localStorage.setItem('shpc_wsz', JSON.stringify(sizes())); } catch (e) {}
+  function sizes(ap) { var o = {}; items(grid).forEach(function (w) { if (isApp(w) === !!ap && w.dataset.sz) o[w.dataset.k] = w.dataset.sz; }); return o; }
+  function save() { try { var o0 = JSON.parse(localStorage.getItem('shpc_order') || 'null'), o1 = o0 && typeof o0 === 'object' ? o0 : {}, ks = keys(grid), ap = SHPC_DEF.apps;   /* (keeps the side bar's order and hidden pages) */
+      o1.mix = ks; o1.az = sizes(true); o1.tiles = ks.filter(function (k) { return ap.indexOf(k) >= 0; }); o1.secs = ks.filter(function (k) { return ap.indexOf(k) < 0; });
+      localStorage.setItem('shpc_order', JSON.stringify(o1)); localStorage.setItem('shpc_wsz', JSON.stringify(sizes())); } catch (e) {}
     if (window.SHPNav && SHPNav.reorder) SHPNav.reorder(); }   /* (the side bar keeps Contacts and Calendar where you put them) */
-  function mixed() { return document.documentElement.classList.contains('shp-mix'); }
+  window.shpcSave = save;
   function isApp(el) { return el.classList.contains('card'); }
-  /* the apps join the widgets, on top in the order they have (a layout change: inside flip) */
-  function mixOrder() { if (mixed()) return; window.shpcOrder({ mix: 1, tiles: keys(cards), secs: keys(cards).concat(keys(grid)) }); mixFit(); measure(); fit(); if (window.shpcPlay) shpcPlay(); }
-  /* the widget grid starts where the apps' block stands in the banner */
-  function mixFit() { if (!mixed()) return; var h = $('.hero'), v = Math.round(h.getBoundingClientRect().bottom - cards.getBoundingClientRect().top) + 'px'; if (app.style.getPropertyValue('--mixh') !== v) app.style.setProperty('--mixh', v); }
+  var mixFit = window.shpcMixFit;
   function vib() { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} }
   /* square grid units: the row height is the column width */
   function measure() {
@@ -3767,7 +3785,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     });
   }
   window.shpcFit = fit;
-  mixFit(); measure(); fit(); window.shpcMixFit = mixFit;
+  mixFit(); measure(); fit();
   if (window.ResizeObserver) { var mr = new ResizeObserver(mixFit); mr.observe($('.hero')); mr.observe(cards);  new ResizeObserver(function () { measure(); fit(); }).observe(grid); var ro = new ResizeObserver(fit); $$(':scope > .wg > .wx', grid).forEach(function (x) { ro.observe(x); }); }
   else addEventListener('resize', function () { mixFit(); measure(); fit(); });
 
@@ -3802,7 +3820,10 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     var els = items(D.box), a = els.indexOf(D.el), b = els.indexOf(over), next = D.el.nextSibling, d0 = dist();
     flip([D.box], function () {
       D.box.insertBefore(D.el, a < b ? over.nextSibling : over);
-      if (dist() >= d0 - 2) { D.box.insertBefore(D.el, next); return false; }   /* only moves that bring its slot closer to the finger */
+      if (dist() < d0 - 2) return;   /* only moves that bring its slot closer to the finger */
+      /* the grid fills its gaps: a small tile taken past a wide one falls back into the gap it left. Then the other tile takes its place instead */
+      D.box.insertBefore(D.el, next); var on = over.nextSibling; D.box.insertBefore(over, a < b ? D.el : D.el.nextSibling);
+      if (dist() >= d0 - 2) { D.box.insertBefore(over, on); return false; }
     }, D.el);
   }
   function loop() {
@@ -3814,10 +3835,8 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     if (now > D.cool) {
       var over = null;
       items(D.box).forEach(function (o) { if (o === D.el || over) return; var r = lay(o); if (p.x > r.l && p.x < r.l + r.w && p.y > r.t && p.y < r.t + r.h) over = o; });
-      /* an app held over a widget, or a widget over an app: the apps become tiles among the widgets */
-      if (!over && !mixed()) items(D.box === grid ? cards : grid).forEach(function (o) { if (over) return; var r = o.getBoundingClientRect(); if (r.width && D.x > r.left && D.x < r.right && D.y > r.top && D.y < r.bottom) over = o; });
       if (over !== D.hov) { D.hov = over; D.hovT = now; }
-      else if (over && now - D.hovT > 110) { if (over.parentNode !== D.box) { flip([cards, grid], mixOrder, D.el); D.box = grid; } else moveTo(over); if (window.shpcPlay && isApp(D.el)) shpcPlay(); D.hov = null; D.cool = now + 300; }
+      else if (over && now - D.hovT > 110) { moveTo(over); D.hov = null; D.cool = now + 300; }
     }
     D.raf = requestAnimationFrame(loop);
   }
@@ -3847,13 +3866,13 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     setTimeout(function () { var b = $('.on', box) || $('button', box); if (b) b.focus({ preventScroll: true }); }, 30);
   }
   app.addEventListener('scroll', closeSize, { passive: true }); addEventListener('resize', closeSize);
-  function setSize(el, sz) { flip([cards, grid], function () { if (isApp(el)) mixOrder(); el.dataset.sz = sz; SHPW.render(el); if (el.id === 'secCal' && innerWidth >= 1280) SHPW.render($('#secCalls')); }); vib(); }
+  function setSize(el, sz) { flip([grid], function () { el.dataset.sz = sz; SHPW.render(el); if (el.id === 'secCal' && innerWidth >= 1280) SHPW.render($('#secCalls')); }); vib(); }
   function rzMove(x, y) {
     if (!R.moved && Math.hypot(x - R.x, y - R.y) < 8) return; R.moved = true;
     var now = performance.now(); if (now < R.cool) return;
     var r = lay(R.el), pr = R.el.offsetParent.getBoundingClientRect(), c = (x - pr.left - r.l + gap / 2) / ((grid.clientWidth + gap) / cols), rw = (y - pr.top - r.t + gap / 2) / (u + gap), best = null, bd = 1e9;
     closeSize(); fits(R.el).forEach(function (k) { if (k === 'a') return; var d = Math.pow(SZ[k][0] - c, 2) + Math.pow(SZ[k][1] - rw, 2); if (d < bd) { bd = d; best = k; } });
-    if (best !== R.el.dataset.sz && (mixed() || !isApp(R.el) || Math.hypot(x - R.x, y - R.y) > 36)) { setSize(R.el, best); R.cool = now + 260; }
+    if (best !== R.el.dataset.sz && (R.el.dataset.sz !== undefined && R.el.dataset.sz !== 'a' || Math.hypot(x - R.x, y - R.y) > 36)) { setSize(R.el, best); R.cool = now + 260; }
   }
   function rzEnd(tap) {
     var r = R; R = null; r.el.classList.remove('rsz');
@@ -3907,10 +3926,10 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
   document.addEventListener('selectstart', function (e) { if (edit) e.preventDefault(); }, true);
   $('.rdone').addEventListener('click', done);
   $('.rreset').addEventListener('click', function () {
-    var prev = { mix: mixed(), tiles: keys(cards), secs: keys(grid) }, ps = sizes();
-    var put = function (o, z) { flip([cards, grid], function () { window.shpcOrder(o); mixFit(); items(grid).forEach(function (w) { if (isApp(w)) { if (z && z[w.dataset.k]) w.dataset.sz = z[w.dataset.k]; return; } var v = z ? z[w.dataset.k] : w.dataset.d; if (v && v !== w.dataset.sz) { w.dataset.sz = v; SHPW.render(w); } }); measure(); fit(); }); if (window.shpcPlay) shpcPlay(); };
-    put(window.SHPC_DEF, null); save();
-    toast('Layout reset', 'Undo', function () { put(prev, ps); save(); });
+    var prev = { mix: keys(grid) }, ps = sizes(), pa = sizes(true);
+    var put = function (o, z, az) { flip([grid], function () { window.shpcOrder(o); items(grid).forEach(function (w) { var a = isApp(w), v = a ? az && az[w.dataset.k] || '' : z ? z[w.dataset.k] : w.dataset.d; if (a ? v === (w.dataset.sz || '') : !v || v === w.dataset.sz) return; if (v) w.dataset.sz = v; else w.removeAttribute('data-sz'); if (!a) SHPW.render(w); }); measure(); fit(); }); };
+    put(window.SHPC_DEF, null, null); save();
+    toast('Layout reset', 'Undo', function () { if (window.shpcUnhide) shpcUnhide(); put(prev, ps, pa); save(); });
   });
 
   /* enlarge: the full section in a panel that grows out of the tile; close shrinks it back */
@@ -4028,12 +4047,12 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
 <script src="connect/poc/shp-data.js?v=63" defer></script>
 <script src="connect/poc/shp-poc.js?v=83" defer></script>
 <script src="connect/forum.js?v=12" defer></script>
-<script src="connect/push.js?v=3" defer></script>
+<script src="connect/push.js?v=4" defer></script>
 <script src="connect/doors.js?v=18" defer></script>
 <script src="connect/resources.js?v=8" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=bb8f5e38" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=04a7988b" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

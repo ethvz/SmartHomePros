@@ -144,6 +144,16 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Pinch in on Fast Pitch's or Fast Recruit's home screen (every size) to go to the Dashboard (`pinchHome` in shpnav.js: the app's
   #stage shrinks with `scale` + `translate` over the real Dashboard, `index.html?peek` in a frame loaded while on the home screen; Pitch's 3D Home and other pages keep their own pinch).
   On phones (no side bar) the Dashboard's header is menu (hamburger), title, stories, Notifications, settings, your photo.
+- iPhone Duo (Ethan, 2026-12-30): no resting side bar on it, whatever `shpc_rail` says; the menu button stands top left and opens the app's own menu with the
+  side bar beside it. The layout follows what iOS reports, live (`duoTag` in nav/shpnav.js), never the model or iOS version: some launches give the page the column
+  at the right edge with iOS's clock and battery (right margin 84: 461 to 469 wide closed, 951x669 sideways; pages draw and take taps there), some don't (382 wide, 867x669).
+  With it (`html.shp-strip`) every pill (Dashboard `.hfoot`, Fast Pitch `#duoStrip`, Fast Recruit `#pfoot`) stands in that strip under the battery, on the clock's
+  center line (`--st-c`, 48 px from the right edge); a long list scrolls inside it, and Fast Pitch's home categories swipe up and down. Pictures, backgrounds and
+  sideways rows run on behind the strip, no fade; words, buttons and tiles stop before it. Without it the pill is along the bottom (`html.shp-duo-side` when open).
+  Open and upright (`html.shp-duo-up`, 669x869): a pill along the bottom, the header just below the 82 px iOS keeps for its clock (taps there never arrive; `DUOHR`).
+  Every Duo pill is frosted glass with small names (`--dg*` in nav/shpnav.css). The upright one is slim, 48 px like the round buttons (Ethan liked the live app's width), 9 px names
+  (`DUOW` in nav/shpnav.js: 56 = 10 px names). More in the Dashboard's pill = tools of the whole app (`SHPNav.tools`).
+  Specs is always dark, in Light too, and turns the menus dark while it is on screen (`__fpDark`). Guards `duo_*`, `specs_stay_dark_in_light_mode`.
 - `connect/desk/` - the app on a computer (Ethan, 2026-12-28): a mouse, no touch, 1000+ px wide (`deskOn` in nav/shpnav.js, `html.shpn-desk`); phones, iPads
   and the Duo never load it. `desk.js` draws the side bar with words (`.shpd`, 232 px, 264 from 1680 px, 72 as icons: `shpc_deskmin`; the icon bar stays the
   fallback when the file is missing): main pages 1-5 (the arrow opens an app's page list beside the bar), pinned Tools (`shpc_deskpin`), All tools, recents (`shpc_deskrec`, four fixed places), Settings; page
@@ -203,6 +213,9 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Social media library (menus: SHP page, Fast Pitch footer, Fast Recruit's Social media link; opens over the apps through the
   embed frame): Recruiting | Selling, starter photos in `connect/social/` (SOC in shp-poc.js), admins add more (Supabase
   `social_posts`, same `ann-files` bucket). Share / Save / Copy caption.
+  Its third tab, Customer videos (Ethan 2026-12-29), is Fast Pitch's Video Library for customers who aren't there in person: `connect/social/videos.json`,
+  written from `#p-videos` in pitch/index.html by `tools/navstamp.py` (every build), so a new library video joins by itself; a tile with `data-noshare`
+  stays out (none now: Ethan 2026-12-30 kept the two Welcome videos in until the new one comes). Share sends the video file, never a link. Guard `customer_videos_send_the_video_itself`.
   Notifications (the bell; index.html `.annx`) is one page with pills (swipe a panel sideways for the next; no total count in the header, only each pill's new count): Announcements (the grid: + tile, hold to wiggle, archive), What's new,
   and Activity (admins and up only for now; a "Coming with Pulse" placeholder for customizable notifications such as watch-list production).
   What's New lives in Notifications > What's new (`.annx .wnp`, painted by shp-poc.js; Settings `#stWn` is one row that opens it; data in `connect/whatsnew.js`): **every new feature or bigger change gets an
@@ -212,10 +225,11 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Admins and owners swipe an entry left to delete it for everyone, like Mail (`wnSwipe` / `wnDel` in shp-poc.js, red Delete grows beside the row, Undo toast):
   a hide, not an erase: its key `<d> <t>` goes in Supabase `wn_hidden` (everyone reads; only admin/owner add or remove, by RLS), cached in `shpd_wnhid`;
   the 7 AM push skips hidden entries and any entry whose `f` or `go` is switched off for that person (`shp_feat_ok` / `shp_go_ok` mirror applyPerms / goOff: keep them in step).
-  **The four apps are widgets too** (Ethan 2026-12-29): until someone changes them they stand in their block on top (`.hero > .cards`, order `shpc_order.tiles`). Dragging one
-  over a widget, or resizing one, puts all four in the widget grid (`shpc_order.mix`, `html.shp-mix`, `mixFit`), on top to start; sizes Mini (`xs`) to Large in `shpc_wsz`, the - takes one
-  off, + puts it back. Mini and Small are the app's own color fading over its video with only a big bold name, so they stand out. Reset layout (edit mode only) gives back the
-  first layout, with Undo. Guard `the_four_apps_are_widgets`.
+  **The four apps are widgets too** (Ethan 2026-12-29), from the first frame and for everyone, on top until moved: they are tiles of the widget grid (`.more .in > .card`);
+  `.cards` in the banner is only their empty room (`--mixh`). The script under the grid lays everything out before the first paint. Saved in `shpc_order`: `mix` (every key in
+  order), `az` (the apps' sizes), `secs` (the widgets alone) and `tiles` (the apps alone); apps stay out of `secs` and `shpc_wsz` because an older version on another device
+  rewrites those. Always save through `shpcSave()`. The grid fills its gaps, so a drag that would fall back into its own gap swaps the two tiles instead (`moveTo`). Mini and Small are the app's own color fading over its video with only a big bold name, so they stand out. Reset layout (edit mode only) gives back the
+  first layout, with Undo. Guards `the_four_apps_are_widgets`, `the_apps_are_widgets_from_the_first_picture`.
   Edit mode: a + tile at the end of the grid adds back removed widgets. Everyone sees only Calendar and Who to call; the other
   widgets are for admins and up (off until added with +). Admins and up add calendar events (everyone or chosen divisions) and
   remove any event (Supabase `cal_events`), and edit the social library in place (hold, x, drag; `social_layout`).
@@ -307,7 +321,7 @@ this site's own og.jpg).
 ## Testing
 
 `python3 -m http.server 8766` in the repo root, open http://localhost:8766/index.html?pick (`?pick` skips the
-launch redirect). Check iPad landscape 1180x820, portrait 820x1180 and iPhone 390x844 (and the opened iPhone Duo, iPhone UA: sideways 859x604, upright 604x859 with a ~62pt status bar across the top; guards.py `duo_up()` fakes it). The 3D Home exposes
+launch redirect). Check iPad landscape 1180x820, portrait 820x1180 and iPhone 390x844 (and the iPhone Duo, iPhone UA: closed 461x678 and sideways 951x669 with an 84 right margin, 382x678 and 867x669 without, upright 669x869 with an 82 top margin; guards.py `duo_out()` / `duo_up()` fake the margins). The 3D Home exposes
 `window.__tour` (camera, controls, scene, focus(k), overview(), MODELS) for scripted checks: `__tour.MODELS.k()` builds
 one product on its own for close inspection.
 Guards: `~/.shp-sweep/bin/python tools/guards.py [name]` (about a minute): one WebKit check per thing that broke before.
@@ -324,7 +338,7 @@ listeners when they close (Recruit: `layer._off` / an AbortController), or every
 
 Ethan has had to re-fix side bar stutter many times. The bar must be pixel-identical in the Dashboard, Fast Pitch and Fast Recruit
 on every frame of every app switch, in both orientations, open and hidden: same box, same button spots (hide/show and the corner menu button too), same label font file, same zoom, never missing.
-- `tools/railcheck.py` checks exactly that in WebKit (6 iPad sizes + the opened iPhone Duo upright 604x859; `--quick` = 1180x820 + 820x1180 + 604x859). It also checks the bar with words on a computer
+- `tools/railcheck.py` checks exactly that in WebKit (6 iPad sizes + the opened iPhone Duo upright 669x869; `--quick` = 1180x820 + 820x1180 + 669x869). It also checks the bar with words on a computer
   (`--desk`: words, icons, a short scrolled window; WebKit as an Add to Dock web app, and Chromium; `DESK`). It runs from the git pre-push
   hook (`tools/githooks/pre-push`, `core.hooksPath` set by `tools/git-sync.sh`) whenever a push touches nav/, the app pages,
   connect/poc/ or build.py, and in the demo sweep. A failing check blocks the push: fix the bar, never bypass it

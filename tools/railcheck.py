@@ -22,12 +22,12 @@ Exit code 0 = pass, 1 = the bar moved / blinked, 2 = the check itself could not 
 import json, os, socket, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SIZES = [(1180, 820), (820, 1180), (1366, 1024), (1024, 1366), (1133, 744), (744, 1133), (604, 859)]
-QUICK = [(1180, 820), (820, 1180), (604, 859)]
+SIZES = [(1180, 820), (820, 1180), (1366, 1024), (1024, 1366), (1133, 744), (744, 1133), (669, 869)]
+QUICK = [(1180, 820), (820, 1180), (669, 869)]
 # the opened iPhone Duo (an iPhone with an iPad-sized window, so it gets the side bar), upright. Dec 11 2026: the bar's show button sat up in
 # the status bar in Fast Pitch only and could not be tapped. (Sideways, 859x604, is not in the list yet: Fast Pitch's first frame draws the
 # hide / show button 2px smaller with the bar open; add it once that is fixed.)
-DUO = {(859, 604), (604, 859)}
+DUO = {(867, 669), (669, 869)}
 UA_IPAD = 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
 UA_PHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
 ROUTE = ['pitch', 'recruit', 'home', 'recruit', 'pitch', 'home']
@@ -66,6 +66,29 @@ INIT = r"""(() => { if (window !== top) return;
   requestAnimationFrame(tick);
   window.__rcSig = sig;
 })();"""
+
+def duo_menu(p, B, frames):
+    """The open Duo has no resting bar, so its buttons are checked while the menu is open: on every frame the bar comes out, stays and goes, in all
+    three apps, each button keeps its place in the bar, and once out the bar is the same box with the same buttons."""
+    bad, ref = [], None
+    for u in ['index.html?pick&art', 'pitch/index.html?art', 'recruit/index.html?art']:
+        p.goto(B + u); p.wait_for_timeout(3000); frames.clear(); n = u.split('/')[0].split('?')[0]
+        for step in ('opening', 'closing'):
+            if not p.evaluate("() => { const e = document.querySelector('body > .shpn-rtg:not(.shpn-rbk)'); if (e) e.click(); return !!e; }"): bad.append(n + ': no menu button'); break
+            p.wait_for_timeout(1300)
+            if step == 'opening':
+                s = p.evaluate('() => window.__rcSig()')
+                if s.get('bars') != 1: bad.append(n + ': the menu opened without the side bar'); break
+                if ref is None: ref = s
+                elif s != ref: bad.append(n + ' menu open: ' + str(diff(ref, s)))
+        def inside(s):   # each button's place within the bar (the bar itself slides)
+            x = int(s['rail'].split(',')[0]); return {k: (v if v.endswith('w') else ','.join([str(int(v.split(',')[0]) - x)] + v.split(',')[1:])) for k, v in s['items'].items()}
+        for f in [f for f in frames if ref and f['s'].get('bars') == 1]:
+            a, b = inside(ref), inside(f['s']); d = [k for k in a if k != 'Back' and (k not in b or any(abs(float(q.rstrip('w')) - float(r.rstrip('w'))) > 1 for q, r in zip(a[k].split(','), b[k].split(','))))]   # (Back fades in and out by itself; settled, it is compared above)
+            if d: bad.append('%s menu +%dms: %s moved in the bar (%s, not %s)' % (n, f['t'], d[0], b.get(d[0]), a[d[0]])); break
+        if not any(f['s'].get('bars') == 1 for f in frames): bad.append(n + ': no frame showed the bar')
+    return bad
+
 
 # a computer: (engine, width, height, bar, Add to Dock). 'scroll' = words, in a window too short for the list, left scrolled to its end
 DESK = [('webkit', 1440, 860, 'words', True), ('webkit', 1440, 860, 'icons', True), ('webkit', 1180, 700, 'scroll', False),
@@ -234,6 +257,7 @@ def main():
                             p.set_viewport_size({'width': vw, 'height': vh}); p.wait_for_timeout(1400)
                             d = diff(rr, p.evaluate('() => window.__rcSig()'))
                             if d: bad.append('%s turned to %dx%d: %s' % (u.split('/')[0].split('?')[0] or 'home', vw, vh, d))
+                if (w, h) in DUO: bad += duo_menu(p, B, frames)
                 pages = sorted(set(f['page'] for f in frames))
                 print('%dx%d bar %s: %d frames over %s, %s' % (w, h, mode, len(frames), '/'.join(pages), 'OK' if not bad else '%d bad' % len(bad)))
                 seen = set()
