@@ -6064,8 +6064,8 @@ function secSpring(box,own){ let goal=null, lim=null; let t=0, touching=false, l
     [...box.children].forEach(c=>{ if(c.hidden||!c.offsetHeight||c.id==='emuLayer') return; const mt=parseFloat(getComputedStyle(c).scrollMarginTop)||0, top=Math.max(0,c.offsetTop-mt), h=c.offsetHeight+mt;
       if(c.classList.contains('hum')&&prevTop!=null){ /* scroll animation is part of Overview: one free region from the top of Overview to the end of the animation */
         pts.push(top+h-H); free.push([prevTop,top+h-H]); prevTop=null; return; }
-      pts.push(top); tops.push(top); prevTop=top; if(h>H+40){ pts.push(top+h-H); free.push([top,top+h-H]); } });
-    pts.push(Math.max(0,box.scrollHeight-H)); const P=[...new Set(pts.map(Math.round))].sort((a,b)=>a-b); return {H,P,free,tops}; };
+      pts.push(top); tops.push(top); prevTop=top; if(h>H+40){ pts.push(top+h-H); free.push([top,top+h-H,1]); } });
+    const bot=Math.max(0,box.scrollHeight-H); if(!tops.length||bot-Math.max(...tops)>40) pts.push(bot);   /* (the last section's own stop is a few px above the page's end: one stop, not two) */ const P=[...new Set(pts.map(Math.round))].sort((a,b)=>a-b); return {H,P,free,tops:[...new Set(tops)].sort((a,b)=>a-b)}; };
   const inFree=(L,y)=>L.free.some(([a,b])=>y>a+2&&y<b-2);
   let wY0=null, wT=0;   /* a mouse wheel / trackpad scroll (desktop): where it started, so a few notches page like a flick instead of springing back */
   const settle=()=>{ if(touching||raf||box.__jt||box.closest('.zm,.pcol')) return; const L=layout(); if(!L) return; const y=box.scrollTop, y0=wY0; wY0=null; if(inFree(L,y)) return;
@@ -6074,7 +6074,7 @@ function secSpring(box,own){ let goal=null, lim=null; let t=0, touching=false, l
     let best=L.P[0], bd=1e9; L.P.forEach(v=>{ let d=Math.abs(v-y); if((v-y)*dir<0) d*=1.35; if(d<bd){ bd=d; best=v; } });
     if(Math.abs(best-y)>1) spring(best); };
   box.addEventListener('scroll',()=>{ const y=box.scrollTop; if(Math.abs(y-lastY)>1) dir=y>lastY?1:-1; lastY=y; if(raf) return; if(lim&&!touching&&!box.__jt&&lim[0]*(y-lim[1])>0){ clearTimeout(t); spring(lim[1]); return; } clearTimeout(t); t=setTimeout(settle,140); },{passive:true});
-  box.addEventListener('touchstart',e=>{ touching=true; lim=null; const was=own&&raf?goal:null; stopAnim(); clearTimeout(t); if(e.touches.length>1||box.closest('.zm,.pcol')||(e.target.closest&&e.target.closest('.appemu,.dch'))||inList(e)){ T=null; return; } const p=e.touches[0]; T={x:p.clientX,y:p.clientY,y0:was!=null?was:box.scrollTop,t:performance.now(),ly:p.clientY,lt:performance.now()}; vel=0; },{passive:true});
+  box.addEventListener('touchstart',e=>{ touching=true; lim=null; const was=raf&&(own||Math.abs(goal-box.scrollTop)<box.clientHeight*.25)?goal:null;   /* (a second quick swipe while the page still settles counts from where it is going, or it only finished the first one) */ stopAnim(); clearTimeout(t); if(e.touches.length>1||box.closest('.zm,.pcol')||(e.target.closest&&e.target.closest('.appemu,.dch'))||inList(e)){ T=null; return; } const p=e.touches[0]; T={x:p.clientX,y:p.clientY,y0:was!=null?was:box.scrollTop,t:performance.now(),ly:p.clientY,lt:performance.now()}; vel=0; },{passive:true});
   box.addEventListener('touchmove',e=>{ if(!T) return; const p=e.touches[0], now=performance.now(), dt=now-T.lt; if(dt>0){ vel=.6*vel+.4*((p.clientY-T.ly)/dt); } T.ly=p.clientY; T.lt=now; T.lx=p.clientX; },{passive:true});
   const end=e=>{ touching=false; clearTimeout(t); const S=T; T=null;
     if(S&&e.type==='touchend'&&e.touches.length===0){ const ch=e.changedTouches[0], dy=ch.clientY-S.y, dx=ch.clientX-S.x, dt=performance.now()-S.t;
@@ -6087,8 +6087,9 @@ function secSpring(box,own){ let goal=null, lim=null; let t=0, touching=false, l
       else if(flick&&L&&!box.__jt){ const d=dy<0?1:-1, y0=S.y0;
         const startFree=L.free.find(([a,b])=>(y0>a+2&&y0<b-2)||(d>0&&Math.abs(y0-a)<=2)||(d<0&&Math.abs(y0-b)<=2)); /* entering a tall section: scroll it naturally */
         if(!startFree){ const tgt=d>0?L.P.find(v=>v>y0+2):[...L.P].reverse().find(v=>v<y0-2);
-          const touchesFree=tgt!=null&&L.free.some(([a,b])=>tgt>=a-2&&tgt<=b+2);
-          if(tgt!=null&&!touchesFree){ spring(tgt, -v*1000*.6); return; } } } }
+          const midFree=tgt!=null&&L.free.some(([a,b])=>tgt>a+2&&tgt<b-2);   /* (its first or last edge is a stop like any other: a swipe toward a tall History let go halfway and fell back to Compare, 2026-12-30) */
+          if(tgt!=null&&!midFree){ spring(tgt, -v*1000*.6); return; } }
+        else if(startFree[2]){ const e=d>0?startFree[1]:startFree[0]; if(d*(box.scrollTop-e)>0){ spring(e); return; } lim=[d,e]; } } }   /* (a hard flick inside a tall section stops at its end, never two sections on) */
     t=setTimeout(settle,200); };
   ['touchend','touchcancel'].forEach(ev=>box.addEventListener(ev,end,{passive:true}));
   box.addEventListener('wheel',e=>{ stopAnim(); if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)) return; const now=performance.now(); if(wY0==null||now-wT>600) wY0=box.scrollTop; wT=now; },{passive:true});
@@ -6106,7 +6107,7 @@ function secSpring(box,own){ let goal=null, lim=null; let t=0, touching=false, l
   if(window.ResizeObserver) new ResizeObserver(()=>{ const H=box.clientHeight; if(H===H0) return; const was=H0; H0=H; if(!was||!H){ letGo(); at=null; if(H){ clearTimeout(nt); nt=setTimeout(note,160); } return; }   /* (the page just opened or closed: its own scroll applies) */
     if(box.__jx) at={x:box.__jx,f:0}; letGo(); keep(); hold=[120,350,800].map((ms,i)=>setTimeout(()=>{ keep(); if(i===2){ hold=null; note(); } },ms)); }).observe(box);   /* (again as the new layout's parts settle) */
 }
-$$('.lpage').forEach(secSpring);   /* (History's .hyS too, once it is built below) */
+$$('.lpage').forEach(b=>secSpring(b));   /* (never the loop's number as `own`: a swipe up on a product page then sprang to its Overview, Ethan 2026-12-30) */   /* (History's .hyS too, once it is built below) */
 /* a page never stays scrolled sideways: its photos reach past the right edge, so a script or the browser could shift it and leave the tiles under the section menu (Ethan 2026-12-28) */
 $$('.lpage').forEach(b=>b.addEventListener('scroll',()=>{ if(b.scrollLeft) b.scrollLeft=0; },{passive:true}));
 
