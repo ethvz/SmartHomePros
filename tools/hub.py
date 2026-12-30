@@ -27,7 +27,7 @@ not in the artifact, so a new gap shows up by itself).
 Private things never go in this public repo. They sit in git's shared folder on Ethan's Mac, shp-hub-private/ (person.txt: who gets the
 packages; *.md: plans), and are published in hub/private.json. A copy built elsewhere leaves the published one in place.
 """
-import base64, collections, datetime, gzip, hashlib, json, os, re, shutil, struct, subprocess, sys, urllib.request
+import ast, base64, collections, datetime, gzip, hashlib, json, os, re, shutil, struct, subprocess, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import devbranch
@@ -82,6 +82,9 @@ TEXT = ('.html', '.js', '.css', '.json', '.webmanifest')
 PAGES = ('index.html', 'pitch/index.html', 'recruit/index.html')
 # written by the build from other files: when two changes both rewrote one, main's copy is taken and the build runs again
 BUILT = {'nav/ver.js', 'pitch/offline.json', 'recruit/index.html', 'recruit/sw.js', 'recruit/proto.json', 'sw.js', 'connect/whatsnew.js'}
+# checks the Dev Branch's own work replaced or took out (the Duo's new menus, no Patents page, the Forum and unreleased pages kept here)
+GONE_CHECKS = {'duo_closed_buttons_clear_of_the_clock_and_footer_bar_full_width', 'duo_upright_side_bar_button_below_the_status_bar', 'pitch_patents_end_above_the_footer',
+               'reviews_and_patents_rows_fade_at_the_edge', 'the_forum_stays_off_the_live_app', 'unreleased_pages_stay_off_the_live_app'}
 SERVED = re.compile(r'^(index\.html|dock\.js|sw\.js|manifest\.webmanifest|nav/|connect/|pitch/|recruit/|tools/(build|navstamp)\.py|tools/applock)')
 # never needed in the artifact: notes, server files and offline helpers (it has no offline mode)
 DROP = re.compile(r'(\.md|\.sql)$|^(pitch|recruit)/sw\.js$|^screens\.html$')
@@ -247,6 +250,51 @@ def merge(d, ref):
     return settle(d, 'merge', r)
 
 
+def checks(s):
+    """guards.py in pieces, in order: {name: text}, a check with its marks and the notes above it"""
+    top = ast.parse(s).body; ls = s.splitlines(True); out = collections.OrderedDict(); a = 0
+    for i, n in enumerate(top):
+        e = n.end_lineno if i < len(top) - 1 else len(ls); x = ''.join(ls[a:e]); a = e
+        k = getattr(n, 'name', '') or ast.dump(n.targets[0] if isinstance(n, ast.Assign) else n)[:200]
+        while k in out: k += '+'
+        out[k] = x
+    return out
+
+
+def blend(d, f):
+    """A test, note or build-written file that both sides changed. True when it is merged. Before Dec 30 2026 one whole side was kept, and dev lost six checks and a line of sw.js"""
+    src = [git('show', ':%d:%s' % (n, f), cwd=d, check=False) for n in (2, 1, 3)]
+    if any(r.returncode for r in src): return False
+    src = [r.stdout if r.stdout.endswith('\n') else r.stdout + '\n' for r in src]
+    if f == 'tools/guards.py':
+        us, base, them = map(checks, src); names = list(them)
+        for k in list(us):
+            if k in base and us[k] == base[k] and k not in them: del us[k]
+            elif k in them and us[k] == base.get(k): us[k] = them[k]
+        for i, k in enumerate(names):
+            if k in us or k in base: continue   # (already there, or taken out on our side)
+            at = next((x for x in reversed(names[:i]) if x in us), None); l = list(us.items()); j = [x for x, _ in l].index(at) + 1 if at else 0
+            us = collections.OrderedDict(l[:j] + [(k, them[k])] + l[j:])
+        s = ''.join(us.values()); ast.parse(s)
+    else:
+        t = WORK / 'clash'; t.mkdir(parents=True, exist_ok=True); ps = [t / str(n) for n in range(3)]
+        for q, x in zip(ps, src): q.write_text(x, encoding='utf-8')
+        s = subprocess.run(['git', 'merge-file', '-p', '--ours', *map(str, ps)], capture_output=True, encoding='utf-8').stdout
+        if f.endswith('.json'):
+            try: json.loads(s)
+            except ValueError: return False
+    (d / f).write_text(s, encoding='utf-8'); return True
+
+
+def all_checks_there(d, refs):
+    """every check that any part of the Dev Branch brings is in it, except the ones its own work took out (GONE_CHECKS)"""
+    have = set(checks((d / 'tools/guards.py').read_text(encoding='utf-8'))); lost = {}
+    for r in refs:
+        for k in checks(git('show', r + ':tools/guards.py') + '\n'):
+            if k.isidentifier() and k not in have and k not in GONE_CHECKS: lost.setdefault(k, r[:12])
+    if lost: raise SystemExit('hub: the Dev Branch lost checks: ' + ', '.join('%s (from %s)' % x for x in sorted(lost.items())))
+
+
 def settle(d, how, r):
     if not r.returncode: return ''
     clash = bad = git('diff', '--name-only', '--diff-filter=U', cwd=d).splitlines()
@@ -255,8 +303,8 @@ def settle(d, how, r):
     if not clash or real:
         git(how, '--abort', cwd=d, check=False); git('reset', '-q', '--hard', cwd=d)
         return 'Not in the demo: it changes the same lines as something newer (%s), so it has to be brought up to date first.' % ', '.join(real[:3])
-    for f in bad:   # (a file one side deleted has no "ours" to take)
-        if git('checkout', '--ours', '--', f, cwd=d, check=False).returncode: git('rm', '-q', '--ignore-unmatch', '--', f, cwd=d, check=False)
+    for f in bad:   # (only what clashes keeps our side; everything else both sides changed comes along)
+        if not blend(d, f) and git('checkout', '--ours', '--', f, cwd=d, check=False).returncode: git('rm', '-q', '--ignore-unmatch', '--', f, cwd=d, check=False)
     git('add', '-A', cwd=d); git('commit', '-q', '--no-edit', cwd=d)
     return ''
 
@@ -348,6 +396,7 @@ def build_next(live, warn):
         if why: raise SystemExit('hub: %s does not fit on top any more: %s' % (c, why))
         out.append({'c': c, 'b': name, 't': TITLE[c], 's': SAY[c], 'd': git('show', '-s', '--format=%cs', c), 'a': areas(real_files(on, c)), 'go': GOES.get(c, 'shp:'), 'shown': True})
         out += [{'d': git('show', '-s', '--format=%cs', x['c']), 'shown': True, **x} for x in WITH.get(c, [])]
+    all_checks_there(d, [live, *refs])
     if any(i['shown'] for i in kept + out):
         sh(sys.executable, 'tools/build.py', cwd=d); sh(sys.executable, 'tools/navstamp.py', cwd=d)
         f = d / 'nav/ver.js'; s = re.sub(r"(SHP_VER = ')[^']+", lambda m: m[1] + ver(live) + ' preview', f.read_text())   # never a number a launch has used or will use
