@@ -47,13 +47,14 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 <meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark only">
 <script id="fpTheme">/* light / dark (Settings > Appearance, the Dashboard's shpc_theme: dark by default | auto | light). html.lt before the first paint, and only
    while the page showing has a light look (READY: home's tiles and the Outdoor Camera, rb/rb.css); every other page is dark from edge to edge. show() asks again at each page change */
-(function(){var d=document.documentElement,mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null,READY={home:1,ocp:1},
+(function(){var d=document.documentElement,mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null,READY={home:1,ocp:1,app:1,about:1,ai:1,awards:1,buyouts:1,comparisons:1,compat:1,gives:1,map:1,moves:1,packages:1,patents:1,pricing:1,protection:1,reviews:1,agreement:1,social:1,videos:1,whatsnew:1,dbcp:2,hub:2,therm:2,prod:2,install:3,military:3,monitoring:3,nrg:3,sign:3,verify:3,history:2},
  pg=(/[#&]go=([\w-]+)/.exec(location.hash)||[])[1]||'home',m=function(n,v){var e=document.querySelector('meta[name="'+n+'"]');if(e)e.setAttribute('content',v)};
 function apply(){var v='dark',b=document.body;try{v=localStorage.getItem('shpc_theme')||'dark'}catch(e){}
  var w=!window.__fpDark&&(v==='light'||(v==='auto'&&!!(mq&&mq.matches)));d.classList.toggle('shpn-day',w);   /* (the side bar follows the setting on every page) */
- var lt=READY[pg]===1&&w&&!(b&&pg==='home'&&(b.classList.contains('hd3')||b.classList.contains('hpv')));
- if(lt===d.classList.contains('lt'))return;d.classList.toggle('lt',lt);d.style.colorScheme=lt?'light only':'';m('theme-color',lt?'#f6f6f8':'#000000');m('color-scheme',lt?'light only':'dark only')}
-window.fpLook=function(p){if(p)pg=p;apply()};apply();
+ var ph=window.__fpPhoto,lt=READY[pg]>0&&!ph&&w&&!(b&&pg==='home'&&(b.classList.contains('hd3')||b.classList.contains('hpv')));
+ d.classList.toggle('ltph',!!(w&&ph&&READY[pg]));if(lt===d.classList.contains('lt'))return;d.classList.toggle('lt',lt);d.style.colorScheme=lt?'light only':'';m('theme-color',lt?'#f6f6f8':'#000000');m('color-scheme',lt?'light only':'dark only')}
+/* 2 = the page opens on a photo, 3 = it is one all the way: that fills the screen (a photo is the same in both looks: white words on it, only the menus are white; html.ltph). specsDark, at the end of the file, says when the photo is left */
+window.__fpPhoto=READY[pg]>1;window.fpLook=function(p){if(p&&p!==pg){pg=p;window.__fpPhoto=READY[p]>1}apply()};window.fpPhotoPage=function(){return READY[pg]>1?READY[pg]:0};apply();
 if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply)}
 addEventListener('storage',function(e){if(e.key==='shpc_theme')apply()});
 document.addEventListener('DOMContentLoaded',function(){new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:['class']})})})();</script>
@@ -9336,12 +9337,16 @@ html.ltfade :is(body,#stage,#screen,.page,.lpage,.lpage>*,#barRight,#barRight *,
 <script id="specsDark">
 /* Specs is dark in the light look too, for every product (Ethan 2026-12-30): once it fills most of the screen the page, its menus and the side bar turn dark, and back on the way out, up or down */
 (function(){ const D=document.documentElement; let q=0, t=0;
-  const run=()=>{ q=0; const s=[...document.querySelectorAll('.page.on .lpage>[data-t=specs]:not(.fb),.page.on #hbScroll>[data-t=feat]')].find(e=>e.offsetHeight); let v=0;
-    if(s&&!(document.body.classList.contains('hd3')&&document.querySelector('#p-home.on'))){ const b=s.parentElement, H=b.clientHeight||1, a=s.offsetTop-b.scrollTop; v=Math.max(0,Math.min(H,a+s.offsetHeight)-Math.max(0,a))/H; }
-    const on=v>(window.__fpDark?.45:.55); if(on===!!window.__fpDark) return; window.__fpDark=on; if(!window.fpLook) return;
+  /* a photo that fills the screen is not turned light: its words stay white (window.__fpPhoto) */
+  const PH='.lpage>[data-t=hero]:not(.apph),.lpage>[data-t=modes],.hyS>.hyT';
+  const run=()=>{ q=0; const pg=document.querySelector('.page.on'); if(!pg||!window.fpLook) return; const home=document.body.classList.contains('hd3')&&pg.id==='p-home';
+    const part=e=>{ const b=e.parentElement, H=b.clientHeight||1, a=e.offsetTop-b.scrollTop; return Math.max(0,Math.min(H,a+e.offsetHeight)-Math.max(0,a))/H; }, seen=q=>Math.min(1,[...pg.querySelectorAll(q)].filter(e=>e.offsetHeight).reduce((n,e)=>n+part(e),0));
+    const v=home?0:seen('.lpage>[data-t=specs]:not(.fb),#hbScroll>[data-t=feat]'), on=v>(window.__fpDark?.45:.55);
+    let ph=!!window.__fpPhoto; if(fpPhotoPage()){ ph=fpPhotoPage()===3||seen(PH)>(ph?.45:.55); }
+    if(on===!!window.__fpDark&&ph===!!window.__fpPhoto) return; window.__fpDark=on; window.__fpPhoto=ph;
     if(!D.classList.contains('booted')){ fpLook(); return; }   /* (still starting: the stage's own fade-in froze at 0, a black page) */
     D.classList.add('ltfade'); void D.offsetWidth; fpLook(); clearTimeout(t); t=setTimeout(()=>D.classList.remove('ltfade'),420); };
   const soon=()=>{ if(!q) q=requestAnimationFrame(run); };
-  document.addEventListener('scroll',e=>{ if(e.target.classList&&e.target.classList.contains('lpage')) soon(); },{capture:true,passive:true});
+  document.addEventListener('scroll',e=>{ if(e.target.classList&&e.target.matches('.lpage,.hyS')) soon(); },{capture:true,passive:true});
   new MutationObserver(soon).observe(document.getElementById('screen'),{subtree:true,attributes:true,attributeFilter:['class','hidden']}); addEventListener('resize',soon); soon(); })();
 </script>

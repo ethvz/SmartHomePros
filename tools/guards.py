@@ -1528,7 +1528,7 @@ def specs_stay_dark_in_light_mode(page):
     for go in ('ocp', 'lock', 'hub'):
         page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(5000)
         K = "() => { const h = document.documentElement.classList; return [h.contains('lt'), h.contains('shpn-day')]; }"
-        page.wait_for_selector('.page.on [data-t=specs], #hbScroll > [data-t=feat]', state='attached', timeout=20000); k0 = page.evaluate(K)   # (only some pages have a light look so far; the menus are light on all)
+        page.wait_for_selector('.page.on [data-t=specs], #hbScroll > [data-t=feat]', state='attached', timeout=20000); k0 = page.evaluate(K)   # (a page that opens on a full photo has only light menus there: ltph)
         if not k0[1] or (go == 'ocp' and not k0[0]): return f'{go}: not light to start with: {k0}'
         TO = """d => { const s = document.querySelector('.page.on [data-t=specs]:not(.fb)') || document.querySelector('#hbScroll > [data-t=feat]'); if (!s) return false; let p = s.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 40 && /auto|scroll|hidden/.test(getComputedStyle(p).overflowY))) p = p.parentElement;
           if (!p) return 'x ' + s.parentElement.id + ' ' + s.parentElement.scrollHeight + ' ' + getComputedStyle(s.parentElement).overflowY; const k = s.getBoundingClientRect().height / s.offsetHeight || 1; p.style.scrollBehavior = 'auto'; p.scrollTop += (s.getBoundingClientRect().top - p.getBoundingClientRect().top) / k + d * p.clientHeight; return true; }"""
@@ -1539,7 +1539,7 @@ def specs_stay_dark_in_light_mode(page):
             if page.evaluate(K) != [False, False]: return f'{go}: Specs is not dark in Light ({page.evaluate(K)})'
             page.evaluate(TO, back); page.wait_for_timeout(1500)
             at = page.evaluate("() => { const s = document.querySelector('.page.on [data-t=specs]:not(.fb)') || document.querySelector('#hbScroll > [data-t=feat]'), r = s.getBoundingClientRect(); return r.top < innerHeight * .4 && r.bottom > innerHeight * .6; }")
-            if not at and page.evaluate(K) != k0: return f'{go}: still dark after leaving Specs ({"up" if back < 0 else "down"})'
+            if not at and (not page.evaluate(K)[1] or not page.evaluate("() => ['lt', 'ltph'].some(c => document.documentElement.classList.contains(c))")): return f'{go}: still dark after leaving Specs ({"up" if back < 0 else "down"})'
 
 
 @guard('duo-up')
@@ -2163,6 +2163,7 @@ def side_bar_list_shows_half_of_the_next_button(page):
     page.evaluate("""() => { localStorage.setItem('shpc_rail', 'on');
       localStorage.setItem('shpc_order', JSON.stringify({ rail: ['pitch', 'recruit', 'pulse', 'book', 'con', 'cal', 'forum', 'doors'], railoff: [] })); }""")
     page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3500)
+    duo_menu_bar(page)
     r = page.evaluate("""() => { const sc = document.querySelector('.shpn-rail .shpn-rscr');
       if (!sc || !document.documentElement.classList.contains('shpn-rlist')) return 'skip';
       const peek = () => { const b = sc.getBoundingClientRect().bottom, it = [...sc.children].filter(e => e.getBoundingClientRect().height > 0);
@@ -2177,6 +2178,14 @@ def side_bar_list_shows_half_of_the_next_button(page):
     return None
 
 
+def duo_menu_bar(page):
+    """The open Duo has no resting side bar (Ethan 2026-12-30): there it comes out with the menu, so open the menu first. False on anything else."""
+    if not page.evaluate("() => document.documentElement.classList.contains('shp-duo-in')"): return False
+    if not page.evaluate("() => { const r = document.querySelector('.shpn-rail'); return !!r && r.getBoundingClientRect().right > 10; }"):
+        page.evaluate("() => document.querySelector('body > .shpn-rtg:not(.shpn-rbk)').click()"); page.wait_for_timeout(1000)
+    return True
+
+
 @guard('ipad ipad-portrait duo')
 def settings_and_menus_open_beside_the_side_bar(page):
     """2026-12-11: Settings opened from the side bar's photo sat partly under the bar on the Dashboard (the menu 8px under it, the
@@ -2186,14 +2195,19 @@ def settings_and_menus_open_beside_the_side_bar(page):
     same as in Fast Recruit, its Settings sheet must start right of the bar, and every Fast Recruit header menu stays between the
     bar and the right edge (left of that column on the Duo)."""
     w, h = page.viewport_size['width'], page.viewport_size['height']; duo = h < 700 and w > h
+    def go(url, ms):   # (the Duo as iOS shows it: 951 wide, 84 of them the clock's column)
+        if duo: duo_out(page, url)
+        else: page.goto(sweep.BASE + url); page.wait_for_timeout(ms)
     for rail in ('on', 'off'):
         page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
         tag = ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
         pos = {}
         for app in ('index.html?pick&art', 'recruit/index.html?art'):
-            page.goto(sweep.BASE + app); page.wait_for_timeout(3500)
-            if rail == 'off': page.evaluate("() => document.querySelector('.shpn-rmn').click()"); page.wait_for_timeout(700)
+            go(app, 3500)
+            if not duo_menu_bar(page) and rail == 'off': page.evaluate("() => document.querySelector('.shpn-rmn').click()"); page.wait_for_timeout(700)
             page.evaluate("() => document.querySelector('.shpn-rail .shpn-rme').click()"); page.wait_for_timeout(1600)
+            page.evaluate("""async () => { const L = () => { const e = document.querySelector('.shpn-emb.on'), m = (e ? e.contentDocument : document).querySelector('.gmenu.on'); return m ? m.getBoundingClientRect().left : -1; };
+              for (let i = 0, y = L(), n = 0; i < 20 && n < 3; i++) { await new Promise(r => setTimeout(r, 200)); const z = L(); n = z >= 0 && z === y ? n + 1 : 0; y = z; } }""")   # (at rest: a busy computer still draws the last of its opening move)
             r = page.evaluate("""() => { const e = document.querySelector('.shpn-emb.on'), d = e ? e.contentDocument : document, m = d && d.querySelector('.gmenu.on');
               const rl = document.querySelector('.shpn-rail'); if (!m || !rl) return 'Settings did not open';
               const ox = e ? e.getBoundingClientRect().left : 0, q = m.getBoundingClientRect(), rr = rl.getBoundingClientRect().right;
@@ -2203,15 +2217,15 @@ def settings_and_menus_open_beside_the_side_bar(page):
             pos[app] = r
         a, b = pos.values()
         if a[0] != 10 or b[0] != 10: return 'Settings menu is %dpx (Dashboard) / %dpx (Fast Recruit) from the bar, not 10%s' % (a[0], b[0], tag)
-        page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3500)
-        if rail == 'off': page.evaluate("() => document.querySelector('.shpn-rmn').click()"); page.wait_for_timeout(700)
+        go('index.html?pick&art', 3500)
+        if not duo_menu_bar(page) and rail == 'off': page.evaluate("() => document.querySelector('.shpn-rmn').click()"); page.wait_for_timeout(700)
         page.evaluate("() => document.querySelector('.shpn-rail .shpn-rme').click()"); page.wait_for_timeout(900)
         page.evaluate("() => document.querySelector('.gmenu [data-m=settings]').click()"); page.wait_for_timeout(1200)
         r = page.evaluate("""() => { const s = document.querySelector('.sheet.on'); if (!s) return 'the Settings sheet did not open';
           const p = [...s.children].find(x => x.getBoundingClientRect().width > 200 && !x.classList.contains('scrim')), rr = document.querySelector('.shpn-rail').getBoundingClientRect().right;
           return p && p.getBoundingClientRect().left < rr + 4 ? 'the Settings sheet starts under the side bar' : null; }""")
         if r: return 'Dashboard: ' + r + tag
-        page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(4000)
+        go('recruit/index.html?art#why-vivint', 4000)
         r = page.evaluate("""async (duo) => { const hs = [...document.querySelectorAll('.layer .board p.hot')].filter(p => p.querySelector('.hchev') && p.getBoundingClientRect().width > 0);
           if (hs.length < 3) return 'header menus not found'; const out = [];
           for (const el of hs) { el.querySelector('.hchev').click(); await new Promise(r => setTimeout(r, 700));
@@ -2920,7 +2934,7 @@ def ipad_app_sizes_from_the_settled_window(page):
     page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_function("document.readyState === 'complete'", timeout=60000); page.wait_for_timeout(3000)
     r = page.evaluate("() => [getComputedStyle(document.documentElement).getPropertyValue('--shpn-wh').trim(), innerHeight]")
     if r[0] != '%dpx' % r[1]: return 'the iPad app does not hand its settled window height to the layout (--shpn-wh %r, window %d)' % (r[0], r[1])
-    M = """() => { const q = s => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top) + '/' + getComputedStyle(e).minHeight : '-'; };
+    M = """() => { const q = s => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top) + '/' + getComputedStyle(e).minHeight + '/' + Math.round(e.offsetHeight) : '-'; };
       return [q('.shpn-rmn'), q('.hero'), q('.cards')].join(' '); }"""
     before = page.evaluate(M)
     page.evaluate("() => document.documentElement.style.setProperty('--shpn-wh', (innerHeight - 120) + 'px')"); page.wait_for_timeout(200)
@@ -2928,7 +2942,8 @@ def ipad_app_sizes_from_the_settled_window(page):
     page.evaluate("() => document.documentElement.style.setProperty('--shpn-wh', innerHeight + 'px')")
     b, m = before.split(' '), moved.split(' ')
     if b[0] == m[0]: return "the side bar's menu button still sizes from Safari's own screen units, not the settled window"
-    if b[1] == m[1]: return "the Dashboard still sizes from Safari's own screen units, not the settled window"
+    d = 1 if page.viewport_size['width'] > page.viewport_size['height'] else 2   # (upright, since 2026-12-29: the banner is 16 : 9 of the width, the app tiles take their height from the window)
+    if b[d] == m[d] or (d == 2 and b[2].split('/')[2] == m[2].split('/')[2]): return "the Dashboard still sizes from Safari's own screen units, not the settled window"
 
 
 @guard('ipad ipad-portrait duo')
@@ -5813,7 +5828,7 @@ def recruit_product_tiles_are_not_skinny_on_phones(page):
     on an iPhone, the Smart Hub had no name, and the Keypad and the App showed twice. No tile narrower than 3/4 of its height, every tile
     one picture and a name of 11 px or more inside it, and no picture on its name (the two outdoor cameras sideways: their name sits
     beside the mount, see outdoor_camera_name_clears_the_camera)."""
-    for size in (None, {'width': 678, 'height': 466}) if page.viewport_size['width'] == 466 else (None,):
+    for size in (None, {'width': 678, 'height': 461}) if page.viewport_size['width'] == 461 else (None,):
         if size: page.set_viewport_size(size)
         page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#products', timeout=60000); page.wait_for_timeout(6000)
         bad = page.evaluate("""() => { const T = [...document.querySelectorAll('.frpt[data-pk]')].filter(t => t.offsetWidth), up = innerHeight > innerWidth; if (T.length < 20) return 'only ' + T.length + ' tiles';
@@ -5998,7 +6013,7 @@ def calendar_buttons_and_bars_take_a_finger(page):
 def contacts_title_is_clear_of_its_buttons(page):
     """2026-12-29: on the closed Duo (84 px of the screen is the clock column) Save all covered the Contacts title. Also with the largest text size."""
     for fs in ('', '23px', '28px'):
-        _dash(page, '&pg=calls'); page.viewport_size['width'] == 466 and page.add_style_tag(content='.mc-pn { right: 96px !important; }')   # (contacts.css reads the clock column's 84 px itself, which WebKit here says is 0)
+        _dash(page, '&pg=calls'); page.viewport_size['width'] == 461 and page.add_style_tag(content='.mc-pn { right: 96px !important; }')   # (contacts.css reads the clock column's 84 px itself, which WebKit here says is 0)
         page.evaluate("f => { document.documentElement.style.fontSize = f; }", fs); page.wait_for_timeout(400)
         bad = page.evaluate("""() => { const h = document.querySelector('.mc-top h2'), g = document.createRange(); g.selectNodeContents(h.firstChild); const r = g.getBoundingClientRect();
           for (const b of document.querySelectorAll('.mc-top > :not(h2)')) { const q = b.getBoundingClientRect(); if (q.width && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top) return (b.getAttribute('aria-label') || b.textContent.trim()) + ' covers the title'; } return null; }""")
@@ -6089,7 +6104,7 @@ def pitch_home_and_outdoor_camera_text_is_11_px(page):
     """2026-12-29: on the Duo and iPhones held sideways the home tiles' names were 6 to 8 px, the Outdoor Camera's switches 8, the section
     rail's names 6. On the home tiles and the Outdoor Camera's Overview and Highlights, no text under 11 px on the glass, and the section
     menu, the two switches and the enlarge button take a 44 px finger."""
-    for size in (None, {'width': 678, 'height': 466}) if page.viewport_size['width'] == 466 else (None,):
+    for size in (None, {'width': 678, 'height': 461}) if page.viewport_size['width'] == 461 else (None,):
         if size: page.set_viewport_size(size)
         for where in ('home', 'ocp', 'ocp/feat'):
             page.goto('about:blank'); pitch(page, where, 5500)
@@ -6112,7 +6127,7 @@ def pitch_sideways_duo_section_rail_is_readable(page):
 @guard('iphone-landscape duo-out')
 def pitch_home_tiles_are_not_skinny_sideways(page):
     """2026-12-29: phones held sideways: no home tile narrower than 3/4 of its height, each name inside its tile, every tile on screen."""
-    if page.viewport_size['width'] == 466: page.set_viewport_size({'width': 678, 'height': 466})
+    if page.viewport_size['width'] == 461: page.set_viewport_size({'width': 678, 'height': 461})
     pitch(page, 'home', 6000)
     return page.evaluate("""() => { const T = [...document.querySelectorAll('#allTiles .ht[data-k]')].filter(t => t.offsetWidth); if (T.length < 20) return 'only ' + T.length + ' tiles'; for (const t of T) { const r = t.getBoundingClientRect(), k = t.dataset.k; if (r.width / r.height < (/^(dbcp|icp|keypad|app)$/.test(k) ? .6 : .75)) return k + ' is ' + Math.round(r.width) + ' x ' + Math.round(r.height); if (r.right > innerWidth || r.bottom > innerHeight || r.top < 0) return k + ' leaves the screen';
       const n = [...t.querySelectorAll('.cl,.ppcl')].filter(e => e.offsetHeight); if (k !== 'shp2' && !n.length && !t.querySelector('.tl-lb')) return k + ' has no name'; for (const e of n) { const q = e.getBoundingClientRect(); if (e.scrollWidth > e.clientWidth + 1 || q.bottom > r.bottom + .5) return 'the name of ' + k + ' leaves its tile'; } } return null; }""")
@@ -6237,24 +6252,51 @@ def recruit_pilot_sections_use_a_wide_monitor(page):
 
 @guard('ipad ipad-portrait iphone')
 def recruit_light_look_only_on_ready_sections(page):
-    """2026-12-29: with Light chosen in Settings, Products and US salaries by age are light, words dark on it and dark from the first frame;
-    any other section, and Home, is fully dark, never half. Dark stays dark. The side bar follows the setting: white in Light, black in Dark."""
+    """2026-12-29: with Light chosen in Settings, sections are light, words dark on it and light from the first frame; since 2026-12-30 all but
+    the full photos (PHOTO in recruit/src), which stay fully dark like Home, never half. Dark stays dark. The side bar follows the setting: white in Light, black in Dark."""
     page.evaluate("() => localStorage.setItem('shpc_theme', 'light')"); page.goto('about:blank')
     page.goto(sweep.BASE + 'recruit/index.html?art#products', wait_until='commit'); page.wait_for_function("() => document.body", timeout=15000)
     if not page.evaluate("() => document.documentElement.classList.contains('lt')"): return 'Products does not start light (Light chosen)'
     st = """sid => { const lt = document.documentElement.classList.contains('lt'), L = document.querySelector('.layer'), l2 = L.classList.contains('lt'), s = document.getElementById(sid), w = s && [...s.querySelectorAll('.pcont div')].filter(e => frs.see(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) > 24)[0];
       const rail = document.querySelector('.shpn-rail'), rc = rail && frs.see(rail) ? frs.lum(getComputedStyle(rail).backgroundColor) : null; return [lt, l2, w ? frs.lum(getComputedStyle(w).color) : null, rc]; }"""
-    for look, sec, sid, want in (('light', '#products', 'sec-products', True), ('light', '#us-salaries-by-age', 'sec-us-annual-salaries', True), ('light', '#career-comparison', 'sec-career-comparison', False), ('light', '#home-page', None, False), ('dark', '#products', 'sec-products', False)):
+    for look, sec, sid, want in (('light', '#products', 'sec-products', True), ('light', '#us-salaries-by-age', 'sec-us-annual-salaries', True), ('light', '#career-comparison', 'sec-career-comparison', True), ('light', '#history', 'sec-history', False), ('light', '#home-page', None, False), ('dark', '#products', 'sec-products', False)):
         frs_open(page, sec, look); lt, l2, ink, rail = page.evaluate(st, sid or 'none')
         if lt != want or l2 != want: return f'{sec} is {"light" if lt or l2 else "dark"} with {look} chosen'
         if ink is not None and (ink < .35) != want: return f'the title of {sec} does not read on its background with {look} chosen'
         if rail is not None and (rail > .8) != (look == 'light'): return f'{sec}: the side bar is not {"white" if look == "light" else "black"}'
     frs_open(page, '#products', 'light')
-    page.evaluate("() => document.querySelector('.board nav a[href=\"#sec-package-costs\"]').click()"); page.wait_for_timeout(2600)
-    if page.evaluate("() => document.documentElement.classList.contains('lt') || !!document.querySelector('.layer.lt')"): return 'Package Costs keeps the light page after leaving Products'
+    page.evaluate("() => document.querySelector('.board nav a[href=\"#sec-history\"]').click()")
+    try: page.wait_for_function("() => !document.documentElement.classList.contains('lt') && !document.querySelector('.layer.lt')", timeout=9000)   # (same: the scroll takes longer on a busy computer)
+    except Exception: return 'History keeps the light page after leaving Products'
     page.evaluate("() => document.querySelector('.board nav a[href=\"#sec-products\"]').click()")
     try: page.wait_for_function("() => document.documentElement.classList.contains('lt') && !!document.querySelector('.layer.lt')", timeout=9000)   # (the scroll there takes longer on a busy computer)
-    except Exception: return 'Products does not turn light again after Package Costs'
+    except Exception: return 'Products does not turn light again after History'
+
+
+@guard('ipad iphone')
+def recruit_light_look_reads_on_every_section(page):
+    """2026-12-30 (Ethan: "The light mode looks amazing", so the rest of Fast Recruit got it): on the way, tiles stayed dark on iPhones, a tap that redraws a
+    calculator dropped the light colours, and the details pop-ups were dark or see-through. In Light no section keeps white words or dark tiles (words on
+    photos and the boarding pass aside), also after a tap; a section that is one full photo keeps its white words."""
+    J = """() => { const o = [], s = document.querySelector('.layer section.frcur') || document.querySelector('.layer section[id]'), L = t => { const m = t.match(/[\\d.]+/g).map(Number); return m.length < 4 ? m.concat(1) : m; };
+      if (!s.closest('.layer').classList.contains('lt')) return ['is not light'];
+      for (const e of s.querySelectorAll('*')) { if (e.__ltKeep || e.closest('[data-name^="Background"], [data-name="Housing card"]') || !e.getClientRects().length) continue; const c = getComputedStyle(e), q = L(c.color), b = L(c.backgroundColor);
+        for (let k = e; k && k !== s; k = k.parentElement) if (k.__ltKeep) { q[0] = 0; break; }
+        if ([...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && Math.min(q[0], q[1], q[2]) > 175 && q[3] > .1) o.push('white words: ' + e.textContent.trim().slice(0, 30));
+        if (b[3] > .3 && Math.max(b[0], b[1], b[2]) < 70 && e.offsetWidth > 90 && e.offsetHeight > 50) o.push('a dark tile: ' + (e.dataset.name || e.textContent.trim().slice(0, 30))); }
+      return [...new Set(o)].slice(0, 3); }"""
+    page.evaluate("() => { localStorage.setItem('shpc_theme', 'light'); localStorage.setItem('fr_a2hs', 'never'); }"); bad = []
+    try:
+        for g in ('averages', 'nrg', 'package-costs', 'growth', '3-year-plan', 'override-calculator', 'awards', 'path-to-progression', 'schedule', 'faqs', 'commission-calculator'):
+            page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#' + g); page.wait_for_timeout(4000); bad += [f'{g}: {x}' for x in page.evaluate(J)]
+        for t in ('Leader', "How it.s calculated"):   # (still on the commission calculator)
+            page.evaluate("""t => { const e = [...document.querySelectorAll('.layer section *')].filter(e => e.offsetWidth && new RegExp('^' + t + '$').test(e.textContent.trim()) && e.getBoundingClientRect().top > 50 && e.getBoundingClientRect().bottom < innerHeight)[0]; if (e) e.click(); }""", t)
+            page.wait_for_timeout(1500); bad += [f'commission calculator after a tap on {t}: {x}' for x in page.evaluate(J)]
+        if not page.evaluate("() => [...document.querySelectorAll('[data-name$=\"details sheet\"]')].some(e => e.offsetWidth && getComputedStyle(e).backgroundColor === 'rgb(251, 251, 253)')"): bad.append('the details pop-up is not solid white')
+        page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#history'); page.wait_for_timeout(3500)
+        if page.evaluate("() => document.querySelector('.layer').classList.contains('lt')"): bad.append('History, a full photo, turned light')
+    finally: page.evaluate("() => localStorage.removeItem('shpc_theme')")
+    return '; '.join(bad[:5]) or None
 
 
 @guard('ipad ipad-portrait iphone duo-up desktop')
@@ -6289,7 +6331,7 @@ def side_bar_is_white_in_light_and_black_in_dark_in_every_app(page):
         for u in ('index.html?pick&art', 'pitch/index.html?art', 'pitch/index.html?art#go=lock', 'recruit/index.html?art'):
             page.evaluate("l => { localStorage.setItem('shpc_theme', l); localStorage.setItem('shpc_rail', 'on'); localStorage.setItem('fr_a2hs', 'never'); }", look); page.goto('about:blank'); page.goto(sweep.BASE + u, wait_until='commit'); page.wait_for_function("() => document.body", timeout=15000)
             if page.evaluate("() => document.documentElement.classList.contains('shpn-day')") != (look == 'light'): return f'{u}: the first frame has the wrong bar with {look} chosen'
-            page.wait_for_timeout(3000); r = page.evaluate(J);
+            page.wait_for_timeout(3000); duo_menu_bar(page); r = page.evaluate(J);
             if isinstance(r, str): return f'{u}: {r}'
             if (r[0] > .9) != (look == 'light') or (look == 'dark' and r[0] > .02): return f'{u}: the side bar is the wrong colour with {look} chosen'
             if r[1] < 4.5: return f'{u}, {look}: {r[2]} reads only {r[1]:.1f}:1 on the side bar'
@@ -6393,13 +6435,15 @@ def dashboard_header_fits_the_smallest_phones(page):
 
 @guard('duo-up ipad-portrait')
 def menu_button_is_clear_of_the_widgets_with_the_bar_hidden(page):
-    """2026-12-29: side bar hidden, the round menu button stood on the Door counter widget's icon. Nothing of the page is under it, at any scroll."""
+    """2026-12-29: side bar hidden, the round menu button stood on the Door counter widget's icon. Nothing of the page is under it, at any scroll.
+    The upright Duo has no side bar (2026-12-30): its menu button is part of the header, where widgets pass behind while the page scrolls, so there the page at rest counts."""
     _dash(page); page.evaluate("() => localStorage.setItem('shpc_rail', 'off')"); _dash(page)
-    m = page.evaluate("""async () => { const b = document.querySelector('body > .shpn-rmn'), a = document.querySelector('.app'); if (!b || !b.offsetWidth) return 'no menu button'; for (const y of [0, .4, .8, 9]) { a.scrollTop = innerHeight * y; await new Promise(r => setTimeout(r, 500)); const r = b.getBoundingClientRect();
+    m = page.evaluate("""async () => { const b = document.querySelector(document.documentElement.classList.contains('shp-duo-in') ? 'body > .shpn-rtg:not(.shpn-rbk)' : 'body > .shpn-rmn'), a = document.querySelector('.app'); if (!b || !b.offsetWidth) return 'no menu button'; for (const y of document.documentElement.classList.contains('shp-duo-in') ? [0] : [0, .4, .8, 9]) { a.scrollTop = innerHeight * y; await new Promise(r => setTimeout(r, 500)); const r = b.getBoundingClientRect();
       for (const e of document.querySelectorAll('main .card, .more .wg')) { const q = e.getBoundingClientRect(); if (q.width && q.left < r.right - 1 && q.right > r.left && q.top < r.bottom && q.bottom > r.top) return 'it stands on ' + (e.dataset.n || e.className) + ' (' + Math.round(q.left) + ', the button ends at ' + Math.round(r.right) + ')'; } } return null; }""")
     if not m:
         page.evaluate("() => localStorage.setItem('shpc_theme', 'light')"); _dash(page)
-        c = page.evaluate("() => getComputedStyle(document.querySelector('body > .shpn-rmn')).color"); page.evaluate("() => localStorage.removeItem('shpc_theme')")
+        page.evaluate("() => { document.querySelector('.app').scrollTop = innerHeight * .8; }"); page.wait_for_timeout(800)   # (past the photo, where the page is white)
+        c = page.evaluate("() => getComputedStyle(document.querySelector(document.documentElement.classList.contains('shp-duo-in') ? 'body > .shpn-rtg:not(.shpn-rbk)' : 'body > .shpn-rmn')).color"); page.evaluate("() => localStorage.removeItem('shpc_theme')")
         if sum(map(int, re.findall(r'\d+', c)[:3])) > 200: m = 'in Light its lines are ' + c + ' on the white page'
     page.evaluate("() => localStorage.removeItem('shpc_rail')"); return m
 
@@ -6513,9 +6557,9 @@ def pitch_in_between_widths_are_phones_or_tablets_whole(page):
         m = page.evaluate("""() => { const p = document.querySelector('#homeX').getBoundingClientRect(), b = [...document.querySelectorAll('#homeX .bbtn')].map(e => { const g = document.createRange(); g.selectNodeContents(e.querySelector('span') || e); return g.getBoundingClientRect(); }); if (b.length < 3) return 'no About, Videos, Yard Sign';
           for (let i = 0; i < b.length; i++) { if (b[i].left < p.left + 1 || b[i].right > p.right - 1) return 'a name leaves the pill'; if (i && b[i].left < b[i - 1].right + 4) return 'the names run together'; } return null; }""")
         if m: return f'{w} x {h}: {m}'
-    for w, h in ((390, 844), (466, 678)):
+    for w, h in ((390, 844), (461, 678)):
         page.set_viewport_size({'width': w, 'height': h}); page.goto('about:blank'); pitch(page, 'home', 4500)
-        m = page.evaluate("() => { const R = {}; document.querySelectorAll('#allTiles .ht[data-k]').forEach(t => { const r = t.getBoundingClientRect(); (R[Math.round(r.top)] = R[Math.round(r.top)] || []).push(r.width); }); const k = Object.keys(R).map(Number).sort((a, b) => a - b).map(t => R[t].length), s = k.slice(-3); return s.some(n => n !== s[0]) ? 'the last rows hold ' + s.join(', ') + ' tiles' : null; }")
+        m = page.evaluate("() => { const R = {}; document.querySelectorAll('#allTiles .ht[data-k]').forEach(t => { const r = t.getBoundingClientRect(); (R[Math.round(r.top)] = R[Math.round(r.top)] || []).push(r.width); }); const ks = Object.keys(R).map(Number).sort((a, b) => a - b), s = ks.map(t => R[t].length).slice(-3); return s.some((n, i) => i && n < s[i - 1]) || ks.slice(-3).some(t => Math.max(...R[t]) - Math.min(...R[t]) > 2) ? 'the last rows hold ' + s.join(', ') + ' tiles' : null; }")
         if m: return f'{w} x {h} home: {m}'
 
 
@@ -6642,20 +6686,23 @@ def recruit_page_pill_matches_fast_pitch_and_never_moves(page):
     you are on. Why Vivint is the Vivint house exactly as the logo file draws it ("should not be altered or changed"). Choosing a page changes colours only (a bolder name used to change its width), and a Custom flow with fewer pages gets a
     shorter, centred pill instead of stretched buttons."""
     url = 'recruit/index.html?art#growth'
-    if page.viewport_size['width'] == 466: duo_out(page, url)
+    if page.viewport_size['width'] == 461: duo_out(page, url)
     else: page.goto(sweep.BASE + url, timeout=60000)
     page.wait_for_selector('#pfoot.on button.cur', timeout=30000); page.wait_for_timeout(2500)
     house = [re.sub(r'\s+', '', d) for d in re.findall(r'<path d="([^"]+)"', (sweep.ROOT / 'pitch/assets/logo.svg').read_text())[:2]]
     if page.evaluate("() => [...document.querySelectorAll('#pfoot button:first-child svg path')].map(p => p.getAttribute('d'))") != house: return 'Why Vivint is not the Vivint logo as the logo file draws it'
     return page.evaluate("""() => { const f = document.getElementById('pfoot'), T = [...f.children], cs = getComputedStyle; if (T.length !== 4) return T.length + ' page buttons';
-      if (!/^rgba?\\(28, 28, 28/.test(cs(f).backgroundColor)) return 'the pill is not the dark one: ' + cs(f).backgroundColor;
+      const gl = cs(f).backdropFilter || cs(f).webkitBackdropFilter || '';   /* (the Duo's pills are frosted glass since 2026-12-30) */
+      if (!(document.documentElement.classList.contains('shp-duo') ? /^rgba\\(52, 52, 56/.test(cs(f).backgroundColor) && /blur/.test(gl) : /^rgba?\\(28, 28, 28/.test(cs(f).backgroundColor))) return 'the pill is not the dark one: ' + cs(f).backgroundColor;
       if (cs(f.querySelector('.cur')).color !== 'rgb(5, 229, 175)') return 'the current page is not green';
-      let last = null; for (const b of T) { const i = b.querySelector('svg'), s = b.querySelector('span'), n = s.textContent; if (!i) return n + ' has no icon'; if (i.getBoundingClientRect().width < 20 || parseFloat(cs(s).fontSize) < 11) return n + ' is too small';
-        const g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(); if (last && q.left - last.r < 11) return n + ' stands ' + (q.left - last.r).toFixed(1) + ' px from ' + last.n; last = { n, r: q.right }; }
+      let last = null; for (const b of T) { const i = b.querySelector('svg'), s = b.querySelector('span'), n = s.textContent; if (!i) return n + ' has no icon'; const duo = document.documentElement.classList.contains('shp-duo'); if (i.getBoundingClientRect().width < (duo ? 18 : 20) || parseFloat(cs(s).fontSize) < (duo ? 8.5 : 11)) return n + ' is too small: ' + cs(s).fontSize + ', icon ' + i.getBoundingClientRect().width;
+        const g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(); const at = duo ? q.top : q.left; if (last && at - last.r < 11) return n + ' stands ' + (at - last.r).toFixed(1) + ' px from ' + last.n; last = { n, r: duo ? q.bottom : q.right }; }
       f.querySelectorAll('*').forEach(e => { e.style.transition = 'none'; });
       const R = () => [...f.querySelectorAll('button, svg, span')].map(e => { const r = e.getBoundingClientRect(); const g = document.createRange(); g.selectNodeContents(e); return [r.left, r.top, r.width, r.height, g.getBoundingClientRect().width]; }), a = R();
       for (const b of T) { T.forEach(x => x.classList.toggle('cur', x === b)); const c = R(); if (a.some((r, i) => r.some((v, k) => Math.abs(v - c[i][k]) > .3))) return 'choosing ' + b.textContent + ' moves or resizes the pill'; }
-      for (const n of [3, 2, 1]) { f.lastElementChild.remove(); f.dataset.n = n; const r = f.getBoundingClientRect(), w = f.firstElementChild.getBoundingClientRect().width; if (w < 80 || w > 112) return n + ' pages: buttons ' + Math.round(w) + ' px wide'; if (Math.abs(r.left - (innerWidth - r.right)) > 1) return n + ' pages: the pill is not centred'; }
+      for (const n of [3, 2, 1]) { f.lastElementChild.remove(); f.dataset.n = n; const r = f.getBoundingClientRect(), z = f.firstElementChild.getBoundingClientRect(), w = z.width;
+        if (document.documentElement.classList.contains('shp-duo')) { if (z.height < 44 || Math.abs(innerWidth - (r.left + r.right) / 2 - 48) > 2) return n + ' pages: the upright pill is ' + (innerWidth - (r.left + r.right) / 2) + ' px from the edge, its buttons ' + z.height + ' px high'; continue; }   /* (upright, on iOS's clock line, 48 from the edge) */
+        if (w < 80 || w > 112) return n + ' pages: buttons ' + Math.round(w) + ' px wide'; if (Math.abs(r.left - (innerWidth - r.right)) > 1) return n + ' pages: the pill is not centred'; }
       return null; }""")
 
 

@@ -2207,6 +2207,7 @@ html.lt.shp-hpast body .hero .brand .hbm { color: #0e1216; }
 html.lt.shp-hpast body .hero .brand .hbm svg { stroke: #0e1216; }
 html.lt.shp-hpast body .hero .brand :is(.gear, .annb, .meb, .srp) { background-color: rgba(14,18,22,.07) !important; color: #0e1216; box-shadow: none; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html.lt.shp-hpast body .hero .brand :is(.gear, .annb, .srp) svg { stroke: #0e1216; }
+html.lt.shp-hpast.shp-duo-in.shpn-home:not(.shpn-railon) body > .shpn-rtg { background: rgba(14,18,22,.07) !important; color: #0e1216 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }   /* the Duo's menu and Back buttons stand in this header too: their lines stayed white on it */
 html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm, html.lt.shp-hpast body .hero .brand .t b { transition: color .25s; }
 /* ==== /LIGHT MODE ==== */
 /* no top / bottom edge fades (owner, Dec 2 2026): the header floats over the picture; text keeps its own soft shadow */
@@ -2219,17 +2220,17 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 /* ==== EVERY SCREEN SIZE (Dec 29 2026, screen rules): decided by the room there is. Large (1000 to 1599 wide) is the reference: nothing here touches it ==== */
 @media (max-width: 385px) { .hero .brand { gap: 7px !important; } .hero .brand .t { gap: 7px; } .hero .brand .t .beta { margin-left: 0; padding-left: 7px; padding-right: 7px; } .hero .brand .t { margin-right: 0; } } @media (max-width: 374px) { .hero .brand .t .beta { display: none; } }   /* (360 to 385: every header button stands whole) */
-@media (max-width: 999px) { html.shpn-home.shpn-hasrail:not(.shpn-railon):not(.shp-embed) :is(.hero, .more) { padding-left: calc(68px + env(safe-area-inset-left, 0px)); } }   /* side bar hidden: its two corner buttons keep a strip of their own, nothing scrolls under them */
+@media (max-width: 999px) { html.shpn-home.shpn-hasrail:not(.shpn-railon):not(.shp-embed):not(.shpn-turn) :is(.hero, .more) { padding-left: calc(68px + env(safe-area-inset-left, 0px)); } }   /* side bar hidden: its two corner buttons keep a strip of their own, nothing scrolls under them */
 /* upright screens: the banner keeps a 16 : 9 room above the tiles and its picture fills the whole width, fading under them (Ethan 2026-12-29: the full
-   faded banner on every size, no cards and no list of announcements) */
+   faded banner on every size, no cards and no list of announcements). Never while html.shpn-turn holds a sideways page through iPadOS's upright snapshot turn */
 @media (max-width: 999px) and (max-aspect-ratio: 999/1000) {
-  .hero > .spacer, html.shpn-turn .hero > .spacer { flex: none; box-sizing: border-box; width: 100%; height: auto; min-height: 0; aspect-ratio: 16 / 9; margin: 6px 0 0; }
+  html:not(.shpn-turn) .hero > .spacer { flex: none; box-sizing: border-box; width: 100%; height: auto; min-height: 0; aspect-ratio: 16 / 9; margin: 6px 0 0; }
   html.shp-nrow:is(:not(.shpn-hasrail), .shp-duo-in) .hero > .spacer { margin-top: 32px; }
 }
 @media (min-width: 700px) and (max-width: 999px) and (max-aspect-ratio: 999/1000) {   /* (Ethan 2026-12-29: "the 4 apps should be less tall and skinny": two by two, as on iPhones, and the block is lower than the row of four was) */
-  .cards, html:not(.shpn-turn) .cards { grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); height: clamp(290px, calc(var(--shpn-wh, 100vh) * .275), 380px); }
+  html:not(.shpn-turn) .cards { grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); height: clamp(290px, calc(var(--shpn-wh, 100vh) * .275), 380px); }
 }
-@media (min-width: 700px) and (max-width: 999px) and (max-aspect-ratio: 999/1000) { .hero, html.shpn-home.shpn-top .hero, html.shp-duo.shp-sa .hero { min-height: 0; } }
+@media (min-width: 700px) and (max-width: 999px) and (max-aspect-ratio: 999/1000) { html:not(.shpn-turn) .hero, html.shpn-home.shpn-top:not(.shpn-turn) .hero, html.shp-duo.shp-sa:not(.shpn-turn) .hero { min-height: 0; } }
 /* ---- wide (1600 and up): the whole width. More columns of widgets ---- */
 @media (min-width: 1600px) and (min-height: 600px) {
   .cards, .fbar { max-width: none; } .more .in { max-width: none; --cols: 12; }
@@ -2398,7 +2399,7 @@ html.shp-mix .cards { visibility: hidden; pointer-events: none; }
 html.shp-mix .hero { pointer-events: none; } html.shp-mix .hero > :not(.spacer):not(.cards) { pointer-events: auto; }
 html.shp-mix body .app > .more { margin-top: calc(-1 * var(--mixh, 0px)); padding-top: 0; background: none; z-index: 2; }
 html.shp-mix body .app > .more > .in { padding-top: 0; --aw: 2; }
-@media (min-width: 700px) and (max-width: 999px) and (max-aspect-ratio: 999/1000) { html.shp-mix body .app > .more > .in { --aw: 4; } }
+@media (min-width: 700px) and (max-width: 999px) and (max-aspect-ratio: 999/1000) { html.shp-mix:not(.shpn-turn) body .app > .more > .in { --aw: 4; } }
 @media (min-width: 1600px) and (min-height: 600px) { html.shp-mix body .app > .more > .in { --aw: 3; } }
 @media (min-width: 1280px) and (min-height: 600px) { html.shpn-desk.shp-mix body .app > .more > .in { --aw: 3; } }
 @media (min-width: 1840px) and (min-height: 600px) { html.shpn-desk.shp-mix body .app:has(.wg[data-k="forum"]) > .more > .in { --aw: 4; } }
@@ -3146,6 +3147,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
   new MutationObserver(fPause).observe($('.story'), { attributes: true, attributeFilter: ['class'] });
   /* the pictures fill the top down to the app tiles (--ft) and fade into black under them; the dots sit just above the tiles */
   function fLay() {
+    if (document.documentElement.classList.contains('shpn-turn')) return;   /* (held as it was through the snapshot turn) */
     var hr = heroEl.getBoundingClientRect(), c = $('.cards', heroEl), br = $('.brand', heroEl);
     var ft = c ? c.getBoundingClientRect().top - hr.top : hr.height * .55, bb = br ? br.getBoundingClientRect().bottom - hr.top : 80;
     var sc = heroEl.closest('.app'); if (br && sc && sc.scrollTop > 2 && !(innerWidth >= 1000 && innerWidth < 1600 && innerHeight >= 600)) bb = (parseFloat(getComputedStyle(heroEl).paddingTop) || 0) + br.offsetHeight;   /* (scrolled, the header rides along the top: its place in the banner stays the one it has at rest) */
