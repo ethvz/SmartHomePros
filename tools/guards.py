@@ -1366,12 +1366,12 @@ def highlights_phones_never_show_a_black_screen(page):
 
 def duo_env(page, url, wait=5000, **V):
     """Open url with these safe-area insets (px). WebKit can't fake env(), so the pages are served with the numbers in place of it."""
-    page._duoV = V
+    page._duoV = V; page._duoN = getattr(page, '_duoN', 0) + 1   # (its own address for the shared script at each open: the browser can hand out its copy with the last open's margin)
     if not getattr(page, '_duoenv', 0):
         page._duoenv = 1
         def swap(route):
             r = route.fetch()
-            route.fulfill(response=r, body=re.sub(r'env\(safe-area-inset-(top|right|bottom|left)\s*(,[^()]*(\([^()]*\))?)?\)', lambda m: f'{page._duoV.get(m[1], 0)}px', r.text()))
+            route.fulfill(response=r, body=re.sub(r'env\(safe-area-inset-(top|right|bottom|left)\s*(,[^()]*(\([^()]*\))?)?\)', lambda m: f'{page._duoV.get(m[1], 0)}px', re.sub(r'(shpnav\.(?:js|css)\?v=\w+)', lambda m: f'{m[1]}&_o={page._duoN}', r.text())))
         page.route(re.compile(r'(\.html(\?[^/]*)?|nav/shpnav\.(css|js)(\?.*)?)$'), swap)
     page.goto('about:blank'); page.goto(sweep.BASE + url, timeout=60000); page.wait_for_timeout(wait)
 
@@ -1431,6 +1431,10 @@ def duo_strip_pills_share_the_clock_column(page):
               for (const s of e.querySelectorAll('button span')) { const g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(), c = getComputedStyle(s); if (!q.width) continue;
                 if (q.left < p.left + 1 || q.right > p.right - 1 || c.overflow !== 'visible' && s.scrollWidth > s.clientWidth + 1) return s.textContent + ' does not fit (' + [q.left - p.left, p.right - q.right].map(Math.round) + ')'; } return null; }""")
             if m: return url + ': ' + m
+            # Apple's own side bar as measured in the iOS 27.1 simulator (Ethan 2026-12-30, "fit apples duo standards more"): ends 24 above the bottom, 12 between two controls, icons about 26 (24 with names)
+            g = page.evaluate("""() => { const e = [...document.querySelectorAll('.hfoot, #duoStrip, #pfoot.on')].find(x => getComputedStyle(x).display !== 'none' && x.offsetHeight), p = e.getBoundingClientRect(), t = document.querySelector('#duoTool.on'), q = t && t.getBoundingClientRect(), i = e.querySelector('button svg').getBoundingClientRect();
+              return { end: innerHeight - (q || p).bottom, gap: q ? q.top - p.bottom : 12, icon: Math.max(i.width, i.height), over: e.scrollHeight - e.clientHeight }; }""")
+            if abs(g['end'] - 24) > 1 or abs(g['gap'] - 12) > 1 or g['icon'] < 20 or g['over'] > 1: return f"{url}: not on Apple's side bar sizes (ends 24 above the bottom, 12 apart, icons 24, nothing to scroll): {g}"
         if url in ('index.html?pick&art', 'pitch/index.html?art#go=monitoring', 'recruit/index.html?art'):
             im = cv2.imdecode(np.frombuffer(page.screenshot(), np.uint8), 1); k = im[20:170, -8:].reshape(-1, 3).max(1)
             if (k > 14).mean() < .25: return url + ': the strip beside the picture is black'
@@ -1502,6 +1506,9 @@ def duo_specs_words_follow_a_late_margin(page):
         duo_env(page, f'pitch/index.html?art&sp3=0#go={go}/specs', 4000, bottom=34)
         page.evaluate("() => { const e = document.createElement('style'); e.textContent = 'html > i { width: 84px !important }'; document.head.append(e); dispatchEvent(new Event('resize')); }")   # (the app measures the margin with a hidden <i>)
         page.wait_for_timeout(1800); r = page.evaluate(J)
+        for _ in range(8):   # (the page fits itself to the late margin, then Specs settles once more: about 4 s on a busy computer)
+            if r['px'] >= px: break
+            page.wait_for_timeout(500); r = page.evaluate(J)
         if not r['up']: return f'{go}: the menu did not move into the margin: {r}'
         if r['right'] > r['strip'] - 4: return f'{go}: the words run on to {r["right"]:.0f}, the menu starts at {r["strip"]:.0f}'
         if r['over'] or r['clash']: return f'{go}: words on the menu, the switch or each other: {r}'
@@ -1518,6 +1525,26 @@ def pitch_opened_on_specs_is_never_black(page):
         page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art&sp3=0#go=' + ('dbcp', 'lock')[i % 2] + '/specs', timeout=60000); page.wait_for_timeout(3000)
         o = page.evaluate("() => [+getComputedStyle(document.getElementById('stage')).opacity, window.__early || 0]")
         if o[0] < 1 or o[1]: return f'open {i + 1}: the page is at opacity {o[0]}' + (', a fade ran on it while it started' if o[1] else '')
+
+
+@guard('duo')
+def duo_birds_eye_clear_of_all_products(page):
+    """2026-12-30 (Ethan: "On duo the Birds Eye button is overlapping all products button"): the menu strip and the page each measured iOS's side margin on their
+    own; with the strip in it and the page still full width, the Bird's-eye button stood on All Products. The page ends where the strip starts, also
+    when only the strip has seen the margin, and is full width again when it goes."""
+    J = """() => { const q = s => document.querySelector(s).getBoundingClientRect(), t = q('#duoTool'), a = q('#prodBtn'), r = q('#duoStrip'); return { up: r.height > r.width, stage: q('#stage').right, t: [t.left, t.top, t.right, t.bottom], a: [a.left, a.top, a.right, a.bottom], over: t.left < a.right + 6 && a.left < t.right + 6 && t.top < a.bottom && a.top < t.bottom }; }"""
+    page.set_viewport_size({'width': 951, 'height': 669})
+    for go in ('ocp', 'dbcp'):
+        for late in (False, True):
+            duo_env(page, 'pitch/index.html?art#go=' + go, 3500, bottom=34, **({} if late else {'right': 84}))
+            for v in ((84, 0) if late else (84,)):
+                if late:
+                    page.evaluate("v => { let e = document.getElementById('_mg'); if (!e) { e = document.createElement('style'); e.id = '_mg'; document.head.append(e); } e.textContent = v ? 'html > i { width: 84px !important }' : ''; dispatchEvent(new Event('resize')); }", v)   # (only the strip's own measure, a hidden <i>, sees it)
+                    page.wait_for_timeout(1500)
+                r = page.evaluate(J); w = f'{go}, margin {"late" if late else "from the start"}, {v}: '
+                if r['up'] != bool(v): return w + f'the menu is not where it should be: {r}'
+                if r['over']: return w + f"the Bird's-eye button {r['t']} stands on All Products {r['a']}"
+                if abs(r['stage'] - (951 - v)) > 2: return w + f'the page ends at {r["stage"]:.0f}, not {951 - v}'
 
 
 @guard('iphone ipad duo-out duo-up')
@@ -2262,6 +2289,22 @@ def pitch_all_products_button_is_whole_on_the_13_inch_ipad(page):
           return [b.bottom, c.overflowY === 'visible' && !v ? innerHeight : (c.overflowY === 'visible' ? q.bottom - d * k : Math.min(q.bottom, q.bottom - d * k)), b.height]; }""")
         if not r[2]: return f'{w} x {h}: no All Products button on Packages'
         if r[0] > r[1] + .5 or r[0] > h: return f'{w} x {h}: Packages cuts {r[0] - min(r[1], h):.0f} pt off the bottom of the All Products button'
+
+
+@guard('ipad')
+def pitch_full_width_photos_have_no_dark_line_at_the_sides(page):
+    """2026-12-30: letting the 13-inch iPad's bottom row show meant cutting the stage with a clip-path, and on the 11-inch iPad, whose stage ends on a fraction of
+    a point (1179.83 of 1180), that cut drew a half-dark line down both sides of every full-width photo. A white sheet over the stage must be white to the edge."""
+    import cv2, numpy as np
+    for w, h in ((1180, 820), (1194, 834), (1366, 1024)):
+        page.set_viewport_size({'width': w, 'height': h}); page.goto('about:blank'); pitch(page, 'install', 3000)
+        x = page.evaluate("""() => { const s = document.getElementById('stage'), d = document.createElement('div'); d.id = 'gdWhite';
+          d.style.cssText = 'position:absolute;inset:-6px;background:#fff;z-index:2147483647'; s.appendChild(d); const r = s.getBoundingClientRect(); return [r.left, r.right, r.top + r.height / 2]; }""")
+        page.wait_for_timeout(400); im = cv2.imdecode(np.frombuffer(page.screenshot(), np.uint8), 1).astype(int); k = im.shape[1] / w
+        row = im[int(x[2] * k)].min(axis=1); a, b = round(x[0] * k), min(round(x[1] * k), im.shape[1]) - 1
+        if row[(a + b) // 2] < 250: return f'{w} x {h}: the white test sheet did not show'
+        for side, c in (('left', a), ('right', b)):
+            if row[c] < 250: return f'{w} x {h}: a darker line down the {side} edge of the page (brightness {row[c]} of 255)'
 
 
 @guard('iphone')

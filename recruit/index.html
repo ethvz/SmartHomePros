@@ -1201,7 +1201,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.shp-strip.shp-strip.shpn-recruit #pfoot { left: auto !important; right: var(--st-r) !important; bottom: var(--st-b); width: var(--st-w); max-width: none; margin: 0; max-height: calc(100% - var(--st-t) - var(--st-b)); border-radius: calc(var(--st-w) / 2); padding: 2px;
     grid-auto-flow: row; grid-auto-rows: calc(var(--st-h) + 2px); grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; transform-origin: 100% 60%; }
   html.shp-strip.shp-strip #pfoot button { height: calc(var(--st-h) + 2px); border-radius: 28px; padding: 0; gap: 3px; letter-spacing: -.03em; } html.shp-strip.shp-strip #pfoot button :is(svg, .ic) { width: var(--st-i); height: var(--st-i); } html.shp-strip.shp-strip.shp-strip #pfoot button span { max-width: none; overflow: visible; font-size: calc(var(--st-n) * .96); }
-  html.shp-strip.shp-strip.shp-noname #pfoot { border-radius: 28px !important; grid-auto-rows: 48px !important; gap: 3px; } html.shp-strip.shp-strip.shp-noname #pfoot button { height: 48px; width: 48px; border-radius: 50%; gap: 0; } html.shp-strip.shp-strip.shp-noname #pfoot button span { display: none; } html.shp-strip.shp-strip.shp-noname #pfoot button svg { width: 25px; height: 25px; }
+  html.shp-strip.shp-strip.shp-noname #pfoot button { gap: 0; } html.shp-strip.shp-strip.shp-noname #pfoot button span { display: none; }
   /* frosted glass, as every pill on the Duo (--dg, nav/shpnav.css) */
   html.shp-duo:not(#_):not(#_b) #pfoot { background: var(--dg) !important; -webkit-backdrop-filter: var(--dgf); backdrop-filter: var(--dgf); box-shadow: var(--dgs) !important; } html.shp-duo:not(#_):not(#_b) #pfoot button { color: var(--dgi); } html.shp-duo:not(#_):not(#_b) #pfoot button.cur { color: var(--dgc); background: var(--dgcb); }
   html:is(.shp-duo-up, .shp-duo-side):not(#_):not(#_b) .layer:not([data-fn="Main.dc.html"]) .board .pgflow { background: var(--dg) !important; -webkit-backdrop-filter: var(--dgf); backdrop-filter: var(--dgf); box-shadow: var(--dgs) !important; }
@@ -2447,8 +2447,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   @media (prefers-reduced-motion: reduce) { html.ltw .pbsec::after, html.ltw .layer.pinon section[id^="sec-"] > :is(.pcont, .favpin) { transition-duration: .2s; } }
 </style>
 <script src="../nav/ver.js" defer></script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=04a7988b">
-<script src="../nav/shpnav.js?v=04a7988b" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=ec846f9a">
+<script src="../nav/shpnav.js?v=ec846f9a" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>

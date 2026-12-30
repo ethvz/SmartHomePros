@@ -1346,7 +1346,10 @@ html.shp-duo-in.shpn-hasrail:is(.shpn-open, :has(body.menu)) body > .shpn-rtg.sh
 /* the strip down the right edge (html.shp-strip): iOS's column there is 84 wide; the pills are 64 and stand in its middle, under the clock */
 /* Ethan 2026-12-30: the upright pill is slim, as wide as the round buttons (48), not 64; the names are the largest that fit on one line: --st-n 9 px, a little less where a longer name
    stands in it (Smart Home, Opportunity) */
-html.shp-strip { --st-in: max(84px, env(safe-area-inset-right, 0px)); --st-w: 48px; --st-n: 9px; --st-i: 20px; --st-h: 48px; --st-c: 48px; --st-r: calc(var(--st-c) - var(--st-w) / 2); --st-t: 182px; --st-b: max(12px, calc(4px + env(safe-area-inset-bottom, 0px) * .42)); }
+html.shp-strip { --st-in: max(84px, env(safe-area-inset-right, 0px)); --st-w: 48px; --st-n: 9px; --st-i: 24px; --st-h: 47px; --st-g: 12px; --st-c: 48px; --st-r: calc(var(--st-c) - var(--st-w) / 2); --st-t: 182px; --st-b: 24px; }
+/* Apple publishes no sizes for the Duo's side column; these are its own bar as developers measured it in the iOS 27.1 simulator (2026-12-30): 48 wide, 48 from the
+   screen's edge to its middle, 12 between two controls, ends 24 above the bottom, icons about 26. Its bar has icons only; the small names are Ethan's choice, so the icons are 24.
+   Every page menu still fits without scrolling under the clock (47 each: eight and Bird's-eye view on the closed Duo). */
 /* the Vivint wordmark stands beside the menu button on the open Duo, as on an iPhone */
 html.shp-duo-in.shpn-recruit.shpn-hasrail:not(.shpn-railon) body > .shpn-rlg { zoom: 1; display: grid !important; place-items: center; top: var(--shpn-rt); bottom: auto; left: 74px; height: 44px; translate: none; } html.shp-duo-in.shpn-recruit.shpn-hasrail:not(.shpn-railon):not(.shpn-noback) body > .shpn-rlg { left: 126px; }
 /* one center line with iOS's camera, clock and battery (Ethan 2026-12-30): 48 from the right edge, measured on the closed Duo in his own recordings
@@ -1358,4 +1361,4 @@ html.shp-duo { --dg: rgba(52,52,56,.54); --dgf: blur(22px) saturate(1.7) brightn
 html.shp-duo.shpn-day { --dg: rgba(255,255,255,.64); --dgf: blur(22px) saturate(1.7) contrast(.6) brightness(1.35); --dgs: 0 8px 26px rgba(16,24,32,.16); --dgi: #35353B; --dgc: #005F43; --dgcb: rgba(0,150,108,.17); }
 @media (prefers-reduced-transparency: reduce) { html.shp-duo { --dg: #1c1c1e; --dgf: none; } html.shp-duo.shpn-day { --dg: #fff; } }
 html.shp-strip.shp-w56 { --st-w: 56px; --st-n: 10px; --st-i: 22px; --st-h: 54px; }   /* the narrowest pill whose names reach 10 px, the size of Apple's own tab bar names (DUOW in shpnav.js) */
-html.shp-strip.shp-noname { --st-w: 56px; }   /* icons only (DUONAMES in shpnav.js) */
+html.shp-strip.shp-noname { --st-i: 26px; }   /* icons only (DUONAMES in shpnav.js) */
