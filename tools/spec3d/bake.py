@@ -11,7 +11,7 @@ File (gzip): uint32 length of the JSON, the JSON ({parts, mats, tex, size}), the
 import argparse, base64, functools, gzip, http.server, pathlib, threading
 from playwright.sync_api import sync_playwright
 REPO = pathlib.Path(__file__).resolve().parents[2]; LIB = REPO / 'tools/spec3d/lib'; OUT = REPO / 'pitch/assets/spec3d'
-FINE = {'ocp': .5, 'ocspot': .35, 'lock': .4, 'smokeco': .4, 'keypad': .5, 'motion': .5}   # thin layers close together: thinned out less, or one shows through the next
+FINE = {'dbcp': .1, 'ocp': .5, 'ocspot': .35, 'lock': .4, 'smokeco': .4, 'keypad': .5, 'motion': .5}   # thin layers close together: thinned out less, or one shows through the next
 EDGES = {'motion', 'fire'}   # two surfaces meet along an open edge: its corners stay put, or hairline cracks show between them
 FOLDS = {'motion'}           # the lens opening is a hair wider than the flat face round it, so the face folds under itself there: dark specks
 HEAD = 16   # how far the Outdoor Camera's head looks down, degrees: as in Vivint's own renders (the 3D Home's looks down 30)

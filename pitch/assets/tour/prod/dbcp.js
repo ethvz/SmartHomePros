@@ -112,32 +112,32 @@ export default H => {
   /* ---------- back plate: carries the curve on into the wall ---------- */
   const ZB = ZF - 34, DB = sec(34);
   add(g, shell([sec(26.2), ...secs(27.17, 34)], [plateL, plate], { front: false, back: false, on: [0, 1] }));
-  { const f = new THREE.Shape(rrPts(DB[1], DB[2], DB[3]).map(([x, y]) => new THREE.Vector2(x, y))); f.holes.push(new THREE.Path(rrPts(18.8, 19.8, 6.6, -3.4).reverse().map(([x, y]) => new THREE.Vector2(x, y))));
-    const m = add(g, new THREE.Mesh(new THREE.ShapeGeometry(f), plate), 0, 0, ZB), q = m.geometry.attributes.normal; for (let i = 0; i < q.count; i++) q.setZ(i, -1); }   // back face, open where the terminals sit in their recess
+  { const f = new THREE.Shape(rrPts(DB[1], DB[2], DB[3]).map(([x, y]) => new THREE.Vector2(x, y))); f.holes.push(new THREE.Path(rrPts(18.1, 18.4, 6.1, -2.75).reverse().map(([x, y]) => new THREE.Vector2(x, y))));
+    const m = add(g, new THREE.Mesh(new THREE.ShapeGeometry(f), plate), 0, 0, ZB), q = m.geometry.attributes.normal; for (let i = 0; i < q.count; i++) q.setZ(i, -1); const ix = m.geometry.index; for (let i = 0; i < ix.count; i += 3) { const u = ix.getX(i); ix.setX(i, ix.getX(i + 2)); ix.setX(i + 2, u); } }   // (turned round for real: seen from behind it was lit as if it faced the front, a grey slab)   // back face, open where the terminals sit in their recess
   // back face: arch cap outline, pads, wire boss
   // arch cap outline: a fine groove line laid on the real plate surface (back face and over the top roll), meeting the y 29 split
   { const inside = (x, y, d) => { const [, w, h, r] = sec(d), dx = Math.max(0, Math.abs(x) - (w / 2 - r)), dy = Math.max(0, Math.abs(y) - (h / 2 - r)); return Math.hypot(dx, dy) <= r; };
     const zOn = (x, y) => { if (inside(x, y, 34)) return ZB; let lo = 27.2, hi = 34; for (let it = 0; it < 24; it++) { const d = (lo + hi) / 2; inside(x, y, d) ? lo = d : hi = d; } return ZF - lo; };
     const pts = [], push = (x, y) => pts.push(new THREE.Vector3(x, y, zOn(x, y) - .02));
     const xe = DB[1] / 2;
-    const X = 13, Y = 28.4, C = 46.4, q = 1.1, half = [];
+    const X = 12.45, Y = 28.2, C = 45.85, q = 1.1, half = [];
     for (let i = 0; i <= 6; i++) half.push([xe + (X + q - xe) * i / 6, Y]);
     for (let i = 1; i <= 5; i++) { const t = i / 5 * PI / 2; half.push([X + q - q * Math.sin(t), Y + q - q * Math.cos(t)]); }
     for (let i = 1; i <= 10; i++) half.push([X, Y + q + (C - Y - q) * i / 10]);
     for (let i = 1; i <= 20; i++) { const t = i / 20 * PI / 2; half.push([X * Math.cos(t), C + X * Math.sin(t)]); }
     half.forEach(([x, y]) => push(-x, y)); half.slice(0, -1).reverse().forEach(([x, y]) => push(x, y));
-    add(g, new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', .1), 260, .085, 6, false), phys(0x9fa1a3, { roughness: .7 }))); }
+    add(g, new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', .1), 260, .075, 6, false), phys(0x1d1d1e, { roughness: .8 }))); }
   // wall pads stand 1 mm proud of the back face: small boss round the wire hole, slotted lower pad
   // the two pads touch the wall: a wide soft skirt (2 mm) up to a flat top. The terminals sit the other way, in a soft-edged recess.
   const plateV = phys(0xececec, { roughness: .55, vertexColors: true });      // the soft shadow a raised pad holds round its foot
-  const swell = (w, h, r, y, e0, z1) => { const Q = []; for (let i = 0; i <= 12; i++) { const t = i / 12, k = t * t * (3 - 2 * t); Q.push([ZB + (z1 - ZB) * k, w + 2 * e0 * (1 - t), h + 2 * e0 * (1 - t), r + e0 * (1 - t), y]); } const m = shell(Q, plateV, { front: false, back: false }), N = m.geometry.attributes.position.count / 13, c = []; for (let k = 0; k < 13; k++) for (let i = 0; i < N; i++) { const t = (z1 > ZB ? 12 - k : k) / 12, v = 1 - .3 * Math.sin(PI * Math.pow(t, .7)); c.push(v, v, v); }
+  const swell = (w, h, r, y, e0, z1) => { const Q = []; for (let i = 0; i <= 12; i++) { const t = i / 12, k = t * t * (3 - 2 * t); Q.push([ZB + (z1 - ZB) * k, w + 2 * e0 * (1 - t), h + 2 * e0 * (1 - t), r + e0 * (1 - t), y]); } const m = shell(Q, plateV, { front: false, back: false }), N = m.geometry.attributes.position.count / 13, c = []; for (let k = 0; k < 13; k++) for (let i = 0; i < N; i++) { const t = (z1 > ZB ? 12 - k : k) / 12, v = 1 - .16 * Math.sin(PI * Math.pow(t, .7)); c.push(v, v, v); }
     m.geometry.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return m; };
   const pad = (w, h, r, y, hw, hh, floor, dp = .45) => { add(g, swell(w, h, r, y, 2, .08)); const p = rrS(w + .1, h + .1, r, 0, y); p.holes.push(new THREE.Path(rrS(hw, hh, Math.min(hw, hh) / 2, 0, y).getPoints().reverse()));
     add(g, H.ext(p, .9, .12, plate), 0, 0, .02); add(g, H.rslab(hw + .3, hh + .3, .3, Math.min(hw, hh) / 2, .05, floor), 0, y, dp); };
-  pad(12, 10.9, 5.2, 36.2, 6.7, 4.3, phys(0x6c6c6d, { roughness: .8 })); add(g, H.rslab(5.2, 2.6, .3, 1.3, .05, voidM), .3, 35.9, .42); pad(9.6, 21.8, 4.75, -38.1, 4.7, 15.3, phys(0xc9caca, { roughness: .7 }), .85);
-  add(g, swell(13.9, 15.4, 4.2, -3.4, 2.6, ZB + 1.1)); add(g, H.rslab(14.2, 15.7, .3, 4.2, .05, plate), 0, -3.4, ZB + 1.1);
-  add(g, H.ext(rrS(13.4, 7.4, 3.7, 0, -3.4), .5, .15, plate), 0, 0, ZB + .75);
-  for (const x of [-3, 3]) { add(g, disc(.3, 1.72, phys(0xc2c2c2, { roughness: .45 })), x, -3.4, ZB + .74).rotation.y = PI; add(g, disc(0, .3, voidM), x, -3.4, ZB + .73).rotation.y = PI; }
+  pad(11.6, 10.2, 5, 35.95, 6.6, 4.2, phys(0x0b0b0b, { roughness: .9 }), .8); pad(9.2, 21.2, 4.55, -36.8, 4.4, 14.5, phys(0xc9caca, { roughness: .7 }), .85);
+  add(g, swell(13, 13.3, 3.6, -2.75, 2.7, ZB + 1.1)); add(g, H.rslab(13.3, 13.6, .3, 3.6, .05, plate), 0, -2.75, ZB + 1.1);
+  add(g, H.ext(rrS(12.75, 7.1, 3.5, 0, -2.75), .5, .15, plate), 0, 0, ZB + .75);
+  for (const x of [-2.88, 2.88]) { add(g, disc(.25, 1.55, phys(0xb8b8b9, { roughness: .45 })), x, -2.75, ZB + .74).rotation.y = PI; add(g, disc(0, .25, voidM), x, -2.75, ZB + .73).rotation.y = PI; }
 
   /* ---------- bottom face: notch, speaker slots, security-screw tab ---------- */
   // security-screw tab: stands .75 mm proud of the curved bottom and leans with it (side view)

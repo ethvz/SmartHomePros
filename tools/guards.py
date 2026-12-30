@@ -718,8 +718,16 @@ def the_3d_home_shares_repeated_shapes(page):
     r = page.evaluate("""() => { const w = document.querySelector('#tour3d>iframe').contentWindow, T = w.__tour, gs = new Set(); let n = 0;
       T.scene.traverse(o => { const g = o.geometry; if (!g || gs.has(g)) return; gs.add(g);
         for (const k in g.attributes) { const a = g.attributes[k], arr = a.array || (a.data && a.data.array); if (arr) n += arr.byteLength; } if (g.index) n += g.index.array.byteLength; });
-      return { mb: Math.round(n / 1048576), shared: (w.__slim || {}).shared || 0 }; }""")
-    if r['shared'] < 300: return f"only {r['shared']} repeated shapes were shared in the 3D Home (expected hundreds)"
+      /* the same shape kept twice: equal corners under another name (freed ones are gone, nothing to compare) */
+      const seen = new Set(); let twice = 0, bytes = 0; for (const g of gs) { const p = g.attributes.position, arr = p && p.array; if (!arr || arr.length < 9) continue;
+        let h = 2166136261; const u = new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength), step = Math.max(1, u.length >> 14); for (let i = 0; i < u.length; i += step) h = Math.imul(h ^ u[i], 16777619);
+        const nm = g.attributes.normal && g.attributes.normal.array, uv = g.attributes.uv && g.attributes.uv.array; for (const a of [nm, uv, g.index && g.index.array]) if (a) { const s = Math.max(1, a.length >> 12); for (let i = 0; i < a.length; i += s) h = Math.imul(h ^ Math.round(a[i] * 1000), 16777619); }
+        const k = h + '|' + arr.length + '|' + (g.index ? g.index.count : 0) + '|' + Object.keys(g.attributes).join(); if (seen.has(k)) { twice++; bytes += arr.byteLength; } else seen.add(k); }
+      return { mb: Math.round(n / 1048576), shared: (w.__slim || {}).shared || 0, twice, kb: Math.round(bytes / 1024), kept: gs.size }; }""")
+    # (until 2026-12-30 this asked for 300 shared shapes: most were the old neighborhood's fences and homes, now one shape with nothing to share.
+    #  Copies left over are counted themselves instead)
+    if r['shared'] < 100: return f"only {r['shared']} repeated shapes were shared in the 3D Home (is slimGeo still running?)"
+    if r['twice'] > 60 or r['kb'] > 1024: return f"{r['twice']} shapes ({r['kb']} KB) are kept more than once in the 3D Home"
     if r['mb'] > 45: return f"the 3D Home keeps {r['mb']} MB of shapes (should stay under 45 MB)"
     return None
 
