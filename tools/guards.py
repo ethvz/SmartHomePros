@@ -2117,6 +2117,12 @@ def specs_3d_view_turns_and_shuts_down(page):
     page.add_init_script("""(() => { window.__spF = []; const f = () => { requestAnimationFrame(f); const s = document.querySelector('.page.on [data-t=specs]'); if (!window.SP3 || !s || s.dataset.vis !== '1') return;
       const im = [...s.querySelectorAll('.strip>.fsp-pane')].map(p => [...p.querySelectorAll(':scope>.fsp-im')].pop()).filter(Boolean), v = e => e && getComputedStyle(e).visibility === 'visible', t = SP3.turn(), l = SP3.state();
       const op = Math.max(...im.map(i => i.classList.contains('sp3h') ? 0 : +getComputedStyle(i).opacity)); __spF.push([op, v(document.querySelector('.sp3')) || v(document.querySelector('.sp3c')) && t && t.w > 0 ? 1 : 0, l ? l.t : t ? t.t : null, (s.className.match(/pop[HS]/) || [''])[0], im[0] ? +(s.contains(im[0]) && +getComputedStyle(im[0]).opacity < .01 && !im[0].classList.contains('sp3h')) : 0]); }; f(); })()""")
+    # A busy Mac draws few frames a second, and the turn moves by frames (Dec 29 2026: this failed beside other checks, with nothing wrong): wait for
+    # the landing, then count its frames. It must still land exactly on the angle, within the 132 frames that 2.2 seconds are on an iPad.
+    def landed(n, ms):
+        page.wait_for_timeout(ms)
+        try: page.wait_for_function("n => { const f = __spF[__spF.length - 1], a = SP3.turn(); return f && f[2] === n && f[3] === (n ? 'popS' : 'popH') && !(a && a.moving); }", arg=n, timeout=12000)
+        except Exception: pass   # (what is wrong is said by the checks after it)
     for go in ('ocp', 'motion'):
         page.goto('about:blank'); pitch(page, go + '/specs', 2500)
         try: page.wait_for_function("() => window.SP3 && " + ("SP3.turn()" if phone else "SP3.state()"), timeout=15000)
@@ -2128,14 +2134,15 @@ def specs_3d_view_turns_and_shuts_down(page):
         if any(f[0] < .99 and not f[1] for f in F[seen:]): return f'{go}: the product blinks while Specs opens (a moment with neither the picture nor the 3D)'
         b0 = page.evaluate(BTN)
         for n, end in (('s', 1), ('f', 0)):
-            page.evaluate("() => { __spF.length = 0; }"); page.evaluate(TAB, n); page.wait_for_timeout(2200); F = page.evaluate("() => __spF.splice(0)"); t = [f[2] for f in F if f[2] is not None]
+            page.evaluate("() => { __spF.length = 0; }"); page.evaluate(TAB, n); landed(end, 2200); F = page.evaluate("() => __spF.splice(0)"); t = [f[2] for f in F if f[2] is not None]
             if any(f[0] < .99 and not f[1] for f in F): return f'{go}: the product is gone for a moment while the tabs change'
             if not t or abs(t[-1] - end) > .001: return f'{go}: the product does not turn to the other tab\'s angle'
+            if next(i for i, v in enumerate(t) if abs(v - end) <= .001) > 132: return f'{go}: the turn to the other tab takes too long'
             if sum(.02 < v < .98 for v in t) < 5: return f'{go}: the product jumps to the other angle instead of turning'
             if any((b - a) * (1 if end else -1) < -.001 for a, b in zip(t, t[1:])): return f'{go}: the turn goes back and forth'
             if F[-1][3] != ('popS' if end else 'popH') or not any(f[3] == '' for f in F): return f'{go}: the words do not come in after the turn'
         if page.evaluate(BTN) != b0: return f'{go}: Hardware and Specs moved when the tab changed'
-        page.evaluate(TAB, 's'); page.wait_for_timeout(1800)
+        page.evaluate(TAB, 's'); landed(1, 1800)
         if phone:
             c = page.evaluate("() => { const t = SP3.turn(), c = document.querySelector('.sp3c'); return [t.moving, c.width]; }")
             if c != [False, 0]: return f'{go}: the ready-made turn stays unpacked once it has landed'
