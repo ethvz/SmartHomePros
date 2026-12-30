@@ -17,18 +17,14 @@ menu (`--shp-hover: title`; the section you are on gets none). Everywhere else a
 only tint. Two big tiles Ethan kept growing as one piece (whole tile, nothing inside alone): Fast Pitch's product tiles (`tile`) and the
 Dashboard's app tiles (`piece`). Shared block at the end of nav/shpnav.js; guard `desktop_hover_only_turns_lighter_grey`. Deliberate keeps: story rings, drawn phone bezels, table divider lines, rail dots whose dark fill only masks the line behind them.
 
-## Dev branch (concept work)
+## The two branches on GitHub (Ethan 2026-12-29)
 
-Check the branch first (`git rev-parse --abbrev-ref HEAD`). On `dev` (the worktree `.claude/worktrees/dev`, sessions like
-"SmartHomePros App (Dev)") work is concept work that needs more time before it goes live:
-- Never push, never merge into main, never publish the artifact, no What's New entry, no `sw.js` bump, until Ethan says to ship it.
-  Committing on `dev` locally is fine. `tools/git-sync.sh` brings GitHub's main into dev at each session start and each new
-  message and never pushes; the artifact Stop hook skips dev.
-  On GitHub, `.github/workflows/dev-keep-up.yml` merges main into dev after every push to main (build-written files take main's
-  copy; any other conflict leaves dev alone and opens one issue). It never pushes to main.
-- Preview locally from the worktree (its own `python3 -m http.server` port, not 8766 if that is taken).
-- To ship on request: in a fresh worktree off main, `git merge dev`, then the usual routine (build, sw bump) and `tools/ship.sh`.
-Every other finished change ships, but only through `tools/ship.sh` (below).
+- `main` = Main Branch: what reps get. It changes only through `tools/ship.sh` (below).
+- `dev` = Dev Branch: the same files as the SHP Design Hub's Dev Branch, main plus everything that is not live yet. The hub's session writes
+  it with each hub update, one commit per update, after a check for anything private. Nobody else pushes to it, nothing is ever merged from
+  it into main (it holds unreleased pages Ethan keeps off the live app), and nothing merges main into it on its own.
+- Work never starts on `dev` and never ships from it: use your own branch off main. (The old `dev`, a concept branch that a workflow kept at
+  main, was deleted on 2026-12-29; it held nothing of its own.)
 
 ## Working in several sessions (never skip)
 
