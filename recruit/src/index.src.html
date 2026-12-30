@@ -2319,7 +2319,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
      Products and US salaries have their own rules below; in every other section ltPaint (setupPin's neighbour) reads each element's dark colours once and
      gives it light ones: .lc words, .lb fills, .lr outlines, .lk icons, used only under .layer.lt. */
   .layer.ltm, .layer.ltm * { transition: none !important; }
-  .layer.lt .lc { color: var(--lc) !important; } .layer.lt section:not(#_):not(#_b) :is(.lc, .lsh) { text-shadow: none !important; }
+  .layer.lt .lc.lc.lc.lc { color: var(--lc) !important; } .layer.lt section:not(#_):not(#_b) :is(.lc, .lsh) { text-shadow: none !important; }
   .layer.lt .lwl { filter: brightness(0) !important; clip-path: polygon(0 0, 62% 0, 62% 44%, 100% 44%, 100% 100%, 0 100%); } .ltst { display: none; } .layer.lt .ltst { display: block; filter: none !important; clip-path: inset(0 0 56% 62%); position: absolute !important; } .layer.lt .lwb { filter: brightness(0) !important; }   /* white logos (NRG, Security.org): the white turns dark, their colours stay */
   html.lt .shpn-rlg:not(#_) { filter: none; }
   .layer.lt .lb.lb { background-color: var(--lb) !important; background-image: var(--lg, none) !important; }
@@ -6364,7 +6364,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const c = getComputedStyle(e), svg = e instanceof SVGElement && e.tagName !== 'svg', k = [], set = (cl, v, x) => { k.push(cl); if (v) e.style.setProperty(v, x); };
     const rgb = t => { const m = LTC.exec(t || ''); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null; };
     const grn = q => q[1] > 150 && q[1] - q[0] > 60, lime = q => q[0] > 180 && q[1] > 200 && q[2] < 120, pale = q => Math.min(q[0], q[1], q[2]) > 140 && !lime(q), dark = q => Math.max(q[0], q[1], q[2]) < 62;
-    const word = q => q[3] < .16 && pale(q) ? 'rgba(18,18,20,' + (q[3] * .9).toFixed(3) + ')' : lime(q) ? '#5F6E00' : grn(q) ? '#00704F' : pale(q) ? (q[3] < .3 ? '#85888F' : q[3] < .9 || q[0] < 215 ? '#55555D' : '#121214') : null;
+    const word = q => q[3] < .16 && pale(q) ? 'rgba(18,18,20,' + (q[3] * .9).toFixed(3) + ')' : lime(q) ? '#5F6E00' : q[0] > 230 && q[1] < 190 && q[1] > 90 && q[2] < 150 && q[0] - q[1] > 60 ? '#B3401A' : grn(q) ? '#00704F' : pale(q) ? (q[3] < .3 ? '#85888F' : q[3] < .9 || q[0] < 215 ? '#55555D' : '#121214') : null;
     if (!svg) {
       const t = word(rgb(c.color) || [0, 0, 0, 1]); if (t && !e.__ltKeep) set('lc', '--lc', t);
       const b = rgb(c.backgroundColor), g = c.backgroundImage;
