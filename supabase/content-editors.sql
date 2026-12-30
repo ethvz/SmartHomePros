@@ -17,8 +17,8 @@ grant execute on function public.shp_ann_all(), public.shp_cal_all() to authenti
 -- announcements
 drop policy if exists "read announcements" on public.announcements;
 create policy "read announcements" on public.announcements for select to authenticated
-  using (public.my_role() is not null and (author = auth.uid() or public.shp_ann_all() or (public.shp_perm('ann')
-    and (aud = 'all' or (aud = 'division' and division = public.my_division()) or (aud = 'team' and public.shp_under(author, auth.uid()))))));
+  using (public.my_role() is not null and (author = auth.uid() or (public.shp_perm('ann')
+    and (public.shp_ann_all() or aud = 'all' or (aud = 'division' and division = public.my_division()) or (aud = 'team' and public.shp_under(author, auth.uid()))))));
 drop policy if exists "post announcements" on public.announcements;
 create policy "post announcements" on public.announcements for insert to authenticated
   with check (author = auth.uid() and public.shp_perm('ann') and (
