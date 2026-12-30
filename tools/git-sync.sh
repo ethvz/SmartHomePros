@@ -2,7 +2,7 @@
 # Claude Code hooks (.claude/settings.json). Several sessions work on this repo at once, so each works in its own copy (a git
 # worktree on its own branch) and finished work goes live only through tools/ship.sh (one session at a time, checked first).
 #   git-sync.sh start - session start: bring the copy up to date; a session in the shared main checkout is told to move to its own
-#   git-sync.sh pull  - every new message: keep the main checkout / Dev up to date with GitHub
+#   git-sync.sh pull  - every new message: keep the main checkout up to date with GitHub
 #   git-sync.sh stop  - end of every turn: work left uncommitted or not shipped -> remind once to ship it with tools/ship.sh
 # Nothing here pushes. Pushing to main updates the live GitHub Pages site and only tools/ship.sh does it.
 mode="$1"; [ "$mode" = "push" ] && mode=stop   # (sessions started before 2026-12-10 still call it "push")
@@ -21,16 +21,9 @@ context() { python3 -c 'import json,sys; print(json.dumps({"hookSpecificOutput":
 block() { printf '%s' "$input" | grep -q '"stop_hook_active": *true' && exit 0   # one reminder per turn, never a loop
   python3 -c 'import json,sys; print(json.dumps({"decision": "block", "reason": sys.argv[1]}))' "$1"; exit 0; }
 
-# The Dev branch (`dev`, worktree .claude/worktrees/dev): concept work that never ships on its own. Each session start and each
-# new message brings in what is new on GitHub's main (merged into dev, local only); the end of a turn does nothing.
-if [ "$branch" = "dev" ]; then
-  [ "$mode" = "stop" ] && exit 0
-  git fetch -q origin main 2>/tmp/shpc-sync.err || exit 0
-  git merge-base --is-ancestor origin/main HEAD 2>/dev/null && exit 0
-  if git merge -q --no-edit --autostash origin/main -m "Bring main into dev" >/tmp/shpc-sync.err 2>&1; then say "Dev: brought in the latest from main."
-  else git merge --abort 2>/dev/null; say "Dev: could not bring in main (the same lines changed on both). Ask Claude to merge main into dev."; fi
-  exit 0
-fi
+# `dev` on GitHub is the SHP Design Hub's Dev Branch (main + everything that is not live yet). Only the hub's own tool writes it, so a
+# copy that has it checked out is left alone: main is never merged into it here.
+[ "$branch" = "dev" ] && exit 0
 
 if [ "$top" = "$MAIN" ] && [ "$branch" = "main" ]; then
   case "$mode" in
