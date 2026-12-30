@@ -95,7 +95,24 @@ def pitch_offline():
     return v
 
 
+def customer_videos():
+    """Shareable content > Customer videos (connect/social/videos.json): every tile of Fast Pitch's Video Library page, minus data-noshare ones."""
+    import html
+    s = open(os.path.join(ROOT, 'pitch/index.html'), encoding='utf-8').read()
+    i = s.index('<section class="page" id="p-videos">'); s = s[i:s.index('</section>', i)]; out = []
+    for c in re.split(r'(?=<div class="vl2-c[ "])', s)[1:]:
+        a = dict(re.findall(r'([\w-]+)="([^"]*)"', c[:c.index('>')])); src = a.get('data-vid')
+        if not src or re.search(r'\sdata-noshare\b', c[:c.index('>')]): continue
+        f = src.split('?')[0]; d = re.search(r'\b(\d+:\d\d)</em>', c)
+        out.append({'k': os.path.splitext(os.path.basename(f))[0], 't': html.unescape(a['data-vt']), 'd': d.group(1) if d else '', 'src': src,
+                    'img': re.search(r'<img src="([^"]+)"', c).group(1), 'mb': round(os.path.getsize(os.path.join(ROOT, 'pitch', f)) / 1e6, 1)})
+    assert out, 'navstamp: no videos found in the Fast Pitch Video Library'
+    p = os.path.join(ROOT, 'connect/social/videos.json'); t = json.dumps(out, ensure_ascii=False, indent=0) + '\n'
+    if not os.path.isfile(p) or open(p, encoding='utf-8').read() != t: open(p, 'w', encoding='utf-8').write(t)
+
+
 def stamp():
+    customer_videos()   # (first: it is one of the files the version is made from)
     version()
     v = ver()
     for rel in PAGES:

@@ -4,13 +4,13 @@
    Each entry: d (date, YYYY-MM-DD), t (title, a few words), s (one short line), go (where a tap takes you):
      'pitch:<page>[/<tab>]'  Fast Pitch page (and its tab), e.g. 'pitch:dbcp/cmp'; 'pitch:3d' = the 3D Home
      'recruit:<section>'     Fast Recruit section (its #hash), e.g. 'recruit:recruiting-home'
-     'shp:<place>'           SHP page: social, ann (Notifications), wn (Notifications > What's new), forum, newann, account, admin, insights (Admin > Insights), cal, doors (Door counter), calls, settings
+     'shp:<place>'           SHP page: social, custvids (Shareable content > Customer videos), ann (Notifications), wn (Notifications > What's new), forum, newann, account, admin, insights (Admin > Insights), cal, doors (Door counter), calls, settings
    f (optional): the Admin > Permissions switch the entry is about (e.g. 'fppv'); someone with it off doesn't see the entry, nor one whose go leads somewhere off.
    The 7 AM push (supabase/functions/shp-push) reads this file from the live site: keep it plain data (no code), with lv / div right,
    since they decide who gets each entry on the lock screen.
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). div (optional): only that division sees it (e.g. 'evolution'; admins and up see all). */
 window.SHP_WN = [
-  { d: '2026-12-29', t: 'The 3D Home looks real', s: 'Every product is remodelled from its real photos, and the whole house has new light, shadows and reflections: oak floors, stone countertops, and a Vivint App phone you can look at up close.', go: 'pitch:3d' },
+  { d: '2026-12-29', f: 'fpsoc', t: 'Send videos to customers', s: 'Shareable content has a new Customer videos tab with the Fast Pitch video library. Pick one, tap Share and text or email the video itself. No sign-in needed to watch it.', go: 'shp:custvids' },
   { d: '2026-12-28', t: 'Made for your computer', s: 'Open Smart Home Pros on a computer: a side bar with every page, pictures as you point, Command K (Ctrl K) to search everything, right-click menus and Contacts as a list.', go: 'shp:calls' },
   { d: '2026-12-28', t: 'Compatibility, every brand', s: 'Google Home, Philips Hue, Z-Wave, Google Nest, solar, Reliant and myQ join the sensors: what each one does with our system, its limits, and why Alexa ended.', go: 'pitch:compat/google' },
   { d: '2026-12-27', t: 'Every product, then and now', s: 'Fast Pitch > History now scrolls: under the timeline, every generation of our cameras, doorbells and Smart Hub is compared side by side, with footage. The timeline also has six new product milestones.', go: 'pitch:history' },

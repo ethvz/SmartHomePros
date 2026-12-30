@@ -218,6 +218,9 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Social media library (menus: SHP page, Fast Pitch footer, Fast Recruit's Social media link; opens over the apps through the
   embed frame): Recruiting | Selling, starter photos in `connect/social/` (SOC in shp-poc.js), admins add more (Supabase
   `social_posts`, same `ann-files` bucket). Share / Save / Copy caption.
+  Its third tab, Customer videos (Ethan 2026-12-29), is Fast Pitch's Video Library for customers who aren't there in person: `connect/social/videos.json`,
+  written from `#p-videos` in pitch/index.html by `tools/navstamp.py` (every build), so a new library video joins by itself; a tile with `data-noshare`
+  stays out (none now: Ethan 2026-12-30 kept the two Welcome videos in until the new one comes). Share sends the video file, never a link. Guard `customer_videos_send_the_video_itself`.
   Notifications (the bell; index.html `.annx`) is one page with pills (swipe a panel sideways for the next; no total count in the header, only each pill's new count): Announcements (the grid: + tile, hold to wiggle, archive), What's new,
   and Activity (admins and up only for now; a "Coming with Pulse" placeholder for customizable notifications such as watch-list production).
   What's New lives in Notifications > What's new (`.annx .wnp`, painted by shp-poc.js; Settings `#stWn` is one row that opens it; data in `connect/whatsnew.js`): **every new feature or bigger change gets an
@@ -227,10 +230,11 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Admins and owners swipe an entry left to delete it for everyone, like Mail (`wnSwipe` / `wnDel` in shp-poc.js, red Delete grows beside the row, Undo toast):
   a hide, not an erase: its key `<d> <t>` goes in Supabase `wn_hidden` (everyone reads; only admin/owner add or remove, by RLS), cached in `shpd_wnhid`;
   the 7 AM push skips hidden entries and any entry whose `f` or `go` is switched off for that person (`shp_feat_ok` / `shp_go_ok` mirror applyPerms / goOff: keep them in step).
-  **The four apps are widgets too** (Ethan 2026-12-29): until someone changes them they stand in their block on top (`.hero > .cards`, order `shpc_order.tiles`). Dragging one
-  over a widget, or resizing one, puts all four in the widget grid (`shpc_order.mix`, `html.shp-mix`, `mixFit`), on top to start; sizes Mini (`xs`) to Large in `shpc_wsz`, the - takes one
-  off, + puts it back. Mini and Small are the app's own color fading over its video with only a big bold name, so they stand out. Reset layout (edit mode only) gives back the
-  first layout, with Undo. Guard `the_four_apps_are_widgets`.
+  **The four apps are widgets too** (Ethan 2026-12-29), from the first frame and for everyone, on top until moved: they are tiles of the widget grid (`.more .in > .card`);
+  `.cards` in the banner is only their empty room (`--mixh`). The script under the grid lays everything out before the first paint. Saved in `shpc_order`: `mix` (every key in
+  order), `az` (the apps' sizes), `secs` (the widgets alone) and `tiles` (the apps alone); apps stay out of `secs` and `shpc_wsz` because an older version on another device
+  rewrites those. Always save through `shpcSave()`. The grid fills its gaps, so a drag that would fall back into its own gap swaps the two tiles instead (`moveTo`). Mini and Small are the app's own color fading over its video with only a big bold name, so they stand out. Reset layout (edit mode only) gives back the
+  first layout, with Undo. Guards `the_four_apps_are_widgets`, `the_apps_are_widgets_from_the_first_picture`.
   Edit mode: a + tile at the end of the grid adds back removed widgets. Everyone sees only Calendar and Who to call; the other
   widgets are for admins and up (off until added with +). Admins and up add calendar events (everyone or chosen divisions) and
   remove any event (Supabase `cal_events`), and edit the social library in place (hold, x, drag; `social_layout`).

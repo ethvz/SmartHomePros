@@ -1303,11 +1303,17 @@ const UP = [[2.5, 5.8, 0], [4.9, 5.8, 0], [7.2, 5.8, 0], [9.3, 5.8, 0], [-9.6, 9
 const WAL = [[-9.2, -2.4, 11.6, 11.9], [1.68, 2.95, 5.1, 5.4]];   // vertical walnut boards instead of lap siding: x from, x to, z from, z to (the garage front, and the bay beside the porch)
 const RELIEF_HI = !(SMALL || LITE), NL = OL.length, NU = UP.length;
 const RL_U = { oP:{value:OL.map(l => new THREE.Vector4(l[0], l[1], l[2], l[3]))}, uP:{value:UP.map(u => new THREE.Vector3(u[0], .12, u[1]))}, uK:{value:1}, uDay:{value:0}, uS:{value:new THREE.Vector3(.5199, .7199, .4599)}, lP:{value:V(RJ.front.x[0] - .32, FL + 1.93, RJ.front.z + .14)} };
-function relief(m, kind, rough, shine, depth = 0, moon = .012){ m.onBeforeCompile = sh => { Object.assign(sh.uniforms, RL_U, {rR:{value:rough}, rS:{value:shine}, rD:{value:depth}, rM:{value:moon}, wM:{value:TXC.oak}, wB:{value:WAL.map(w => new THREE.Vector4(...w))}});
+/* Vivint's goof plate behind the Doorbell Camera Pro (part 10-DBCGFP-001: a flat light grey plate with rounded corners): it lies flush on the stone.
+   The stone's joints are carved by the shader, so round the plate they are filled up to the stones' faces, and the plate and the doorbell
+   shade the wall under them. gP = centre x, y and half width, height; gZ = the wall's face, the plate's corner radius */
+const GOOF = { w:.105, h:.165, t:.0032, r:.0095, wall:RJ.front.z + .045 };
+const GP_GL = `uniform vec4 gP; uniform vec2 gZ; float gBox(vec2 p, vec4 b, float r){ vec2 q = abs(p - b.xy) - b.zw + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }`;
+const GP_U = { gP:{value:new THREE.Vector4(0, -99, .1, .1)}, gZ:{value:new THREE.Vector2(0, .014)} };
+function relief(m, kind, rough, shine, depth = 0, moon = .012){ m.onBeforeCompile = sh => { Object.assign(sh.uniforms, RL_U, kind === 'stone' ? GP_U : {}, {rR:{value:rough}, rS:{value:shine}, rD:{value:depth}, rM:{value:moon}, wM:{value:TXC.oak}, wB:{value:WAL.map(w => new THREE.Vector4(...w))}});
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRP, vRN;').replace('#include <project_vertex>', '#include <project_vertex>\n vRP = (modelMatrix*vec4(transformed, 1.)).xyz; vRN = mat3(modelMatrix)*normal;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vRP, vRN; uniform vec4 oP[${NL}]; uniform vec3 uP[${NU}]; uniform vec3 lP; uniform float uDay; uniform vec3 uS; uniform sampler2D wM; uniform vec4 wB[2]; float rGl = 1.; uniform float rR, rS, rD, rM, uK;
-vec3 rN, rNb, rV, rL; float rSh = 1., rH = 1.;`)
+vec3 rN, rNb, rV, rL; float rSh = 1., rH = 1.; ${kind === 'stone' ? GP_GL : ''}`)
     .replace('#include <map_fragment>', `
  rV = normalize(cameraPosition - vRP); rN = normalize(vRN); if(dot(rN, rV) < 0.) rN = -rN; rNb = rN;
  rL = vec3(0., .02, 0.); for(int i = 0; i < ${NL}; i++){ vec3 d = oP[i].xyz - vRP; float q = dot(d, d); rL += d/sqrt(q)*oP[i].w/(.35 + q)*step(0., dot(d, rN)); }
@@ -1317,15 +1323,17 @@ vec3 rN, rNb, rV, rL; float rSh = 1., rH = 1.;`)
  vec3 T = vec3(0.), B = vec3(0.); bool ok = abs(det) > 1e-14; if(ok){ T = (px*gy.y - py*gx.y)/det; B = (py*gx.x - px*gy.x)/det; }
  float tl = max(length(T), 1e-4), bl = max(length(B), 1e-4), foot = max(length(px), length(py)); vec3 tn = T/tl, bn = B/bl;   // tl, bl = metres per picture; foot = metres one screen dot covers
  ` + (kind === 'stone' ? `
+ float gk = 0., gs = 1.; if(abs(vRP.z - gZ.x) < .03 && rN.z > .5){ float d = gBox(vRP.xy, gP, gZ.y); gk = 1. - smoothstep(.0, .1, d); d = max(d, 0.);
+  gs = (1. - .62*exp(-d/.0045))*(1. - .3*(1. - smoothstep(0., .035, gBox(vRP.xy + vec2(0., .012), gP, gZ.y)))); }   // beside the goof plate
  const float DEP = .034; float near = 1. - smoothstep(.006, .02, foot);
- ${RELIEF_HI ? `if(ok && near > 0.){ float vn = max(dot(rV, rN), .22); vec2 st = -vec2(dot(rV, tn)/tl, dot(rV, bn)/bl)/vn*DEP*near; float n = mix(20., 9., clamp(dot(rV, rN), 0., 1.)), dl = 1./n, l = 0., h = textureGrad(map, ruv, gx, gy).a, ph = h, pl = 0.;
-   for(int i = 0; i < 20; i++){ if(1. - l <= h || float(i) >= n) break; pl = l; ph = h; l += dl; h = textureGrad(map, ruv + st*l, gx, gy).a; }
+ ${RELIEF_HI ? `if(ok && near > 0.){ float vn = max(dot(rV, rN), .22); vec2 st = -vec2(dot(rV, tn)/tl, dot(rV, bn)/bl)/vn*DEP*near; float n = mix(20., 9., clamp(dot(rV, rN), 0., 1.)), dl = 1./n, l = 0., h = mix(textureGrad(map, ruv, gx, gy).a, 1., gk), ph = h, pl = 0.;
+   for(int i = 0; i < 20; i++){ if(1. - l <= h || float(i) >= n) break; pl = l; ph = h; l += dl; h = mix(textureGrad(map, ruv + st*l, gx, gy).a, 1., gk); }
    float a = h - (1. - l), b = (1. - pl) - ph; ruv += st*mix(pl, l, clamp(b/max(a + b, 1e-4), 0., 1.)); }` : ''}
- vec4 tx = textureGrad(map, ruv, gx, gy); rH = tx.a; float e = max(1./${(SMALL || LITE) ? '512.' : '1024.'}, foot/tl*.7);
+ vec4 tx = textureGrad(map, ruv, gx, gy); rH = mix(tx.a, 1., gk); float e = max(1./${(SMALL || LITE) ? '512.' : '1024.'}, foot/tl*.7);
  if(ok){ vec2 g = vec2(textureGrad(map, ruv + vec2(e, 0.), gx, gy).a - textureGrad(map, ruv - vec2(e, 0.), gx, gy).a, textureGrad(map, ruv + vec2(0., e), gx, gy).a - textureGrad(map, ruv - vec2(0., e), gx, gy).a)*DEP/(2.*e*tl);
-   g = clamp(g, -1.5, 1.5); rNb = normalize(rN - tn*g.x - bn*g.y);
+   g = clamp(g, -1.5, 1.5)*(1. - .85*gk); rNb = normalize(rN - tn*g.x - bn*g.y);
    ${RELIEF_HI ? `if(near > 0.){ vec3 L = rL; float ln = max(dot(L, rN), .12); vec2 sl = vec2(dot(L, tn)/tl, dot(L, bn)/bl)/ln*DEP; float o = 0.; for(int i = 1; i <= 7; i++){ float k = float(i)/7.*(1. - rH); o = max(o, textureGrad(map, ruv + sl*k, gx, gy).a - (rH + k) - .03); } rSh = 1. - near*.55*smoothstep(0., .3, o); }` : ''} }
- float ao = mix(.8, 1., smoothstep(.2, .55, rH)); diffuseColor.rgb *= tx.rgb*ao;` : kind === 'lap' ? `
+ float ao = mix(.8, 1., smoothstep(.2, .55, rH)); diffuseColor.rgb *= tx.rgb*ao*gs;` : kind === 'lap' ? `
  bool wal = false; for(int i = 0; i < 2; i++) if(vRP.x > wB[i].x && vRP.x < wB[i].y && vRP.z > wB[i].z && vRP.z < wB[i].w && abs(rN.z) > .5) wal = true;
  vec4 tx = texture2D(map, vMapUv);
  vec2 wu = vec2(vRP.x/.74, vRP.y/3.4); vec3 wt = texture2D(wM, wu).rgb; float bd = vRP.x/.148, bi = floor(bd), bf = abs(fract(bd) - .5), bw = max(foot/.148, .012);   // 148 mm boards with a shadow gap between
@@ -2279,7 +2287,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 125;
+const TOURV = 127;
 /* the light a downcast status bar throws on the wall under it: it leaves the whole length of the bar and widens as it falls, a soft-edged cone.
    Measured per device off the official photos (all in mm): bar = lit length, w x h = the picture's size on the wall, spread = how much each side
    widens per mm of fall, soft = edge softness at the bar (it grows as the light falls), and the fade: a share `a` that dies within `near`, the rest by `far` */
@@ -2344,10 +2352,17 @@ const SLIDER = { x0:-1, x1:1.4, seam:-.942, z:-4.85, dep:.03, panel:new THREE.Gr
   b(P, Z.seam + .07, xe - .07, y0 + .004, y0 + .075, z + .002, z + d); b(P, Z.seam + .07, xe - .07, y1 - .094, y1 - .024, z + .002, z + d);
   add(P, rslab(.016, .26, .02, .008, .004, hd), Z.seam + .035, FL + 1.02, z + d + .024); for(const e of [-1, 1]) add(P, cyl(.005, .02, hd, 12), Z.seam + .035, FL + 1.02 + e*.1, z + d + .008).rotation.x = Math.PI/2;
   scene.add(P); PLACE.window.pos.set(Z.seam - .001, FL + 1.85, z + d); }
+PLACE.dbcp.pos.z = GOOF.wall + GOOF.t*1.45;   // the doorbell sits on its goof plate, the plate on the stone
+/* the house's own drawn pictures go down to the size this screen shows them at (capTextures' limits) before the products are built: the
+   full-size drawings stayed in memory for the whole visit */
+{ const cap = SMALL || LITE ? 512 : TOUCH ? 1024 : 0; if(cap && !/[?&]studio=/.test(location.search)) for(const x of new Set([...Object.values(TXC), ...ART_T])){ const im = x && x.isCanvasTexture && x.image; if(!im || Math.max(im.width, im.height) <= cap) continue;
+  const f = cap/Math.max(im.width, im.height), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width*f)); c.height = Math.max(1, Math.round(im.height*f)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); x.source.data = c; x.needsUpdate = true; im.width = im.height = 1; } }
 const S = 1.45; // models are drawn a touch larger than life so they read on an iPad
 const raycaster = new THREE.Raycaster();
 const hitMeshes = [];
-for(const p of PRODUCTS){
+/* one product at a time, each made compact as soon as it is built, with a pause before it (not in a hidden page, where a pause takes a second): built in one go, the leftovers of all of them
+   were in memory together and the loading peak was the highest of the whole visit (Dec 2026) */
+for(const p of PRODUCTS){ if(!document.hidden && !/[?&]studio=/.test(location.search)) await new Promise(r => setTimeout(r, 0));
   const pl = PLACE[p.k]; Object.assign(p, pl); p.view.normalize();
   { const n = RJ.nodes[p.node]; p.indoor = !!n && inHouse(n[0], n[1], .05); const r = p.indoor && roomAt(p.pos.x, p.pos.z); if(r) p.where = RJ.rooms[r].name; }
   const g = MODELS[p.k](); g.scale.setScalar(p.s ?? S);
@@ -2357,6 +2372,7 @@ for(const p of PRODUCTS){
   else if(OUTLETS[p.k]) g.rotation.y = wallRY([p.view.x, 0, p.view.z]);   // plugged into an outlet: square to the wall (the view may come in at an angle)
   else g.lookAt(p.pos.clone().add(p.view));
   g.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.receiveShadow=!o.userData.noRS; } });
+  try { slimGeo(g); } catch(e){ console.warn('slim', e); }
   scene.add(g); g.updateMatrixWorld(true);
   p.model = g;
   p.center = new THREE.Box3().setFromObject(g).getCenter(new THREE.Vector3());
@@ -2366,6 +2382,14 @@ for(const p of PRODUCTS){
   p.feats = FEATS[p.k] || [];
 }
 const byKey = Object.fromEntries(PRODUCTS.map(p=>[p.k,p]));
+{ const p = byKey.dbcp, G = GOOF, b = .0009, m = phys(0x98979b, {r:.62}), s = p.s ?? S;   // goof plate: only in the home (MODELS.dbcp, Specs and PreView stay the doorbell alone)
+  const g = new THREE.ExtrudeGeometry(rrShape(G.w - 2*b, G.h - 2*b, G.r - b), {depth:G.t + .002 - b, bevelEnabled:true, bevelThickness:b, bevelSize:b, bevelSegments:3, curveSegments:12});
+  g.translate(0, 0, -G.t - .002);   // its back is 2 mm inside the stone's face, its front at the doorbell's back
+  m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGp;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vGp = position.xy;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vGp; float gBox(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }`)
+      .replace('#include <map_fragment>', `diffuseColor.rgb *= (1. - .6*exp(-max(gBox(vGp, vec2(.0213, .0658), .0153), 0.)/.0022))*(1. - .32*(1. - smoothstep(0., .02, gBox(vGp + vec2(0., .009), vec2(.0213, .0658), .0153))));`); };
+  m.customProgramCacheKey = () => 'goof'; const o = new THREE.Mesh(g, m); o.castShadow = false; o.userData.goof = true; p.model.add(o); o.updateMatrixWorld(true);
+  GP_U.gP.value.set(p.pos.x, p.pos.y, G.w*s/2, G.h*s/2); GP_U.gZ.value.set(G.wall, G.r*s); }
 /* glossy product surfaces (lenses, gloss black faces, metal, clear-coated plastic) reflect where they are: the dusk sky outside,
    the great-room probe inside (after roomProbes). A material shared by an indoor and an outdoor product is left on the studio
    environment; one with its own envMapIntensity keeps it. Light-giving parts are left alone. */
@@ -3288,7 +3312,7 @@ function tierNear(k){ if(k) tierSet(k, true); clearTimeout(TIER.timer); TIER.tim
    65 MB of shapes on an iPhone) build many identical parts over and over (screws, LEDs, grilles: ~880 copies, ~20 MB): meshes whose
    shapes are byte-for-byte the same now share one. Normals are packed from 32-bit floats into 8-bit (what glTF files use), a
    quarter of the size; nothing changes them after this point. Looks the same; ?nodiet skips it for comparison. */
-function slimGeo(){
+function slimGeo(root = scene){
   if(/[?&]nodiet\b/.test(location.search)) return { shared:0, packed:0 };
   const arrs = g => { const out = []; for(const k of Object.keys(g.attributes).sort()){ const a = g.attributes[k]; if(a.isInterleavedBufferAttribute || a.isInstancedBufferAttribute) return null;
       out.push(k + ':' + a.itemSize + ':' + (a.normalized ? 1 : 0), a.array); } if(g.index) out.push('i', g.index.array); return out; };
@@ -3299,16 +3323,17 @@ function slimGeo(){
       if(x.constructor !== y.constructor || x.length !== y.length) return false; for(let j = 0; j < x.length; j++) if(x[j] !== y[j] && !(x[j] !== x[j] && y[j] !== y[j])) return false; } return true; };
   const ok = g => g && g.isBufferGeometry && !g.isInstancedBufferGeometry && !Object.keys(g.morphAttributes).length;
   const seen = new Map(), keep = new Map(); let shared = 0, packed = 0;
-  scene.traverse(o => { if(!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !ok(o.geometry)) return; const g = o.geometry;
-    if(!seen.has(g)){ const l = arrs(g); if(!l){ seen.set(g, g); return; }
+  /* (the normals first, so two alike shapes are still alike once one of them has been packed) */
+  const pack = g => { const n = g.attributes.normal; if(!n || n.isInterleavedBufferAttribute || !(n.array instanceof Float32Array) || n.itemSize !== 3) return;
+    const a = n.array, q = new Int8Array(a.length); for(let i = 0; i < a.length; i++) q[i] = Math.max(-127, Math.min(127, Math.round(a[i]*127)));
+    g.setAttribute('normal', new THREE.BufferAttribute(q, 3, true)); packed++; };
+  root.traverse(o => { if(!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !ok(o.geometry)) return; const g = o.geometry;
+    if(!seen.has(g)){ pack(g); const l = arrs(g); if(!l){ seen.set(g, g); return; }
       const key = hashOf(l) + '|' + g.drawRange.start + ',' + g.drawRange.count + '|' + g.groups.map(q => q.start + ',' + q.count + ',' + q.materialIndex).join(';');
       const bucket = keep.get(key) || []; let hit = null; for(const c of bucket) if(same(c.l, l)){ hit = c.g; break; }
       if(hit){ seen.set(g, hit); shared++; } else { bucket.push({ g, l }); keep.set(key, bucket); seen.set(g, g); } }
     const to = seen.get(g); if(to !== g){ o.geometry = to; } });
   for(const [g, to] of seen) if(to !== g) g.dispose();
-  for(const g of new Set(seen.values())){ const n = g.attributes.normal; if(!n || n.isInterleavedBufferAttribute || !(n.array instanceof Float32Array) || n.itemSize !== 3) continue;
-    const a = n.array, q = new Int8Array(a.length); for(let i = 0; i < a.length; i++) q[i] = Math.max(-127, Math.min(127, Math.round(a[i]*127)));
-    g.setAttribute('normal', new THREE.BufferAttribute(q, 3, true)); packed++; }
   return { shared, packed }; }
 window.__slim = null;
 /* The shaders are made a few at a time, with a pause between, so a tap on Tiles, the menus or the side bar gets through while the

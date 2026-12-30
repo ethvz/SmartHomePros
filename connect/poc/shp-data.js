@@ -836,7 +836,7 @@
       if (!me || !go) return false; var A = me.access.apps, no = function (k) { return A[k] === false; }, m = /^(pitch|recruit|shp):([\w-]+)/.exec(go); if (!m) return false;
       if (m[1] === 'pitch') { if (no('pitch')) return true; if (m[2] === '3d') return no('fp3d'); if (m[2] === 'preview') return no('fppv'); if (m[2] === 'birdseye') return no('fpbe'); return no(pageKey('pitch', m[2])); }
       if (m[1] === 'recruit') return no('recruit') || no(pageKey('recruit', m[2]));
-      var t = m[2]; if (t === 'social') return no('fpsoc') && no('frsoc'); if (t === 'newann') return no('ann') || no('annpost');
+      var t = m[2]; if (t === 'social') return no('fpsoc') && no('frsoc'); if (t === 'custvids') return no('pitch') || no('fpsoc') || no(pageKey('pitch', 'videos')); if (t === 'newann') return no('ann') || no('annpost');
       if (t === 'res') { var rs = /^shp:res\/(\w+)/.exec(go); return no('res') || (!!rs && no('res_' + rs[1])); }
       return /^(cal|calls|forum|doors)$/.test(t) && no(t);
     },

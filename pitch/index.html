@@ -6810,26 +6810,42 @@ html:not(.pp) #bar:not(.home) #barRight.pnav{top:calc(var(--H,1032px)/2 - var(--
   const leafs=pane=>[...pane.querySelectorAll('*')].filter(e=>{ if(e.closest('.fsp,.nxa,.sp3,.sp3s,.sp3p,.sp3-t,.sp3-r')) return false; const r=e.getBoundingClientRect(); if(r.width<2||r.height<2) return false; const cs=getComputedStyle(e); if(cs.visibility==='hidden'||cs.display==='none') return false;
       if(/^svg$/i.test(e.tagName)&&r.width>pane.getBoundingClientRect().width*.8) return false; if(/^(line|circle)$/i.test(e.tagName)) return true;
       if(/^(IMG|VIDEO|CANVAS|svg)$/i.test(e.tagName)) return true; return [...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()); });
+  const drawn=im=>{ const r=im.getBoundingClientRect(); if(!im.naturalWidth||getComputedStyle(im).objectFit!=='contain') return r; const q=Math.min(r.width/im.naturalWidth,r.height/im.naturalHeight), o=getComputedStyle(im).objectPosition.split(' ').map(v=>/%$/.test(v)?parseFloat(v)/100:.5), w=im.naturalWidth*q, h=im.naturalHeight*q, left=r.left+(r.width-w)*o[0], top=r.top+(r.height-h)*(o[1]==null?.5:o[1]); return {left,top,right:left+w,bottom:top+h}; };
   const fit=(box,sec)=>{ try{ fit0(box,sec); }finally{ sec.classList.remove('sp3fit'); } };
+  /* the open Duo held sideways: Hardware's words were 6 to 8 px. Each label grows from its line's end to 9 px, as wide as the room beside the product allows;
+     where that would touch the product, another label, the switch or the menu, all of them grow a little less. */
+  const bigWords=(pn,pics,k,L,R,T,B,X,Y)=>{ const co=[...pn.querySelectorAll(':scope>.fsp-co')], z=new DOMMatrix(pn.style.transform).a, at=e=>{ const g=document.createRange(); g.selectNodeContents(e); const r=g.getBoundingClientRect(); return {left:X(r.left),right:X(r.right),top:Y(r.top),bottom:Y(r.bottom)}; };
+    const P=pics.map(e=>{ const r=drawn(e); return {left:X(r.left),right:X(r.right),top:Y(r.top),bottom:Y(r.bottom)}; }), hit=(a,b,g)=>a.left<b.right+g&&b.left<a.right+g&&a.top<b.bottom+g&&b.top<a.bottom+g, was=co.map(e=>{ const a=at(e); return P.map(p=>hit(a,p,0)); });
+    const M=new DOMMatrix(pn.style.transform), px=x=>(x-M.e)/z, need=Math.max(1,...co.map(e=>9.05/(parseFloat(getComputedStyle(e.querySelector('p')||e).fontSize)*z*k)));
+    if(need<1.02) return; const sw=pn.closest('[data-t=specs]').querySelector(':scope>.fsp').getBoundingClientRect(), S={left:X(sw.left)-10,right:X(sw.right)+10,top:B+4,bottom:B+400}, A0=co.map(at), W=co.map(e=>[e.offsetLeft,e.offsetWidth,e.offsetTop,e.offsetHeight]), off=e=>{ e.style.width=e.__w; e.style.left=e.__l; e.style.top=e.__t; e.style.scale=''; };
+    co.forEach(e=>{ e.__w=e.style.width; e.__l=e.style.left; e.__t=e.style.top; }); pn.style.overflow='visible';   /* (a longer label runs past the pane's own box) */
+    const over=A0.map(a=>P.some(p=>a.bottom<=p.top+4&&a.left<p.right&&a.right>p.left));   /* a label above its product grows up, the others down */
+    for(let f=need;f>1.02;f-=Math.max(.03,(need-1)/8)){ const A=[...A0];
+      if(co.every((e,i)=>{ const [l,w,t,h]=W[i], c=e.classList.contains('c'), r=!c&&e.classList.contains('r'), m=l+w/2, room=c?2*Math.min(m-px(L),px(R)-m):r?l+w-px(L):px(R)-l;
+        for(const wide of [1.3,1.15,1,.85,.72]){ const W2=Math.min(room,w*f*wide)/f; e.style.width=W2.toFixed(1)+'px'; e.style.left=(c?m-W2/2:r?l+w-W2:l).toFixed(1)+'px'; e.style.top=(over[i]?t+h-e.offsetHeight:t).toFixed(1)+'px'; e.style.transformOrigin=(c?'50% ':r?'100% ':'0 ')+(over[i]?'100%':'10px'); e.style.scale=f.toFixed(3);
+          const a=A[i]=at(e); if(!(a.left<L-1||a.right>R+1||a.top<T-14||a.bottom>B+44/k||hit(a,S,0)||P.some((p,j)=>!was[i][j]&&hit(a,p,3))||A.some((b,j)=>j!==i&&hit(a,b,5)))) return true; }
+        return false; })) return;
+      co.forEach(off); }
+    co.forEach(e=>{ off(e); e.__w=null; }); pn.style.overflow=''; };
   const fit0=(box,sec)=>{ if(sec.classList.contains('fb')) return; /* Smart Hub Hardware/Specs: laid out against the live 3D Hub instead */ const panes=[...sec.querySelectorAll('.fsp-pane,.hbpane')]; if(!panes.length) return; const pill=sec.querySelector(':scope>.fsp.spill'); if(!pill) return;
-    sec.classList.add('sp3fit');   /* (measured with its words where they land, not where they come in from) */ const key=innerWidth+'x'+innerHeight; const br=box.getBoundingClientRect(), kb=br.height/(box.offsetHeight||1)||1, sr=sec.getBoundingClientRect(), k=sr.width/(sec.offsetWidth||1)||1; if(!sr.width) return;
+    sec.classList.add('sp3fit');   /* (measured with its words where they land, not where they come in from) */ const key=(window.__fitSig||innerWidth+'x'+innerHeight)+document.documentElement.classList.contains('shp-strip');   /* the window AND the room in it: iOS reports the Duo's side margin a moment late, and Hardware then ran on under the menu */ const br=box.getBoundingClientRect(), kb=br.height/(box.offsetHeight||1)||1, sr=sec.getBoundingClientRect(), k=sr.width/(sec.offsetWidth||1)||1; if(!sr.width) return;
     const mt=parseFloat(getComputedStyle(sec).scrollMarginTop)||0, snapTop=br.top+mt*kb;
-    const rail=$('#barRight.pnav'), rr=rail&&rail.getBoundingClientRect(), vr=rr&&rr.width&&rr.height>rr.width, onL=vr&&rr.left<br.left+br.width/2, railL=vr&&!onL?rr.left:br.right, railR=onL?rr.right:null; const tt=$('#gTitle'), tr=tt&&tt.getBoundingClientRect();
-    const cx=br.left+br.width/2, X=x=>(x-sr.left)/k, Y=y=>(y-snapTop)/k;
+    const rail=$('#barRight.pnav'), rr=rail&&rail.getBoundingClientRect(), vr=rr&&rr.width&&rr.height>rr.width, onL=vr&&rr.left<br.left+br.width/2, SX=document.documentElement.classList.contains('shp-strip')&&innerWidth>600?innerWidth-84:0, railL=SX||(vr&&!onL?rr.left:br.right), railR=onL?rr.right:null; const tt=$('#gTitle'), tr=tt&&tt.getBoundingClientRect();
+    const cx=SX?(br.left+SX)/2:br.left+br.width/2, X=x=>(x-sr.left)/k, Y=y=>(y-snapTop)/k;
     const L=X(railR!=null?railR+22:br.left+28), R=X(railL-22), C=X(cx), WL=X(innerWidth)-1376+8, WR=1376+X(0)-8, T=Math.max(Y(tr&&tr.height?tr.bottom+14:br.top+70),20), B=sec.closest('#stage.phl')?sec.offsetHeight-132:pill.offsetTop-16;   /* iPhone landscape: the switch is top right (lp/lp.css) */
     if(sec.__lh&&(!sec.closest('#stage.phl')||panes.some(p=>p.__fit!==key))){ panes.forEach(p=>p.__fit=null); sec.style.removeProperty('height'); sec.__lh=0; }
-    /* a monitor shows more than one pane is wide: the panes stand further apart there (they used to be squeezed out of the neighbour's way, down to nothing and then upside down) */
-    const stp=panes[0].parentElement, big=innerWidth>=1600&&stp.classList.contains('strip')&&!stp.classList.contains('wide')&&!document.documentElement.matches('.pp,.ipp'), gap=big?Math.ceil(Math.max(0,X(innerWidth)-1376,-X(0)))+8:0;
+    /* a monitor (and a Mac, whose side bar covers the left of the window: Hardware was drawn at half size there) shows more than one pane is wide: the panes stand further apart there (they used to be squeezed out of the neighbour's way, down to nothing and then upside down) */
+    const stp=panes[0].parentElement, big=(innerWidth>=1600||document.documentElement.classList.contains('shpn-desk'))&&stp.classList.contains('strip')&&!stp.classList.contains('wide')&&!document.documentElement.matches('.pp,.ipp'), gap=big?Math.ceil(Math.max(0,X(innerWidth)-1376,-X(0)))+8:0;
     if((stp.__gap||0)!==gap){ const q=new DOMMatrix(getComputedStyle(stp).transform), p=Math.max(0,Math.min(1,Math.round(-q.m41/stripStep(stp)))); stp.__gap=gap; stp.style.gap=gap?gap+'px':''; if(!sec.__drag) stripSet(sec,p,false); }
-    panes.forEach(pn=>{ if(pn.__fit===key) return; pn.style.transform=''; { const t=pn.querySelector(':scope>.fst'); if(t&&t.dataset.b&&!document.documentElement.matches('.sz:not(.pp):not(.ipp)')){ t.style.cssText=t.dataset.s||''; delete t.dataset.b; } else if(t&&!t.dataset.b) t.dataset.s=t.style.cssText; } pn.querySelectorAll(':scope>.fsp-im').forEach(i=>i.style.removeProperty('translate')); const pr=pn.getBoundingClientRect(); const ls=leafs(pn); if(!ls.length) return;
-      const small=document.documentElement.matches('.sz:not(.pp):not(.ipp)')&&!sec.closest('#stage.phl'), tbl=small||sec.closest('#ocScroll')&&sec.closest('#stage.phl')?pn.querySelector(':scope>.fst'):null, lst=tbl||(small||sec.closest('#stage.phl'))&&pn.querySelector(':scope>.fsp-lst')||null;
+    let again=0; panes.forEach(pn=>{ if(pn.__qk!==key){ pn.__qk=key; pn.__q=1; } if(pn.__fit===key) return; { const t=pn.querySelector(':scope>.fst'); if(t&&t.__w!=null){ t.style.width=t.__w; t.style.scale=''; t.__w=null; } } pn.style.transform=''; { const t=pn.querySelector(':scope>.fst'); if(t&&t.dataset.b&&!document.documentElement.matches('.sz:not(.pp):not(.ipp)')){ t.style.cssText=t.dataset.s||''; delete t.dataset.b; } else if(t&&!t.dataset.b) t.dataset.s=t.style.cssText; } pn.querySelectorAll(':scope>.fsp-im').forEach(i=>i.style.removeProperty('translate')); pn.querySelectorAll(':scope>.fsp-co').forEach(e=>{ if(e.__w!=null){ e.style.width=e.__w; e.style.left=e.__l; e.style.top=e.__t; e.style.scale=''; e.__w=null; pn.style.overflow=''; } }); const pr=pn.getBoundingClientRect(); const ls=leafs(pn); if(!ls.length) return;
+      const small=document.documentElement.matches('.sz:not(.pp):not(.ipp)')&&!sec.closest('#stage.phl'), tbl=small||sec.closest('#ocScroll')&&sec.closest('#stage.phl')?pn.querySelector(':scope>.fst'):null, lst=tbl||(small||sec.closest('#stage.phl'))&&[...pn.querySelectorAll(':scope>.fsp-lst')].find(e=>getComputedStyle(e).display!=='none')||null;   /* (only the Outdoor Camera shows its callouts as a list there) */
       if(tbl&&!tbl.dataset.b){ const im=[...pn.querySelectorAll(':scope>.fsp-im')]; tbl.dataset.b=[Math.min(...im.map(i=>i.offsetLeft)),Math.min(...im.map(i=>i.offsetTop)),Math.max(...im.map(i=>i.offsetLeft+i.offsetWidth)),Math.max(...im.map(i=>i.offsetTop+i.offsetHeight))]; }   /* (the open Duo on its side: its table the same way) */
       if(lst){   /* iPhone landscape (and the open Duo on its side) Hardware: the product whole on the left inside the safe margin, its callouts as a list at real size beside it */
         const sg=$('#stage').getBoundingClientRect(), lp=(parseFloat(getComputedStyle($('#stage')).getPropertyValue('--lpx'))||0)*k, SL=small?L:X(sg.left+lp)+8, SR=small?R:X(sg.right-lp)-8, T2=small?T:sec.closest('#ocScroll')?Math.max(T,22+44/k):Math.max(T,86), B2=small?B:sec.offsetHeight-84;
         const [a0,b0,a1,b1]=lst.dataset.b.split(',').map(Number); let ox=0,oy=0; for(let e=pn;e&&e!==sec&&sec.contains(e);e=e.offsetParent){ ox+=e.offsetLeft; oy+=e.offsetTop; } ox-=pn.offsetLeft-pn.parentElement.firstElementChild.offsetLeft;   /* product box from fsFeat's data: no measuring mid-animation */
-        const s2=Math.min(1.45,(B2-T2)/(b1-b0),.4*(SR-SL)/(a1-a0)*(sec.closest('#ocScroll')&&!small?.85:1)), top=(T2+B2)/2-s2*(b1-b0)/2, lx=SL+s2*(a1-a0)+56;
-        const tx=SL-ox-s2*a0, ty=top-oy-s2*b0; const put=()=>{ pn.style.transformOrigin='0 0'; pn.style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s2.toFixed(4)})`; };
-        put();
+        const mid2=small?Y(br.top+br.height/2):(T2+B+48)/2, s2=Math.min(1.45,tbl?(B2-T2)/(b1-b0):2*Math.min(mid2-T2,B2-mid2)/(b1-b0),.4*(SR-SL)/(a1-a0)*(sec.closest('#ocScroll')&&!small?.85:1)), top=mid2-s2*(b1-b0)/2, lx=SL+s2*(a1-a0)+56;
+        /* mid2: the height of the product, the same on both tabs */ const tx=SL-ox-s2*a0, ty=top-oy-s2*b0; const put=()=>{ pn.style.transformOrigin='0 0'; pn.style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s2.toFixed(4)})`; };
+        put(); if(!tbl) sec.__cy=mid2;
         Object.assign(lst.style,{left:(a0+(lx-SL)/s2).toFixed(1)+'px',top:(b0+(T2-top)/s2).toFixed(1)+'px',width:Math.round(SR-lx)+'px',height:'auto',transform:`scale(${(1/s2).toFixed(4)})`,transformOrigin:'0 0'});
         if(tbl){ lst.style.setProperty('top',lst.style.top,'important'); lst.style.setProperty('translate','none','important'); }
         const lh=lst.offsetHeight; if(lh>B2-T2&&!small){ sec.style.setProperty('height',Math.ceil(T2+lh+110)+'px','important'); sec.__lh=1; } else if(tbl) lst.style.setProperty('top',(b0+(T2+Math.max(0,(B2-T2-lh)/2)-top)/s2).toFixed(1)+'px','important'); else lst.style.height=Math.round(B2-T2)+'px';   /* a long list: the section grows and scrolls rather than running under the bar */
@@ -6838,16 +6854,30 @@ html:not(.pp) #bar:not(.home) #barRight.pnav{top:calc(var(--H,1032px)/2 - var(--
       const bw=u1-u0, bh=v1-v0;
       /* the pane at rest beside this one never peeks into the screen, and nothing starts left of the section, where it is cut (side bar hidden: the page sits right of the screen's edge; 2026-12-27) */
       const q=[...pn.parentElement.children].indexOf(pn), PL=Math.max(L,8,q>0&&!gap?WL:-1e9), PR2=Math.min(R,q===0&&!gap&&pn.nextElementSibling?WR:1e9);
-      /* Hardware (callout) panes: center the product image itself on the screen, not the whole layout */
-      let m=(u0+u1)/2; if(pn.querySelector('.fsp-co')&&!sec.closest('#stage.phl')){ let a0=1e9,a1=-1e9; ls.forEach(e=>{ if(!/^(IMG|VIDEO|CANVAS)$/.test(e.tagName)) return; const r=e.getBoundingClientRect(); a0=Math.min(a0,(r.left-pr.left)/k); a1=Math.max(a1,(r.right-pr.left)/k); }); if(a1>a0) m=(a0+a1)/2; }
-      const sc=Math.max(.45,Math.min(1.45,(C-PL)/Math.max(1,m-u0),(PR2-C)/Math.max(1,u1-m),(B-T)/bh));   /* (never to nothing) */
-      const tx=C-sc*m; const h=sc*bh, top=Math.min(Math.max((v0+v1)/2-h/2,T),B-h), ty=top-sc*v0;
-      pn.style.transformOrigin='0 0'; pn.style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+      /* Hardware, every product by one rule (Ethan 2026-12-29: they sat too high): the product itself (the phone and the product together where there are two)
+         stands in the exact middle of the screen, across and up and down, and gets a little smaller where its callouts would reach the switch or the top row.
+         Upright, with the callouts under it, the two together stand in the middle between the top row and the switch; the Doorbell's phone and camera are centered
+         as a pair there (the other products' own upright layouts, pp/ and ipp/prodA.js, do that themselves) */
+      let m=(u0+u1)/2, mid=null, pair=null; const pics=pn.querySelector('.fsp-co')&&!sec.closest('#stage.phl')?ls.filter(e=>/^(IMG|VIDEO|CANVAS)$/.test(e.tagName)):[], up=document.documentElement.matches('.pp,.ipp');
+      if(pics.length){ const d=pics.map(drawn), a0=(Math.min(...d.map(r=>r.left))-pr.left)/k, a1=(Math.max(...d.map(r=>r.right))-pr.left)/k; if(up){ if(pics.length>1&&sec.closest('#dbScroll')) pair=(a0+a1)/2; const b=pics.map(e=>e.getBoundingClientRect()); m=((Math.min(...b.map(r=>r.left))+Math.max(...b.map(r=>r.right)))/2-pr.left)/k; } else { m=(a0+a1)/2; mid=((Math.min(...d.map(r=>r.top))+Math.max(...d.map(r=>r.bottom)))/2-pr.top)/k; } }
+      const V=Y(br.top+br.height/2); if(pics.length) sec.__cy=up?null:V;
+      /* Specs: the product stands at the same height as on Hardware, so switching never moves it up or down (upright, where the words stand under it, each tab keeps
+         its own). The pane moves as far as the table has room above the switch, the picture alone the rest; nothing changes size. */
+      let dy=0; const sp=!pics.length&&!up&&sec.__cy!=null&&pn.querySelector(':scope>.fst')?ls.filter(e=>/^(IMG|VIDEO|CANVAS)$/.test(e.tagName)&&e.matches('.fsp-im')).map(drawn):[];
+      const sc=pn.__q*Math.max(.45,Math.min(1.45,(C-PL)/Math.max(1,m-u0),(PR2-C)/Math.max(1,u1-m),mid==null?(B-T)/bh:Math.min((V-T)/Math.max(1,mid-v0),(B-V)/Math.max(1,v1-mid))));   /* (never to nothing) */
+      const tx=C-sc*m, h=sc*bh; let ty=mid!=null?V-sc*mid:pics.length?T+(B-T-h)/2-sc*v0:Math.min(Math.max((v0+v1)/2-h/2,T),B-h)-sc*v0;
+      if(sp.length){ const c=((Math.min(...sp.map(r=>r.top))+Math.max(...sp.map(r=>r.bottom)))/2-pr.top)/k, D=sec.__cy-(ty+sc*c), tb=[...pn.querySelectorAll(':scope>.fst *')].map(e=>e.getBoundingClientRect()).filter(r=>r.height), lo=B-(ty+sc*(Math.max(...tb.map(r=>r.bottom))-pr.top)/k), hi=T-(ty+sc*(Math.min(...tb.map(r=>r.top))-pr.top)/k), mv=sec.closest('#stage.phl')||!tb.length?0:D>0?Math.min(D,Math.max(0,lo)):Math.max(D,Math.min(0,hi)); ty+=mv; dy=(D-mv)/sc; }
+      pn.style.transformOrigin='0 0'; pn.style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${sc.toFixed(4)})`; if(Math.abs(dy)>.05) pn.querySelectorAll(':scope>.fsp-im').forEach(i=>i.style.translate='0 '+dy.toFixed(1)+'px');
+      if(pair!=null){ const M=new DOMMatrix(getComputedStyle(pn).transform), dx=(C-M.e-M.a*pair)/M.a; if(Math.abs(dx)>.5) pics.forEach(e=>e.style.setProperty('translate',dx.toFixed(1)+'px 0','important')); }   /* (their columns under them stay where they are) */
       /* Specs panes with the product left of the table: the product sits in the middle of the open space between the section nav and the table (it used to hug the nav) */
       const fst=pn.querySelector(':scope>.fst'), ims=[...pn.querySelectorAll(':scope>.fsp-im')]; if(fst&&ims.length&&!pn.querySelector('.fsp-co')){   /* pane units, so it holds while the strip still shows Hardware */
         const a0=Math.min(...ims.map(i=>i.offsetLeft)), a1=Math.max(...ims.map(i=>i.offsetLeft+i.offsetWidth)), q0=fst.offsetLeft, o0=(X(railR!=null?railR:br.left)-tx)/sc, dx=(o0+q0)/2-(a0+a1)/2;
-        if(a1<=q0&&dx>1) ims.forEach(i=>i.style.translate=dx.toFixed(1)+'px 0'); }
-      pn.__fit=key; }); };
+        if(a1<=q0&&dx>1) ims.forEach(i=>i.style.translate=dx.toFixed(1)+'px '+dy.toFixed(1)+'px'); }
+      if(pics.length&&small) bigWords(pn,pics,k,L,R,T,B,X,Y);
+      if(small&&sp.length&&fst){ if(pn.__q<1){ fst.__w=fst.style.width; fst.style.width=(fst.offsetWidth*pn.__q).toFixed(1)+'px'; fst.style.transformOrigin='0 50%'; fst.style.scale=(1/pn.__q).toFixed(4); }
+        else { const st0=pn.offsetLeft-panes[0].offsetLeft, sl=new DOMMatrix(getComputedStyle(pn.parentElement).transform).m41+st0, D=ims.map(drawn).map(r=>({left:r.left-sl*k,right:r.right-sl*k,top:r.top,bottom:r.bottom})), pt=Math.max(...D.map(r=>r.bottom)), mid0=(Math.min(...D.map(r=>r.top))+pt)/2;
+          sec.querySelectorAll(':scope>.fsp').forEach(e=>{ const r=e.getBoundingClientRect(); if(r.width&&D.some(d=>d.left<r.right&&d.right>r.left&&d.bottom>r.top-6)) pn.__q=Math.min(pn.__q,Math.max(.8,(r.top-7-mid0)/(pt-mid0))); }); if(pn.__q<1){ again=1; return; } } }
+      pn.__fit=key; }); if(again) fit0(box,sec); };
   /* fitted ahead of time, never on arrival: shortly after the page opens (once the side bar's layout values have settled),
      again when a Specs section comes within a screen of view, and when it is the target of a tab jump; a pane whose pictures
      are still loading waits for them (its box would be measured without them). It used to fit only once the section was a
@@ -7133,7 +7163,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   let pvOn=false, pvUsed=false; window.__pvK=null;
   const pvSend=on=>{ pvOn=on; if(!on&&!pvUsed) return; pvUsed=true; const f=box.firstChild; if(f&&f.contentWindow) f.contentWindow.postMessage({fpTourCtl:'pv',on,k:window.__pvK},'*'); };
   addEventListener('message',e=>{ if(e.data&&e.data.fpTour==='ready'&&pvOn) pvSend(true); });
-  const mk=pv=>{ if(box.firstChild) return; if(window.SP3) SP3.drop(); if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=128&fb=76'+(pv?'&pv=1':'');   /* (pv: opened for PreView, its own loading screen) */   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); tourRdy=false; box.appendChild(f); fpHeavy(); };
+  const mk=pv=>{ if(box.firstChild) return; if(window.SP3) SP3.drop(); if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=131&fb=76'+(pv?'&pv=1':'');   /* (pv: opened for PreView, its own loading screen) */   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); tourRdy=false; box.appendChild(f); fpHeavy(); };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); if(b.dataset.hm==='pv') fpMotionAsk(); set(b.dataset.hm); } });
   /* PreView's AR follows the iPad's motion sensors; iOS asks for them only during a tap, so the taps that open PreView ask */
   window.fpMotionAsk=()=>{ try{ const D=window.DeviceOrientationEvent; if(D&&typeof D.requestPermission==='function'&&!fpMotionAsk.done){ fpMotionAsk.done=1; D.requestPermission().catch(()=>{ fpMotionAsk.done=0; }); } }catch(_){} };
@@ -9089,7 +9119,7 @@ addEventListener('keydown',function(k){ if(k.key==='Tab'){ tag(); return; }
 })();
 </script>
 <style>[data-kb]:focus-visible{outline:2px solid #fff!important;outline-offset:2px}:is(.ht,.vl2-c,.xv-card,.ab)[data-kb]:focus-visible{outline-offset:-3px}</style>
-<script src="assets/spec3d/sp3.js?v=4"></script>
+<script src="assets/spec3d/sp3.js?v=5"></script>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
 <link rel="stylesheet" href="lp/lp.css?v=21">
 <link rel="stylesheet" href="rb/rb.css?v=8">
@@ -9314,6 +9344,7 @@ html.ltfade :is(body,#stage,#screen,.page,.lpage,.lpage>*,#barRight,#barRight *,
     const v=home?0:seen('.lpage>[data-t=specs]:not(.fb),#hbScroll>[data-t=feat]'), on=v>(window.__fpDark?.45:.55);
     let ph=!!window.__fpPhoto; if(fpPhotoPage()){ ph=fpPhotoPage()===3||seen(PH)>(ph?.45:.55); }
     if(on===!!window.__fpDark&&ph===!!window.__fpPhoto) return; window.__fpDark=on; window.__fpPhoto=ph;
+    if(!D.classList.contains('booted')){ fpLook(); return; }   /* (still starting: the stage's own fade-in froze at 0, a black page) */
     D.classList.add('ltfade'); void D.offsetWidth; fpLook(); clearTimeout(t); t=setTimeout(()=>D.classList.remove('ltfade'),420); };
   const soon=()=>{ if(!q) q=requestAnimationFrame(run); };
   document.addEventListener('scroll',e=>{ if(e.target.classList&&e.target.matches('.lpage,.hyS')) soon(); },{capture:true,passive:true});
