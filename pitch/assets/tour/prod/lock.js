@@ -14,15 +14,15 @@ export default H => {
   const noiseTex = (() => { const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), d = x.createImageData(N, N);
     for (let i = 0; i < N * N; i++) { const v = 118 + Math.random() * 30 + (Math.random() < .08 ? 30 : 0); d.data[i*4] = d.data[i*4+1] = d.data[i*4+2] = v; d.data[i*4+3] = 255; }
     x.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(90, 90); return t; })();
-  const powder = new THREE.MeshPhysicalMaterial({ color: 0x161617, roughness: .76, metalness: .15, bumpMap: noiseTex, bumpScale: .9 });
-  const powderL = powder.clone(); powderL.bumpMap = null; powderL.roughness = .93; powderL.metalness = .1;                      // lathe parts (their UVs would stretch the grain)
+  const powder = new THREE.MeshPhysicalMaterial({ color: 0x343435, roughness: .58, metalness: .2, bumpMap: noiseTex, bumpScale: .9 });
+  const powderL = powder.clone(); powderL.bumpMap = null; powderL.roughness = .6; powderL.metalness = .2;                      // lathe parts (their UVs would stretch the grain)
   const rubber = new THREE.MeshStandardMaterial({ color: 0x0e0e0e, roughness: .9 });
   const gapM = new THREE.MeshStandardMaterial({ color: 0x070707, roughness: .9 });
-  const keyM = new THREE.MeshPhysicalMaterial({ color: 0xeeeeec, roughness: .5, sheen: .6, sheenRoughness: .5, sheenColor: 0xffffff, clearcoat: .15, clearcoatRoughness: .5,
-    emissive: 0xf4f8f2, emissiveIntensity: .05 });
-  const rimM = new THREE.MeshPhysicalMaterial({ color: 0x707272, roughness: .7 });
-  const keyS = splitMat(rimM, keyM, 'z', mm(1.33), 1e-6, 0x707272), btnS = splitMat(rimM, keyM, 'z', mm(.88), 1e-6, 0x707272);
-  const plugM = new THREE.MeshPhysicalMaterial({ color: 0x18181a, roughness: .45, metalness: .2, envMapIntensity: .5 });
+  const keyM = new THREE.MeshPhysicalMaterial({ color: 0xf8f8f7, roughness: .5, sheen: .6, sheenRoughness: .5, sheenColor: 0xffffff, clearcoat: .15, clearcoatRoughness: .5,
+    emissive: 0xf4f8f2, emissiveIntensity: .09 });
+  const rimM = new THREE.MeshPhysicalMaterial({ color: 0xa6a7a7, roughness: .7 });
+  const keyS = splitMat(rimM, keyM, 'z', mm(1.33), 1e-6, 0xa6a7a7), btnS = splitMat(rimM, keyM, 'z', mm(.88), 1e-6, 0xa6a7a7);
+  const plugM = new THREE.MeshPhysicalMaterial({ color: 0x222223, roughness: .5, metalness: .2, envMapIntensity: .7 });
   const softA = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 31);
     gr.addColorStop(0, '#fff'); gr.addColorStop(.45, '#aaa'); gr.addColorStop(1, '#000'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const ledOff = new THREE.MeshStandardMaterial({ color: 0x2a2a2b, roughness: .95, alphaMap: softA, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -35,7 +35,7 @@ export default H => {
     band(.245, .305, 1); band(.2, .225, .3); band(.755, .79, .95);   // main softbox (inside view), a weak fill, and the same box for the outside view
     const t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const glossM = new THREE.MeshPhysicalMaterial({ color: 0x050506, roughness: .05, metalness: .1, clearcoat: 1, clearcoatRoughness: .03, specularIntensity: 1, envMap: glossEnv, envMapIntensity: 1.6 });
-  const ledOn = new THREE.MeshPhysicalMaterial({ color: 0x3a3a3b, roughness: .3, clearcoat: .6 });   // status LED, off (lights green when active)
+  const ledOn = new THREE.MeshPhysicalMaterial({ color: 0x8b8c8e, roughness: .3, clearcoat: .6 });   // status LED, off (lights green when active)
 
   // rounded-rect outline points (4 corners x (nc+1)), CCW from the right side
   const rrPts = (w, h, r, nc = 8) => { r = Math.max(1e-6, Math.min(r, w / 2, h / 2)); const x = w / 2 - r, y = h / 2 - r, P = [];
@@ -83,36 +83,36 @@ export default H => {
   const ex = add(g, G(), 0, 0, ZO);
   add(ex, rslab(mm(69.6), mm(108.5), mm(1.5), mm(1.5), mm(.4), rubber), 0, 0, mm(.75));          // gasket, inset 0.5 mm
   const PF = mm(12.5);                                                                               // plate front face
-  add(ex, rslab(mm(70.6), mm(109.5), mm(11), mm(1.5), mm(1.0), powder), 0, 0, mm(1.5 + 5.5));      // flat escutcheon
+  add(ex, rslab(mm(70.6), mm(109.5), mm(11), mm(.7), mm(.5), powder), 0, 0, mm(1.5 + 5.5));      // flat escutcheon
 
   // Kwikset logo button (raised 1.0 mm, frosted white, in a 0.4 mm dark gap)
-  add(ex, rslab(mm(19.3), mm(10.5), mm(.2), mm(2.7), mm(.05), gapM), 0, mm(41.8), PF + mm(.02));
+  add(ex, rslab(mm(19.6), mm(10.3), mm(.2), mm(2.7), mm(.05), gapM), 0, mm(41.8), PF + mm(.02));
   const parts = { keys: [], led: [] };                                   // interactive hooks for the 3D Home demo (group.userData.parts)
-  const kb = add(ex, chamKey(mm(18.3), mm(9.5), mm(2.2), mm(.45), mm(1.0), mm(.45), mm(.1), splitMat(rimM, keyM, 'z', mm(.88), 1e-6, 0x707272)), 0, mm(41.8), PF);
+  const kb = add(ex, chamKey(mm(18.9), mm(9.6), mm(2.2), mm(.6), mm(.5), mm(.3), mm(.1), splitMat(rimM, keyM, 'z', mm(.88), 1e-6, 0xa6a7a7)), 0, mm(41.8), PF);
   parts.button = kb;
   add(ex, conform(printPlane(mm(16), mm(7), (x, P) => { x.fillStyle = '#121212'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.font = 'italic 900 35px "Vivint Sans", Helvetica, Arial, sans-serif'; x.save(); x.translate(...P(0, mm(.1))); x.scale(1.0, 1); x.fillText('Kwikset', 0, 0);
-    x.strokeStyle = '#121212'; x.lineWidth = 1.6; x.lineJoin = 'round'; x.strokeText('Kwikset', 0, 0); x.restore(); }),
-    (px, py) => kb.userData.zf(inset(px, py, mm(18.3), mm(9.5), mm(2.2)))), 0, mm(41.8), PF);
+    x.font = 'italic 900 29px "Vivint Sans", Helvetica, Arial, sans-serif'; x.save(); x.translate(...P(0, mm(.1))); x.scale(1.2, 1); x.fillText('Kwikset', 0, 0);
+    x.strokeStyle = '#121212'; x.lineWidth = .7; x.lineJoin = 'round'; x.strokeText('Kwikset', 0, 0); x.restore(); }),
+    (px, py) => kb.userData.zf(inset(px, py, mm(18.9), mm(9.6), mm(2.2)))), 0, mm(41.8), PF);
 
   // ten keys, 2 rows x 5, raised 1.5 mm with a 0.3 mm crown
-  const KW = mm(6.8), KH = mm(11.6), KR = mm(2.0);
+  const KW = mm(7.1), KH = mm(11.7), KR = mm(2.0);
   for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) {
-    const x = mm((c - 2) * 10.45), y = mm(r ? 11.9 : 27.2), digit = String((r * 5 + c + 1) % 10);
-    add(ex, rslab(KW + mm(1.0), KH + mm(1.0), mm(.2), KR + mm(.5), mm(.05), gapM), x, y, PF + mm(.02));
-    const k = add(ex, chamKey(KW, KH, KR, mm(.85), mm(.9), mm(.5), mm(.15), splitMat(rimM, keyM, 'z', mm(1.33), 1e-6, 0x707272)), x, y, PF);   // own material per key so each can light up
+    const x = mm((c - 2) * 10.55), y = mm(r ? 11.9 : 27.2), digit = String((r * 5 + c + 1) % 10);
+    add(ex, rslab(KW + mm(.7), KH + mm(.7), mm(.2), KR + mm(.5), mm(.05), gapM), x, y, PF + mm(.02));
+    const k = add(ex, chamKey(KW, KH, KR, mm(1.0), mm(.5), mm(.35), mm(.15), splitMat(rimM, keyM, 'z', mm(1.33), 1e-6, 0xa6a7a7)), x, y, PF);   // own material per key so each can light up
     k.name = 'key' + digit; parts.keys.push(k);
     add(ex, conform(printPlane(mm(6), mm(7), (cx, P) => { cx.fillStyle = '#141414'; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic';
-      cx.font = '700 66px ' + FONT; cx.fillText(digit, ...P(0, mm(-2.3))); }), (px, py) => k.userData.zf(inset(px, py, KW, KH, KR))), x, y, PF);
+      cx.font = "600 61px " + FONT; cx.fillText(digit, ...P(0, mm(-2.1))); }), (px, py) => k.userData.zf(inset(px, py, KW, KH, KR))), x, y, PF);
   }
 
   // deadbolt rose: concave foot fillet, bell shoulder, flat front disc, groove, SmartKey plug
   const rose = [[26.5, 12.3], [26.2, 12.5]];
   for (let i = 1; i <= 6; i++) { const a = i / 6 * Math.PI / 2; rose.push([26.2 - Math.sin(a), 13.5 - Math.cos(a)]); }
   // bell: convex quarter ellipse (steep at the foot, flattening toward the disc), then a 1.5 mm round into the flat front disc
-  const bell = t => [17.9 + 7.3 * Math.cos(t), 13.5 + 16.75 * Math.sin(t)];
+  const bell = t => [17.9 + 7.3 * Math.cos(t), 13.5 + 17.75 * Math.sin(t)];
   for (let i = 1; i <= 24; i++) rose.push(bell(i / 24 * Math.PI / 2));
-  for (let i = 1; i <= 6; i++) { const q = i / 6 * Math.PI / 2; rose.push([16.4 + 1.5 * Math.cos(q), 30.25 + 1.5 * Math.sin(q)]); }
+  for (let i = 1; i <= 6; i++) { const q = i / 6 * Math.PI / 2; rose.push([17.4 + .5 * Math.cos(q), 31.25 + .5 * Math.sin(q)]); }
   rose.push([14, 31.75], [9.7, 31.75], [9.62, 31.55], [9.55, 30.9], [9.0, 30.6], [0, 30.6]);
   add(ex, lathe(rose, powderL), 0, ROSE_Y, 0);
   add(ex, lathe([[9.0, 30.4], [9.0, 31.45], [8.7, 31.75], [0, 31.75]], plugM, 96), 0, ROSE_Y, 0);
@@ -126,13 +126,13 @@ export default H => {
   // SmartKey keyway printed into the plug face
   const kw = add(ex, printPlane(mm(16), mm(16), (x, P) => { x.fillStyle = '#000'; x.strokeStyle = '#000'; x.lineWidth = 3;
     const R = (cx, cy, w, h, r) => { const [px, py] = P(mm(cx), mm(cy)); x.beginPath(); x.roundRect(px - w * 5, py - h * 5, w * 10, h * 10, r * 10); };
-    R(0, -2.8, 1.3, 11.6, .3); x.fill();                                   // vertical slot
+    R(0, -3.3, 1.5, 10.8, .3); x.fill();                                   // vertical slot
     R(0, 4.2, 2.4, 2.4, .25); x.stroke();                                // little square at the top
-    { const [px, py] = P(0, mm(-2.6)); x.beginPath(); x.arc(px, py, 27, 0, Math.PI * 2); x.fill(); }   // round hole
+    { const [px, py] = P(0, mm(-2.6)); x.beginPath(); x.arc(px, py, 34, 0, Math.PI * 2); x.fill(); }   // round hole
     R(.9, -6.6, 1.5, 1.4, .2); x.fill();                                // jog at the bottom of the slot
     R(-4.5, -3.0, .9, 2.4, .45); x.fill();                               // SmartKey re-key tool hole
-    { const [px, py] = P(0, mm(-2.6)); x.fillStyle = '#3c3c3c'; x.beginPath();   // the pin: a grey crescent on the right inside the solid black hole
-      x.arc(px, py, 26, -Math.PI / 3, Math.PI / 3); x.arc(px + 4, py, 18, Math.PI / 3, -Math.PI / 3, true); x.closePath(); x.fill(); }
+    { const [px, py] = P(0, mm(-2.6)); x.fillStyle = '#6a6a6a'; x.beginPath();   // the pin: a grey crescent on the right inside the solid black hole
+      x.arc(px, py, 33, -Math.PI / 3, Math.PI / 3); x.arc(px + 5, py, 22, Math.PI / 3, -Math.PI / 3, true); x.closePath(); x.fill(); }
     x.strokeStyle = '#2a2a2a'; x.lineWidth = 1; R(0, 1.6, 1.3, 2.8, .2); x.stroke(); R(0, -7.6, 1.3, 1.6, .2); x.stroke();
     x.strokeStyle = '#5a5a5a'; x.lineWidth = 2.2; R(0, 4.2, 2.4, 2.4, .25); x.stroke(); }),
     0, ROSE_Y, mm(31.78));
@@ -142,12 +142,12 @@ export default H => {
   // built facing +z with the turn rose at the origin, then turned 180 deg about y onto the interior door face
   const inn = add(g, G(), 0, ROSE_Y, ZI); inn.rotation.y = Math.PI;
   const CY = mm(42.5);                                                                                 // housing centre, 42.5 mm above the rose
-  add(inn, rslab(mm(69), mm(147), mm(21.7), mm(2.5), mm(.9), powder), 0, CY, mm(10.85));            // housing (its side rails show beside the cover)
+  add(inn, rslab(mm(69), mm(147), mm(21.7), mm(1.0), mm(.9), powder), 0, CY, mm(10.85));            // housing (its side rails show beside the cover)
   add(inn, rslab(mm(67.6), mm(145.6), mm(1.2), mm(2), mm(.3), rubber), 0, CY, mm(.4));              // dark back edge on the door
   // gloss battery cover, top part between the rails
   const covTop = mm(115.5), covBot = mm(39.6);
   // piano-gloss cover, cylindrically convex across its width (1.2 mm crown) so it always carries a reflection band
-  const CW = mm(58.2), CH = covTop - covBot, CZ = mm(20.5), HZ = mm(2.3), ER = mm(.8), CR = mm(1.2);
+  const CW = mm(57), CH = covTop - covBot, CZ = mm(20.5), HZ = mm(2.3), ER = mm(.8), CR = mm(1.2);
   const crownX = x => CR * (1 - Math.min(1, (2 * x / CW) ** 2));
   { // cross-section across the width (flat back, eased side edges, cylindrical crown), extruded along the height with soft ends:
     // a single smooth surface along y, so the reflection band has no triangulation creases
@@ -161,18 +161,19 @@ export default H => {
     geo.rotateX(Math.PI / 2); geo.translate(0, CH / 2 - b, 0); geo.computeVertexNormals();
     const cov = new THREE.Mesh(geo, glossM); cov.castShadow = cov.receiveShadow = true; add(inn, cov, 0, (covTop + covBot) / 2, CZ); }
   { const logo = printPlane(mm(30), mm(7), (x, P) => { x.fillStyle = '#f4f4f4'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.font = 'italic 800 64px "Vivint Sans", Helvetica, Arial, sans-serif'; x.save(); x.translate(...P(0, 0)); x.scale(1.05, 1); x.fillText('Kwikset', 0, 0); x.restore(); });
+      x.font = 'italic 900 66px "Vivint Sans", Helvetica, Arial, sans-serif'; x.save(); x.translate(...P(0, 0)); x.scale(1.05, 1); x.fillText('Kwikset', 0, 0); x.restore(); });
     logo.material.emissive = new THREE.Color(0xffffff); logo.material.emissiveIntensity = .35;   // printed white reads even on the dark door at night
     add(inn, conform(logo, px => crownX(px)), 0, mm(46.0), CZ + HZ); }
-  for (const sx of [-1, 1]) add(inn, rslab(mm(5.0), mm(145.5), mm(.9), mm(.6), mm(.44), glossM), sx * mm(31.6), CY, mm(21.6));   // side rails with bright eased edges
-  { const hl = new THREE.MeshStandardMaterial({ color: 0x3a3a3c, emissive: 0x6a6a6e, roughness: .3 });   // thin bright highlight lines on the rail edges
+  for (const sx of [-1, 1]) add(inn, rslab(mm(5.0), mm(145.5), mm(.9), mm(.6), mm(.44), powder), sx * mm(31.6), CY, mm(21.6));   // side rails with bright eased edges
+  { const hl = new THREE.MeshStandardMaterial({ color: 0x3a3a3c, emissive: 0x161617, roughness: .4 });   // thin bright highlight lines on the rail edges
     for (const sx of [-1, 1]) for (const ex of [-2.25, 2.25]) add(inn, rbox(mm(.3), mm(144.5), mm(.3), mm(.12), hl), sx * mm(31.6) + mm(ex), CY, mm(21.98)); }
   // matte lower panel (a touch prouder than the cover), hairline seam under the cover
-  const panTop = mm(39.2), panBot = mm(-27.0), PZ = mm(24.2);
-  add(inn, rslab(mm(57.8), panTop - panBot, mm(3.4), mm(1.2), mm(.9), powder), 0, (panTop + panBot) / 2, PZ - mm(1.7));
+  const panTop = mm(39.2), panBot = mm(-30.7), PZ = mm(24.2);
+  add(inn, rslab(mm(60.6), panTop - panBot, mm(3.4), mm(1.2), mm(.9), powder), 0, (panTop + panBot) / 2, PZ - mm(1.7));
   // status LED (lit green, as in the 2025 render)
-  parts.interiorLed = add(inn, rslab(mm(8), mm(2.6), mm(.6), mm(1.3), mm(.2), ledOn), 0, mm(25.0), PZ - mm(.12));
-  add(inn, rslab(mm(8.8), mm(3.4), mm(.2), mm(1.7), mm(.05), gapM), 0, mm(25.0), PZ + mm(.02));
+  const oval = (w, h, d, m) => { const e = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, d, 48), m); e.geometry.rotateX(Math.PI / 2); e.geometry.scale(w, h, 1); return e; };   // a small pale oval lens in a dark rim
+  parts.interiorLed = add(inn, oval(mm(7.8), mm(2.7), mm(.6), ledOn), 0, mm(25.0), PZ - mm(.12));
+  add(inn, oval(mm(8.8), mm(3.5), mm(.2), plugM), 0, mm(25.0), PZ + mm(.02));
   // thumb-turn rose: raised ring with a groove
   add(inn, lathe([[11.2, 23.9], [11.0, 24.6], [10.8, 25.1], [10.3, 25.45], [9.0, 25.5], [8.7, 25.45], [8.6, 25.0], [8.2, 24.95], [8.1, 25.3], [7.8, 25.5], [0, 25.5]], powderL), 0, 0, 0);
   // thumb-turn: 10 mm wide, 41 mm long, its face sloping out toward the bottom (9 mm proud at the top, 13 mm at the bottom)

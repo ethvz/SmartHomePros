@@ -732,7 +732,7 @@ const __PK = await (async()=>{ try{ const got = [0,0,0], tot = [12.2e6, 3.6e6, 0
     for(const k in idx){ const [o2,l,t] = idx[k]; m[k] = URL.createObjectURL(new Blob([new Uint8Array(buf,base+o2,l)],{type:t})); } return m; };
   /* two bundles: pack.jpg (products, furniture, textures, sky) and house.jpg (the house model, its plan and its baked light) */
   /* ...and ktx.jpg: compressed copies of pack.jpg's textures (k/...; optional: without it the plain pictures are used) */
-  const [a, b, c] = await Promise.all([one('pack.jpg?v=27', 0), one('house.jpg?v=11', 1), one('ktx.jpg?v=1', 2).catch(() => ({}))]); return Object.assign(a, b, c); }catch(e){ window.__ld&&__ld.fail(); return {}; } })();   /* no pack: the loader shows the failure + Try again and never reveals the bare scene */
+  const [a, b, c] = await Promise.all([one('pack.jpg?v=27', 0), one('house.jpg?v=14', 1), one('ktx.jpg?v=1', 2).catch(() => ({}))]); return Object.assign(a, b, c); }catch(e){ window.__ld&&__ld.fail(); return {}; } })();   /* no pack: the loader shows the failure + Try again and never reveals the bare scene */
 if(window.__ld && __ld.failed === 2) await new Promise(()=>{});   /* ...and nothing else is built or rendered behind it (Try again reloads) */
 const PK = p => __PK[p] || p;
 /* Smart Hub Pro 2 mesh (quantised, from CAD): header json + int16 positions, int8 normals, indices */
@@ -823,10 +823,20 @@ const SS = (k, v) => { try{ if(v === undefined) return sessionStorage.getItem(k)
 /* (crash report #17) iOS closed the app with the house on screen (out of memory): this device opens the lighter house for a month.
    'fpTourOpen' is set only while the house is on screen and cleared when it is paused, hidden or left. */
 const LS = (k, v) => { try{ if(v === undefined) return localStorage.getItem(k); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){ return null; } };
-if(+LS('fpTourOpen') > 0){ LS('fpTourLite', String(Date.now())); LS('fpTourOpen', null); }
-{ const mark = () => LS('fpTourOpen', !document.hidden && !window.__paused ? String(Date.now()) : null);
-  mark(); document.addEventListener('visibilitychange', mark); addEventListener('pagehide', () => LS('fpTourOpen', null));
-  addEventListener('message', e => { const d = e.data; if(d && (d.fpTourCtl === 'pause' || d.fpTourCtl === 'resume')) LS('fpTourOpen', d.fpTourCtl === 'resume' && !document.hidden ? String(Date.now()) : null); }); }
+/* Each open home keeps its own mark and holds a browser lock of the same name for as long as its page lives, so a second tab or window (or the
+   Design Hub's side by side) is not taken for a crash (Ethan 2026-12-29: the cameras lost their gloss). A mark whose lock is gone = that page died. */
+{ const K = 'fpTourOpen', ID = Date.now().toString(36) + Math.random().toString(36).slice(2, 8), LK = navigator.locks;
+  const read = () => { const v = LS(K); if(!v) return {}; try { const m = JSON.parse(v); return m && typeof m === 'object' ? m : +m > 0 ? { old: +m } : {}; } catch(e){ return {}; } };
+  const put = m => LS(K, Object.keys(m).length ? JSON.stringify(m) : null);
+  const was = Object.keys(read());
+  if(was.length){ let live = [];
+    try { if(LK) live = await Promise.race([LK.query().then(q => q.held.map(l => l.name)), new Promise(r => setTimeout(() => r([]), 1500))]); } catch(e){}
+    const dead = was.filter(id => !live.includes(K + ':' + id));
+    if(dead.length){ LS('fpTourLite', String(Date.now())); const m = read(); dead.forEach(id => delete m[id]); put(m); } }
+  try { if(LK) LK.request(K + ':' + ID, () => new Promise(() => {})).catch(() => {}); } catch(e){}
+  const set = on => { const m = read(); if(on) m[ID] = Date.now(); else delete m[ID]; put(m); }, mark = () => set(!document.hidden && !window.__paused);
+  mark(); document.addEventListener('visibilitychange', mark); addEventListener('pagehide', () => set(false));
+  addEventListener('message', e => { const d = e.data; if(d && (d.fpTourCtl === 'pause' || d.fpTourCtl === 'resume')) set(d.fpTourCtl === 'resume' && !document.hidden); }); }
 const LITE = SS('tourLite') === '1' || Date.now() - (+LS('fpTourLite') || 0) < 30*864e5, TOUCH = navigator.maxTouchPoints > 1;
 /* After 3 losses this session, stop reloading (an endless reload loop was seen on iPad) and offer one manual retry instead. */
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if(window.__freed) return;   /* (given up on purpose as Fast Pitch leaves: not a loss) */
@@ -1101,20 +1111,23 @@ TXC.subway = canvasTex(256, 256, (g,w,h) => { g.fillStyle = '#cfcfcb'; g.fillRec
     gr.addColorStop(0,'#fbfbf9'); gr.addColorStop(.5,'#f3f3f1'); gr.addColorStop(1,'#e9e9e6'); g.fillStyle = gr; g.fillRect(x+2,y+2,bw-4,rh-4); } }, [.6,.3]);
 TXC.lapW = canvasTex(256,512, lapDraw(['#f3f2ee','#e9e7e2'],'#a19d96'), [1.4,1.08]);
 TXC.grassD = canvasTex(512,512, speckle('#e6e6e6', 30000, .14, 90, .05), [3,3]);
-const GLOSS = [], GK = {int:{value:1.6}, ext:{value:1.6}, gnd:{value:1.6}};
+const GLOSS = [], GK = {int:{value:.6}, ext:{value:.6}, gnd:{value:.6}};
+const gbox = () => ({min:{value:new THREE.Vector3()}, max:{value:new THREE.Vector3()}, pos:{value:new THREE.Vector3()}, on:{value:0}}), GBOX = gbox(), GBOX0 = gbox();
 /* ---- mid-century finishes (all drawn here, tileable, near-neutral so the bake's light does the rest) ---- */
 TXC.wallS = canvasTex(512,512, speckle('#f8f7f4', 5000, .018, 16, .006), [2.2,2.2]);   // smooth painted drywall: barely any texture
 /* warm oak, 8 in (203 mm) planks: 5 across a 1.016 m tile, boards ~1.2-2 m long with staggered ends, soft grain, fine seams */
-TXC.oak = canvasTex(1024, 2048, (g,w,h) => { const N = 5, pw = w/N, tones = ['#c79a63','#cfa46d','#bf9059','#d2a872','#c4955e','#cba069','#b98a55'];
-  for(let i=0;i<N;i++){ let y = -rnd()*h*.4; const x = i*pw;
-    while(y < h){ const L = h*(.34 + rnd()*.3), c = tones[Math.floor(rnd()*tones.length)];
-      for(const yy of [y, y - h]){ g.fillStyle = c; g.fillRect(x, yy, pw, L);
-        const gr = g.createLinearGradient(x,0,x+pw,0); gr.addColorStop(0,'rgba(60,35,10,.10)'); gr.addColorStop(.12,'rgba(255,240,210,.05)'); gr.addColorStop(.88,'rgba(255,240,210,.03)'); gr.addColorStop(1,'rgba(60,35,10,.12)'); g.fillStyle = gr; g.fillRect(x, yy, pw, L);
-        g.fillStyle = 'rgba(58,36,16,.55)'; g.fillRect(x, yy, pw, 2); }
-      y += L; }
-    g.fillStyle = 'rgba(58,36,16,.6)'; g.fillRect(x, 0, 1.6, h); }
-  for(let i=0;i<5200;i++){ const x = rnd()*w, y = rnd()*h, L = 30 + rnd()*220; g.fillStyle = rnd()<.6 ? `rgba(70,42,18,${.02+rnd()*.05})` : `rgba(255,236,200,${.02+rnd()*.04})`; g.fillRect(x, y, .8 + rnd()*1.2, L); }
-  for(let i=0;i<26;i++){ const x = rnd()*w, y = rnd()*h, r = 5 + rnd()*9, gr = g.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,'rgba(70,40,15,.28)'); gr.addColorStop(1,'rgba(70,40,15,0)'); g.fillStyle = gr; g.fillRect(x-r,y-r*2,2*r,4*r); }
+TXC.oak = canvasTex(1024, 2048, (g,w,h) => { const N = 5, pw = w/N, tones = ['#b0926e','#b69874','#a98a66','#b99c79','#ad8e6a','#b39571','#a58663','#bca07e'];
+  /* one board: its own tone, long wavy grain that gathers into cathedral arches down the middle, open pores, a few small knots */
+  const board = (x, y, L) => { g.save(); g.beginPath(); g.rect(x, y, pw, L); g.clip(); g.fillStyle = tones[Math.floor(rnd()*tones.length)]; g.fillRect(x, y, pw, L);
+    for(let i=0;i<9;i++){ const bx = x + rnd()*pw, bw = 14 + rnd()*50, gr = g.createLinearGradient(bx - bw, 0, bx + bw, 0), d = rnd()<.55 ? '74,46,22' : '246,226,190', a = .05 + rnd()*.09; gr.addColorStop(0,`rgba(${d},0)`); gr.addColorStop(.5,`rgba(${d},${a})`); gr.addColorStop(1,`rgba(${d},0)`); g.fillStyle = gr; g.fillRect(bx - bw, y, 2*bw, L); }
+    const cx = x + pw*(.3 + rnd()*.4), arch = rnd()<.6, ph = rnd()*6, wob = 2 + rnd()*5, top = y + rnd()*L*.4;
+    for(let i=0;i<46;i++){ const u = (i/45 - .5)*1.15, x0 = cx + u*pw, a = .05 + rnd()*.13; g.strokeStyle = `rgba(82,50,24,${a})`; g.lineWidth = .7 + rnd()*1.5; g.beginPath();
+      for(let k=0;k<=24;k++){ const v = k/24, yy = y + v*L, pull = arch ? Math.sin(Math.min(1, Math.max(0, (yy - top)/(L*.55)))*Math.PI)*.42*(1 - Math.abs(u)*1.5) : 0, xx = x0 - (x0 - cx)*Math.max(0, pull) + Math.sin(v*7 + ph + u*2)*wob; k ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } g.stroke(); }
+    if(arch) for(let i=0;i<9;i++){ const r = 5 + i*pw*.042, y0 = top + L*.2 - i*(24 + rnd()*10); g.strokeStyle = `rgba(82,50,24,${.1 + rnd()*.1})`; g.lineWidth = 1 + rnd()*1.2; g.beginPath(); g.moveTo(cx - r, y0 + 260); g.bezierCurveTo(cx - r*.9, y0 + 60, cx - r*.35, y0, cx, y0); g.bezierCurveTo(cx + r*.35, y0, cx + r*.9, y0 + 60, cx + r, y0 + 260); g.stroke(); }
+    for(let i=0;i<L*.55;i++){ g.fillStyle = `rgba(60,36,16,${.06 + rnd()*.16})`; g.fillRect(x + rnd()*pw, y + rnd()*L, .8 + rnd()*.6, 5 + rnd()*22); }
+    if(rnd()<.3){ const kx = x + pw*(.2 + rnd()*.6), ky = y + L*(.2 + rnd()*.6), r = 5 + rnd()*7, gr = g.createRadialGradient(kx, ky, 0, kx, ky, r*1.8); gr.addColorStop(0,'rgba(52,28,10,.75)'); gr.addColorStop(.4,'rgba(74,44,20,.4)'); gr.addColorStop(1,'rgba(74,44,20,0)'); g.fillStyle = gr; g.fillRect(kx - 2*r, ky - 2*r, 4*r, 4*r); }
+    g.fillStyle = 'rgba(255,240,214,.22)'; g.fillRect(x + 1.6, y, 1.4, L); g.fillRect(x, y + 2, pw, 1.4); g.fillStyle = 'rgba(38,22,10,.72)'; g.fillRect(x, y, 1.6, L); g.fillRect(x + pw - .8, y, .8, L); g.fillRect(x, y, pw, 2); g.restore(); };   // eased edge: a bright line beside the dark joint
+  for(let i=0;i<N;i++){ const cut = [0, .36 + rnd()*.12, .72 + rnd()*.1].map(v => v*h), off = rnd()*h; for(let k=0;k<3;k++){ const y = (cut[k] + off) % h, L = (k < 2 ? cut[k+1] : h) - cut[k]; const st = seed; board(i*pw, y, L); if(y + L > h){ seed = st; board(i*pw, y - h, L); } } }
 }, [1.016, 4.2]);
 /* olive diamond backsplash: glossy rhombus tiles, 10 x 17 cm, pale grout */
 TXC.diamond = canvasTex(256, 436, (g,w,h) => { g.fillStyle = '#d9d8c8'; g.fillRect(0,0,w,h);
@@ -1145,7 +1158,8 @@ TXC.checker = canvasTex(512, 512, (g,w,h) => { g.fillStyle = '#f3efe6'; g.fillRe
    lie packed together in a dark burgundy-violet matrix, so the "veins" are the bands between pieces: wide in places, hairline in
    others, with rusty-gold staining along some edges, soft grey-lilac clouding inside the pieces and a few fine cracks through them.
    Tileable (everything is drawn wrapped), 1.8 m per repeat. */
-TXC.viola = canvasTex(512, 512, (g,w,h) => {
+let VIOLA_E = null;
+TXC.viola = canvasTex(512, 512, (g,w,h) => { VIOLA_E = new Uint8Array(w*h);
   /* cells = the white pieces; the dark matrix runs along the cell borders with a width that swells and pinches, so the slab is
      about three-quarters cream with bold bands, like the real stone. Everything is periodic, so it tiles. */
   const N = 30, S = []; for(let t = 0; t < 4000 && S.length < N; t++){ const x = rnd()*w, y = rnd()*h; let ok = true;
@@ -1160,18 +1174,39 @@ TXC.viola = canvasTex(512, 512, (g,w,h) => {
     const e = d2 - d1;                                                                              // 0 on a border
     const n1 = .5 + .5*Math.sin(sx(2)*x + sx(3)*y + P[6]), n2 = .5 + .5*Math.sin(sx(5)*x - sx(4)*y + P[7]), n3 = .5 + .5*Math.sin(sx(9)*x + sx(8)*y + P[1]);
     const bw = 1.2 + 15*Math.pow(n1*.6 + n2*.4, 2.3) + 3*n3;                                        // the band's half width here
-    const band = 1 - Math.min(1, Math.max(0, (e - bw*.55)/(bw*.45 + .8)));                           // 1 in the matrix, 0 in the piece
+    VIOLA_E[(h - 1 - y)*w + x] = Math.round(255*Math.min(1, Math.max(0, .5 + (e - bw*.78 - .8)/48)));        // how far past the band's edge this spot is (.5 = on it); veined() draws the edge from it
     const halo = Math.max(0, 1 - Math.abs(e - bw*1.15)/(bw*.5 + 3))*.34;                             // rusty-gold stain at the edge
     const cl = .5 + .5*Math.sin(sx(4)*x + sx(2)*y + c1.a), tone = 232 + c1.t*14;                     // per-piece tone + clouding
     let r = tone + 6 - cl*10, gg = tone - cl*13, bb = tone - 6 - cl*6;
     r = mix(r, 198, halo); gg = mix(gg, 160, halo); bb = mix(bb, 138, halo);
-    const mv = .5 + .5*Math.sin(sx(6)*x + sx(7)*y + P[3]), mr = mix(64, 104, mv*n3), mg = mix(24, 44, mv*n2), mb = mix(46, 66, mv);   // the matrix: burgundy to violet
-    const i = (y*w + x)*4; D[i] = mix(r, mr, band); D[i+1] = mix(gg, mg, band); D[i+2] = mix(bb, mb, band); D[i+3] = 255; }
+    const i = (y*w + x)*4; D[i] = r; D[i+1] = gg; D[i+2] = bb; D[i+3] = 255; }
   g.putImageData(img, 0, 0);
   for(let i = 0; i < 46; i++){ g.strokeStyle = `rgba(${rnd()<.55?'92,52,76':'140,130,136'},${.14+rnd()*.26})`; g.lineWidth = .4 + rnd()*.8; let x = rnd()*w, y = rnd()*h; g.beginPath(); g.moveTo(x, y);
     for(let k = 0; k < 5 + rnd()*7; k++){ x += (rnd() - .3)*34; y += (rnd() - .5)*30; g.lineTo(x, y); } g.stroke(); }                                // hairline cracks through the pieces
   for(let i = 0; i < 5000; i++){ g.fillStyle = rnd()<.5 ? `rgba(255,252,246,${rnd()*.06})` : `rgba(60,30,44,${rnd()*.04})`; g.fillRect(rnd()*w, rnd()*h, 1+rnd()*1.5, 1+rnd()*1.5); }
 }, [1.8, 1.8]);
+/* the slab's picture carries the pieces in its colour and the distance to the nearest band in its alpha, so the bands are drawn by the
+   screen, sharp from any distance (a 512 px picture alone went jagged beside the phone): same memory as the plain picture. */
+{ const o = TXC.viola, c = o.image, w = c.width, h = c.height, px = c.getContext('2d').getImageData(0, 0, w, h).data, D = new Uint8Array(w*h*4);
+  for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const a = (y*w + x)*4, b = ((h - 1 - y)*w + x)*4; D[b] = px[a]; D[b+1] = px[a+1]; D[b+2] = px[a+2]; D[b+3] = VIOLA_E[b/4]; }
+  const t = new THREE.DataTexture(D, w, h); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.copy(o.repeat); t.anisotropy = o.anisotropy; t.colorSpace = THREE.SRGBColorSpace;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; o.dispose(); c.width = c.height = 1; VIOLA_E = null; TXC.viola = t; }
+function veined(m){ const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
+  m.onBeforeCompile = function(sh, rr){ prev.call(this, sh, rr);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+float vH(vec2 p){ vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y)*q.z); }
+float vN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(vH(i), vH(i + vec2(1., 0.)), f.x), mix(vH(i + vec2(0., 1.)), vH(i + vec2(1., 1.)), f.x), f.y) - .5; }`)
+      .replace('#include <map_fragment>', `{ vec4 tx = texture2D(map, vMapUv); vec2 cm = vMapUv*180.; float px = max(length(dFdx(cm)), length(dFdy(cm)));   // cm on the slab, and how many of them one screen dot covers
+ float k1 = 1. - smoothstep(.2, .7, px), k2 = 1. - smoothstep(.05, .2, px), k3 = 1. - smoothstep(.015, .06, px);   // fine grain only where the screen can show it (no shimmer from afar)
+ float n0 = vN(cm*.55), n1 = vN(cm*1.7)*k1, n2 = vN(cm*5.3 + 7.)*k2, n3 = vN(cm*17. + 3.)*k3;
+ float e = (tx.a - .5)*48. + n1*2.4 + n2*.6 + n3*.2;                    // the edge wanders a little, like broken stone
+ float s = max(.6, px*3.2), band = 1. - smoothstep(-s, s, e);
+ vec3 mat = mix(vec3(.026, .009, .019), vec3(.115, .030, .054), clamp(.42 + n0*1.1 + n1*.8 + n2*.5 + n3*.2, 0., 1.));      // burgundy to violet, mottled
+ mat = mix(mat, vec3(.24, .15, .16), smoothstep(.3, .52, n1*.7 + n2*.6 + n3*.3)*.4);                          // small pale chips caught in it
+ vec3 pc = tx.rgb*(1. + n1*.035 + n2*.03 + n3*.03);
+ pc = mix(pc, pc*vec3(.80, .66, .60), (1. - smoothstep(0., 5., e))*.6*(.5 + n0));                              // stain along the edge
+ diffuseColor.rgb *= mix(pc, mat, band); }`); };
+  m.customProgramCacheKey = function(){ return key.call(this) + '|vein'; }; return m; }
 /* wall art: five mid-century prints (left-right symmetric), placed on their frames from the plan's rectangles */
 const ART_P = {bg:'#efe6d2', t:'#c8643b', m:'#d9a441', o:'#5f6b3a', k:'#2f5d62', b:'#2b2a28', s:'#e3d3b4'};
 /* prints (mid-century abstracts in plum, olive, ochre, clay and teal) and framed photographs, all drawn here. Each is left-right
@@ -1219,22 +1254,22 @@ const ART_T = (RJ.art || []).map((a, i) => { const W = 512, H = Math.max(128, Ma
   t.repeat.set(1/a.w, -1/a.h); t.offset.set(-a.u0/a.w, (1 - a.v0)/a.h); t.userData.art = a; return t; });
 /* name -> look (c colour, map albedo texture, g = gloss(rough, base, edge) for floors, counters and fronts that should sheen) */
 const RM = {
-  paint:{c:0xf3eee3, map:TXC.wallS}, p_plum:{c:0x6f4a5e, map:TXC.wallS}, p_olive:{c:0x7c8250, map:TXC.wallS}, p_taupe:{c:0xcfc2b0, map:TXC.wallS}, p_clay:{c:0xc68a66, map:TXC.wallS}, p_sage:{c:0xbcc6ad, map:TXC.wallS}, gpaint:{c:0x1d1e20, g:[.4,.02,.2], lm:2.4}, gceil:{c:0xe6e5e1, map:TXC.wallS, lm:1.5},
+  paint:{c:0xefece6, map:TXC.wallS}, p_plum:{c:0x6f4a5e, map:TXC.wallS}, p_olive:{c:0x7c8250, map:TXC.wallS}, p_taupe:{c:0xcfc2b0, map:TXC.wallS}, p_clay:{c:0xc68a66, map:TXC.wallS}, p_sage:{c:0xbcc6ad, map:TXC.wallS}, gpaint:{c:0x34373b, g:[.4,.02,.2], lm:4.5}, gceil:{c:0xe6e5e1, map:TXC.wallS, lm:2.6},
   bsplash:{c:0xffffff, map:TXC.diamond, g:[.1,.06,.65]}, epoxy:{c:0xffffff, map:TXC.epoxy, g:[.08,.08,.75], lm:2.6}, gcab:{c:0x2b2d31, g:[.3,.05,.45], lm:3}, gslat:{c:0xa9adb0, lm:2.4}, toolred:{c:0xb3201a, g:[.25,.05,.5], lm:2.6}, rubber:{c:0x17181a, lm:2.6}, bikeA:{c:0xd9621c, g:[.2,.06,.6], lm:2.8}, bikeB:{c:0x1f7f8c, g:[.2,.06,.6], lm:2.8},
-  walnut:{c:0x7a5034, map:TX.floor, g:[.42,.02,.25]}, felt:{c:0x1d1d1f}, leaf:{c:0x2e6a36, g:[.35,.03,.28], ds:true}, pot:{c:0xe8e4db, g:[.22,.04,.4]}, led:{c:0xffd09a, emit:2.4}, ceil:{c:0xf8f7f4, map:TXC.wallS},
+  walnut:{c:0x7a5034, map:TX.floor, g:[.42,.02,.25]}, felt:{c:0x1d1d1f}, leaf:{c:0x264a2b, g:[.35,.03,.28], ds:true}, stem:{c:0x587f42}, pot:{c:0xe8e4db, g:[.22,.04,.4]}, led:{c:0xffd09a, emit:2.4}, ceil:{c:0xf8f7f4, map:TXC.wallS},
   siding:{c:0xd4d4cf, map:TXC.lapW}, batten:{c:0xffffff, map:TXC.batten}, trim:{c:0xf6f5f1}, soffit:{c:0xf2f1ed},
   black:{c:0x1d1e20, g:[.3,.03,.35]}, extdoor:{c:0x1d1e20, g:[.3,.03,.35]}, door:{c:0xf4f3ef, g:[.5,.02,.2]},
-  wood:{c:0xffffff, map:TXC.oak, g:[.3,.035,.5]}, oak:{c:0xf2e2c6, map:TXC.oak, g:[.45,.02,.3]},
+  wood:{c:0xc4bab0, map:TXC.oak, g:[.2,.05,.7]}, oak:{c:0xf2e2c6, map:TXC.oak, g:[.45,.02,.3]},
   tile:{c:0xffffff, map:TXR.tile, g:[.18,.04,.5]}, tilew:{c:0xffffff, map:TXC.subway, g:[.12,.05,.6]},
   conc:{c:0xc3c1bc, map:TXC.concD}, drive:{c:0xd2d0ca, map:TXC.concD}, stone:{c:0xffffff, map:TXC.stone}, asphalt:{c:0x46484b, map:TXC.concD},
   grass:{c:0x8fa06a, map:TX.grass}, mulch:{c:0x4a3427, map:TXC.concD}, roof:{c:0x8c9299, map:TX.roof},
-  cab:{c:0x6c7540, g:[.4,.015,.16]}, cab2:{c:0x9a6b45, map:TXC.oak, g:[.35,.03,.35]}, quartz:{c:0xffffff, map:TXC.viola, g:[.08,.06,.7]}, checker:{c:0xffffff, map:TXC.checker, g:[.14,.05,.6]},
+  cab:{c:0x6c7540, g:[.4,.015,.16]}, cab2:{c:0x9a6b45, map:TXC.oak, g:[.35,.03,.35]}, quartz:{c:0xffffff, map:TXC.viola, g:[.08,.06,.7], vein:true}, checker:{c:0xe9e4de, map:TXC.checker, g:[.1,.05,.75]},
   steel:{c:0xc4c7c9, g:[.16,.3,.85]}, copper:{c:0xb87a4a, g:[.3,.2,.6]}, pvc:{c:0xeeeeea}, porcelain:{c:0xf8f8f6, g:[.06,.06,.7]},
-  linen:{c:0xf4f2ed}, drape:{c:0xdcd2c2}, fabric:{c:0x96918a}, rug:{c:0xd4cbbb, map:TXC.concD}, tv:{c:0x0b0b0c, g:[.04,.1,.85]}, garage:{c:0x9a9c9e},
+  linen:{c:0xcbc8c1}, drape:{c:0xdcd2c2}, fabric:{c:0x96918a}, rug:{c:0xd4cbbb, map:TXC.concD}, tv:{c:0x0b0b0c, g:[.04,.1,.85]}, garage:{c:0x9a9c9e},
   shade:{c:0xfff3df, emit:1.25}, emit:{c:0xfffaf0, emit:1.6}, glass:{glass:true}, mirror:{c:0x6d7478, g:[.02,.75,1]},
 };
 ART_T.forEach((t, i) => { RM['art' + i] = {c:0xffffff, map:t}; });
-const LMT = {}, GRADE = {int:1.15, ext:1.6, gnd:2.2};
+const LMT = {}, GRADE = {int:.7, ext:1.6, gnd:2.2};
 for(const a of ['int','ext','gnd']){ const t = __PK['bake/'+a+'.webp'] ? texLoader.load(PK('bake/'+a+'.webp')) : null; if(t){ t.channel = 1; t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; } LMT[a] = {t, k:2}; }
 await Promise.all(['int','ext','gnd'].map(a => __PK['bake/'+a+'.json'] ? fetch(PK('bake/'+a+'.json')).then(r=>r.json()).then(j=>{ LMT[a].k = j.k; }).catch(()=>{}) : 0));
 const RANCH = {root:null, groups:{}, mats:new Map()};
@@ -1243,7 +1278,7 @@ function rmat(name, atlas){ const key = name + '@' + atlas; if(RANCH.mats.has(ke
   if(d.glass){ m = phys(0xa8b6be, {r:.03, x:{transparent:true, opacity:.16, depthWrite:false, side:THREE.DoubleSide}}); reflect(m, 2.4); glassFresnel(m, .45); ENV.glass.push(m); }
   else if(d.emit){ m = new THREE.MeshBasicMaterial({color:d.c}); m.color.multiplyScalar(d.emit); m.toneMapped = true; }
   else if(!atlas || !LMT[atlas].t) m = new THREE.MeshLambertMaterial({color:d.c, map:d.map||null});
-  else { m = new THREE.MeshBasicMaterial({color:d.c, map:d.map||null, lightMap:LMT[atlas].t, lightMapIntensity:LMT[atlas].k*Math.PI*GRADE[atlas]*(d.lm||1)}); if(d.g) gloss(m, ...d.g, atlas); }
+  else { m = new THREE.MeshBasicMaterial({color:d.c, map:d.map||null, lightMap:LMT[atlas].t, lightMapIntensity:LMT[atlas].k*Math.PI*GRADE[atlas]*(d.lm||1)}); if(d.g) gloss(m, ...d.g, atlas); if(d.vein) veined(m); }
   if(d.ds) m.side = THREE.DoubleSide;
   m.name = name; RANCH.mats.set(key, m); return m; }
 
@@ -1291,7 +1326,21 @@ function model(name, {pos, rotY=0, scale=1, fit=null, shadow=true, tweak=null}){
   }).catch(() => done());
   return grp;
 }
-const CAR_TWEAK = o=>o.traverse(m=>{ const a = m.material; if(!m.isMesh || !a) return;
+/* the car's paint looked dented beside every door gap: when the model was slimmed down, the tiny faces folded into the gaps bent the
+   shading of the big panels next to them. Work the normals out again: every corner takes the faces that meet there, weighted by
+   their size, and leaves out the ones that turn away sharply (so the creases stay crisp). Once per geometry. */
+const fixPanels = g => { if(g.userData.panels) return; g.userData.panels = true; const P = g.attributes.position; if(!P || !g.attributes.normal) return; const I = g.index || {count:P.count, getX:i => i};
+  const n = P.count, T = I.count/3, F = new Float32Array(T*3), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), at = new Map(), id = new Int32Array(n), list = [], own = new Float32Array(n*3);
+  g.computeBoundingSphere(); const q = 2e4/(g.boundingSphere.radius || 1);
+  for(let i = 0; i < n; i++){ const k = Math.round(P.getX(i)*q) + ',' + Math.round(P.getY(i)*q) + ',' + Math.round(P.getZ(i)*q); let j = at.get(k); if(j === undefined){ j = list.length; at.set(k, j); list.push([]); } id[i] = j; }
+  for(let t = 0; t < T; t++){ const i = I.getX(t*3), j = I.getX(t*3 + 1), k = I.getX(t*3 + 2); a.fromBufferAttribute(P, i); b.fromBufferAttribute(P, j).sub(a); c.fromBufferAttribute(P, k).sub(a); b.cross(c); F[t*3] = b.x; F[t*3 + 1] = b.y; F[t*3 + 2] = b.z;
+    for(const v of [i, j, k]){ list[id[v]].push(t); own[v*3] += b.x; own[v*3 + 1] += b.y; own[v*3 + 2] += b.z; } }
+  const N = new Float32Array(n*3);
+  for(let v = 0; v < n; v++){ a.set(own[v*3], own[v*3 + 1], own[v*3 + 2]).normalize(); c.set(0, 0, 0);
+    for(const t of new Set(list[id[v]])){ b.set(F[t*3], F[t*3 + 1], F[t*3 + 2]); const l = b.length(); if(l && b.dot(a)/l > .8) c.add(b); }
+    if(!c.lengthSq()) c.copy(a); if(!c.lengthSq()) c.fromBufferAttribute(g.attributes.normal, v); c.normalize(); N[v*3] = c.x; N[v*3 + 1] = c.y; N[v*3 + 2] = c.z; }
+  g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); };
+const CAR_TWEAK = o=>o.traverse(m=>{ const a = m.material; if(!m.isMesh || !a) return; if(/CarPaint/i.test(a.name || '')) fixPanels(m.geometry);
   if(/glass/i.test(a.name||'')){ a.transparent = true; a.opacity = .82; }
   if(/tail|brake|rear.?light/i.test(a.name||'')){ a.emissive && a.emissive.set(0x8a0c0c); a.emissiveIntensity = 1.2; }
   else if(a.isMeshStandardMaterial && !a.envMap) reflect(a, /glass/i.test(a.name||'') ? 2 : /paint/i.test(a.name||'') ? 1.5 : a.metalness > .5 ? 1.1 : .45); });   // the dusk sky in the paint and the glass   // grey sedan: "Tesla 2018 Model 3" by Ameer Studio (CC BY 4.0), modified
@@ -1301,7 +1350,7 @@ for(const F of RJ.furniture){
   const pos = V(F.x, F.y ?? (F.car ? .045 : FL), F.z), o = {pos, rotY:F.ry || 0};
   if(F.w) o.fit = {w:F.w}; else if(F.h) o.fit = {h:F.h};
   if(F.tint) o.tweak = g => g.traverse(m => { if(m.isMesh && m.material){ m.material = m.material.clone(); m.material.map = null; m.material.color && m.material.color.set(F.tint); } });
-  if(F.m === 'velvetsofa') o.tweak = g => g.traverse(m => { if(m.isMesh && m.material && m.material.color && /fabric|velvet/i.test(m.material.name)) m.material.color.set(0x3f5a63); });
+  if(F.m === 'velvetsofa') o.tweak = g => g.traverse(m => { if(m.isMesh && m.material && m.material.color && /fabric|velvet/i.test(m.material.name)) { m.material.color.set(0x3f5a63); if(m.material.normalScale) m.material.normalScale.setScalar(.2); if(m.material.sheenRoughness !== undefined) m.material.sheenRoughness = .85; } });   // brushed velvet, not crushed: the stock map threw white clouds across the seat
   if(F.hang) o.tweak = (g, grp) => { const b = new THREE.Box3().setFromObject(g); grp.position.y = F.hang - (b.max.y - b.min.y); };
   if(F.car) o.tweak = CAR_TWEAK;
   FURN_G.push({F, g:model(F.m, o)});
@@ -1480,16 +1529,36 @@ const OUTLETS = { chime:plate(...RJ.products.chime.pos, wallRY(RJ.products.chime
   const b = cyl(.075,.035,M.cab,40); b.rotation.x = Math.PI/2; b.position.z = .018; sa.add(b);
   const d = new THREE.Mesh(new THREE.SphereGeometry(.05,32,12,0,Math.PI*2,0,Math.PI/2), M.cab); d.rotation.x = Math.PI/2; d.position.z = .035; d.scale.y = .35; sa.add(d); }
 
-/* baked surfaces draw unlit (albedo x lightmap); gloss() adds the one thing that misses: a soft reflection of the room that
-   grows toward grazing angles (Fresnel), so floors, counters and cabinet fronts sheen like the real finish as the camera moves */
+/* baked surfaces draw unlit (albedo x lightmap); gloss() adds the one thing that misses: a mirror image of the room that grows toward
+   grazing angles (Fresnel), so floors, counters and cabinet fronts sheen like the real finish as the camera moves. Inside, the picture
+   is box-projected: each reflected ray is run out to the room's own walls (GBOX, set by roomProbes), so the lamps, the windows and the
+   furniture sit where they really are in the floor instead of sliding along with the camera. rough = how blurred, base = straight on,
+   edge = at a flat angle. The three are uniforms: every gloss surface shares one shader. */
 function gloss(m, rough, base, edge, atlas='int'){ GLOSS.push(m); m.userData.atlas = atlas;
   m.envMap = scene.environment; m.combine = THREE.AddOperation; m.reflectivity = 1;
   m.onBeforeCompile = sh => { sh.uniforms.gR = {value:rough}; sh.uniforms.gB = {value:base}; sh.uniforms.gE = {value:edge}; sh.uniforms.gK = GK[atlas] || GK.int;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFr;')
-      .replace('#include <envmap_vertex>', '#include <envmap_vertex>\n#if defined(USE_ENVMAP) && !defined(ENV_WORLDPOS)\n vFr = pow(1. - clamp(dot(worldNormal, -cameraToVertex), 0., 1.), 4.);\n#endif');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFr; uniform float gR, gB, gE, gK;\n#include <cube_uv_reflection_fragment>')
-      .replace('#include <envmap_fragment>', '#ifdef USE_ENVMAP\n vec3 rv = normalize(vReflect + vec3(1e-4)); \n#ifdef ENVMAP_TYPE_CUBE_UV\n vec3 envC = textureCubeUV(envMap, envMapRotation * vec3(flipEnvMap * rv.x, rv.yz), gR).rgb;\n#else\n vec3 envC = vec3(.8);\n#endif\n\n float fr = clamp(vFr, 0., 1.); if(isnan(fr)) fr = 0.; if(any(isnan(envC)) || any(isinf(envC))) envC = vec3(0.);\n outgoingLight += envC * mix(gB, gE, fr) * clamp(outgoingLight.g, 0., 2.) * gK;\n#endif'); };
-  m.customProgramCacheKey = () => 'gloss' + rough + base + edge; return m; }
+    const B = atlas === 'int' ? GBOX : GBOX0; sh.uniforms.gMin = B.min; sh.uniforms.gMax = B.max; sh.uniforms.gPos = B.pos; sh.uniforms.gBox = B.on;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGP, vGN;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 gw = vec4(transformed, 1.), gn = vec4(normal, 0.);\n#ifdef USE_INSTANCING\n gw = instanceMatrix*gw; gn = instanceMatrix*gn;\n#endif\n vGP = (modelMatrix*gw).xyz; vGN = mat3(modelMatrix)*gn.xyz; }');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGP, vGN; uniform float gR, gB, gE, gK, gBox; uniform vec3 gMin, gMax, gPos;\n#include <cube_uv_reflection_fragment>')
+      .replace('#include <envmap_fragment>', `#ifdef USE_ENVMAP
+ vec3 gV = normalize(vGP - cameraPosition), gN = normalize(vGN); if(dot(gN, gV) > 0.) gN = -gN;
+ vec3 rv = reflect(gV, gN) + vec3(1e-4); float gl = dot(diffuseColor.rgb, vec3(.3, .59, .11)), rg = clamp(gR + (.45 - gl)*.12, .03, 1.);
+ if(gBox > .5 && all(greaterThan(vGP, gMin - .3)) && all(lessThan(vGP, gMax + .3))){ vec3 q = clamp(vGP, gMin + .01, gMax - .01), t = max((gMax - q)/rv, (gMin - q)/rv); rv = q + rv*min(min(t.x, t.y), t.z) - gPos; }
+ rv = normalize(rv);
+#ifdef ENVMAP_TYPE_CUBE_UV
+ vec3 envC = textureCubeUV(envMap, envMapRotation * vec3(flipEnvMap * rv.x, rv.yz), rg).rgb;
+#else
+ vec3 envC = vec3(.8);
+#endif
+ float fr = pow(1. - clamp(dot(gN, -gV), 0., 1.), 4.); if(isnan(fr)) fr = 0.; if(any(isnan(envC)) || any(isinf(envC))) envC = vec3(0.);
+ float gO = 1.;
+#ifdef USE_LIGHTMAP
+ gO = smoothstep(0., .5, dot(reflectedLight.indirectDiffuse, vec3(.33))*3./max(.05, gl*3.));   // no sheen in the dark corners under things
+#endif
+ outgoingLight += min(envC, vec3(24.)) * mix(gB, gE, fr) * gO * gK;
+#endif`); };
+  m.customProgramCacheKey = () => 'gloss'; return m; }
 
 /* ------------------------------------------------------------------ product models (local +z = facing out of the mount) */
 const PM = {
@@ -1919,8 +1988,7 @@ const MODELS = {
     const b = add(g, rslab(.0055, .016, .0014, .0027, .0005, mat(0xe4e5e4,{r:.4})), -.0291, .004, .016); b.rotation.y = -Math.PI/2;
     return g; },
   fire(){ const g=G();                                  // Smoke & CO Monitor (listens for the existing alarms): 38 x 76 x 25 mm white block,
-    add(g, rslab(.038, .076, .022, .006, .003, PM.whiteM), 0, 0, .011);                   // a raised band across the top, a single mic hole
-    add(g, rslab(.0384, .0085, .0245, .004, .0015, PM.whiteM), 0, .0275, .01225);
+    add(g, rslab(.038, .076, .022, .006, .003, PM.whiteM), 0, 0, .011);                   // a single mic hole (the stand-in only: prod/fire.js is the real one)
     add(g, faceZ(cyl(.0012, .0008, mat(0x3a2e26,{r:.5}), 20)), 0, .009, .0222);
     return g; },
   garage(){ const g=G(), W=.114;                        // Garage Door Controller (myQ hub): 114 mm squircle, 38 mm deep. Soft white body on a grey rim,
@@ -1996,17 +2064,30 @@ const MODELS = {
     add(g, cyl(.0075,.72,mat(0x5f6366,{r:.35,m:.85}),20),0,.36,-.0115);           // single centre stake
     return g; },
 };
-/* Vivint App: an iPhone (77.6 x 163 x 8.3 mm) lying face up on the island, top end away from the stools. Titanium frame,
-   black glass, side buttons and a camera plateau on the back that tips it ~1.5 deg. The glass shows a small lock screen;
-   demo.js docks the live app (../appemu) on it. userData.screen = {obj, w, h, z}: the screen rectangle in obj's space
-   (x across, y toward the phone's top, face +z). */
-MODELS.app = () => { const g = G(), W = .0776, Hh = .163, D = .0083, R = .0125, body = G();
-  const ti = phys(0x4a4b4d, {r:.32, m:.85, x:{clearcoat:.4, clearcoatRoughness:.3}});
-  add(body, rslab(W, Hh, D, R, .0016, ti), 0, 0, D/2);                                   // frame + back
-  add(body, rslab(W-.0007, Hh-.0007, .0009, R-.0004, .0004, PM.gloss), 0, 0, D-.0002);  // front glass
-  const sw = .0716, sh = sw*956/440, sr = sw*55/440, s = rrShape(sw, sh, sr), sg = new THREE.ShapeGeometry(s, 12), uv = sg.attributes.uv, ps = sg.attributes.position;
+/* Vivint App: an iPhone 16 Pro Max lying face up on the island, top end away from the stools. Every size is off Apple's own dimensional
+   drawing (developer.apple.com/accessories): 77.58 x 163.03 x 8.25 mm, glass 1 mm in from the frame, screen 2.36 mm in; left: Action, volume
+   up, volume down; right: side button (all 0.45 mm proud, 2.66 mm wide), Camera Control flush with the frame; the cameras are behind the
+   side button's corner. The glass shows a small lock screen; demo.js docks the live app (../appemu) on it. userData.screen = {obj, w, h, z}:
+   the screen rectangle in obj's space (x across, y toward the phone's top, face +z). */
+MODELS.app = () => { const g = G(), W = .07758, Hh = .16303, D = .00825, C = D/2, body = G();
+  const ti = phys(0x4a4b4d, {r:.32, m:.85, x:{clearcoat:.4, clearcoatRoughness:.3}}), back = phys(0x3b3c3e, {r:.42, m:.35});
+  // the outline: Apple's corner curve (3.74 mm in on the diagonal, straight again 17 mm along), each point with its outward direction
+  const L = .017, E = 2.79, O = [], NC = 14;
+  for(let q = 0; q < 4; q++) for(let i = 0; i <= NC; i++){ const t = (q%2 ? NC - i : i)/NC*Math.PI/2, u = Math.max(0, Math.cos(t))**(2/E), v = Math.max(0, Math.sin(t))**(2/E), sx = q === 0 || q === 3 ? 1 : -1, sy = q < 2 ? 1 : -1;
+    const n = new THREE.Vector2(sx*u**(E - 1), sy*v**(E - 1)).normalize(); O.push([sx*(W/2 - L + L*u), sy*(Hh/2 - L + L*v), n.x, n.y]); }
+  /* rings [inset, z] joined into one smooth skin; cap: +1 / -1 closes the last ring (front / back) */
+  const skin = (P, m, cap = 0) => { const ps = [], ix = [], n = O.length; for(const [d, z] of P) for(const o of O) ps.push(o[0] - o[2]*d, o[1] - o[3]*d, z);
+    for(let r = 0; r < P.length - 1; r++) for(let i = 0; i < n; i++){ const a = r*n + i, b = r*n + (i + 1)%n; ix.push(a, b, a + n, b, b + n, a + n); }
+    if(cap){ const c0 = ps.length/3, z = P[P.length - 1][1], b0 = (P.length - 1)*n; ps.push(0, 0, z); for(let i = 0; i < n; i++) ix.push(c0, b0 + i, b0 + (i + 1)%n); }
+    if(cap < 0) for(let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]];
+    const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(ps, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(ps.length/3*2), 2)); q.setIndex(ix); q.computeVertexNormals(); return add(body, new THREE.Mesh(q, m)); };
+  const HF = [[.001, 4.02], [.00045, 3.76], [.0002, 3.4], [.00002, 2.86], [0, 1.84]].map(([d, z]) => [d, z/1000]);
+  skin([...HF.map(([d, z]) => [d, C - z]), ...HF.slice().reverse().map(([d, z]) => [d, C + z])], ti);                       // the frame, back edge to front edge
+  const CV = z => [[.001, C + z*.00402], [.00139, C + z*.0041], [.00241, C + z*.00412]];
+  skin(CV(1), PM.gloss, 1); skin(CV(-1), back, -1);                                                                         // glass front and back
+  const sw = .07286, sh = sw*956/440, sr = sw*62/440, s = rrShape(sw, sh, sr), sg = new THREE.ShapeGeometry(s, 12), uv = sg.attributes.uv, ps = sg.attributes.position;
   for(let i=0;i<uv.count;i++) uv.setXY(i, ps.getX(i)/sw + .5, ps.getY(i)/sh + .5);
-  const c = document.createElement('canvas'); c.width = 220; c.height = 478; const x = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const c = document.createElement('canvas'); c.width = 374; c.height = 812; const x = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, maxAniso); x.scale(1.7, 812/478);
   const draw = () => { const F = '"Vivint Sans",-apple-system,Helvetica,Arial,sans-serif', gr = x.createLinearGradient(0, 0, 0, 478);
     gr.addColorStop(0, '#0d2a24'); gr.addColorStop(.55, '#06120f'); gr.addColorStop(1, '#020404'); x.fillStyle = gr; x.fillRect(0, 0, 220, 478);
     x.fillStyle = '#000'; x.beginPath(); x.roundRect(78, 6, 64, 19, 9.5); x.fill();                                   // dynamic island
@@ -2020,11 +2101,22 @@ MODELS.app = () => { const g = G(), W = .0776, Hh = .163, D = .0083, R = .0125, 
     t.needsUpdate = true; };
   draw(); document.fonts && document.fonts.ready.then(draw);
   const scr = add(body, new THREE.Mesh(sg, new THREE.MeshBasicMaterial({map:t, toneMapped:false})), 0, 0, D+.0003); scr.userData.noRS = true;
-  for(const [y, h, side] of [[.034, .012, -1], [.017, .017, -1], [-.004, .017, -1], [.016, .026, 1], [-.03, .016, 1]])   // action / volume / side / camera control
-    add(body, rslab(.0016, h, .0035, .0008, .0005, ti), side*(W/2+.0004), y, D/2);
-  add(body, rslab(.04, .042, .0018, .011, .0007, phys(0x3b3c3e,{r:.2, m:.6, x:{clearcoat:1}})), -W/2+.0235, Hh/2-.0235, -.0006);   // camera plateau (back)
-  for(const [cx, cy] of [[-.0095, .0095], [-.0095, -.0095], [.0095, 0]]) add(body, cyl(.0072, .0016, PM.gloss, 28), -W/2+.0235+cx, Hh/2-.0235+cy, -.0018).rotation.x = Math.PI/2;
-  body.rotation.x = -Math.PI/2 + .019; body.position.y = .0016;   // face up, top toward -z; it rests on the plateau at the top end
+  const line = phys(0x6c6d6f, {r:.6}), hole = phys(0x050506, {r:.7}), bx = (w, h, d, m, px, py, pz) => add(body, new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), px, py, pz);
+  const pill = (w, h, m, side, y, out) => { const o = add(body, new THREE.Mesh(new THREE.ShapeGeometry(rrShape(w, h, w/2), 12), m), side*(W/2 + out), y, C); o.rotation.y = side*Math.PI/2; return o; };
+  for(const [top, h, side] of [[34.08, 6.9, -1], [48.23, 11.2, -1], [62.43, 11.2, -1], [55.33, 17.7, 1]]){ const y = Hh/2 - top/1000;   // Action, volume up, volume down / side button: 0.45 mm proud, a fine gap round each
+    pill(.00296, h/1000 + .0003, hole, side, y, .00003); const b = add(body, rslab(.00266, h/1000, .0012, .00133, .00022, ti), side*(W/2 - .00015), y, C); b.rotation.y = side*Math.PI/2; }
+  { const y = Hh/2 - .11162; pill(.00343, .0175, ti, 1, y, .00003); pill(.00319, .01726, hole, 1, y, .00005); pill(.00303, .0171, PM.gloss, 1, y, .00007); }   // Camera Control: dark glass, flush with the frame
+  // antenna lines across the frame, and the bottom edge: charging port, speaker, microphone and screw holes
+  for(const q of [-1, 1]) for(const e of [-1, 1]){ bx(.00006, .0009, .0056, line, q*W/2, e*(Hh/2 - .0173), C); bx(.0009, .00006, .0056, line, q*(W/2 - .0173), e*Hh/2, C); }
+  { const u = add(body, rslab(.0089, .0031, .0006, .00155, .0001, phys(0x8a8b8d, {r:.3, m:.8})), 0, -Hh/2 + .00027, C); u.rotation.x = Math.PI/2; const v = add(body, rslab(.0082, .0024, .0008, .0012, .0001, hole), 0, -Hh/2 + .00035, C); v.rotation.x = Math.PI/2; }
+  for(const x0 of [20.11, 22.37, 24.62, 26.88, 50.70, 52.95, 55.21, 57.46, 59.72, 61.97]) add(body, cyl(.000675, .0005, hole, 14), x0/1000 - W/2, -Hh/2 + .00022, C);
+  for(const x0 of [31.86, 45.71]) add(body, cyl(.00075, .0005, line, 14), x0/1000 - W/2, -Hh/2 + .00022, C);
+  /* the back: the camera plateau 2.05 mm out behind the side button's corner, three lenses 4.28 mm out, the flash and the microphone */
+  add(body, rslab(.0412, .0424, .003, .0125, .0013, back), W/2 - .0231, Hh/2 - .0238, -.00055);
+  for(const [x0, y0] of [[14, 14], [14, 33.3], [32.1, 23.7]]){ const px = W/2 - x0/1000, py = Hh/2 - y0/1000; add(body, cyl(.0081, .0024, ti, 32), px, py, -.0030).rotation.x = Math.PI/2; add(body, cyl(.0069, .0002, PM.gloss, 32), px, py, -.0042).rotation.x = Math.PI/2; }
+  add(body, cyl(.0034, .0002, phys(0xe9e4d6, {r:.35}), 24), W/2 - .0321, Hh/2 - .0101, -.0021).rotation.x = Math.PI/2; add(body, cyl(.0006, .0002, hole, 12), W/2 - .0378, Hh/2 - .034, -.0021).rotation.x = Math.PI/2;
+  body.children.forEach(o => { if(o.isMesh && o.geometry.type === 'ExtrudeGeometry') fixPanels(o.geometry); });      // round corners, not facets
+  body.rotation.x = -Math.PI/2 + .0352; body.position.y = .0029;   // face up, top toward -z; it rests on the lenses at the top end
   g.add(body); g.userData.screen = { obj:body, w:sw, h:sh, z:D+.00032 };
   return g; };
 const PHT = {};
@@ -2041,19 +2133,34 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 107;
-const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
+const TOURV = 124;
+/* the light a downcast status bar throws on the wall under it: it leaves the whole length of the bar and widens as it falls, a soft-edged cone.
+   Measured per device off the official photos (all in mm): bar = lit length, w x h = the picture's size on the wall, spread = how much each side
+   widens per mm of fall, soft = edge softness at the bar (it grows as the light falls), and the fade: a share `a` that dies within `near`, the rest by `far` */
+function lightCone({ bar, w, h, spread, soft, a, near, far }){
+  const W = 192, Hh = 96, c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d'), im = x.createImageData(W, Hh), ss = t => { t = Math.min(1, Math.max(0, t)); return t*t*(3 - 2*t); };
+  for(let py = 0; py < Hh; py++){ const d = (py + .5)/Hh*h, hw = bar/2 + spread*d, sf = soft + .55*d, I = (a*Math.exp(-d/near) + (1 - a)*Math.exp(-((d/far)**2)))*ss((1 - d/h)*4)*bar/2/hw;
+    for(let px = 0; px < W; px++){ const X = Math.abs((px + .5)/W - .5)*w, i = (py*W + px)*4;
+      im.data[i] = im.data[i+1] = im.data[i+2] = 255; im.data[i+3] = Math.round(255*Math.min(1, I*ss((hw + sf/2 - X)/sf)*ss((w/2 - X)/(.12*w)))); } }
+  x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w*.001, h*.001), new THREE.MeshBasicMaterial({ map:t, transparent:true, depthWrite:false, toneMapped:false })); m.renderOrder = 2; return m; }
+const H = { THREE, V, G, add, lightCone, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
 H.models = MODELS;                                     // so a product can build on another (the Spotlight Pro is the Outdoor Camera Pro plus its light bar)
 { const keys = ['ocp','ocspot','dbcp','icp','lock','garage','therm','plug','keypad','motion','glass','window','water','smokeco','fire','pendant','fob','chime','ysign'];
   const bust = /[?&]studio=/.test(location.search) ? Date.now() : TOURV;
   const studioK = new URLSearchParams(location.search).get('studio');
+  /* a product that cannot load or build must never pass unnoticed as its old simple model (Ethan 2026-12-29: an old doorbell in the new home):
+     while the home is still loading, start over once per session; if it fails again, the old model stands in and a crash report says which one */
+  const prodBad = (k, e) => { console.warn('prod/'+k, e); (window.__prodBad = window.__prodBad || []).push(k); if(studioK) return;
+    if(!window.__tour && SS('tourProd') !== '1'){ SS('tourProd', '1'); if(SS('tourProd') === '1'){ location.reload(); return new Promise(() => {}); } }   // (never settles: nothing more is built in a page about to go)
+    try { window.top.SHPFeedback.crash('3D Home: ' + k + ' shows its old model (' + String(e && e.message || e).slice(0, 140) + ')', 'prod/' + k + '.js'); } catch(_){} };
   /* a dropped connection would leave a product on its old model: retry a failed file (a new URL each time, since a failed import is cached) */
   const load = (k, n = 0) => import('./prod/' + k + '.js?v=' + bust + (n ? '&r=' + n : '')).catch(e => n < 4 ? new Promise(r => setTimeout(r, 300 * (n + 1))).then(() => load(k, n + 1)) : Promise.reject(e));
   /* product labels are drawn in Vivint Sans on canvases: have every weight ready first (at most 2.5s, then draw anyway) */
   if(document.fonts) await Promise.race([Promise.all(['300','400','500','700'].map(w => document.fonts.load(w + ' 40px "Vivint Sans"'))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
-  await Promise.all(keys.map(k => load(k).then(m => { const old = MODELS[k]; MODELS[k] = () => { try { return m.default(H); } catch(e){ console.warn('prod/'+k, e); if(/[?&]studio=/.test(location.search)) throw e; return old(); } }; }).catch(e => { console.warn('prod/'+k, e); if(k === studioK) throw e; }))); }   // studio never shows a stale model
+  await Promise.all(keys.map(k => load(k).then(m => { const old = MODELS[k]; MODELS[k] = () => { try { return m.default(H); } catch(e){ prodBad(k, e); if(/[?&]studio=/.test(location.search)) throw e; return old(); } }; }).catch(e => { const w = prodBad(k, e); if(k === studioK) throw e; return w; }))); }   // studio never shows a stale model
 /* soft fill light that follows the camera to the focused product, like a photographer's key light */
 /* studio rig for close-ups: a soft key (upper left of the camera), a fill (right), and a rim from behind and above that traces
    the product's edge. The house is baked (unlit materials), so these light only the products. */
@@ -2077,6 +2184,18 @@ for(const [k, d] of Object.entries(RJ.products)) PLACE[k] = {...d, pos:V(...d.po
 const OCC = RJ.walls.map(a => new THREE.Box3(V(a[0],a[1],a[2]), V(a[3],a[4],a[5])));
 const OCC_ROOF = OCC.concat([new THREE.Box3(V(RJ.house.x[0], FL+CH, RJ.house.z[0]), V(RJ.house.x[1], EAVE+2.4, RJ.house.z[1])),
   new THREE.Box3(V(RJ.rooms.garage.x[0], EAVE-.15, RJ.rooms.garage.z[0]), V(RJ.rooms.garage.x[1], EAVE+1.6, RJ.rooms.garage.z[1]))]);
+/* the Door & Window Sensor on the great room's back slider, as Vivint installs it: upright, the sensor on the panel that slides, the magnet
+   on the fixed frame beside it, meeting where the panel closes. The baked door is one flat frame, so the sliding panel (stiles, rails and a
+   pull) and the frame's inside face are drawn here; SLIDER.open(m) slides the panel and the sensor with it, the magnet stays (0 = closed) */
+const SLIDER = { x0:-1, x1:1.4, seam:-.942, z:-4.85, dep:.03, panel:new THREE.Group(), k:0, sensor:null,
+  open(m){ this.k = m; this.panel.position.x = m; if(this.sensor) this.sensor.position.x = m/this.sensor.userData.s; } };
+{ const m = phys(0x0b0b0c, {r:.5}), hd = phys(0x8d9093, {r:.35, m:.85}), Z = SLIDER, b = (g, x0, x1, y0, y1, z0, z1, mm = m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mm); o.position.set((x0 + x1)/2, (y0 + y1)/2, (z0 + z1)/2); g.add(o); return o; };
+  const y0 = FL + .006, y1 = FL + 2.2, z = Z.z, d = Z.dep, xe = .245;
+  b(scene, Z.x0, Z.seam - .002, y0, y1, z - .001, z + d); b(scene, Z.seam - .002, Z.x1, y1 - .022, y1, z - .001, z + d + .004);   // the frame: closing side, track cover
+  const P = Z.panel; b(P, Z.seam, Z.seam + .07, y0 + .004, y1 - .024, z + .002, z + d); b(P, xe - .07, xe, y0 + .004, y1 - .024, z + .002, z + d);
+  b(P, Z.seam + .07, xe - .07, y0 + .004, y0 + .075, z + .002, z + d); b(P, Z.seam + .07, xe - .07, y1 - .094, y1 - .024, z + .002, z + d);
+  add(P, rslab(.016, .26, .02, .008, .004, hd), Z.seam + .035, FL + 1.02, z + d + .024); for(const e of [-1, 1]) add(P, cyl(.005, .02, hd, 12), Z.seam + .035, FL + 1.02 + e*.1, z + d + .008).rotation.x = Math.PI/2;
+  scene.add(P); PLACE.window.pos.set(Z.seam - .001, FL + 1.85, z + d); }
 const S = 1.45; // models are drawn a touch larger than life so they read on an iPad
 const raycaster = new THREE.Raycaster();
 const hitMeshes = [];
@@ -2085,6 +2204,7 @@ for(const p of PRODUCTS){
   { const n = RJ.nodes[p.node]; p.indoor = !!n && inHouse(n[0], n[1], .05); const r = p.indoor && roomAt(p.pos.x, p.pos.z); if(r) p.where = RJ.rooms[r].name; }
   const g = MODELS[p.k](); g.scale.setScalar(p.s ?? S);
   g.position.copy(p.pos);
+  if(p.k === 'window' && g.userData.sensor){ SLIDER.sensor = g.userData.sensor; SLIDER.sensor.userData.s = p.s ?? S; }
   if(p.flat || p.stand) g.rotation.y = Math.atan2(p.view.x, p.view.z);
   else if(OUTLETS[p.k]) g.rotation.y = wallRY([p.view.x, 0, p.view.z]);   // plugged into an outlet: square to the wall (the view may come in at an angle)
   else g.lookAt(p.pos.clone().add(p.view));
@@ -2206,7 +2326,7 @@ function fitDist(p){
   const av = Math.atan(tv * freeH*fv / H), ah = Math.atan(tv * W/H * fw);
   return THREE.MathUtils.clamp(p.R / Math.sin(Math.min(av, ah)), p.d*.2, p.d*1.8);
 }
-const HERO = {chime:{yaw:-.45}, pendant:{yaw:-.5}, glass:{yaw:-.5}, hub:{yaw:.5}, keypad:{yaw:-.5}, window:{yaw:-.45}, ocspot:{yaw:.55, dp:-.12}, ocp:{yaw:.55}, plug:{yaw:.12, dp:-.02}, water:{yaw:-.2}};
+const HERO = {chime:{yaw:-.45}, pendant:{yaw:-.5}, glass:{yaw:-.5}, hub:{yaw:.5}, keypad:{yaw:-.5}, window:{yaw:.45}, ocspot:{yaw:.55, dp:-.12}, ocp:{yaw:.55}, plug:{yaw:.12, dp:-.02}, water:{yaw:-.2}};
 function focusPose(p){
   const s = new THREE.Spherical().setFromVector3(p.view);
   const base = {phi:s.phi, theta:s.theta};
@@ -2456,7 +2576,7 @@ function fillCard(p){ document.body.dataset.fk=p.k; AR.set(p.k);
 function focus(p){
   if(state.focus===p){ overview(); return; }         // tapping the open product again goes back to the whole home
   if(!shown(p)) return;
-  state.focus = p; document.body.classList.add('focus');
+  state.focus = p; tierNear(p.k); document.body.classList.add('focus');
   PRODUCTS.forEach(q => q.chip.setAttribute('aria-current', String(q===p)));
   railTo(p.chip);
   state.focus = p; fillCard(p); card.classList.remove('away');
@@ -2467,7 +2587,7 @@ function focus(p){
 }
 function overview(fresh){
   fxStop();
-  const from = state.focus; state.focus = null; document.body.classList.remove('focus', 'dofon');
+  const from = state.focus; state.focus = null; tierNear(null); document.body.classList.remove('focus', 'dofon');
   PRODUCTS.forEach(q => q.chip.setAttribute('aria-current','false'));
   card.classList.add('away'); $('#cFeats').classList.remove('on'); $('#cFeatsL').classList.remove('on'); $('#back').hidden = true;
   /* back from a product inside: the dollhouse; from one outside (or at the start): the street view */
@@ -2825,7 +2945,7 @@ function fxHubScreen(R, kind, end){ const s = hubScreen(); if(!s) return; const 
 const FXP = {   // where things are on each model (product-local metres)
   dbcp:{ lens:V(0, .0451, .037), ring:V(0, -.045, .037), face:V(0, 0, .037) }, smokeco:{ face:V(0, 0, .072) }, fire:{ mic:V(0, .008, .026) },
   motion:{ lens:V(0, .012, .051) }, glass:{ face:V(0, -.006, .024) }, water:{ top:V(0, .026, 0) }, chime:{ face:V(0, 0, .032), led:V(0, .0357, .031) },
-  window:{ sensor:V(0, 0, .014) }, icp:{ lens:V(0, .074, .026), led:V(0, .0979, .025) }, pendant:{ btn:V(0, -.163, .022) }, fob:{ top:V(0, .014, .01) },
+  window:{ sensor:V(.0154, 0, .014) }, icp:{ lens:V(0, .074, .026), led:V(0, .0979, .025) }, pendant:{ btn:V(0, -.163, .022) }, fob:{ top:V(0, .014, .01) },
   therm:{ face:V(0, 0, .024), btn:V(.058, .006, .012) }, hub:{ face:V(-.003, .015, .024) }, keypad:{ em:[-.0211, 0, .0211].map(x => V(x, -.0524, .021)), slot:V(0, -.082, .012) },
   plug:{ led:V(0, .015, .039) }, garage:{ face:V(0, -.003, .04) } };
 const fxParts = p => (p.model && p.model.userData.parts) || {};
@@ -2894,7 +3014,8 @@ const FXD = {
   motion:{ 'Corner Coverage':(p, R) => { R.dur = 2.6; fxFan(R, FXP.motion.lens, 90, .5, 0x7ff3d6, { tilt:.42, end:2.5, op:.45 }); },
     'Audible Panel Alerts':(p, R) => { R.dur = 2.4; const g = fxGlow(R, FXP.motion.lens, .06, 0xff3b30, true); fxRings(R, FXP.motion.lens, 0xbff8e8, { n:3, r0:.04, r1:.12, life:1, gap:.35, at:.35, op:.55 });
       R.on(t => { g.material.opacity = .7*fxEnv(t, 0, .7, .05, .3); }); } },
-  window:{ 'Audible Panel Alerts':(p, R) => { R.dur = 2.4; fxRings(R, FXP.window.sensor, 0xbff8e8, { n:3, r0:.03, r1:.075, life:1, gap:.35, at:.1, op:.5 }); } },
+  window:{ 'Audible Panel Alerts':(p, R) => { R.dur = 3.2; const at = V(FXP.window.sensor.x + .07/(p.s ?? S), 0, .014);   // the door slides open: the two pieces part, and that sets it off
+      fxRings(R, at, 0xbff8e8, { n:3, r0:.03, r1:.075, life:1, gap:.35, at:.75, op:.5 }); R.undo(() => SLIDER.open(0)); R.on(t => SLIDER.open(.07*fxEnv(t, .1, 3.1, .7, .6))); } },
   glass:{ 'Whole-Room Protection':(p, R) => { R.dur = 2.8; fxRings(R, FXP.glass.face, 0x7ff3d6, { n:4, r0:.05, r1:.26, life:1.4, gap:.35, op:.6 }); },
     'Alarm the Moment Glass Breaks':(p, R) => { R.dur = 2.6; fxRings(R, FXP.glass.face, 0xe8fbff, { n:3, r0:.01, r1:.13, life:.7, gap:.18, inward:true, op:.7 }); const g = fxGlow(R, FXP.glass.face, .12, 0xff2a1f, true);
       R.on(t => { g.material.opacity = .7*(Math.sin(t*Math.PI*5) > 0 ? 1 : .25)*fxEnv(t, 1.1, 2.5, .05, .3); }); } },
@@ -3000,6 +3121,21 @@ function capTextures(max0, maxLight = max0){ const seen = new Set();
             get(){ if(ver !== t.source.version){ ver = t.source.version; cache = small(); } return cache; } });
         } else { const c = small(); if(im.close) im.close(); t.image = c; }   // loaded images never change: swap once, free the big one
         t.needsUpdate = true; } catch(e){} } }); }
+/* Each product's own drawn pictures (labels, grain, bumps) come in two sizes: small while you are elsewhere in the house, where the
+   product is a few dozen pixels tall, and full size from the moment it is opened (or picked in PreView). All 21 products at full size
+   at once were the biggest single use of memory on an iPad. The hub and the app stay full: their screens are live. */
+const TIER = { by:new Map(), near:new Set(), timer:0 };
+function tierTextures(far){ const own = new Map(), IMG = Object.getOwnPropertyDescriptor(THREE.Texture.prototype, 'image');
+  scene.traverse(o => { if(!o.material) return; let q = o; while(q && !q.userData.tierK) q = q.parent; const k = q ? q.userData.tierK : '';
+    for(const m of [].concat(o.material)) for(const f in m){ const t = m[f]; if(t && t.isTexture) own.set(t, own.has(t) && own.get(t) !== k ? '' : k); } });   // a picture two products share, or the house uses, stays as it is
+  for(const [t, k] of own){ if(!k || k === 'hub' || k === 'app' || !t.isCanvasTexture) continue;
+    const d = Object.getOwnPropertyDescriptor(t, 'image') || IMG, full = () => d.get.call(t), im = full(); if(!im || Math.max(im.width, im.height) <= far*1.5) continue;
+    let ver = -1, c = null; Object.defineProperty(t, 'image', { configurable:true, set(){}, get(){ if(TIER.near.has(k)){ c = null; ver = -1; return full(); }
+      if(ver !== t.source.version){ ver = t.source.version; const i = full(), z = far/Math.max(i.width, i.height); c = document.createElement('canvas'); c.width = Math.max(1, Math.round(i.width*z)); c.height = Math.max(1, Math.round(i.height*z)); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); }
+      return c; } });
+    if(!TIER.by.has(k)) TIER.by.set(k, []); TIER.by.get(k).push(t); t.dispose(); t.needsUpdate = true; } }
+function tierSet(k, on){ if(TIER.near.has(k) === on) return; TIER.near[on ? 'add' : 'delete'](k); for(const t of TIER.by.get(k) || []){ t.dispose(); t.needsUpdate = true; } }   // (dispose first: the size changes, so it needs a new spot on the GPU)
+function tierNear(k){ if(k) tierSet(k, true); clearTimeout(TIER.timer); TIER.timer = setTimeout(() => { for(const q of [...TIER.near]) if(q !== k) tierSet(q, false); }, 2600); }   // the one you leave shrinks once the camera has flown away
 /* (crash report #37) Shape diet, run once everything is built and before anything is drawn. The product models (48 of the house's
    65 MB of shapes on an iPhone) build many identical parts over and over (screws, LEDs, grilles: ~880 copies, ~20 MB): meshes whose
    shapes are byte-for-byte the same now share one. Normals are packed from 32-bit floats into 8-bit (what glTF files use), a
@@ -3056,8 +3192,9 @@ const warmSliced = async (f0 = 0, f1 = 1, RT = null, CAM = camera) => {   /* (RT
     try { const p = renderer.properties.get(x); if(p.__webglTexture && p.__version === x.version) continue; const im = x.image; if(im.complete === false || (im.width === 0 && !x.isCompressedTexture && !x.isDataTexture)) continue; renderer.initTexture(x); GLc.getError(); st.tex++; } catch(e){}   /* (getError: wait for this one picture here, so the waiting is not left for the first frame) */
     const d = performance.now() - t; if(d > 8){ if(d > st.max) st.max = Math.round(d); st.steps++; await new Promise(r => setTimeout(r, 0)); t = performance.now(); } }
   st.ms += Math.round(performance.now() - T0); st.done = true; };
-Promise.all([assetsReady, ...MODEL_P]).then(() => { try { window.__slim = slimGeo(); } catch(e){ console.warn('slim', e); } if(PHONE || LITE) capTextures(512, 1024); else if(TOUCH) capTextures(1024, 2048); }).then(async () => { window.__ld && __ld.p(2, 0); await warmSliced(0, .55);   /* (first, so the room captures below find every shader and picture ready) */
-    if(!SLIM && !STUDIO && !window.__freed){ try { await roomProbes(); } catch(e){ console.warn('probe', e); } await warmSliced(.9, 1);   /* (the glossy surfaces changed kind once they got the room to reflect) */ } }).catch(() => {}).then(() => { window.__warm = true; }).then(() => setTimeout(() => (window.__ld ? __ld.finish : f => f())(() => { $('#loading').classList.add('done'); if(!STUDIO) overview(true); setTimeout(()=>setHint('Drag to look around · Pinch to zoom · Tap a ring'), 1400); }), 120));
+Promise.all([assetsReady, ...MODEL_P]).then(() => { try { window.__slim = slimGeo(); } catch(e){ console.warn('slim', e); } if(PHONE || LITE) capTextures(512, 1024); else if(TOUCH) capTextures(1024, 2048);
+  if(!STUDIO){ for(const p of PRODUCTS) if(p.model) p.model.userData.tierK = p.k; if(state.focus) TIER.near.add(state.focus.k); try { tierTextures(SLIM ? 128 : 256); } catch(e){ console.warn('tier', e); } } }).then(async () => { window.__ld && __ld.p(2, 0); await warmSliced(0, .55);   /* (first, so the room captures below find every shader and picture ready) */
+    if(!SLIM && !STUDIO && !window.__freed){ try { await roomProbes(); } catch(e){ console.warn('probe', e); } await warmSliced(.9, 1);   /* (the glossy surfaces changed kind once they got the room to reflect) */ } }).catch(() => {}).then(() => { window.__warm = true; }).then(() => setTimeout(() => (window.__ld ? __ld.finish : f => f())(() => { $('#loading').classList.add('done'); if(!STUDIO && !state.focus) overview(true);   /* (a product asked for while it loaded stays open) */ setTimeout(()=>setHint('Drag to look around · Pinch to zoom · Tap a ring'), 1400); }), 120));
 
 /* reflections of the real room: once the house is built, the lit great room and the night street are each captured into a small
    cube map, and the glossy surfaces (floors, counters, cabinet fronts, tile, the TV; outside: doors and trim) reflect those
@@ -3065,9 +3202,10 @@ Promise.all([assetsReady, ...MODEL_P]).then(() => { try { window.__slim = slimGe
 async function roomProbes(){   /* (one side of a capture at a time, with a pause between: the twelve pictures in one go held the page for seconds on iPads) */
   const rt = new THREE.WebGLCubeRenderTarget(256, {type:THREE.HalfFloatType, generateMipmaps:false}), cc = new THREE.CubeCamera(.08, 80, rt);
   const hide = []; scene.traverse(o => { if((o.isSprite || o.isLine || o.isPoints) && o.visible){ o.visible = false; hide.push(o); } });
-  const env = scene.environment;
-  const on = () => { for(const o of hide) o.visible = false; },
-    off = () => { for(const o of hide) o.visible = true; scene.environment = env; renderer.setRenderTarget(null); };
+  const env = scene.environment, HOT = [['emit', 22], ['shade', 5], ['led', 5]].flatMap(([n, k]) => [...RANCH.mats].filter(([q]) => q.startsWith(n + '@')).map(([, m]) => [m, k, m.color.clone()]));   // for the capture only the lamps burn at their true strength, so they glint in the floor and counters
+  const LID = ['roof', 'ceil'].flatMap(k => (RANCH.groups[k] || []).filter(m => !m.visible));   // the tour opens on the dollhouse with its lid off: put it back, or the floors mirror the night sky
+  const on = () => { for(const [m, k, c] of HOT) m.color.copy(c).multiplyScalar(k); for(const m of LID) m.visible = true; for(const o of hide) o.visible = false; },
+    off = () => { for(const m of LID) m.visible = false; for(const [m, , c] of HOT) m.color.copy(c); for(const o of hide) o.visible = true; scene.environment = env; renderer.setRenderTarget(null); };
   off(); let step = 0;
   await warmSliced(.55, .6, rt, cc.children[0]);
   const snap = async (x, y, z) => { cc.position.set(x, y, z); cc.updateMatrixWorld(true);
@@ -3081,7 +3219,8 @@ async function roomProbes(){   /* (one side of a capture at a time, with a pause
     const tin = await snap(n[0], FL + 1.15, n[1]), tout = await snap(y[0], 1.5, y[1]);
     for(const m of GLOSS){ m.envMap = m.userData.atlas === 'int' ? tin : tout; m.needsUpdate = true; }
     ENV.tin = tin; ENV.tout = tout; envIn = null; productEnv(true, tin);
-    GK.int.value = 2.5; GK.ext.value = 2.2; GK.gnd.value = 2.2;
+    GK.int.value = 1.1; GK.ext.value = 1; GK.gnd.value = 1;
+    const g = RJ.rooms.great; GBOX.min.value.set(g.x[0], FL, g.z[0]); GBOX.max.value.set(g.x[1], FL + CH, g.z[1]); GBOX.pos.value.set(n[0], FL + 1.15, n[1]); GBOX.on.value = 1;
   } finally { off(); rt.dispose(); } }
 
 /* contact shadows: every product gets a soft dark pool on the surface it is mounted to or stands on, so it sits ON the wall or
@@ -3090,7 +3229,7 @@ Promise.all(MODEL_P).then(() => {
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 6, 64, 64, 64);
   gr.addColorStop(0, 'rgba(0,0,0,.62)'); gr.addColorStop(.45, 'rgba(0,0,0,.3)'); gr.addColorStop(.78, 'rgba(0,0,0,.08)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
   const tex = new THREE.CanvasTexture(c), geo = new THREE.PlaneGeometry(1, 1), box = new THREE.Box3(), sz = new THREE.Vector3(), ce = new THREE.Vector3();
-  for(const p of PRODUCTS){ if(!p.model || ['lock', 'motion', 'window', 'app', 'ysign'].includes(p.k)) continue;
+  for(const p of PRODUCTS){ if(!p.model || ['lock', 'motion', 'window', 'ysign'].includes(p.k)) continue;
     p.model.updateMatrixWorld(true); box.setFromObject(p.model); if(box.isEmpty()) continue; box.getSize(sz); box.getCenter(ce);
     const up = !!(p.flat || p.stand), m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({map:tex, transparent:true, depthWrite:false, opacity:up ? .5 : .5, toneMapped:false, polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-3}));
     if(up){ m.position.set(ce.x, box.min.y + .0025, ce.z); m.rotation.x = -Math.PI/2; m.scale.set(sz.x*1.5 + .02, sz.z*1.5 + .02, 1); }
@@ -3171,7 +3310,7 @@ const SPL = (() => {
     off(){ U.sN.value = 0; U.sK.value.fill(0); } }; })();
 
 // test hooks for review
-window.__tour = { focus:k=>focus(byKey[k]), overview, state, camera, controls, scene, THREE, MODELS, renderer,
+window.__tour = { lightCone, SLIDER, near:tierNear, TIER, focus:k=>focus(byKey[k]), overview, state, camera, controls, scene, THREE, MODELS, renderer,
   house: {clear, pull, hop, glide, glidePath, focusPose, garagePanels:GARAGE.panels, garageTrack:GARAGE.track, garageTrackY:GARAGE.track.yCeil, garageMats:GDM, frontDoor:FRONT_DOOR, lights:LIGHTS, plugLamp:PLUG_LAMP, RJ, NAV, setDH, setView, route, walk, inHouse, roomAt, EYE, FL} };
 Object.assign(window.__tour, { flyTo, byKey, PRODUCTS, setHint, homeView, dhView, poseFor, sheetMQ, TOURV, RANCH, DH, SPL, SLIM });   // for the live demo
 window.__tour.fx = Object.assign(POST.fx || {}, { env:ENV, contact:CONTACT });   // realism passes: bloom state (info(), bloom(on)), environments, contact-shadow planes

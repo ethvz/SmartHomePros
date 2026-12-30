@@ -40,9 +40,9 @@ export default H => {
   const white = new THREE.MeshPhysicalMaterial({ color: 0xeeeeed, roughness: .45, clearcoat: .1, clearcoatRoughness: .5 });
     const faceM = white.clone();
   const keyM = new THREE.MeshPhysicalMaterial({ color: 0xefefee, roughness: .35, clearcoat: .3, clearcoatRoughness: .25 }), keyMV = keyM.clone(); keyMV.vertexColors = true;
-  const hair = new THREE.MeshStandardMaterial({ color: 0x5a5a5a, roughness: .7 }), hairL = new THREE.MeshStandardMaterial({ color: 0x9a9a9a, roughness: .7 });
+  const hair = new THREE.MeshStandardMaterial({ color: 0x858585, roughness: .7 }), hairL = new THREE.MeshStandardMaterial({ color: 0x9a9a9a, roughness: .7 });
   const ringM = new THREE.MeshStandardMaterial({ color: 0x161617, emissive: 0x4a4c4d, roughness: .9, envMapIntensity: .15, side: THREE.DoubleSide });   // translucent grey ring: an even tone from every angle
-  const lensM = new THREE.MeshPhysicalMaterial({ color: 0x6a6c6e, roughness: .6 });
+  const lensM = new THREE.MeshPhysicalMaterial({ color: 0xc3c4c4, roughness: .5 });
   const lightM = new THREE.MeshPhysicalMaterial({ color: 0xd2d4d1, roughness: .7, emissive: 0x83f4b8, emissiveIntensity: 0 });
   const holeM = new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: .9 });
 
@@ -58,7 +58,7 @@ export default H => {
   rings.push(ring(RF + RIM, 14.3 - RF - RIM, 16.0));                                              // flat grey rim, flush with the face
   add(g, ringMesh(rings, grey, false, true));
   // flat face with the three emergency openings
-  const ER = 7.65, EY = -52.4, EX = [-21.1, 0, 21.1];
+  const ER = 8.55, EY = -52.4, EX = [-21.1, 0, 21.1];
   { const R = rings[rings.length - 1], s = new THREE.Shape(R.map(([x, y]) => new THREE.Vector2(x, y)));
     for (const x of EX) { const h = new THREE.Path(); h.absarc(mm(x), mm(EY), mm(ER), 0, Math.PI * 2, true); s.holes.push(h); }
     const geo = new THREE.ShapeGeometry(s, 48); const f = new THREE.Mesh(geo, faceM); f.receiveShadow = true; add(g, f, 0, 0, FZ); }
@@ -73,12 +73,12 @@ export default H => {
       const pa = k.geometry.attributes.position, col = [], half = mm(Math.min(w, h) / 2);
       for (let i = 0; i < pa.count; i++) { const p = (-pa.getX(i) / mm(w / 2) - pa.getY(i) / mm(h / 2)) / Math.SQRT2, s = Math.min(1, Math.max(0, (p - .3) / .5)); const f = 1 - .08 * s * s * (3 - 2 * s); col.push(f, f, f); }
       k.geometry.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); void half; }
-    if (label) add(g, conform(printPlane(mm(Math.min(w, 20)), mm(h * .7), (c, P) => { c.fillStyle = '#262626'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    if (label) add(g, conform(printPlane(mm(Math.min(w, 20)), mm(h * .7), (c, P) => { c.fillStyle = '#4e4f50'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
       c.font = font; c.fillText(label, ...P(0, mm(dy))); }), (px, py) => k.userData.zf(inset(px + 0, py, mm(w), mm(h), mm(r)))), mm(x), mm(y), FZ);
     return k; };
   const parts = { keys: [], statusIcons: [] };                           // interactive hooks for the 3D Home demo (group.userData.parts)
-  parts.stay = keyAt(-16.7, 56.6, 23.4, 14.3, 7.15, 'Stay', '400 44px ' + FONT, -1.65);
-  parts.away = keyAt(16.7, 56.6, 23.4, 14.3, 7.15, 'Away', '400 44px ' + FONT, -1.65);
+  parts.stay = keyAt(-16.7, 56.6, 23.4, 14.3, 7.15, 'Stay', '400 50px ' + FONT, -1.85);
+  parts.away = keyAt(16.7, 56.6, 23.4, 14.3, 7.15, 'Away', '400 50px ' + FONT, -1.85);
   const CX = [-21.1, 0, 21.1], RY = [35.4, 14.3, -6.8, -27.9], D = 14.35;
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) parts.keys.push(keyAt(CX[c], RY[r], D, D, D / 2, String(r * 3 + c + 1), '400 64px ' + FONT, -2.25));
   parts.clear = keyAt(CX[0], RY[3], D, D, D / 2, 'Clear', '400 44px ' + FONT, -1.5);
@@ -92,29 +92,31 @@ export default H => {
     const ol = new THREE.Mesh(new THREE.RingGeometry(mm(7.1), mm(7.35), 64), hairL); add(g, ol, mm(CX[2]), mm(RY[3]), FZ + mm(.03)); }
 
   /* ---------- emergency keys ---------- */
+  const trace = (c, P, ox) => { const [x, y] = P(0, 0), f = .152, X = v => x + (v - ox) * f, Y = v => y + (v - 593) * f, o = {      // outlines in the enlarged render's own pixels
+    M(a, b) { c.beginPath(); c.moveTo(X(a), Y(b)); return o; }, L(a, b) { c.lineTo(X(a), Y(b)); return o; }, C(a, b, d, e, p, q) { c.bezierCurveTo(X(a), Y(b), X(d), Y(e), X(p), Y(q)); return o; }, end() { c.closePath(); c.stroke(); } }; return o; };
   const icons = [
-    (c, P) => { const [x, y] = P(0, 0); c.beginPath(); c.moveTo(x, y - 24); c.quadraticCurveTo(x + 10, y - 17, x + 19, y - 19); c.lineTo(x + 19, y - 4);   // police badge with star
-      c.quadraticCurveTo(x + 19, y + 15, x, y + 24); c.quadraticCurveTo(x - 19, y + 15, x - 19, y - 4); c.lineTo(x - 19, y - 19); c.quadraticCurveTo(x - 10, y - 17, x, y - 24); c.closePath(); c.stroke();
-      c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 3.4 : 8; c.lineTo(x + rr * Math.cos(a), y + 1 + rr * Math.sin(a)); } c.closePath(); c.stroke(); },
+    (c, P) => { const at = trace(c, P, 453); at.M(453, 415).C(436, 462, 400, 470, 343, 452).L(313, 483).C(350, 520, 330, 600, 318, 650).C(308, 705, 370, 735, 453, 770)      // police badge with star
+      .C(536, 735, 598, 705, 588, 650).C(576, 600, 556, 520, 593, 483).L(563, 452).C(506, 470, 470, 462, 453, 415).end();
+      const [x, y] = P(0, 0); c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 4.6 : 9.6; c.lineTo(x + rr * Math.cos(a), y + 1 + rr * Math.sin(a)); } c.closePath(); c.stroke(); },
     (c, P) => { const [x, y] = P(0, 0); c.beginPath();                                                                     // medical plus
-      for (const [a, b] of [[-7, -22], [7, -22], [7, -7], [22, -7], [22, 7], [7, 7], [7, 22], [-7, 22], [-7, 7], [-22, 7], [-22, -7], [-7, -7]]) c.lineTo(x + a, y + b); c.closePath(); c.stroke(); },
-    (c, P) => { const [x, y] = P(0, 0); c.beginPath(); c.moveTo(x, y + 23);                                                // flame with inner flame
-      c.bezierCurveTo(x - 22, y + 22, x - 20, y - 2, x - 6, y - 23); c.bezierCurveTo(x - 4, y - 10, x + 4, y - 9, x + 8, y - 16); c.bezierCurveTo(x + 22, y - 1, x + 21, y + 22, x, y + 23); c.stroke();
-      c.beginPath(); c.moveTo(x, y + 21); c.bezierCurveTo(x - 9, y + 20, x - 8, y + 8, x - 1, y + 1); c.bezierCurveTo(x + 1, y + 7, x + 6, y + 8, x + 6, y + 12); c.bezierCurveTo(x + 8, y + 17, x + 5, y + 21, x, y + 21); c.stroke(); }];
-  const dish = r => -.6 - .6 * (1 - Math.min(1, (r / 5.7)) ** 2);
+      for (const [a, b] of [[-8.5, -26], [8.5, -26], [8.5, -8.5], [26, -8.5], [26, 8.5], [8.5, 8.5], [8.5, 26], [-8.5, 26], [-8.5, 8.5], [-26, 8.5], [-26, -8.5], [-8.5, -8.5]]) c.lineTo(x + a, y + b); c.closePath(); c.stroke(); },
+    (c, P) => { const at = trace(c, P, 1345); at.M(1337, 417).C(1395, 440, 1400, 490, 1385, 520).C(1370, 560, 1405, 572, 1420, 518).C(1480, 560, 1500, 640, 1465, 700).C(1420, 792, 1270, 795, 1225, 700)      // flame with inner flame
+      .C(1200, 640, 1210, 585, 1243, 545).C(1255, 592, 1300, 590, 1283, 560).C(1265, 510, 1290, 500, 1310, 480).C(1335, 460, 1335, 440, 1337, 417).end();
+      at.M(1355, 605).C(1375, 650, 1405, 670, 1405, 705).C(1400, 745, 1380, 768, 1345, 768).C(1300, 765, 1275, 700, 1295, 665).L(1328, 685).C(1328, 650, 1340, 625, 1355, 605).end(); }];
+  const dish = r => -.6 - .6 * (1 - Math.min(1, (r / 6.9)) ** 2);
   EX.forEach((x, i) => {
-    const ring = add(g, lathe([[ER, .02], [ER - .15, -.04], [6.05, -.6], [6.0, -.72]], ringM.clone()), mm(x), mm(EY), FZ); ring.name = ['police', 'medical', 'fire'][i] + 'Ring'; parts.statusIcons.push(ring);   // glows red when active              // matte grey conical bezel, meets the button
-    const prof = [[6.0, -.72], [5.92, -.63], [5.75, -.6]]; for (let k = 1; k <= 10; k++) { const r = 5.7 * (1 - k / 10); prof.push([r, dish(r)]); }
+    const ring = add(g, lathe([[ER, .02], [ER - .15, -.04], [7.25, -.6], [7.2, -.72]], ringM.clone()), mm(x), mm(EY), FZ); ring.name = ['police', 'medical', 'fire'][i] + 'Ring'; parts.statusIcons.push(ring);   // glows red when active              // matte grey conical bezel, meets the button
+    const prof = [[7.2, -.72], [7.12, -.63], [6.95, -.6]]; for (let k = 1; k <= 10; k++) { const r = 6.9 * (1 - k / 10); prof.push([r, dish(r)]); }
     { const btn = add(g, lathe(prof, keyMV), mm(x), mm(EY), FZ);   // half-strength lower-left shade (about 4%), baked
       const pa = btn.geometry.attributes.position, col = [];
-      for (let k = 0; k < pa.count; k++) { const p = (-pa.getX(k) + pa.getZ(k)) / Math.SQRT2 / mm(6), s = Math.min(1, Math.max(0, (p - .3) / .5)); const f = 1 - .04 * s * s * (3 - 2 * s); col.push(f, f, f); }
+      for (let k = 0; k < pa.count; k++) { const p = (-pa.getX(k) + pa.getZ(k)) / Math.SQRT2 / mm(7.2), s = Math.min(1, Math.max(0, (p - .3) / .5)); const f = 1 - .04 * s * s * (3 - 2 * s); col.push(f, f, f); }
       btn.geometry.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); }                                                                       // concave white button
-    add(g, conform(printPlane(mm(7), mm(7), (c, P) => { c.strokeStyle = '#4a4a4a'; c.lineWidth = 4; c.lineJoin = c.lineCap = 'round'; icons[i](c, P); }),
+    add(g, conform(printPlane(mm(8.2), mm(8.2), (c, P) => { c.strokeStyle = '#4a4a4a'; c.lineWidth = 2.4; c.lineJoin = c.lineCap = 'round'; icons[i](c, P); }),
       (px, py) => mm(dish(Math.hypot(px, py) * 1000))), mm(x), mm(EY), FZ);
   });
 
   /* ---------- printing on the face ---------- */
-  add(g, printPlane(mm(20), mm(6), (c, P) => { c.fillStyle = '#6a6a6a'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  add(g, printPlane(mm(20), mm(6), (c, P) => { c.fillStyle = '#b4b5b5'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.font = '700 40px ' + FONT; const w = c.measureText('vivint').width; c.save(); c.translate(...P(0, 0)); c.scale(125 / w, 125 / w * .95); c.fillText('vivint', 0, 0); c.restore(); }),
     0, mm(-67.6), FZ + mm(.03));
 

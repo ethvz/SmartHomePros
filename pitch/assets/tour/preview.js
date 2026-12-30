@@ -192,7 +192,7 @@ function keepOn() { const v = P.pos.clone().project(cam); if (v.z > 1) { centre(
   const cx = THREE.MathUtils.clamp(v.x, nx(l), nx(r)), cy = THREE.MathUtils.clamp(v.y, ny(b), ny(t)); if (cx === v.x && cy === v.y) return;
   const d = P.pos.distanceTo(cam.position); P.pos.copy(new THREE.Vector3(cx, cy, .5).unproject(cam).sub(cam.position).normalize().multiplyScalar(d).add(cam.position)); }
 function pick(k) { if (k === 'app') return;
-  const g = build(k); if (!g) return; if (P.model) holder.remove(P.model); P.k = k; P.model = g; holder.add(g); centre(); paintUI();
+  const g = build(k); if (!g) return; if (T.near) T.near(k); if (P.model) holder.remove(P.model); P.k = k; P.model = g; holder.add(g); centre(); paintUI();
   for (const b of document.querySelectorAll('#railIn .pi')) b.setAttribute('aria-current', String(b.dataset.k === k));
   const c = document.querySelector(`#railIn .pi[data-k="${k}"]`), r = c && c.closest('#railIn'); if (r) { const rr = r.getBoundingClientRect(), cr = c.getBoundingClientRect();
     r.scrollBy({ left: (cr.left + cr.width / 2) - (rr.left + rr.width / 2), top: (cr.top + cr.height / 2) - (rr.top + rr.height / 2), behavior: 'smooth' }); }

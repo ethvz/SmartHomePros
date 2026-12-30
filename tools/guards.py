@@ -749,6 +749,54 @@ def the_3d_home_survives_a_failed_plan_read(page):
 
 
 @guard('ipad')
+def the_3d_home_never_shows_an_old_product(page):
+    """2026-12-29 (Ethan: "the new doorbell camera reverted back to an old version"): when pictures loaded slowly the Doorbell drew its logo
+    before the picture was there, threw, and the old simple model silently took its place. With every picture 4 s late, no product may fall back."""
+    page.add_init_script("""(() => { if (!/assets\\/tour\\//.test(location.pathname)) return; const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'); window.__late = 0;
+      Object.defineProperty(HTMLImageElement.prototype, 'src', { get() { return d.get.call(this); }, set(v) { if (/^blob:/.test(v)) { __late++; setTimeout(() => d.set.call(this, v), 4000); } else d.set.call(this, v); } }); })()""")
+    warn = []; page.on('console', lambda m: warn.append(m.text[:160]) if m.text.startswith('prod/') else None)
+    pitch(page, '3d', 9000)
+    st = None
+    for _ in range(25):
+        st = page.evaluate("""() => { const f = document.querySelector('#tour3d>iframe'); try { const w = f.contentWindow; return { up: !!w.__tour, late: w.__late, bad: w.__prodBad || [] }; } catch(e) { return null; } }""")
+        if warn or (st and (st['up'] or st['bad'])): break
+        page.wait_for_timeout(1000)
+    if warn or (st and st['bad']): return 'a product fell back to its old model: ' + (warn[0] if warn else ', '.join(st['bad']))
+    if not st or not st['up']: return 'the 3D Home did not open with slow pictures'
+    if not st['late']: return 'the test did not slow any picture down (it checks nothing)'
+    return None
+
+
+@guard('ipad')
+def two_open_3d_homes_are_not_a_crash(page):
+    """2026-12-29 (Ethan: the Indoor Camera lost its reflections): a second 3D Home in another tab took the first one for a crash and showed the
+    plainer house for 30 days. A second open home must leave the full look on; a home that really died (its mark is left, its page is gone) must not."""
+    pitch(page, '3d', 6000)
+    q = "() => { const f = document.querySelector('#tour3d>iframe'); try { return !!f.contentWindow.__tour; } catch(e) { return false; } }"
+    def up(p):
+        for _ in range(25):
+            if p.evaluate(q): return True
+            p.wait_for_timeout(1000)
+        return False
+    if not up(page): return 'the first 3D Home did not open'
+    if not page.evaluate("localStorage.getItem('fpTourOpen')"): return 'an open 3D Home leaves no mark, so a crash would go unnoticed'
+    two = page.context.new_page(); two.set_viewport_size(page.viewport_size)
+    pitch(two, '3d', 6000)
+    if not up(two): return 'the second 3D Home did not open'
+    if page.evaluate("localStorage.getItem('fpTourLite')"): return 'a second open 3D Home was taken for a crash (plainer look for a month)'
+    page.goto('about:blank'); page.wait_for_timeout(500)
+    if not two.evaluate("localStorage.getItem('fpTourOpen')"): return 'closing one 3D Home wiped the mark of the other'
+    two.evaluate("localStorage.setItem('fpTourOpen', JSON.stringify({gone: Date.now()}))")
+    pitch(page, '3d', 6000); lite = None
+    for _ in range(15):
+        lite = page.evaluate("localStorage.getItem('fpTourLite')")
+        if lite: break
+        page.wait_for_timeout(1000)
+    two.close()
+    return None if lite else 'a 3D Home that died on screen no longer brings the lighter house'
+
+
+@guard('ipad')
 def offline_helper_without_a_worker_is_no_crash(page):
     """2026-12-10 (crash report #36): a service worker registration with no worker in it made nav/shpnav.js throw
     "null is not an object (evaluating 'w.addEventListener')". It must fail quietly instead."""
@@ -5525,6 +5573,7 @@ def a_close_while_the_3d_home_loads_says_it_was_loading(page):
     if not a['g'].get('ld') or a['g']['ld'] < 2: return f"the 3D note does not say the home was still loading ({a['g']})"
 
 
+@guard('iphone')
 def the_3d_home_prepares_itself_a_little_at_a_time(page):
     """2026-12-29 (Ethan: "when it's loading, sometimes it sticks and none of the buttons or other menus work"): the 3D Home made all
     its ~100 shaders and handed over its ~200 pictures inside its first frame, in one go. The frame shares the page's thread with Fast
@@ -5573,6 +5622,67 @@ def a_3d_home_that_never_finishes_loading_leaves_a_way_out(page):
     page.evaluate("() => document.querySelector('#tour3d>iframe').contentDocument.querySelector('#ldBack').click()"); page.wait_for_timeout(700)
     r = page.evaluate("() => ({ on: document.querySelector('#hmode [data-hm=\"grid\"]').classList.contains('on'), d3: document.body.classList.contains('hd3') })")
     if not r['on'] or r['d3']: return '"Back to tiles" did not go back to the tiles'
+    return None
+
+
+def tour_ready(page):
+    """The 3D Home open and finished loading: its frame, or None."""
+    pitch(page, '3d', 7000)
+    for _ in range(60):
+        fr = next((f for f in page.frames if '/tour/' in f.url), None)
+        try:
+            if fr and fr.evaluate('!!(window.__warm && window.__demo && window.__tour)'): page.wait_for_timeout(1500); return fr
+        except Exception: pass
+        page.wait_for_timeout(1500)
+    return None
+
+
+@guard('ipad ipad-portrait duo duo-up')
+def the_3d_home_done_button_stays_clear_of_the_side_bar_buttons(page):
+    """2026-12-29 (Ethan): with the side bar hidden, Done in the iPhone emulator sat under the show button and Back. Done (and the hub's
+    Trigger alarm beside it) never touches a side bar button, and sits in the same spot with the bar hidden or open."""
+    page.add_init_script("try{ if(!sessionStorage.getItem('g_rl')){ sessionStorage.setItem('g_rl','1'); localStorage.setItem('shpc_rail','off'); sessionStorage.setItem('shpn_trail', JSON.stringify([{u:'../index.html?pick'}])); } }catch(e){}")
+    fr = tour_ready(page)
+    if not fr: return 'the 3D Home did not finish loading'
+    JS = """() => { const f = [...document.querySelectorAll('iframe')].find(f => f.src.includes('/tour/')), b = f.getBoundingClientRect(), k = b.width/f.offsetWidth, D = f.contentDocument;
+      const box = e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.right, r.bottom]; }, up = (e, w) => { for(let n = e; n; n = n.parentElement){ const c = w.getComputedStyle(n); if(c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .3) return false; } return true; };
+      const bar = [...document.querySelectorAll('button[class*=shpn-r]')].filter(e => up(e, window)).map(box).filter(r => r[2] - r[0] > 4);
+      const mine = ['dmDone', 'dmAlarmB'].map(i => D.getElementById(i)).filter(e => e && up(e, f.contentWindow)).map(e => { const r = box(e); return [e.id, r[0]*k + b.x, r[1]*k + b.y, r[2]*k + b.x, r[3]*k + b.y]; }).filter(r => r[3] - r[1] > 4);
+      const hit = mine.filter(m => bar.some(h => Math.min(m[3], h[2]) - Math.max(m[1], h[0]) > 1 && Math.min(m[4], h[3]) - Math.max(m[2], h[1]) > 1)).map(m => m[0]);
+      return { hit, bar:bar.length, done:(mine.find(m => m[0] === 'dmDone') || [0, null])[1] }; }"""
+    at = []
+    for rail in ('hidden', 'open'):
+        for what, js in (('iPhone', '__demo.enterApp()'), ('Smart Hub', '__demo.enterPanel()')):
+            fr.evaluate('() => { ' + js + ' }'); page.wait_for_timeout(4500); r = page.evaluate(JS)
+            if r['done'] is None: return f'no Done button in the {what} close-up (side bar {rail})'
+            if not r['bar']: return f'no side bar buttons found (side bar {rail})'
+            if r['hit']: return f"{' and '.join(r['hit'])} sits under a side bar button in the {what} close-up (side bar {rail})"
+            at.append(r['done']); fr.evaluate('() => { __demo.leaveMode() }'); page.wait_for_timeout(1800)
+        if rail == 'hidden': page.evaluate("() => document.querySelector('.shpn-rtg').click()"); page.wait_for_timeout(1500)
+    if max(at) - min(at) > 2: return f'Done moves when the side bar opens or hides ({[round(a) for a in at]})'
+    return None
+
+
+@guard('ipad')
+def the_door_sensor_stands_upright_across_the_gap_and_the_light_bars_shine(page):
+    """2026-12-29 (Ethan): the Door & Window Sensor lay sideways on the back slider, both pieces on one side. It stands upright, the magnet on the
+    frame, the sensor on the panel and moving with it. And the Thermostat, Keypad and Smart Hub each throw their light bar's cone, centred."""
+    fr = tour_ready(page)
+    if not fr: return 'the 3D Home did not finish loading'
+    r = fr.evaluate("""() => { const T = __tour, Z = T.SLIDER, V = T.THREE.Vector3, B = o => { o.updateWorldMatrix(true, true); return new T.THREE.Box3().setFromObject(o); };
+      const by = k => T.PRODUCTS.find(p => p.k === k).model; if(!Z || !by('window').userData.sensor) return { bad:'the sensor is not two pieces on a sliding panel' };
+      const g = by('window'), s = g.userData.sensor, mag = g.children.find(c => c !== s && c.type === 'Group') || g.children.find(c => c !== s), a = B(s), m = B(mag), z = a.getSize(new V());
+      const c0 = a.getCenter(new V()).x, m0 = m.getCenter(new V()).x; Z.open(.07); const c1 = B(s).getCenter(new V()).x, m1 = B(mag).getCenter(new V()).x; Z.open(0);
+      const cone = {}; for(const k of ['hub', 'keypad', 'therm']){ const P = __demo.parts(k), w = P.barWash || (P.led && P.led.meshes[2]); cone[k] = w ? { x:w.position.x, on:w.visible && w.material.opacity > .2 && !!w.parent } : null; }
+      return { tall:z.y > z.x*1.5, split:m0 < Z.seam && c0 > Z.seam, moves:Math.abs(c1 - c0 - .07) < .004 && Math.abs(m1 - m0) < .001, cone }; }""")
+    if r.get('bad'): return r['bad']
+    if not r['tall']: return 'the Door & Window Sensor is not upright'
+    if not r['split']: return 'the magnet and the sensor are not on either side of the gap'
+    if not r['moves']: return 'the sensor does not move with the sliding panel (or the magnet does)'
+    for k, c in r['cone'].items():
+        if not c: return f'{k} has no light under its bar'
+        if abs(c['x']) > .003: return f'the light under the {k} is off centre'
+        if k != 'therm' and not c['on']: return f'the light under the {k} is off'
     return None
 
 

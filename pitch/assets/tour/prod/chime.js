@@ -70,35 +70,35 @@ export default H => {
     let seed = 11; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
     const TAU = Math.PI*2, heather = (px, py) => { const u = px/N*TAU, v = py/N*TAU;               // low-frequency mottling that still tiles
       return .95 + .018*Math.sin(3*u + 1.3) * Math.cos(2*v + .4) + .013*Math.sin(5*u + 2*v + 2.1) + .01*Math.cos(4*v - 3*u + .7) + .008*Math.sin(7*v + 1.1); };
-    x.fillStyle = '#3c3c3c'; x.fillRect(0, 0, N, N);
+    x.fillStyle = '#9c9ca1'; x.fillRect(0, 0, N, N);
     for(let r=-1;r<=rows;r++) for(let q=0;q<cols;q++){
-      const cx = q*cw + cw/2, cy = r*rh + rh/2 + (q%2)*rh/2, h = heather(cx, cy), tint = rnd() < .06;   // quincunx: odd columns half a row down
+      const cx = q*cw + cw/2, cy = r*rh + rh/2 + (q%2)*rh/2, h = heather(cx, cy), tint = rnd() < .03;   // quincunx: odd columns half a row down
       for(const side of [-1, 1]){                                                                  // two interlocking loops per stitch, nearly vertical
-        const roll = rnd(); let v = 200 + rnd()*14; if(roll < .04) v = 172 + rnd()*12; else if(roll > .94) v = 236 + rnd()*14; v *= h;
+        const roll = rnd(); let v = 212 + rnd()*14; if(roll < .04) v = 202 + rnd()*8; else if(roll > .94) v = 236 + rnd()*14; v *= h;
         x.save(); x.translate(cx + side*cw*.2 + (rnd() - .5)*2*.08*N/T, cy); x.rotate(side*.25);
         const gr = x.createLinearGradient(-cw*.23, 0, cw*.23, 0), C = tint ? [(v + 154/200*v)/2, (v + 164/200*v)/2, (v + 180/200*v)/2] : [v, v, v], e = `rgb(${C[0]*.8|0},${C[1]*.8|0},${C[2]*.8|0})`, m = `rgb(${C[0]|0},${C[1]|0},${C[2]|0})`;
         gr.addColorStop(0, e); gr.addColorStop(.5, m); gr.addColorStop(1, e);
         x.fillStyle = gr; x.beginPath(); x.ellipse(0, 0, cw*.3, rh*.55, 0, 0, TAU); x.fill(); x.restore(); }
     }
-    x.fillStyle = '#3a3a3a';                                                                        // a pore at every site, staggered with the stitches (drawn last so no loop covers it)
-    for(let r=-1;r<=rows;r++) for(let q=0;q<=cols;q++){ x.beginPath(); x.ellipse(q*cw, r*rh + rh + (q%2)*rh/2, cw*.22, rh*.3, 0, 0, TAU); x.fill(); }
+    x.fillStyle = 'rgba(112,112,118,.55)';                                                                        // a pore at every site, staggered with the stitches (drawn last so no loop covers it)
+    for(let r=-1;r<=rows;r++) for(let q=0;q<=cols;q++){ x.beginPath(); x.ellipse(q*cw, r*rh + rh + (q%2)*rh/2, cw*.15, rh*.2, 0, 0, TAU); x.fill(); }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1/T, 1/T); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
     const bt = new THREE.CanvasTexture(c); bt.wrapS = bt.wrapT = THREE.RepeatWrapping; bt.repeat.copy(t.repeat); bt.anisotropy = 16;
-    const fab = new THREE.MeshPhysicalMaterial({color:0xc2c2c2, map:t, bumpMap:bt, bumpScale:1.5, roughness:.95, sheen:.6, sheenRoughness:.9, sheenColor:0xcfcfcf, envMapIntensity:.5});
+    const fab = new THREE.MeshPhysicalMaterial({color:0xffffff, map:t, bumpMap:bt, bumpScale:1, roughness:.95, sheen:.6, sheenRoughness:.9, sheenColor:0xcfcfcf, envMapIntensity:.5});
     const b = .3, fg = new THREE.ExtrudeGeometry(offsetShape(P, 2.05), {depth:.9-2*b, bevelEnabled:true, bevelThickness:b, bevelSize:b, bevelOffset:-b, bevelSegments:4, curveSegments:24});
     fg.translate(0, 0, 29.2 + b); fg.scale(k, k, k); const fm = add(g, new THREE.Mesh(fg, fab)); fm.receiveShadow = true; }
 
   /* ---- status LED behind the fabric, top centre (lit: soft white dot diffused through the weave; nothing protrudes) */
   { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), mm = 128/4;     // 4 mm plane, 32 px/mm
-    const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(.35, 'rgba(255,255,255,.1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,.7)'); gr.addColorStop(.35, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
     x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
     x.globalCompositeOperation = 'lighter';                                                          // light escaping through the slit pores, strongest in the ~2 mm core
     for(let cy=-.3; cy<4.3; cy+=.6) for(let cx=0; cx<4.3; cx+=.85){ const d = Math.hypot(cx-2, cy-2), a = Math.max(0, 1 - d/1.6);
       if(a <= 0) continue; x.fillStyle = `rgba(255,255,255,${a})`; x.beginPath(); x.ellipse(cx*mm, cy*mm, .14*mm, .24*mm, 0, 0, Math.PI*2); x.fill(); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-    const led = add(g, new THREE.Mesh(new THREE.PlaneGeometry(.004, .004), new THREE.MeshBasicMaterial({map:t, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, toneMapped:false, opacity:.3*2,
+    const led = add(g, new THREE.Mesh(new THREE.PlaneGeometry(.004, .004), new THREE.MeshBasicMaterial({map:t, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, toneMapped:false, opacity:.9,
       polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-3})), 0, (Ht/2 - 10)*k, (30.1 + .02)*k); led.renderOrder = 3;
-    g.userData.parts = { led: { mesh:led, material:led.material, setColor(hex){ led.material.color.set(hex); }, setIntensity(v){ led.material.opacity = .6*v; led.visible = v > 0; } } }; }
+    g.userData.parts = { led: { mesh:led, material:led.material, setColor(hex){ led.material.color.set(hex); }, setIntensity(v){ led.material.opacity = .9*v; led.visible = v > 0; } } }; }
 
   /* ---- left-side button: pill 21 x 5, 0.4 mm groove, cap 0.15 mm below the wall */
   { const b = G(); b.rotation.y = -Math.PI/2; add(g, b, -W/2*k, 0, 14.9*k);
