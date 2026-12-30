@@ -2239,6 +2239,18 @@ def settings_and_menus_open_beside_the_side_bar(page):
     return None
 
 
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def pitch_packages_light_rows_have_room_for_the_words(page):
+    """2026-12-30: Packages in Light: the white rows ended exactly where the prices end, so the words touched the edge. The white reaches at least 10 pt past
+    every word, inside the screen."""
+    page.evaluate("() => localStorage.setItem('shpc_theme', 'light')"); page.goto('about:blank'); pitch(page, 'packages', 4500)
+    m = page.evaluate("""() => { const R = [...document.querySelectorAll('.pk2-r')].filter(e => e.offsetHeight); if (R.length < 4) return 'only ' + R.length + ' packages';
+      for (const e of R) { const q = e.getBoundingClientRect(), k = q.width / e.offsetWidth, b = getComputedStyle(e, '::before'), on = b.content !== 'none' && b.position === 'absolute' && b.backgroundColor === 'rgb(255, 255, 255)';
+        const right = q.right - (on ? parseFloat(b.right) * k : 0); if (!on && getComputedStyle(e).backgroundColor !== 'rgb(255, 255, 255)') return 'a row is not white'; if (right > innerWidth) return 'a row runs off the screen';
+        const w = document.createTreeWalker(e, 4), g = document.createRange(); let x; while ((x = w.nextNode())) { if (!x.data.trim()) continue; g.selectNodeContents(x); const r = g.getBoundingClientRect(); if (r.width && r.right > right - 10) return '"' + x.data.trim() + '" ends ' + Math.round(right - r.right) + ' pt from the edge of its white row'; } } return null; }""")
+    page.evaluate("() => localStorage.removeItem('shpc_theme')"); return m
+
+
 @guard('ipad ipad-portrait iphone duo')
 def highlights_headlines_same_spot_and_clear(page):
     """2026-12-11: on iPad portrait the Smart Thermostat's picture covered its Highlights headline and subtitle, and the headline sat
