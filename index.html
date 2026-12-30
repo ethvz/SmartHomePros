@@ -1153,6 +1153,7 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
 .hfeat .fs.tx .fbg { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 45%; filter: blur(26px) brightness(.5); transform: scale(1.14); } .hfeat .fs.wd .fbg { object-position: 50% 0; filter: blur(26px) brightness(.5) saturate(2); }   /* the same picture, soft and dim, from edge to edge under the words (Ethan 2026-12-29: the full faded picture on every size) */
    /* (a photo without words, placed by fLay; the words are the app's own) */
 .hfeat .fw { position: absolute; left: var(--pad, 16px); display: flex; flex-direction: column; justify-content: center; gap: .32em; color: #fff; line-height: 1.12; letter-spacing: -.015em; white-space: nowrap; text-shadow: 0 1px .3em rgba(0,0,0,.4); }
+.hfeat .fw:not([style]) { opacity: 0; }   /* (not measured yet, fLay: the words stood tiny in the wrong place for a moment) */
 .hfeat .fw > span { display: block; } .hfeat .fw :is(em, b, u, s, small) { display: block; text-decoration: none; }
 .hfeat .fw em { font-size: .52em; font-weight: 500; margin-bottom: .2em; } .hfeat .fw b { font-size: 1em; font-weight: 700; }
 .hfeat .fw u { font-size: .5em; font-weight: 500; } .hfeat .fw :is(s, small) { font-size: max(.32em, 11px); margin-top: .3em; } .hfeat .fw s { color: #ff66cc; }
@@ -2164,7 +2165,7 @@ html.lt body .card { box-shadow: none; }
 /* the page under the hero */
 html.lt body .more { background: #f2f4f7; }
 /* cards: white with a soft shadow on the light page */
-html.lt body .wg { background: #fff; box-shadow: var(--lt-card); }
+html.lt body .wg { background: linear-gradient(160deg, #fff, #F7F7FA); box-shadow: var(--lt-card); }
 html.lt body .wov .wb > .wx > .calv, html.lt body .wov .calv { background: #fff; box-shadow: var(--lt-card); }
 html.lt body .wov .call { background: #fff; box-shadow: var(--lt-card); }
 html.lt body .sheet .grp { background: #fff; box-shadow: var(--lt-card); }
@@ -2433,7 +2434,7 @@ html.shp-mix body.wedit .in > .card[data-sz="s"] .bd { padding-right: 34px; } ht
 html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: #06120e; filter: none; }
 .card[data-sz="m"], .card[data-sz="a"] { --ja: .55deg; } .card[data-sz="l"] { --ja: .38deg; }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=9382a27c">
+<link rel="stylesheet" href="nav/shpnav.css?v=13219868">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=46">
 </head>
 <body>
@@ -2901,7 +2902,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     /* the same announcements as on screen (e.g. the saved copy shown on landing, then the server's): nothing is rebuilt, so
        nothing blinks or swaps; only the counts update */
     var sg = annSig(); if (sg === applyAnn.sg) { unread(); return; } applyAnn.sg = sg;
-    buildCircles(); buildGrid(); unread(); buildFeat(); if (window.__calRe) __calRe();
+    buildCircles(); buildGrid(); unread(); buildFeat(); fLay(); if (window.__calRe) __calRe();
     if (typeof st !== 'undefined' && st.classList.contains('on')) closeStory();
   }
   function fSig(a) { return (a.files || []).map(function (f) { return String(f.u).length + String(f.u).slice(-40); }).join(','); }   /* (a swapped picture is a change too) */
@@ -3459,7 +3460,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     var n = new Date(), t = Math.round(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5);
     if (t === TODAY || document.hidden || document.querySelector('.story.on, body.wedit')) return;   /* (not in the middle of an announcement or of arranging widgets: the next minute does it) */
     if (cd === TODAY) cd = t; TODAY = t; if (window.SHPData && SHPData.newDay) SHPData.newDay();
-    buildCircles(); buildGrid(); unread(); buildFeat(); calRender(0); $$(':scope > .wg', wgrid).forEach(SHPW.render);
+    buildCircles(); buildGrid(); unread(); buildFeat(); fLay(); calRender(0); $$(':scope > .wg', wgrid).forEach(SHPW.render);
   }
   document.addEventListener('visibilitychange', newDay); addEventListener('pageshow', newDay); addEventListener('focus', newDay); setInterval(newDay, 6e4);
   window.__calRe = function () { buildEV(); calRender(0); if (window.SHPW) SHPW.render($('#secCal')); };   /* (applyAnn: the announcements changed) */
@@ -4057,7 +4058,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
 <script src="connect/resources.js?v=8" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=9382a27c" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=13219868" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

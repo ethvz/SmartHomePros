@@ -85,9 +85,9 @@
        shp_perm('ccedit', ranks) in supabase/corp-contacts.sql) */
     { in: 'calls', k: 'ccedit', n: 'Edit corporate contacts', d: 'Admins and owners to start', off: RANKS.map(function (r) { return 'role:' + r; }) },
     { in: 'ann', k: 'annpost', n: 'Post announcements', off: ['role:rep'] },
+    { in: 'ann', k: 'annall', n: 'Manage all announcements', d: 'Post to everyone, edit, hide and delete any. Admins and owners to start', off: RANKS.map(function (r) { return 'role:' + r; }) },
     { in: 'forum', k: 'fmpost', n: 'Post and comment' },
     { in: 'forum', k: 'fmdel', n: 'Delete other people’s posts and comments', d: 'Everyone can delete their own', off: ['role:rep'] },
-    { in: 'ann', k: 'annall', n: 'Manage all announcements', d: 'Post to everyone, edit, hide and delete any. Admins and owners to start', off: RANKS.map(function (r) { return 'role:' + r; }) },
     /* made for one division or role (Admin > Permissions lists these under "Made for a division or role" so they can be tracked):
        for = who it was made for; off = where it starts off. Add every new personalization here. */
     { g: 'Made for a division or role', k: 'rcalc', n: 'Recruiter override calculator', app: 'recruit', for: 'Evolution', off: ['div:puma', 'div:coalition', 'div:triumph', 'div:corporate'], wip: 1 },
