@@ -619,8 +619,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* iPhone upright, FAQs: the questions at phone size, full width, spread over the screen between header and footer */
   html.pph #sec-faqs { min-height: calc((100dvh - var(--sat, 0px)) * var(--isc, 1)) !important; display: flex; flex-direction: column; }
   html.pph #sec-faqs > div[style*="width: 1000px"] { zoom: 0.42; zoom: calc(0.42 * var(--isc, 1)); width: calc((1466px - 32px * var(--isc, 1)) / (0.42 * var(--isc, 1))) !important; margin: 0 auto !important;
-    padding: 236px 0 270px; box-sizing: border-box; flex: none; height: calc((100dvh - var(--sat, 0px)) / 0.42); min-height: max-content; display: flex; flex-direction: column; }
-  @media (max-height: 760px) { html.pph #sec-faqs > div[style*="width: 1000px"] { padding-top: 220px; } }
+    padding: calc(236px + var(--sat, 0px) / 0.42) 0 270px; box-sizing: border-box; flex: none; height: calc((100dvh - var(--sat, 0px)) / 0.42); min-height: max-content; display: flex; flex-direction: column; }
+  @media (max-height: 760px) { html.pph #sec-faqs > div[style*="width: 1000px"] { padding-top: calc(220px + var(--sat, 0px) / 0.42); } }   /* (--sat: the header and its list button start below the clock; the label sat under the button) */
   html.pph #sec-faqs > div[style*="width: 1000px"] > div[style*="margin-top: 64px"] { flex: 1; display: flex; flex-direction: column; margin-top: 36px !important; }
   html.pph #sec-faqs > div[style*="width: 1000px"] > div[style*="margin-top: 64px"] > div { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; }
   html.pph #sec-faqs > div[style*="width: 1000px"] > div[style*="margin-top: 14px"] { flex-wrap: wrap; row-gap: 12px; }

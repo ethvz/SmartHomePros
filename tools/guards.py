@@ -2013,6 +2013,36 @@ def settings_and_menus_open_beside_the_side_bar(page):
     return None
 
 
+@guard('ipad')
+def pitch_all_products_button_is_whole_on_the_13_inch_ipad(page):
+    """2026-12-30: on the 13-inch iPad the pages that keep their 4:3 stage (Packages, Patents and 25 more) end 28 pt above the screen's edge, and the
+    stage's edge cut the bottom off the All Products button, whose row is lowered onto the side bar's menu button line."""
+    for w, h in ((1366, 1024), (1376, 1032)):
+        page.set_viewport_size({'width': w, 'height': h}); page.goto('about:blank'); pitch(page, 'packages', 4000)
+        r = page.evaluate("""() => { const s = document.getElementById('stage'), c = getComputedStyle(s), b = document.getElementById('prodBtn').getBoundingClientRect(), q = s.getBoundingClientRect(), k = q.height / s.offsetHeight;
+          const m = /inset\\(([^)]*)\\)/.exec(c.clipPath), v = m && m[1].split(' ').map(parseFloat), d = v ? (v.length > 2 ? v[2] : v[0]) : 0;
+          return [b.bottom, c.overflowY === 'visible' && !v ? innerHeight : (c.overflowY === 'visible' ? q.bottom - d * k : Math.min(q.bottom, q.bottom - d * k)), b.height]; }""")
+        if not r[2]: return f'{w} x {h}: no All Products button on Packages'
+        if r[0] > r[1] + .5 or r[0] > h: return f'{w} x {h}: Packages cuts {r[0] - min(r[1], h):.0f} pt off the bottom of the All Products button'
+
+
+@guard('iphone')
+def recruit_faqs_label_is_clear_of_the_list_button(page):
+    """2026-12-30: in the iPhone's Home Screen app the header and its round list button start below the clock (59 pt), but FAQs did not move down with them, so
+    the button covered the small FAQS label. WebKit can't fake env(), so the pages are served with an iPhone's margins in place of it."""
+    V = {}
+    page.route(re.compile(r'(\.html(\?[^/]*)?|nav/shpnav\.(css|js)(\?.*)?)$'), lambda route: (lambda r: route.fulfill(response=r, body=re.sub(
+        r'env\(safe-area-inset-(top|right|bottom|left)\s*(,[^()]*(\([^()]*\))?)?\)', lambda m: f'{V.get(m[1], 0)}px', r.text())))(route.fetch()))
+    for w, h, top in ((393, 852, 59), (440, 956, 62), (375, 667, 20), (390, 844, 0)):
+        V.update(top=top, bottom=34 if top > 20 else 0); page.set_viewport_size({'width': w, 'height': h})
+        page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#faqs', timeout=60000); page.wait_for_timeout(4500)
+        page.evaluate("() => { document.querySelectorAll('.stk-sc').forEach(e => { e.scrollTop = 0; }); }"); page.wait_for_timeout(300)   # (a window that changed size keeps its place in the page)
+        r = page.evaluate("""() => { const b = document.querySelector('#phdr .ph-sec').getBoundingClientRect(), t = [...document.querySelectorAll('#sec-faqs div')].find(e => !e.children.length && e.textContent.trim().toUpperCase() === 'FAQS');
+          return t ? [b.bottom, t.getBoundingClientRect().top] : null; }""")
+        if not r: return f'{w} x {h}: no FAQS label'
+        if r[1] < r[0] + 6: return f'{w} x {h}, {top} pt for the clock: the FAQS label starts at {r[1]:.0f}, the list button ends at {r[0]:.0f}'
+
+
 @guard('ipad ipad-portrait iphone duo')
 def highlights_headlines_same_spot_and_clear(page):
     """2026-12-11: on iPad portrait the Smart Thermostat's picture covered its Highlights headline and subtitle, and the headline sat
