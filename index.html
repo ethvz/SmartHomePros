@@ -1149,21 +1149,22 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
 .hfeat.paused .fs.on img { animation-play-state: paused; }
 .hfeat .fb { display: none; }
 .hfeat .fsl .fs.tx { background: rgb(21,17,13); text-align: left; } .hfeat .fs.tx img:not(.fbg) { inset: auto; object-fit: fill; max-width: none; transform-origin: 62% 45%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%); mask-image: linear-gradient(90deg, transparent, #000 34%); }
-.hfeat .fs.tx .fbg { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 45%; filter: blur(26px) brightness(.5); transform: scale(1.14); }   /* the same picture, soft and dim, from edge to edge under the words (Ethan 2026-12-29: the full faded picture on every size) */
+.hfeat .fs.tx .fbg { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 45%; filter: blur(26px) brightness(.5); transform: scale(1.14); } .hfeat .fs.wd .fbg { object-position: 50% 0; filter: blur(26px) brightness(.5) saturate(2); }   /* the same picture, soft and dim, from edge to edge under the words (Ethan 2026-12-29: the full faded picture on every size) */
    /* (a photo without words, placed by fLay; the words are the app's own) */
 .hfeat .fw { position: absolute; left: var(--pad, 16px); display: flex; flex-direction: column; justify-content: center; gap: .32em; color: #fff; line-height: 1.12; letter-spacing: -.015em; white-space: nowrap; text-shadow: 0 1px .3em rgba(0,0,0,.4); }
 .hfeat .fw > span { display: block; } .hfeat .fw :is(em, b, u, s, small) { display: block; text-decoration: none; }
 .hfeat .fw em { font-size: .52em; font-weight: 500; margin-bottom: .2em; } .hfeat .fw b { font-size: 1em; font-weight: 700; }
 .hfeat .fw u { font-size: .5em; font-weight: 500; } .hfeat .fw :is(s, small) { font-size: max(.32em, 11px); margin-top: .3em; } .hfeat .fw s { color: #ff66cc; }
 .hfeat .two .fw { flex-direction: row; justify-content: flex-start; align-items: center; gap: 1.4em; } .hfeat .two .fw2 { padding-left: 1.4em; box-shadow: -1px 0 0 rgba(255,255,255,.22); }
-.hfeat.tight .fw { display: none; }
+.hfeat .fs.any img:not(.fbg) { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%); mask-image: linear-gradient(90deg, transparent, #000 12%); }
+.hfeat.tight :is(.fw, .fs.any img:not(.fbg)) { display: none; }
 .hfeat .fs.pt img { object-position: 50% 22% !important; }   /* over the inline focus point: a flyer's headline is near its top */
 .hfeat .fs.ct .fb { display: block; position: absolute; inset: -8%; background: #121212 center / cover no-repeat; filter: blur(36px) saturate(1.4) brightness(.55); }
 .hfeat .fs.ct img { inset: auto; left: 50%; top: calc((var(--hb, 80px) + var(--ft, 60%) - 40px) / 2); translate: -50% -50%; width: auto; height: auto; max-width: calc(100% - 2 * var(--pad, 16px));
   max-height: calc(var(--ft, 60%) - var(--hb, 80px) - 60px); object-fit: contain; border-radius: clamp(10px, 1.6vmin, 16px); box-shadow: 0 24px 60px -18px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.08); transform: none; }
 .hfeat .fs.ct.on img { animation: fin2 .8s var(--ease); }
 @keyframes fin2 { from { opacity: 0; translate: calc(-50% + var(--fx, 0)) -50%; } to { opacity: 1; translate: -50% -50%; } }
-.hfeat .ft { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 0 12%; background: linear-gradient(140deg, #0d3b36, #12584f 50%, #0b2522); color: #fff; }
+.hfeat .ft { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: var(--fwt, 0px) 12% 110px; background: linear-gradient(140deg, #0d3b36, #12584f 50%, #0b2522); color: #fff; }
 .hfeat .ft svg { width: clamp(40px, 7vmin, 64px); height: auto; fill: none; stroke: rgb(var(--g)); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .hfeat .ft b { font-size: min(clamp(1.5rem, 4.4vmin, 2.75rem), 55px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; text-align: center; }
 /* header readable on any picture; the bottom melts into black under the tiles */
@@ -2841,11 +2842,11 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
   var G = '5, 229, 175', Y = '223, 255, 26', PK = '255, 102, 204', OR = '255, 135, 54';
   function race(n, wk) { return wk.map(function (w, j) { return { s: w[0], e: w[1], t: 'Race ' + n + ' · Q' + (j + 1), k: 'race' }; }); }
   var POSTS = [
-    { id: 'upgrade', t: 'Upgrade Discount', l: 'Upgrade', f: [.64, .46, 1.25], tx: { w: 1600, h: 892, x: .62, y: .45, e: 'Existing Customers Only', m: ['10% Off $250+', '15% Of $500+', '20% Off $750+'], d: 'October 16 - October 31', p: 'Maximum Discount of $150', s: '25% Rep Deduction' }, cal: [{ s: '2026-10-16', e: '2026-10-31', t: 'Upgrade discount', k: 'post' }] },
-    { id: 'drug', t: 'Drug Screening Process', l: 'Drug test', ic: 'shield' },
-    { id: 'pulse', t: 'Pulse Release', l: 'Pulse', f: [.68, .45, 1.3], cal: [{ d: '2026-10-16', t: 'Pulse release', k: 'post' }] },
-    { id: 'training', t: 'Quarterly Required Training', l: 'Training', f: [.77, .45, 1.45], cal: [{ d: '2026-10-16', t: 'Quarterly training opens', k: 'post' }, { d: '2026-10-18', t: 'Quarterly training due', k: 'due' }] },
-    { id: 'drop', t: 'The Drop', l: 'The Drop', f: [.78, .21, 2.2], cal: [{ d: '2026-11-05', t: 'The Drop · 8am MST', k: 'post' }] },
+    { id: 'upgrade', t: 'Upgrade Discount', l: 'Upgrade', f: [.64, .46, 1.25], tx: { b: 1, w: 1600, h: 892, x: .62, y: .45, e: 'Existing Customers Only', m: ['10% Off $250+', '15% Of $500+', '20% Off $750+'], d: 'October 16 - October 31', p: 'Maximum Discount of $150', s: '25% Rep Deduction' }, cal: [{ s: '2026-10-16', e: '2026-10-31', t: 'Upgrade discount', k: 'post' }] },
+    { id: 'drug', t: 'Drug Screening Process', l: 'Drug test', ic: 'shield', tx: { bg: 1, e: '2027 Pre-Season', m: ['Drug Screening', 'Process'], d: 'Right after the background check', s: '30 days to complete it' } },
+    { id: 'pulse', t: 'Pulse Release', l: 'Pulse', f: [.68, .45, 1.3], tx: { w: 1600, h: 907, x: .5, y: .45, k: [.395, .425], e: 'Pulse', m: ['Real-time', 'sales tracking'], d: 'Releasing to all reps Oct 16', s: 'Competitions, prizes, calendar' }, cal: [{ d: '2026-10-16', t: 'Pulse release', k: 'post' }] },
+    { id: 'training', t: 'Quarterly Required Training', l: 'Training', f: [.77, .45, 1.45], tx: { w: 1600, h: 907, x: .72, y: .45, k: [.56, .61], e: 'Quarterly', m: ['Required', 'Training'], d: 'Complete by October 18', s: 'Launches October 16' }, cal: [{ d: '2026-10-16', t: 'Quarterly training opens', k: 'post' }, { d: '2026-10-18', t: 'Quarterly training due', k: 'due' }] },
+    { id: 'drop', t: 'The Drop', l: 'The Drop', f: [.78, .21, 2.2], tx: { w: 1600, h: 907, x: .24, y: .45, k: [0, .07, .43, .5], e: 'November 5, 2026', m: ['The Drop'], d: 'Opens at 8 AM MST', s: 'Your summer prizes' }, cal: [{ d: '2026-11-05', t: 'The Drop · 8am MST', k: 'post' }] },
     { id: 'fs-dth', t: 'Fast Start: DTH', l: 'Start: DTH', f: [.22, .55, 2.2], cal: [{ s: '2026-09-28', e: '2026-12-31', t: 'Fast Start: DTH', k: 'post' }] },
     { id: 'fs-gm', t: 'Fast Start: GM', l: 'Start: GM', f: [.12, .86, 2.6], cal: [{ s: '2026-09-28', e: '2026-12-31', t: 'Fast Start: GM', k: 'post' }] },
     { id: 'race1', t: 'Constructors: Race 1', l: 'Race 1', f: [.74, .15, 3], cal: race(1, [['2026-11-03', '2026-11-08'], ['2026-11-10', '2026-11-15'], ['2026-11-17', '2026-11-22'], ['2026-11-24', '2026-11-29']]) },
@@ -3071,16 +3072,20 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
   feat.innerHTML = '<div class="fsl"></div><div class="fdots" role="tablist" aria-label="Choose an announcement"></div>';
   heroEl.insertBefore(feat, heroEl.firstChild);
   var fsl = $('.fsl', feat), fdots = $('.fdots', feat), fRM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  /* the words beside a picture: a built-in flyer's own (POSTS' tx; k = the part of the flyer without words: it fades in from k0 to k1 and out from
+     k2 to k3; bg = nothing but words, so only its colours show), any other one its title, the whole picture beside it below the header */
+  function fTx(p) { if (p.tx) return p.tx; if (p.__tx) return p.__tx; var m = [''];
+    String(p.t || '').split(/\s+/).forEach(function (w) { var i = m.length - 1; if (m[i] && (m[i] + ' ' + w).length > 14 && i < 2) m.push(w); else m[i] += (m[i] ? ' ' : '') + w; });
+    return (p.__tx = { any: 1, m: m.map(function (l) { return l.length > 22 ? l.slice(0, 21) + '…' : l; }) }); }
   function buildFeat() {
     var was = FE.length && POSTS0[FE[fcur]] ? POSTS0[FE[fcur]].id : null;
     FE = POSTS.map(function (_, i) { return i; }).slice(0, 5); fcur = 0; POSTS0 = POSTS;
     fsl.innerHTML = FE.map(function (k, j) {
-      var p = POSTS[k], u = p.db ? p.img : big(p), f = p.f || [.5, .5];
-      if (p.tx) { var x = p.tx; return '<button type="button" class="fs tx" data-j="' + j + '" aria-label="' + esc(p.t + ': ' + [x.e].concat(x.m, x.d, x.p, x.s).join(', ')) + '"><img class="fbg" src="connect/ann/b/' + p.id + '.webp" alt="" draggable="false" decoding="async"><img src="connect/ann/b/' + p.id + '.webp" alt="" draggable="false" decoding="async"><span class="fw"><span><em>' + esc(x.e) + '</em>' +
-        x.m.map(function (l) { return '<b>' + esc(l) + '</b>'; }).join('') + '</span><span class="fw2"><u>' + esc(x.d) + '</u><s>' + esc(x.p) + '</s><small>' + esc(x.s) + '</small></span></span></button>'; }
-      return '<button type="button" class="fs" data-j="' + j + '" aria-label="' + esc(p.t) + '">' + (u
-        ? '<i class="fb" style="background-image:url(' + esc(p.db ? u : small(p)) + ')"></i><img src="' + esc(u) + '" alt="" draggable="false" decoding="async" style="object-position:' + Math.round(f[0] * 100) + '% ' + Math.round(f[1] * 100) + '%">'
-        : '<span class="ft"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.mega + '</svg><b>' + esc(p.t) + '</b></span>') + '</button>';
+      var p = POSTS[k], u = p.db ? p.img : big(p);
+      if (u) { var x = fTx(p), sr = esc(x.b ? 'connect/ann/b/' + p.id + '.webp' : u), tg = function (n, v) { return v ? '<' + n + '>' + esc(v) + '</' + n + '>' : ''; };   /* (a flyer's own words would run under the header: the app writes them, clear of it) */
+        return '<button type="button" class="fs tx' + (x.any ? ' any' : x.bg ? ' wd' : '') + '" data-j="' + j + '" aria-label="' + esc(p.t + (x.any ? '' : ': ' + [x.e].concat(x.m, x.d, x.p, x.s).filter(Boolean).join(', '))) + '"><img class="fbg" src="' + sr + '" alt="" draggable="false" decoding="async">' + (x.bg ? '' : '<img src="' + sr + '" alt="" draggable="false" decoding="async">') + '<span class="fw"><span>' + tg('em', x.e) +
+        x.m.map(function (l) { return '<b>' + esc(l) + '</b>'; }).join('') + '</span>' + (x.d || x.p || x.s ? '<span class="fw2">' + tg('u', x.d) + tg('s', x.p) + tg('small', x.s) + '</span>' : '') + '</span></button>'; }
+      return '<button type="button" class="fs" data-j="' + j + '" aria-label="' + esc(p.t) + '"><span class="ft"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.mega + '</svg><b>' + esc(p.t) + '</b></span></button>';
     }).join('');
     fdots.innerHTML = FE.length > 1 ? FE.map(function (k, j) { return '<button type="button" role="tab" data-j="' + j + '" aria-label="' + esc(POSTS[k].t) + '"><i><b></b></i></button>'; }).join('') : '';
     /* a picture shows once it has loaded and decoded (no black box, then a pop); a cached one shows at once */
@@ -3133,21 +3138,21 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     /* the pictures fill the banner's width on every size (Ethan 2026-12-29), portrait flyers from near their top. Off the reference size (1000 to
        1439 wide, no mouse) the focus point is held in the middle of the open part, between the header and the tiles, so less of it hides under the logo */
     var W = innerWidth, DE = document.documentElement, ref = W >= 1000 && W < 1440 && innerHeight >= 600 && !DE.classList.contains('shpn-desk'), up = W < 1000 && W < innerHeight, sp0 = $('.spacer', heroEl);
-    var row = up && !!sp0 && W <= 700 && (!DE.classList.contains('shpn-hasrail') || DE.classList.contains('shp-duo-in')) && !!$('.brand .news .sc', heroEl) && innerHeight - bb - sp0.offsetWidth * 9 / 16 - 26 - 30 - 84 >= 300; DE.classList.toggle('shp-nrow', row);   /* (the circles' row under the header, when the tiles keep their size) */
+    var row = up && !!sp0 && W <= 700 && (!DE.classList.contains('shpn-hasrail') || DE.classList.contains('shp-duo-in')) && !!$('.brand .news .sc', heroEl) && innerHeight - bb - sp0.offsetWidth * 9 / 16 - 26 - 30 - 84 >= 300; DE.classList.toggle('shp-nrow', row); feat.style.setProperty('--fwt', Math.round(bb + (row ? 58 : 0) + 6) + 'px');   /* (the circles' row under the header, when the tiles keep their size) */
     if (up && c) { ft = c.getBoundingClientRect().top - hr.top; feat.style.setProperty('--ft', Math.round(ft) + 'px'); }
     var bw = feat.offsetWidth, bh = feat.offsetHeight;
-    $$('.fs.tx', fsl).forEach(function (b) { var x = POSTS[FE[+b.dataset.j]].tx, im = $('img:not(.fbg)', b), w = $('.fw', b), top = bb + (row ? 58 : 0) + 6, rm = Math.max(40, ft - (bw < 700 ? 44 : 58) - top);
+    $$('.fs.tx', fsl).forEach(function (b) { var p = POSTS[FE[+b.dataset.j]], x = p && fTx(p); if (!x) return;
+      var im = $('img:not(.fbg)', b), w = $('.fw', b), top = bb + (row ? 58 : 0) + 6, rm = Math.max(40, ft - (bw < 700 ? 44 : 58) - top), two = bw >= 700 && rm < 250, pad = w.offsetLeft, edge = bw * .94, k = x.k, l, iw, ih, t, mk = '';
+      if (im && x.any) {   /* the whole picture, below the header, its left side melting into the soft copy behind it */
+        if (!im.naturalWidth && !im.__fl) { im.__fl = 1; im.addEventListener('load', fLater); }
+        var r = im.naturalWidth / (im.naturalHeight || 1) || 1.6; iw = Math.min(bw * (bw < 700 ? .56 : .5), (ft - 12 - top) * r); ih = iw / r; l = bw - iw - (bw < 700 ? 0 : (bw * .5 - iw) / 2); t = top + (ft - 12 - top - ih) / 2; edge = l; }
       /* the photo covers the right side and melts into the dark left, its subject in the open part; the words stand at the left, one block (or two side by side when it is low), as big as fits */
-      var iw = Math.max(bh * 1.06 * x.w / x.h, bw * (bw > 1000 ? .62 : .9)), ih = iw * x.h / x.w, cx = bw * (bw < 700 ? .8 : .74), l = Math.max(bw - iw, cx - x.x * iw), t = Math.min(0, Math.max(bh - ih, (top + ft - 20) / 2 - x.y * ih));
-      im.style.cssText = 'left:' + Math.round(l) + 'px;top:' + Math.round(t) + 'px;width:' + Math.ceil(iw) + 'px;height:' + Math.ceil(ih) + 'px';
-      var two = bw >= 700 && rm < 250, pad = w.offsetLeft, fs = Math.min(rm / (two ? 4.1 : 6.3), (bw * (two ? .72 : bw < 700 ? .66 : .5) - pad) / (two ? 14.5 : 7.2), 72);
+      else if (im) { var cx = bw * (bw < 700 ? .8 : .74); iw = Math.max(bh * 1.06 * x.w / x.h, bw * (bw > 1000 ? .62 : .9) * (k ? .8 : 1)); ih = iw * x.h / x.w; l = Math.max(bw - iw * (k && k[3] || 1), cx - x.x * iw); t = Math.min(0, Math.max(bh - ih, (top + ft - 20) / 2 - x.y * ih)); edge = l + (k ? k[0] : x.x - .13) * iw;
+        if (k) mk = 'linear-gradient(90deg, transparent ' + k[0] * 100 + '%, #000 ' + k[1] * 100 + '%' + (k[3] ? ', #000 ' + k[2] * 100 + '%, transparent ' + k[3] * 100 + '%' : '') + ')'; }
+      if (im) im.style.cssText = 'left:' + Math.round(l) + 'px;top:' + Math.round(t) + 'px;width:' + Math.ceil(iw) + 'px;height:' + Math.ceil(ih) + 'px' + (mk ? ';-webkit-mask-image:' + mk + ';mask-image:' + mk : '');
+      var fs = Math.min(rm / (two ? 4.1 : 6.3), (bw * (two ? .72 : bw < 700 ? .66 : .5) - pad) / (two ? 14.5 : 7.2), 72);
       b.classList.toggle('two', two); w.style.cssText = 'top:' + Math.round(top) + 'px;height:' + Math.round(rm) + 'px;font-size:' + fs.toFixed(1) + 'px';
-      var over = w.offsetWidth / Math.max(60, l + (x.x - .13) * iw - pad); if (over > 1) w.style.fontSize = (fs / over).toFixed(1) + 'px'; });   /* (never over the hand and the phone) */
-    $$('.fs:not(.tx) img', fsl).forEach(function (im) { var r = im.naturalWidth / (im.naturalHeight || 1), p = POSTS[FE[+im.parentNode.dataset.j]], f = (p && p.f) || [.5, .5], ih = bw / r;
-      if (!im.naturalWidth) { if (!im.__fl) { im.__fl = 1; im.addEventListener('load', fLater); } return; }
-      im.parentNode.classList.toggle('pt', r < 1);
-      var y = f[1]; if (!ref && ih > bh + 1) y = Math.max(0, Math.min(1, (f[1] * ih - (bb + (row ? 58 : 0) + ft) / 2) / (ih - bh)));
-      im.style.objectPosition = Math.round(f[0] * 100) + '% ' + Math.round(y * 100) + '%'; });
+      var over = w.offsetWidth / Math.max(60, edge - pad - (x.any || k ? 10 : 0)); if (over > 1) w.style.fontSize = (fs / over).toFixed(1) + 'px'; });   /* (never over the picture's subject) */
   }
   var fRq = 0, fLater = function () { if (!fRq) fRq = requestAnimationFrame(function () { fRq = 0; fLay(); }); };
   if ('ResizeObserver' in window) { var fro = new ResizeObserver(fLater); fro.observe(heroEl); if ($('.brand', heroEl)) fro.observe($('.brand', heroEl)); } else addEventListener('resize', fLater);
