@@ -4,6 +4,20 @@
   {
    "p": "demo",
    "d": "2026-12-30",
+   "t": "The iPhone Duo unfolds",
+   "s": "Open the Duo and it unfolds to landscape while the outer screen dissolves into the inner one, as on the real one. Close it and it folds back upright. Rotate still turns it.",
+   "at": "el=#fr"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-30",
+   "t": "Rotate sits beside the X",
+   "s": "While comparing, each device’s Rotate button is in its title, left of the X.",
+   "at": "el=#cb"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-30",
    "t": "The Light switch works on every page",
    "s": "On the Dev Branch, every page of Fast Pitch and Fast Recruit has a light look. Specs stays dark, and sections that are one full photo keep it with white words.",
    "at": "el=#lt"
