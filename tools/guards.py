@@ -2064,18 +2064,22 @@ def highlights_photos_keep_their_size_beside_the_phone(page):
     return None
 
 
-@guard('ipad ipad-portrait desktop duo duo-up')
+@guard('ipad ipad-portrait desktop desktop-big duo duo-up')
 def hardware_product_sits_mid_screen(page):
     """2026-12-29: on Hardware the product stands in the middle of the screen, labels around it. The Outdoor Camera with + Spotlight Pro sat 40 px
     to the right (switching never centered it again), and on upright iPads every product sat right of the middle by half the section menu.
     The same evening: every product sat too high (Doorbell Camera, Smart Lock), 5 to 60 px. Now every one of them, across and up and down (a phone
-    and product together count as one; upright the words stand under the product, so only across), and no label on the switch or the section menu."""
+    and product together count as one; upright the words stand under the product, so only across), and no label on the switch or the section menu.
+    Then: switching to Specs moved it up by 5 to 70 px (now the same height on both tabs; upright each tab keeps its own), and on a Mac (1440 wide)
+    Hardware was drawn at half size, its words 6 to 8 px (the space behind the side bar counted as open to the pane beside it)."""
     J = """() => { const s = document.querySelector('.page.on .lpage>[data-t=specs]'), p = s.querySelector('.strip').children[0], b = s.parentElement.getBoundingClientRect(), up = document.documentElement.matches('.pp,.ipp');
       const v = im => { const r = im.getBoundingClientRect(), q = Math.min(r.width / im.naturalWidth, r.height / im.naturalHeight), o = getComputedStyle(im).objectPosition.split(' ').map(x => parseFloat(x) / 100), w = im.naturalWidth * q, h = im.naturalHeight * q, l = r.left + (r.width - w) * o[0], t = r.top + (r.height - h) * o[1]; return { left: l, top: t, right: l + w, bottom: t + h }; };
       const W = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }, I = [...p.querySelectorAll(':scope>.fsp-im')]; if (!I.length || I.some(i => !i.naturalWidth)) return 'the picture did not load';
       const r = I.map(v), dx = Math.round((Math.min(...r.map(a => a.left)) + Math.max(...r.map(a => a.right)) - b.left - b.right) / 2), dy = Math.round((Math.min(...r.map(a => a.top)) + Math.max(...r.map(a => a.bottom)) - b.top - b.bottom) / 2);
       const list = [...p.querySelectorAll(':scope>.fsp-lst')].some(e => e.offsetWidth);   /* (the Outdoor Camera on a sideways Duo: its labels are a list beside it) */
       if (!list && Math.abs(dx) > 3) return `the product is ${Math.abs(dx)} px too far ${dx < 0 ? 'left' : 'right'}`; if (!up && Math.abs(dy) > 3) return `the product is ${Math.abs(dy)} px too ${dy < 0 ? 'high' : 'low'}`;
+      const sp = [...s.querySelector('.strip').children[1].querySelectorAll(':scope>.fsp-im')].map(v); if (!up && sp.length) { const c = (Math.min(...sp.map(a => a.top)) + Math.max(...sp.map(a => a.bottom)) - Math.min(...r.map(a => a.top)) - Math.max(...r.map(a => a.bottom))) / 2; if (Math.abs(c) > 3) return `it moves ${Math.round(Math.abs(c))} px ${c < 0 ? 'up' : 'down'} when switching to Specs`; }
+      const co = p.querySelector(':scope>.fsp-co'); if (co && document.documentElement.classList.contains('shpn-desk')) { const z = Math.max(...[co, ...co.querySelectorAll('*')].map(e => parseFloat(getComputedStyle(e).fontSize))) * co.getBoundingClientRect().width / co.offsetWidth; if (z < 11) return `its words are only ${z.toFixed(1)} px on a Mac`; }
       const m = document.querySelector('#barRight.pnav'), on = [['the switch', s.querySelector(':scope>.fsp')], ['the section menu', m]].filter(x => x[1] && x[1].offsetWidth);
       for (const e of p.querySelectorAll(':scope>.fsp-co')) { const a = W(e); if (a.width < 2) continue; if (a.left < b.left - 1 || a.right > b.right + 1) return 'a label is cut off at the side'; for (const [n, x] of on) { const c = x.getBoundingClientRect(); if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) return `a label sits on ${n}`; } }
       return null; }"""
@@ -2088,6 +2092,18 @@ def hardware_product_sits_mid_screen(page):
         if why: page.wait_for_timeout(1500); why = page.evaluate(J)   # (a busy Mac: once more after it has settled)
         if why: out.append(f'{k}{" with Spotlight" if k == "ocp1" else ""}: {why}'.replace('ocp1', 'ocp'))
     return '; '.join(out) or None
+
+
+@guard('desktop desktop-big')
+def specs_3d_stands_on_its_picture_on_a_computer(page):
+    """2026-12-29: where the two tabs stand further apart (monitors, and now a Mac) the live 3D on Specs stood some 350 px right of its picture, on top of
+    the table: sp3.js counted a step of 1376 px and not the wider one."""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=dbcp/specs')
+    page.wait_for_function("() => window.SP3 && SP3.live() && SP3.state()", timeout=20000); page.wait_for_timeout(600)
+    page.evaluate("() => [...document.querySelectorAll('.page.on .lpage>[data-t=specs]>.fsp *')].filter(e => /^Specs$/.test(e.textContent.trim())).pop().click()")
+    page.wait_for_function("() => (SP3.state() || {}).t === 1", timeout=8000); page.wait_for_timeout(700)
+    return page.evaluate("""() => { const s = document.querySelector('.page.on .lpage>[data-t=specs]'), r = s.getBoundingClientRect(), i = s.querySelector('.strip').children[1].querySelector(':scope>.fsp-im').getBoundingClientRect();
+      const d = Math.round(r.left + SP3.state().x * r.width / s.offsetWidth - (i.left + i.right) / 2); return Math.abs(d) < 40 ? null : `the 3D stands ${Math.abs(d)} px ${d < 0 ? 'left' : 'right'} of its picture`; }""")
 
 
 @guard('ipad ipad-portrait iphone duo')
