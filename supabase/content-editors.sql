@@ -3,14 +3,15 @@
 --   annall  "Manage all announcements": post to Everyone or any division, edit, hide, delete and restore any announcement
 --   calall  "Manage the whole calendar": add events for Everyone or any division, edit, delete and restore any event
 -- Someone with one of them stays a rep or manager everywhere else: no Admin page, no people, no permissions. (Editing corporate
--- contacts already has its own switch, ccedit, made the same way.) Admins and owners keep what they have.
+-- contacts already has its own switch, ccedit, made the same way.) Admins and owners keep what they have: both start on for the Admins
+-- column (an owner can turn them off there), and owners always have them.
 -- Until an owner turns a switch on, nothing changes for anyone. Run supabase/ann-cal-edit.sql first. Safe to run more than once.
 create or replace function public.shp_ann_all() returns boolean language sql stable security definer set search_path = public as $$
-  select coalesce(public.my_role() in ('admin','owner') or (public.my_role() is not null and public.shp_perm('ann') and public.shp_perm('annall',
-    array['role:rep','role:manager','role:director','role:srmanager','role:regional','role:srregional','role:partner'])), false) $$;
+  select coalesce(public.my_role() is not null and public.shp_perm('ann') and public.shp_perm('annall',
+    array['role:rep','role:manager','role:director','role:srmanager','role:regional','role:srregional','role:partner']), false) $$;
 create or replace function public.shp_cal_all() returns boolean language sql stable security definer set search_path = public as $$
-  select coalesce(public.my_role() in ('admin','owner') or (public.my_role() is not null and public.shp_perm('cal') and public.shp_perm('calall',
-    array['role:rep','role:manager','role:director','role:srmanager','role:regional','role:srregional','role:partner'])), false) $$;
+  select coalesce(public.my_role() is not null and public.shp_perm('cal') and public.shp_perm('calall',
+    array['role:rep','role:manager','role:director','role:srmanager','role:regional','role:srregional','role:partner']), false) $$;
 revoke all on function public.shp_ann_all(), public.shp_cal_all() from public, anon;
 grant execute on function public.shp_ann_all(), public.shp_cal_all() to authenticated;
 
@@ -22,10 +23,9 @@ create policy "read announcements" on public.announcements for select to authent
 drop policy if exists "post announcements" on public.announcements;
 create policy "post announcements" on public.announcements for insert to authenticated
   with check (author = auth.uid() and public.shp_perm('ann') and (
-    (public.my_role() in ('admin','owner') and public.shp_perm('annpost', array['role:rep']))
-    or (public.my_role() not in ('admin','owner') and public.shp_ann_all() and aud in ('all','division'))
+    (public.shp_ann_all() and aud in ('all','division'))
     or (aud = 'team' and division is null and public.shp_perm('annpost', array['role:rep'])
-        and public.my_role() in ('manager','director','srmanager','regional','srregional','partner'))));
+        and public.my_role() in ('manager','director','srmanager','regional','srregional','partner','admin','owner'))));
 drop policy if exists "edit announcements" on public.announcements;
 create policy "edit announcements" on public.announcements for update to authenticated using (public.shp_ann_all()) with check (public.shp_ann_all());
 drop policy if exists "deleted announcements" on public.announcements;
@@ -44,11 +44,10 @@ create policy "read cal" on public.cal_events for select to authenticated using 
     or (org is null and (divs = '[]'::jsonb or divs ? public.my_division()))
     or (org is not null and (org = auth.uid() or public.shp_under(org, auth.uid())))));
 drop policy if exists "add cal" on public.cal_events;
-create policy "add cal" on public.cal_events for insert to authenticated with check (author = auth.uid() and (public.my_role() in ('admin','owner')
-  or (public.shp_cal_all() and org is null and coalesce(hides, '') !~ '^ann')
+create policy "add cal" on public.cal_events for insert to authenticated with check (author = auth.uid() and ((public.shp_cal_all() and org is null and coalesce(hides, '') !~ '^ann')
   or (public.shp_ann_all() and org is null and (hides ~ '^ann[hr]:' or (hides is null and kind = 'post')))
   or (org = auth.uid() and hides is null and divs = '[]'::jsonb and public.shp_perm('caladd')
-      and public.my_role() in ('manager','director','srmanager','regional','srregional','partner'))));
+      and public.my_role() in ('manager','director','srmanager','regional','srregional','partner','admin','owner'))));
 drop policy if exists "edit cal" on public.cal_events;
 create policy "edit cal" on public.cal_events for update to authenticated
   using (hides is null and deleted_at is null and (public.shp_cal_all() or (kind = 'post' and public.shp_ann_all()) or (org = auth.uid() and author = auth.uid())))
@@ -56,8 +55,7 @@ create policy "edit cal" on public.cal_events for update to authenticated
     or (org = auth.uid() and author = auth.uid() and divs = '[]'::jsonb and public.shp_perm('caladd')
         and public.my_role() in ('manager','director','srmanager','regional','srregional','partner'))));
 drop policy if exists "remove cal" on public.cal_events;
-create policy "remove cal" on public.cal_events for delete to authenticated using (public.my_role() in ('admin','owner')
-  or (public.shp_cal_all() and coalesce(hides, '') !~ '^ann') or (public.shp_ann_all() and (hides ~ '^ann[hr]:' or (hides is null and kind = 'post')))
+create policy "remove cal" on public.cal_events for delete to authenticated using ((public.shp_cal_all() and coalesce(hides, '') !~ '^ann') or (public.shp_ann_all() and (hides ~ '^ann[hr]:' or (hides is null and kind = 'post')))
   or (org is not null and author = auth.uid()));
 drop policy if exists "deleted cal" on public.cal_events;
 create policy "deleted cal" on public.cal_events as restrictive for select to authenticated
