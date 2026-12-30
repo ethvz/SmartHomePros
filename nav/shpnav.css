@@ -1365,11 +1365,12 @@ html.shp-duo.shpn-day { --dg: rgba(255,255,255,.64); --dgf: blur(22px) saturate(
 html.shp-duo { --dgn: rgba(235,235,240,.6); } html.shp-duo.shpn-day { --dgn: #6C6C75; }
 /* left alone for 2 s the side menu fades and shrinks as one group into its bottom right corner, Bird's-eye view with it; a scroll or a touch brings it back (Ethan 2026-12-30;
    .shp-midle: shpnav.js). --st-o: the group's corner, seen from the pill that stands above the round button */
-html.shp-strip :is(#duoStrip, #duoBack, #duoTool, #pfoot, .hfoot) { transform-origin: 100% 100% !important; }
+html.shp-strip :is(#duoStrip, #duoBack, #duoTool, #duoMore, #pfoot, .hfoot) { transform-origin: 100% 100% !important; }
 html.shp-strip :is(#duoStrip, #duoBack).tool { transform-origin: 100% calc(100% + var(--st-w) + var(--st-g)) !important; }
-html.shp-strip :is(#duoStrip, #duoBack, #duoTool) { transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1) !important; }
+html.shp-strip :is(#duoStrip, #duoBack).two { transform-origin: 100% calc(100% + var(--dm) + var(--st-g)) !important; }
+html.shp-strip :is(#duoStrip, #duoBack, #duoTool, #duoMore) { transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1) !important; }
 html.shp-strip:not(#_):not(#_b) :is(#pfoot, .hfoot) { transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1); transform: none; opacity: 1; }
-html.shp-strip.shp-midle:not(#_):not(#_b) :is(#duoStrip:not(.scrub), #duoBack, #duoTool, #pfoot, .hfoot) { opacity: .5; transform: scale(.82); }
-html.shp-strip:not(.shp-midle):not(#_) :is(#duoStrip, #duoBack, #duoTool, #pfoot, .hfoot) { transition-duration: .22s !important; }
-@media (hover: hover) and (pointer: fine) { html.shp-strip.shp-midle:not(#_):not(#_b):has(:is(#duoStrip, #duoTool, #pfoot, .hfoot):hover) :is(#duoStrip, #duoBack, #duoTool, #pfoot, .hfoot) { opacity: 1; transform: none; } }
+html.shp-strip.shp-midle:not(#_):not(#_b) :is(#duoStrip:not(.scrub), #duoBack, #duoTool, #duoMore, #pfoot, .hfoot) { opacity: .5; transform: scale(.82); }
+html.shp-strip:not(.shp-midle):not(#_) :is(#duoStrip, #duoBack, #duoTool, #duoMore, #pfoot, .hfoot) { transition-duration: .22s !important; }
+@media (hover: hover) and (pointer: fine) { html.shp-strip.shp-midle:not(#_):not(#_b):has(:is(#duoStrip, #duoTool, #duoMore, #pfoot, .hfoot):hover) :is(#duoStrip, #duoBack, #duoTool, #duoMore, #pfoot, .hfoot) { opacity: 1; transform: none; } }
 html.shp-strip.shp-noname { --st-i: 26px; --st-h: 46px; }   /* closed: icons only (shpnav.js); the names stay in the page for VoiceOver */

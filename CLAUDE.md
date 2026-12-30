@@ -154,7 +154,7 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Every Duo pill is frosted glass (`--dg*` in nav/shpnav.css). The upright one is as wide as iOS's own clock and battery pill above it (54, Ethan 2026-12-30): closed it shows icons only
   (`html.shp-noname`), open and sideways 9 px names under them. The pills along the bottom keep their names. More in the Dashboard's pill = tools of the whole app (`SHPNav.tools`).
   Left alone 2 s the upright one fades and shrinks into its bottom right corner with the Bird's-eye button (`html.shp-midle`, `SHPMenuWake`; a tap lands first, then it grows back);
-  its names are light gray (`--dgn`); Fast Pitch home's About / Videos / Yard Sign stand in it. No space is kept at the left for the old section menu (`setVars` in pitch/index.html).
+  its names are light gray (`--dgn`); Fast Pitch home's About / Videos / Yard Sign stand in their own pill below it (`#duoMore`). No space is kept at the left for the old section menu (`setVars` in pitch/index.html).
   Specs is always dark, in Light too, and turns the menus dark while it is on screen (`__fpDark`). Guards `duo_*`, `specs_stay_dark_in_light_mode`.
 - Light look (Settings > Light; Ethan 2026-12-30: every page). Fast Pitch: `READY` in pitch/index.html's head (1 = light, 2 / 3 = one full photo: words stay
   white, `html.ltph` turns only the menus white). Fast Recruit: every section but the full photos (`PHOTO` in recruit/src's head script); `ltPaint` reads a

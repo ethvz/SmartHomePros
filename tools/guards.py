@@ -718,8 +718,16 @@ def the_3d_home_shares_repeated_shapes(page):
     r = page.evaluate("""() => { const w = document.querySelector('#tour3d>iframe').contentWindow, T = w.__tour, gs = new Set(); let n = 0;
       T.scene.traverse(o => { const g = o.geometry; if (!g || gs.has(g)) return; gs.add(g);
         for (const k in g.attributes) { const a = g.attributes[k], arr = a.array || (a.data && a.data.array); if (arr) n += arr.byteLength; } if (g.index) n += g.index.array.byteLength; });
-      return { mb: Math.round(n / 1048576), shared: (w.__slim || {}).shared || 0 }; }""")
-    if r['shared'] < 300: return f"only {r['shared']} repeated shapes were shared in the 3D Home (expected hundreds)"
+      /* the same shape kept twice: equal corners under another name (freed ones are gone, nothing to compare) */
+      const seen = new Set(); let twice = 0, bytes = 0; for (const g of gs) { const p = g.attributes.position, arr = p && p.array; if (!arr || arr.length < 9) continue;
+        let h = 2166136261; const u = new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength), step = Math.max(1, u.length >> 14); for (let i = 0; i < u.length; i += step) h = Math.imul(h ^ u[i], 16777619);
+        const nm = g.attributes.normal && g.attributes.normal.array, uv = g.attributes.uv && g.attributes.uv.array; for (const a of [nm, uv, g.index && g.index.array]) if (a) { const s = Math.max(1, a.length >> 12); for (let i = 0; i < a.length; i += s) h = Math.imul(h ^ Math.round(a[i] * 1000), 16777619); }
+        const k = h + '|' + arr.length + '|' + (g.index ? g.index.count : 0) + '|' + Object.keys(g.attributes).join(); if (seen.has(k)) { twice++; bytes += arr.byteLength; } else seen.add(k); }
+      return { mb: Math.round(n / 1048576), shared: (w.__slim || {}).shared || 0, twice, kb: Math.round(bytes / 1024), kept: gs.size }; }""")
+    # (until 2026-12-30 this asked for 300 shared shapes: most were the old neighborhood's fences and homes, now one shape with nothing to share.
+    #  Copies left over are counted themselves instead)
+    if r['shared'] < 100: return f"only {r['shared']} repeated shapes were shared in the 3D Home (is slimGeo still running?)"
+    if r['twice'] > 60 or r['kb'] > 1024: return f"{r['twice']} shapes ({r['kb']} KB) are kept more than once in the 3D Home"
     if r['mb'] > 45: return f"the 3D Home keeps {r['mb']} MB of shapes (should stay under 45 MB)"
     return None
 
@@ -1434,7 +1442,7 @@ def duo_strip_pills_share_the_clock_column(page):
                 if (q.left < p.left + 1 || q.right > p.right - 1 || c.overflow !== 'visible' && s.scrollWidth > s.clientWidth + 1) return s.textContent + ' does not fit (' + [q.left - p.left, p.right - q.right].map(Math.round) + ')'; } return null; }""")
             if m: return url + ': ' + m
             # Apple's own side bar as measured in the iOS 27.1 simulator (Ethan 2026-12-30, "fit apples duo standards more"): ends 24 above the bottom, 12 between two controls, icons about 26 (24 with names)
-            g = page.evaluate("""() => { const e = [...document.querySelectorAll('.hfoot, #duoStrip, #pfoot.on')].find(x => getComputedStyle(x).display !== 'none' && x.offsetHeight), p = e.getBoundingClientRect(), t = document.querySelector('#duoTool.on'), q = t && t.getBoundingClientRect(), i = e.querySelector('button svg').getBoundingClientRect();
+            g = page.evaluate("""() => { const e = [...document.querySelectorAll('.hfoot, #duoStrip, #pfoot.on')].find(x => getComputedStyle(x).display !== 'none' && x.offsetHeight), p = e.getBoundingClientRect(), t = document.querySelector('#duoTool.on, #duoMore.on'), q = t && t.getBoundingClientRect(), i = e.querySelector('button svg').getBoundingClientRect();
               return { end: innerHeight - (q || p).bottom, gap: q ? q.top - p.bottom : 12, icon: Math.max(i.width, i.height), over: e.scrollHeight - e.clientHeight }; }""")
             if abs(g['end'] - 24) > 1 or abs(g['gap'] - 12) > 1 or g['icon'] < 20 or g['over'] > 1: return f"{url}: not on Apple's side bar sizes (ends 24 above the bottom, 12 apart, icons 24, nothing to scroll): {g}"
         if url in ('index.html?pick&art', 'pitch/index.html?art#go=monitoring', 'recruit/index.html?art'):
@@ -1473,8 +1481,8 @@ def duo_pitch_categories_swipe_up_and_down(page):
 @guard('duo-out duo')
 def duo_side_menu_steps_back_into_its_corner(page):
     """2026-12-30 (Ethan): left alone for 2 s the Duo's side menu fades and gets smaller, the round Bird's-eye button with it as one group, into the bottom
-    right corner (not its middle); a scroll brings it back. Its names are a light gray. Fast Pitch's home menu also holds About, Videos and Yard Sign."""
-    S = """() => [...document.querySelectorAll('.hfoot, #duoStrip, #duoTool.on, #pfoot.on')].filter(x => getComputedStyle(x).display !== 'none' && x.offsetHeight).map(e => { const r = e.getBoundingClientRect(); return { r: r.right, b: r.bottom, t: r.top, w: r.width / e.offsetWidth, o: +getComputedStyle(e).opacity }; })"""
+    right corner (not its middle); a scroll brings it back. Its names are a light gray. About, Videos and Yard Sign are their own pill under Fast Pitch home's categories."""
+    S = """() => [...document.querySelectorAll('.hfoot, #duoStrip, #duoTool.on, #duoMore.on, #pfoot.on')].filter(x => getComputedStyle(x).display !== 'none' && x.offsetHeight).map(e => { const r = e.getBoundingClientRect(); return { r: r.right, b: r.bottom, t: r.top, w: r.width / e.offsetWidth, o: +getComputedStyle(e).opacity }; })"""
     for url in ('index.html?pick&art', 'pitch/index.html?art', 'pitch/index.html?art#go=ocp', 'recruit/index.html?art#averages'):
         duo_out(page, url); page.evaluate("() => SHPMenuWake()"); page.wait_for_timeout(700); a = page.evaluate(S); page.wait_for_timeout(2600); b = page.evaluate(S)
         if not a or len(a) != len(b): return f'{url}: menu {a} then {b}'
@@ -1487,8 +1495,15 @@ def duo_side_menu_steps_back_into_its_corner(page):
         page.mouse.move(200, 400); page.mouse.wheel(0, 60); page.wait_for_timeout(900) if 'averages' in url or '#go' in url else page.evaluate("() => SHPMenuWake()") or page.wait_for_timeout(700)
         if any(q['o'] < .95 for q in page.evaluate(S)): return url + ': a scroll does not bring it back'
         if url == 'pitch/index.html?art':
-            t = page.evaluate("() => [...document.querySelectorAll('#duoStrip button')].map(b => b.getAttribute('aria-label') || b.textContent.trim())")
+            t = page.evaluate("() => [...document.querySelectorAll('#duoMore button')].map(b => b.getAttribute('aria-label') || b.textContent.trim())")
             if not all(any(k in x for x in t) for k in ('About', 'Videos', 'Yard Sign')): return f'home menu: {t}'
+            if page.evaluate("() => document.querySelectorAll('#duoStrip button').length") != 4: return 'the category pill holds more than the four categories'
+            P = "() => { SHPMenuWake(); return new Promise(ok => setTimeout(ok, 900)).then(() => [...document.querySelectorAll('#duoStrip button[data-hcat], #duoMore button')].map(b => { const r = b.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })); }"
+            p0 = page.evaluate(P)
+            for k in ('about', 'videos', 'about'):
+                page.locator(f'#duoMore button[data-go={k}]').click(); page.wait_for_timeout(1500)
+                if page.evaluate("() => (document.querySelector('.page.on') || {}).id") != 'p-' + k: return f'{k} does not open from its pill'
+                if page.evaluate(P) != p0: return f'the buttons move when {k} opens'
             if page.evaluate("() => { const e = document.querySelector('#homeX'); return !!e && e.checkVisibility(); }"): return 'About / Videos / Yard Sign show twice'
 
 
