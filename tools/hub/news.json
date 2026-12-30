@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "2c21babf3f4b",
+   "d": "2026-12-30",
+   "p": "changes",
+   "t": "1 change done, not on the Main Branch yet",
+   "s": "3D Home: soft shadows, the doorbell’s back plate and a new neighborhood."
+  },
+  {
+   "k": "a0d18035aa07",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "1 change added to the Dev Branch",
+   "s": "3D Home: soft shadows, the doorbell’s back plate and a new neighborhood."
+  },
+  {
    "k": "564b912195e4",
    "d": "2026-12-30",
    "p": "changes",
@@ -408,13 +422,6 @@
    "s": "3D Home: six products shaped like the real ones; 3D Home: day and night, and a new outside; Overview icon is the product itself; Works With: the tiles stay still when you pick another product."
   },
   {
-   "k": "9385c6816a1e",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "The GitHub link is now v12.29.3",
-   "s": "The version here moved with it."
-  },
-  {
    "k": "b3a30f2f7fb7",
    "d": "2026-12-29",
    "p": "changes",
@@ -483,13 +490,6 @@
    "p": "changes",
    "t": "1 change published, now v12.29.1",
    "s": "A link to a product section stays on its spot when a section above grows late."
-  },
-  {
-   "k": "31a58531aead",
-   "d": "2026-12-29",
-   "p": "changes",
-   "t": "6 changes done, not published",
-   "s": "Fast Pitch: the yard sign post reaches the ground; Fast Pitch: Chime Extender top row reads on the cream wall; Fast Pitch: Reviews words move off the homeowner's face; Fast Recruit: product pop-up without cut words around it; and 2 more."
   },
   {
    "k": "04f6e47e1e1e",
@@ -802,7 +802,8 @@
    "6bf7aba1": "iPhone Duo: no names on the closed screen, very small ones on the open one",
    "8fa7c3c7": "Product pages: scrolling stops at every section",
    "b0d3d7d2": "About: no Patents page, and arrows only where a tile opens",
-   "626b2682": "Announcements and events can be fully edited in the app"
+   "626b2682": "Announcements and events can be fully edited in the app",
+   "c9752992": "3D Home: soft shadows, the doorbell’s back plate and a new neighborhood"
   },
   "waiting": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -854,7 +855,8 @@
    "6bf7aba1": "iPhone Duo: no names on the closed screen, very small ones on the open one",
    "8fa7c3c7": "Product pages: scrolling stops at every section",
    "b0d3d7d2": "About: no Patents page, and arrows only where a tile opens",
-   "626b2682": "Announcements and events can be fully edited in the app"
+   "626b2682": "Announcements and events can be fully edited in the app",
+   "c9752992": "3D Home: soft shadows, the doorbell’s back plate and a new neighborhood"
   },
   "since": [
    "3356448b",

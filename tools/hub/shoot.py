@@ -31,6 +31,11 @@ with sync_playwright() as p:
         pg.goto(H + 'app/index' + ('' if j['v'] == 'live' else '.next') + '.html?pick'); pg.wait_for_timeout(2500); pg.evaluate("localStorage.setItem('shpc_betaok', 'art-owner')" + (";localStorage.setItem('shpc_theme', 'light')" if j.get('lt') else '')); pg.goto('about:blank')   # (the Dashboard first: it signs the demo in)
         pg.goto(H + 'app/' + PAGE[app] + ('' if j['v'] == 'live' else '.next') + '.html' + ('?pick' if app == 'shp' else '') + ('#go=' if app == 'pitch' and go else '#' if go else '') + (go if app != 'shp' else ''))
         pg.wait_for_timeout(4000)
+        if j['go'].startswith('pitch:3d'):   # errs (the house itself, never its loading screen: a busy Mac takes a while. A picture's name does not depend on lines that say errs)
+            for _ in range(80):   # errs
+                if any('/tour/' in f.url and f.evaluate('!!(window.__warm && window.__tour)') for f in pg.frames): break   # errs
+                pg.wait_for_timeout(1500)   # errs
+            else: raise SystemExit('shoot: the 3D Home did not finish loading: %s' % errs)
         if j.get('do'): pg.evaluate(j['do'])
         pg.wait_for_timeout(j.get('wait') or 1200)
         if app != 'shp' and PAGE[app] not in pg.url: raise SystemExit('shoot: %s went to %s instead' % (j['go'], pg.url[len(H):]))
