@@ -9,6 +9,7 @@ Exit code 1 if anything failed.
 """
 import functools, http.server, os, socketserver, sys, threading
 from playwright.sync_api import sync_playwright
+import silent   # (no sound)
 
 KIT = os.path.abspath(sys.argv[1])
 APP, REF = os.path.join(KIT, 'app'), os.path.join(KIT, 'reference')

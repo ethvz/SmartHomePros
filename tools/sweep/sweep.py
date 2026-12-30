@@ -14,6 +14,7 @@ Setup once: python3 -m venv ~/.shp-sweep && ~/.shp-sweep/bin/pip install playwri
 import argparse, re, functools, http.server, json, os, socketserver, sys, threading, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+sys.path.append(str(Path(__file__).resolve().parents[1])); import silent   # no sound, here and in every tool that imports sweep
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'tools' / 'sweep' / 'last'

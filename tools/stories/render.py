@@ -13,6 +13,7 @@ Needs ffmpeg and Playwright's Chromium. Serve nothing: it starts its own server 
 """
 import functools, http.server, os, shutil, socketserver, subprocess, sys, tempfile, threading
 from playwright.sync_api import sync_playwright
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); import silent   # (no sound)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 FPS, SECS, SLOW = 30, 8, 0.6          # the background clip plays at 0.6x speed

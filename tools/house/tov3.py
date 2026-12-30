@@ -1,5 +1,6 @@
 import asyncio,sys
 from playwright.async_api import async_playwright
+import os; sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); import silent   # (no sound)
 q=sys.argv[1]; tag=sys.argv[2] if len(sys.argv)>2 else 'h'
 async def main():
     async with async_playwright() as p:
