@@ -2,6 +2,28 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "3fda1fe4f058",
+   "d": "2026-12-30",
+   "p": "changes",
+   "t": "1 change done, not on the Main Branch yet",
+   "s": "The light look on every page."
+  },
+  {
+   "k": "abba2aaff9d6",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "1 change added to the Dev Branch",
+   "s": "The light look on every page."
+  },
+  {
+   "k": "6b7fe0854fe9",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "The Light switch works on every page",
+   "s": "On the Dev Branch, every page of Fast Pitch and Fast Recruit has a light look. Specs stays dark, and sections that are one full photo keep it with white words.",
+   "at": "el=#lt"
+  },
+  {
    "k": "64074b574c09",
    "d": "2026-12-29",
    "p": "package",
@@ -398,20 +420,6 @@
    "s": "The version here moved with it."
   },
   {
-   "k": "9028c9a18d21",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "2 changes added to Not published",
-   "s": "Fast Pitch: Chime Extender top row reads on the cream wall; Fast Recruit: Housing city names read on their photos."
-  },
-  {
-   "k": "6fc8c337718f",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "Some product pages now match the app on upright screens",
-   "s": "Smart Lock, Chime Extender and Key Fob had their words and shade in the wrong place, in the demo only."
-  },
-  {
    "k": "89632d31f60f",
    "d": "2026-12-29",
    "p": "package",
@@ -480,13 +488,6 @@
    "p": "changes",
    "t": "1 change done, not published",
    "s": "Fast Pitch home on iPhone: no more skinny tiles."
-  },
-  {
-   "k": "1f102c653cee",
-   "d": "2026-12-28",
-   "p": "changes",
-   "t": "2 changes done, not published",
-   "s": "Works With: Smart Actions is the last pill on the products without Highlights; Fast Pitch: a link to a section lands on it even when the page above is still loading."
   },
   {
    "k": "a53553a064b1",
@@ -782,7 +783,8 @@
    "065fe98a": "Hardware and Specs: every product in the middle",
    "b35c02db": "iPhone Duo: menus down the right side, or along the bottom",
    "f08d1337": "iPhone Duo: Hardware words are bigger and stay clear of the menu",
-   "1df85153": "The four apps are widgets right away"
+   "1df85153": "The four apps are widgets right away",
+   "168847df": "The light look on every page"
   },
   "waiting": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -823,7 +825,8 @@
    "065fe98a": "Hardware and Specs: every product in the middle",
    "b35c02db": "iPhone Duo: menus down the right side, or along the bottom",
    "f08d1337": "iPhone Duo: Hardware words are bigger and stay clear of the menu",
-   "1df85153": "The four apps are widgets right away"
+   "1df85153": "The four apps are widgets right away",
+   "168847df": "The light look on every page"
   },
   "since": [
    "1128083d",
@@ -1041,8 +1044,9 @@
    "Other files",
    "Page feedback"
   ],
-  "page": "5ba7992d4f1c",
+  "page": "d70622d48015",
   "log": [
+   "6b7fe0854fe9",
    "60db1c2b779a",
    "9317c4c740b7",
    "0a918af511dd",
