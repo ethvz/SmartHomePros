@@ -301,7 +301,7 @@ html.ipp #stage{
   --sfP:calc(60*var(--g));--sfRow:calc(var(--sfY) + var(--sfP) + 8*var(--g))}
 /* side bar hidden: the menu button keeps its corner, the pill starts right of it */
 html.ipp.shpn-hasrail:not(.shpn-railon) #stage{--sfL:calc(var(--fpLgL,48px) + 2*var(--g))}
-html.ipp #stage.lnav #bar:not(.home) #barRight.pnav{left:var(--sfL)!important;right:var(--sfR)!important;top:auto!important;bottom:calc(var(--sfY) - var(--sfO))!important;
+html.ipp #stage.lnav #bar:not(.home) #barRight.pnav{left:var(--sfL)!important;right:calc(var(--sfR) + var(--sfB,0px))!important;top:auto!important;bottom:calc(var(--sfY) - var(--sfO))!important;
   width:auto!important;max-width:calc(var(--sfN,9)*94*var(--g))!important;height:var(--sfP)!important;margin:0 auto!important;transform:none!important;animation:sfIn .45s cubic-bezier(.22,1,.36,1)!important;
   flex-direction:row!important;justify-content:space-between;gap:0!important;padding:calc(4*var(--g))!important;border-radius:calc(30*var(--g))!important;box-sizing:border-box;touch-action:none}
 @keyframes sfIn{from{opacity:0;translate:0 26px}to{opacity:1;translate:none}}
@@ -331,10 +331,12 @@ html.ipp #stage.lnav #bar:not(.home) :is(#prodBtn,#xBtn){right:var(--sfR);bottom
 html.ipp #stage.lnav #bar:not(.home) #xBtn{right:calc(var(--sfR) + 146*var(--g))}
 html.ipp #stage.lnav #bar:not(.home) :is(#prodBtn,#xBtn) svg{width:calc(17*var(--g));height:calc(17*var(--g))}
 html.ipp #stage.lnav #bar:not(.home) :is(#prodBtn,#xBtn)::after{inset:0}
-html.ipp #stage.lnav #bar #fpTools{left:auto!important;right:calc(var(--sfR) + 146*var(--g))!important;top:auto!important;bottom:calc(var(--sfRow) - var(--sfO))!important}
-html.ipp #stage.lnav #bar #fpTools button{width:calc(44*var(--g))!important;height:calc(44*var(--g))!important;border-radius:50%!important;padding:0!important;background:#1c1c1c!important}
+/* Bird's-eye view (camera pages): at the right end of the pill's own row, the pill's height (Ethan 2026-12-29: "make room on the bottom pill for the bird's eye button to fit on the right side") */
+html.ipp #stage.lnav:has(#fpTools.on){--sfB:calc(68*var(--g))}
+html.ipp #stage.lnav #bar #fpTools{left:auto!important;right:var(--sfE,var(--sfR))!important;top:auto!important;bottom:calc(var(--sfY) - var(--sfO))!important}
+html.ipp #stage.lnav #bar #fpTools button{width:var(--sfP)!important;height:var(--sfP)!important;border-radius:50%!important;padding:0!important;background:#1c1c1c!important}
 html.ipp #stage.lnav #bar #fpTools button span{display:none!important}
-html.ipp #stage.lnav #bar #fpTools button svg{width:calc(21*var(--g))!important;height:calc(21*var(--g))!important}
+html.ipp #stage.lnav #bar #fpTools button svg{width:calc(24*var(--g))!important;height:calc(24*var(--g))!important}
 html.ipp #stage.lnav #bar #fpTools.idle{opacity:.82}
 html.ipp #stage.lnav #screen .page .lpage>*>.nxa,html.ipp #stage #screen .page.pt-lnav .lpage>*>.nxa{top:auto!important;bottom:var(--sfRow)!important;height:calc(44*var(--g))!important;width:calc(88*var(--g))!important;margin-left:calc(-44*var(--g))!important}
 html.ipp #stage #screen .page .lpage>*>.nxa i{top:calc(50% - 7*var(--g))!important;width:calc(12*var(--g))!important;height:calc(12*var(--g))!important;margin-left:calc(-6*var(--g))!important}
@@ -700,11 +702,14 @@ html.lt.shpn-hasrail:not(.shpn-railon) body>.shpn-rtg{color:var(--li)!important;
 html.lt.shpn-hasrail:not(.shpn-railon) body>.shpn-rmn:not(.shpn-mb){color:var(--li)}
 /* home tiles */
 html.lt :is(#allTiles,.hcat,#flipLayer) .ht{background:none!important;box-shadow:none!important}
-html.lt :is(#allTiles,.hcat,#flipLayer) .ht .cl,html.lt #allTiles .ht[data-k=shp2]::after,html.lt .ht>.ppcl{color:#414148!important}   /* (a step darker: the products' shadows reach under the names) */
-html.lt :is(#allTiles,.hcat,#flipLayer) .ht .lg{background:linear-gradient(180deg,#ECECF0,#E2E2E7)!important;box-shadow:none!important}
-/* (the Keypad and App artwork has its name drawn in white: the whole cut-out and a live name instead, as on iPhones) */
-html.lt:not(.pp) #stage #allTiles .ht:is([data-k=keypad],[data-k=app])>:is(img.ppalt,.cl.ppalt){display:block!important}
-html.lt:not(.pp) #stage #allTiles .ht:is([data-k=keypad],[data-k=app])>:is(img:not(.ppalt),.tl-lb,.ppcl){display:none!important}
+html.lt :is(#allTiles,.hcat,#flipLayer) .ht .cl,html.lt #allTiles .ht[data-k=shp2]::after,html.lt .ht[data-k]>.ppcl{color:#3A3A42!important}   /* (a step darker: the products' shadows reach under the names) */
+/* (Ethan 2026-12-29: tiles a little darker; no shadow behind a product, one on the floor under it: .shp-fl, nav/shpnav.js) */
+html.lt :is(#allTiles,.hcat,#flipLayer) .ht .lg{background:linear-gradient(180deg,#DCDDE3 0,#D6D7DE 62%,#E0E1E7 100%)!important;box-shadow:none!important}
+html.lt body :is(#allTiles,.hcat,#flipLayer) .ht[data-k]>img.cp,html.lt body #allTiles .ht[data-k]>img.tall{filter:none!important}
+/* (the Keypad and App artwork has its name drawn in white: cut off, and a live name in the same spot. The picture stays the dark look's own: every
+   product keeps its place and size in both looks, Ethan 2026-12-29) */
+html.lt:not(.pp):not(.szr):not(.sz) #stage #allTiles .ht:is([data-k=keypad],[data-k=app])>img:not(.ppalt){clip-path:inset(10.6% 0 0 0)}
+html.lt:not(.pp):not(.szr):not(.sz) #stage #allTiles .ht:is([data-k=keypad],[data-k=app])>.ppcl{display:block!important;top:3.7%!important;bottom:auto!important}
 html.lt .ht .cl{text-shadow:none!important}
 html.lt #allTiles .ht .cl[data-pps]{color:transparent}
 html.lt #stage #bar.home #barRight.pnav .bbtn span{text-shadow:none!important}
@@ -832,3 +837,7 @@ html.lt #p-ocp .dbback{background:var(--lb)!important;color:var(--li)!important;
 html.lt #p-ocp .dbback svg{stroke:var(--li)}
 /* upright iPhone: the 4K sensor picture ends behind the phone, or its black speaker box stood beside the phone as a dark block */
 @media (max-aspect-ratio:62/100){html.lt.pp #stage #ocmCard>img[data-im="ocm/sensor"]{--fd:70%!important}}
+
+/* the footer pill (and Bird's-eye view, All Products beside it) is white in Light, dark in Dark, as on the Dashboard (Ethan 2026-12-29) */
+html.lt:not(.pp) #stage.lnav:not(.phl) #bar:not(.home) :is(#barRight.pnav,#barRight.pnav.idle),html.lt #stage #bar:not(.home) #pnBack,html.lt #pnBack,html.lt #stage:is(.lnav,:not(.lnav)) #bar #fpTools button,html.lt #stage #bar:not(.home) :is(#prodBtn,#xBtn),html.lt #stage #bar.home #homeX{background:#fff!important;box-shadow:0 8px 26px rgba(16,24,32,.13),0 1px 3px rgba(16,24,32,.07)!important}
+html.lt #stage #bar:not(.home) #barRight.pnav .bbtn.on,html.lt #stage.lnav #bar:not(.home) #barRight.pnav.idle .bbtn.on{background:rgba(0,150,108,.13)!important;color:#00704F!important}

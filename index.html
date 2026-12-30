@@ -51,7 +51,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
   function pref() { var v = 'dark'; try { v = localStorage.getItem('shpc_theme') || 'dark'; } catch (e) {} return /^(auto|light|dark)$/.test(v) ? v : 'dark'; }
   function apply() {
     var p = pref(), lt = (!emb || emLt) && !document.querySelector('.pz-in') && (emLt || p === 'light' || (p === 'auto' && !!(mq && mq.matches)));   /* sign-in / sign-up is a dark screen: always dark */
-    d.classList.toggle('lt', lt); d.style.colorScheme = lt ? 'light only' : 'dark only';
+    d.classList.toggle('lt', lt); d.classList.toggle('shpn-day', lt); d.style.colorScheme = lt ? 'light only' : 'dark only';
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', lt ? '#f2f4f7' : '#000000');
     var c = document.querySelector('meta[name="color-scheme"]'); if (c) c.setAttribute('content', lt ? 'light only' : 'dark only');
   }
@@ -1829,29 +1829,9 @@ html.lt .shpn-corner .shpn-word { filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .5
 html.lt #shpnFoot { background: linear-gradient(180deg, rgba(14,18,22,.03) 0, rgba(14,18,22,.066) 50%, rgba(10,14,18,.35) 100%); }
 html.lt.pp #stage #ppTopShade { background: linear-gradient(180deg, rgba(10,14,18,.35) 0, rgba(14,18,22,.066) 55%, rgba(14,18,22,.03) 100%) !important; }
 html.lt.shpn-home.shpn-float.shpn-scrolled .hero .brand { background-color: rgba(8, 10, 12, .86); box-shadow: 0 1px 0 rgba(255, 255, 255, .06); }
-html.lt.shpn-hasrail .shpn-rail { background: #000; box-shadow: inset -1px 0 0 rgba(255, 255, 255, .08); }
-/* the side bar stays black in Light, so its words and icons keep the dark look's own colours */
-html.lt .shpn-rtg { color: #fff; }
-html.lt .shpn-rb { background: none; color: rgba(255, 255, 255, .82); }
-html.lt .shpn-rb svg { fill: none; stroke: currentColor; }
-html.lt .shpn-rtg svg { fill: none; stroke: currentColor; }
-html.lt .shpn-rb .shpn-rh { fill: currentColor; stroke: none; }
-html.lt :is(.shpn-rb, .shpn-ra, .shpn-rtg):is(:active, .pressed) { background-color: rgba(255, 255, 255, .1); }
-html.lt .shpn-rme { background: rgba(var(--shpn-g), .16); color: rgb(var(--shpn-g)); }
-html.lt .shpn-rme.shpn-rph { background: #222; }
-html.lt .shpn-rme svg { fill: none; stroke: currentColor; }
-html.lt .shpn-ra { background: none; color: rgba(255, 255, 255, .66); }
-html.lt .shpn-ra svg { fill: none; stroke: currentColor; }
-html.lt .shpn-ra svg .f { fill: currentColor; stroke: none; }
-html.lt .shpn-ra:is(.shpn-ron, .shpn-rmlit, .shpn-rlit) { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); box-shadow: none; }
-@media (hover: hover) { html.lt .shpn-rb:hover, html.lt .shpn-ra:not(.shpn-ron, .shpn-rmlit, .shpn-rlit):hover { background-color: rgba(255, 255, 255, .07); color: #fff; } }
-html.lt :is(.shpn-rb, .shpn-ra, .shpn-rme, .shpn-rtg):focus-visible { outline: 2px solid rgb(var(--shpn-g)); }
-html.lt.shpn-hasrail .shpn-rtg { background: transparent; color: rgba(255, 255, 255, .82); }
-html.lt .shpn-rtg svg .rf { fill: currentColor; stroke: none; }
+/* (the side bar's light colours: html.shpn-day, nav/shpnav.css) */
 html.lt.shpn-hasrail:not(.shpn-railon) .shpn-rtg { background: rgba(10, 12, 14, .62); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
-html.lt.shpn-railon:not(.shpn-rbuilt):not(.shpn-rpre)::after { box-shadow: inset -1px 0 0 rgba(255, 255, 255, .08); }
 html.lt .shpn-emb { background: transparent; }
-html.lt.shpn-hasrail:is(.shpn-open, :has(body.menu)) .shpn-rmenu { background-color: rgba(255, 255, 255, .14); }
 html.lt.shpn-hasrail #stage #drawer { background: rgb(255,255,255) !important; box-shadow: 1px 0 0 rgba(16,24,32,.072), 30px 0 70px rgba(16,24,32,.138) !important; }
 html.lt.shpn-hasrail #stage #scrim { background: rgba(10,14,18,.35) !important; }
 html.lt .dw.shpn-dwc .shpn-dwb .lg { fill: #fff; }
@@ -1867,11 +1847,6 @@ html.lt .dw.shpn-dwc .dw-u:active { color: #fff; }
 html.lt .dw.shpn-dock .dw-scrim { background: rgba(0, 0, 0, .45); }
 html.lt .dw.shpn-dock .dw-panel { background: #000 !important; box-shadow: 1px 0 0 rgba(255, 255, 255, .08), 30px 0 70px rgba(0, 0, 0, .55) !important; }
 html.lt .dw.shpn-dwc .dw-u:focus:not(:focus-visible) { outline: none; box-shadow: none; }
-html.lt.shpn-hasrail .shpn-rtg, html.lt .shpn-rail .shpn-rback { color: #fff; }
-html.lt .shpn-rail .shpn-rback { background: transparent !important; box-shadow: none !important; }
-html.lt.shpn-hasrail .shpn-rtg { background: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .05)) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), 0 6px 18px rgba(0, 0, 0, .28) !important; color: #fff; }
-html.lt.shpn-hasrail .shpn-rtg:active, html.lt .shpn-rail .shpn-rback:active { background: rgba(255, 255, 255, .14) !important; }
-html.lt.shpn-hasrail .shpn-rtg:active { background: rgba(255, 255, 255, .24) !important; }
 html.lt.shpn-hasrail { --shpn-mbg: rgba(14,18,22,.043); }
 html.lt.shpn-hasrail #stage #drawer { background: var(--shpn-mbg) !important; }
 html.lt.shpn-hasrail #drawer .m2-t { background: rgba(14,18,22,.063); }
@@ -2226,66 +2201,28 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 /* ==== EVERY SCREEN SIZE (Dec 29 2026, screen rules): decided by the room there is. Large (1000 to 1599 wide) is the reference: nothing here touches it ==== */
-/* ---- the banner off the reference size: the picture is whole (its own words are never sliced), over a soft copy of itself that fills the
-   strip; its title stands beside it where there is room (.sd), or under it (.wh). fLay below measures and sets the px. ---- */
-.hfeat .fh { display: none; }
-.hfeat .fs:is(.wh, .sd, .ti) .fb { display: block; position: absolute; inset: -60px; background: #121212 center / cover no-repeat; filter: blur(36px) saturate(1.3) brightness(.5); }
-.hfeat .fs.ti img { visibility: hidden; }   /* a sideways phone: no room between the header and the tiles, so only the soft colours, no cut words */
-.hfeat .fs:is(.wh, .sd) img { inset: auto; left: var(--px); top: var(--py); width: var(--pw); height: var(--ph); object-fit: contain; transform: none; }
-.hfeat .fs:is(.wh, .sd).on img { animation: fin .8s var(--ease); }
-.hfeat .fs.wh img { -webkit-mask-image: linear-gradient(180deg, transparent, #000 16px, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(180deg, transparent, #000 16px, #000 calc(100% - 16px), transparent); }   /* (edge to edge: it melts into its soft copy, no straight edge) */
-.hfeat .fs:is(.sd, .fl) img { border-radius: 16px; clip-path: inset(1px round 16px); -webkit-mask-image: none; mask-image: none; }
-.hfeat .fs:is(.wt2, .sd) .fh { display: block; position: absolute; left: var(--tx); top: var(--ty); width: var(--tw); color: #fff; text-align: left; font-size: min(1.4375rem, 28.75px); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; text-shadow: 0 1px 2px rgba(0,0,0,.5), 0 2px 14px rgba(0,0,0,.45); }
-.hfeat .fs.wt2 .fh { text-align: center; }
-.hfeat .fh span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-bottom: .1em; }
-.hfeat .fh small { display: block; margin-top: 4px; font-size: min(.90625rem, 18.12px); font-weight: 500; letter-spacing: 0; line-height: 1.3; color: rgba(255,255,255,.8); }
-.hfeat.whl::after { top: calc(var(--ft, 60%) - 6px); }
-@media (prefers-reduced-motion: reduce) { .hfeat .fs:is(.wh, .sd).on img { animation: none; } }
 @media (max-width: 385px) { .hero .brand { gap: 7px !important; } .hero .brand .t { gap: 7px; } .hero .brand .t .beta { margin-left: 0; padding-left: 7px; padding-right: 7px; } .hero .brand .t { margin-right: 0; } } @media (max-width: 374px) { .hero .brand .t .beta { display: none; } }   /* (360 to 385: every header button stands whole) */
 @media (max-width: 999px) { html.shpn-home.shpn-hasrail:not(.shpn-railon):not(.shp-embed) :is(.hero, .more) { padding-left: calc(68px + env(safe-area-inset-left, 0px)); } }   /* side bar hidden: its two corner buttons keep a strip of their own, nothing scrolls under them */
-/* upright screens: the banner's picture is a card with the tile grid's own left and right edges, on every width; 16 : 9, whole; the dots have their
-   own row between it and the tiles, and from 700 wide the title stands in that row. Nothing is left empty above or below */
+/* upright screens: the banner keeps a 16 : 9 room above the tiles and its picture fills the whole width, fading under them (Ethan 2026-12-29: the full
+   faded banner on every size, no cards and no list of announcements) */
 @media (max-width: 999px) and (max-aspect-ratio: 999/1000) {
-  .hero > .spacer, html.shpn-turn .hero > .spacer { flex: none; box-sizing: border-box; width: 100%; height: auto; min-height: 0; aspect-ratio: 16 / 9; margin: 6px 0 30px; }
-  html.shp-nrow:not(.shpn-hasrail) .hero > .spacer { margin-top: 62px; }
-  .hfeat .fs.wh.cd img { object-fit: cover; border-radius: 20px; clip-path: inset(1px round 20px); -webkit-mask-image: none; mask-image: none; }
-  .hfeat.upr .fdots { top: calc(var(--ft) - 37px); }
+  .hero > .spacer, html.shpn-turn .hero > .spacer { flex: none; box-sizing: border-box; width: 100%; height: auto; min-height: 0; aspect-ratio: 16 / 9; margin: 6px 0 0; }
+  html.shp-nrow:not(.shpn-hasrail) .hero > .spacer { margin-top: 32px; }
 }
-@media (min-width: 700px) and (max-width: 999px) and (max-aspect-ratio: 999/1000) {
-  .hero, html.shpn-home.shpn-top .hero, html.shp-duo.shp-sa .hero { min-height: 0; }
-  .hero > .spacer, html.shpn-turn .hero > .spacer { margin-bottom: 52px; }
-  .hfeat.upr .fs.cd .fh { display: block; position: absolute; left: calc(var(--bx) + 2px); top: calc(var(--ft) - 38px); width: calc(var(--bw) - 170px); color: #fff; text-align: left; font-size: 17px; font-weight: 700; line-height: 24px; white-space: nowrap; }
-  .hfeat.upr .fs.cd .fh span { display: inline; } .hfeat.upr .fs.cd .fh small { display: inline; margin: 0 0 0 10px; font-size: 14.5px; line-height: 24px; }
-  .hfeat.upr .fdots { top: calc(var(--ft) - 48px); left: auto; right: calc(100% - var(--bx) - var(--bw) - 8px); translate: none; }
+@media (min-width: 700px) and (max-width: 999px) and (max-aspect-ratio: 999/1000) {   /* (Ethan 2026-12-29: "the 4 apps should be less tall and skinny": two by two, as on iPhones, and the block is lower than the row of four was) */
+  .cards, html:not(.shpn-turn) .cards { grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); height: clamp(290px, calc(var(--shpn-wh, 100vh) * .275), 380px); }
 }
-/* ---- wide (1600 and up): the whole width. The banner lists the five announcements beside the picture; more columns of widgets ---- */
+@media (min-width: 700px) and (max-width: 999px) and (max-aspect-ratio: 999/1000) { .hero, html.shpn-home.shpn-top .hero, html.shp-duo.shp-sa .hero { min-height: 0; } }
+/* ---- wide (1600 and up): the whole width. More columns of widgets ---- */
 @media (min-width: 1600px) and (min-height: 600px) {
   .cards, .fbar { max-width: none; } .more .in { max-width: none; --cols: 12; }
   .cards { height: clamp(380px, 44vh, 520px); }
   .more .in > .wg[data-k="forum"][data-sz="l"] { grid-column: 1 / -1; grid-row: span 3; }   /* (three columns of widgets, then the Forum across) */
   .more .in:has(> #secCal[data-sz="l"]) > #secCalls[data-sz="m"] { grid-row: span 4; }   /* (as tall as the calendar beside it) */
 }
-@media (min-width: 1280px) and (min-height: 600px) {   /* the banner's list: laptops and monitors (fLay sets .sd / .lst: never an iPad) */
-  .hfeat .fs.sd .fh { font-size: min(1.75rem, 35px); }
-  .hfeat.nt .fh { visibility: hidden; }
-  .hfeat .fs.sd img { box-shadow: 0 24px 60px -18px rgba(0,0,0,.8); }
-  .hfeat.lst .fdots { left: var(--lx); top: var(--ly); width: var(--lw); translate: none; display: grid; grid-template-columns: repeat(var(--lc), minmax(0, 1fr)); gap: var(--lg); align-items: start; }
-  .hfeat.lst .fdots button { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 12px; height: var(--lr); padding: 0 12px 0 0; border-radius: 10px; color: rgba(255,255,255,.74); text-align: left; transition: color .2s, background .2s; }
-  .hfeat.lst .fdots button::before { content: ''; grid-area: 1 / 1; height: 36px; border-radius: 8px; background: #202020 var(--im) center / cover no-repeat; }
-  .hfeat.lst .fdots button::after { content: attr(aria-label); grid-area: 1 / 2; min-width: 0; font-size: 14.5px; font-weight: 500; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
-  .hfeat.lst .fdots button:hover { background: rgba(255,255,255,.08); }
-  .hfeat.lst .fdots .on { color: #fff; }
-  .hfeat.lst .fdots i, .hfeat.lst .fdots .on i { grid-area: 1 / 1; align-self: end; justify-self: center; z-index: 1; width: 52px; height: 4px; margin-bottom: calc((var(--lr) - 36px) / 2 + 4px); opacity: 0; }
-  .hfeat.lst .fdots .on i { opacity: 1; background: rgba(0,0,0,.45); }
-  .hfeat.lst.big .fdots button { display: block; height: auto; padding: 8px; }   /* (an ultrawide: the five as small pictures in a row) */
-  .hfeat.lst.big .fdots button::before { display: block; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; }
-  .hfeat.lst.big .fdots button::after { display: block; margin-top: 8px; }
-  .hfeat.lst.big .fdots button { position: relative; }
-  .hfeat.lst.big .fdots i, .hfeat.lst.big .fdots .on i { position: absolute; left: 16px; right: 16px; width: auto; bottom: 40px; margin: 0; }
-}
 /* ---- a computer (a mouse, 1280 to 2999 wide; Ethan 2026-12-29: more columns of widgets on the Dashboard): the banner, one low row of app tiles and three
    columns of widgets all stand on one screen; from 1840 the Forum is a fourth column. A widget keeps about the same size: more room = more side by side ---- */
-@media (min-width: 1280px) and (max-width: 2999px) and (min-height: 600px) {
+@media (min-width: 1280px) and (max-width: 2999px) and (min-height: 600px), (min-width: 3000px) and (max-aspect-ratio: 1999/1000) {
   html.shpn-desk:not(.shp-embed) .app { --dN: 12; --dK: 154px; --dU: calc((100vw - var(--shpn-rx, 0px) - 2 * var(--pad) - var(--dK)) / var(--dN)); --dV: min(var(--dU), clamp(80px, calc((100vh - var(--shpn-hh, 76px) - 460px) / 4), 116px)); --dR: calc(4 * var(--dV) + 42px);   /* (--dU a column, --dV a row: a big monitor never blows a widget up; --dR the four rows) */
     --dT: clamp(156px, calc((100vh - var(--shpn-hh, 76px) - var(--dR) - 66px) * .5), 380px); --dB: clamp(176px, calc(100vh - var(--shpn-hh, 76px) - var(--dR) - var(--dT) - 50px), 520px); }
   html.shpn-desk .cards, html.shpn-desk .fbar, html.shpn-desk .more .in { max-width: none; }
@@ -2300,13 +2237,16 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 }
 @media (min-width: 1280px) and (max-width: 1699px) and (min-height: 600px) { html.shpn-desk .card .go { display: none; } }   /* (the whole tile is the button; its line of words stands whole) */
 @media (min-width: 1800px) and (max-width: 2999px) and (min-height: 600px) and (min-aspect-ratio: 2/1) { html.shpn-desk .card .ph .pv { object-position: 50% 22%; } }   /* (low, wide tiles keep the face) */
-@media (min-width: 1840px) and (max-width: 2999px) and (min-height: 600px) {
+@media (min-width: 1840px) and (max-width: 2999px) and (min-height: 600px), (min-width: 3000px) and (max-aspect-ratio: 1999/1000) {
   html.shpn-desk .app:has(.wg[data-k="forum"]) { --dN: 16; --dK: 210px; }
   html.shpn-desk .more .in > .wg[data-k="forum"][data-sz="l"] { grid-column: span 4; grid-row: span 4; }
   html.shpn-desk .more .in:has(> .wg[data-k="res"][data-sz="m"] + .wg[data-k="forum"]:nth-last-child(-n+2)) > .wg[data-k="res"] { order: 1; }
 }
-/* from 3000: the app tiles (always one row of four) and the widgets stand side by side under the banner, so the whole Dashboard is on one screen */
-@media (min-width: 3000px) and (min-height: 600px) {
+@media (min-width: 3000px) and (max-aspect-ratio: 1999/1000) {   /* a very big ordinary monitor: the same layout, taller rows */
+  html.shpn-desk:not(.shp-embed) .app { --dV: min(var(--dU), clamp(80px, calc((100vh - var(--shpn-hh, 76px) - 900px) / 4), 200px)); --dT: clamp(156px, calc((100vh - var(--shpn-hh, 76px) - var(--dR) - 66px) * .5), 560px); --dB: clamp(176px, calc(100vh - var(--shpn-hh, 76px) - var(--dR) - var(--dT) - 50px), 760px); }
+}
+/* an ultrawide (3000 and up, twice as wide as tall or more; only there, Ethan 2026-12-29): the app tiles (always one row of four) and the widgets stand side by side under the banner, so the whole Dashboard is on one screen */
+@media (min-width: 3000px) and (min-height: 600px) and (min-aspect-ratio: 2/1) {
   .app { --aW: calc(100vw - var(--shpn-rx, 0px) - 2 * var(--pad)); --aMin: clamp(842px, 36vw, 2000px); --aMax: 2000px; --aG: 28px; --aN: 12; --aK: 154px;   /* (--aN columns of widgets, --aK the gaps between them) */
     --aU: min(clamp(84px, calc((100vh - 500px) / 4), 160px), calc((var(--aW) - var(--aMin) - var(--aG) - var(--aK)) / var(--aN))); --aWw: calc(var(--aN) * var(--aU) + var(--aK)); --aA: min(calc(var(--aW) - var(--aG) - var(--aWw)), var(--aMax));
     --aR: calc(4 * var(--aU) + 42px); --aL: calc((var(--aW) - var(--aA) - var(--aG) - var(--aWw)) / 2); }
@@ -2317,10 +2257,9 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   .more { margin-top: calc(-1 * var(--aR)); padding-top: 0; }
   .more .in { --cols: var(--aN); grid-auto-rows: var(--aU); width: var(--aWw); margin: 0 0 0 calc(var(--aL) + var(--aA) + var(--aG)); padding-top: 0; min-height: var(--aR); align-content: start; }
   .fbar { width: calc(100% - 2 * var(--aL)); }
-  .hfeat, .hfeat.whl { height: var(--ft, 60%); } .hfeat::after { display: none; }
-  .hfeat .fsl { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 44px), transparent); }
+  .hfeat { height: var(--ft, 60%); } .hfeat::after { top: calc(var(--ft, 60%) - 130px); } html.lt body .hfeat::after { top: calc(var(--ft, 60%) - 130px); }   /* (faded out by the tiles' top edge: the widgets beside them stand on the page, not under the fade) */
 }
-@media (min-width: 3000px) and (min-height: 600px) {   /* with the Forum: a fourth column, every widget in one row */
+@media (min-width: 3000px) and (min-height: 600px) and (min-aspect-ratio: 2/1) {   /* with the Forum: a fourth column, every widget in one row */
   .app:has(.wg[data-k="forum"]) { --aN: 16; --aK: 210px; }
   .more .in > .wg[data-k="forum"][data-sz="l"] { grid-column: span 4; grid-row: span 4; }
   .more .in:has(> .wg[data-k="res"][data-sz="m"] + .wg[data-k="forum"]:nth-last-child(-n+2)) > .wg[data-k="res"] { order: 1; }   /* (the usual order: Resources fills the spot under the Door counter, the Forum takes the last column) */
@@ -2336,7 +2275,7 @@ html.shp-ft { --ftb: max(8px, calc(4px + env(safe-area-inset-bottom, 0px) * .42)
 html.shp-ft:not(.shpn-hasrail):not(.shp-embed):not(.shp-peek) .hfoot { position: fixed; left: max(12px, calc(var(--sal) + 6px)); right: max(12px, calc(var(--sar) + 6px)); bottom: var(--ftb); z-index: 24; display: grid; box-sizing: border-box; height: var(--fth); max-width: 560px; margin: 0 auto; padding: 4px; border-radius: 30px;
   grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; background: rgba(28,28,28,.94); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 4px 14px rgba(0,0,0,.45);
   transform-origin: 50% 100%; transition: transform .38s cubic-bezier(.2,.8,.2,1), opacity .38s ease; }
-@media (prefers-reduced-transparency: reduce) { .hfoot { background: #1c1c1c !important; } }
+@media (prefers-reduced-transparency: reduce) { .hfoot { background: #1c1c1c !important; } html.lt:not(#_) .hfoot { background: #fff !important; } }
 html.shp-ft .hfoot.sm { transform: scale(.94); opacity: .92; }
 .hfoot button { position: relative; min-width: 0; height: 52px; padding: 0 1px; border: 0; border-radius: 26px; background: none; color: #a9a9a9; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 500 11px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: 0; white-space: nowrap; transition: background .3s ease, color .3s ease, transform .2s ease; }
 .hfoot button svg { display: block; width: 23px; height: 23px; flex: none; fill: currentColor; stroke: none; transition: color .3s ease; }
@@ -2345,8 +2284,9 @@ html.shp-ft .hfoot.sm { transform: scale(.94); opacity: .92; }
 .hfoot button.cur { background: rgba(5,229,175,.16); color: rgb(5,229,175); }   /* (colour only: a bolder name would change its width) */
 .hfoot button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
 body.wedit .hfoot { opacity: 0 !important; pointer-events: none; }
-html.lt .hfoot { box-shadow: 0 6px 20px rgba(16,24,32,.28); }
-html.lt body .hfoot button { color: #a9a9a9; } html.lt body .hfoot button.cur { color: rgb(5,229,175); }   /* (the pill stays dark in both looks, and so do its words) */
+/* (white in Light, dark in Dark: Ethan 2026-12-29) */
+html.lt:not(#_) .hfoot { background: rgba(255,255,255,.94) !important; box-shadow: 0 8px 26px rgba(16,24,32,.18), 0 1px 3px rgba(16,24,32,.08); }
+html.lt body .hfoot button { color: #5b5b63; } html.lt body .hfoot button.cur { background: rgba(0,150,108,.13); color: #00704F; } html.lt .hfoot button:focus-visible { outline-color: #121214; }
 @media (prefers-reduced-motion: reduce) { .hfoot, .hfoot button { transition: none !important; } }
 html.shp-ft:not(.shpn-hasrail) .toast { bottom: calc(var(--ftr) + 6px); }
 html.shp-ft:not(.shpn-hasrail) .more { padding-bottom: calc(var(--ftr) + 16px); }
@@ -2417,12 +2357,8 @@ html.lt.shp-embed, html.lt.shp-embed body { background: transparent !important; 
 html.lt body :is(.annx, .annx .pn) { background: linear-gradient(180deg, #f6f6f8, #ebebef); }
 html.lt :is(.seg, .mc-f, .mc-q:not(:focus-within), .pc-sec) { background: #e4e4e9; }
 html.lt .dc.out .n { color: rgba(18,18,20,.62); font-weight: 400; } html.lt .bar.past { opacity: 1; }
-@media (max-width: 999px), (max-height: 599px) {
-  html.lt body .hfeat.whl .fdots i { background: rgba(255,255,255,.5); box-shadow: 0 1px 4px rgba(0,0,0,.45); }
-  html.lt body .hfeat.whl .fdots b { background: #fff; }
-}
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=aee232c1">
+<link rel="stylesheet" href="nav/shpnav.css?v=bf1d1e04">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=45">
 </head>
 <body>
@@ -3058,10 +2994,10 @@ html.lt .dc.out .n { color: rgba(18,18,20,.62); font-weight: 400; } html.lt .bar
     fsl.innerHTML = FE.map(function (k, j) {
       var p = POSTS[k], u = p.db ? p.img : big(p), f = p.f || [.5, .5];
       return '<button type="button" class="fs" data-j="' + j + '" aria-label="' + esc(p.t) + '">' + (u
-        ? '<i class="fb" style="background-image:url(' + esc(p.db ? u : small(p)) + ')"></i><img src="' + esc(u) + '" alt="" draggable="false" decoding="async" style="object-position:' + Math.round(f[0] * 100) + '% ' + Math.round(f[1] * 100) + '%"><span class="fh" aria-hidden="true"><span>' + esc(p.t) + '</span>' + (when(p) ? '<small>' + esc(when(p)) + '</small>' : '') + '</span>'
+        ? '<i class="fb" style="background-image:url(' + esc(p.db ? u : small(p)) + ')"></i><img src="' + esc(u) + '" alt="" draggable="false" decoding="async" style="object-position:' + Math.round(f[0] * 100) + '% ' + Math.round(f[1] * 100) + '%">'
         : '<span class="ft"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.mega + '</svg><b>' + esc(p.t) + '</b></span>') + '</button>';
     }).join('');
-    fdots.innerHTML = FE.length > 1 ? FE.map(function (k, j) { return '<button type="button" role="tab" data-j="' + j + '" aria-label="' + esc(POSTS[k].t) + '"' + (POSTS[k].db ? POSTS[k].img ? ' style="--im:url(' + esc(POSTS[k].img) + ')"' : '' : ' style="--im:url(' + esc(small(POSTS[k])) + ')"') + '><i><b></b></i></button>'; }).join('') : '';
+    fdots.innerHTML = FE.length > 1 ? FE.map(function (k, j) { return '<button type="button" role="tab" data-j="' + j + '" aria-label="' + esc(POSTS[k].t) + '"><i><b></b></i></button>'; }).join('') : '';
     /* a picture shows once it has loaded and decoded (no black box, then a pop); a cached one shows at once */
     $$('.fs img', fsl).forEach(function (im) { var ok = function () { im.classList.add('ok'); };
       if (im.complete && im.naturalWidth) ok(); else { im.addEventListener('load', function () { (im.decode ? im.decode() : Promise.resolve()).then(ok, ok); }); im.addEventListener('error', ok); } });
@@ -3109,33 +3045,17 @@ html.lt .dc.out .n { color: rgba(18,18,20,.62); font-weight: 400; } html.lt .bar
     var ft = c ? c.getBoundingClientRect().top - hr.top : hr.height * .55, bb = br ? br.getBoundingClientRect().bottom - hr.top : 80;
     var sc = heroEl.closest('.app'); if (br && sc && sc.scrollTop > 2 && !(innerWidth >= 1000 && innerWidth < 1600 && innerHeight >= 600)) bb = (parseFloat(getComputedStyle(heroEl).paddingTop) || 0) + br.offsetHeight;   /* (scrolled, the header rides along the top: its place in the banner stays the one it has at rest) */
     feat.style.setProperty('--ft', Math.round(ft) + 'px'); feat.style.setProperty('--hb', Math.round(bb) + 'px'); feat.classList.toggle('tight', ft - bb < 70);
-    /* the reference size (1000 to 1599 wide): pictures fill the banner, on their focus point, portrait flyers from near their top (Ethan's call).
-       Every other size: the picture whole, so its own words are never sliced: over its soft copy, the title beside it (.sd) or under it (.wh);
-       on a monitor the five announcements are listed beside it too (.lst) */
-    var W = innerWidth, dk = W >= 1280 && document.documentElement.classList.contains('shpn-desk'), ref = W >= 1000 && W < 1440 && innerHeight >= 600 && !dk, wide = (W >= 1440 || dk) && innerHeight >= 600, tight = ft - bb < 70, bw = hr.width, cr = c ? c.getBoundingClientRect() : hr, x0 = Math.max(16, cr.left - hr.left), px = function (el, o) { for (var k in o) el.style.setProperty('--' + k, Math.round(o[k]) + 'px'); };
-    var DE = document.documentElement, up = W < 1000 && W < innerHeight, sp0 = $('.spacer', heroEl), box = up && sp0 && c ? sp0.getBoundingClientRect() : null;   /* upright: the picture is a card as wide as the tiles (the spacer is that card), its dots on their own row under it */
-    var row = !!box && W <= 700 && !DE.classList.contains('shpn-hasrail') && !!$('.brand .news .sc', heroEl) && innerHeight - bb - box.width * 9 / 16 - 56 - 30 - 84 >= 300; DE.classList.toggle('shp-nrow', row);   /* (the circles' row under the header, when the tiles keep their size) */
-    feat.classList.toggle('upr', !!box); if (box) { box = sp0.getBoundingClientRect(); ft = c.getBoundingClientRect().top - hr.top; feat.style.setProperty('--ft', Math.round(ft) + 'px'); }
-    var y0 = bb + (wide ? 8 : 0), y1 = ft - (wide ? 22 : 30), H = y1 - y0, n = FE.length, lst = wide && n > 1 && H > 100, nt = lst && H < 104 + 44 * Math.ceil(n / 2);   /* (nt, a low banner: the list alone says which one is on) */
-    feat.classList.toggle('whl', !ref);
-    var ppw = Math.min(bw * .5, H * 16 / 9), tx = x0 + ppw + 32, lx = tx, lw = bw - x0 - tx, big = lst && lw > 1500, tw = Math.min(lw, big ? 420 : 620);
-    big = big && !nt; feat.classList.toggle('lst', lst); feat.classList.toggle('big', !!big); feat.classList.toggle('nt', nt);
-    if (lst) { var lr = Math.max(44, Math.min(50, (H - 104) / n)), top = nt ? 0 : 104, lc = 1;
-      if (big) { lx = tx + tw + 32; lw = Math.min(bw - x0 - lx, n * ((H - 46) * 16 / 9 + 16)); lc = n; top = 0; }
-      else if (H - top < n * lr) { lc = lw > 560 ? 2 : 1; if (H - top < Math.ceil(n / lc) * lr) top = Math.max(0, H - Math.ceil(n / lc) * lr); }
-      feat.style.setProperty('--lc', lc); px(feat, { lx: lx, lw: lw, lr: lr, lg: big ? 4 : 0, ly: y0 + (big ? Math.max(0, (H - ((lw / n - 16) * 9 / 16 + 46)) / 2) : top) }); }
-    if (box) { px(feat, { bx: box.left - hr.left, by: box.top - hr.top, bw: box.width, bh: box.height }); $$('.fs img', fsl).forEach(function (im) { var b = im.parentNode, r = im.naturalWidth / (im.naturalHeight || 1);
+    /* the pictures fill the banner's width on every size (Ethan 2026-12-29), portrait flyers from near their top. Off the reference size (1000 to
+       1439 wide, no mouse) the focus point is held in the middle of the open part, between the header and the tiles, so less of it hides under the logo */
+    var W = innerWidth, DE = document.documentElement, ref = W >= 1000 && W < 1440 && innerHeight >= 600 && !DE.classList.contains('shpn-desk'), up = W < 1000 && W < innerHeight, sp0 = $('.spacer', heroEl);
+    var row = up && !!sp0 && W <= 700 && !DE.classList.contains('shpn-hasrail') && !!$('.brand .news .sc', heroEl) && innerHeight - bb - sp0.offsetWidth * 9 / 16 - 26 - 30 - 84 >= 300; DE.classList.toggle('shp-nrow', row);   /* (the circles' row under the header, when the tiles keep their size) */
+    if (up && c) { ft = c.getBoundingClientRect().top - hr.top; feat.style.setProperty('--ft', Math.round(ft) + 'px'); }
+    var bw = feat.offsetWidth, bh = feat.offsetHeight;
+    $$('.fs img', fsl).forEach(function (im) { var r = im.naturalWidth / (im.naturalHeight || 1), p = POSTS[FE[+im.parentNode.dataset.j]], f = (p && p.f) || [.5, .5], ih = bw / r;
       if (!im.naturalWidth) { if (!im.__fl) { im.__fl = 1; im.addEventListener('load', fLater); } return; }
-      var pw = Math.min(box.width, box.height * r), ph = pw / r; if (Math.abs(ph - box.height) < 14 && r > 1.6) ph = box.height;
-      ['ti', 'sd', 'pt', 'wt2', 'fl'].forEach(function (k) { b.classList.remove(k); }); b.classList.add('wh', 'cd'); px(b, { pw: pw + 2, ph: ph + 2, px: box.left - hr.left + (box.width - pw) / 2 - 1, py: box.top - hr.top + (box.height - ph) / 2 - 1 }); }); return; }   /* (1 px over on each side and clipped: some pictures end in a light line) */
-    $$('.fs img', fsl).forEach(function (im) { var b = im.parentNode, r = im.naturalWidth / (im.naturalHeight || 1);
-      if (!im.naturalWidth) { if (!im.__fl) { im.__fl = 1; im.addEventListener('load', fLater); } return; }
-      b.classList.remove('cd'); var m = ref ? '' : tight ? 'ti' : wide ? 'sd' : r < 1 && bw < innerHeight ? '' : bw / r <= H + 15 ? 'wh' : bw - H * r > 230 ? 'sd' : 'wh';
-      b.classList.toggle('pt', r < 1 && !m); ['ti', 'wh', 'sd'].forEach(function (k) { b.classList.toggle(k, k === m); });
-      var pw = m === 'sd' ? Math.min(ppw, H * r) : Math.min(bw, (H + 15) * r), ph = pw / r, sp = H - ph, fh = $('.fh', b), t2 = m === 'wh' && sp > 84; b.classList.toggle('wt2', t2); b.classList.toggle('fl', m === 'wh' && pw < bw - 2);
-      if (m === 'sd') { px(b, { pw: pw, ph: ph, px: x0 + (ppw - pw) / 2, py: y0 + sp / 2, tx: tx, tw: tw, ty: y0 });
-        if (fh && !(lst && !big)) px(b, { ty: y0 + Math.max(0, (H - fh.offsetHeight) / 2) }); }
-      else if (m === 'wh') px(b, { pw: pw, ph: ph, px: pw < bw - 2 ? Math.max(0, Math.min(bw - pw, cr.left - hr.left + (cr.width - pw) / 2)) : (bw - pw) / 2, py: y0 + Math.max(0, (sp - (t2 ? 76 : 0)) / 2) - (sp < 0 ? 4 : 0), tx: 20, tw: bw - 40, ty: y0 + (sp - 76) / 2 + ph + 14 }); });
+      im.parentNode.classList.toggle('pt', r < 1);
+      var y = f[1]; if (!ref && ih > bh + 1) y = Math.max(0, Math.min(1, (f[1] * ih - (bb + (row ? 58 : 0) + ft) / 2) / (ih - bh)));
+      im.style.objectPosition = Math.round(f[0] * 100) + '% ' + Math.round(y * 100) + '%'; });
   }
   var fRq = 0, fLater = function () { if (!fRq) fRq = requestAnimationFrame(function () { fRq = 0; fLay(); }); };
   if ('ResizeObserver' in window) { var fro = new ResizeObserver(fLater); fro.observe(heroEl); if ($('.brand', heroEl)) fro.observe($('.brand', heroEl)); } else addEventListener('resize', fLater);
@@ -4010,7 +3930,7 @@ html.lt .dc.out .n { color: rgba(18,18,20,.62); font-weight: 400; } html.lt .bar
 <script src="connect/resources.js?v=8" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=aee232c1" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=bf1d1e04" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

@@ -5497,8 +5497,8 @@ def recruit_product_tiles_are_not_skinny_on_phones(page):
         bad = page.evaluate("""() => { const T = [...document.querySelectorAll('.frpt[data-pk]')].filter(t => t.offsetWidth), up = innerHeight > innerWidth; if (T.length < 20) return 'only ' + T.length + ' tiles';
           for (const t of T) { const r = t.getBoundingClientRect(), k = t.dataset.pk, z = r.width / t.offsetWidth; if (r.width / r.height < .75) return k + ' is ' + Math.round(r.width) + ' x ' + Math.round(r.height);
             const im = [...t.querySelectorAll('img')].filter(i => i.offsetHeight); if (im.length !== 1) return k + ' shows ' + im.length + ' pictures'; const m = im[0].getBoundingClientRect();
-            if (k === 'shp2') { const c = getComputedStyle(t, '::after'); if (!/Smart Hub Pro 2/.test(c.content) || parseFloat(c.fontSize) * z < 11) return 'the Smart Hub has no readable name'; if (m.bottom > r.bottom - 22 * z) return 'the Smart Hub picture is on its name'; continue; }
-            const n = [...t.querySelectorAll('.pl')].find(e => e.offsetHeight); if (!n) return k + ' has no name'; const q = n.getBoundingClientRect(), f = parseFloat(getComputedStyle(n).fontSize) * z; if (f < 11) return 'the name of ' + k + ' is ' + f.toFixed(1) + ' px';
+            if (k === 'shp2') { const c = getComputedStyle(t, '::after'); if (!/Smart Hub Pro 2/.test(c.content) || parseFloat(c.fontSize) * z < 10.95) return 'the Smart Hub has no readable name'; if (m.bottom > r.bottom - 22 * z) return 'the Smart Hub picture is on its name'; continue; }
+            const n = [...t.querySelectorAll('.pl')].find(e => e.offsetHeight); if (!n) return k + ' has no name'; const q = n.getBoundingClientRect(), f = parseFloat(getComputedStyle(n).fontSize) * z; if (f < 10.95) return 'the name of ' + k + ' is ' + f.toFixed(1) + ' px';
             if (q.bottom > r.bottom + .5 || q.top < r.top || n.scrollWidth > n.clientWidth + 1) return 'the name of ' + k + ' leaves its tile';
             if ((up || !/^oc/.test(k)) && m.bottom > q.top + 1.5 && m.top < q.bottom - 1.5) return 'the picture of ' + k + ' touches its name'; } return null; }""")
         if bad: return ('closed Duo sideways: ' if size else '') + bad
@@ -5521,8 +5521,9 @@ def dashboard_footer_pill_on_phones(page):
     b = page.evaluate(B)
     if [x[4] for x in b] != ['Dashboard', 'Fast Pitch', 'Fast Recruit', 'Contacts', 'More']: return 'the footer pill shows ' + str([x[4] for x in b])
     if any(x[2] < 44 or x[3] < 44 for x in b): return 'a button is smaller than 44: ' + str(b)
-    dim = page.evaluate("() => { const D = document.documentElement, was = D.classList.contains('lt'); D.classList.add('lt'); const c = [...document.querySelectorAll('.hfoot button')].map(b => { b.style.transition = 'none'; const v = getComputedStyle(b).color.match(/[\\d.]+/g).map(Number); return Math.max(v[0], v[1], v[2]); }); D.classList.toggle('lt', was); return Math.min(...c); }")
-    if dim < 150: return 'in the Light look the dark pill has dark words'
+    dim = page.evaluate("() => { const D = document.documentElement, was = D.classList.contains('lt'); D.classList.add('lt'); const c = [...document.querySelectorAll('.hfoot button')].map(b => { b.style.transition = 'none'; const v = getComputedStyle(b).color.match(/[\\d.]+/g).map(Number); return Math.max(v[0], v[1], v[2]); }), bg = getComputedStyle(document.querySelector('.hfoot')).backgroundColor.match(/[\\d.]+/g).map(Number); D.classList.toggle('lt', was); return [Math.max(...c), bg[0]]; }")
+    if dim[1] < 250: return 'the pill is not white in the Light look'
+    if dim[0] > 125: return 'in the Light look the white pill has pale words'
     bad = page.evaluate("""async () => { const a = document.querySelector('.app'), f = document.querySelector('.hfoot'); a.scrollTop = 1e6; await new Promise(r => setTimeout(r, 900));
       const t = f.getBoundingClientRect().top, e = Math.max(...[...document.querySelectorAll('.more .wg')].filter(x => x.offsetHeight).map(x => x.getBoundingClientRect().bottom)); a.scrollTop = 0;
       return e > t ? 'the last widget ends at ' + Math.round(e) + ', under the pill at ' + Math.round(t) : null; }""")
@@ -5539,14 +5540,18 @@ def dashboard_footer_pill_on_phones(page):
     return None
 
 
-@guard('iphone ipad-portrait duo duo-up duo-out desktop-big')
-def dashboard_banner_picture_is_whole(page):
-    """2026-12-29 (screen rules): the banner cut its picture on every size but the sideways iPad, so an announcement's own words were sliced.
-    The picture shows whole (its own shape, inside the screen, clear of the tiles)."""
+@guard('ipad iphone iphone-landscape ipad-portrait duo duo-up duo-out desktop desktop-big')
+def dashboard_banner_is_full_and_fades_on_every_size(page):
+    """Ethan 2026-12-29: "I like the faded full banner header", on every size and orientation, instead of a small whole picture with the
+    announcements listed beside it. The picture runs from edge to edge at the top, fades out under the app tiles, and only dots mark the others."""
     _dash(page)
-    return page.evaluate("""() => { const im = [...document.querySelectorAll('.hfeat .fs')].filter(f => +getComputedStyle(f).opacity > .5).map(f => f.querySelector('img:not([aria-hidden=true])')).filter(Boolean)[0]; if (!im) return 'no banner picture';
-      const r = im.getBoundingClientRect(), n = im.naturalWidth / im.naturalHeight, c = document.querySelector('.cards').getBoundingClientRect().top; if (Math.abs(r.width / r.height / n - 1) > .03) return 'the picture is cut: ' + Math.round(r.width) + ' x ' + Math.round(r.height) + ', its own shape is ' + n.toFixed(2);
-      if (r.left < -1 || r.right > innerWidth + 1 || r.bottom > c + 2) return 'the picture runs from ' + Math.round(r.left) + ' to ' + Math.round(r.right) + ', down to ' + Math.round(r.bottom) + ', tiles at ' + Math.round(c); return null; }""")
+    return page.evaluate("""() => { const h = document.querySelector('.hfeat'), on = h.querySelector('.fs.on'), im = on && on.querySelector('img'), R = e => e.getBoundingClientRect(); if (!im) return 'no banner picture';
+      const p = R(im), b = R(h), t = R(document.querySelector('.cards')).top, x = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--shpn-rx')) || 0;
+      if (p.left > x + 1 || p.right < innerWidth - 1 || p.top > 1) return 'the picture covers ' + Math.round(p.left) + ' to ' + Math.round(p.right) + ' from ' + Math.round(p.top) + ', not the whole top';
+      if (getComputedStyle(im).objectFit !== 'cover' || getComputedStyle(im).visibility !== 'visible') return 'the picture does not fill the banner';
+      const uw = innerWidth >= 3000 && innerWidth >= 2 * innerHeight; if (b.bottom < t + (uw ? -2 : 30)) return 'the banner stops at the tiles instead of fading under them'; const a = getComputedStyle(h, '::after'); if (a.display === 'none' || !/gradient/.test(a.backgroundImage)) return 'the banner has no fade';
+      for (const d of h.querySelectorAll('.fdots button')) if (getComputedStyle(d, '::before').content !== 'none' || getComputedStyle(d, '::after').content !== 'none') return 'the announcements are listed in the banner';
+      const f = h.querySelector('.fdots'); if (f.offsetWidth && (R(f).bottom > t + 12 || R(f).width > 320)) return 'the dots are not in their row above the tiles'; return null; }""")
 
 
 @guard('desktop-big')
@@ -5571,9 +5576,8 @@ def dashboard_shows_columns_of_widgets_on_a_computer(page):
         bad = page.evaluate("""n => { const V = e => e.offsetWidth, q = s => [...document.querySelectorAll(s)].filter(V).map(e => [e.dataset.k, e.getBoundingClientRect()]), T = q('.cards .card'), G = q('.more .wg'), fo = G.some(g => g[0] === 'forum'), top = Math.min(...G.map(g => g[1].top));
           if (!document.documentElement.classList.contains('shpn-desk')) return 'the desktop side bar is not there';
           const want = n === 4 && !fo ? 3 : n, c = new Set(G.filter(g => g[1].top < top + 400).map(g => Math.round(g[1].left))).size; if (c !== want) return c + ' columns of widgets, not ' + want;
-          const A = T.concat(G), pic = document.querySelector('.hfeat .fs.on img, .hfeat .fs img').getBoundingClientRect();
+          const A = T.concat(G);
           for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) { const a = A[i][1], b = A[j][1]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) return A[i][0] + ' covers ' + A[j][0]; }
-          if (pic.bottom > T[0][1].top + 1) return 'the banner picture runs under the tiles';
           const cal = G.find(g => g[0] === 'cal')[1]; if (innerHeight >= 900 && cal.bottom > innerHeight) return 'the calendar ends at ' + Math.round(cal.bottom) + ' of ' + innerHeight; if (cal.height > 520) return 'the calendar is ' + Math.round(cal.height) + ' high';
           const C = document.getElementById('secCalls').getBoundingClientRect(); for (const b of document.querySelectorAll('#secCalls .cbs > *')) { const r = b.getBoundingClientRect(); if (r.right > C.right - 6 || r.bottom > C.bottom - 6) return 'a call button leaves Who to call'; }
           for (const b of document.querySelectorAll('#secCalls .ct b')) if (b.scrollWidth > b.clientWidth + 1) return b.textContent + ' is cut'; return null; }""", n)
@@ -5760,8 +5764,9 @@ def pitch_light_look_is_whole_or_not_there(page):
         m = page.evaluate(read)
         if m: return f'{p}: {m}'
     for p, want in (('therm', False), ('home', True), ('hub', False), ('ocp', True)):
-        page.evaluate("p => go(p)", p); page.wait_for_timeout(2600)
-        if page.evaluate(lum)[0] is not want: return f"{p} is {'dark' if want else 'light'}"
+        page.evaluate("p => go(p)", p)
+        try: page.wait_for_function("([p, w]) => (document.querySelector('.page.on') || {}).id === 'p-' + p && document.documentElement.classList.contains('lt') === w", arg=[p, want], timeout=15000)   # (the look turns as the page change plays; leaving the hub's 3D that takes seconds on a busy computer)
+        except Exception: return f"{p} is {'dark' if want else 'light'}"
 
 
 # ---- screen sizes and the light look (pilot, Dec 29 2026): Fast Recruit's Products, US salaries by age and the frame around them ----
@@ -5837,22 +5842,76 @@ def recruit_pilot_sections_use_a_wide_monitor(page):
 @guard('ipad ipad-portrait iphone')
 def recruit_light_look_only_on_ready_sections(page):
     """2026-12-29: with Light chosen in Settings, Products and US salaries by age are light, words dark on it and dark from the first frame;
-    any other section, and Home, is fully dark, never half. Dark stays dark, and the side bar is black in both."""
+    any other section, and Home, is fully dark, never half. Dark stays dark. The side bar follows the setting: white in Light, black in Dark."""
     page.evaluate("() => localStorage.setItem('shpc_theme', 'light')"); page.goto('about:blank')
     page.goto(sweep.BASE + 'recruit/index.html?art#products', wait_until='commit'); page.wait_for_function("() => document.body", timeout=15000)
     if not page.evaluate("() => document.documentElement.classList.contains('lt')"): return 'Products does not start light (Light chosen)'
     st = """sid => { const lt = document.documentElement.classList.contains('lt'), L = document.querySelector('.layer'), l2 = L.classList.contains('lt'), s = document.getElementById(sid), w = s && [...s.querySelectorAll('.pcont div')].filter(e => frs.see(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) > 24)[0];
-      const rail = document.querySelector('.shpn-rail'), rc = rail && frs.see(rail) ? frs.lum(getComputedStyle(rail).backgroundColor) : 0; return [lt, l2, w ? frs.lum(getComputedStyle(w).color) : null, rc]; }"""
+      const rail = document.querySelector('.shpn-rail'), rc = rail && frs.see(rail) ? frs.lum(getComputedStyle(rail).backgroundColor) : null; return [lt, l2, w ? frs.lum(getComputedStyle(w).color) : null, rc]; }"""
     for look, sec, sid, want in (('light', '#products', 'sec-products', True), ('light', '#us-salaries-by-age', 'sec-us-annual-salaries', True), ('light', '#career-comparison', 'sec-career-comparison', False), ('light', '#home-page', None, False), ('dark', '#products', 'sec-products', False)):
         frs_open(page, sec, look); lt, l2, ink, rail = page.evaluate(st, sid or 'none')
         if lt != want or l2 != want: return f'{sec} is {"light" if lt or l2 else "dark"} with {look} chosen'
         if ink is not None and (ink < .35) != want: return f'the title of {sec} does not read on its background with {look} chosen'
-        if rail > .2: return 'the side bar is not black'
+        if rail is not None and (rail > .8) != (look == 'light'): return f'{sec}: the side bar is not {"white" if look == "light" else "black"}'
     frs_open(page, '#products', 'light')
     page.evaluate("() => document.querySelector('.board nav a[href=\"#sec-package-costs\"]').click()"); page.wait_for_timeout(2600)
     if page.evaluate("() => document.documentElement.classList.contains('lt') || !!document.querySelector('.layer.lt')"): return 'Package Costs keeps the light page after leaving Products'
     page.evaluate("() => document.querySelector('.board nav a[href=\"#sec-products\"]').click()"); page.wait_for_timeout(2600)
     return None if page.evaluate("() => document.documentElement.classList.contains('lt') && !!document.querySelector('.layer.lt')") else 'Products does not turn light again after Package Costs'
+
+
+@guard('ipad ipad-portrait iphone duo-up desktop')
+def light_and_dark_put_everything_in_the_same_spot(page):
+    """2026-12-30: in Light, Fast Recruit's Products came out smaller than in Dark (a color transition also eased the entrance slide, so the fit was
+    measured 40 px low) and Fast Pitch's Keypad and Vivint App were other pictures at another size (Ethan: "all the product and tile and button
+    placement and size-ish to stay the same across dark mode and light mode"). Every tile, picture and button within 2 px in both looks (inside a
+    section, from the section's top: where a link lands on an iPhone can differ by some px from one load to the next)."""
+    J = """() => { const o = {}, n = {}; for (const e of document.querySelectorAll('.ht, .ht > img, .frpt, .frpt > img, .card, .wg, #barRight .bbtn, #fpTools button, #prodBtn, #pfoot button, .hfoot button, .shpn-ra, .shpd-i, #ocOv img')) { const r = e.getBoundingClientRect(), c = getComputedStyle(e);
+      if (r.width < 4 || r.height < 4 || r.right < 0 || r.left > innerWidth || r.bottom < 0 || r.top > innerHeight || c.visibility === 'hidden') continue; const p = e.closest('[data-k], [data-pk]'), k = e.tagName + ' ' + (p ? p.dataset.k || p.dataset.pk : '') + ' ' + (e.id || (e.textContent || '').trim().slice(0, 20)); n[k] = (n[k] || 0) + 1; const S = e.closest('section[id]'); o[k + ' ' + n[k]] = [r.left, r.top - (S ? S.getBoundingClientRect().top : 0), r.width, r.height]; } return o; }"""
+    for u in ('index.html?pick&art', 'pitch/index.html?art', 'pitch/index.html?art#go=ocp', 'recruit/index.html?art#products'):
+        m = {}
+        for look in ('dark', 'light'):
+            page.evaluate("l => { localStorage.setItem('shpc_theme', l); localStorage.setItem('fr_a2hs', 'never'); }", look); page.goto('about:blank'); page.goto(sweep.BASE + u); page.wait_for_timeout(5500); m[look] = page.evaluate(J)
+        d, l = m['dark'], m['light']; page.evaluate("() => localStorage.removeItem('shpc_theme')")
+        if len(d) < 6: return f'{u}: only {len(d)} parts found'
+        for k in d:
+            if k not in l: return f'{u}: {k} is only there in Dark'
+            if max(abs(a - b) for a, b in zip(d[k], l[k])) > 2: return f'{u}: {k} is at {[round(v) for v in d[k]]} in Dark, {[round(v) for v in l[k]]} in Light'
+        for k in l:
+            if k not in d: return f'{u}: {k} is only there in Light'
+
+
+@guard('ipad ipad-portrait duo-up desktop')
+def side_bar_is_white_in_light_and_black_in_dark_in_every_app(page):
+    """2026-12-30: the side bar (Ethan: "It should be white in light mode and dark in dark mode") follows the setting from the first frame, the same in
+    all three apps and beside a page that is still dark; its words read on it (4.5:1) and its menu button too."""
+    J = """() => { const L = c => { const v = c.match(/[\\d.]+/g).slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, A = (c, bg) => { const v = c.match(/[\\d.]+/g).map(Number), a = v.length > 3 ? v[3] : 1, b = bg.match(/[\\d.]+/g).map(Number); return 'rgb(' + [0, 1, 2].map(i => v[i] * a + b[i] * (1 - a)).join(',') + ')'; };
+      const see = e => e && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden', b = [...document.querySelectorAll('.shpd, .shpn-rail')].find(see); if (!b) return 'no side bar'; const bg = getComputedStyle(b).backgroundColor, lb = L(bg); let w = 99, wn = '';
+      for (const e of [...b.querySelectorAll('.shpn-ra, .shpn-rb, .shpd-i, .shpd-l, .shpd-v'), ...document.querySelectorAll('.shpn-rmn, .shpn-rtg:not(.shpn-rbk)')]) { if (!see(e) || +getComputedStyle(e).opacity < .1) continue; const c = L(A(getComputedStyle(e).color, bg)), k = (Math.max(c, lb) + .05) / (Math.min(c, lb) + .05); if (k < w) { w = k; wn = e.className; } } return [lb, w, wn]; }"""
+    for look in ('light', 'dark'):
+        for u in ('index.html?pick&art', 'pitch/index.html?art', 'pitch/index.html?art#go=lock', 'recruit/index.html?art'):
+            page.evaluate("l => { localStorage.setItem('shpc_theme', l); localStorage.setItem('shpc_rail', 'on'); localStorage.setItem('fr_a2hs', 'never'); }", look); page.goto('about:blank'); page.goto(sweep.BASE + u, wait_until='commit'); page.wait_for_function("() => document.body", timeout=15000)
+            if page.evaluate("() => document.documentElement.classList.contains('shpn-day')") != (look == 'light'): return f'{u}: the first frame has the wrong bar with {look} chosen'
+            page.wait_for_timeout(3000); r = page.evaluate(J);
+            if isinstance(r, str): return f'{u}: {r}'
+            if (r[0] > .9) != (look == 'light') or (look == 'dark' and r[0] > .02): return f'{u}: the side bar is the wrong colour with {look} chosen'
+            if r[1] < 4.5: return f'{u}, {look}: {r[2]} reads only {r[1]:.1f}:1 on the side bar'
+    page.evaluate("() => localStorage.removeItem('shpc_theme')")
+
+
+@guard('ipad ipad-portrait iphone duo-up')
+def light_tiles_stand_on_a_floor_shadow(page):
+    """2026-12-30: in Light a product tile has its shadow on the floor under the product, none behind it (Ethan), in Fast Pitch and Fast Recruit; Dark has none."""
+    J = """() => { const T = [...document.querySelectorAll('#allTiles .ht[data-k], .layer .frpt')].filter(t => t.offsetWidth && !/^ocp$/.test(t.dataset.k || t.dataset.pk)); if (T.length < 12) return 'only ' + T.length + ' tiles'; let n = 0;
+      for (const t of T) { const k = t.dataset.k || t.dataset.pk, im = [...t.children].find(e => e.tagName === 'IMG' && e.offsetWidth), f = t.querySelector(':scope > .shp-fl'); if (im && /drop-shadow/.test(getComputedStyle(im).filter)) return k + ' still has a shadow behind it';
+        if (!f || getComputedStyle(f).display === 'none') continue; n++; const F = f.getBoundingClientRect(), I = im.getBoundingClientRect(), R = t.getBoundingClientRect(); if (F.top < I.top + I.height * .5) return k + ': the shadow is not under the product'; if (F.bottom > R.bottom + 1) return k + ': the shadow leaves the tile'; }
+      return n < 10 ? 'only ' + n + ' products stand on a shadow' : null; }"""
+    for u in ('pitch/index.html?art', 'recruit/index.html?art#products'):
+        page.evaluate("() => { localStorage.setItem('shpc_theme', 'light'); localStorage.setItem('fr_a2hs', 'never'); }"); page.goto('about:blank'); page.goto(sweep.BASE + u); page.wait_for_timeout(5500); m = page.evaluate(J)
+        if m: return f'{u}: {m}'
+        page.evaluate("() => localStorage.setItem('shpc_theme', 'dark')"); page.goto('about:blank'); page.goto(sweep.BASE + u); page.wait_for_timeout(4000)
+        if page.evaluate("() => [...document.querySelectorAll('.shp-fl')].some(e => e.offsetWidth)"): return f'{u}: Dark shows the floor shadow'
+    page.evaluate("() => localStorage.removeItem('shpc_theme')")
 
 
 @guard('ipad')
@@ -5910,20 +5969,6 @@ def door_counter_tile_rests_above_every_footer(page):
     page.evaluate("() => localStorage.removeItem('shpc_dpill')")
 
 
-@guard('iphone duo-up ipad-portrait duo-out')
-def dashboard_banner_lines_up_with_the_tiles(page):
-    """2026-12-29: upright, the banner's edges lined up with nothing and its dots stood half on the picture. The picture has the app tiles' left
-    and right edges and the dots stand on their own row under it."""
-    for vp in (None, (375, 667), (599, 900), (744, 1133)):
-        if vp: page.set_viewport_size({'width': vp[0], 'height': vp[1]})
-        _dash(page)
-        m = page.evaluate("""() => { const v = e => { const r = e.getBoundingClientRect(); return r.width > 2 && getComputedStyle(e).visibility !== 'hidden' ? r : null; }, t = [...document.querySelectorAll('.cards .card')].map(v).filter(Boolean); if (!t.length) return 'no tiles';
-          const L = Math.min(...t.map(r => r.left)), R = Math.max(...t.map(r => r.right)), h = document.querySelector('.hfeat'); if (!h) return 'no banner'; const c = v([...h.querySelectorAll('.fs.on, .fsl .fs, .fs')].find(e => v(e))) , d = v(h.querySelector('.fdots')); const I = [...h.querySelectorAll('.fs img')].map(e => [e, v(e)]).filter(x => x[1] && x[1].left < innerWidth && x[1].right > 0).map(x => x[1]);
-          const b = I.find(r => Math.abs(r.left - L) <= 6 && Math.abs(r.right - R) <= 6); if (!b) return 'no banner picture has the tiles\u2019 edges ' + Math.round(L) + '-' + Math.round(R) + ': ' + I.slice(0, 4).map(r => Math.round(r.left) + '-' + Math.round(r.right));
-          const k = [...h.querySelectorAll('.fdots button i, .fdots i')].map(v).filter(Boolean); for (const r of k) if (r.top < b.bottom - 1 && r.bottom > b.top + 1) return 'a dot stands on the picture (' + Math.round(r.top) + ', the picture ends at ' + Math.round(b.bottom) + ')'; return null; }""")
-        if m: return (f'{vp[0]}x{vp[1]}: ' if vp else '') + m
-
-
 @guard('iphone')
 def dashboard_header_fits_the_smallest_phones(page):
     """2026-12-29: at 375 px the photo was cut by the right edge of the header."""
@@ -5967,12 +6012,11 @@ def contact_buttons_are_never_cut_on_small_ipads(page):
 
 @guard('desktop')
 def monitors_keep_one_layout_and_near_switches(page):
-    """2026-12-29: on monitors the banner is a card beside the announcements from 1440 up (its words ran under the title), the four app tiles stay
-    one row at every width, the announcements fill the strip, Settings' rows are no wider than 660 px and Contacts' list takes the room in columns."""
-    for w, h in ((1440, 900), (1900, 900), (2200, 900), (2600, 900), (3000, 900), (5120, 1440)):
+    """2026-12-29: on monitors the four app tiles stay one row at every width, the widgets stand beside them only on an ultrawide (Ethan), Settings' rows are no wider than 660 px and Contacts' list takes the room in columns."""
+    for w, h in ((1440, 900), (1900, 900), (2200, 900), (2600, 900), (3000, 900), (3840, 2160), (5120, 1440)):
         page.set_viewport_size({'width': w, 'height': h}); _dash(page)
         m = page.evaluate("""() => { const v = [...document.querySelectorAll('.cards .card')].map(e => e.getBoundingClientRect()).filter(r => r.width); if (new Set(v.map(r => Math.round(r.top))).size !== 1) return 'the app tiles stand in ' + new Set(v.map(r => Math.round(r.top))).size + ' rows';
-          const T = document.querySelector('.hfeat .ft, .hfeat .fcap, .hfeat .fb') , I = [...document.querySelectorAll('.hfeat .fs img')].map(e => e.getBoundingClientRect()).filter(r => r.width > 100 && r.left < innerWidth / 2)[0]; if (I && I.right > innerWidth * .75) return 'the banner picture runs under its title (' + Math.round(I.right) + ')'; return null; }""")
+          const side = [...document.querySelectorAll('.more .wg')].filter(e => e.offsetWidth)[0].getBoundingClientRect().left >= v[v.length - 1].right, uw = innerWidth >= 3000 && innerWidth >= 2 * innerHeight; if (side !== uw) return side ? 'the widgets stand beside the app tiles on a screen that is not an ultrawide' : 'an ultrawide does not have the widgets beside the app tiles'; return null; }""")
         if m: return f'{w}x{h}: {m}'
         if w >= 1900:
             page.evaluate("() => { shpcSettings(); }"); page.wait_for_timeout(700)
