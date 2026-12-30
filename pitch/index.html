@@ -6065,7 +6065,7 @@ function secSpring(box,own){ let goal=null, lim=null; let t=0, touching=false, l
       if(c.classList.contains('hum')&&prevTop!=null){ /* scroll animation is part of Overview: one free region from the top of Overview to the end of the animation */
         pts.push(top+h-H); free.push([prevTop,top+h-H]); prevTop=null; return; }
       pts.push(top); tops.push(top); prevTop=top; if(h>H+40){ pts.push(top+h-H); free.push([top,top+h-H,1]); } });
-    const bot=Math.max(0,box.scrollHeight-H); if(!tops.length||bot-Math.max(...tops)>40) pts.push(bot);   /* (the last section's own stop is a few px above the page's end: one stop, not two) */ const P=[...new Set(pts.map(Math.round))].sort((a,b)=>a-b); return {H,P,free,tops:[...new Set(tops)].sort((a,b)=>a-b)}; };
+    const bot=Math.max(0,box.scrollHeight-H); if(bot-Math.max(0,...tops.filter(v=>v<=bot+40))>40||!bot) pts.push(bot);   /* (the last section's own stop is a few px above the page's end: one stop, not two. A spacer below the end is no section: History and Compatibility rest at their very end, their last line clear of the footer) */ const P=[...new Set(pts.map(Math.round))].sort((a,b)=>a-b); return {H,P,free,tops:[...new Set(tops)].sort((a,b)=>a-b)}; };
   const inFree=(L,y)=>L.free.some(([a,b])=>y>a+2&&y<b-2);
   let wY0=null, wT=0;   /* a mouse wheel / trackpad scroll (desktop): where it started, so a few notches page like a flick instead of springing back */
   const settle=()=>{ if(touching||raf||box.__jt||box.closest('.zm,.pcol')) return; const L=layout(); if(!L) return; const y=box.scrollTop, y0=wY0; wY0=null; if(inFree(L,y)) return;
@@ -6073,7 +6073,7 @@ function secSpring(box,own){ let goal=null, lim=null; let t=0, touching=false, l
       if(tgt!=null&&(d>0?y<=tgt:y>=tgt)&&!L.free.some(([a,b])=>tgt>a+2&&tgt<b-2)){ if(Math.abs(tgt-y)>1) spring(tgt); return; } }
     let best=L.P[0], bd=1e9; L.P.forEach(v=>{ let d=Math.abs(v-y); if((v-y)*dir<0) d*=1.35; if(d<bd){ bd=d; best=v; } });
     if(Math.abs(best-y)>1) spring(best); };
-  box.addEventListener('scroll',()=>{ const y=box.scrollTop; if(Math.abs(y-lastY)>1) dir=y>lastY?1:-1; lastY=y; if(raf) return; if(lim&&!touching&&!box.__jt&&lim[0]*(y-lim[1])>0){ clearTimeout(t); spring(lim[1]); return; } clearTimeout(t); t=setTimeout(settle,140); },{passive:true});
+  box.addEventListener('scroll',()=>{ const y=box.scrollTop; if(Math.abs(y-lastY)>1) dir=y>lastY?1:-1; lastY=y; if(box.__jt) lim=null;   /* (a tap on the section menu ends the last swipe's stop) */ if(raf) return; if(lim&&!touching&&!box.__jt&&lim[0]*(y-lim[1])>0){ clearTimeout(t); spring(lim[1]); return; } clearTimeout(t); t=setTimeout(settle,140); },{passive:true});
   box.addEventListener('touchstart',e=>{ touching=true; lim=null; const was=raf&&(own||Math.abs(goal-box.scrollTop)<box.clientHeight*.25)?goal:null;   /* (a second quick swipe while the page still settles counts from where it is going, or it only finished the first one) */ stopAnim(); clearTimeout(t); if(e.touches.length>1||box.closest('.zm,.pcol')||(e.target.closest&&e.target.closest('.appemu,.dch'))||inList(e)){ T=null; return; } const p=e.touches[0]; T={x:p.clientX,y:p.clientY,y0:was!=null?was:box.scrollTop,t:performance.now(),ly:p.clientY,lt:performance.now()}; vel=0; },{passive:true});
   box.addEventListener('touchmove',e=>{ if(!T) return; const p=e.touches[0], now=performance.now(), dt=now-T.lt; if(dt>0){ vel=.6*vel+.4*((p.clientY-T.ly)/dt); } T.ly=p.clientY; T.lt=now; T.lx=p.clientX; },{passive:true});
   const end=e=>{ touching=false; clearTimeout(t); const S=T; T=null;
