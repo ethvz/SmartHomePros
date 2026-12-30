@@ -3351,28 +3351,5 @@
   } catch (e) {}
 })();
 
-/* Light look: the product tiles' shadow lies on the floor under the product, not behind it (Ethan 2026-12-29). Fast Pitch's home tiles and Fast
-   Recruit's Products call SHPFloor(tiles); it measures the picture as drawn (object-fit) and puts one <i class="shp-fl"> under it, in shares of the
-   tile, so copies of a tile keep it. Shown only in the Light look (nav/shpnav.css). A product cut by the tile's edge stands on nothing: no shadow. */
-(function () {
-  var C = { shp2_lt: [.065, .935, .952], smarthub: [.065, .935, .952], ocspot: [.2, .83, .868], smokeco: [.16, .84, 1], garage: [.08, .92, 1] }, ro = null;   /* (left, right, foot of the product inside its picture) */
-  function key(t, im) { var k = t.getAttribute('data-k') || t.getAttribute('data-pk'); return k === 'shp2' && !im.classList.contains('cp') ? 'shp2_lt' : k === 'ocspot' && im.classList.contains('cp') ? 'x' : k; }
-  function one(t) {
-    if (!t.isConnected || !t.offsetWidth) return;
-    var im = [].filter.call(t.children, function (e) { return e.tagName === 'IMG' && e.offsetWidth; })[0], f = t.querySelector(':scope>.shp-fl'), k = t.getAttribute('data-k') || t.getAttribute('data-pk');
-    if (!im || !im.naturalWidth || k === 'ocp') { if (f) f.style.display = 'none'; return; }
-    var T = t.getBoundingClientRect(), R = im.getBoundingClientRect(); if (!T.width || !R.width) return;
-    var cs = getComputedStyle(im), s = Math.min(R.width / im.naturalWidth, R.height / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s, oy = parseFloat((cs.objectPosition || '50% 50%').split(' ')[1]); if (isNaN(oy)) oy = 50;
-    var c = C[key(t, im)] || [0, 1, 1], x = R.left - T.left + (R.width - w) / 2, y = R.top - T.top + (R.height - h) * oy / 100 + h * c[2], a = x + w * c[0], b = x + w * c[1];
-    if (!f) { f = document.createElement('i'); f.className = 'shp-fl'; f.setAttribute('aria-hidden', 'true'); }
-    if (f.nextSibling !== im) t.insertBefore(f, im);
-    if (y > T.height - 3) { f.style.display = 'none'; return; }
-    var W = (b - a) * 1.16, H = Math.min(Math.max(7, Math.min(20, W * .13)), (T.height - y) / .48), P = function (v, m) { return (v / m * 100).toFixed(2) + '%'; };
-    f.style.cssText = 'left:' + P((a + b) / 2 - W / 2, T.width) + ';top:' + P(y - H * .52, T.height) + ';width:' + P(W, T.width) + ';height:' + P(H, T.height);
-  }
-  window.SHPFloor = function (list) {
-    if (!window.ResizeObserver) return;
-    if (!ro) ro = new ResizeObserver(function (es) { es.forEach(function (e) { one(e.target.tagName === 'IMG' ? e.target.parentNode : e.target); }); });
-    [].forEach.call(list, function (t) { if (!t.__fl) { t.__fl = 1; ro.observe(t); } [].forEach.call(t.children, function (im) { if (im.tagName === 'IMG' && !im.__fl) { im.__fl = 1; ro.observe(im); im.addEventListener('load', function () { one(t); }); } }); one(t); });
-  };
-})();
+/* (the Light look's floor shadows, SHPFloor: script #shpfloor in the head of pitch/index.html and recruit/src/index.src.html, the same text in both: this file comes in
+   after the first picture of the page, so the shadows arrived up to a few seconds after the products) */

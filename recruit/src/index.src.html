@@ -7,6 +7,34 @@
 <meta name="description" content="See why top reps choose Vivint: the experience, the culture, and the earning opportunity — in one interactive recruiting guide.">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark only">
+<script id="shpfloor">
+/* Light look: the product tiles' shadow lies on the floor under the product, not behind it (Ethan 2026-12-29). Fast Pitch's home tiles and Fast
+   Recruit's Products call SHPFloor(tiles); it measures the picture as drawn (object-fit) and puts one <i class="shp-fl"> under it, in shares of the
+   tile, so copies of a tile keep it. Shown only in the Light look (nav/shpnav.css). A product cut by the tile's edge stands on nothing: no shadow. */
+(function () {
+  var C = { shp2_lt: [.065, .935, .952], smarthub: [.065, .935, .952], ocspot: [.2, .83, .868], smokeco: [.16, .84, 1], garage: [.08, .92, 1] }, ro = null;   /* (left, right, foot of the product inside its picture) */
+  function key(t, im) { var k = t.getAttribute('data-k') || t.getAttribute('data-pk'); return k === 'shp2' && !im.classList.contains('cp') ? 'shp2_lt' : k === 'ocspot' && im.classList.contains('cp') ? 'x' : k; }
+  function one(t) {
+    if (!t.isConnected || !t.offsetWidth) return;
+    var im = [].filter.call(t.children, function (e) { return e.tagName === 'IMG' && e.offsetWidth; })[0], f = t.querySelector(':scope>.shp-fl'), k = t.getAttribute('data-k') || t.getAttribute('data-pk');
+    if (!im || !im.naturalWidth || k === 'ocp') { if (f) f.style.display = 'none'; return; }
+    var T = t.getBoundingClientRect(), R = im.getBoundingClientRect(); if (!T.width || !R.width) return;
+    var cs = getComputedStyle(im), s = Math.min(R.width / im.naturalWidth, R.height / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s, oy = parseFloat((cs.objectPosition || '50% 50%').split(' ')[1]); if (isNaN(oy)) oy = 50;
+    var c = C[key(t, im)] || [0, 1, 1], x = R.left - T.left + (R.width - w) / 2, y = R.top - T.top + (R.height - h) * oy / 100 + h * c[2], a = x + w * c[0], b = x + w * c[1];
+    if (!f) { f = document.createElement('i'); f.className = 'shp-fl'; f.setAttribute('aria-hidden', 'true'); }
+    if (f.nextSibling !== im) t.insertBefore(f, im);
+    if (y > T.height - 3) { f.style.display = 'none'; return; }
+    var W = (b - a) * 1.16, H = Math.min(Math.max(7, Math.min(20, W * .13)), (T.height - y) / .48), P = function (v, m) { return (v / m * 100).toFixed(2) + '%'; };
+    f.style.cssText = 'left:' + P((a + b) / 2 - W / 2, T.width) + ';top:' + P(y - H * .52, T.height) + ';width:' + P(W, T.width) + ';height:' + P(H, T.height);
+  }
+  window.SHPFloor = function (list) {
+    if (!window.ResizeObserver) return;
+    if (!ro) document.addEventListener('load', function (e) { var t = e.target.parentNode; if (e.target.tagName === 'IMG' && t && t.__fl) one(t); }, true);   /* (a picture put in later too) */
+    if (!ro) ro = new ResizeObserver(function (es) { es.forEach(function (e) { one(e.target.tagName === 'IMG' ? e.target.parentNode : e.target); }); });
+    [].forEach.call(list, function (t) { if (!t.__fl) { t.__fl = 1; ro.observe(t); } [].forEach.call(t.children, function (im) { if (im.tagName === 'IMG' && !im.__fl) { im.__fl = 1; ro.observe(im); im.addEventListener('load', function () { one(t); }); } }); one(t); });
+  };
+})();
+</script>
 <script id="frLight">/* light / dark, the Dashboard's setting (shpTheme in the root index.html): shpc_theme = 'dark' (default) | 'auto' (Match system) | 'light'.
    Every section has a light look except the ones that are one full photo (PHOTO): those keep their white words and only the menus turn white.
    Set before the first paint when the address names a section. page(on) is called as sections change. */
@@ -2324,7 +2352,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   html.ltw .layer section:not(.ltr) .lwl { filter: brightness(0) !important; clip-path: polygon(0 0, 62% 0, 62% 44%, 100% 44%, 100% 100%, 0 100%); } .ltst { display: none; } html.ltw .layer section:not(.ltr) .ltst { display: block; filter: none !important; clip-path: inset(0 0 56% 62%); position: absolute !important; } html.ltw .layer section:not(.ltr) .lwb { filter: brightness(0) !important; }   /* white logos (NRG, Security.org): the white turns dark, their colours stay */
   html.lt .shpn-rlg:not(#_) { filter: none; }
   html.ltw .layer section:not(.ltr) .lb.lb { background-color: var(--lb) !important; background-image: var(--lg, none) !important; } html.ltw .layer section:not(.ltr):not(#_):not(#_b) .lb:is([data-name$="sheet"], [data-name="Skill detail"]) { background-color: var(--lb) !important; background-image: none !important; }
-  html.ltw .layer section:not(.ltr) .lf { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  /* (frosted glass in dark is frosted glass in light: the blur is the dark look's own, only its tint turns white, Ethan 2026-12-30) */
   html.ltw .layer section:not(.ltr) .lr { border-color: var(--lr) !important; } html.ltw .layer section:not(.ltr):not(#_):not(#_b) .ls { box-shadow: var(--ls) !important; }
   html.ltw .layer #sec-faqs:not(.ltr) { background: radial-gradient(70% 45% at 80% 0%, rgba(5,229,175,.16), rgba(5,229,175,0) 100%), linear-gradient(180deg, #F7F7F9, #F0F0F4) !important; }
   html.ltw .layer section:not(.ltr) .lks { stroke: var(--lks) !important; } html.ltw .layer section:not(.ltr) .lkf { fill: var(--lkf) !important; } 
@@ -2332,7 +2360,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   html.ltw #viewport, html.ltw .layer .board > .fx-full, html.ltw .pinbg { transition: background-color .24s linear; }
   html.lt #loading { background: linear-gradient(180deg, #F6F6F8, #EBEBEF); } html.lt #loading img { filter: brightness(0); opacity: .85; }
   .layer.lt, .layer.lt .board > .fx-full, .layer.lt .pinbg { background-color: #F1F1F4 !important; }
-  html.ltw .layer { --lt-ink: #121214; --lt-q: #55555D; --lt-g: #00704F; }
+  html.ltw .layer { --lt-ink: #121214; --lt-q: #45454C; --lt-g: #00704F; }
 
   /* the backgrounds: the products glow turns into the light page, the footage gets a pale veil so dark words read on it */
   html.ltw .pbsec::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .24s linear; pointer-events: none; }
@@ -2341,14 +2369,16 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   html.ltw .pbsec[data-sid="sec-products"]::after { background: radial-gradient(46% 62% at 86% 2%, rgba(5,229,175,.27), rgba(5,229,175,.1) 48%, rgba(5,229,175,0) 100%), radial-gradient(60% 60% at 6% 104%, rgba(5,229,175,.1), rgba(5,229,175,0) 100%), linear-gradient(165deg, #FBFCFC 0%, #EEF2F2 52%, #DFE6E6 100%); }   /* (Ethan 2026-12-29: the dark look's gradient and green light, here too) */
   /* (Ethan 2026-12-30: "a lot of the background images were removed in light mode": every photo is there again, the same one in the same place, washed out: its black shades
      (.lts, ltShade) are gone, the photo (.ltp) is see-through over the light page, and one veil, stronger on the left where the words are, is the same for all) */
+  html.ltw .pbsec[data-sid="sec-nrg"] .ltp[data-name="NRG plant photo"] { -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 97%), linear-gradient(90deg, #000 62%, transparent 100%) !important; mask-image: linear-gradient(180deg, #000 55%, transparent 97%), linear-gradient(90deg, #000 62%, transparent 100%) !important; -webkit-mask-composite: source-in; mask-composite: intersect; }
+  html.ltw .pbsec[data-sid="sec-nrg"] .ltp[data-name="NRG stadium photo"] { -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 97%), linear-gradient(90deg, transparent 0%, #000 34%) !important; mask-image: linear-gradient(180deg, #000 55%, transparent 97%), linear-gradient(90deg, transparent 0%, #000 34%) !important; -webkit-mask-composite: source-in; mask-composite: intersect; }   /* (their dark shade hid the pictures' edges) */
   html.ltw.pph .pbsec:not([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"]) .ltp { -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 96%) !important; mask-image: linear-gradient(180deg, #000 45%, transparent 96%) !important; }   /* (upright phone: the photo is the top part of the screen and fades out, never a hard line) */
   html.ltw:not(#_):not(#_):not(#_) .layer section[id^="sec-"]:not(#sec-why, #sec-experience, #sec-opportunity, #sec-history, #sec-environment, #sec-incentive-trips) > [data-name^="Background"]::after { background: none !important; }
   html.ltw:not(#_):not(#_):not(#_) .layer[data-fn="Opportunity.dc.html"] :is(section[id^="sec-"], .pbsec):not(#sec-why, #sec-experience, #sec-opportunity, #sec-history, #sec-environment, #sec-incentive-trips, [data-sid="sec-opportunity"]) [data-name^="Background (stays"] > :has(> img[data-ppl])::before { background: none !important; }
-  html.ltw .pbsec::after { opacity: 1; background: linear-gradient(90deg, rgba(243,243,246,.8) 0%, rgba(243,243,246,.7) 40%, rgba(243,243,246,.46) 100%); }
+  html.ltw .pbsec::after { opacity: 1; background: linear-gradient(90deg, rgba(243,243,246,.64) 0%, rgba(243,243,246,.56) 45%, rgba(243,243,246,.3) 100%); }
   html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])):not(:has(.ltp))::after { background: none; }
   html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])), html.ltw .layer:not(.pinon) section[id^="sec-"]:not(#sec-why, #sec-experience, #sec-opportunity, #sec-history, #sec-environment, #sec-incentive-trips) > [data-name^="Background"] { background: #F1F1F4 !important; }
   html.ltw .layer section[id^="sec-"]:not(#sec-why, #sec-experience, #sec-opportunity, #sec-history, #sec-environment, #sec-incentive-trips) > [data-name^="Background"] .lts, html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])) :is(.lts, .lts::before, .lts::after, .ltp::before, .ltp::after, [data-pb]::before, [data-pb]::after, [data-pf], [data-pf]::before, [data-pf]::after) { background: none !important; }
-  html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])) .ltp { opacity: .6 !important; } html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])) .ltp :is(img, video) { filter: contrast(.8) brightness(1.4) !important; } html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])) .ltp img[style*="grayscale"] { filter: grayscale(1) contrast(.8) brightness(1.4) !important; }
+  html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])) .ltp { opacity: .84 !important; } html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])) .ltp :is(img, video) { filter: contrast(.8) brightness(1.42) saturate(1.9) !important; } html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])) .ltp img[style*="grayscale"] { filter: grayscale(1) contrast(.8) brightness(1.4) !important; }
   html.ltw .pbsec:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])::after { display: none; }
   /* a photo section never shows its white words on the light page: they come in with their own photo */
   html.ltw .layer.pinon section[id^="sec-"] > :is(.pcont, .favpin) { transition: opacity .3s ease; }
@@ -2361,20 +2391,23 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   html.ltw .board :is([data-name="Header"] .hot, .pgflow, .pgflow svg path, nav a > span, nav > div, .fav, .fav svg path, .frpt .pl, [data-name="Income chart"]:not(#_) div, [data-name="Income chart"]:not(#_) span, [data-name="Income chart"]:not(#_) button) { transition: color .08s linear .08s, background-color .16s linear .04s, border-color .08s linear .08s, stroke .08s linear .08s, box-shadow .16s linear .04s, opacity .3s ease, transform .2s ease; }
   html.ltw .board .pcont > div:not(.rv) { transition: color .08s linear .08s, background-color .16s linear .04s; }   /* (never transform: contentSpan measures with the entrance slide off, and a slide that eased away was measured 40 px low: Products came out smaller in light than in dark) */
   html.ltw .board [data-name="Header"] .hot { transition: color .08s linear .08s, border-color .08s linear .08s, transform .2s ease !important; }   /* (over the row's own transition: none, which made the names jump to white first) */
+  /* (a page that is opening has its light colours before it shows: the header's names stood white for up to 0.7 s, then faded to ink, Ethan 2026-12-30) */
+  html.ltw .layer:is(.fr-prep, .rv-now) .board :is([data-name="Header"] .hot, .pgflow, .pgflow svg path, nav a > span, nav a > span *, nav > div, .fav, .fav svg path, .pcont > div:not(.rv), .frpt .pl, [data-name="Income chart"]:not(#_) *) { transition: none !important; }
+  html.ltw.frin :is(#viewport, .shpn-corner svg, .shpn-corner svg path, .shpn-rlg, #phdr .ph-p, #phdr button, #phdr svg path) { transition: none !important; }
   .layer.lt .board [data-name="Header bar"], .layer.lt .board .frband { background: none !important; }
   .layer.lt .board [data-name="Header"] .hot { color: var(--lt-ink) !important; text-shadow: none !important; }
   .layer.lt .board [data-name="Header"] p.hot:is([style*="5, 229, 175"], [style*="5,229,175"], [style*="05E5AF"], [style*="--acr"]) { color: var(--lt-g) !important; }
   .layer.lt .board [data-name="Header"] [aria-label*="guide"] { border-color: var(--lt-ink) !important; background: transparent !important; }
   .layer.lt .board .pgflow { color: var(--lt-ink) !important; text-shadow: none !important; } .layer.lt .board .pgflow svg path { stroke: var(--lt-ink) !important; } .layer.lt .board .pgflow svg { filter: none !important; }
   html.pland .layer.lt .board .pgflow { background: #E4E4E9 !important; box-shadow: none !important; }
-  .layer.lt .board .fav { background: #E4E4E9 !important; color: var(--lt-ink) !important; -webkit-backdrop-filter: none; backdrop-filter: none; } .layer.lt .board .fav svg path { stroke: var(--lt-ink); }
+  .layer.lt .board .fav { background: rgba(18,18,20,.075) !important; color: var(--lt-ink) !important; } .layer.lt .board .fav svg path { stroke: var(--lt-ink); }
   .layer.lt .board .fav.on { background: #C6EFE3 !important; color: var(--lt-g) !important; } .layer.lt .board .fav.on svg path { fill: var(--lt-g); stroke: var(--lt-g); }
   .layer.lt .board nav a > span:last-child { color: var(--lt-ink) !important; text-shadow: none !important; }
   .layer.lt .board nav > div[style*="rgba(255, 255, 255, 0.18)"] { background: rgba(18,18,20,.2) !important; }
   .layer.lt .board nav > div[style*="5,229,175"], .layer.lt .board nav > div[style*="5, 229, 175"] { background: var(--lt-g) !important; box-shadow: none !important; }
   .layer.lt .board nav a > span:first-child > span { background: #85888F !important; box-shadow: none !important; }
   .layer.lt .board nav a > span:first-child > span:is([style*="05E5AF"], [style*="5, 229, 175"]) { background: var(--lt-g) !important; }
-  .layer.lt .board .pnavw button { color: var(--lt-g) !important; } .layer.lt .board .pnavw button > span { background: #E4E4E9 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } .layer.lt .board .pnavw button > span span { background: var(--lt-g) !important; } .layer.lt .board .pnavw button svg :is(path, line) { stroke: var(--lt-g) !important; }
+  .layer.lt .board .pnavw button { color: var(--lt-g) !important; } .layer.lt .board .pnavw button > span { background: rgba(18,18,20,.075) !important; } .layer.lt .board .pnavw button > span span { background: var(--lt-g) !important; } .layer.lt .board .pnavw button svg :is(path, line) { stroke: var(--lt-g) !important; }
   .layer.lt .board nav.frscrub::before { background: rgba(255,255,255,.96) !important; box-shadow: none !important; }
   html.pph .layer.lt.pnav-open .board nav::before { background: rgba(255,255,255,.98) !important; box-shadow: none !important; }
 
@@ -2383,12 +2416,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   html.lt:not(.shpn-open):not(:has(body.menu)) .shpn-corner { color: #121214 !important; } html.lt:not(.shpn-open):not(:has(body.menu)) .shpn-corner .shpn-burger svg path { stroke: #121214 !important; } html.lt:not(.shpn-open):not(:has(body.menu)) .shpn-corner .shpn-logo svg path { fill: #121214 !important; }
   html.lt .shpn-corner:not(#_) svg { filter: none; } html.lt .shpn-corner:not(#_)::before { background-image: none; } html.pland.lt .shpn-corner:not(#_)::before { background-color: #E4E4E9; box-shadow: none; }
   html.lt.shpn-hasrail:not(.shpn-railon) :is(.shpn-rlg, .shpn-rmn) { color: #121214 !important; }
-  html.lt.shpn-hasrail:not(.shpn-railon) body > .shpn-rtg { background: #E4E4E9 !important; color: #121214 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html.lt.shpn-hasrail:not(.shpn-railon) body > .shpn-rtg { background: rgba(18,18,20,.075) !important; color: #121214 !important; box-shadow: none !important; }
   html.lt .secdn svg { filter: none; } html.lt .secdn svg path { stroke: #00704F !important; }
   html.lt #phdr .ph-p:not(.g) { border-color: #121214 !important; color: #121214 !important; }
   html.lt #phdr .ph-prog i { background: rgba(18,18,20,.2); } html.lt #phdr .ph-prog b { background: #85888F; }
   html.lt #phdr .ph-prog :is(i.f, b.f, b.c) { background: #00704F; box-shadow: none; }
-  html.lt #phdr :is(.ph-sec, .ph-fav button) { background: #E4E4E9; color: #121214; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  html.lt #phdr :is(.ph-sec, .ph-fav button) { background: rgba(18,18,20,.075); color: #121214; box-shadow: none; }
   html.lt #phdr .ph-sec svg circle { fill: #00704F; } html.lt #phdr .ph-sec svg path { stroke: #00704F; } html.lt #phdr .ph-fav button svg path { stroke: #121214; }
   html.lt #phdr .ph-fav button.on { background: #C6EFE3; } html.lt #phdr .ph-fav button.on svg path { fill: #00704F; stroke: #00704F; }
   html.lt.pph :is(#phdr.on, #pfoot)::before { background: none !important; }
@@ -2413,7 +2446,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   html.ltw:not(.med):not(.phone) .layer section:not(.ltr) .frpt:is([data-pk="keypad"], [data-pk="app"]) img.pk { clip-path: inset(12% 0 0 0); }
 
   /* US salaries: a white card; the chart's three colours one step darker, so each reads on white */
-  html.ltw .layer section:not(.ltr) [data-name="Income chart"]:not(#_) { background: #fff !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  html.ltw .layer section:not(.ltr) [data-name="Income chart"]:not(#_) { background: linear-gradient(160deg, rgba(255,255,255,.34), rgba(255,255,255,.06)), rgba(255,255,255,.5) !important; box-shadow: none !important; }
   html.ltw .layer #sec-us-annual-salaries:not(.ltr) [data-name="Chart legend"] > span { color: var(--lt-ink) !important; }
   html.ltw .layer #sec-us-annual-salaries:not(.ltr) [data-name="Chart legend"] > span > span { box-shadow: none !important; background: #869D00 !important; }
   html.ltw .layer #sec-us-annual-salaries:not(.ltr) [data-name="Chart legend"] > span:nth-child(2) > span { background: #85888F !important; } html.ltw .layer #sec-us-annual-salaries:not(.ltr) [data-name="Chart legend"] > span:nth-child(3) > span { background: #009B73 !important; }
@@ -3941,7 +3974,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (off) await off;
       if (clear) { ghost = destroyLayer(old, true) || null; old = null; if (tr !== 'none') tr = 'dissolve'; }
       // the new page is built, scrolled and laid out unseen; it is shown once it has settled (see settle)
-      layer.classList.add('fr-prep', 'rv-now');
+      layer.classList.add('fr-prep', 'rv-now'); document.documentElement.classList.add('frin');   // (.frin: the pieces outside the pages change colour with the page, at once)
+     
       frame.appendChild(layer);
       if (pstackOn()) layer.querySelectorAll('section[id^="sec-"]').forEach(x => { if (!flowOn(x)) stackParked(x); applyHr(x); });
       else if (plandOn()) layer.querySelectorAll('section[id^="sec-"]').forEach(x => applyHr(x));
@@ -3972,7 +4006,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       layer.classList.remove('fr-prep');
       if (ghost) { const g = ghost; ghost = null; requestAnimationFrame(() => requestAnimationFrame(() => destroyLayer(g))); }   // (the new page's header is on screen now)
       await animate(layer, old, tr, (dur || 0.3) * 1000, EASE[ease] || EASE['ease-out'], dir);
-      layer.classList.remove('rv-now');
+      layer.classList.remove('rv-now'); document.documentElement.classList.remove('frin');
       if (old) destroyLayer(old);
       startScreen(layer);
       savePos(); drawFlowBar(); markFlowNav(layer);
@@ -4078,12 +4112,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       frame.appendChild(layer);
       overlay = { board: t.board, layer };
       if (aid === GUIDE_AID && openPGuide(layer)) { layer.classList.remove('fr-prep'); layer.style.visibility = 'hidden'; layer.style.pointerEvents = 'none'; return; }
-      layer.classList.add('rv-now');
+      layer.classList.add('rv-now'); document.documentElement.classList.add('frin');
       await settle(layer);
       if (overlay && overlay.layer === layer) { prepScreen(layer, true); layer.classList.remove('fr-prep'); }   // (set up before it shows, not after it lands)
       else { layer.classList.remove('fr-prep'); return; }
       await animate(layer, null, tr, (dur || 0.3) * 1000, EASE[ease] || EASE['ease-out']);
-      layer.classList.remove('rv-now');
+      layer.classList.remove('rv-now'); document.documentElement.classList.remove('frin');
       startScreen(layer);
     } finally { busy = false; FR.set('nav', 'idle'); uiSync(); }
   }
@@ -6362,7 +6396,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   }
   // Light look (frLight in the head): a page turns light while the section on screen is on the ready list, together with its background's
   // crossfade; the menu, wordmark and iPhone header follow the page that is on screen
-  function ltSet(layer, sec) { const T = window.__frLt; if (!T) return; layer.__ltSec = sec; const on = !!(sec && T.want() && T.ready(sec.id)); ltAhead(layer); if (layer.classList.contains('lt') !== on) layer.classList.toggle('lt', on); if (on && sec.id === 'sec-products' && window.SHPFloor) requestAnimationFrame(() => SHPFloor(layer.querySelectorAll('#sec-products .frpt'))); ltPage(); }
+  function ltSet(layer, sec) { const T = window.__frLt; if (!T) return; layer.__ltSec = sec; const on = !!(sec && T.want() && T.ready(sec.id)); ltAhead(layer); if (layer.classList.contains('lt') !== on) layer.classList.toggle('lt', on); if (on && sec.id === 'sec-products' && window.SHPFloor) { const F = () => SHPFloor(layer.querySelectorAll('#sec-products .frpt')); F(); requestAnimationFrame(F); } ltPage(); }
   // Light colours for one section, worked out from its dark ones: white words turn ink or grey, green words dark green, dark and see-through tiles white,
   // thin light fills light grey, light outlines grey. Solid green and lime fills, photos and anything on them stay. Runs once per section, again for
   // whatever a tap or a slider restyles.
@@ -6374,19 +6408,20 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const c = getComputedStyle(e), svg = e instanceof SVGElement && e.tagName !== 'svg', k = [], set = (cl, v, x) => { k.push(cl); if (v) e.style.setProperty(v, x); };
     const rgb = t => { const m = LTC.exec(t || ''); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null; };
     const grn = q => q[1] > 150 && q[1] - q[0] > 60, lime = q => q[0] > 180 && q[1] > 200 && q[2] < 120, pale = q => Math.min(q[0], q[1], q[2]) > 140 && !lime(q), dark = q => Math.max(q[0], q[1], q[2]) < 62;
-    const word = q => q[3] < .16 && pale(q) ? 'rgba(18,18,20,' + (q[3] * .9).toFixed(3) + ')' : lime(q) ? '#5F6E00' : q[0] > 230 && q[1] < 190 && q[1] > 90 && q[2] < 150 && q[0] - q[1] > 60 ? '#B3401A' : grn(q) ? '#00704F' : pale(q) ? (q[3] < .3 ? '#85888F' : q[3] < .9 || q[0] < 215 ? '#55555D' : '#121214') : null;
+    const glass = (c.backdropFilter || c.webkitBackdropFilter || 'none') !== 'none', W = glass ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.74)', S = 'linear-gradient(160deg, rgba(255,255,255,.34), rgba(255,255,255,.06))';   // (glass: a thin white with the dark glass's light from the top left)
+    const word = q => q[3] < .16 && pale(q) ? 'rgba(18,18,20,' + (q[3] * .9).toFixed(3) + ')' : lime(q) ? '#5F6E00' : q[0] > 230 && q[1] < 190 && q[1] > 90 && q[2] < 150 && q[0] - q[1] > 60 ? '#B3401A' : grn(q) ? '#00704F' : pale(q) ? (q[3] < .3 ? '#85888F' : q[3] < .9 || q[0] < 215 ? '#45454C' : '#121214') : null;
     if (!svg) {
       const t = word(rgb(c.color) || [0, 0, 0, 1]); if (t && !e.__ltKeep) set('lc', '--lc', t);
       const b = rgb(c.backgroundColor), g = c.backgroundImage;
-      if (b && b[3] > 0) { const t = dark(b) ? (b[3] < .12 ? null : 'rgba(255,255,255,.86)') : (pale(b) && b[3] < .6) ? 'rgba(18,18,20,.08)' : (grn(b) && b[3] < .6) ? 'rgba(0,150,108,.14)' : null; if (t) set('lb', '--lb', t); }
+      if (b && b[3] > 0) { const t = dark(b) ? (b[3] < .12 ? null : W) : (pale(b) && b[3] < .6) ? 'rgba(18,18,20,.08)' : (grn(b) && b[3] < .6) ? 'rgba(0,150,108,.14)' : null; if (t) set('lb', '--lb', t); }
       if (g !== 'none' && !/url\(/.test(g)) { const q = [...g.matchAll(new RegExp(LTC, 'g'))].map(m => [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]]), m = Math.max(...q.map(x => x[3]));
         const grey = x => Math.max(x[0], x[1], x[2]) - Math.min(x[0], x[1], x[2]) < 14;
         if (q.length && q.every(x => grey(x) && x[3] > .7) && !q.every(dark) && !q.every(pale)) set('lb', '--lb', '#D3D4DA');
-        else if (q.length && q.every(x => pale(x) || dark(x) || x[3] < .05)) { if (!k.includes('lb')) set('lb', '--lb', m < .06 ? 'transparent' : 'rgba(255,255,255,.86)'); }
-        else if (q.length && q.some(grn) && m < .6) { if (!k.includes('lb')) set('lb', '--lb', 'rgba(255,255,255,.86)'); e.style.setProperty('--lg', 'linear-gradient(160deg, rgba(5,229,175,.24), rgba(5,229,175,.08))'); } }
-      if ((c.backdropFilter || c.webkitBackdropFilter || 'none') !== 'none') k.push('lf');
+        else if (q.length && q.every(x => pale(x) || dark(x) || x[3] < .05)) { if (!k.includes('lb')) set('lb', '--lb', m < .06 && !glass ? 'transparent' : W); if (q.length && (glass || m >= .06)) e.style.setProperty('--lg', S); }
+        else if (q.length && q.some(grn) && m < .6) { if (!k.includes('lb')) set('lb', '--lb', W); e.style.setProperty('--lg', 'linear-gradient(160deg, rgba(5,229,175,.24), rgba(5,229,175,.08))'); } }
+      if (glass) k.push('lf');
       if (c.borderTopWidth !== '0px' || c.borderBottomWidth !== '0px' || c.borderLeftWidth !== '0px') { const r = rgb(c.borderTopWidth !== '0px' ? c.borderTopColor : c.borderBottomWidth !== '0px' ? c.borderBottomColor : c.borderLeftColor); if (r && r[3] > 0) { const t = grn(r) ? 'rgba(0,112,79,' + Math.min(1, r[3] + .2) + ')' : pale(r) ? 'rgba(18,18,20,' + Math.min(.8, r[3] < .5 ? .12 : .6) + ')' : null; if (t) set('lr', '--lr', t); } }
-      if (c.boxShadow !== 'none') { set("ls", "--ls", "none"); }
+      if (c.boxShadow !== 'none') { const g = c.boxShadow.split(/,(?![^(]*\))/).map(x => x.trim()).filter(x => { const q = rgb(x); return q && q[3] > .02 && (/inset/.test(x) ? pale(q) : grn(q)); }); set("ls", "--ls", g.join(', ') || "none"); }   // (a green glow and the glass's lit edge stay; dark drop shadows go)
       if (c.textShadow !== 'none' && !k.includes('lc')) k.push('lsh');
     } else { const a = rgb(c.stroke), b = rgb(c.fill), t = a && c.stroke !== 'none' && word(a), f = b && c.fill !== 'none' && word(b); if (t) set('lks', '--lks', t); if (f) set('lkf', '--lkf', f); }
     if (!svg && e.matches('[data-name$="sheet"], [data-name="Skill detail"]')) set('lb', '--lb', '#FBFBFD');   // (a pop-up over tiles is never see-through)
@@ -6405,7 +6440,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // (reads a section's own colours: .ltr takes the light rules off that one section, .ltm keeps every transition still while they come back)
   function ltRead(sec, fn) { if (!sec) return; sec.classList.add('ltm', 'ltr'); try { fn(); } finally { sec.classList.remove('ltr'); void sec.offsetWidth; getComputedStyle(sec.querySelector('.lc') || sec).color; sec.classList.remove('ltm'); } }
   // every section gets its light words the moment its content is there, before it is on screen (Ethan 2026-12-30: they turned from white to black a second after arriving)
-  function ltAhead(layer, only) { const T = window.__frLt; if (!T || !T.want()) return; (only ? [only] : layer.querySelectorAll('section[id^="sec-"]')).forEach(x => { if (x.__vout !== true && x.firstChild && T.ready(x.id)) ltPaint(x); }); }
+  function ltAhead(layer, only) { const T = window.__frLt; if (!T || !T.want()) return; (only ? [only] : layer.querySelectorAll('section[id^="sec-"]')).forEach(x => { if (x.__vout !== true && x.firstChild && T.ready(x.id)) { ltPaint(x); if (x.id === 'sec-products') SHPFloor(x.querySelectorAll('.frpt')); } }); }   /* (the floor shadows with it, before the page shows) */
   // which parts of a background are its black shades and which hold the photo (light look: the shades go, the photo is washed out)
   function ltShade(bg) { [bg, ...bg.querySelectorAll('div')].forEach(e => { const b = e.style.background + e.style.backgroundImage + e.style.backgroundColor; if (/rgba?\((\d), ?(\d), ?(\d)[,)]|#000/.test(b)) e.classList.add('lts'); });
     [...bg.querySelectorAll('img, video')].forEach(im => { let t = im; while (t.parentElement && t.parentElement !== bg && !/^Backdrop$/.test(t.parentElement.dataset.name || '')) t = t.parentElement; if (t !== im) t.classList.add('ltp'); else im.classList.add('ltp'); }); }
