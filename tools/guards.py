@@ -3894,6 +3894,26 @@ def ocp_sd_picture_clear_of_the_words_upright_ipad(page):
     return None
 
 
+@guard('ipad ipad-portrait iphone duo duo-out desktop')
+def banner_words_stay_clear_of_the_header(page):
+    """2026-12-30 (seen in the Design Hub demo): the Dashboard banner showed whole flyers edge to edge, so their own words ran under the title and the
+    search. The app writes the words now, below the header and beside the picture; a posted flyer stands whole below the header."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3500); bad = []
+    for posted in (0, 1):
+        if posted:
+            page.evaluate("""() => window.__annDb([['race1', 'Constructors: Race 1'], ['fs-dth', 'Fast Start: DTH'], ['', 'Company barbecue on Saturday at noon']].map((x, i) =>
+              ({ id: 't' + i, title: x[1], body: '', t: Date.now(), files: x[0] ? [{ ty: 'image/webp', u: 'connect/ann/' + x[0] + '.webp' }] : [] })), false)"""); page.wait_for_timeout(1500)
+        r = page.evaluate("""() => { const R = e => e.getBoundingClientRect(), f = document.querySelector('.hfeat'), o = [], S = [...f.querySelectorAll('.fs')];
+          let hb = R(document.querySelector('.hero .brand')).bottom; const n = document.querySelector('.hero .brand .news'); if (document.documentElement.classList.contains('shp-nrow') && n) hb = Math.max(hb, R(n).bottom - 8);
+          if (S.length < 5) o.push('only ' + S.length + ' slides'); const ft = R(document.querySelector('.hero .cards')).top;
+          S.forEach(s => { const t = s.getAttribute('aria-label').slice(0, 24), w = s.querySelector('.fw, .ft'); if (!w) return o.push(t + ': the flyer runs under the header with its own words');
+            [...w.querySelectorAll('em, b, u, s, small, svg')].forEach(e => { const q = R(e); if (q.top < hb - 2) o.push(t + ': "' + e.textContent + '" is ' + Math.round(hb - q.top) + ' px under the header'); if (q.bottom > ft) o.push(t + ': "' + e.textContent + '" runs into the tiles'); if (q.right > innerWidth) o.push(t + ': cut off'); });
+            const im = s.querySelector('img:not(.fbg)'); if (s.classList.contains('any') && im && R(im).top < hb - 2) o.push(t + ': the flyer is under the header'); });
+          return o; }""")
+        bad += r
+    return '; '.join(bad[:5]) or None
+
+
 @guard('duo')
 def duo_calendar_header_fits(page):
     """2026-12-15 (nightly design sweep): on the opened iPhone Duo held sideways the Calendar Tool's one header line had no room
