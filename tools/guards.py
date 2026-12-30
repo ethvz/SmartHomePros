@@ -1466,6 +1466,68 @@ def duo_pitch_categories_swipe_up_and_down(page):
 
 
 @guard('duo-out duo')
+def duo_side_menu_steps_back_into_its_corner(page):
+    """2026-12-30 (Ethan): left alone for 2 s the Duo's side menu fades and gets smaller, the round Bird's-eye button with it as one group, into the bottom
+    right corner (not its middle); a scroll brings it back. Its names are a light gray. Fast Pitch's home menu also holds About, Videos and Yard Sign."""
+    S = """() => [...document.querySelectorAll('.hfoot, #duoStrip, #duoTool.on, #pfoot.on')].filter(x => getComputedStyle(x).display !== 'none' && x.offsetHeight).map(e => { const r = e.getBoundingClientRect(); return { r: r.right, b: r.bottom, t: r.top, w: r.width / e.offsetWidth, o: +getComputedStyle(e).opacity }; })"""
+    for url in ('index.html?pick&art', 'pitch/index.html?art', 'pitch/index.html?art#go=ocp', 'recruit/index.html?art#averages'):
+        duo_out(page, url); page.evaluate("() => SHPMenuWake()"); page.wait_for_timeout(700); a = page.evaluate(S); page.wait_for_timeout(2600); b = page.evaluate(S)
+        if not a or len(a) != len(b): return f'{url}: menu {a} then {b}'
+        if any(q['o'] < .95 or abs(q['w'] - 1) > .02 for q in a): return f'{url}: not whole when in use: {a}'
+        if any(q['o'] > .7 or q['w'] > .9 for q in b): return f'{url}: does not step back after 2 s: {b}'
+        if abs(max(q['b'] for q in a) - max(q['b'] for q in b)) > 1.5 or any(abs(p['r'] - q['r']) > 1.5 for p, q in zip(a, b)): return f'{url}: not into the bottom right corner: {a} then {b}'
+        if len(b) == 2:
+            b.sort(key=lambda q: q['t'])
+            if not 4 < b[1]['t'] - b[0]['b'] < 13: return f'{url}: the menu and the round button drift apart: {b}'
+        page.mouse.move(200, 400); page.mouse.wheel(0, 60); page.wait_for_timeout(900) if 'averages' in url or '#go' in url else page.evaluate("() => SHPMenuWake()") or page.wait_for_timeout(700)
+        if any(q['o'] < .95 for q in page.evaluate(S)): return url + ': a scroll does not bring it back'
+        if url == 'pitch/index.html?art':
+            t = page.evaluate("() => [...document.querySelectorAll('#duoStrip button')].map(b => b.getAttribute('aria-label') || b.textContent.trim())")
+            if not all(any(k in x for x in t) for k in ('About', 'Videos', 'Yard Sign')): return f'home menu: {t}'
+            if page.evaluate("() => { const e = document.querySelector('#homeX'); return !!e && e.checkVisibility(); }"): return 'About / Videos / Yard Sign show twice'
+
+
+@guard('duo')
+def duo_pages_use_the_left_side(page):
+    """2026-12-30 (Ethan): "a lot of empty space on the left side ... now since we moved the menu". On the open Duo held sideways a page's words start near the
+    left edge, not where the old menu stood."""
+    for go in ('ocp', 'lock', 'compat', 'history'):
+        duo_out(page, 'pitch/index.html?art#go=' + go)
+        if go == 'history': page.evaluate("() => { const b = document.querySelector('.page.on .lpage, .page.on .hyS') || document.querySelector('.hyP').parentElement; b.style.scrollBehavior = 'auto'; document.querySelector('.hyP').scrollIntoView(); }"); page.wait_for_timeout(1200)
+        x = page.evaluate(r"""() => { let m = 1e9; const w = document.createTreeWalker(document.querySelector('.page.on'), 4); let n; while (n = w.nextNode()) { if (!n.data.trim()) continue; const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect();
+          if (r.width < 12 || r.left < 0 || r.top < 60 || r.bottom > innerHeight - 40 || !n.parentElement.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue; m = Math.min(m, r.left); } return Math.round(m); }""")
+        if not 20 <= x <= 72: return f'{go}: the words start {x} from the left edge'
+
+
+@guard('ipad iphone')
+def light_look_has_no_drop_shadows_and_keeps_photos(page):
+    """2026-12-30 (Ethan): "way too many drop shadows behind buttons and menus" and "a lot of the background images were removed in light mode"."""
+    page.add_init_script("try{localStorage.setItem('shpc_theme','light')}catch(e){}")
+    for url in ('index.html?pick&art', 'pitch/index.html?art', 'pitch/index.html?art#go=pricing', 'recruit/index.html?art#averages'):
+        page.goto('about:blank'); page.goto(sweep.BASE + url, timeout=60000); page.wait_for_timeout(5000)
+        m = page.evaluate(r"""() => { for (const e of document.querySelectorAll('button, .card, .wg, .hfoot, #pfoot, #barRight, .shpn-rail, .tile')) { const r = e.getBoundingClientRect(); if (!r.width || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+          for (const s of getComputedStyle(e).boxShadow.split(/,(?![^(]*\))/)) { const c = /rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?/.exec(s); if (!c || /inset/.test(s) || +c[1] + +c[2] + +c[3] > 150) continue; const a = c[4] === undefined ? 1 : +c[4], q = s.slice(s.indexOf(')') + 1).match(/[-\d.]+(?=px)/g).map(Number); if (a > .12 && q[2] > 2) return (e.id || e.className || e.tagName) + ': ' + s; } } return null; }""")
+        if m: return f'{url}: a drop shadow in Light: {m}'
+    o = page.evaluate(r"""() => { const e = [...document.querySelectorAll('.ltp')]; return e.length ? Math.max(...e.map(x => +getComputedStyle(x).opacity)) : -1; }""")
+    if o < .4: return f'Fast Recruit: the photo behind Averages does not show in Light ({o})'
+
+
+@guard('ipad')
+def light_words_are_dark_from_the_first_frame(page):
+    """2026-12-30 (Ethan): "a blink where the text starts as white and then shifts to black". No frame of a light Fast Recruit section shows white words."""
+    page.add_init_script("try{localStorage.setItem('shpc_theme','light')}catch(e){}")
+    page.add_init_script(r"""(() => { window.__W = 0; window.__N = 0; const f = () => { requestAnimationFrame(f); if (!document.body) return; const s = ['us-annual-salaries', 'career-comparison', 'summer-jobs', 'hourly-comparison'].map(k => document.querySelector('#sec-' + k)).find(x => { const r = x && x.getBoundingClientRect(); return r && r.top < innerHeight - 200 && r.bottom > 200; }); if (!s) return; __N++; let n = 0;
+      for (const e of s.querySelectorAll('*')) { if (![...e.childNodes].some(t => t.nodeType === 3 && t.data.trim()) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue; let o = 1; for (let p = e; p && o > .15; p = p.parentElement) o *= +getComputedStyle(p).opacity;
+        const c = getComputedStyle(e).color.match(/[\d.]+/g).map(Number); if (o > .15 && (c[3] ?? 1) > .3 && c[0] + c[1] + c[2] > 690) n++; } __W = Math.max(__W, n); }; f(); })()""")
+    page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#hourly-comparison', timeout=60000); page.wait_for_timeout(5000)
+    for q in range(4):
+        page.evaluate("() => { const s = [...document.querySelectorAll('section[id^=sec-]')].find(s => s.offsetHeight && s.getBoundingClientRect().top > 40); if (s) s.scrollIntoView({ behavior: 'smooth' }); }"); page.wait_for_timeout(2600)
+    w, n = page.evaluate("() => [__W, __N]")
+    if n < 5: return f'the section never came on screen ({n} frames)'
+    if w > 2: return f'{w} white words in a light section while it comes in'
+
+
+@guard('duo-out duo')
 def duo_without_the_clock_column_has_a_bottom_pill(page):
     """2026-12-30: when iOS doesn't give the page its right column (no right margin: 382 wide closed, 867 open sideways) every pill lies along the
     bottom with its names, whole on screen, nothing over it, no side bar; Fast Pitch home swipes sideways. When the margin comes or goes while the

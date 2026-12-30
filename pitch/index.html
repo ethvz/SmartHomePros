@@ -9289,6 +9289,7 @@ html.shp-strip #p-home{touch-action:none}
     if(k!==sig){ sig=k; last=null; src.clear(); box.innerHTML=''; its.forEach(b=>{ const c=document.createElement('button'); c.type='button'; for(const x in b.data) c.dataset[x]=b.data[x]; if(b.sep) c.classList.add('sep'); c.innerHTML=b.html; c.querySelectorAll('[style]').forEach(e=>e.removeAttribute('style')); box.appendChild(c); }); fitN(V); }
     [...box.querySelectorAll('button')].forEach((c,i)=>src.set(c,its[i])); let cur=null; src.forEach((b,c)=>{ const o=b.on(); if(c.classList.contains('on')!==o) c.classList.toggle('on',o); if(o) cur=c; });
     if(cur&&cur!==last){ const f=!last; last=cur; const w=Math.max(0,cur.offsetTop+cur.offsetHeight/2-box.clientHeight/2); if(box.scrollHeight>box.clientHeight+2) box.scrollTo({top:w,behavior:f?'auto':'smooth'}); }
+    { const t=!V&&document.querySelector('#bar #tourBack.on:not(.tbTop)'), r=t&&t.getBoundingClientRect(), m=parseFloat(box.style.marginLeft)||0, o=r&&r.width&&r.top>innerHeight/2?Math.min(0,Math.floor(r.left-12-(box.getBoundingClientRect().right-m))):0; if(o!==m) box.style.marginLeft=o?o+'px':''; }   /* lying along the bottom: clear of the Monitoring / Smart Hub button beside All Products */
     glass(); ends(); }
   const soon=()=>{ if(!raf) raf=requestAnimationFrame(sync); };
   /* a tap goes to the real button; the copies never reach the page's own click handlers */
