@@ -1403,6 +1403,12 @@ def duo_strip_pills_share_the_clock_column(page):
         if abs(r['c'] - (W - 48)) > 1.5: return f"{url}: the pill's middle is at {r['c']:.0f}, iOS's clock at {W - 48}"
         if r['t'] < top or r['b'] > H: return f"{url}: the pill runs {r['t']:.0f} to {r['b']:.0f} of {H}, under the battery or off the screen"
         if r['min'] < 44: return f"{url}: a button in the pill is only {r['min']:.0f}"
+        if not home:
+            if r['w'] > 50: return f"{url}: the pill is {r['w']:.0f} wide, not slim like the round buttons (48)"
+            m = page.evaluate("""() => { const e = [...document.querySelectorAll('.hfoot, #duoStrip, #pfoot.on')].find(x => getComputedStyle(x).display !== 'none' && x.offsetHeight), p = e.getBoundingClientRect();
+              for (const s of e.querySelectorAll('button span')) { const g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(), c = getComputedStyle(s); if (!q.width) continue;
+                if (q.left < p.left + 1 || q.right > p.right - 1 || c.overflow !== 'visible' && s.scrollWidth > s.clientWidth + 1) return s.textContent + ' does not fit (' + [q.left - p.left, p.right - q.right].map(Math.round) + ')'; } return null; }""")
+            if m: return url + ': ' + m
         if url in ('index.html?pick&art', 'pitch/index.html?art#go=monitoring', 'recruit/index.html?art'):
             im = cv2.imdecode(np.frombuffer(page.screenshot(), np.uint8), 1); k = im[20:170, -8:].reshape(-1, 3).max(1)
             if (k > 14).mean() < .25: return url + ': the strip beside the picture is black'

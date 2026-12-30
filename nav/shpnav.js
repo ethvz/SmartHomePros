@@ -130,6 +130,7 @@
   var duoSeen = {};
   if (DUOSA) try { duoSeen = JSON.parse(localStorage.getItem('shp_duoh') || '{}') || {}; localStorage.removeItem('shp_duolog'); } catch (e) { duoSeen = {}; }
   function duoH() { return DUOSA ? Math.max(innerHeight, duoSeen[innerWidth] || 0) : innerHeight; }
+  var DUOW = 48;   /* the Duo's upright pill in the clock strip: 48 = slim (names 9 px), 56 = the narrowest with 10 px names (html.shp-w56) */
   var DUONAMES = true;   /* the Duo's upright section menus (Fast Pitch, Fast Recruit): true = icon and small name, false = icons only, like its Dashboard menu (html.shp-noname) */
   /* what iOS keeps for itself, read from the page and never guessed from the model or the iOS version (Ethan's Duo reports 84 on the right when it is
      closed; another way of opening the app gives a narrower page and no margin): right = the column with the clock, top = the band whose taps never arrive */
@@ -210,7 +211,7 @@
       H.classList.toggle('shp-strip', st); H.classList.toggle('shp-duo-side', i && !up && !st); H.classList.toggle('shp-duo-up', i && up);
       window.SHP_DUOHT = q.t ? Math.round(q.t) + 2 : 12; H.style.setProperty('--duo-ht', window.SHP_DUOHT + 'px');
     };
-    H.classList.toggle('shp-noname', !DUONAMES); H.style.setProperty('--duo-hr', DUOHR + 'px');
+    H.classList.toggle('shp-noname', !DUONAMES); H.classList.toggle('shp-w56', DUOW === 56); H.style.setProperty('--duo-hr', DUOHR + 'px');
     duoTag(); addEventListener('resize', duoTag); addEventListener('orientationchange', function () { setTimeout(duoTag, 250); });
     [300, 1200, 3000].forEach(function (t) { setTimeout(duoTag, t); }); addEventListener('pageshow', duoTag); document.addEventListener('visibilitychange', function () { if (!document.hidden) { duoTag(); setTimeout(duoTag, 400); } });   /* (iOS can report its margins a moment late) */
     if (!document.body) document.addEventListener('DOMContentLoaded', duoTag);

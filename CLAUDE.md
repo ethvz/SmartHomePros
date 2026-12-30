@@ -145,11 +145,14 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   #stage shrinks with `scale` + `translate` over the real Dashboard, `index.html?peek` in a frame loaded while on the home screen; Pitch's 3D Home and other pages keep their own pinch).
   On phones (no side bar) the Dashboard's header is menu (hamburger), title, stories, Notifications, settings, your photo.
 - iPhone Duo (Ethan, 2026-12-30): no resting side bar on it, whatever `shpc_rail` says; the menu button stands top left and opens the app's own menu with the
-  side bar beside it. Closed, or open and held sideways (`html.shp-strip`): every pill (Dashboard `.hfoot`, Fast Pitch `#duoStrip`, Fast Recruit `#pfoot`) stands in the
-  right strip under iOS's clock and battery, on their center line (`--st-c`, 48 px from the right); a long list scrolls inside it. Open and upright
-  (`html.shp-duo-up`): a pill along the bottom, and the header level with the clock and left of it (`DUOHT` / `DUOHR` in nav/shpnav.js). Pictures, backgrounds and
-  sideways rows run on behind the strip to the screen's edge, no fade; words, buttons and tiles stop before it. The Dashboard's pill there is icons only, section
-  pills keep small names (`DUONAMES`). Fast Pitch's home categories swipe up and down there. More in the Dashboard's pill = tools of the whole app (`SHPNav.tools`).
+  side bar beside it. The layout follows what iOS reports, live (`duoTag` in nav/shpnav.js), never the model or iOS version: some launches give the page the column
+  at the right edge with iOS's clock and battery (right margin 84: 461 to 469 wide closed, 951x669 sideways; pages draw and take taps there), some don't (382 wide, 867x669).
+  With it (`html.shp-strip`) every pill (Dashboard `.hfoot`, Fast Pitch `#duoStrip`, Fast Recruit `#pfoot`) stands in that strip under the battery, on the clock's
+  center line (`--st-c`, 48 px from the right edge); a long list scrolls inside it, and Fast Pitch's home categories swipe up and down. Pictures, backgrounds and
+  sideways rows run on behind the strip, no fade; words, buttons and tiles stop before it. Without it the pill is along the bottom (`html.shp-duo-side` when open).
+  Open and upright (`html.shp-duo-up`, 669x869): a pill along the bottom, the header just below the 82 px iOS keeps for its clock (taps there never arrive; `DUOHR`).
+  Every Duo pill is frosted glass with small names (`--dg*` in nav/shpnav.css). The upright one is slim, 48 px like the round buttons (Ethan liked the live app's width), 9 px names
+  (`DUOW` in nav/shpnav.js: 56 = 10 px names). More in the Dashboard's pill = tools of the whole app (`SHPNav.tools`).
   Specs is always dark, in Light too, and turns the menus dark while it is on screen (`__fpDark`). Guards `duo_*`, `specs_stay_dark_in_light_mode`.
 - `connect/desk/` - the app on a computer (Ethan, 2026-12-28): a mouse, no touch, 1000+ px wide (`deskOn` in nav/shpnav.js, `html.shpn-desk`); phones, iPads
   and the Duo never load it. `desk.js` draws the side bar with words (`.shpd`, 232 px, 264 from 1680 px, 72 as icons: `shpc_deskmin`; the icon bar stays the
@@ -314,7 +317,7 @@ this site's own og.jpg).
 ## Testing
 
 `python3 -m http.server 8766` in the repo root, open http://localhost:8766/index.html?pick (`?pick` skips the
-launch redirect). Check iPad landscape 1180x820, portrait 820x1180 and iPhone 390x844 (and the opened iPhone Duo, iPhone UA: sideways 859x604, upright 604x859 with a ~62pt status bar across the top; guards.py `duo_up()` fakes it). The 3D Home exposes
+launch redirect). Check iPad landscape 1180x820, portrait 820x1180 and iPhone 390x844 (and the iPhone Duo, iPhone UA: closed 461x678 and sideways 951x669 with an 84 right margin, 382x678 and 867x669 without, upright 669x869 with an 82 top margin; guards.py `duo_out()` / `duo_up()` fake the margins). The 3D Home exposes
 `window.__tour` (camera, controls, scene, focus(k), overview(), MODELS) for scripted checks: `__tour.MODELS.k()` builds
 one product on its own for close inspection.
 Guards: `~/.shp-sweep/bin/python tools/guards.py [name]` (about a minute): one WebKit check per thing that broke before.
@@ -331,7 +334,7 @@ listeners when they close (Recruit: `layer._off` / an AbortController), or every
 
 Ethan has had to re-fix side bar stutter many times. The bar must be pixel-identical in the Dashboard, Fast Pitch and Fast Recruit
 on every frame of every app switch, in both orientations, open and hidden: same box, same button spots (hide/show and the corner menu button too), same label font file, same zoom, never missing.
-- `tools/railcheck.py` checks exactly that in WebKit (6 iPad sizes + the opened iPhone Duo upright 604x859; `--quick` = 1180x820 + 820x1180 + 604x859). It also checks the bar with words on a computer
+- `tools/railcheck.py` checks exactly that in WebKit (6 iPad sizes + the opened iPhone Duo upright 669x869; `--quick` = 1180x820 + 820x1180 + 669x869). It also checks the bar with words on a computer
   (`--desk`: words, icons, a short scrolled window; WebKit as an Add to Dock web app, and Chromium; `DESK`). It runs from the git pre-push
   hook (`tools/githooks/pre-push`, `core.hooksPath` set by `tools/git-sync.sh`) whenever a push touches nav/, the app pages,
   connect/poc/ or build.py, and in the demo sweep. A failing check blocks the push: fix the bar, never bypass it
