@@ -667,7 +667,7 @@ html.sz #stage #ocArlo .cmx-fb b{font-size:max(13px,11*var(--q))!important}
 /* Light look (html.lt: set by the fpTheme script in index.html, only while home's tiles or the Outdoor Camera is showing). Page #F0F0F4, tiles grey so
    the white products stand out, text #121214 / #55555D, green words #00704F on light. Footage and photos keep their own dark surround.
    The side bar and the menus that come out of it stay black. */
-html:is(.lt,.ltph){--lp:#F0F0F4;--li:#121214;--lq:#55555D;--lg:#00704F;--lb:#E4E4E9;--lh:#D9D9DF;--lw:#FFFFFF;--lc:#005A40;--flr:#F0F0F4}   /* (--lc: green words on a green tint; --flr: the fade over the page's foot) */
+html:is(.lt,.ltph){--lp:#F0F0F4;--li:#121214;--lq:#4A4A52;--lg:#00704F;--lb:#E4E4E9;--lh:#D9D9DF;--lw:#FFFFFF;--lc:#005A40;--flr:#F0F0F4}   /* (--lc: green words on a green tint; --flr: the fade over the page's foot) */
 html.lt:not(.ltph,.ltdk),html.lt:not(.ltph,.ltdk) body,html.lt:not(.ltph,.ltdk) #stage,html.lt:not(.ltph,.ltdk) .amb,html.lt #p-home:not(.ltkd,.ltkd *),html.lt:not(.ltph,.ltdk) #screen{background:var(--lp)!important}
 html.lt:not(.ltph,.ltdk) #stage{color:var(--li)}
 /* chrome: the three menus, All Products, Bird's-eye view, the arrow, the wordmark */
@@ -687,7 +687,10 @@ html.lt:not(.ltph,.ltdk) #stage #bar.home #barRight.pnav .bbtn.on span{color:var
 html.lt:not(.ltph,.ltdk) #stage #bar.home #barRight.pnav .bbtn.on::before,html.lt:not(.ltph,.ltdk) #stage #bar.home #barRight.pnav .ul{background:var(--lg)!important;box-shadow:none!important}
 html.lt:not(.ltph,.ltdk) #stage #bar.home :is(#hmode,#barRight.pnav){background:transparent}
 html:is(.lt,.ltph):not(.ltdk) #stage #bar:not(.home) #barRight.pnav,html:is(.lt,.ltph):not(.ltdk) #stage #bar #fpTools button,html:is(.lt,.ltph):not(.ltdk) #stage #bar :is(#prodBtn,#xBtn,#homeX){background:var(--lb)!important;color:var(--li)!important;box-shadow:none!important}
-html:is(.lt,.ltph):not(.ltdk) #stage #bar:not(.home) #barRight.pnav.idle{background:#E9E9ED!important}   /* (it dims as the dark look's does) */
+html:is(.lt,.ltph):not(.ltdk) #stage #bar:not(.home) #barRight.pnav.idle{background:#E9E9ED!important;opacity:.82!important}
+html:is(.lt,.ltph):not(.ltdk) #stage #bar #fpTools.idle{opacity:.82!important}
+html:is(.lt,.ltph):not(.ltdk) #stage#stage #bar:not(.home) #barRight.pnav.idle .bbtn:not(.on) :is(span,.ic,svg),html:is(.lt,.ltph):not(.ltdk) #stage#stage #bar:not(.home) #barRight.pnav.idle .bbtn:not(.on){color:#121214!important}
+html:is(.lt,.ltph):not(.ltdk) #stage#stage #bar:not(.home) #barRight.pnav.idle .bbtn.on,html:is(.lt,.ltph):not(.ltdk) #stage#stage #bar:not(.home) #barRight.pnav.idle .bbtn.on :is(span,.ic,svg){color:#004F38!important}   /* (it dims as the dark look's does, only as far as every name still reads, 4.5:1) */
 html:is(.lt,.ltph):not(.ltdk) #stage #bar:not(.home) #barRight.pnav .bbtn,html:is(.lt,.ltph):not(.ltdk) #stage #bar #homeX .bbtn{color:var(--lq)!important}
 html:is(.lt,.ltph):not(.ltdk) #stage #bar:not(.home) #barRight.pnav .bbtn .ic{opacity:1!important}
 html:is(.lt,.ltph):not(.ltdk) #stage #bar:not(.home) #barRight.pnav .bbtn.on{color:var(--lc)!important;background:rgba(5,229,175,.22)!important}
@@ -847,9 +850,9 @@ html.lt #stage#stage :is(#p-awards,#p-buyouts,#p-comparisons,#p-gives,#p-map,#p-
 html.lt #stage#stage :is(#p-awards,#p-buyouts,#p-comparisons,#p-gives,#p-moves,#p-packages,#p-compat,#p-pricing,#p-protection,#p-social,#p-history,#p-ai) :is(h1,h2,h3,h4,b,strong,.v,.v span,.lbl,.kbf-i,.st,.mo):not(.ltkd,.ltkd *){color:var(--li)!important;text-shadow:none!important}
 html.lt #stage#stage :is(#p-awards,#p-buyouts,#p-comparisons,#p-gives,#p-moves,#p-packages,#p-compat,#p-pricing,#p-protection,#p-reviews,#p-social,#p-history) :is(p,small,.yr,.dt,.fine,.lab,.no,.sc:empty~.no,.k,.s,.qc,.d,.pk-fine,.in,.cpb-p,.cmp-nt,th):not(.ltkd,.ltkd *){color:var(--lq)!important;text-shadow:none!important}
 html.lt:not(.ltph,.ltdk) #stage#stage :is(#pTitle,.ptitle,#pEb,.pEb):not(.ltkd,.ltkd *){color:var(--lg)!important;text-shadow:none!important}
-html.lt #stage#stage #p-about .ab:not(:has(>img)) .arr{background:rgba(0,0,0,.06)} html.lt #stage#stage #p-about .ab:not(:has(>img)) .arr svg{stroke:var(--li)}   /* (white on white: nobody could see it) */
+html.lt #stage#stage #p-about .ab:not(.abi) .arr{background:rgba(0,0,0,.06)} html.lt #stage#stage #p-about .ab:not(.abi) .arr svg{stroke:var(--li)}   /* (white on white: nobody could see it) */
 /* tiles: white on the grey page */
-html.lt #stage#stage :is(#p-awards .aw-c,#p-awards .aw-row,#p-moves .mcard,#p-pricing .kit,#p-protection .ptab,#p-reviews .rc,#p-about .ab:not(:has(img.cv,.sc)),#p-history .fnote):not(.ltkd,.ltkd *){background:var(--lw)!important;box-shadow:none!important}
+html.lt #stage#stage :is(#p-awards .aw-c,#p-awards .aw-row,#p-moves .mcard,#p-pricing .kit,#p-protection .ptab,#p-reviews .rc,#p-about .ab:not(.abp),#p-history .fnote):not(.ltkd,.ltkd *){background:var(--lw)!important;box-shadow:none!important}
 html.lt #stage#stage :is(#p-gives .gvb-g section,#p-gives .gvb-g>*>section,#p-compat .cmp-b,#p-compat .cpt>div,#p-compat .cut):not(.ltkd,.ltkd *){background:linear-gradient(180deg,#fff,#F6F6F9)!important;box-shadow:none!important}
 html.lt #stage#stage :is(#p-awards .go,#p-moves .price,#p-buyouts .n):not(.ltkd,.ltkd *){background:var(--lb)!important;color:var(--li)!important}
 html.lt #stage#stage #p-awards .aw-b i:not(.ltkd,.ltkd *){background:rgba(18,18,20,.2)!important}
@@ -893,9 +896,9 @@ html.lt #stage#stage #p-videos .vl2-chips b:not(.ltkd,.ltkd *){color:var(--lq)!i
 html.lt #stage#stage #p-videos .vl2-chips .on:not(.ltkd,.ltkd *){color:var(--lc)!important;background:rgba(5,229,175,.22)!important}
 html.lt #stage#stage #p-reviews .rc :is(b,h4,.st):not(.ltkd,.ltkd *){color:var(--li)!important}
 /* about: photo tiles keep white words, the plain ones turn white */
-html.lt #stage#stage #p-about .ab:not(:has(.sc)) :is(h2,h3,.num):not(.ltkd,.ltkd *){color:var(--li)!important}
-html.lt #stage#stage #p-about .ab:not(:has(.sc)) .lab:not(.ltkd,.ltkd *){color:var(--lq)!important}
-html.lt #stage#stage #p-about .ab:not(:has(.sc)) .eb:not(.ltkd,.ltkd *){color:var(--lg)!important}
+html.lt #stage#stage #p-about .ab:not(.abs) :is(h2,h3,.num):not(.ltkd,.ltkd *){color:var(--li)!important}
+html.lt #stage#stage #p-about .ab:not(.abs) .lab:not(.ltkd,.ltkd *){color:var(--lq)!important}
+html.lt #stage#stage #p-about .ab:not(.abs) .eb:not(.ltkd,.ltkd *){color:var(--lg)!important}
 /* product pages */
 html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.psec,.otab):not(.ltkd,.ltkd *){background-color:var(--lp)!important}
 html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm) :is(.dbm-list,.rb-list,#dbmList,#icmList,#thfL) button:not(.ltkd,.ltkd *){background:var(--lb)!important;color:var(--lq)!important;box-shadow:none!important}
@@ -928,7 +931,7 @@ html.lt #stage#stage #p-gives section span:not(.ltkd,.ltkd *){color:var(--lq)!im
 html.lt #stage#stage #p-comparisons :is(table,tr,td,th):not(.ltkd,.ltkd *){border-color:var(--lp)!important}
 html.lt #stage#stage #p-history :is(.bg,.sc):not(.ltkd,.ltkd *){opacity:0!important}
 html.lt #stage#stage #p-history .hyP:not(.ltkd,.ltkd *){color:var(--li)}
-html.lt #stage#stage #p-about .ab:has(.sc) :is(h1,h2,h3,.num,p):not(.ltkd,.ltkd *){color:#fff!important} html.lt #stage#stage #p-about .ab:has(.sc) :is(.eb):not(.ltkd,.ltkd *){color:rgb(5,229,175)!important}
+html.lt #stage#stage #p-about .ab.abs :is(h1,h2,h3,.num,p):not(.ltkd,.ltkd *){color:#fff!important} html.lt #stage#stage #p-about .ab.abs :is(.eb):not(.ltkd,.ltkd *){color:rgb(5,229,175)!important}
 html.lt #stage#stage #p-reviews .rv2-hero :is(h2,p):not(.ltkd,.ltkd *){color:#fff!important}
 html.lt #stage#stage #p-ai .aitl:not(.ltkd,.ltkd *),html.lt #stage#stage #p-ai .aitl b:not(.ltkd,.ltkd *){color:#fff!important}
 html.lt #stage#stage #p-ai .aiw-g span:not(.ltkd,.ltkd *){filter:brightness(.56) saturate(1.3)}

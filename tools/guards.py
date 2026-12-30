@@ -6454,10 +6454,37 @@ def pitch_light_look_is_whole_or_not_there(page):
         if not m[2]: return f'{p}: dark first, then light'
         m = page.evaluate(read)
         if m: return f'{p}: {m}'
+    # (a page that opens on a photo that fills the screen keeps its light class, nothing blinks, and stands under html.ltph: white words on the photo)
     for p, want in (('therm', False), ('home', True), ('hub', False), ('ocp', True)):
         page.evaluate("p => go(p)", p)
-        try: page.wait_for_function("([p, w]) => (document.querySelector('.page.on') || {}).id === 'p-' + p && document.documentElement.classList.contains('lt') === w", arg=[p, want], timeout=15000)   # (the look turns as the page change plays; leaving the hub's 3D that takes seconds on a busy computer)
+        try: page.wait_for_function("([p, w]) => (document.querySelector('.page.on') || {}).id === 'p-' + p && (document.documentElement.classList.contains('lt') && !document.documentElement.classList.contains('ltph')) === w", arg=[p, want], timeout=15000)   # (the look turns as the page change plays; leaving the hub's 3D that takes seconds on a busy computer)
         except Exception: return f"{p} is {'dark' if want else 'light'}"
+
+
+@guard('ipad')
+def light_is_right_from_the_first_moment(page):
+    """2026-12-30 (Ethan: "as if it takes a second delay after I get there to apply the changes"): in Light the floor shadows came up to
+    seconds after the products, Fast Pitch opened on black, Fast Recruit's header stood white for up to 0.7 s on a page that opened, the words
+    on a photo page faded over 0.8 s, the Dashboard banner's words started tiny. Read on every frame, from the first one."""
+    pitch(page, 'home', 1500); page.evaluate("localStorage.setItem('shpc_theme', 'light')")
+    page.add_init_script("""(() => { const B = window.__bad = {}; let D; const q = s => (getComputedStyle(s).color.match(/[\\d.]+/g) || []).map(Number), n = {}; let ph = 0;
+      const hit = (k, on, max) => { if (!on) { n[k] = 0; return; } n[k] = n[k] || performance.now(); const t = performance.now() - n[k]; if (t >= max) B[k] = Math.round(Math.max(B[k] || 0, t)); };
+      const f = () => { requestAnimationFrame(f); D = document.documentElement; if (!document.body) return; window.__frames = (window.__frames || 0) + 1; const see = e => e.checkVisibility && e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+        if (document.querySelector('#stage') && D.classList.contains('lt') && !D.classList.contains('ltph')) hit('Fast Pitch is black before it starts', /^rgb\\(0, 0, 0/.test(getComputedStyle(document.body).backgroundColor) && !D.classList.contains('booted'), 0);
+        hit('products without their floor shadow', document.readyState && [...document.querySelectorAll('#allTiles .ht[data-k]:not([data-k=ocp]),#sec-products .frpt:not([data-pk=ocp])')].some(t => { const i = [...t.children].find(e => e.tagName === 'IMG' && e.offsetWidth); return i && i.complete && i.naturalWidth && !/ld[fi]/.test(i.className) && see(i) && !t.querySelector(':scope > .shp-fl'); }), 250);
+        const L = [...document.querySelectorAll('.layer.lt.rv-now:not(.fr-prep) [data-name="Header"] .hot')].filter(see); hit("Fast Recruit: the header's words come in white, or fade, on a light page", L.some(e => { const c = q(e); return Math.min(c[0], c[1], c[2]) > 60 || /[1-9]/.test(getComputedStyle(e).transitionDuration); }), 0);
+        const w = D.classList.contains('ltph') && !D.classList.contains('ltfade'); ph = w ? ph + 1 : 0; const s = document.querySelector('#tourBack button:not(.on) span'); if (s && see(s)) hit('dark words on a photo page', ph > 2 && (q(s)[0] < 200 || ph < 5 && /[1-9]/.test(getComputedStyle(s).transitionDuration)), 0);
+        const h = [...document.querySelectorAll('.hfeat .fs.on .fw')].filter(see); hit('banner words not measured yet', h.some(e => !e.getAttribute('style') && +getComputedStyle(e).opacity > .05), 0); }; f(); })()""")
+    out = []
+    def bad(where):
+        m, n = page.evaluate("() => [__bad, window.__frames || 0]"); out.extend([f'{where}: only {n} frames read'] if n < 20 else []); out.extend(f'{where}: {k} ({v} ms)' for k, v in m.items())
+    page.route('**/nav/shpnav.js*', lambda r: (__import__('time').sleep(1.2), r.continue_()))   # (a slower connection: the page is on screen before its last scripts are in)
+    page.goto('about:blank'); pitch(page, 'home', 3500); page.evaluate("() => go('hub')"); page.wait_for_timeout(2200); page.evaluate("() => go('home')"); page.wait_for_timeout(1600); bad('Fast Pitch')
+    page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#growth'); page.wait_for_timeout(3500); page.evaluate("() => { location.hash = '#products'; }"); page.wait_for_timeout(3800); bad('Fast Recruit')
+    page.goto('about:blank'); page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(2500); bad('Dashboard')
+    page.unroute('**/nav/shpnav.js*'); page.route('**/nav/shpnav.js*', lambda r: r.abort()); page.goto('about:blank'); pitch(page, 'home', 3500)   # (that file comes in after the first picture: nothing the light look needs at once may wait for it)
+    if page.evaluate("() => document.querySelectorAll('#allTiles .ht[data-k] > .shp-fl').length") < 15: out.append('Fast Pitch: the floor shadows wait for a file that comes in late')
+    return '; '.join(out) or None
 
 
 # ---- screen sizes and the light look (pilot, Dec 29 2026): Fast Recruit's Products, US salaries by age and the frame around them ----
@@ -6863,13 +6890,14 @@ def pitch_highlights_pictures_stand_clear(page):
 @guard('ipad iphone')
 def pitch_light_tiles_are_round_and_the_look_turns_with_the_page(page):
     """2026-12-29: in Light the home tiles had square corners where Dark has round ones; the Outdoor Camera went dark while its page still
-    showed when the Doorbell Camera was opened."""
+    showed when the Doorbell Camera was opened. (Since 2026-12-30 the page keeps its light class under its opening photo, so nothing blinks:
+    html.ltph and white words on the photo are what count.)"""
     pitch(page, 'home', 3000); page.evaluate("localStorage.setItem('shpc_theme', 'light')"); page.goto('about:blank'); pitch(page, 'home', 4500)
     m = page.evaluate("() => { for (const t of document.querySelectorAll('#allTiles .ht[data-k]')) { const c = getComputedStyle(t), g = t.querySelector('.lg'); if ((c.backgroundImage !== 'none' || !/, 0\\)$|transparent/.test(c.backgroundColor)) && parseFloat(c.borderTopLeftRadius) < 10) return t.dataset.k + ' is a square tile'; if (!g || parseFloat(getComputedStyle(g).borderTopLeftRadius) < 10) return t.dataset.k + ' has no round corners'; } return null; }")
     if m: return m
     page.goto('about:blank'); pitch(page, 'ocp', 4500)
     return page.evaluate("""async () => { const D = document.documentElement, o = document.querySelector('#p-ocp'), n = document.querySelector('#p-dbcp'); if (!D.classList.contains('lt')) return 'the Outdoor Camera is dark'; let bad = null; const look = () => { if (!D.classList.contains('lt') && n.classList.contains('pt-prep')) bad = 'dark before the new page shows'; };
-      const w = new MutationObserver(look); w.observe(D, { attributes: true, attributeFilter: ['class'] }); go('dbcp'); look(); await new Promise(r => setTimeout(r, 1800)); w.disconnect(); return bad || (D.classList.contains('lt') ? 'the Doorbell Camera stays light' : null); }""")
+      const w = new MutationObserver(look); w.observe(D, { attributes: true, attributeFilter: ['class'] }); go('dbcp'); look(); await new Promise(r => setTimeout(r, 1800)); w.disconnect(); if (bad) return bad; if (!D.classList.contains('ltph') && D.classList.contains('lt')) return 'the Doorbell Camera stays light'; const h = [...n.querySelectorAll('.lpage > [data-t=hero] :is(h1, h2, h3)')].find(e => e.offsetWidth), q = h && (getComputedStyle(h).color.match(/[\\d.]+/g) || []).map(Number); return !h ? 'the Doorbell Camera has no title' : Math.min(q[0], q[1], q[2]) < 200 ? 'the title on the Doorbell photo is dark: ' + getComputedStyle(h).color : null; }""")
 
 
 FRS_WHERE = """() => { const s = document.querySelector('.board section.frcur'), n = [...document.querySelectorAll('.board nav a')].filter(a => /1\\.15/.test((a.querySelector('span > span') || { style: {} }).style.transform || '')).map(a => a.getAttribute('href').slice(1)).join();

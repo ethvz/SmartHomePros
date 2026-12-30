@@ -162,6 +162,9 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   puts them back when a page rewrites its styles), so new sections turn light by themselves. Specs always stay dark, menus too. Same place and size in both looks.
   Fast Recruit paints every section light as it loads (`ltAhead`), never on arrival, so no white words flash; a section being read has `.ltr` / `.ltm`. Background photos stay, washed out
   (`.ltp`), and only the black shades go (`.lts`). Fast Pitch parts that stay dark carry `.ltkd`. No drop shadows on buttons, menus, tiles or cards (Ethan 2026-12-30); a product keeps a soft one on the floor.
+  **Light = the same app as dark, only lighter** (Ethan 2026-12-30): frosted glass stays glass (`.lf` keeps dark's blur, a thin white tint and sheen), menus step back when idle (as far as names
+  still read 4.5:1), photo colours show through the veil. **Everything is right on the first visible frame**: floor shadows (`SHPFloor`, script `#shpfloor` in both apps' heads, same text)
+  come with the product, colours change without a fade when a page opens (`html.ltnow` Pitch, `html.frin` / `.rv-now` Recruit). Guard `light_is_right_from_the_first_moment`. New rules use a class, not `:has()`.
   Dashboard banner: the app writes each flyer's words (`tx` in POSTS, below the header); a posted picture stands whole beside its title.
 - `connect/desk/` - the app on a computer (Ethan, 2026-12-28): a mouse, no touch, 1000+ px wide (`deskOn` in nav/shpnav.js, `html.shpn-desk`); phones, iPads
   and the Duo never load it. `desk.js` draws the side bar with words (`.shpd`, 232 px, 264 from 1680 px, 72 as icons: `shpc_deskmin`; the icon bar stays the

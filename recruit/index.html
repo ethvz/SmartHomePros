@@ -17,12 +17,13 @@
   function one(t) {
     if (!t.isConnected || !t.offsetWidth) return;
     var im = [].filter.call(t.children, function (e) { return e.tagName === 'IMG' && e.offsetWidth; })[0], f = t.querySelector(':scope>.shp-fl'), k = t.getAttribute('data-k') || t.getAttribute('data-pk');
-    if (!im || !im.naturalWidth || k === 'ocp') { if (f) f.style.display = 'none'; return; }
+    if (!im || !im.complete || !im.naturalWidth || k === 'ocp') { if (f) f.style.display = 'none'; return; }
     var T = t.getBoundingClientRect(), R = im.getBoundingClientRect(); if (!T.width || !R.width) return;
     var cs = getComputedStyle(im), s = Math.min(R.width / im.naturalWidth, R.height / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s, oy = parseFloat((cs.objectPosition || '50% 50%').split(' ')[1]); if (isNaN(oy)) oy = 50;
     var c = C[key(t, im)] || [0, 1, 1], x = R.left - T.left + (R.width - w) / 2, y = R.top - T.top + (R.height - h) * oy / 100 + h * c[2], a = x + w * c[0], b = x + w * c[1];
     if (!f) { f = document.createElement('i'); f.className = 'shp-fl'; f.setAttribute('aria-hidden', 'true'); }
     if (f.nextSibling !== im) t.insertBefore(f, im);
+    if (/\bld[fi]\b/.test(im.className) && !f.__in) { f.__in = 1; f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease' }); }   /* (a late picture fades in: its shadow with it) */
     if (y > T.height - 3) { f.style.display = 'none'; return; }
     var W = (b - a) * 1.16, H = Math.min(Math.max(7, Math.min(20, W * .13)), (T.height - y) / .48), P = function (v, m) { return (v / m * 100).toFixed(2) + '%'; };
     f.style.cssText = 'left:' + P((a + b) / 2 - W / 2, T.width) + ';top:' + P(y - H * .52, T.height) + ';width:' + P(W, T.width) + ';height:' + P(H, T.height);
@@ -51,6 +52,7 @@
   addEventListener('storage', function (e) { if (e.key === 'shpc_theme' || e.key === null) set(); });
 })();
 </script>
+<script>if (document.documentElement.classList.contains('ltw')) new Image().src = 'a_lt_smarthub.webp';   // (the Smart Hub's own light picture: there when Products opens)</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2399,11 +2401,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   html.ltw.pph .pbsec:not([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"]) .ltp { -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 96%) !important; mask-image: linear-gradient(180deg, #000 45%, transparent 96%) !important; }   /* (upright phone: the photo is the top part of the screen and fades out, never a hard line) */
   html.ltw:not(#_):not(#_):not(#_) .layer section[id^="sec-"]:not(#sec-why, #sec-experience, #sec-opportunity, #sec-history, #sec-environment, #sec-incentive-trips) > [data-name^="Background"]::after { background: none !important; }
   html.ltw:not(#_):not(#_):not(#_) .layer[data-fn="Opportunity.dc.html"] :is(section[id^="sec-"], .pbsec):not(#sec-why, #sec-experience, #sec-opportunity, #sec-history, #sec-environment, #sec-incentive-trips, [data-sid="sec-opportunity"]) [data-name^="Background (stays"] > :has(> img[data-ppl])::before { background: none !important; }
+  html.ltw:not(#_):not(#_):not(#_) .pbsec:not([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"]) :is(.lts, .lbg-ov) { background: none !important; }   /* (the dark look's black shades lay on under the veil and turned the photos grey) */
   html.ltw .pbsec::after { opacity: 1; background: linear-gradient(90deg, rgba(243,243,246,.64) 0%, rgba(243,243,246,.56) 45%, rgba(243,243,246,.3) 100%); }
   html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])):not(:has(.ltp))::after { background: none; }
   html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])), html.ltw .layer:not(.pinon) section[id^="sec-"]:not(#sec-why, #sec-experience, #sec-opportunity, #sec-history, #sec-environment, #sec-incentive-trips) > [data-name^="Background"] { background: #F1F1F4 !important; }
   html.ltw .layer section[id^="sec-"]:not(#sec-why, #sec-experience, #sec-opportunity, #sec-history, #sec-environment, #sec-incentive-trips) > [data-name^="Background"] .lts, html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])) :is(.lts, .lts::before, .lts::after, .ltp::before, .ltp::after, [data-pb]::before, [data-pb]::after, [data-pf], [data-pf]::before, [data-pf]::after) { background: none !important; }
-  html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])) .ltp { opacity: .84 !important; } html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])) .ltp :is(img, video) { filter: contrast(.8) brightness(1.42) saturate(1.9) !important; } html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])) .ltp img[style*="grayscale"] { filter: grayscale(1) contrast(.8) brightness(1.4) !important; }
+  html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])) .ltp { opacity: .84 !important; } html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])) .ltp :is(img, video) { filter: contrast(.62) brightness(1.5) saturate(1.9) !important; } html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])) .ltp img[style*="grayscale"] { filter: grayscale(1) contrast(.8) brightness(1.4) !important; }
   html.ltw .pbsec:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])::after { display: none; }
   /* a photo section never shows its white words on the light page: they come in with their own photo */
   html.ltw .layer.pinon section[id^="sec-"] > :is(.pcont, .favpin) { transition: opacity .3s ease; }
