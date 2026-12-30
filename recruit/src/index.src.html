@@ -2322,7 +2322,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   .layer.lt .lc.lc.lc.lc { color: var(--lc) !important; } .layer.lt section:not(#_):not(#_b) :is(.lc, .lsh) { text-shadow: none !important; }
   .layer.lt .lwl { filter: brightness(0) !important; clip-path: polygon(0 0, 62% 0, 62% 44%, 100% 44%, 100% 100%, 0 100%); } .ltst { display: none; } .layer.lt .ltst { display: block; filter: none !important; clip-path: inset(0 0 56% 62%); position: absolute !important; } .layer.lt .lwb { filter: brightness(0) !important; }   /* white logos (NRG, Security.org): the white turns dark, their colours stay */
   html.lt .shpn-rlg:not(#_) { filter: none; }
-  .layer.lt .lb.lb { background-color: var(--lb) !important; background-image: var(--lg, none) !important; }
+  .layer.lt .lb.lb { background-color: var(--lb) !important; background-image: var(--lg, none) !important; } .layer.lt section:not(#_):not(#_b) .lb:is([data-name$="sheet"], [data-name="Skill detail"]) { background-color: var(--lb) !important; background-image: none !important; }
   .layer.lt .lf { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .layer.lt .lr { border-color: var(--lr) !important; } .layer.lt section:not(#_):not(#_b) .ls { box-shadow: var(--ls) !important; }
   .layer.lt #sec-faqs { background: radial-gradient(70% 45% at 80% 0%, rgba(5,229,175,.16), rgba(5,229,175,0) 100%), linear-gradient(180deg, #F7F7F9, #F0F0F4) !important; }
@@ -6379,8 +6379,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (c.boxShadow !== 'none') { const wide = e.offsetWidth > 150 && e.offsetHeight > 70; set('ls', '--ls', wide ? '0 10px 34px rgba(18,20,28,.09)' : 'none'); }
       if (c.textShadow !== 'none' && !k.includes('lc')) k.push('lsh');
     } else { const a = rgb(c.stroke), b = rgb(c.fill), t = a && c.stroke !== 'none' && word(a), f = b && c.fill !== 'none' && word(b); if (t) set('lks', '--lks', t); if (f) set('lkf', '--lkf', f); }
-    if (k.length) { e.classList.add(...k); e.__lt = k; }
+    if (!svg && e.matches('[data-name$="sheet"], [data-name="Skill detail"]')) set('lb', '--lb', '#FBFBFD');   // (a pop-up over tiles is never see-through)
+    if (k.length) { e.classList.add(...k); e.__lt = k; e.__ltV = LTV.map(v => [v, e.style.getPropertyValue(v)]).filter(x => x[1]); }
   }
+  // (a page that redraws writes the whole style again and drops our colours: the same colours go straight back)
+  const LTV = ['--lc', '--lb', '--lg', '--lr', '--ls', '--lks', '--lkf'];
+  function ltBack(e) { if (!e.__lt) return; e.__ltV.forEach(x => { if (!e.style.getPropertyValue(x[0])) e.style.setProperty(x[0], x[1]); }); if (!e.__lt.every(c => e.classList.contains(c))) e.classList.add(...e.__lt); }
   const LTSKIP = 'img, video, canvas, iframe, [data-name^="Background"], script, style';
   function ltOver(sec) {   // photos with words on them: a picture that fills its tile keeps the tile as it is
     const out = []; sec.querySelectorAll('img, video').forEach(im => { if (im.closest('[data-name^="Background"]')) return; const r = im.getBoundingClientRect(); if (r.width < 90 || r.height < 90 || im.closest('[data-name$="logo"]')) return; let t = im.parentElement;
@@ -6396,7 +6400,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       sec.querySelectorAll('*').forEach(e => { if (e.matches(LTSKIP) || e.closest(LTSKIP)) return; for (let p = e; p && p !== sec; p = p.parentElement) if (keep.has(p)) { e.__ltKeep = 1; return; } ltEl(e, sec); }); };
     if (sec.__ltDone) return; sec.__ltDone = true; ltRead(sec.closest('.layer'), all);
     let q = new Set(), raf = 0; const run = () => { raf = 0; const L = q; q = new Set(); ltRead(sec.closest('.layer'), () => L.forEach(e => { if (e.isConnected && !e.__ltKeep && !e.matches(LTSKIP) && !e.closest(LTSKIP)) ltEl(e, sec); })); ob.takeRecords(); };
-    const ob = new MutationObserver(M => { M.forEach(m => { if (m.type === 'childList') m.addedNodes.forEach(n => { if (n.nodeType === 1) { q.add(n); n.querySelectorAll('*').forEach(x => q.add(x)); } }); else if (ltKey(m.target) !== m.target.__ltK) q.add(m.target); }); if (q.size && !raf) raf = requestAnimationFrame(run); });
+    const ob = new MutationObserver(M => { M.forEach(m => { if (m.type === 'childList') m.addedNodes.forEach(n => { if (n.nodeType === 1) { q.add(n); n.querySelectorAll('*').forEach(x => q.add(x)); } }); else if (ltKey(m.target) !== m.target.__ltK) q.add(m.target); else ltBack(m.target); }); if (q.size && !raf) raf = requestAnimationFrame(run); });
     ob.observe(sec, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class', 'fill', 'stroke'] });
   }
   function ltPage() { if (current && current.layer && window.__frLt) window.__frLt.page(current.layer.classList.contains('lt')); }
