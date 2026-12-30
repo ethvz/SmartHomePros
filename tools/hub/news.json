@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "564b912195e4",
+   "d": "2026-12-30",
+   "p": "changes",
+   "t": "3 changes done, not on the Main Branch yet",
+   "s": "Product pages: scrolling stops at every section; About: no Patents page, and arrows only where a tile opens; Announcements and events can be fully edited in the app."
+  },
+  {
+   "k": "4a1a7b77c489",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "3 changes added to the Dev Branch",
+   "s": "Product pages: scrolling stops at every section; About: no Patents page, and arrows only where a tile opens; Announcements and events can be fully edited in the app."
+  },
+  {
    "k": "8f061c26abf6",
    "d": "2026-12-30",
    "p": "demo",
@@ -408,13 +422,6 @@
    "s": "3D Home: day and night, and a new outside."
   },
   {
-   "k": "b4f0be6e52e0",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "1 change added to Not published",
-   "s": "3D Home: day and night, and a new outside."
-  },
-  {
    "k": "193c15096dbe",
    "d": "2026-12-29",
    "p": "changes",
@@ -483,13 +490,6 @@
    "p": "changes",
    "t": "6 changes done, not published",
    "s": "Fast Pitch: the yard sign post reaches the ground; Fast Pitch: Chime Extender top row reads on the cream wall; Fast Pitch: Reviews words move off the homeowner's face; Fast Recruit: product pop-up without cut words around it; and 2 more."
-  },
-  {
-   "k": "65133c98995b",
-   "d": "2026-12-29",
-   "p": "changes",
-   "t": "2 changes done, not published",
-   "s": "3D Home: countertop veins drawn sharp at any distance, so they are no longer jagged behind the phone; Search works again on older iPads."
   },
   {
    "k": "04f6e47e1e1e",
@@ -799,7 +799,10 @@
    "24fbceb7": "PreView: products open upright and turn freely",
    "dd320b11": "iPhone Duo: the side menu has larger icons and Apple’s spacing",
    "ebb46449": "Packages in Light: the rows reach past the words",
-   "6bf7aba1": "iPhone Duo: no names on the closed screen, very small ones on the open one"
+   "6bf7aba1": "iPhone Duo: no names on the closed screen, very small ones on the open one",
+   "8fa7c3c7": "Product pages: scrolling stops at every section",
+   "b0d3d7d2": "About: no Patents page, and arrows only where a tile opens",
+   "626b2682": "Announcements and events can be fully edited in the app"
   },
   "waiting": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -848,7 +851,10 @@
    "24fbceb7": "PreView: products open upright and turn freely",
    "dd320b11": "iPhone Duo: the side menu has larger icons and Apple’s spacing",
    "ebb46449": "Packages in Light: the rows reach past the words",
-   "6bf7aba1": "iPhone Duo: no names on the closed screen, very small ones on the open one"
+   "6bf7aba1": "iPhone Duo: no names on the closed screen, very small ones on the open one",
+   "8fa7c3c7": "Product pages: scrolling stops at every section",
+   "b0d3d7d2": "About: no Patents page, and arrows only where a tile opens",
+   "626b2682": "Announcements and events can be fully edited in the app"
   },
   "since": [
    "3356448b",
