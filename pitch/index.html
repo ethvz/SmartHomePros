@@ -5,7 +5,7 @@
    (A gate from before the split has only fpx, which was PreView and Bird's-eye view together.) */
 try{var fg=JSON.parse(localStorage.getItem('shp_gate')||'null'),fx=(fg&&fg.apps)||{},fh=document.documentElement,fon=function(k,o){return fx[k]!==false&&!(o&&!(k in fx)&&fx[o]===false)};if(fon('fppv','fpx'))fh.classList.add('fpadm');if(fon('fpbe','fpx'))fh.classList.add('fpbe');if(fon('fp3d'))fh.classList.add('fp3d')}catch(e){document.documentElement.classList.add('fpadm','fpbe','fp3d')}
 /* pages Admin > Permissions turned off for this person (fp_<page> false): their buttons and tiles leave, and go() refuses them */
-window.__fpOff={};try{var fa=(fg&&fg.apps)||{},fo=[];for(var fk in fa)if(/^fp_/.test(fk)&&fa[fk]===false){window.__fpOff[fk.slice(3)]=1;fo.push('[data-go="'+fk.slice(3)+'"]')}if(fo.length){var fs=document.createElement('style');fs.id='fpOff';fs.textContent=fo.join(',')+'{display:none!important}';document.head.appendChild(fs)}}catch(e){}</script><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad / iPhone Duo: the side bar from the first frame (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');var bk=0;try{var s=sessionStorage,t=JSON.parse(s.getItem('shpn_trail')||'[]'),L=JSON.parse(s.getItem('shpn_last')||'null');bk=(t&&t.length)||(!s.getItem('shpn_viaback')&&L&&L.u&&L.a!==a&&Date.now()-(L.t||0)<12e4)}catch(e){}h.classList.add('shpn-'+a,'shpn-hasrail');if(!bk)h.classList.add('shpn-noback');if(!u&&!navigator.maxTouchPoints&&innerWidth>=1000&&matchMedia('(hover: hover) and (pointer: fine)').matches){/* a computer: the bar with words (connect/desk/desk.js) */var mn=localStorage.getItem('shpc_deskmin')==='1',w=(mn?72:innerWidth>=1680?264:232)+'px';h.classList.add('shpn-railon','shpn-desk');if(mn)h.classList.add('shpn-deskmin');h.style.setProperty('--shpn-rw',w);h.style.setProperty('--shpn-rx',w);var dc=localStorage.getItem('shpc_deskc');if(dc){var n=document.createElement('nav');n.className='shpd shpd-pre'+(bk?'':' noback');n.setAttribute('aria-hidden','true');n.innerHTML=dc;var q=n.querySelector('[data-k="'+a+'"]');if(q)q.classList.add('shpd-on');h.appendChild(n);var md=n.querySelector('.shpd-mid'),sy=0,k=0,fx=function(){if(!md||!n.parentNode)return;if(getComputedStyle(n).position!=='fixed'){if(++k<60)requestAnimationFrame(fx);return}try{sy=+sessionStorage.getItem('shpc_desksc')||0}catch(e){}md.scrollTop=sy;md.classList.toggle('up',md.scrollTop>1);md.classList.toggle('dn',md.scrollTop<md.scrollHeight-md.clientHeight-1)};requestAnimationFrame(fx)}return}var z=null;try{var m=JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{},bd=121;for(var k in m){var dd=Math.abs(k-innerWidth);if(dd<bd){bd=dd;z=m[k]}}}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;var q=sc.querySelector('.shpn-ron');if(q)sc.scrollTop=Math.max(0,q.offsetTop-(sc.clientHeight-q.offsetHeight)/2)};requestAnimationFrame(f)}})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><style id="shpvt">@view-transition{navigation:auto}::view-transition-group(root){animation-duration:.24s;animation-timing-function:ease-out}</style><script id="shpvtj">/* app switches (Ethan, Dec 13 2026: "the whole app stutters"): the old screen stays on until this one is drawn, then blends across (cross-document view transitions, Safari 18.2+) */try{addEventListener('pagereveal',function(e){if(e.viewTransition){var h=document.documentElement;h.classList.add('shpn-vt')}})}catch(e){}</script><script id="shpdp">/* switching apps: the Door counter dim backdrop (full counter open) and the minimized counter (tile or edge tab) from the first frame, a copy of the last page's (sessionStorage shpc_dpillc), so it stays put through the blend; nav/shpnav.js swaps in the live one */try{(function(){if(window.top!==window||/[?&](embed|peek)\b/.test(location.search))return;var t=+sessionStorage.getItem('shpn_dcopen')||0;if(t&&Date.now()-t<6e3){var m=document.createElement('div');m.className='shpn-dcdim';document.documentElement.appendChild(m)}var o=JSON.parse(localStorage.getItem('shpc_dpill')||'null'),c=JSON.parse(sessionStorage.getItem('shpc_dpillc')||'null');if(!o||!o.on||!c||c.w!==innerWidth||c.h!==innerHeight||Date.now()-c.t>6e4)return;var d=document.createElement('div');d.className=c.c+' shpn-dpre';d.setAttribute('aria-hidden','true');d.style.cssText=c.s;d.innerHTML=c.x;document.documentElement.appendChild(d)})()}catch(e){}</script><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=f8a69f74"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
+window.__fpOff={};try{var fa=(fg&&fg.apps)||{},fo=[];for(var fk in fa)if(/^fp_/.test(fk)&&fa[fk]===false){window.__fpOff[fk.slice(3)]=1;fo.push('[data-go="'+fk.slice(3)+'"]')}if(fo.length){var fs=document.createElement('style');fs.id='fpOff';fs.textContent=fo.join(',')+'{display:none!important}';document.head.appendChild(fs)}}catch(e){}</script><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad / iPhone Duo: the side bar from the first frame (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in',innerWidth>innerHeight?'shp-strip':'shp-duo-up');var bk=0;try{var s=sessionStorage,t=JSON.parse(s.getItem('shpn_trail')||'[]'),L=JSON.parse(s.getItem('shpn_last')||'null');bk=(t&&t.length)||(!s.getItem('shpn_viaback')&&L&&L.u&&L.a!==a&&Date.now()-(L.t||0)<12e4)}catch(e){}h.classList.add('shpn-'+a,'shpn-hasrail');if(!bk)h.classList.add('shpn-noback');if(!u&&!navigator.maxTouchPoints&&innerWidth>=1000&&matchMedia('(hover: hover) and (pointer: fine)').matches){/* a computer: the bar with words (connect/desk/desk.js) */var mn=localStorage.getItem('shpc_deskmin')==='1',w=(mn?72:innerWidth>=1680?264:232)+'px';h.classList.add('shpn-railon','shpn-desk');if(mn)h.classList.add('shpn-deskmin');h.style.setProperty('--shpn-rw',w);h.style.setProperty('--shpn-rx',w);var dc=localStorage.getItem('shpc_deskc');if(dc){var n=document.createElement('nav');n.className='shpd shpd-pre'+(bk?'':' noback');n.setAttribute('aria-hidden','true');n.innerHTML=dc;var q=n.querySelector('[data-k="'+a+'"]');if(q)q.classList.add('shpd-on');h.appendChild(n);var md=n.querySelector('.shpd-mid'),sy=0,k=0,fx=function(){if(!md||!n.parentNode)return;if(getComputedStyle(n).position!=='fixed'){if(++k<60)requestAnimationFrame(fx);return}try{sy=+sessionStorage.getItem('shpc_desksc')||0}catch(e){}md.scrollTop=sy;md.classList.toggle('up',md.scrollTop>1);md.classList.toggle('dn',md.scrollTop<md.scrollHeight-md.clientHeight-1)};requestAnimationFrame(fx)}return}var z=null;try{var m=JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{},bd=121;for(var k in m){var dd=Math.abs(k-innerWidth);if(dd<bd){bd=dd;z=m[k]}}}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(!u&&localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;var q=sc.querySelector('.shpn-ron');if(q)sc.scrollTop=Math.max(0,q.offsetTop-(sc.clientHeight-q.offsetHeight)/2)};requestAnimationFrame(f)}})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><style id="shpvt">@view-transition{navigation:auto}::view-transition-group(root){animation-duration:.24s;animation-timing-function:ease-out}</style><script id="shpvtj">/* app switches (Ethan, Dec 13 2026: "the whole app stutters"): the old screen stays on until this one is drawn, then blends across (cross-document view transitions, Safari 18.2+) */try{addEventListener('pagereveal',function(e){if(e.viewTransition){var h=document.documentElement;h.classList.add('shpn-vt')}})}catch(e){}</script><script id="shpdp">/* switching apps: the Door counter dim backdrop (full counter open) and the minimized counter (tile or edge tab) from the first frame, a copy of the last page's (sessionStorage shpc_dpillc), so it stays put through the blend; nav/shpnav.js swaps in the live one */try{(function(){if(window.top!==window||/[?&](embed|peek)\b/.test(location.search))return;var t=+sessionStorage.getItem('shpn_dcopen')||0;if(t&&Date.now()-t<6e3){var m=document.createElement('div');m.className='shpn-dcdim';document.documentElement.appendChild(m)}var o=JSON.parse(localStorage.getItem('shpc_dpill')||'null'),c=JSON.parse(sessionStorage.getItem('shpc_dpillc')||'null');if(!o||!o.on||!c||c.w!==innerWidth||c.h!==innerHeight||Date.now()-c.t>6e4)return;var d=document.createElement('div');d.className=c.c+' shpn-dpre';d.setAttribute('aria-hidden','true');d.style.cssText=c.s;d.innerHTML=c.x;document.documentElement.appendChild(d)})()}catch(e){}</script><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=bb8f5e38"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style id="appLock">/* app, not a website: no text selection, callouts, image dragging, browser zoom or rubber banding */
@@ -50,7 +50,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 (function(){var d=document.documentElement,mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null,READY={home:1,ocp:1},
  pg=(/[#&]go=([\w-]+)/.exec(location.hash)||[])[1]||'home',m=function(n,v){var e=document.querySelector('meta[name="'+n+'"]');if(e)e.setAttribute('content',v)};
 function apply(){var v='dark',b=document.body;try{v=localStorage.getItem('shpc_theme')||'dark'}catch(e){}
- var w=v==='light'||(v==='auto'&&!!(mq&&mq.matches));d.classList.toggle('shpn-day',w);   /* (the side bar follows the setting on every page) */
+ var w=!window.__fpDark&&(v==='light'||(v==='auto'&&!!(mq&&mq.matches)));d.classList.toggle('shpn-day',w);   /* (the side bar follows the setting on every page) */
  var lt=READY[pg]===1&&w&&!(b&&pg==='home'&&(b.classList.contains('hd3')||b.classList.contains('hpv')));
  if(lt===d.classList.contains('lt'))return;d.classList.toggle('lt',lt);d.style.colorScheme=lt?'light only':'';m('theme-color',lt?'#f6f6f8':'#000000');m('color-scheme',lt?'light only':'dark only')}
 window.fpLook=function(p){if(p)pg=p;apply()};apply();
@@ -3145,7 +3145,7 @@ function safeBox(){ let pr=document.getElementById('safeProbe'); if(!pr){ pr=doc
      remember the largest window seen for this screen + orientation, and if we come back smaller ask iOS to re-apply the full-screen viewport. */
   /* iPads (and any upright-or-wide screen 500+ on its short side): the page runs up under the status bar, no black strip above it
      (owner, Dec 2 2026); the top controls keep clear of it through --sat (stage px). Phones keep the status bar clear. */
-  const under=Math.min(Wd,H)>=(H>Wd?600:500); window.__satPx=under?t:0;
+  const under=Math.min(Wd,H)>=(H>Wd?600:500); window.__satPx=under?t:0; if(under&&t&&window.SHP_DUOHT&&document.documentElement.classList.contains('shp-duo-up')) window.__satPx=Math.max(0,SHP_DUOHT-8);   /* the open Duo held upright: the header stands level with iOS's clock and left of it */
   const box=under?{x:l, y:0, w:Wd-l-r, h:H}:{x:l, y:t, w:Wd-l-r, h:H-t};
   if(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)){
     const B=window.__bestBox||(window.__bestBox={}), k=(screen.width||0)+'x'+(screen.height||0)+(Wd>H?'L':'P'), o=B[k];
@@ -3190,7 +3190,7 @@ function fit(){ const st=$('#stage'), sb=safeBox(), vw=sb.w, vh=sb.h; window.__f
   st.style.left=(bx+bw/2+Z.x)+'px'; st.style.top=(sb.y+vh/2+Z.y)+'px'; st.style.transformOrigin='50% 50%'; st.style.transform=`translate(-50%,-50%) scale(${sc*Z.z})`;
   /* side bar hidden (iPads): the footer wordmark steps right of the bar's menu button in the bottom left corner (--fpLgL, stage px:
      viewport x 66; nav/shpnav.css puts the button on the wordmark's middle line) */
-  { const z=sc*Z.z, sl=(bx+bw/2+Z.x)-W*z/2; st.style.setProperty('--fpLgL',((66-sl)/z).toFixed(2)+'px');
+  { const z=sc*Z.z, sl=(bx+bw/2+Z.x)-W*z/2; st.style.setProperty('--fpLgL',(((document.documentElement.classList.contains('shp-duo-in')?18:66)-sl)/z).toFixed(2)+'px');   /* (the open Duo's menu button is at the top left) */
     /* the footer row on the side bar's footer line (the bar's menu button, nav/shpnav.css .shpn-rmn): the line where the row sits on the full
        screen; with the bar open the upright stage is narrower and its row would sit a few px off it */
     const R=document.documentElement, k=R.classList.contains('shp-duo-in')?1.4:1, up=innerHeight>innerWidth, o=up?32:12,
@@ -3236,13 +3236,13 @@ function orbPlace(row,ly){ const R=document.documentElement, st=$('#stage'), g=$
     const band=R.classList.contains('ipp')&&(window.__satPx||0)>=60;   /* upright Duo: on the show / Back row, under the status band (never in it: iOS keeps those taps) */
     if(band){ const tg=row&&document.querySelector('body > .shpn-rtg:not(.shpn-rbk)'), b=tg&&tg.getBoundingClientRect(); cy=b&&b.height?b.top+b.height/2:(window.__satPx||0)+30; }
     else if(!row){ const sp=g&&g.querySelector('span:not(.out)'); if(!sp||!sp.textContent.trim()) return; const q=restRect(g); if(!q.height||!sp.offsetHeight) return; cy=q.top+(sp.offsetTop+sp.offsetHeight/2)*k; }   /* (the current label, not the one leaving, by its layout box: its slide-in, .in, used to put the button ~20px off, then a timer moved it) */
-    const dx=(row||(st&&!st.classList.contains('phl')&&R.classList.contains('shpn-hasrail')))?(innerWidth-20-r.right)/k:0, dy=(cy-(r.top+r.height/2))/k; o.style.translate=dx.toFixed(1)+'px '+dy.toFixed(1)+'px'; });
+    const dx=(row||(st&&!st.classList.contains('phl')&&R.classList.contains('shpn-hasrail')))?(innerWidth-(R.classList.contains('shp-duo-up')?122:20)-r.right)/k:0, dy=(cy-(r.top+r.height/2))/k; o.style.translate=dx.toFixed(1)+'px '+dy.toFixed(1)+'px'; });
   /* the Tiles | 3D Home menu owns the top right corner on product pages too (#tourBack, same spot as the landing page's): an AI button
      that would touch it steps to its left, on its centre line (on a monitor always, so it stands in one place) */
   const tb=document.querySelector('#tourBack.on'), q=tb&&!R.classList.contains('pp')?restRect(tb):null;   /* (where it comes to rest: measured mid-slide, the AI button was re-placed a few px off after the page showed) */
   document.querySelectorAll('.aiorb').forEach(o=>{ if(gone(o)) return; const own=o.classList.contains('dbai'); if(!own){ o.style.translate=''; o.style.removeProperty('animation'); } if(!q||!q.width||!o.offsetWidth) return;
     if(!own) o.style.setProperty('animation','none','important');   /* (its gentle float animates translate, which would win over the step aside) */
-    const r=restRect(o), G=10; if(!R.classList.contains('mon')&&(r.right<q.left-G||r.left>q.right+G||r.bottom<q.top-G||r.top>q.bottom+G)){ if(!own) o.style.removeProperty('animation'); return; }
+    const r=restRect(o), G=10; if(!R.classList.contains('mon')&&!R.classList.contains('shp-duo-up')&&(r.right<q.left-G||r.left>q.right+G||r.bottom<q.top-G||r.top>q.bottom+G)){ if(!own) o.style.removeProperty('animation'); return; }
     const k=r.width/o.offsetWidth||1, c=(own&&o.style.translate||'0 0').split(' ').map(parseFloat), x=(c[0]||0)+(q.left-14-r.right)/k, y=(c[1]||0)+((q.top+q.bottom)/2-(r.top+r.height/2))/k;
     o.style.translate=x.toFixed(1)+'px '+y.toFixed(1)+'px'; }); }
 /* an element's box where its own and its parents' animations and transitions leave it (not mid-slide, nor where a page's
@@ -3346,9 +3346,9 @@ window.__fpWhere=()=>{ if(cur==='home') return document.body.classList.contains(
   const PN={ocp:'Outdoor Camera Pro',dbcp:'Doorbell Camera Pro',hub:'Smart Hub',therm:'Smart Thermostat',about:'About Vivint',ai:'AI detection',awards:'Awards',birdseye:'Bird’s-eye view',buyouts:'Buyouts',comparisons:'Comparisons',compat:'Compatibility',gives:'Vivint Gives',history:'History',install:'Install',map:'Map',military:'Military',monitoring:'Monitoring',moves:'Moves',nrg:'NRG',packages:'Packages',patents:'Patents',playback:'Playback',preview:'PreView',protection:'Protection',psa:'PSA',reviews:'Reviews',sign:'Yard sign',social:'Social',verify:'Verify',videos:'Videos',whatsnew:'What’s New'};
   const nm=cur==='prod'?String(PTITLE[PR.id]||PR.id).replace(/^Vivint /,''):PN[cur]||cur, b=document.querySelector('#barRight .bbtn.on'), t=b&&(b.dataset.prtab||b.dataset.octab||b.dataset.hbtab||b.dataset.dbtab||(b.dataset.hytab&&b.textContent));
   return nm+(t?' › '+(NLAB[t]||t):''); };
-function fpfFit(){ const st=$('#stage'); if(!st||!st.offsetWidth) return; const r=st.getBoundingClientRect(), k=r.width/st.offsetWidth||1;
-  $$('.page.fpf iframe').forEach(f=>{ f.style.width=(st.offsetWidth*k)+'px'; f.style.height=(st.offsetHeight*k)+'px'; f.style.transform=k===1?'':`scale(${1/k})`;
-    try{ const d=f.contentDocument&&f.contentDocument.documentElement; if(d) d.style.setProperty('--fb',Math.round(76*k)+'px'); }catch(e){} }); }
+function fpfFit(){ const st=$('#stage'), X=document.documentElement.classList.contains('shp-strip')?84:0; if(!st||!st.offsetWidth) return;   /* X: the map runs on behind the Duo's strip, its buttons don't (--sr) */ const r=st.getBoundingClientRect(), k=r.width/st.offsetWidth||1;
+  $$('.page.fpf iframe').forEach(f=>{ f.style.width=(st.offsetWidth*k+X)+'px'; f.style.height=(st.offsetHeight*k)+'px'; f.style.transform=k===1?'':`scale(${1/k})`;
+    try{ const d=f.contentDocument&&f.contentDocument.documentElement; if(d) { d.style.setProperty('--fb',Math.round(76*k)+'px'); d.style.setProperty('--sr',X+'px'); d.classList.toggle('narrow',X&&innerWidth-X<=420); } }catch(e){} }); }
 addEventListener('resize',()=>setTimeout(fpfFit,60));
 function show(p){ document.body.classList.toggle('ishome',p==='home'); try{ if(p!=='ocp') ocCardX(); if(p!=='dbcp') dbCardX(); }catch(e){} try{ if(p!=='hub') hbDemo.stop(); }catch(e){} if(p!=='dbcp'){ const dv=document.querySelector('#dbVs video'); if(dv) dv.pause(); }
   $$('.page').forEach(e=>e.classList.remove('on'));
@@ -3967,9 +3967,12 @@ const paneOf=c=>c==='all'?$('#homeAll'):$(`.hpane[data-c="${c}"]`);
 $$('.hpane.hcat').forEach(box=>{ const c=box.dataset.c, rw=HCAT[c].map((r,i)=>[r.filter(k=>!tileOff(k)),HROW[c][i]]).filter(x=>x[0].length), rows=rw.map(x=>x[0]), w=rw.map(x=>x[1]);
   box.innerHTML=`<div class="hhead"><div class="eb">${HHEAD[c][0]}</div><h2>${HHEAD[c][1]}</h2></div>`+rows.map((r,ri)=>`<div class="hrow" style="flex:${w[ri]} 1 0">`+r.map(k=>`<div class="ht" data-k="${k}" ${TACT[k]} style="flex-grow:${TILE[k][0]}"><div class="lg"></div><img class="cp hcp" src="assets/cat/${k==='shp2'?HUBC[c]:k}.webp?v=176" alt=""><div class="cl hcl">${CNAME[k]}</div></div>`).join('')+'</div>').join(''); });
 const TEASE='cubic-bezier(.22,.9,.2,1)';
+/* iPhone Duo, closed or open and held sideways (html.shp-strip): the category menu stands in the strip down the right edge, so the panes are stacked and a
+   swipe up / down goes from one to the next (Ethan 2026-12-30). Every other screen: side by side, a swipe left / right. */
+const HV=()=>document.documentElement.classList.contains('shp-strip'), HP=()=>window.SH||1032;
 /* p = fractional pane index (0..3); moves track + pill indicator together */
 function trackSet(p,anim){ const tr=$('#homeTrack'), ind=$('#homeSeg .sind'), bs=$$('#homeSeg button');
-  const t=anim?`transform .45s ${TEASE}`:'none'; tr.style.transition=t; tr.style.transform=`translate3d(${-HW*p}px,0,0)`;
+  const t=anim?`transform .45s ${TEASE}`:'none'; tr.style.transition=t; tr.style.transform=HV()?`translate3d(0,${-HP()*p}px,0)`:`translate3d(${-HW*p}px,0,0)`;
   const i=Math.max(0,Math.min(bs.length-1,Math.floor(p))), j=Math.min(bs.length-1,i+1), f=Math.max(0,Math.min(1,p-i));
   const L=bs[i].offsetLeft+(bs[j].offsetLeft-bs[i].offsetLeft)*f, W=bs[i].offsetWidth+(bs[j].offsetWidth-bs[i].offsetWidth)*f;
   ind.style.transition=anim?`transform .45s ${TEASE},width .45s ${TEASE}`:'none'; ind.style.width=W+'px'; ind.style.transform=`translateX(${L-4}px)`; ind.style.left='4px';
@@ -4029,7 +4032,7 @@ function szGrid(Wt,lp){ const st=$('#stage'), phl=st.classList.contains('phl'), 
   return W/H>2.9?cut([...big,['keypad',1],['app',1]],sm.filter(k=>k!=='keypad'&&k!=='app'),13,1.35)[1]:cut(big,sm,8,1.25)[1]; }
 window.homeLayout=function(){ const P=allGrid(HW-41.2,window.HLP||0);
   $$('#allTiles .ht[data-k]').forEach(el=>{ const r=P[el.dataset.k]; if(!r) return; const [x,y,w,h]=r; Object.assign(el.style,{left:x.toFixed(1)+'px',top:y.toFixed(1)+'px',width:w.toFixed(1)+'px',height:h.toFixed(1)+'px'}); });
-  $$('#homeTrack .hcat').forEach(pn=>pn.style.left=(HW*HORD.indexOf(pn.dataset.c))+'px');
+  $$('#homeTrack .hcat').forEach(pn=>{ const i=HORD.indexOf(pn.dataset.c), v=HV(); pn.style.left=(v?0:HW*i)+'px'; v?pn.style.setProperty('top',HP()*i+'px','important'):pn.style.removeProperty('top'); });
   if(typeof hcat!=='undefined') trackSet(HORD.indexOf(hcat),false); };
 homeLayout();
 function tileRects(view){ const o=$('#p-home').getBoundingClientRect(), sc=o.width/HW, m={};
@@ -4058,9 +4061,9 @@ let sw=null, swiped=0; const ph=$('#p-home'); const hv=()=>paneOf(hcat);
 ph.addEventListener('pointerdown',e=>{ if(e.target.closest('#homeSeg')) return; sw={x:e.clientX,y:e.clientY,t:Date.now(),axis:null,id:e.pointerId,p0:HORD.indexOf(hcat),sc:ph.getBoundingClientRect().width/HW}; },{passive:true});
 ph.addEventListener('pointermove',e=>{ if(!sw||e.pointerId!==sw.id) return; const dx=e.clientX-sw.x, dy=e.clientY-sw.y;
   if(!sw.axis){ if(Math.abs(dx)<8&&Math.abs(dy)<8) return; sw.axis=Math.abs(dx)>Math.abs(dy)?'x':'y'; }
-  if(sw.axis!=='x') return; let p=sw.p0-dx/sw.sc/HW; if(p<0) p*=.3; if(p>3) p=3+(p-3)*.3; sw.p=p; trackSet(p,false); },{passive:true});
-function swEnd(e){ if(!sw) return; const s0=sw; sw=null; if(s0.axis!=='x') return; swiped=Date.now();
-  const dx=e?e.clientX-s0.x:0, v=dx/Math.max(Date.now()-s0.t,1), p=s0.p??s0.p0;
+  if(sw.axis!==(HV()?'y':'x')) return; let p=HV()?sw.p0-dy/sw.sc/HP():sw.p0-dx/sw.sc/HW; if(p<0) p*=.3; if(p>3) p=3+(p-3)*.3; sw.p=p; trackSet(p,false); },{passive:true});
+function swEnd(e){ if(!sw) return; const s0=sw; sw=null; const V=HV(); if(V&&s0.axis) swiped=Date.now();   /* (a drag across is never a tap on the tile under it) */ if(s0.axis!==(V?'y':'x')) return; swiped=Date.now();
+  const dx=e?(V?e.clientY-s0.y:e.clientX-s0.x):0, v=dx/Math.max(Date.now()-s0.t,1), p=s0.p??s0.p0;
   let tgt=Math.abs(v)>.45?s0.p0+(v<0?1:-1):Math.round(p); tgt=Math.max(0,Math.min(3,tgt)); setHcat(HORD[tgt],true); }
 ph.addEventListener('pointerup',swEnd,{passive:true});
 ph.addEventListener('pointercancel',()=>swEnd(null));
@@ -4458,7 +4461,7 @@ fpDock($('#barRight'),{ items:'.bbtn', active:()=>{ const rail=$('#barRight'), r
   const post=m=>{ try{ f.contentWindow&&f.contentWindow.postMessage(m,'*'); }catch(e){} };
   /* lay out Hardware / Specs around the rail and title, and tell the 3D Hub where its picture sits in each */
   let PRE=null;
-  const layout=()=>{ const br=box.getBoundingClientRect(); if(!br.width) return; const k=br.width/(box.offsetWidth||1)||1, Wl=box.offsetWidth, Hl=eS.offsetHeight||1032;
+  const layout=()=>{ const br=box.getBoundingClientRect(); if(!br.width) return; const k=br.width/(box.offsetWidth||1)||1, Wl=box.offsetWidth-(parseFloat(box.style.getPropertyValue('--dxX'))||0), Hl=eS.offsetHeight||1032;
     const rail=$('#barRight.pnav'), rr=rail&&rail.getBoundingClientRect(), L=(rr&&rr.width&&rr.right<br.left+br.width/2)?(rr.right-br.left)/k+26:40, R=Wl-30;
     const pill=eS.querySelector(':scope>.fsp'), phl=!!eS.closest('#stage.phl'), B=(pill&&!phl?pill.offsetTop:Hl-(phl?112:150))-20, T=phl?76:118;  /* phone landscape: Hardware/Specs sits top right */
     const fitp=(u0,u1,v0,v1,mx)=>{ const sc=Math.min(1.12,(R-L)/(u1-u0),(B-T)/(v1-v0)); return { sc, tx:(L+R)/2-sc*mx, ty:T+((B-T)-sc*(v1-v0))/2-sc*v0 }; };
@@ -4473,7 +4476,7 @@ fpDock($('#barRight'),{ items:'.bbtn', active:()=>{ const rail=$('#barRight'), r
       hm.querySelectorAll('.hbm').forEach(b=>{ const im=b.querySelector(':scope>img'); if(im){ const i=document.createElement('i'); i.className='mic'; i.style.setProperty('--m',`url("${im.getAttribute('src')}")`); im.replaceWith(i); }
         [...b.childNodes].forEach(n=>{ if(n.nodeType===3&&n.textContent.trim()){ const sp=document.createElement('span'); sp.textContent=n.textContent.trim(); n.replaceWith(sp); } }); });
       if(!hm.__dock){ hm.__dock=1; fpDock(hm,{ items:'.hbm', flip:true, pick:true, active:()=>parseFloat(getComputedStyle(hm).opacity)>.5&&hm.offsetHeight>hm.offsetWidth }); } }  /* Modes menu: same height and top as the left pill rail */
-    PRE={ modes:PP?{a0:L, a1:Wl-L, top:150, bot:Hl-60}:{a0:L, a1:Wl-L, top:MT, bot:mtop-28, cx:Wl/2, cy:(MT+mtop-28)/2}, hw:{cx:h.tx+h.sc*686, cy:h.ty+h.sc*498, w:h.sc*702}, sp:{cx:sp.tx+sp.sc*372, cy:sp.ty+sp.sc*450, w:sp.sc*480} }; };
+    PRE={ modes:PP?{a0:L, a1:Wl-L, top:150, bot:Hl-60, cx:Wl/2}:{a0:L, a1:Wl-L, top:MT, bot:mtop-28, cx:Wl/2, cy:(MT+mtop-28)/2}, hw:{cx:h.tx+h.sc*686, cy:h.ty+h.sc*498, w:h.sc*702}, sp:{cx:sp.tx+sp.sc*372, cy:sp.ty+sp.sc*450, w:sp.sc*480} }; };
   /* the overview headline sits centred on the screen, whatever the section's own offset (left rail, wide or upright stage) */
   const midH=()=>{ const t=box.querySelector('.hbh-top'), sg=$('#stage'); if(!t||!sg||!t.offsetWidth) return; const sr=sg.getBoundingClientRect(), k=sr.width/(sg.offsetWidth||1)||1, r=t.getBoundingClientRect();
     const cur=parseFloat(t.style.translate)||0, d=(sr.left+sr.width/2-(r.left+r.width/2))/k+cur; if(Math.abs(d-cur)>.5) t.style.translate=d.toFixed(1)+'px 0'; };
@@ -7129,7 +7132,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   let pvOn=false, pvUsed=false; window.__pvK=null;
   const pvSend=on=>{ pvOn=on; if(!on&&!pvUsed) return; pvUsed=true; const f=box.firstChild; if(f&&f.contentWindow) f.contentWindow.postMessage({fpTourCtl:'pv',on,k:window.__pvK},'*'); };
   addEventListener('message',e=>{ if(e.data&&e.data.fpTour==='ready'&&pvOn) pvSend(true); });
-  const mk=pv=>{ if(box.firstChild) return; if(window.SP3) SP3.drop(); if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=128&fb=76'+(pv?'&pv=1':'');   /* (pv: opened for PreView, its own loading screen) */   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); tourRdy=false; box.appendChild(f); fpHeavy(); };
+  const mk=pv=>{ if(box.firstChild) return; if(window.SP3) SP3.drop(); if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=129&fb=76'+(pv?'&pv=1':'');   /* (pv: opened for PreView, its own loading screen) */   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); tourRdy=false; box.appendChild(f); fpHeavy(); };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); if(b.dataset.hm==='pv') fpMotionAsk(); set(b.dataset.hm); } });
   /* PreView's AR follows the iPad's motion sensors; iOS asks for them only during a tap, so the taps that open PreView ask */
   window.fpMotionAsk=()=>{ try{ const D=window.DeviceOrientationEvent; if(D&&typeof D.requestPermission==='function'&&!fpMotionAsk.done){ fpMotionAsk.done=1; D.requestPermission().catch(()=>{ fpMotionAsk.done=0; }); } }catch(_){} };
@@ -7149,8 +7152,8 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   const padSpot=()=>{ const bar=$('#bar'), sg=$('#stage'); if(!bar||!sg) return; const b=bar.getBoundingClientRect(), kv=b.height/(bar.offsetHeight||1), row=document.documentElement.classList.contains('shpn-hasrail')&&window.hmRow?hmRow():null, sr=sg.getBoundingClientRect();
     const yc=row?(row.top+row.bottom)/2:sr.top+(window.HMT||68)/2*kv;
     const ph=pill.offsetHeight, Kp=document.documentElement.classList.contains('shp-duo-in')?1.4:1;   /* (never above the stage's top edge, which clips it; Kp: the Duo's bigger menu, on the home page and on product pages alike) */
-    pill.style.top=Math.max((sr.top-b.top)/kv+4+ph*(Kp-1)/2,(yc-b.top)/kv-ph/2).toFixed(1)+'px'; const sat=window.__satPx||0, band=document.documentElement.classList.contains('ipp')&&sat>=60&&yc<sat;   /* upright Duo, side bar hidden: the row is up in the status band, so the menu stops left of the clock */
-    pill.style.left=(bar.offsetWidth-(band?128/(b.width/(bar.offsetWidth||1)||1):20.6)-pill.offsetWidth).toFixed(1)+'px'; };
+    pill.style.top=Math.max((sr.top-b.top)/kv+4+ph*(Kp-1)/2,(yc-b.top)/kv-ph/2).toFixed(1)+'px'; const sat=window.__satPx||0, band=document.documentElement.classList.contains('shp-duo-up');   /* upright Duo, side bar hidden: the row is up in the status band, so the menu stops left of the clock */
+    pill.style.left=(bar.offsetWidth-(band?122/(b.width/(bar.offsetWidth||1)||1):20.6)-pill.offsetWidth).toFixed(1)+'px'; };
   window.__hmSpot=()=>{ if(document.documentElement.classList.contains('pp')) return; const sg=$('#stage.phl');
     if(!sg){ padSpot(); return; }
     pill.style.top=''; pill.style.left=phlL||(((parseFloat(getComputedStyle(sg).getPropertyValue('--lpx'))||0)*.72+220).toFixed(1)+'px'); };   /* (iPhone landscape: where the home page last put it, else right after the menu + logo pill) */
@@ -8287,7 +8290,7 @@ html:not(.pp):not(.ipp) #p-install .lh-txt.pv.d1,html:not(.pp):not(.ipp) #p-veri
 html:not(.pp):not(.ipp) #vrBg img{transform:scale(1.05);transform-origin:0 20%}
 </style>
 <!-- shared navigation (app selector in the menu): same in all three apps -->
-<script src="../nav/ver.js" defer></script><link rel="stylesheet" href="../nav/shpnav.css?v=f8a69f74"><script src="../nav/shpnav.js?v=f8a69f74" defer></script>
+<script src="../nav/ver.js" defer></script><link rel="stylesheet" href="../nav/shpnav.css?v=bb8f5e38"><script src="../nav/shpnav.js?v=bb8f5e38" defer></script>
 <style id="fpAlign">
 /* alignment pass: things close to centred are centred, edges that nearly line up are lined up. Landscape-only rules carry html:not(.pp):not(.ipp). */
 /* About: every stat label holds two lines, so the numbers above them share one top line */
@@ -9167,4 +9170,121 @@ addEventListener('keydown',function(k){ if(k.key==='Tab'){ tag(); return; }
     new MutationObserver(soon).observe(om,{attributes:true,attributeFilter:['class','style']}); const p=$('#ocmPhone'); if(p) new MutationObserver(later).observe(p,{attributes:true,attributeFilter:['class','style']});
     addEventListener('resize',later); if(window.ResizeObserver) new ResizeObserver(later).observe(L); later(); }
 })();
+</script>
+<style id="duoStripCss">
+/* iPhone Duo, closed or open and held sideways: this page's menu stands in the strip down the right edge, under iOS's clock (Ethan 2026-12-30). It is a copy of
+   #barRight's buttons (which stay in the page, unseen): a tap goes to the real button. More buttons than fit: the list scrolls inside the pill. */
+#duoStrip,#duoTool{display:none}
+html.shp-strip #duoStrip.on{display:flex;flex-direction:column;position:fixed;z-index:30;right:var(--st-r);bottom:var(--st-b);width:var(--st-w);max-height:calc(100% - var(--st-t) - var(--st-b));box-sizing:border-box;padding:4px;border-radius:32px;background:#1c1c1e;
+  overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;transition:opacity .25s ease;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.shp-strip #duoStrip.tool{bottom:calc(var(--st-b) + var(--st-w) + 8px);max-height:calc(100% - var(--st-t) - var(--st-b) - var(--st-w) - 8px)}
+#duoStrip.scrub{overflow:visible}
+#duoStrip::-webkit-scrollbar{display:none}
+#duoStrip:not(.scrub)::before,#duoStrip:not(.scrub)::after{content:"";position:sticky;z-index:2;flex:none;height:30px;margin:0 -4px;pointer-events:none;opacity:0;transition:opacity .2s}
+#duoStrip::before{top:-4px;margin-bottom:-30px!important;background:linear-gradient(180deg,var(--dsb,#1c1c1e) 20%,transparent)} #duoStrip::after{bottom:-4px;margin-top:-30px!important;background:linear-gradient(0deg,var(--dsb,#1c1c1e) 20%,transparent)}
+#duoStrip.up::before,#duoStrip.dn::after{opacity:1!important}
+#duoStrip button{flex:0 0 auto;position:relative;width:56px;height:var(--dsh,56px);border:0;border-radius:28px;background:none;color:#a9a9a9;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:500 11px/1 'Vivint Sans',Helvetica,Arial,sans-serif;letter-spacing:-.03em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;--shp-hover:shade}
+#duoStrip button .ic{width:22px;height:22px;flex:none;overflow:visible} #duoStrip button .ic.nlogo{scale:.84}
+#duoStrip button.on{background:rgba(5,229,175,.16);color:#05e5af} #duoStrip.scrub button.on{background:none}
+#duoStrip button.near{color:#fff}
+html.shp-noname #duoStrip button{width:48px;height:48px;font-size:0;gap:0;border-radius:50%} html.shp-noname #duoStrip button>span{font-size:0} html.shp-noname #duoStrip button .ic{width:25px;height:25px} html.shp-noname #duoStrip{gap:3px;border-radius:28px}
+#duoStrip .scrubBg{position:absolute;pointer-events:none;z-index:-1} #duoStrip.scrub{background:none} #duoStrip .scrubDot{position:absolute;border-radius:50%;background:rgba(5,229,175,.24);pointer-events:none;z-index:-1}
+html.shp-strip #duoTool.on{display:flex;align-items:center;justify-content:center;position:fixed;z-index:30;right:var(--st-r);bottom:var(--st-b);width:var(--st-w);height:var(--st-w);border:0;padding:0;border-radius:50%;background:#1c1c1e;color:#fff;-webkit-tap-highlight-color:transparent;--shp-hover:shade}
+#duoTool svg{width:24px;height:24px} #duoTool:active,#duoStrip button:active{scale:.94}
+body.menu :is(#duoStrip,#duoTool){opacity:0!important;pointer-events:none!important}
+html.shpn-day #duoStrip{--dsb:#fff} html.shpn-day #duoStrip:not(.scrub),html.shpn-day.shp-strip #duoTool.on{background:#fff;box-shadow:0 8px 26px rgba(16,24,32,.18)} html.shpn-day #duoStrip button{color:#5B5B63} html.shpn-day #duoStrip button.on{background:rgba(0,150,108,.13);color:#00704F} html.shpn-day.shp-strip #duoTool.on{color:#121214}
+html.shp-strip #stage #bar #barRight.pnav,html.shp-strip #stage #bar #barRight.pnav *,html.shp-strip #stage #bar #fpTools,html.shp-strip #stage #bar #fpTools *{visibility:hidden!important;pointer-events:none!important}
+html.shp-strip #stage #bar #barRight.pnav{opacity:0!important}
+html.shp-strip #stage #bar #pnBack{display:none!important}
+html.shp-strip #p-home{touch-action:none}
+</style>
+<script id="duoStripJs">
+(function(){ const D=document.documentElement, rail=document.getElementById('barRight'), bar=document.getElementById('bar'), st=document.getElementById('stage'), tools=document.getElementById('fpTools'); if(!rail||!bar) return;
+  /* the category icons (Fast Pitch home): one stroke set, as the section menus' */
+  const I=(b)=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+b+'</svg>';
+  const HI={ all:I('<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'),
+    sensors:I('<circle cx="12" cy="12" r="2.2"/><path d="M8 16a5.7 5.7 0 0 1 0-8M16 8a5.7 5.7 0 0 1 0 8M5 19a9.9 9.9 0 0 1 0-14M19 5a9.9 9.9 0 0 1 0 14"/>'),
+    smart:I('<path d="M3.5 11 12 3.8 20.5 11"/><path d="M5.7 9.4V18a2.3 2.3 0 0 0 2.3 2.3h8a2.3 2.3 0 0 0 2.3-2.3V9.4"/><path d="M9.3 13.4a4 4 0 0 1 5.4 0"/><circle cx="12" cy="16.4" r=".9" fill="currentColor" stroke="none"/>'),
+    cams:I('<rect x="3.2" y="5" width="13.4" height="10.4" rx="3.4"/><circle cx="9.9" cy="10.2" r="2.5"/><path d="M16.6 10.2h2.2M18.8 6.6v7.2M9.9 15.4v3.8M6.6 19.2h6.6"/>') };
+  const box=document.createElement('nav'); box.id='duoStrip'; box.setAttribute('aria-label','Sections'); document.body.appendChild(box);
+  const tb=document.createElement('button'); tb.id='duoTool'; tb.type='button'; document.body.appendChild(tb);
+  const src=new Map(); let sig='', last=null, raf=0;
+  const ends=()=>{ const m=box.scrollHeight-box.clientHeight, u=box.scrollTop>2&&m>2, d=box.scrollTop<m-2; box.classList.toggle('up',u); box.classList.toggle('dn',d); };
+  function sync(){ raf=0; const S=D.classList.contains('shp-strip'), home=bar.classList.contains('home'), its=[...rail.children].filter(e=>e.matches('.bbtn')&&!e.hidden);
+    const on=S&&rail.classList.contains('pnav')&&its.length>0&&getComputedStyle(rail).display!=='none', tl=S&&!home&&tools&&tools.classList.contains('on')&&[...tools.querySelectorAll('button')].find(b=>!b.hidden);
+    tb.classList.toggle('on',!!tl); if(tl){ if(tb.__s!==tl.innerHTML){ tb.__s=tl.innerHTML; tb.innerHTML=(tl.querySelector('svg')||{outerHTML:''}).outerHTML; } tb.setAttribute('aria-label',tl.getAttribute('aria-label')||tl.textContent.trim()); }
+    box.classList.toggle('on',on); box.classList.toggle('tool',!!tl); if(!on||box.classList.contains('scrub')) return;
+    const k=(home?'h':'')+its.map(b=>b.innerHTML).join('|');
+    if(k!==sig){ sig=k; last=null; src.clear(); box.innerHTML=''; its.forEach(b=>{ const c=document.createElement('button'); c.type='button'; for(const x in b.dataset) c.dataset[x]=b.dataset[x]; c.innerHTML=(home?(HI[b.dataset.hcat]||''):'')+b.innerHTML; c.querySelectorAll('[style]').forEach(e=>e.removeAttribute('style')); src.set(c,b); box.appendChild(c); }); }
+    let cur=null; src.forEach((b,c)=>{ const o=b.classList.contains('on'); if(c.classList.contains('on')!==o) c.classList.toggle('on',o); if(o) cur=c; });
+    if(cur&&cur!==last){ const f=!last; last=cur; const w=Math.max(0,cur.offsetTop+cur.offsetHeight/2-box.clientHeight/2); if(box.scrollHeight>box.clientHeight+2) box.scrollTo({top:w,behavior:f?'auto':'smooth'}); }
+    ends(); }
+  const soon=()=>{ if(!raf) raf=requestAnimationFrame(sync); };
+  /* a tap goes to the real button; the copies never reach the page's own click handlers */
+  box.addEventListener('click',e=>{ const c=e.target.closest('button'); e.stopPropagation(); if(!c||!src.has(c)) return; src.get(c).click(); soon(); });
+  tb.addEventListener('click',e=>{ e.stopPropagation(); const b=tools&&[...tools.querySelectorAll('button')].find(x=>!x.hidden); if(b) b.click(); });
+  box.addEventListener('scroll',ends,{passive:true});
+  /* sliding a finger along it flies through the page's sections, as on the iPad's rail; a menu that scrolls inside just scrolls */
+  if(window.fpDock) fpDock(box,{ items:'button', flip:true, active:()=>!bar.classList.contains('home')&&box.scrollHeight<=box.clientHeight+2 });
+  new MutationObserver(soon).observe(rail,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']}); [bar,D].concat(tools||[]).forEach(e=>new MutationObserver(soon).observe(e,{attributes:true,attributeFilter:['class']}));
+  if(window.ResizeObserver) new ResizeObserver(soon).observe(box); addEventListener('resize',soon); soon();
+  let was=null; const turn=()=>{ const v=D.classList.contains('shp-strip'); if(v!==was){ was=v; try{ window.homeLayout&&homeLayout(); }catch(e){} } }; new MutationObserver(turn).observe(D,{attributes:true,attributeFilter:['class']}); turn();
+})();
+</script>
+<style id="duoEdgeCss">
+/* iPhone Duo with the strip (html.shp-strip): pictures and backgrounds that reached the page's right edge run on behind the strip to the edge of the screen; words, buttons and
+   tiles stay where they were (Ethan 2026-12-30: no fade behind the clock). #duoEdgeJs marks them; --dxw = the strip's width in stage px. */
+html.shp-strip #stage{--dxw:calc(84px / var(--sc,1));overflow:visible;-webkit-clip-path:inset(-60px calc(-1*var(--dxw)) -60px 0)!important;clip-path:inset(-60px calc(-1*var(--dxw)) -60px 0)!important}
+html.shp-strip #stage :is(#screen,.page){overflow:visible!important;clip-path:inset(-120px calc(-1*var(--dxw) - 60px) -120px -60px)}
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) .dxc{overflow:visible!important;clip-path:inset(0 calc(-1*var(--dxw) - 60px) 0 -600px)}
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) .dxs{width:var(--dxW)!important;max-width:none!important;right:auto!important;padding-right:calc(var(--dxP,0px) + var(--dxX,0px))!important;box-sizing:border-box!important}
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) .dxe{width:var(--dxW)!important;max-width:none!important;right:auto!important;margin-right:calc(-1*var(--dxw))!important}
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) .dxb{width:var(--dxW)!important;max-width:none!important;border-right:var(--dxw) solid transparent!important;box-sizing:border-box!important;background-origin:border-box!important;background-clip:border-box!important;margin-right:calc(-1*var(--dxw))!important}
+html.shp-strip.shp-duo-in #stage #p-history>:is(.bg,.sc){left:calc(var(--bC) - var(--W,1376px) / 2 / var(--bS,1))!important;width:calc(var(--W,1376px) / var(--bS,1))!important;top:calc(-1*var(--bY,0px) / var(--bS,1))!important;bottom:auto!important;height:calc(var(--H,1032px) / var(--bS,1))!important}   /* like NRG and Install: no black frame round the photo */
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) .emuf{width:calc(100% + var(--dxw))}   /* the Hub's room runs on; the page tells it where the Hub stands */
+html.shp-strip.shp-duo-out #stage:not(#_a):not(#_b):not(#_c) .sgn-sc{width:calc(var(--W) + var(--dxw))!important;right:auto!important}
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) .page.on .lpage>*{content-visibility:visible!important}   /* (auto cuts a section off at its own edge) */
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) .dxl{left:var(--dxL)!important}
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) :is(.hgl,.hgl figure){width:calc(var(--W) + var(--dxw))}
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) .hgw{overflow:visible!important;clip-path:inset(0 calc(-1*var(--dxw) - 60px) 0 -600px)}
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) #hbScroll>[data-t=hero]::before{width:calc(var(--W,1376px) + var(--dxw))}
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) .sp3bg{right:calc(-80px - var(--dxw))}
+html.shp-strip.shp-duo-in #stage:not(#_a):not(#_b):not(#_c) .mz-split .mz-v{width:calc(var(--W,1376px) - var(--gx,0px) - 600px + var(--dxw))}
+html.shp-strip.shp-duo-in #stage:not(#_a):not(#_b):not(#_c) .ocm-phone:not(.port){scale:.9;transform-origin:0 50%}   /* the phone demo ends before the strip */
+</style>
+<script id="duoEdgeJs">
+(function(){ const D=document.documentElement, st=document.getElementById('stage'), sr=document.getElementById('screen'), ON=()=>D.classList.contains('shp-strip'); if(!st||!sr) return; const CL=['dxc','dxs','dxe','dxb']; let had=false;
+  const clear=()=>{ st.querySelectorAll('.dxc,.dxs,.dxe,.dxb').forEach(e=>{ e.classList.remove(...CL,'dxl'); e.style.removeProperty('--dxW'); e.style.removeProperty('--dxL'); e.style.removeProperty('--dxX'); e.style.removeProperty('--dxP'); }); had=false; };
+  function run(){ if(!ON()){ if(had) clear(); return; } const pg=document.querySelector('.page.on'); if(!pg||pg.id==='p-home'||pg.classList.contains('fpf')) return;
+    const S=st.getBoundingClientRect(), Q=pg.getBoundingClientRect(); if(Math.min(Math.abs(Q.left+Q.right-S.left-S.right)/2,Math.abs(Q.left-S.left))>60) return; if(had) clear();
+    const R=S.right, E=R+84, at=r=>r.right>R-4&&r.right<R+130, todo=[], seen=new Set();
+    const put=(e,c,P)=>{ if(seen.has(e)) return; seen.add(e); const r=e.getBoundingClientRect(), k=r.width/e.offsetWidth||1; todo.push([e,c,Math.max(0,(E-r.right)/k+(c==='dxs'?0:10)),e.offsetWidth,P,/absolute|fixed/.test(getComputedStyle(e).position)&&c!=='dxc'?e.offsetLeft:null]); };
+    pg.querySelectorAll('img,video,canvas,div,section,i').forEach(e=>{ if(e.offsetHeight<90||e.offsetWidth<200||e.closest(D.classList.contains('shp-duo-in')?'.hgl,.mz-v,.sp3bg,.ocm-phone,.dbm-phone':'.hgl,.sp3bg,.ocm-phone,.dbm-phone')) return; const r=e.getBoundingClientRect(); if(r.height<S.height*.22||r.width<S.width*.25||!at(r)) return;
+      const c=getComputedStyle(e), im=/^(IMG|VIDEO)$/.test(e.tagName), pic=im&&c.objectFit==='cover', cut=im&&!pic, bg=!im&&(c.backgroundImage!=='none'||!/rgba\(.*, 0\)|rgb\(0, 0, 0\)/.test(c.backgroundColor))&&parseFloat(c.borderTopRightRadius)<4; if(!pic&&!bg&&!(cut&&r.right>R+4)) return;
+      if(!cut) put(e,pic||c.position==='absolute'&&!e.children.length?'dxe':'dxb');
+      for(let p=e.parentElement;p&&p!==pg;p=p.parentElement){ const s=getComputedStyle(p), q=p.getBoundingClientRect(), only=pic&&p===e.parentElement&&!p.matches('.lpage,.otab')&&[...p.children].every(x=>/^(IMG|VIDEO|I)$/.test(x.tagName));
+        if(only&&at(q)) put(p,'dxe'); else if((s.overflowX!=='visible'||s.overflowY!=='visible')&&q.right>R-30&&q.right<R+130) /auto|scroll/.test(s.overflowY)?put(p,'dxs',s.paddingRight):put(p,'dxc'); } });
+    /* rows that scroll sideways run on too (Ethan 2026-12-30, the Facebook layout); their last tile still stops before the strip */
+    pg.querySelectorAll('div,ul').forEach(e=>{ if(e.scrollWidth<e.clientWidth+8||e.offsetHeight<60||e.closest('.hgl,.gal')) return; const s=getComputedStyle(e), r=e.getBoundingClientRect(); if(!/auto|scroll/.test(s.overflowX)||r.right<R-60||r.right>R+4||r.width<S.width*.5) return;
+      put(e,'dxs',s.paddingRight); for(let p=e.parentElement;p&&p!==pg;p=p.parentElement){ const t=getComputedStyle(p); if(t.overflowX!=='visible'||t.overflowY!=='visible') /auto|scroll/.test(t.overflowY)?put(p,'dxs',t.paddingRight):put(p,'dxc'); } });
+    todo.forEach(([e,c,w,W,P,L])=>{ if(c!=='dxc'){ if(L!==null){ e.style.setProperty('--dxL',L+'px'); e.classList.add('dxl'); } e.style.setProperty('--dxW',(W+w).toFixed(1)+'px'); e.style.setProperty('--dxX',w.toFixed(1)+'px'); if(P) e.style.setProperty('--dxP',P); } e.classList.add(c); had=true; }); }
+  /* its own marks never wake it again */
+  let T=[], last=0; const go=()=>{ last=Date.now(); run(); mo.takeRecords(); }, soon=()=>{ if(!ON()&&!had) return; T.forEach(clearTimeout); T=[Math.max(0,200-(Date.now()-last)),450,1100].map(t=>setTimeout(go,t)); };
+  const mo=new MutationObserver(soon); mo.observe(sr,{subtree:true,attributes:true,attributeFilter:['class'],childList:true}); addEventListener('resize',soon); new MutationObserver(soon).observe(D,{attributes:true,attributeFilter:['class']});
+  soon(); })();
+</script>
+<style id="specsDarkCss">
+/* the change to dark and back in Specs is a fade: colours only, nothing moves */
+html.ltfade :is(body,#stage,#screen,.page,.lpage,.lpage>*,#barRight,#barRight *,#fpTools,#fpTools *,#duoStrip,#duoStrip *,#duoTool,#bar,#bar button,#hmode *,#tourBack *,#barlogo,#barlogo *,.shpn-rail,.shpn-rail *,.shpn-rmn,.shpn-rmn *,.shpn-btn,.shpn-btn *,.fsp,.fsp *,.fsp-co *,.fsp-lst *){transition:background-color .35s ease,color .35s ease,fill .35s ease,stroke .35s ease,box-shadow .35s ease,opacity .35s ease!important}
+</style>
+<script id="specsDark">
+/* Specs is dark in the light look too, for every product (Ethan 2026-12-30): once it fills most of the screen the page, its menus and the side bar turn dark, and back on the way out, up or down */
+(function(){ const D=document.documentElement; let q=0, t=0;
+  const run=()=>{ q=0; const s=[...document.querySelectorAll('.page.on .lpage>[data-t=specs]:not(.fb),.page.on #hbScroll>[data-t=feat]')].find(e=>e.offsetHeight); let v=0;
+    if(s&&!(document.body.classList.contains('hd3')&&document.querySelector('#p-home.on'))){ const b=s.parentElement, H=b.clientHeight||1, a=s.offsetTop-b.scrollTop; v=Math.max(0,Math.min(H,a+s.offsetHeight)-Math.max(0,a))/H; }
+    const on=v>(window.__fpDark?.45:.55); if(on===!!window.__fpDark) return; window.__fpDark=on; if(!window.fpLook) return;
+    D.classList.add('ltfade'); void D.offsetWidth; fpLook(); clearTimeout(t); t=setTimeout(()=>D.classList.remove('ltfade'),420); };
+  const soon=()=>{ if(!q) q=requestAnimationFrame(run); };
+  document.addEventListener('scroll',e=>{ if(e.target.classList&&e.target.classList.contains('lpage')) soon(); },{capture:true,passive:true});
+  new MutationObserver(soon).observe(document.getElementById('screen'),{subtree:true,attributes:true,attributeFilter:['class','hidden']}); addEventListener('resize',soon); soon(); })();
 </script>

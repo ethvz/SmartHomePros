@@ -1332,3 +1332,22 @@ html.shpn-day .shpd .shpd-me > i { background: rgba(0, 150, 108, .14); color: va
 html.shpn-day.shpn-deskmin .shpd .shpd-l { background-image: linear-gradient(rgba(18, 18, 22, .14), rgba(18, 18, 22, .14)); }
 @media (hover: hover) { html.shpn-day .shpd :is(.shpd-i, .shpd-b, .shpd-ch, .shpd-p):not(.shpd-on):hover { background-color: var(--lb-h); color: var(--lb-i); } html.shpn-day .shpd .shpd-sr:hover { background-color: rgba(18, 18, 22, .1); } }
 html.shpn-day.shpn-desk body :is(.shpn-dw .shpn-card, #stage #drawer, .dw.shpn-dwc .dw-panel) { background: rgba(255, 255, 255, .84) !important; }
+
+/* ---------- iPhone Duo, open (Ethan 2026-12-30): no side bar until the menu opens; the menu button stands top left, where the show / hide
+   button was, and turns into the X in the same spot; the one in the bottom corner is gone. Upright, the row is level with iOS's clock
+   (--duo-ht / --duo-hr, nav/shpnav.js) ---------- */
+html.shp-duo-up { --shpn-rt: var(--duo-ht, 21px); }
+html.shp-duo-in :is(body, html) > .shpn-rmn, html.shp-duo-in > .shpn-rmn, html.shp-duo-in .shpn-rmsp { display: none !important; }
+html.shp-duo-in.shpn-hasrail body > .shpn-rtg.shpn-rtg:not(.shpn-rbk), html.shp-duo-in.shpn-hasrail > .shpn-rtg.shpn-rtg:not(.shpn-rbk) { zoom: 1; scale: 1; left: 20px; top: var(--shpn-rt); transition: background-color .25s ease, box-shadow .25s ease, transform .3s var(--shpn-e); }
+html.shp-duo-in.shpn-hasrail body > .shpn-rtg.shpn-rtg:not(.shpn-rbk) svg, html.shp-duo-in.shpn-hasrail > .shpn-rtg.shpn-rtg:not(.shpn-rbk) svg { rotate: none; width: 23px !important; height: 23px !important; }
+html.shp-duo-in.shpn-hasrail .shpn-rtg.shpn-rbk { zoom: 1; left: 74px; }
+html.shp-duo-in.shpn-hasrail:is(.shpn-open, :has(body.menu)) body > .shpn-rtg.shpn-rtg:not(.shpn-rbk) { pointer-events: auto !important; clip-path: none !important; }   /* (it is the X while the menu is open) */
+.shpn-rmp.shpn-ftm { transform: translateY(8px) scale(.96); transform-origin: 90% 100%; } .shpn-rmp.shpn-ftm.on { transform: none; } .shpn-ftm .shpn-mi { width: 100%; text-align: left; }
+/* the strip down the right edge (html.shp-strip): iOS's column there is 84 wide; the pills are 64 and stand in its middle, under the clock */
+html.shp-strip { --st-in: max(84px, env(safe-area-inset-right, 0px)); --st-w: 64px; --st-c: 48px; --st-r: calc(var(--st-c) - var(--st-w) / 2); --st-t: 182px; --st-b: max(12px, calc(4px + env(safe-area-inset-bottom, 0px) * .42)); }
+/* the Vivint wordmark stands beside the menu button on the open Duo, as on an iPhone */
+html.shp-duo-in.shpn-recruit.shpn-hasrail:not(.shpn-railon) body > .shpn-rlg { zoom: 1; display: grid !important; place-items: center; top: var(--shpn-rt); bottom: auto; left: 74px; height: 44px; translate: none; } html.shp-duo-in.shpn-recruit.shpn-hasrail:not(.shpn-railon):not(.shpn-noback) body > .shpn-rlg { left: 126px; }
+/* one center line with iOS's camera, clock and battery (Ethan 2026-12-30): 48 from the right edge, measured on the closed Duo in his own recordings
+   (x 418 of 466; the battery ends at y 202 while the location arrow shows). The open one held sideways has not been measured on a real Duo yet: same line. */
+html.shp-strip.shp-duo-out { --st-t: 210px; }
+html.shp-strip.shp-noname { --st-w: 56px; }   /* icons only (DUONAMES in shpnav.js) */

@@ -11,7 +11,7 @@ img,svg,video,canvas,a{-webkit-user-drag:none;user-drag:none}
 html,body,*{overscroll-behavior:none!important}   /* no rubber band anywhere: the app stays put, only its own scroll areas scroll, and they stop dead at their ends */
 html{dynamic-range-limit:standard}   /* HDR photos (an iPhone shot in an announcement) show as normal photos: Safari 26 lit them brighter than white and dimmed the rest of the app beside them; the Home Screen app never did (Ethan, Dec 17 2026) */
 @media (prefers-color-scheme:dark){html{color-scheme:dark only}}   /* the app is already dark: says so the way dark-mode extensions (Noir) look for, so they leave it alone (Ethan, Dec 17 2026) */</style>
-<script id="shprail">/* iPad / iPhone Duo, signed in: the side bar from the first frame on the Dashboard too (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar), so it never blinks off between the Dashboard and the apps */try{(function(){var h=document.documentElement;if(/[?&](embed|peek)\b/.test(location.search))return;var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off)return;var u=/iPhone/.test(navigator.userAgent);if(Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');h.classList.add('shpn-home','shpn-hasrail','shpn-noback');if(!u&&!navigator.maxTouchPoints&&innerWidth>=1000&&matchMedia('(hover: hover) and (pointer: fine)').matches){/* a computer: the bar with words (connect/desk/desk.js) */var mn=localStorage.getItem('shpc_deskmin')==='1',w=(mn?72:innerWidth>=1680?264:232)+'px';h.classList.add('shpn-railon','shpn-desk');if(mn)h.classList.add('shpn-deskmin');h.style.setProperty('--shpn-rw',w);h.style.setProperty('--shpn-rx',w);var dc=localStorage.getItem('shpc_deskc');if(dc){var n=document.createElement('nav');n.className='shpd shpd-pre noback';n.setAttribute('aria-hidden','true');n.innerHTML=dc;var q=n.querySelector('[data-k="home"]');if(q)q.classList.add('shpd-on');h.appendChild(n);var md=n.querySelector('.shpd-mid'),sy=0,k=0,fx=function(){if(!md||!n.parentNode)return;if(getComputedStyle(n).position!=='fixed'){if(++k<60)requestAnimationFrame(fx);return}try{sy=+sessionStorage.getItem('shpc_desksc')||0}catch(e){}md.scrollTop=sy;md.classList.toggle('up',md.scrollTop>1);md.classList.toggle('dn',md.scrollTop<md.scrollHeight-md.clientHeight-1)};requestAnimationFrame(fx)}return}var z=null;try{z=(JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{})[innerWidth]||null}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('.shpn-rhome');if(o)o.classList.add('shpn-ron');[].forEach.call(d.querySelectorAll('.shpn-rbk'),function(x){x.remove()});while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;if(z&&z.st!=null)sc.scrollTop=z.st};requestAnimationFrame(f)}})()}catch(e){}</script><style id="shpvt">@view-transition{navigation:auto}::view-transition-group(root){animation-duration:.24s;animation-timing-function:ease-out}</style><script id="shpvtj">/* app switches (Ethan, Dec 13 2026: "the whole app stutters"): the old screen stays on until this one is drawn, then blends across (cross-document view transitions, Safari 18.2+) */try{addEventListener('pagereveal',function(e){if(e.viewTransition){var h=document.documentElement;h.classList.add('shpn-vt')}})}catch(e){}</script><script id="shpdp">/* switching apps: the Door counter dim backdrop (full counter open) and the minimized counter (tile or edge tab) from the first frame, a copy of the last page's (sessionStorage shpc_dpillc), so it stays put through the blend; nav/shpnav.js swaps in the live one */try{(function(){if(window.top!==window||/[?&](embed|peek)\b/.test(location.search))return;var t=+sessionStorage.getItem('shpn_dcopen')||0;if(t&&Date.now()-t<6e3){var m=document.createElement('div');m.className='shpn-dcdim';document.documentElement.appendChild(m)}var o=JSON.parse(localStorage.getItem('shpc_dpill')||'null'),c=JSON.parse(sessionStorage.getItem('shpc_dpillc')||'null');if(!o||!o.on||!c||c.w!==innerWidth||c.h!==innerHeight||Date.now()-c.t>6e4)return;var d=document.createElement('div');d.className=c.c+' shpn-dpre';d.setAttribute('aria-hidden','true');d.style.cssText=c.s;d.innerHTML=c.x;document.documentElement.appendChild(d)})()}catch(e){}</script><link rel="expect" href="#shpvt-end" blocking="render"><!-- (the Dashboard draws its first frame whole: nothing shows until the page is read to the end) -->
+<script id="shprail">/* iPad / iPhone Duo, signed in: the side bar from the first frame on the Dashboard too (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar), so it never blinks off between the Dashboard and the apps */try{(function(){var h=document.documentElement;if(/[?&](embed|peek)\b/.test(location.search))return;var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off)return;var u=/iPhone/.test(navigator.userAgent);if(Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in',innerWidth>innerHeight?'shp-strip':'shp-duo-up');h.classList.add('shpn-home','shpn-hasrail','shpn-noback');if(!u&&!navigator.maxTouchPoints&&innerWidth>=1000&&matchMedia('(hover: hover) and (pointer: fine)').matches){/* a computer: the bar with words (connect/desk/desk.js) */var mn=localStorage.getItem('shpc_deskmin')==='1',w=(mn?72:innerWidth>=1680?264:232)+'px';h.classList.add('shpn-railon','shpn-desk');if(mn)h.classList.add('shpn-deskmin');h.style.setProperty('--shpn-rw',w);h.style.setProperty('--shpn-rx',w);var dc=localStorage.getItem('shpc_deskc');if(dc){var n=document.createElement('nav');n.className='shpd shpd-pre noback';n.setAttribute('aria-hidden','true');n.innerHTML=dc;var q=n.querySelector('[data-k="home"]');if(q)q.classList.add('shpd-on');h.appendChild(n);var md=n.querySelector('.shpd-mid'),sy=0,k=0,fx=function(){if(!md||!n.parentNode)return;if(getComputedStyle(n).position!=='fixed'){if(++k<60)requestAnimationFrame(fx);return}try{sy=+sessionStorage.getItem('shpc_desksc')||0}catch(e){}md.scrollTop=sy;md.classList.toggle('up',md.scrollTop>1);md.classList.toggle('dn',md.scrollTop<md.scrollHeight-md.clientHeight-1)};requestAnimationFrame(fx)}return}var z=null;try{z=(JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{})[innerWidth]||null}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(!u&&localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('.shpn-rhome');if(o)o.classList.add('shpn-ron');[].forEach.call(d.querySelectorAll('.shpn-rbk'),function(x){x.remove()});while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;if(z&&z.st!=null)sc.scrollTop=z.st};requestAnimationFrame(f)}})()}catch(e){}</script><style id="shpvt">@view-transition{navigation:auto}::view-transition-group(root){animation-duration:.24s;animation-timing-function:ease-out}</style><script id="shpvtj">/* app switches (Ethan, Dec 13 2026: "the whole app stutters"): the old screen stays on until this one is drawn, then blends across (cross-document view transitions, Safari 18.2+) */try{addEventListener('pagereveal',function(e){if(e.viewTransition){var h=document.documentElement;h.classList.add('shpn-vt')}})}catch(e){}</script><script id="shpdp">/* switching apps: the Door counter dim backdrop (full counter open) and the minimized counter (tile or edge tab) from the first frame, a copy of the last page's (sessionStorage shpc_dpillc), so it stays put through the blend; nav/shpnav.js swaps in the live one */try{(function(){if(window.top!==window||/[?&](embed|peek)\b/.test(location.search))return;var t=+sessionStorage.getItem('shpn_dcopen')||0;if(t&&Date.now()-t<6e3){var m=document.createElement('div');m.className='shpn-dcdim';document.documentElement.appendChild(m)}var o=JSON.parse(localStorage.getItem('shpc_dpill')||'null'),c=JSON.parse(sessionStorage.getItem('shpc_dpillc')||'null');if(!o||!o.on||!c||c.w!==innerWidth||c.h!==innerHeight||Date.now()-c.t>6e4)return;var d=document.createElement('div');d.className=c.c+' shpn-dpre';d.setAttribute('aria-hidden','true');d.style.cssText=c.s;d.innerHTML=c.x;document.documentElement.appendChild(d)})()}catch(e){}</script><link rel="expect" href="#shpvt-end" blocking="render"><!-- (the Dashboard draws its first frame whole: nothing shows until the page is read to the end) -->
 <style id="shpEmbed">/* ?embed: see-through, only the menus and sheets */
 html.shp-embed,html.shp-embed body{background:transparent!important}
 html.shp-embed body>:is(.pz-site,.pz-in,.bg,.app,.rbar,#lyBtn,#shpcDock,#shpcTab,#shpcScr,.upd,.shpn-rail,.shpn-rtg,.shpn-corner){display:none!important}
@@ -1148,7 +1148,9 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
 @keyframes fin { from { translate: var(--fx, 0) 0; } to { translate: 0 0; } }
 .hfeat.paused .fs.on img { animation-play-state: paused; }
 .hfeat .fb { display: none; }
-.hfeat .fsl .fs.tx { background: rgb(21,17,13); text-align: left; } .hfeat .fs.tx img { inset: auto; object-fit: fill; max-width: none; transform-origin: 62% 45%; }   /* (a photo without words, placed by fLay; the words are the app's own) */
+.hfeat .fsl .fs.tx { background: rgb(21,17,13); text-align: left; } .hfeat .fs.tx img:not(.fbg) { inset: auto; object-fit: fill; max-width: none; transform-origin: 62% 45%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%); mask-image: linear-gradient(90deg, transparent, #000 34%); }
+.hfeat .fs.tx .fbg { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 45%; filter: blur(26px) brightness(.5); transform: scale(1.14); }   /* the same picture, soft and dim, from edge to edge under the words (Ethan 2026-12-29: the full faded picture on every size) */
+   /* (a photo without words, placed by fLay; the words are the app's own) */
 .hfeat .fw { position: absolute; left: var(--pad, 16px); display: flex; flex-direction: column; justify-content: center; gap: .32em; color: #fff; line-height: 1.12; letter-spacing: -.015em; white-space: nowrap; text-shadow: 0 1px .3em rgba(0,0,0,.4); }
 .hfeat .fw > span { display: block; } .hfeat .fw :is(em, b, u, s, small) { display: block; text-decoration: none; }
 .hfeat .fw em { font-size: .52em; font-weight: 500; margin-bottom: .2em; } .hfeat .fw b { font-size: 1em; font-weight: 700; }
@@ -2220,7 +2222,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
    faded banner on every size, no cards and no list of announcements) */
 @media (max-width: 999px) and (max-aspect-ratio: 999/1000) {
   .hero > .spacer, html.shpn-turn .hero > .spacer { flex: none; box-sizing: border-box; width: 100%; height: auto; min-height: 0; aspect-ratio: 16 / 9; margin: 6px 0 0; }
-  html.shp-nrow:not(.shpn-hasrail) .hero > .spacer { margin-top: 32px; }
+  html.shp-nrow:is(:not(.shpn-hasrail), .shp-duo-in) .hero > .spacer { margin-top: 32px; }
 }
 @media (min-width: 700px) and (max-width: 999px) and (max-aspect-ratio: 999/1000) {   /* (Ethan 2026-12-29: "the 4 apps should be less tall and skinny": two by two, as on iPhones, and the block is lower than the row of four was) */
   .cards, html:not(.shpn-turn) .cards { grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); height: clamp(290px, calc(var(--shpn-wh, 100vh) * .275), 380px); }
@@ -2285,7 +2287,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
    page bar in look and size. It stays under every menu, Tool, story and the Door counter's tile; the page ends above it ---- */
 .hfoot { display: none; }
 html.shp-ft { --ftb: max(8px, calc(4px + env(safe-area-inset-bottom, 0px) * .42)); --fth: 60px; --ftr: calc(var(--ftb) + var(--fth) + 12px); }
-html.shp-ft:not(.shpn-hasrail):not(.shp-embed):not(.shp-peek) .hfoot { position: fixed; left: max(12px, calc(var(--sal) + 6px)); right: max(12px, calc(var(--sar) + 6px)); bottom: var(--ftb); z-index: 24; display: grid; box-sizing: border-box; height: var(--fth); max-width: 560px; margin: 0 auto; padding: 4px; border-radius: 30px;
+html.shp-ft:is(:not(.shpn-hasrail), .shp-duo-in):not(.shp-embed):not(.shp-peek) .hfoot { position: fixed; left: max(12px, calc(var(--sal) + 6px)); right: max(12px, calc(var(--sar) + 6px)); bottom: var(--ftb); z-index: 24; display: grid; box-sizing: border-box; height: var(--fth); max-width: 560px; margin: 0 auto; padding: 4px; border-radius: 30px;
   grid-auto-flow: column; grid-auto-columns: minmax(44px, auto); gap: 2px; background: rgba(28,28,28,.94); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 4px 14px rgba(0,0,0,.45);
   transform-origin: 50% 100%; transition: transform .38s cubic-bezier(.2,.8,.2,1), opacity .38s ease; }
 @media (prefers-reduced-transparency: reduce) { .hfoot { background: #1c1c1c !important; } html.lt:not(#_) .hfoot { background: #fff !important; } }
@@ -2295,33 +2297,47 @@ html.shp-ft .hfoot.sm { transform: scale(.94); opacity: .92; }
 .hfoot button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; line-height: 14px; margin-bottom: -1px; }
 .hfoot button:active { transform: scale(.92); }
 .hfoot button.cur { background: rgba(5,229,175,.16); color: rgb(5,229,175); }   /* (colour only: a bolder name would change its width) */
-.hfoot button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+.hfoot button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; } .hfoot button { min-width: 0; } @media (max-width: 420px) { .hfoot button { letter-spacing: -.02em; } }
 body.wedit .hfoot { opacity: 0 !important; pointer-events: none; }
 /* (white in Light, dark in Dark: Ethan 2026-12-29) */
 html.lt:not(#_) .hfoot { background: rgba(255,255,255,.94) !important; box-shadow: 0 8px 26px rgba(16,24,32,.18), 0 1px 3px rgba(16,24,32,.08); }
 html.lt body .hfoot button { color: #5b5b63; } html.lt body .hfoot button.cur { background: rgba(0,150,108,.13); color: #00704F; } html.lt .hfoot button:focus-visible { outline-color: #121214; }
 @media (prefers-reduced-motion: reduce) { .hfoot, .hfoot button { transition: none !important; } }
-html.shp-ft:not(.shpn-hasrail) .toast { bottom: calc(var(--ftr) + 6px); }
-html.shp-ft:not(.shpn-hasrail) .more { padding-bottom: calc(var(--ftr) + 16px); }
-html.shp-ft:not(.shpn-hasrail) .hstrip { height: calc(clamp(170px, 21vmin, 196px) + var(--ftr)); } html.shp-ft:not(.shpn-hasrail) .hstrip .hscene { inset: 0 0 var(--ftr) 0; }
-html.shp-ft:not(.shpn-hasrail) .hstrip { background: #000; } html.lt.shp-ft:not(.shpn-hasrail) .hstrip { background: none; }
+html.shp-ft:is(:not(.shpn-hasrail), .shp-duo-in) .toast { bottom: calc(var(--ftr) + 6px); }
+html.shp-ft:is(:not(.shpn-hasrail), .shp-duo-in) .more { padding-bottom: calc(var(--ftr) + 16px); }
+html.shp-ft:is(:not(.shpn-hasrail), .shp-duo-in) .hstrip { height: calc(clamp(170px, 21vmin, 196px) + var(--ftr)); } html.shp-ft:is(:not(.shpn-hasrail), .shp-duo-in) .hstrip .hscene { inset: 0 0 var(--ftr) 0; }
+html.shp-ft:is(:not(.shpn-hasrail), .shp-duo-in) .hstrip { background: #000; } html.lt.shp-ft:is(:not(.shpn-hasrail), .shp-duo-in) .hstrip { background: none; }
+/* iPhone Duo closed, or open and held sideways (html.shp-strip): the pill stands down the right edge, in iOS's own column, under its clock (Ethan 2026-12-30) */
+html.shp-ft.shp-strip.shp-strip { --sar: var(--st-in); --ftr: 12px; }
+html.shp-ft.shp-strip.shp-strip:not(.shp-embed):not(.shp-peek) .hfoot { left: auto; right: var(--st-r); bottom: var(--st-b); width: var(--st-w); max-width: none; height: auto; max-height: calc(100% - var(--st-t) - var(--st-b)); padding: 4px; border-radius: 32px; transform-origin: 100% 60%;
+  grid-auto-flow: row; grid-auto-rows: 54px; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+html.shp-ft.shp-strip.shp-strip .hfoot button { flex-direction: column; gap: 4px; height: 54px; border-radius: 28px; font-size: 11px; letter-spacing: -.03em; } html.shp-ft.shp-strip.shp-strip .hfoot button svg { width: 23px; height: 23px; }
+/* the main menu is icons only there, a circle behind the one you are on (Ethan 2026-12-30: the Facebook layout on the Duo); the names stay for VoiceOver */
+html.shp-ft.shp-strip.shp-strip:not(.shp-embed):not(.shp-peek) .hfoot { width: 56px; right: calc(var(--st-r) + 4px); border-radius: 28px; grid-auto-rows: 48px; gap: 4px; }
+html.shp-ft.shp-strip.shp-strip .hfoot button span { line-height: 0; margin: 0; } html.shp-ft.shp-strip.shp-strip .hfoot button { height: 48px; border-radius: 50%; font-size: 0; line-height: 0; gap: 0; } html.shp-ft.shp-strip.shp-strip .hfoot button svg { width: 25px; height: 25px; }
+/* open and upright: the header row level with iOS's clock, ending left of it (--duo-ht / --duo-hr, nav/shpnav.js) */
+html.shpn-home.shp-duo-in.shpn-hasrail.shpn-hasrail:not(.shpn-railon):not(.shp-embed) :is(.hero, .more) { padding-left: calc(var(--sal) + var(--pad)); }
+html.shpn-home.shp-duo-in.shpn-hasrail.shpn-float:not(.shpn-railon) .hero .brand { padding-left: 78px !important; } html.shpn-home.shp-duo-in.shpn-hasrail.shpn-float:not(.shpn-railon):not(.shpn-noback) .hero .brand { padding-left: 128px !important; }
+html.shpn-home.shp-duo-up.shpn-float .hero .brand { padding-top: calc(var(--duo-ht) - 1px); padding-right: var(--duo-hr); }
+html.shp-duo-in.shp-strip.shpn-float .hero .brand { padding-top: 11px; }
+html.shp-duo-up.shp-nrow.shpn-hasrail .hero .brand .srp.srp { margin-left: auto; }
 @media (max-aspect-ratio: 999/1000) {
-  html.shpn-home.shp-ft:not(.shpn-hasrail) .hero { --peek: 0px; padding-bottom: var(--ftr); }
-  html.shp-ft:not(.shpn-hasrail) .cards, html.shp-ft:not(.shpn-hasrail):not(.shpn-turn) .cards { flex: 1 1 auto; height: auto; min-height: 236px; }
+  html.shpn-home.shp-ft:is(:not(.shpn-hasrail), .shp-duo-in) .hero { --peek: 0px; padding-bottom: var(--ftr); }
+  html.shp-ft:is(:not(.shpn-hasrail), .shp-duo-in) .cards, html.shp-ft:is(:not(.shpn-hasrail), .shp-duo-in):not(.shpn-turn) .cards { flex: 1 1 auto; height: auto; min-height: 236px; }
 }
 @media (orientation: landscape) and (max-height: 599px) {
   html.shp-ft { --fth: 50px; }
-  html.shp-ft:not(.shpn-hasrail) .hfoot { max-width: 700px; border-radius: 25px; padding: 3px; }
+  html.shp-ft:is(:not(.shpn-hasrail), .shp-duo-in) .hfoot { max-width: 700px; border-radius: 25px; padding: 3px; }
   .hfoot button { flex-direction: row; gap: 7px; height: 44px; border-radius: 22px; font-size: 13px; } .hfoot button svg { width: 19px; height: 19px; }
-  html.shpn-home.shp-ft:not(.shpn-hasrail) .hero { --peek: 0px; padding-bottom: var(--ftr); }
-  html.shp-ft:not(.shpn-hasrail) .cards { min-height: 200px; } }
-@media (orientation: landscape) and (max-height: 430px) { html.shp-ft:not(.shpn-hasrail) .card .ln { height: 2.6em; -webkit-line-clamp: 2; } }
+  html.shpn-home.shp-ft:is(:not(.shpn-hasrail), .shp-duo-in) .hero { --peek: 0px; padding-bottom: var(--ftr); }
+  html.shp-ft:is(:not(.shpn-hasrail), .shp-duo-in) .cards { min-height: 200px; } }
+@media (orientation: landscape) and (max-height: 430px) { html.shp-ft:is(:not(.shpn-hasrail), .shp-duo-in) .card .ln { height: 2.6em; -webkit-line-clamp: 2; } }
 /* ---- the story circles on narrow screens: in the header beside the side bar (opened Duo upright); on upright phones a row under the header
    when the banner has the room (html.shp-nrow, fLay), gone once the page scrolls ---- */
 @media (max-width: 700px) and (min-height: 600px) {
   html.shpn-hasrail .brand .news { display: flex; } html.shpn-hasrail .brand .srp { margin-left: 0; } html.shpn-hasrail .brand .news:not(:has(.sc)) { flex: 1; }
-  html.shp-nrow:not(.shpn-hasrail) .hero .brand .news { display: flex; position: absolute; left: 0; right: 0; top: calc(100% - 4px); margin: 0; padding: 3px 16px; scroll-padding: 0 16px; gap: 12px; transition: opacity .2s; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 30px), transparent); }
-  html.shp-nrow:not(.shpn-hasrail) .hero .brand .news > :first-child { margin-left: 0; } html.shp-nrow:not(.shpn-hasrail) .hero .brand .sc { width: 50px; }
+  html.shp-nrow:is(:not(.shpn-hasrail), .shp-duo-in) .hero .brand .news { display: flex; position: absolute; left: 0; right: 0; top: calc(100% - 4px); margin: 0; padding: 3px 16px; scroll-padding: 0 16px; gap: 12px; transition: opacity .2s; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 30px), transparent); }
+  html.shp-nrow:is(:not(.shpn-hasrail), .shp-duo-in) .hero .brand .news > :first-child { margin-left: 0; } html.shp-nrow:is(:not(.shpn-hasrail), .shp-duo-in) .hero .brand .sc { width: 50px; }
   html.shp-nrow.shpn-scrolled .hero .brand .news { opacity: 0; pointer-events: none; }
 }
 /* ---- touch sizes: 44 px to tap, 11 px the smallest text, 4.5 : 1 for quiet words. Small and Medium screens only (under 1000 wide, or a short phone) ---- */
@@ -2413,7 +2429,7 @@ html.shp-mix body.wedit .in > .card[data-sz="s"] .bd { padding-right: 34px; } ht
 html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: #06120e; filter: none; }
 .card[data-sz="m"], .card[data-sz="a"] { --ja: .55deg; } .card[data-sz="l"] { --ja: .38deg; }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=f8a69f74">
+<link rel="stylesheet" href="nav/shpnav.css?v=bb8f5e38">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=45">
 </head>
 <body>
@@ -2569,7 +2585,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
 </main>
 <nav class="hfoot" aria-label="Main places"></nav>
 <script>
-/* phones and the closed Duo: the footer pill: Dashboard, the four apps (always there, Ethan 2026-12-29) and More. More is the header's menu (Contacts is in it). Anything
+/* phones and the closed Duo: the footer pill (Dashboard, the four apps, always there, More). More = the tools of the whole app (SHPNav.tools). Anything
    switched off for this person (shp_gate.apps, the check every menu uses) is not there. html.shp-ft = the pill shows and the page leaves it room */
 (function () {
   var H = document.documentElement, n = document.querySelector('.hfoot'); if (!n || /[?&](embed=|peek\b)/.test(location.search)) return;
@@ -2579,12 +2595,11 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     recruit: '<circle cx="8.8" cy="7.6" r="4.1"/><path d="M1.6 19.4c0-3.6 3.2-6 7.2-6s7.2 2.4 7.2 6c0 .7-.5 1.1-1.1 1.1H2.7c-.6 0-1.1-.4-1.1-1.1z"/><circle cx="17.4" cy="9" r="3.1"/><path d="M17.9 20.5h3.5c.6 0 1-.4 1-1 0-3.1-2.2-5.2-5.1-5.4-.6 0-1 0-1.5.1 1.5 1.200 2.400 2.900 2.400 5.200 0 .4-.1.800-.3 1.100z"/>',
     pulse: '<path transform="translate(2.6 2) scale(.107)" d="M9 0H101Q107 0 111 4L166 59Q170 63 170 69V76Q170 90 156 90H90L4 4Q0 0 9 0ZM90 95V172Q90 187 75 187H15Q0 187 0 172V110Q0 95 15 95Z"/>',
     book: '<path fill-rule="evenodd" d="M6.300 4.600h11.400c2.200 0 3.900 1.700 3.900 3.900v7c0 2.200-1.700 3.900-3.900 3.900H6.300c-2.200 0-3.900-1.700-3.900-3.900v-7c0-2.200 1.700-3.900 3.900-3.900zM10 8.700v6.600l5.400-3.300z"/>',
-    calls: '<path d="M6.900 2.800 8.700 3c.6.100 1 .5 1.200 1.100l.9 3.300c.2.600 0 1.200-.5 1.600L8.500 10.300a13 13 0 0 0 5.200 5.200l1.300-1.800c.4-.5 1-.700 1.600-.5l3.300.9c.6.200 1 .6 1.100 1.200l.2 1.800c.2 2-1.300 3.900-3.300 3.900C9.700 21 3 14.300 3 6.100c0-2 1.900-3.500 3.900-3.300z"/>',
     more: '<circle cx="5" cy="12" r="2.300"/><circle cx="12" cy="12" r="2.300"/><circle cx="19" cy="12" r="2.300"/>' };
   var L = [['home', 'Dashboard'], ['pitch', 'Pitch'], ['recruit', 'Recruit'], ['pulse', 'Pulse'], ['book', 'Conveyour'], ['more', 'More']], key = '';
   function sync() {
     var g = null; try { g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {}
-    var on = !!(g && g.u && !g.off) && !document.querySelector('.pz-in') && Math.min(innerWidth, innerHeight) < 600, a = g && g.apps || {};
+    var on = !!(g && g.u && !g.off) && !document.querySelector('.pz-in') && (Math.min(innerWidth, innerHeight) < 600 || H.classList.contains('shp-duo')), a = g && g.apps || {};
     H.classList.toggle('shp-ft', on); if (!on) return;
     var l = L.filter(function (x) { return x[0] === 'more' || x[0] === 'home' || a[x[0]] !== false; }), k = l.map(function (x) { return x[0]; }).join();
     if (k === key) return; key = k;
@@ -2594,8 +2609,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
   n.addEventListener('click', function (e) {
     var b = e.target.closest('[data-f]'); if (!b) return; var f = b.dataset.f;
     if (f === 'home') { var ap = document.querySelector('.app'), rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; ap.scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' }); }
-    else if (f === 'more') { if (window.SHPNav) SHPNav.open(); }
-    else if (f === 'calls') { if (window.shpcPage) shpcPage.open('calls'); }
+    else if (f === 'more') { if (window.SHPNav) SHPNav.tools(b); }
     else { var c = document.querySelector('main .card[data-k="' + f + '"]'); if (c) c.click(); }
   });
   /* it shrinks a little while the page scrolls, like Fast Recruit's */
@@ -3063,7 +3077,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     FE = POSTS.map(function (_, i) { return i; }).slice(0, 5); fcur = 0; POSTS0 = POSTS;
     fsl.innerHTML = FE.map(function (k, j) {
       var p = POSTS[k], u = p.db ? p.img : big(p), f = p.f || [.5, .5];
-      if (p.tx) { var x = p.tx; return '<button type="button" class="fs tx" data-j="' + j + '" aria-label="' + esc(p.t + ': ' + [x.e].concat(x.m, x.d, x.p, x.s).join(', ')) + '"><img src="connect/ann/b/' + p.id + '.webp" alt="" draggable="false" decoding="async"><span class="fw"><span><em>' + esc(x.e) + '</em>' +
+      if (p.tx) { var x = p.tx; return '<button type="button" class="fs tx" data-j="' + j + '" aria-label="' + esc(p.t + ': ' + [x.e].concat(x.m, x.d, x.p, x.s).join(', ')) + '"><img class="fbg" src="connect/ann/b/' + p.id + '.webp" alt="" draggable="false" decoding="async"><img src="connect/ann/b/' + p.id + '.webp" alt="" draggable="false" decoding="async"><span class="fw"><span><em>' + esc(x.e) + '</em>' +
         x.m.map(function (l) { return '<b>' + esc(l) + '</b>'; }).join('') + '</span><span class="fw2"><u>' + esc(x.d) + '</u><s>' + esc(x.p) + '</s><small>' + esc(x.s) + '</small></span></span></button>'; }
       return '<button type="button" class="fs" data-j="' + j + '" aria-label="' + esc(p.t) + '">' + (u
         ? '<i class="fb" style="background-image:url(' + esc(p.db ? u : small(p)) + ')"></i><img src="' + esc(u) + '" alt="" draggable="false" decoding="async" style="object-position:' + Math.round(f[0] * 100) + '% ' + Math.round(f[1] * 100) + '%">'
@@ -3120,10 +3134,10 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     /* the pictures fill the banner's width on every size (Ethan 2026-12-29), portrait flyers from near their top. Off the reference size (1000 to
        1439 wide, no mouse) the focus point is held in the middle of the open part, between the header and the tiles, so less of it hides under the logo */
     var W = innerWidth, DE = document.documentElement, ref = W >= 1000 && W < 1440 && innerHeight >= 600 && !DE.classList.contains('shpn-desk'), up = W < 1000 && W < innerHeight, sp0 = $('.spacer', heroEl);
-    var row = up && !!sp0 && W <= 700 && !DE.classList.contains('shpn-hasrail') && !!$('.brand .news .sc', heroEl) && innerHeight - bb - sp0.offsetWidth * 9 / 16 - 26 - 30 - 84 >= 300; DE.classList.toggle('shp-nrow', row);   /* (the circles' row under the header, when the tiles keep their size) */
+    var row = up && !!sp0 && W <= 700 && (!DE.classList.contains('shpn-hasrail') || DE.classList.contains('shp-duo-in')) && !!$('.brand .news .sc', heroEl) && innerHeight - bb - sp0.offsetWidth * 9 / 16 - 26 - 30 - 84 >= 300; DE.classList.toggle('shp-nrow', row);   /* (the circles' row under the header, when the tiles keep their size) */
     if (up && c) { ft = c.getBoundingClientRect().top - hr.top; feat.style.setProperty('--ft', Math.round(ft) + 'px'); }
     var bw = feat.offsetWidth, bh = feat.offsetHeight;
-    $$('.fs.tx', fsl).forEach(function (b) { var x = POSTS[FE[+b.dataset.j]].tx, im = $('img', b), w = $('.fw', b), top = bb + (row ? 58 : 0) + 6, rm = Math.max(40, ft - (bw < 700 ? 44 : 58) - top);
+    $$('.fs.tx', fsl).forEach(function (b) { var x = POSTS[FE[+b.dataset.j]].tx, im = $('img:not(.fbg)', b), w = $('.fw', b), top = bb + (row ? 58 : 0) + 6, rm = Math.max(40, ft - (bw < 700 ? 44 : 58) - top);
       /* the photo covers the right side and melts into the dark left, its subject in the open part; the words stand at the left, one block (or two side by side when it is low), as big as fits */
       var iw = Math.max(bh * 1.06 * x.w / x.h, bw * (bw > 1000 ? .62 : .9)), ih = iw * x.h / x.w, cx = bw * (bw < 700 ? .8 : .74), l = Math.max(bw - iw, cx - x.x * iw), t = Math.min(0, Math.max(bh - ih, (top + ft - 20) / 2 - x.y * ih));
       im.style.cssText = 'left:' + Math.round(l) + 'px;top:' + Math.round(t) + 'px;width:' + Math.ceil(iw) + 'px;height:' + Math.ceil(ih) + 'px';
@@ -4019,7 +4033,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
 <script src="connect/resources.js?v=8" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=f8a69f74" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=bb8f5e38" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

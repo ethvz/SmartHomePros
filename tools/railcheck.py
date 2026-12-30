@@ -205,8 +205,9 @@ def main():
                 c.add_init_script(INIT)
                 p.goto(B + 'index.html?pick&art'); p.wait_for_timeout(3000)
                 ref = json.loads(json.dumps(p.evaluate('() => window.__rcSig()')))
-                if ref.get('bars') != (1 if mode == 'on' else 0):
-                    fails.append('%dx%d bar %s: the Dashboard has no bar to compare with' % (w, h, mode)); c.close(); continue
+                want = 1 if mode == 'on' and (w, h) not in DUO else 0   # (the open Duo has no resting bar since 2026-12-30, whatever the saved setting says: it comes out with the menu)
+                if ref.get('bars') != want:
+                    fails.append('%dx%d bar %s: the Dashboard shows %s bars, not %d' % (w, h, mode, ref.get('bars'), want)); c.close(); continue
                 frames.clear()
                 bad = []
                 for tgt in ROUTE:

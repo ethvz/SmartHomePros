@@ -1358,24 +1358,95 @@ def duo_up(page, url, rail='off'):
 
 
 @guard('duo-up')
-def duo_upright_side_bar_button_below_the_status_bar(page):
-    """2026-12-11: on the opened iPhone Duo held upright, the side bar would not open from Fast Pitch. Fast Pitch alone moved the show /
-    Back row up into the status bar (--shpn-rt 14px), where iOS keeps taps for itself. In every app, with the bar shown or hidden,
-    the show / hide button and Back must sit below the status bar, in the same spot, and a tap on the button must open / close the bar."""
+def duo_upright_menu_button_opens_the_menu_and_side_bar(page):
+    """2026-12-30 (Ethan): the open Duo held upright has no resting side bar, whatever was saved. The menu button stands top left level with
+    iOS's clock, no header button is under the clock (x 490 to 586, y 19 to 68), and a tap opens the app's own menu with the side bar beside it;
+    a second tap closes both. (2026-12-11 the row had to stay under the 62pt status bar, where iOS may keep taps: DUOHT / DUOHR in nav/shpnav.js.)"""
     for url in ('pitch/index.html?art', 'index.html?pick&art', 'recruit/index.html?art'):
+        n = url.split('?')[0]
         for rail in ('off', 'on'):
-            duo_up(page, url, rail)
-            msg = page.evaluate("""() => { const vis = e => e && getComputedStyle(e).display !== 'none' && +getComputedStyle(e).opacity > .05 && e.getBoundingClientRect().width > 0;
-              const tg = document.querySelector('body > .shpn-rtg:not(.shpn-rbk)'), bk = document.querySelector('body > .shpn-rtg.shpn-rbk');
-              if (!vis(tg)) return 'no show / hide button';
-              for (const [e, n] of [[tg, 'the show / hide button'], [bk, 'Back']]) if (vis(e) && e.getBoundingClientRect().top < 69) return n + ' sits in the status bar (top ' + Math.round(e.getBoundingClientRect().top) + ')';
-              return null; }""")
-            if msg: return msg + ' in ' + url.split('?')[0] + ' (bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+            duo_up(page, url, rail); page.evaluate("() => { document.querySelectorAll('style').forEach(e => { if (/--shpn-rt:70px/.test(e.textContent)) e.remove(); }); dispatchEvent(new Event('resize')); }"); page.wait_for_timeout(1800)
+            if page.evaluate("() => document.documentElement.classList.contains('shpn-railon')"): return n + ': the side bar rests open (saved ' + rail + ')'
             b = page.locator('body > .shpn-rtg:not(.shpn-rbk)').bounding_box()
-            page.touchscreen.tap(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); page.wait_for_timeout(1200)
-            on = page.evaluate("() => document.documentElement.classList.contains('shpn-railon')")
-            if on != (rail == 'off'): return 'a tap on the show / hide button did not ' + ('open' if rail == 'off' else 'close') + ' the bar in ' + url.split('?')[0]
+            if not b or b['x'] > 40 or b['y'] > 40: return n + ': the menu button is not top left: ' + str(b)
+            m = page.evaluate("""() => { const hit = new Set(); for (let x = 491; x < 586; x += 5) for (let y = 19; y < 68; y += 6) { let e = document.elementFromPoint(x, y); e = e && e.closest('button, a, [role=button], .fstar'); if (!e) continue;
+              const r = e.getBoundingClientRect(); if (r.width > 280 || r.height > 220) continue; hit.add((e.getAttribute('aria-label') || e.textContent || e.id).trim().slice(0, 30)); } return [...hit].join(', '); }""")
+            if m: return n + ': under the clock: ' + m
+            on = "() => document.documentElement.classList.contains('shpn-railon') && [...document.querySelectorAll('.shpn-dw, #drawer, .dw')].some(e => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && r.width > 100 && r.height > 300; })"
+            page.touchscreen.tap(b['x'] + 22, b['y'] + 22); page.wait_for_timeout(1300)
+            if not page.evaluate(on): return n + ': the menu button did not open the menu with the side bar'
+            b = page.locator('body > .shpn-rtg:not(.shpn-rbk)').bounding_box(); page.touchscreen.tap(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); page.wait_for_timeout(1300)
+            if page.evaluate("() => document.documentElement.classList.contains('shpn-railon')"): return n + ': the side bar stayed after the menu closed'
     return None
+
+
+DUOPILL = """() => { const e = [...document.querySelectorAll('.hfoot, #duoStrip, #pfoot.on')].find(x => { const c = getComputedStyle(x); return c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > .5 && x.getBoundingClientRect().height; }); if (!e) return null;
+  const r = e.getBoundingClientRect(), b = [...e.querySelectorAll('button')].filter(x => x.offsetHeight).map(x => x.getBoundingClientRect()); return { c: (r.left + r.right) / 2, l: r.left, t: r.top, b: r.bottom, w: r.width, h: r.height, min: Math.min(...b.map(q => Math.min(q.width, q.height))), n: b.length }; }"""
+
+
+@guard('duo-out duo')
+def duo_strip_pills_share_the_clock_column(page):
+    """2026-12-30 (Ethan): on the closed Duo and the open one held sideways every pill (Dashboard, Fast Pitch home and pages, Fast Recruit home and
+    pages) stands in the right strip under iOS's clock and battery, all on iOS's own center line (48 from the right), whole on screen,
+    with 44 px buttons; and pictures run on behind it to the screen's edge, with no black strip."""
+    import cv2, numpy as np
+    W, H = page.viewport_size['width'], page.viewport_size['height']; top = 206 if W < 500 else 178
+    for url in ('index.html?pick&art', 'pitch/index.html?art', 'pitch/index.html?art#go=ocp', 'pitch/index.html?art#go=monitoring', 'recruit/index.html?art', 'recruit/index.html?art#averages'):
+        duo_out(page, url); r = page.evaluate(DUOPILL)
+        home = url == 'recruit/index.html?art'   # (its home page has its own menu, no pill)
+        if home: r = dict(h=400, w=64, c=W - 48, t=top, b=H, min=44)
+        if not r: return url + ': no pill'
+        if r['h'] < r['w'] * 2: return url + ': the pill does not stand up: ' + str(r)
+        if abs(r['c'] - (W - 48)) > 1.5: return f"{url}: the pill's middle is at {r['c']:.0f}, iOS's clock at {W - 48}"
+        if r['t'] < top or r['b'] > H: return f"{url}: the pill runs {r['t']:.0f} to {r['b']:.0f} of {H}, under the battery or off the screen"
+        if r['min'] < 44: return f"{url}: a button in the pill is only {r['min']:.0f}"
+        if url in ('index.html?pick&art', 'pitch/index.html?art#go=monitoring', 'recruit/index.html?art'):
+            im = cv2.imdecode(np.frombuffer(page.screenshot(), np.uint8), 1); k = im[20:170, -8:].reshape(-1, 3).max(1)
+            if (k > 14).mean() < .25: return url + ': the strip beside the picture is black'
+
+
+@guard('duo-out duo')
+def duo_pitch_categories_swipe_up_and_down(page):
+    """2026-12-30 (Ethan): on the Duo's strip Fast Pitch's home menu is upright, so a swipe up or down changes the category (not sideways), the lit
+    button follows, a tap picks one, and no button moves."""
+    duo_out(page, 'pitch/index.html?art')
+    C = "() => [hcat, (document.querySelector('#duoStrip .on') || {}).textContent]"; B = "() => [...document.querySelectorAll('#duoStrip button')].map(b => { const r = b.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })"
+    def drag(x0, y0, x1, y1):
+        page.mouse.move(x0, y0); page.mouse.down()
+        for i in range(1, 9): page.mouse.move(x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * i / 8); page.wait_for_timeout(16)
+        page.mouse.up(); page.wait_for_timeout(1000)
+    a, b0 = page.evaluate(C), page.evaluate(B); drag(200, 560, 200, 130); b = page.evaluate(C)
+    if a[0] == b[0] or a[1] == b[1]: return f'a swipe up did not change the category: {a} to {b}'
+    if page.evaluate(B) != b0: return 'the buttons moved'
+    drag(200, 130, 200, 560)
+    if page.evaluate(C) != a: return f'a swipe down did not go back: {page.evaluate(C)}'
+    drag(300, 300, 60, 300)
+    if page.evaluate(C) != a: return 'a sideways swipe changed the category'
+    page.locator('#duoStrip button').nth(1).click(); page.wait_for_timeout(1000)
+    if page.evaluate(C) != b: return 'a tap did not pick the category'
+    if page.evaluate(B) != b0: return 'the buttons moved on a tap'
+
+
+@guard('iphone ipad duo-out duo-up')
+def specs_stay_dark_in_light_mode(page):
+    """2026-12-30 (Ethan): "With specs page, let's just keep it dark mode only": in Light, Specs is dark, and so are the menus and the side bar while it is
+    on screen; leaving it either way turns everything light again."""
+    page.add_init_script("try{localStorage.setItem('shpc_theme','light')}catch(e){}")
+    for go in ('ocp', 'lock', 'hub'):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(5000)
+        K = "() => { const h = document.documentElement.classList; return [h.contains('lt'), h.contains('shpn-day')]; }"
+        page.wait_for_selector('.page.on [data-t=specs], #hbScroll > [data-t=feat]', state='attached', timeout=20000); k0 = page.evaluate(K)   # (only some pages have a light look so far; the menus are light on all)
+        if not k0[1] or (go == 'ocp' and not k0[0]): return f'{go}: not light to start with: {k0}'
+        TO = """d => { const s = document.querySelector('.page.on [data-t=specs]:not(.fb)') || document.querySelector('#hbScroll > [data-t=feat]'); if (!s) return false; let p = s.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 40 && /auto|scroll|hidden/.test(getComputedStyle(p).overflowY))) p = p.parentElement;
+          if (!p) return 'x ' + s.parentElement.id + ' ' + s.parentElement.scrollHeight + ' ' + getComputedStyle(s.parentElement).overflowY; const k = s.getBoundingClientRect().height / s.offsetHeight || 1; p.style.scrollBehavior = 'auto'; p.scrollTop += (s.getBoundingClientRect().top - p.getBoundingClientRect().top) / k + d * p.clientHeight; return true; }"""
+        for back in (-1, 1):
+            r = page.evaluate(TO, 0)
+            if r is not True: return f'{go}: no Specs section to scroll to ({r}, {back})'
+            page.wait_for_timeout(1500)
+            if page.evaluate(K) != [False, False]: return f'{go}: Specs is not dark in Light ({page.evaluate(K)})'
+            page.evaluate(TO, back); page.wait_for_timeout(1500)
+            at = page.evaluate("() => { const s = document.querySelector('.page.on [data-t=specs]:not(.fb)') || document.querySelector('#hbScroll > [data-t=feat]'), r = s.getBoundingClientRect(); return r.top < innerHeight * .4 && r.bottom > innerHeight * .6; }")
+            if not at and page.evaluate(K) != k0: return f'{go}: still dark after leaving Specs ({"up" if back < 0 else "down"})'
 
 
 @guard('duo-up')
@@ -2285,7 +2356,9 @@ def specs_3d_view_turns_and_shuts_down(page):
             if abs(s['y'] - y0) < 8: return f'{go}: dragging does not turn the product'
             if s['t'] != 1: return f'{go}: dragging the product flips the tab'
             if not page.evaluate("() => { const b = document.querySelector('.sp3-r.on'); if (b) b.click(); return !!b; }"): return f'{go}: no Reset view after turning the product by hand'
-            page.wait_for_timeout(1200)
+            for _ in range(12):   # (it eases back; slow drawing takes longer to settle)
+                page.wait_for_timeout(500)
+                if abs(page.evaluate("() => SP3.state().y") - y0) <= .5: break
             if abs(page.evaluate("() => SP3.state().y") - y0) > .5: return f'{go}: Reset view does not bring the product back'
         page.evaluate("() => { document.querySelector('.page.on .lpage').scrollTop = 0; }"); page.wait_for_timeout(1800)
         if page.evaluate("() => !!(SP3.live() || SP3.turn() || document.querySelector('.sp3,.sp3c,.sp3-t,.sp3h'))") or 'spec3d' in page.evaluate(FR): return f'{go}: the product\'s 3D stays open after Specs closes'
@@ -4253,17 +4326,15 @@ def duo_out(page, url):
 
 
 @guard('duo-out')
-def duo_closed_buttons_clear_of_the_clock_and_footer_bar_full_width(page):
+def duo_closed_buttons_clear_of_the_clock(page):
     """2026-12-23 (Ethan's screenshot): on the closed Duo the clock and battery column covered Fast Recruit's GUIDE and star (and the
-    Dashboard's photo), and Fast Recruit's page bar stopped 84pt short of the right edge."""
+    Dashboard's photo). (Its page bar stands in the strip since 2026-12-30: duo_strip_pills_share_the_clock_column.)"""
     for url in ('index.html?pick&art', 'recruit/index.html?art', 'recruit/index.html?art#averages', 'recruit/index.html?art#awards', 'pitch/index.html?art', 'pitch/index.html?art#go=ocp'):
         duo_out(page, url)
         m = page.evaluate("""() => { const hit = new Set();
           for (let x = 384; x <= 446; x += 4) for (let y = 16; y <= 168; y += 4) { let e = document.elementFromPoint(x, y); e = e && e.closest('button, a, [role=button], .fstar'); if (!e) continue;
             const r = e.getBoundingClientRect(); if (r.width > 280 || r.height > 220) continue; hit.add((e.getAttribute('aria-label') || e.textContent || e.id).trim().slice(0, 30)); }
-          if (hit.size) return 'under the clock column: ' + [...hit].join(', ');
-          const f = document.querySelector('#pfoot.on'); if (!f) return null; const r = f.getBoundingClientRect();
-          return Math.abs(r.left - (innerWidth - r.right)) > 1 ? 'the page bar is not full width: ' + Math.round(r.left) + 'px left, ' + Math.round(innerWidth - r.right) + 'px right' : null; }""")
+          return hit.size ? 'under the clock column: ' + [...hit].join(', ') : null; }""")
         if m: return url + ': ' + m
 
 
@@ -5598,7 +5669,7 @@ def _dash(page, q='', wait=3600):
 @guard('iphone iphone-landscape duo-out')
 def dashboard_footer_pill_on_phones(page):
     """2026-12-29 (screen rules): phones have a footer pill on the Dashboard: Dashboard, the four apps (locked in, Ethan 2026-12-29:
-    "I still want the 4 apps to be locked in on the master navbar and the pill at the bottom") and More. Buttons of 44 px, no name cut, none moves when one is chosen, More opens the menu, the Door counter tile stays clear of it, the end of the page scrolls above
+    "I still want the 4 apps to be locked in on the master navbar and the pill at the bottom") and More. Buttons of 44 px, no name cut, none moves when one is chosen, More opens the tools, the Door counter tile stays clear of it, the end of the page scrolls above
     it, and an app switched off for the person is not there."""
     _dash(page)
     B = "() => [...document.querySelectorAll('.hfoot button')].filter(b => b.offsetWidth).map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), b.textContent.trim()]; })"
@@ -5611,13 +5682,13 @@ def dashboard_footer_pill_on_phones(page):
     if dim[1] < 250: return 'the pill is not white in the Light look'
     if dim[0] > 125: return 'in the Light look the white pill has pale words'
     bad = page.evaluate("""async () => { const a = document.querySelector('.app'), f = document.querySelector('.hfoot'); a.scrollTop = 1e6; await new Promise(r => setTimeout(r, 900));
-      const t = f.getBoundingClientRect().top, e = Math.max(...[...document.querySelectorAll('.more .wg')].filter(x => x.offsetHeight).map(x => x.getBoundingClientRect().bottom)); a.scrollTop = 0;
+      const q = f.getBoundingClientRect(), t = q.height > q.width ? innerHeight : q.top, e = Math.max(...[...document.querySelectorAll('.more .wg')].filter(x => x.offsetHeight).map(x => x.getBoundingClientRect().bottom)); a.scrollTop = 0;
       return e > t ? 'the last widget ends at ' + Math.round(e) + ', under the pill at ' + Math.round(t) : null; }""")
     if bad: return bad
     page.wait_for_timeout(500); page.evaluate("() => [...document.querySelectorAll('.hfoot button')].find(b => /Dashboard/.test(b.textContent)).click()"); page.wait_for_timeout(900)
     if page.evaluate(B) != b: return 'choosing Dashboard moved the buttons'
     _dash(page); page.evaluate("() => [...document.querySelectorAll('.hfoot button')].pop().click()"); page.wait_for_timeout(1200)
-    if not page.evaluate("() => { const r = document.elementFromPoint(innerWidth / 3, innerHeight / 2); return !!(r && r.closest('.shpn-drawer, .shpn-dw, .drawer, .shpn-menu, [class*=shpn-d]')); }"): return 'More did not open the menu'
+    if not page.evaluate("() => { const m = document.querySelector('.shpn-ftm.on'), r = m && m.getBoundingClientRect(); return !!r && r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && /Calendar[^]*Contacts/.test(m.textContent); }"): return 'More did not open the tools'
     page.add_init_script("try{const g=JSON.parse(localStorage.getItem('shp_gate')||'{}');g.apps=Object.assign({},g.apps,{recruit:false});localStorage.setItem('shp_gate',JSON.stringify(g))}catch(e){}")
     page.goto('about:blank'); page.goto(sweep.BASE + 'index.html?pick', timeout=60000); page.wait_for_timeout(3600)
     page.evaluate("() => { const g = JSON.parse(localStorage.getItem('shp_gate') || '{}'); g.apps = Object.assign({}, g.apps, { recruit: false }); localStorage.setItem('shp_gate', JSON.stringify(g)); if (window.shpcFoot) shpcFoot(); }")

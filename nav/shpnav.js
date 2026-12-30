@@ -130,6 +130,8 @@
   var duoSeen = {};
   if (DUOSA) try { duoSeen = JSON.parse(localStorage.getItem('shp_duoh') || '{}') || {}; localStorage.removeItem('shp_duolog'); } catch (e) { duoSeen = {}; }
   function duoH() { return DUOSA ? Math.max(innerHeight, duoSeen[innerWidth] || 0) : innerHeight; }
+  var DUONAMES = true;   /* the Duo's upright section menus (Fast Pitch, Fast Recruit): true = icon and small name, false = icons only, like its Dashboard menu (html.shp-noname) */
+  var DUOHT = 21, DUOHR = 122; window.SHP_DUOHT = DUOHT;
   function duoIn() { return IPH && Math.min(innerWidth, duoH()) >= 600; }
   /* Duo, Home Screen app: when you leave, iOS resizes the hidden page to its other shapes (closed, upright) for the app
      switcher, and coming back passes through one more before the real size returns. Pages re-fit on every one of those, so
@@ -195,9 +197,16 @@
   if (navigator.standalone) H.classList.add('shp-sa');
   if (DUO) {
     H.classList.add('shp-duo');
+    /* Ethan 2026-12-30: no side bar on the Duo (it comes out with the menu, like the iPhone's). html.shp-strip = closed upright, or open and held
+       sideways: iOS keeps a column down the right edge for its clock, battery and camera, and the pills stand in it, under the clock.
+       html.shp-duo-up = open and upright: a pill along the bottom, and the header's row level with the clock.
+       DUOHT / DUOHR: how far down that row's buttons start, and how far from the right edge they end (iOS's clock pill: x 490-586, y 19-68 of 604).
+       iOS may keep taps in the top 62pt for itself: 70 and 16 put the row back under the clock, in every app. */
     var duoTag = function () {
-      var i = duoIn(); H.classList.toggle('shp-duo-in', i); H.classList.toggle('shp-duo-out', !i);
+      var i = duoIn(), up = duoH() > innerWidth; H.classList.toggle('shp-duo-in', i); H.classList.toggle('shp-duo-out', !i);
+      H.classList.toggle('shp-strip', i ? !up : up); H.classList.toggle('shp-duo-up', i && up);
     };
+    H.classList.toggle('shp-noname', !DUONAMES); H.style.setProperty('--duo-ht', DUOHT + 'px'); H.style.setProperty('--duo-hr', DUOHR + 'px');
     duoTag(); addEventListener('resize', duoTag); addEventListener('orientationchange', function () { setTimeout(duoTag, 250); });
     if (!document.body) document.addEventListener('DOMContentLoaded', duoTag);
   }
@@ -985,7 +994,7 @@
   }
   /* clip-path start: the card opens out of the hamburger */
   function fromBurger(card) {
-    var bb = H.classList.contains('shpn-hasrail') ? document.querySelector('body > .shpn-rmn')
+    var bb = H.classList.contains('shpn-hasrail') ? document.querySelector(DUO ? 'body > .shpn-rtm' : 'body > .shpn-rmn')
       : APP === 'home' ? document.querySelector('.brand .hbm') : corner && corner.querySelector('.shpn-burger'); if (!bb) return;
     var b = bb.getBoundingClientRect(), r = card.getBoundingClientRect();
     if (!r.width) return;
@@ -1362,7 +1371,7 @@
       e.onerror = function () { deskBad = true; railKick(); }; document.head.appendChild(e); }   /* (its file missing: the icon bar, as before) */
     try { if (window.SHPDesk) SHPDesk.sync(on); } catch (e) {}
   }
-  function railOpen() { if (railTmp || deskOn()) return true; try { return localStorage.getItem('shpc_rail') !== 'off'; } catch (e) { return true; } }
+  function railOpen() { if (railTmp || deskOn()) return true; if (duoIn()) return false; try { return localStorage.getItem('shpc_rail') !== 'off'; } catch (e) { return true; } }
   function railMe() {
     if (!rail) return;
     var m = null; try { m = JSON.parse(localStorage.getItem('shpc_me') || 'null'); } catch (e) {}
@@ -1788,6 +1797,22 @@
       e.preventDefault(); moreClose(); railGo(k, null);
     });
   }
+  /* More in the footer pill (Ethan 2026-12-30): the tools of the whole app, whichever menu the app itself has. Beside the pill when it
+     stands down the right edge (the Duo), above it when it lies along the bottom */
+  function toolsOpen(b) {
+    if (more) return moreClose();
+    var L = MTOOLS.map(function (t) { return { k: t.k, rk: t.rk, n: t.n, go: shpGo(t.k) }; }).concat([
+      { k: 'res', n: 'Resources', go: shpGo('res') }, { k: 'vid', n: 'Video library', go: shpGo('videos') },
+      { k: 'soc', n: 'Shareable content', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } }]).filter(function (t) { return !toolOff(t.rk || t.k); });
+    more = document.createElement('div'); more.className = 'shpn-rmp shpn-ftm'; more.setAttribute('role', 'menu'); more.setAttribute('aria-label', 'Tools');
+    more.innerHTML = '<div class="shpn-mlb">Tools</div>' + L.map(function (t, i) { return '<button type="button" role="menuitem" class="shpn-mi" data-i="' + i + '"><span class="shpn-ri">' + SEC_IC[t.k] + '</span><span>' + t.n + '</span></button>'; }).join('');
+    document.body.appendChild(more); [].forEach.call(more.querySelectorAll('button'), press);
+    var r = b.getBoundingClientRect(), n = b.closest('nav').getBoundingClientRect(), h = more.offsetHeight, side = n.height > n.width;
+    more.style.left = 'auto'; more.style.right = (side ? innerWidth - n.left + 10 : Math.max(12, innerWidth - n.right)) + 'px';
+    more.style.top = Math.max(12, side ? Math.min(innerHeight - h - 12, r.bottom - h) : n.top - h - 10) + 'px';
+    var m = more; requestAnimationFrame(function () { requestAnimationFrame(function () { m.classList.add('on'); }); });
+    m.addEventListener('click', function (e) { var t = e.target.closest('[data-i]'); if (!t) return; e.stopPropagation(); moreClose(); L[+t.dataset.i].go(); });
+  }
   /* open a page from the bar or from More */
   /* the Door counter: a card over whatever is open (in the apps through the Dashboard's see-through frame); tap it again, or
      anywhere outside the card, to close it */
@@ -2212,7 +2237,7 @@
   var SHPKEYS = { p: 'pitch', d: 'home', r: 'recruit', b: 'bar' };
   window.__shpKeyGo = function (k) {
     if (k === 'bar' && H.classList.contains('shpn-desk')) { deskToggle(); return; }
-    if (k === 'bar') { if (rail && railTg && railWanted() && !H.classList.contains('shpn-redit')) { close(); railToggle(); } return; }
+    if (k === 'bar') { if (!DUO && rail && railTg && railWanted() && !H.classList.contains('shpn-redit')) { close(); railToggle(); } return; }
     if (k === 'home') { if (NODASH) return; if (APP === 'home') { embClose(true); railHome(); return; } embClose(true); close(); noteHere(); leave(PICK); return; }
     if (rail) { railGo(k, rail.querySelector('[data-ra="' + k + '"]')); return; }
     var a = rInfo(k); if (!a) return; if (k === APP) { appHome(); return; }
@@ -2291,6 +2316,7 @@
     /* the hide/show button lives outside the bar so it stays put when the bar slides away */
     railTg = document.createElement('button'); railTg.type = 'button'; railTg.className = 'shpn-rtg';
     railTg.setAttribute('aria-expanded', String(railOpen())); railTg.setAttribute('aria-label', railOpen() ? 'Hide the side bar' : 'Show the side bar'); railTg.innerHTML = RI.side;
+    if (DUO) { railTg.classList.add('shpn-rtm'); railTg.innerHTML = MN; railTg.removeAttribute('aria-expanded'); railTg.setAttribute('aria-label', 'Menu'); }   /* (the Duo: the menu button stands there) */
     document.body.appendChild(railTg);
     /* with the bar hidden, back stays on the page right under the show button */
     var rbk = document.createElement('button'); rbk.type = 'button'; rbk.className = 'shpn-rtg shpn-rbk'; rbk.innerHTML = RI.back + '<span>Back</span>';
@@ -2302,7 +2328,7 @@
     var rmn = document.createElement('button'); rmn.type = 'button'; rmn.className = 'shpn-rmenu shpn-rmn'; rmn.setAttribute('aria-label', 'Menu'); rmn.innerHTML = MN;
     document.body.appendChild(rmn); press(rmn); rmn.addEventListener('click', function (e) { e.stopPropagation(); railMenu(); });
     [].forEach.call(rail.querySelectorAll('button, a'), press); press(railTg);
-    railTg.addEventListener('click', function (e) { e.stopPropagation(); close(); railToggle(); });
+    railTg.addEventListener('click', function (e) { e.stopPropagation(); if (DUO) { railMenu(); return; } close(); railToggle(); });
     rail.addEventListener('click', function (e) {
       var t = e.target.closest('button, a'); if (!t) return; e.stopPropagation();
       if (e.target.closest('.shpn-rdel')) { e.preventDefault(); railHide(t.dataset.ra, t); return; }
@@ -2516,7 +2542,7 @@
     /* a tap anywhere but an icon ends editing (and does nothing else); a tap outside More folds it away */
     var eat = 0;
     document.addEventListener('pointerdown', function (e) { var tg = e.target && e.target.closest ? e.target : null;
-      if (more && !(tg && (more.contains(tg) || tg.closest('.shpn-rmore')))) moreClose();
+      if (more && !(tg && (more.contains(tg) || tg.closest('.shpn-rmore, .hfoot [data-f="more"]')))) moreClose();
       if (!H.classList.contains('shpn-redit') || (tg && tg.closest('.shpn-rscr .shpn-ra'))) return;
       railEdit(false); eat = Date.now(); }, true);
     document.addEventListener('click', function (e) { if (Date.now() - eat < 600) { eat = 0; e.preventDefault(); e.stopPropagation(); } }, true);
@@ -3008,6 +3034,7 @@
       go: function (k) { dcMark(k); close(); if (k === 'home') { railDash(); return; } var a = rInfo(k); if (a && a.ext) { open(a.url, '_blank', 'noopener'); return; } railGo(k, null); },
       link: embGo, emb: embOpen, embClose: embClose, embKey: function () { return embOn() ? embK : ''; }, back: railBack, canBack: canBack, settings: railGear, menu: railMenu, menuOn: menuOn, close: close, toggle: deskToggle, min: deskMin,
       homeNow: homeNow, homePg: homePg, cur: curKey, feedback: feedback, fb: fbSync, social: social, press: press, live: function () { return !leaving; } }, doorsHold: doorsHold, doorsDock: doorsDock, doorsGrow: doorsGrow, doors: function () { doorsGo(); }, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); }, dlMsg: function (d) { if (dlMsg) dlMsg(d); },
+    tools: toolsOpen,
     open: function () { if (!menuOn()) railTmpOn(); if (APP === 'home') shpOpen(); else if (APP === 'recruit') frMenu(); else if (typeof window.openMenu === 'function') window.openMenu(); } };
   /* Feedback on any spot (nav/editmode.js, Dec 15 2026): managers and up, plus reps an owner switches Feedback on for (FEATS 'comments'),
      signed in to the real server (not the artifact, ?art or the Pulse backend: comments have nowhere to go there). cm: may comment; adm: an admin or
