@@ -892,15 +892,24 @@
     el.addEventListener('pointerup', off, { passive: true }); el.addEventListener('pointercancel', off, { passive: true }); el.addEventListener('pointerleave', off, { passive: true });
   }
   var leaving = false;
+  /* does the page at this address come up light? Only some pages of an app have a light look: each page notes what it showed (shpc_ltp), so the
+     fade to it has its colour. Never visited in light: the Dashboard and Fast Pitch's home are light, the rest dark */
+  function ltKey(app, hash) { return app + ':' + ((/^#(?:go=)?([\w-]+)/.exec(hash || '') || [])[1] || 'home'); }
+  function ltWant() { var v = 'dark'; try { v = localStorage.getItem('shpc_theme') || 'dark'; } catch (e) {} return v === 'light' || (v === 'auto' && !!(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches)); }
+  function ltMap() { try { return JSON.parse(localStorage.getItem('shpc_ltp') || '{}') || {}; } catch (e) { return {}; } }
+  function goLt(url) { if (!ltWant()) return false; var m = /(?:^|\/)(pitch|recruit)\/(?:index\.html)?(?:\?[^#]*)?(#.*)?$/.exec(url); if (!m) return !/^https?:/.test(url) || url.indexOf(location.origin) === 0;
+    var k = ltKey(m[1], m[2]), v = ltMap()[k]; return v === undefined ? k === 'pitch:home' : !!v; }
+  function ltNote() { if (EMBED || APP === 'home' || window.top !== window || !ltWant()) return; var h = ''; try { h = APP === 'pitch' ? (window.fpHere ? String(fpHere() || '') : '') : location.hash; } catch (e) {} if (h && h.charAt(0) !== '#') h = '#go=' + h.replace(/^go=/, '');
+    var k = ltKey(APP, h), v = H.classList.contains('lt') ? 1 : 0, m = ltMap(); if (m[k] !== v) { m[k] = v; try { localStorage.setItem('shpc_ltp', JSON.stringify(m)); } catch (e) {} } }
   /* cross-document view transitions (Safari 18.2+, the shpvt head snippet in every page): app switches blend from the old screen */
   var VTX = window.top === window && 'CSSViewTransitionRule' in window && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   function leave(url, el) {
-    if (leaving) return; try { noteHere(); } catch (e) {} leaving = true; H.classList.add('shpn-going');
+    if (leaving) return; try { noteHere(); ltNote(); } catch (e) {} leaving = true; H.classList.add('shpn-going');
     if (url.indexOf(PICK) === 0) try { sessionStorage.setItem('shp_arrive', 'leave:' + Date.now()); } catch (e) {}   /* the Dashboard's arrival (index.html head) */
     if (el) el.classList.add('busy');
     try { if (pill) pillCache(); } catch (e) {}   /* (now, not at pagehide: the next page's head can read before this one hides) */
     if (VTX) { if (Date.now() < dcKeepT) dcLeave(); location.href = url; return; }   /* the browser holds this screen until the next is drawn, then blends: no fade to black */
-    var f = document.createElement('div'); f.className = 'shpn-leave'; document.body.appendChild(f);
+    var f = document.createElement('div'); f.className = 'shpn-leave'; if (goLt(url)) f.classList.add('lt'); document.body.appendChild(f);
     requestAnimationFrame(function () { requestAnimationFrame(function () { f.classList.add('on'); }); });
     setTimeout(function () { location.href = url; }, 190);
   }
@@ -1462,9 +1471,14 @@
   var emb = null, embReady = false, embQ = null, embK = '';
   function embOn() { return !!(emb && emb.classList.contains('on')); }
   function embGy() { var g = (H.classList.contains('shpn-desk') && document.querySelector('.shpd-me')) || rail && rail.querySelector('.shpn-rme'); return g ? Math.round(g.getBoundingClientRect().bottom) : innerHeight - 20; }
+  /* the frame looks like the page under it (html.lt), also when that changes while the frame is kept or open. Its own color-scheme must be the
+     same as the page's inside: when they differ, the browser paints an opaque sheet behind the frame and the app is gone */
+  function embLt() { return H.classList.contains('lt'); }
+  function embLook() { if (!emb) return; emb.style.colorScheme = embLt() ? 'light only' : 'dark only'; if (embReady) emb.contentWindow.postMessage({ shp: 'embed-look', lt: embLt() }, location.origin); }
+  if (window.MutationObserver) (function () { var was = embLt(); new MutationObserver(function () { if (was !== embLt()) { was = embLt(); embLook(); } }).observe(H, { attributes: true, attributeFilter: ['class'] }); })();
   function embMake(k, gy, t) {
     emb = document.createElement('iframe'); emb.className = 'shpn-emb'; emb.setAttribute('title', 'Smart Home Pros'); emb.setAttribute('aria-hidden', 'true');
-    emb.src = ROOT + 'index.html?pick&embed=' + k + '&gy=' + gy + (t ? '&t=' + t : '') + (/[?&]art\b/.test(location.search) ? '&art' : '');
+    emb.src = ROOT + 'index.html?pick&embed=' + k + '&gy=' + gy + (t ? '&t=' + t : '') + (embLt() ? '&lt=1' : '') + (/[?&]art\b/.test(location.search) ? '&art' : ''); embLook();
     /* (it stays unseen until the Dashboard inside has loaded: until then iPadOS paints a loading frame solid white, and the first
        Door counter, Calendar or Contacts opened over an app blinked the whole screen white, Ethan, Dec 12 2026) */
     var f = emb; f.classList.add('shpn-embld'); f.addEventListener('load', function () { embShow(f); }); document.body.appendChild(f);
@@ -1474,7 +1488,7 @@
     if (toolOff(k)) return;   /* (a Tool turned off for this person) */
     if (embOn()) { var same = embK === k; embClose(); if (same ? k !== 'social' : !(k === 'social' || k === 'cal' || k === 'calls' || k === 'forum' || k === 'ann' || k === 'doors')) return; }
     embK = k;
-    var msg = { shp: 'embed-open', k: k, gy: embGy(), t: t };
+    var msg = { shp: 'embed-open', k: k, gy: embGy(), t: t, lt: embLt() };
     if (!emb) { embMake(k, msg.gy, t); embQ = null; }
     else if (embReady) emb.contentWindow.postMessage(msg, location.origin); else embQ = msg;
     emb.classList.add('on'); emb.removeAttribute('aria-hidden'); H.classList.add('shpn-embon'); H.setAttribute('data-shpn-emb', k); backSync();
@@ -1492,7 +1506,7 @@
   }
   addEventListener('message', function (e) {
     if (e.origin !== location.origin || !e.data || !emb || e.source !== emb.contentWindow) return;
-    if (e.data.shp === 'embed-ready') { embReady = true; embShow(); if (embQ) { emb.contentWindow.postMessage(embQ, location.origin); embQ = null; } }
+    if (e.data.shp === 'embed-ready') { embReady = true; embLook(); embShow(); if (embQ) { emb.contentWindow.postMessage(embQ, location.origin); embQ = null; } }
     else if (e.data.shp === 'embed-close') { if (!(pillDrag && pillDrag.ext)) embClose(true); }
     else if (e.data.shp === 'embed-go' && typeof e.data.u === 'string' && /^(pitch|recruit)\/index\.html#[\w=\/-]*$|^index\.html\?pick#shp=\w+$/.test(e.data.u)) embGo(e.data.u, e.data.app);
   });
@@ -1825,10 +1839,18 @@
     var cs = getComputedStyle(pillSA); return { t: parseFloat(cs.paddingTop) || 0, b: parseFloat(cs.paddingBottom) || 0 };
   }
   /* the open part of the screen: right of the side bar, clear of the status bar and the home indicator (Ethan: closer to the top and bottom) */
+  /* phones, the iPhone Duo and upright iPads have footers: the Dashboard's pill, Fast Pitch's section menu with the row of buttons over it, Fast
+     Recruit's page bar. The tile's lowest spot is above the tallest of them, the same in every app, so it never moves on an app switch
+     (measured: 122 px upright, 101 on a phone held sideways, 86 on the open Duo sideways). tab: the bottom tab, on the edge of the footer itself */
+  function footRoom(tab) {
+    var w = innerWidth, h = innerHeight; if (w > h && h >= 600 && w >= 1000) return 0;
+    if (w > h) return h < 600 ? (tab ? 58 : 109) : (tab ? 0 : 94);
+    return tab ? (w < 600 ? 68 : 76) : 130;
+  }
   function pillBox() {
     var cs = getComputedStyle(H), num = function (v) { var p = parseFloat(v); return isFinite(p) ? p : 0; }, sa = pillSafe();
     var l = Math.max(num(cs.getPropertyValue('--shpn-rx')), (window.SHPNav && SHPNav.railW()) || 0);
-    var t = Math.max(10, sa.t + 6), b = innerHeight - Math.max(10, sa.b + 6);
+    var t = Math.max(10, sa.t + 6), b = innerHeight - Math.max(10, sa.b + 6, footRoom());
     if (H.classList.contains('shp-duo') && innerWidth > innerHeight) t = Math.max(t, 190);   /* (opened Duo sideways: iOS's clock / battery column sits down the top right) */
     return { l: l + 10, r: innerWidth - 10, t: t, b: b };
   }
@@ -1842,7 +1864,7 @@
     var fx = typeof o.fx === 'number' ? o.fx : 1, fy = typeof o.fy === 'number' ? o.fy : 1;   /* (first time: the bottom right corner, out of the way like a video call's tile) */
     var y = bx.t + Math.max(0, bx.b - bx.t - h) * Math.min(1, Math.max(0, fy)), x = bx.l + Math.max(0, bx.r - bx.l - w) * Math.min(1, Math.max(0, fx));
     if (d === 'l') x = bx.l - 10 - w + PILL_TAB; else if (d === 'r') x = innerWidth - PILL_TAB;
-    else if (d === 'b') { y = innerHeight - PILL_TAB; x = pillOffHome(x, w); }
+    else if (d === 'b') { y = innerHeight - footRoom(true) - PILL_TAB;   /* (right on the footer's edge: clear of the names at the foot of the tiles) */ x = pillOffHome(x, w); }
     pill.style.transition = anim ? 'transform .38s cubic-bezier(.2,.9,.3,1.1), opacity .2s' : 'opacity .2s';
     pill.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
   }
@@ -3282,4 +3304,30 @@
     if (window.visualViewport) visualViewport.addEventListener('resize', function () { if (cur) soon(); });
     addEventListener('pagehide', function () { cur = null; hide(); });
   } catch (e) {}
+})();
+
+/* Light look: the product tiles' shadow lies on the floor under the product, not behind it (Ethan 2026-12-29). Fast Pitch's home tiles and Fast
+   Recruit's Products call SHPFloor(tiles); it measures the picture as drawn (object-fit) and puts one <i class="shp-fl"> under it, in shares of the
+   tile, so copies of a tile keep it. Shown only in the Light look (nav/shpnav.css). A product cut by the tile's edge stands on nothing: no shadow. */
+(function () {
+  var C = { shp2_lt: [.065, .935, .952], smarthub: [.065, .935, .952], ocspot: [.2, .83, .868], smokeco: [.16, .84, 1], garage: [.08, .92, 1] }, ro = null;   /* (left, right, foot of the product inside its picture) */
+  function key(t, im) { var k = t.getAttribute('data-k') || t.getAttribute('data-pk'); return k === 'shp2' && !im.classList.contains('cp') ? 'shp2_lt' : k === 'ocspot' && im.classList.contains('cp') ? 'x' : k; }
+  function one(t) {
+    if (!t.isConnected || !t.offsetWidth) return;
+    var im = [].filter.call(t.children, function (e) { return e.tagName === 'IMG' && e.offsetWidth; })[0], f = t.querySelector(':scope>.shp-fl'), k = t.getAttribute('data-k') || t.getAttribute('data-pk');
+    if (!im || !im.naturalWidth || k === 'ocp') { if (f) f.style.display = 'none'; return; }
+    var T = t.getBoundingClientRect(), R = im.getBoundingClientRect(); if (!T.width || !R.width) return;
+    var cs = getComputedStyle(im), s = Math.min(R.width / im.naturalWidth, R.height / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s, oy = parseFloat((cs.objectPosition || '50% 50%').split(' ')[1]); if (isNaN(oy)) oy = 50;
+    var c = C[key(t, im)] || [0, 1, 1], x = R.left - T.left + (R.width - w) / 2, y = R.top - T.top + (R.height - h) * oy / 100 + h * c[2], a = x + w * c[0], b = x + w * c[1];
+    if (!f) { f = document.createElement('i'); f.className = 'shp-fl'; f.setAttribute('aria-hidden', 'true'); }
+    if (f.nextSibling !== im) t.insertBefore(f, im);
+    if (y > T.height - 3) { f.style.display = 'none'; return; }
+    var W = (b - a) * 1.16, H = Math.min(Math.max(7, Math.min(20, W * .13)), (T.height - y) / .48), P = function (v, m) { return (v / m * 100).toFixed(2) + '%'; };
+    f.style.cssText = 'left:' + P((a + b) / 2 - W / 2, T.width) + ';top:' + P(y - H * .52, T.height) + ';width:' + P(W, T.width) + ';height:' + P(H, T.height);
+  }
+  window.SHPFloor = function (list) {
+    if (!window.ResizeObserver) return;
+    if (!ro) ro = new ResizeObserver(function (es) { es.forEach(function (e) { one(e.target.tagName === 'IMG' ? e.target.parentNode : e.target); }); });
+    [].forEach.call(list, function (t) { if (!t.__fl) { t.__fl = 1; ro.observe(t); } [].forEach.call(t.children, function (im) { if (im.tagName === 'IMG' && !im.__fl) { im.__fl = 1; ro.observe(im); im.addEventListener('load', function () { one(t); }); } }); one(t); });
+  };
 })();

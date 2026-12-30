@@ -3,7 +3,7 @@
 (function(){ try{
   const BOX=['#prScroll','#hbScroll','#thScroll'], $=q=>document.querySelector(q), isI=()=>document.documentElement.classList.contains('ipp');
   const W=1032, cssN=(el,v,d)=>{ const n=parseFloat(getComputedStyle(el).getPropertyValue(v)); return isNaN(n)?d:n; };
-  const TOP=()=>cssN($('#stage'),'--ippT',96), FOOT=()=>cssN($('#stage'),'--ippFoot',84), L=128, R=56;
+  const TOP=()=>cssN($('#stage'),'--ippT',96), FOOT=()=>cssN($('#stage'),'--ippFoot',84), L=56, R=56;
   const setI=(el,p,v)=>{ if(el.style.getPropertyValue(p)!==v||el.style.getPropertyPriority(p)!=='important') el.style.setProperty(p,v,'important'); };
   const unset=(el,ps)=>ps.forEach(p=>{ if(el.style.getPropertyValue(p)) el.style.removeProperty(p); });
   const setCls=(el,c,on)=>{ if(el.classList.contains(c)!==!!on) el.classList.toggle(c,!!on); };
