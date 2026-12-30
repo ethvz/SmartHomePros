@@ -1334,8 +1334,8 @@ html.shpn-day.shpn-deskmin .shpd .shpd-l { background-image: linear-gradient(rgb
 html.shpn-day.shpn-desk body :is(.shpn-dw .shpn-card, #stage #drawer, .dw.shpn-dwc .dw-panel) { background: rgba(255, 255, 255, .84) !important; }
 
 /* ---------- iPhone Duo, open (Ethan 2026-12-30): no side bar until the menu opens; the menu button stands top left, where the show / hide
-   button was, and turns into the X in the same spot; the one in the bottom corner is gone. Upright, the row is level with iOS's clock
-   (--duo-ht / --duo-hr, nav/shpnav.js) ---------- */
+   button was, and turns into the X in the same spot; the one in the bottom corner is gone. Upright, the row stands just below iOS's
+   band at the top, where taps start to arrive (--duo-ht, nav/shpnav.js) ---------- */
 html.shp-duo-up { --shpn-rt: var(--duo-ht, 21px); }
 html.shp-duo-in :is(body, html) > .shpn-rmn, html.shp-duo-in > .shpn-rmn, html.shp-duo-in .shpn-rmsp { display: none !important; }
 html.shp-duo-in.shpn-hasrail body > .shpn-rtg.shpn-rtg:not(.shpn-rbk), html.shp-duo-in.shpn-hasrail > .shpn-rtg.shpn-rtg:not(.shpn-rbk) { zoom: 1; scale: 1; left: 20px; top: var(--shpn-rt); transition: background-color .25s ease, box-shadow .25s ease, transform .3s var(--shpn-e); }
@@ -1350,4 +1350,9 @@ html.shp-duo-in.shpn-recruit.shpn-hasrail:not(.shpn-railon) body > .shpn-rlg { z
 /* one center line with iOS's camera, clock and battery (Ethan 2026-12-30): 48 from the right edge, measured on the closed Duo in his own recordings
    (x 418 of 466; the battery ends at y 202 while the location arrow shows). The open one held sideways has not been measured on a real Duo yet: same line. */
 html.shp-strip.shp-duo-out { --st-t: 210px; }
+/* the Duo's pills are frosted glass (Ethan 2026-12-30), every one, dark and light: no outline, the picture shows through blurred. The backdrop is
+   dimmed (dark) or lifted (light) as well as blurred, so the small names stay readable over a bright sky or a night photo. */
+html.shp-duo { --dg: rgba(52,52,56,.54); --dgf: blur(22px) saturate(1.7) brightness(.46); --dgs: 0 6px 20px rgba(0,0,0,.28); --dgi: #EDEDF0; --dgc: rgb(5,229,175); --dgcb: rgba(5,229,175,.2); }
+html.shp-duo.shpn-day { --dg: rgba(255,255,255,.64); --dgf: blur(22px) saturate(1.7) contrast(.6) brightness(1.35); --dgs: 0 8px 26px rgba(16,24,32,.16); --dgi: #35353B; --dgc: #005F43; --dgcb: rgba(0,150,108,.17); }
+@media (prefers-reduced-transparency: reduce) { html.shp-duo { --dg: #1c1c1e; --dgf: none; } html.shp-duo.shpn-day { --dg: #fff; } }
 html.shp-strip.shp-noname { --st-w: 56px; }   /* icons only (DUONAMES in shpnav.js) */

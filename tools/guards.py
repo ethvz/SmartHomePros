@@ -18,9 +18,9 @@ import sweep
 from playwright.sync_api import sync_playwright
 
 SIZES = {'ipad': (1180, 820, False), 'ipad-portrait': (820, 1180, False), 'iphone': (390, 844, True), 'iphone-landscape': (844, 390, True),
-         'duo': (859, 604, True),
-         'duo-up': (604, 859, True),
-         'duo-out': (466, 678, True),   # (the iPhone Duo closed: its outer screen; duo_out() fakes its clock column)
+         'duo': (867, 669, True),
+         'duo-up': (669, 869, True),
+         'duo-out': (461, 678, True),   # (the iPhone Duo, sizes and margins read off real ones; duo_out() / duo_up() fake what iOS reports)
          'desktop': (1440, 900, False), 'desktop-big': (2560, 1440, False), 'desktop-wide': (3840, 1080, False), 'desktop-ultrawide': (5120, 1440, False)}   # (a Mac with a mouse: no touch, so the desktop hover looks run)   # (the opened iPhone Duo held upright: guards for it fake its tall status bar with duo_up())   # (the opened iPhone Duo held sideways: an iPhone at iPad size, as on Ethan's screenshot of Dec 11 2026)
 GUARDS = []
 
@@ -1342,35 +1342,38 @@ def highlights_phones_never_show_a_black_screen(page):
     return None
 
 
+def duo_env(page, url, wait=5000, **V):
+    """Open url with these safe-area insets (px). WebKit can't fake env(), so the pages are served with the numbers in place of it."""
+    page._duoV = V
+    if not getattr(page, '_duoenv', 0):
+        page._duoenv = 1
+        def swap(route):
+            r = route.fetch()
+            route.fulfill(response=r, body=re.sub(r'env\(safe-area-inset-(top|right|bottom|left)\s*(,[^()]*(\([^()]*\))?)?\)', lambda m: f'{page._duoV.get(m[1], 0)}px', r.text()))
+        page.route(re.compile(r'(\.html(\?[^/]*)?|nav/shpnav\.(css|js)(\?.*)?)$'), swap)
+    page.goto('about:blank'); page.goto(sweep.BASE + url, timeout=60000); page.wait_for_timeout(wait)
+
+
 def duo_up(page, url, rail='off'):
-    """Open url as the upright opened iPhone Duo's Home Screen app: its status bar is ~62pt tall across the top (Ethan's screenshot,
-    Dec 11 2026). WebKit here reports no safe area, so the page's probe (Fast Pitch's safeBox) is told 62 and the nav's top row
-    its matching spot (--shpn-rt, as nav/shpnav.css works it out from the safe area: 62 + 8)."""
-    if not getattr(page, '_duoup', 0):
-        page._duoup = 1
-        page.add_init_script("""(() => { try { Object.defineProperty(navigator, 'standalone', { get: () => true }); } catch (e) {}
-          const g = window.getComputedStyle; window.getComputedStyle = function (e, p) { const c = g.call(window, e, p);
-            if (e && e.id === 'safeProbe') return new Proxy(c, { get(t, k) { if (k === 'paddingTop') return '62px'; const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; } });
-            return c; }; })()""")
+    """Open url as the upright opened iPhone Duo's Home Screen app: iOS keeps the top 82 px (its clock and battery; a tap there never arrives)."""
     page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
-    page.goto(sweep.BASE + url); page.wait_for_timeout(400)
-    page.add_style_tag(content='html:root{--shpn-rt:70px}'); page.evaluate("() => dispatchEvent(new Event('resize'))"); page.wait_for_timeout(4500)
+    duo_env(page, url, top=82, bottom=34)
 
 
 @guard('duo-up')
 def duo_upright_menu_button_opens_the_menu_and_side_bar(page):
-    """2026-12-30 (Ethan): the open Duo held upright has no resting side bar, whatever was saved. The menu button stands top left level with
-    iOS's clock, no header button is under the clock (x 490 to 586, y 19 to 68), and a tap opens the app's own menu with the side bar beside it;
-    a second tap closes both. (2026-12-11 the row had to stay under the 62pt status bar, where iOS may keep taps: DUOHT / DUOHR in nav/shpnav.js.)"""
+    """2026-12-30 (Ethan): the open Duo held upright has no resting side bar, whatever was saved. The menu button stands top left, just below the 82 px
+    iOS keeps for its clock (taps there never arrive), nothing to tap is up there, and a tap opens the app's own menu with the side bar beside it;
+    a second tap closes both."""
     for url in ('pitch/index.html?art', 'index.html?pick&art', 'recruit/index.html?art'):
         n = url.split('?')[0]
         for rail in ('off', 'on'):
-            duo_up(page, url, rail); page.evaluate("() => { document.querySelectorAll('style').forEach(e => { if (/--shpn-rt:70px/.test(e.textContent)) e.remove(); }); dispatchEvent(new Event('resize')); }"); page.wait_for_timeout(1800)
+            duo_up(page, url, rail);
             if page.evaluate("() => document.documentElement.classList.contains('shpn-railon')"): return n + ': the side bar rests open (saved ' + rail + ')'
             b = page.locator('body > .shpn-rtg:not(.shpn-rbk)').bounding_box()
-            if not b or b['x'] > 40 or b['y'] > 40: return n + ': the menu button is not top left: ' + str(b)
-            m = page.evaluate("""() => { const hit = new Set(); for (let x = 491; x < 586; x += 5) for (let y = 19; y < 68; y += 6) { let e = document.elementFromPoint(x, y); e = e && e.closest('button, a, [role=button], .fstar'); if (!e) continue;
-              const r = e.getBoundingClientRect(); if (r.width > 280 || r.height > 220) continue; hit.add((e.getAttribute('aria-label') || e.textContent || e.id).trim().slice(0, 30)); } return [...hit].join(', '); }""")
+            if not b or b['x'] > 40 or not 82 <= b['y'] <= 96: return n + ': the menu button is not top left just below the clock: ' + str(b)
+            m = page.evaluate("""() => { const hit = new Set(); for (let x = 6; x < innerWidth; x += 9) for (let y = 4; y < 82; y += 6) { let e = document.elementFromPoint(x, y); e = e && e.closest('button, a, [role=button], .fstar'); if (!e) continue;
+              const r = e.getBoundingClientRect(); if (r.width > 280 || r.height > 220 || r.top > 76) continue; hit.add((e.getAttribute('aria-label') || e.textContent || e.id).trim().slice(0, 30)); } return [...hit].join(', '); }""")
             if m: return n + ': under the clock: ' + m
             on = "() => document.documentElement.classList.contains('shpn-railon') && [...document.querySelectorAll('.shpn-dw, #drawer, .dw')].some(e => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && r.width > 100 && r.height > 300; })"
             page.touchscreen.tap(b['x'] + 22, b['y'] + 22); page.wait_for_timeout(1300)
@@ -1390,7 +1393,7 @@ def duo_strip_pills_share_the_clock_column(page):
     pages) stands in the right strip under iOS's clock and battery, all on iOS's own center line (48 from the right), whole on screen,
     with 44 px buttons; and pictures run on behind it to the screen's edge, with no black strip."""
     import cv2, numpy as np
-    W, H = page.viewport_size['width'], page.viewport_size['height']; top = 206 if W < 500 else 178
+    W, H = (461, 678) if page.viewport_size['width'] < 500 else (951, 669); top = 206 if W < 500 else 178
     for url in ('index.html?pick&art', 'pitch/index.html?art', 'pitch/index.html?art#go=ocp', 'pitch/index.html?art#go=monitoring', 'recruit/index.html?art', 'recruit/index.html?art#averages'):
         duo_out(page, url); r = page.evaluate(DUOPILL)
         home = url == 'recruit/index.html?art'   # (its home page has its own menu, no pill)
@@ -1425,6 +1428,33 @@ def duo_pitch_categories_swipe_up_and_down(page):
     page.locator('#duoStrip button').nth(1).click(); page.wait_for_timeout(1000)
     if page.evaluate(C) != b: return 'a tap did not pick the category'
     if page.evaluate(B) != b0: return 'the buttons moved on a tap'
+
+
+@guard('duo-out duo')
+def duo_without_the_clock_column_has_a_bottom_pill(page):
+    """2026-12-30: when iOS doesn't give the page its right column (no right margin: 382 wide closed, 867 open sideways) every pill lies along the
+    bottom with its names, whole on screen, nothing over it, no side bar; Fast Pitch home swipes sideways. When the margin comes or goes while the
+    app is open, the pill changes place with it. Every Duo pill is see-through (frosted glass) with no outline."""
+    shut = page.viewport_size['width'] < 500; W, H = (382, 678) if shut else (867, 669)
+    page.set_viewport_size({'width': W, 'height': H})
+    G = """() => { const e = [...document.querySelectorAll('.hfoot, #duoBack, #barRight.pnav, #pfoot.on')].filter(x => { const c = getComputedStyle(x), r = x.getBoundingClientRect(); return c.visibility !== 'hidden' && r.width && r.height; });
+      return e.map(x => { const c = getComputedStyle(x); return [x.id || x.className, c.backgroundColor, c.webkitBackdropFilter || c.backdropFilter, c.borderTopWidth]; }).find(q => /^rgb\\(/.test(q[1]) || parseFloat(q[3]) > 0) || null; }"""
+    for url in ('index.html?pick&art', 'pitch/index.html?art#go=ocp', 'recruit/index.html?art#averages'):
+        duo_env(page, url, bottom=34)
+        r = page.evaluate("""() => { const e = [...document.querySelectorAll('.hfoot, #duoStrip.on, #barRight.pnav, #pfoot.on')].find(x => { const c = getComputedStyle(x); return c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > .5 && x.getBoundingClientRect().height; }); if (!e) return null;
+          const r = e.getBoundingClientRect(), b = [...e.querySelectorAll('button')].filter(x => x.offsetWidth && x.getBoundingClientRect().right <= r.right + 1);
+          return { l: r.left, r: r.right, t: r.top, b: r.bottom, over: b.filter(x => { const q = x.getBoundingClientRect(), h = document.elementFromPoint((q.left + q.right) / 2, (q.top + q.bottom) / 2); return !h || !x.contains(h); }).length, names: b.every(x => x.innerText.trim()), min: Math.min(...b.map(x => x.getBoundingClientRect().height)), rail: document.documentElement.classList.contains('shpn-railon') }; }""")
+        if not r: return url + ': no pill'
+        if r['r'] - r['l'] < (r['b'] - r['t']) * 3 or r['b'] < H - 40 or r['b'] > H or r['l'] < 0 or r['r'] > W: return url + ': the pill is not along the bottom: ' + str(r)
+        if r['over'] or not r['names'] or r['min'] < 43 or r['rail']: return url + ': ' + str(r)
+        g = page.evaluate(G)
+        if g: return url + ': a pill is not glass, or has an outline: ' + str(g)
+    if not shut:   # the margin comes while Fast Recruit is open, then goes again
+        for v, up in ((84, True), (0, False)):
+            page.evaluate("v => { let e = document.getElementById('_mg'); if (!e) { e = document.createElement('style'); e.id = '_mg'; document.head.append(e); } e.textContent = v ? 'html > i { width: 84px !important }' : ''; }", v)   # (the app measures the margin with a hidden <i>)
+            page.set_viewport_size({'width': 951 if v else 867, 'height': 669}); page.wait_for_timeout(2500)
+            k = page.evaluate("() => { const r = document.querySelector('#pfoot').getBoundingClientRect(); return [r.width, r.height]; }")
+            if (k[1] > k[0]) != up: return f'the pill did not follow the margin ({v}): {k}'
 
 
 @guard('iphone ipad duo-out duo-up')
@@ -4314,15 +4344,11 @@ def recruit_upright_pills_have_their_own_spot(page):
 
 
 def duo_out(page, url):
-    """The Duo's outer screen: iOS draws its clock, battery and camera in a column down the top right (about x 390-446, y 20-168 of 466x678)
-    and reports it as an 84pt right margin. WebKit can't fake env(), so the pages are served with those numbers in place of it."""
-    if not getattr(page, '_duoout', 0):
-        page._duoout = 1; V = {'top': 0, 'right': 84, 'bottom': 34, 'left': 0}
-        def swap(route):
-            r = route.fetch()
-            route.fulfill(response=r, body=re.sub(r'env\(safe-area-inset-(top|right|bottom|left)\s*(,[^()]*(\([^()]*\))?)?\)', lambda m: f'{V[m[1]]}px', r.text()))
-        page.route(re.compile(r'(\.html(\?[^/]*)?|nav/shpnav\.(css|js)(\?.*)?)$'), swap)
-    page.goto('about:blank'); page.goto(sweep.BASE + url, timeout=60000); page.wait_for_timeout(5000)
+    """The Duo closed (461x678) or open sideways (951x669) with the page running under iOS's clock, battery and camera column at the right edge,
+    which iOS reports as an 84pt right margin (read off Ethan's Duo: 0 / 84 / 34 / 0). Some launches don't give the page that column: no margin,
+    a page 382 or 867 wide."""
+    if page.viewport_size['width'] > 700: page.set_viewport_size({'width': 951, 'height': 669})
+    duo_env(page, url, right=84, bottom=34)
 
 
 @guard('duo-out')

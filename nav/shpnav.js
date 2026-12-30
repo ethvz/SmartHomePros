@@ -131,7 +131,10 @@
   if (DUOSA) try { duoSeen = JSON.parse(localStorage.getItem('shp_duoh') || '{}') || {}; localStorage.removeItem('shp_duolog'); } catch (e) { duoSeen = {}; }
   function duoH() { return DUOSA ? Math.max(innerHeight, duoSeen[innerWidth] || 0) : innerHeight; }
   var DUONAMES = true;   /* the Duo's upright section menus (Fast Pitch, Fast Recruit): true = icon and small name, false = icons only, like its Dashboard menu (html.shp-noname) */
-  var DUOHT = 21, DUOHR = 122; window.SHP_DUOHT = DUOHT;
+  /* what iOS keeps for itself, read from the page and never guessed from the model or the iOS version (Ethan's Duo reports 84 on the right when it is
+     closed; another way of opening the app gives a narrower page and no margin): right = the column with the clock, top = the band whose taps never arrive */
+  function insets() { var q = document.createElement('i'); q.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;left:0;top:0;width:env(safe-area-inset-right,0px);height:env(safe-area-inset-top,0px)'; H.appendChild(q); var r = q.getBoundingClientRect(), o = { r: r.width, t: r.height }; q.remove(); return o; }
+  var DUOHR = 16; window.SHP_DUOHT = 12;
   function duoIn() { return IPH && Math.min(innerWidth, duoH()) >= 600; }
   /* Duo, Home Screen app: when you leave, iOS resizes the hidden page to its other shapes (closed, upright) for the app
      switcher, and coming back passes through one more before the real size returns. Pages re-fit on every one of those, so
@@ -197,17 +200,19 @@
   if (navigator.standalone) H.classList.add('shp-sa');
   if (DUO) {
     H.classList.add('shp-duo');
-    /* Ethan 2026-12-30: no side bar on the Duo (it comes out with the menu, like the iPhone's). html.shp-strip = closed upright, or open and held
-       sideways: iOS keeps a column down the right edge for its clock, battery and camera, and the pills stand in it, under the clock.
-       html.shp-duo-up = open and upright: a pill along the bottom, and the header's row level with the clock.
-       DUOHT / DUOHR: how far down that row's buttons start, and how far from the right edge they end (iOS's clock pill: x 490-586, y 19-68 of 604).
-       iOS may keep taps in the top 62pt for itself: 70 and 16 put the row back under the clock, in every app. */
+    /* Ethan 2026-12-30: no side bar on the Duo (it comes out with the menu, like the iPhone's). html.shp-strip = iOS gives the page the
+       column down the right edge with its clock, battery and camera (closed, or open and held sideways): the pills stand in it, under the clock.
+       Without that column (html.shp-duo-side when open and sideways) the pill is along the bottom.
+       html.shp-duo-up = open and upright: a pill along the bottom, and the header's row just below the top margin: iOS keeps every tap above it. */
     var duoTag = function () {
       var i = duoIn(), up = duoH() > innerWidth; H.classList.toggle('shp-duo-in', i); H.classList.toggle('shp-duo-out', !i);
-      H.classList.toggle('shp-strip', i ? !up : up); H.classList.toggle('shp-duo-up', i && up);
+      var q = insets(), st = q.r >= 40 && !(i && up);
+      H.classList.toggle('shp-strip', st); H.classList.toggle('shp-duo-side', i && !up && !st); H.classList.toggle('shp-duo-up', i && up);
+      window.SHP_DUOHT = q.t ? Math.round(q.t) + 2 : 12; H.style.setProperty('--duo-ht', window.SHP_DUOHT + 'px');
     };
-    H.classList.toggle('shp-noname', !DUONAMES); H.style.setProperty('--duo-ht', DUOHT + 'px'); H.style.setProperty('--duo-hr', DUOHR + 'px');
+    H.classList.toggle('shp-noname', !DUONAMES); H.style.setProperty('--duo-hr', DUOHR + 'px');
     duoTag(); addEventListener('resize', duoTag); addEventListener('orientationchange', function () { setTimeout(duoTag, 250); });
+    [300, 1200, 3000].forEach(function (t) { setTimeout(duoTag, t); }); addEventListener('pageshow', duoTag); document.addEventListener('visibilitychange', function () { if (!document.hidden) { duoTag(); setTimeout(duoTag, 400); } });   /* (iOS can report its margins a moment late) */
     if (!document.body) document.addEventListener('DOMContentLoaded', duoTag);
   }
   /* Home Screen app (iOS standalone): after the keyboard closes (sign-in, forms, search) iOS can leave the window short of the
