@@ -2,6 +2,22 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "8f061c26abf6",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "The iPhone Duo unfolds",
+   "s": "Open the Duo and it unfolds to landscape while the outer screen dissolves into the inner one, as on the real one. Close it and it folds back upright. Rotate still turns it.",
+   "at": "el=#fr"
+  },
+  {
+   "k": "cc631123f54e",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "Rotate sits beside the X",
+   "s": "While comparing, each device’s Rotate button is in its title, left of the X.",
+   "at": "el=#cb"
+  },
+  {
    "k": "c92c03e4097a",
    "d": "2026-12-30",
    "p": "changes",
@@ -406,24 +422,10 @@
    "s": "3D Home: six products shaped like the real ones."
   },
   {
-   "k": "eb856a421766",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "1 change added to Not published",
-   "s": "3D Home: six products shaped like the real ones."
-  },
-  {
    "k": "348799ccea13",
    "d": "2026-12-29",
    "p": "changes",
    "t": "2 changes done, not published",
-   "s": "Works With: Smart Actions on every product, behind its own green button; Specs: turn each product in 3D."
-  },
-  {
-   "k": "739872366a50",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "2 changes added to Not published",
    "s": "Works With: Smart Actions on every product, behind its own green button; Specs: turn each product in 3D."
   },
   {
@@ -1065,8 +1067,10 @@
    "Other files",
    "Page feedback"
   ],
-  "page": "d70622d48015",
+  "page": "87a4b5081cbf",
   "log": [
+   "8f061c26abf6",
+   "cc631123f54e",
    "6b7fe0854fe9",
    "60db1c2b779a",
    "9317c4c740b7",
