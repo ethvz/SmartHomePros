@@ -2064,18 +2064,30 @@ def highlights_photos_keep_their_size_beside_the_phone(page):
     return None
 
 
-@guard('ipad ipad-portrait')
+@guard('ipad ipad-portrait desktop duo duo-up')
 def hardware_product_sits_mid_screen(page):
     """2026-12-29: on Hardware the product stands in the middle of the screen, labels around it. The Outdoor Camera with + Spotlight Pro sat 40 px
-    to the right (switching never centered it again), and on upright iPads every product sat right of the middle by half the section menu."""
-    J = """() => { const s = document.querySelector('.page.on .lpage>[data-t=specs]'), im = [...s.querySelector('.strip').children[0].querySelectorAll(':scope>.fsp-im')].pop(), r = im.getBoundingClientRect(), b = s.parentElement.getBoundingClientRect(); return [im.naturalWidth, Math.round(r.left + r.width / 2 - b.left - b.width / 2)]; }"""
-    for go, spot in (('ocp', 0), ('ocp', 1), ('motion', 0)):
-        page.goto('about:blank'); page.goto(sweep.BASE + f'pitch/index.html?art&sp3=0#go={go}/specs'); page.wait_for_timeout(1800)
-        if spot: page.evaluate("() => [...document.querySelectorAll(`.page.on [data-specspot='1']`)].find(e => e.offsetWidth).click()"); page.wait_for_timeout(1200)
-        w, off = page.evaluate(J)
-        if not w: return f'{go}: the picture did not load'
-        if abs(off) > 3: return f'{go}{" with Spotlight" if spot else ""}: the product is {off} px off the middle'
-    return None
+    to the right (switching never centered it again), and on upright iPads every product sat right of the middle by half the section menu.
+    The same evening: every product sat too high (Doorbell Camera, Smart Lock), 5 to 60 px. Now every one of them, across and up and down (a phone
+    and product together count as one; upright the words stand under the product, so only across), and no label on the switch or the section menu."""
+    J = """() => { const s = document.querySelector('.page.on .lpage>[data-t=specs]'), p = s.querySelector('.strip').children[0], b = s.parentElement.getBoundingClientRect(), up = document.documentElement.matches('.pp,.ipp');
+      const v = im => { const r = im.getBoundingClientRect(), q = Math.min(r.width / im.naturalWidth, r.height / im.naturalHeight), o = getComputedStyle(im).objectPosition.split(' ').map(x => parseFloat(x) / 100), w = im.naturalWidth * q, h = im.naturalHeight * q, l = r.left + (r.width - w) * o[0], t = r.top + (r.height - h) * o[1]; return { left: l, top: t, right: l + w, bottom: t + h }; };
+      const W = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }, I = [...p.querySelectorAll(':scope>.fsp-im')]; if (!I.length || I.some(i => !i.naturalWidth)) return 'the picture did not load';
+      const r = I.map(v), dx = Math.round((Math.min(...r.map(a => a.left)) + Math.max(...r.map(a => a.right)) - b.left - b.right) / 2), dy = Math.round((Math.min(...r.map(a => a.top)) + Math.max(...r.map(a => a.bottom)) - b.top - b.bottom) / 2);
+      const list = [...p.querySelectorAll(':scope>.fsp-lst')].some(e => e.offsetWidth);   /* (the Outdoor Camera on a sideways Duo: its labels are a list beside it) */
+      if (!list && Math.abs(dx) > 3) return `the product is ${Math.abs(dx)} px too far ${dx < 0 ? 'left' : 'right'}`; if (!up && Math.abs(dy) > 3) return `the product is ${Math.abs(dy)} px too ${dy < 0 ? 'high' : 'low'}`;
+      const m = document.querySelector('#barRight.pnav'), on = [['the switch', s.querySelector(':scope>.fsp')], ['the section menu', m]].filter(x => x[1] && x[1].offsetWidth);
+      for (const e of p.querySelectorAll(':scope>.fsp-co')) { const a = W(e); if (a.width < 2) continue; if (a.left < b.left - 1 || a.right > b.right + 1) return 'a label is cut off at the side'; for (const [n, x] of on) { const c = x.getBoundingClientRect(); if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) return `a label sits on ${n}`; } }
+      return null; }"""
+    out = []
+    for k in 'ocp ocp1 dbcp therm icp lock window motion water smokeco glass fire pendant fob chime keypad plug garage'.split():
+        page.goto('about:blank'); page.goto(sweep.BASE + f'pitch/index.html?art&sp3=0#go={k.replace("ocp1", "ocp")}/specs')
+        page.wait_for_function("() => { const s = document.querySelector('.page.on .lpage>[data-t=specs]'); return s && s.dataset.vis === '1' && s.querySelector('.strip').children[0].__fit; }"); page.wait_for_timeout(450)
+        if k == 'ocp1': page.evaluate("() => [...document.querySelectorAll(`.page.on [data-specspot='1']`)].find(e => e.offsetWidth).click()"); page.wait_for_timeout(1200)
+        why = page.evaluate(J)
+        if why: page.wait_for_timeout(1500); why = page.evaluate(J)   # (a busy Mac: once more after it has settled)
+        if why: out.append(f'{k}{" with Spotlight" if k == "ocp1" else ""}: {why}'.replace('ocp1', 'ocp'))
+    return '; '.join(out) or None
 
 
 @guard('ipad ipad-portrait iphone duo')

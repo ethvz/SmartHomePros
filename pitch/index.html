@@ -6690,6 +6690,7 @@ html:not(.pp) #bar:not(.home) #barRight.pnav{top:calc(var(--H,1032px)/2 - var(--
   const leafs=pane=>[...pane.querySelectorAll('*')].filter(e=>{ if(e.closest('.fsp,.nxa,.sp3,.sp3s,.sp3p,.sp3-t,.sp3-r')) return false; const r=e.getBoundingClientRect(); if(r.width<2||r.height<2) return false; const cs=getComputedStyle(e); if(cs.visibility==='hidden'||cs.display==='none') return false;
       if(/^svg$/i.test(e.tagName)&&r.width>pane.getBoundingClientRect().width*.8) return false; if(/^(line|circle)$/i.test(e.tagName)) return true;
       if(/^(IMG|VIDEO|CANVAS|svg)$/i.test(e.tagName)) return true; return [...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()); });
+  const drawn=im=>{ const r=im.getBoundingClientRect(); if(!im.naturalWidth||getComputedStyle(im).objectFit!=='contain') return r; const q=Math.min(r.width/im.naturalWidth,r.height/im.naturalHeight), o=getComputedStyle(im).objectPosition.split(' ').map(v=>/%$/.test(v)?parseFloat(v)/100:.5), w=im.naturalWidth*q, h=im.naturalHeight*q, left=r.left+(r.width-w)*o[0], top=r.top+(r.height-h)*(o[1]==null?.5:o[1]); return {left,top,right:left+w,bottom:top+h}; };
   const fit=(box,sec)=>{ try{ fit0(box,sec); }finally{ sec.classList.remove('sp3fit'); } };
   const fit0=(box,sec)=>{ if(sec.classList.contains('fb')) return; /* Smart Hub Hardware/Specs: laid out against the live 3D Hub instead */ const panes=[...sec.querySelectorAll('.fsp-pane,.hbpane')]; if(!panes.length) return; const pill=sec.querySelector(':scope>.fsp.spill'); if(!pill) return;
     sec.classList.add('sp3fit');   /* (measured with its words where they land, not where they come in from) */ const key=innerWidth+'x'+innerHeight; const br=box.getBoundingClientRect(), kb=br.height/(box.offsetHeight||1)||1, sr=sec.getBoundingClientRect(), k=sr.width/(sec.offsetWidth||1)||1; if(!sr.width) return;
@@ -6712,11 +6713,17 @@ html:not(.pp) #bar:not(.home) #barRight.pnav{top:calc(var(--H,1032px)/2 - var(--
       const bw=u1-u0, bh=v1-v0;
       /* the pane at rest beside this one never peeks into the screen, and nothing starts left of the section, where it is cut (side bar hidden: the page sits right of the screen's edge; 2026-12-27) */
       const q=[...pn.parentElement.children].indexOf(pn), PL=Math.max(L,8,q>0?WL:-1e9), PR2=Math.min(R,q===0&&pn.nextElementSibling?WR:1e9);
-      /* Hardware (callout) panes: center the product image itself on the screen, not the whole layout */
-      let m=(u0+u1)/2; if(pn.querySelector('.fsp-co')&&!sec.closest('#stage.phl')){ let a0=1e9,a1=-1e9; ls.forEach(e=>{ if(!/^(IMG|VIDEO|CANVAS)$/.test(e.tagName)) return; const r=e.getBoundingClientRect(); a0=Math.min(a0,(r.left-pr.left)/k); a1=Math.max(a1,(r.right-pr.left)/k); }); if(a1>a0) m=(a0+a1)/2; }
-      const sc=Math.min(1.45,(C-PL)/Math.max(1,m-u0),(PR2-C)/Math.max(1,u1-m),(B-T)/bh);
-      const tx=C-sc*m; const h=sc*bh, top=Math.min(Math.max((v0+v1)/2-h/2,T),B-h), ty=top-sc*v0;
+      /* Hardware, every product by one rule (Ethan 2026-12-29: they sat too high): the product itself (the phone and the product together where there are two)
+         stands in the exact middle of the screen, across and up and down, and gets a little smaller where its callouts would reach the switch or the top row.
+         Upright, with the callouts under it, the two together stand in the middle between the top row and the switch; the Doorbell's phone and camera are centered
+         as a pair there (the other products' own upright layouts, pp/ and ipp/prodA.js, do that themselves) */
+      let m=(u0+u1)/2, mid=null, pair=null; const pics=pn.querySelector('.fsp-co')&&!sec.closest('#stage.phl')?ls.filter(e=>/^(IMG|VIDEO|CANVAS)$/.test(e.tagName)):[], up=document.documentElement.matches('.pp,.ipp');
+      if(pics.length){ const d=pics.map(drawn), a0=(Math.min(...d.map(r=>r.left))-pr.left)/k, a1=(Math.max(...d.map(r=>r.right))-pr.left)/k; if(up){ if(pics.length>1&&sec.closest('#dbScroll')) pair=(a0+a1)/2; const b=pics.map(e=>e.getBoundingClientRect()); m=((Math.min(...b.map(r=>r.left))+Math.max(...b.map(r=>r.right)))/2-pr.left)/k; } else { m=(a0+a1)/2; mid=((Math.min(...d.map(r=>r.top))+Math.max(...d.map(r=>r.bottom)))/2-pr.top)/k; } }
+      const V=Y(br.top+br.height/2);
+      const sc=Math.max(.45,Math.min(1.45,(C-PL)/Math.max(1,m-u0),(PR2-C)/Math.max(1,u1-m),mid==null?(B-T)/bh:Math.min((V-T)/Math.max(1,mid-v0),(B-V)/Math.max(1,v1-mid))));   /* (never to nothing) */
+      const tx=C-sc*m, h=sc*bh, ty=mid!=null?V-sc*mid:pics.length?T+(B-T-h)/2-sc*v0:Math.min(Math.max((v0+v1)/2-h/2,T),B-h)-sc*v0;
       pn.style.transformOrigin='0 0'; pn.style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+      if(pair!=null){ const M=new DOMMatrix(getComputedStyle(pn).transform), dx=(C-M.e-M.a*pair)/M.a; if(Math.abs(dx)>.5) pics.forEach(e=>e.style.setProperty('translate',dx.toFixed(1)+'px 0','important')); }   /* (their columns under them stay where they are) */
       /* Specs panes with the product left of the table: the product sits in the middle of the open space between the section nav and the table (it used to hug the nav) */
       const fst=pn.querySelector(':scope>.fst'), ims=[...pn.querySelectorAll(':scope>.fsp-im')]; if(fst&&ims.length&&!pn.querySelector('.fsp-co')){   /* pane units, so it holds while the strip still shows Hardware */
         const a0=Math.min(...ims.map(i=>i.offsetLeft)), a1=Math.max(...ims.map(i=>i.offsetLeft+i.offsetWidth)), q0=fst.offsetLeft, o0=(X(railR!=null?railR:br.left)-tx)/sc, dx=(o0+q0)/2-(a0+a1)/2;

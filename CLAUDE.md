@@ -94,7 +94,8 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   The Outdoor Cameras are lit by `studio()` / `stage()` in spec3d.js like Vivint's renders (one drawn reflection picture, a light at each side, soft shadows:
   the head's shadow must never fall across the product; `SHADE` in sp3.js = the soft shadow on the wall); their head looks down 16 degrees (`HEAD` in bake.py). One file,
   `ocspot.l.jpg`, is both: `SP3.swap` keeps the camera on screen while the Spotlight joins or leaves (iPhones: two pictures, `flat`), so both keep the same angles in `POSE`.
-  Hardware centers the product on the screen, labels around it (`FSD`).
+  Hardware centers every product in the exact middle of the screen, across and up and down, labels around it (`FSD`; one rule in `fit0`, index.html:
+  it shrinks the product before a label reaches the switch; upright the words stand under it). Guard `hardware_product_sits_mid_screen` (all 18 products).
   Only while Specs is open, never two 3D scenes at once, and leaving takes everything away. The recessed door sensor and myQ keep their photos.
   The Door and Window Sensor always stands upright (Ethan 2026-12-29). When a model in `assets/tour` changes: `tools/spec3d/bake.py [k]` (writes
   `<k>.l.jpg`), then `tools/spec3d/turn.py` (stills, turns, the angles `POSE`, the `G` line in sp3.js), then bump SP3V, TV and FSTV; Hardware's dots
