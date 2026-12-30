@@ -288,6 +288,10 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   What shipped, what is waiting, what changed since the hand-over and what is missing are worked out at each build: never type them in.
   - **Ideas** (Ethan 2026-12-29, was the wish list): its own page, rows `own-*` in the db's `hub` (`t`, `s`, `st` idea | plan | prog | done, `on` = planned date). New ideas he moves to later go there. When one is built, its
     point in `launch.json` gets `"idea": "<row id>"`: it leaves Ideas and is tracked in the Dev Branch list only.
+  - **The demo's side panel** (Ethan 2026-12-30): one panel on the right, a slim bar when closed, with five blades: This page (descriptions from `pages.json` `say`, each point lights up its part; the Ready
+    check `answers/ready-<app>-<page>`), Comments (rows `flag-*`), What's new, Tracker and About. **Every visible change that enters the Dev Branch or goes live gets a point in `launch.json` with `pics`**:
+    a hub update is not finished without them. **Tracker**: rows `tr-<id>` in the db's `hub`: `{tr:1, t, s, step: ask|build|try|live, need, p: <point id>, v, go, who, d}`; a point without a row shows by itself.
+  - **Menu** (Ethan 2026-12-30): six places, `GROUPS` in index.html; the other pages sit in a row inside their place (`#sub`). **Build guide** = `pages.json` `start` + `guide` (per piece of the match list in `team.json`).
   - **Two What's new lists** (Ethan 2026-12-29): the hub's own, top right in the header (`#hn`), and the app's, in the demo under Lists (On the Main Branch | On the Dev Branch, before and after pictures from
     `launch.json` `pics`, a button to the spot). A badge on a menu item means news about the app on that page; news about the hub badges only `#hn`.
   - **What's new** is written by the build (`news.json`, never by hand; commit it with the manifest). New hub features go at the top of `tools/hub/log.json`;

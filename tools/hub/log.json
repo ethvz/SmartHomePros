@@ -2,6 +2,83 @@
  "about": "What changed in the hub itself, newest first: d, p = the page it is on, t, s. The build stops if the hub's page changed and nothing was added here. What changed in the app is added by the build (news.json).",
  "log": [
   {
+   "p": "tasks",
+   "d": "2026-12-30",
+   "t": "A shorter menu",
+   "s": "Six places on top: Demo, Task list, Brand & Design, Build guide, Ideas & Plan, and For Claude set apart. The other pages stand in a row inside their place. Nothing was removed.",
+   "at": "el=#nav"
+  },
+  {
+   "p": "guide",
+   "d": "2026-12-30",
+   "t": "A build guide",
+   "s": "Every part of the app: what it does, why, what it needs behind it and its files, with a button to it in the demo.",
+   "at": "el=#guide"
+  },
+  {
+   "p": "tasks",
+   "d": "2026-12-30",
+   "t": "A simpler task list",
+   "s": "The rules stand on top as plain text. Under them are three lists: To do, All pages and Done. Each task shows who added it, and it checks itself off when there is proof.",
+   "at": "el=#tasks"
+  },
+  {
+   "p": "tasks",
+   "d": "2026-12-30",
+   "t": "Every page in one list",
+   "s": "The same Ready check as in the demo, with filters, sorting and the match with the company version.",
+   "at": "part=pages;el=#tasks [data-rk]"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-30",
+   "t": "Each device keeps its own side bar",
+   "s": "With two devices open, hiding the side bar on one leaves the other as it is. Before, the button could undo itself. Two versions of the same device still move together.",
+   "at": "el=#cb"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-30",
+   "t": "One panel on the right",
+   "s": "This page, Comments, What’s new, Tracker and About share one panel. Closed it is a slim bar; tap anywhere on it and it gets wider. The part you open fills it, the others stay slim.",
+   "at": "el=#lists"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-30",
+   "t": "Comments where you are looking",
+   "s": "The box at the bottom of the panel comments on the page in front of you. Tap the target first to pick a spot, and a numbered pin marks it. Your flags moved here, with their pictures. A badge counts comments you have not seen.",
+   "at": "lists=cm;el=#lists form"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-30",
+   "t": "What each page does, and why",
+   "s": "This page lists the main points of a page. Tap one and it lights up on the screen. The 11 main pages have theirs so far.",
+   "at": "lists=pg;el=#lists [data-b1=pg]"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-30",
+   "t": "A Ready check on every page",
+   "s": "Tap Ready when a page is right. The match with the company version stands under it.",
+   "at": "lists=pg;el=#lists [data-rd]"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-30",
+   "t": "A tracker for every request",
+   "s": "Asked, Being built, Ready to try, Live. What needs you is always on top.",
+   "at": "lists=tr;el=#lists [data-b1=tr]"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-30",
+   "t": "What’s new has every change since December 28",
+   "s": "Each one has its own line, pictures and a button to the spot. Opening one no longer moves the list.",
+   "at": "lists=new;el=#lists [data-b1=new]"
+  },
+  {
    "p": "demo",
    "d": "2026-12-30",
    "t": "The iPhone Duo unfolds",
@@ -34,7 +111,7 @@
    "d": "2026-12-29",
    "t": "Lists can open a change on the iPhone Duo",
    "s": "The button in What’s new opens the demo on the Duo, closed or open, when that is where the change is.",
-   "at": "el=#sl"
+   "at": "el=#lists"
   },
   {
    "p": "demo",
@@ -48,7 +125,7 @@
    "d": "2026-12-29",
    "t": "Red dots stay until you open an item",
    "s": "In What’s new in the app and the Dev Branch list, a new item keeps its red dot through every update until you open it. The filter icon shows only unread ones.",
-   "at": "el=#sl"
+   "at": "el=#lists"
   },
   {
    "p": "demo",
@@ -76,7 +153,7 @@
    "d": "2026-12-29",
    "t": "What’s new is now two lists",
    "s": "This one is only about the Design Hub. What’s new in the app is in the demo under Lists, for GitHub and for the Dev Branch, with pictures and a button to the screen.",
-   "at": "el=#sl"
+   "at": "el=#lists"
   },
   {
    "p": "demo",
@@ -109,7 +186,7 @@
    "d": "2026-12-29",
    "t": "The two lists are now one",
    "s": "Not on GitHub yet shows the same changes, in the same order, as the Not published page. Open one to see its pictures, try it or push it.",
-   "at": "el=#sl"
+   "at": "el=#lists"
   },
   {
    "p": "changes",
@@ -134,7 +211,7 @@
    "d": "2026-12-28",
    "t": "The lists start hidden",
    "s": "The demo opens with the full space. The Lists button shows them.",
-   "at": "el=#sl"
+   "at": "el=#lists"
   },
   {
    "p": "demo",
@@ -203,7 +280,7 @@
    "p": "demo",
    "t": "Flag and Rotate stay in reach",
    "s": "Beside a big device they sat behind the two lists. They now sit just below them.",
-   "at": "lists;el=[data-tb=flag0]"
+   "at": "lists=cm;el=[data-tb=flag0]"
   },
   {
    "d": "2026-12-28",
@@ -378,7 +455,7 @@
    "p": "demo",
    "t": "Flag a screen",
    "s": "Tap the flag beside a device, add a comment or point at a spot, then Submit.",
-   "at": "el=[data-tb=flag0]|#bf"
+   "at": "el=[data-tb=flag0]"
   },
   {
    "d": "2026-12-28",
@@ -427,7 +504,7 @@
    "p": "demo",
    "t": "Two lists beside the demo",
    "s": "What is not on GitHub yet, and what has not been handed over yet. Tap a line to open that page, or the icon beside it for before and after.",
-   "at": "lists;el=.lb2"
+   "at": "lists=new;el=#lists"
   },
   {
    "d": "2026-12-28",

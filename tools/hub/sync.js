@@ -59,8 +59,19 @@ window.HubSync = (() => {
   function each(f, path, fn) { for (const o of O.frames()) if (o !== f && o.el) quiet(() => { const d = twin(o, path); if (d && d.body) fn(o, d, d.defaultView); }); }
   const several = () => O.frames().filter(f => f.el).length > 1;
 
+  /* the side bar, open or hidden, belongs to each device (Ethan 2026-12-30): the app keeps it in one saved setting that all copies share, so a repeated tap turned it twice.
+     Two versions of one device still go together (O.same) */
+  const RAIL = 'shpc_rail', BAR = '.shpn-rtg';
+  function own(f, w) {
+    const P = w.Storage.prototype, get = P.getItem, set = P.setItem;
+    P.getItem = function (k) { return k === RAIL && f.rail && several() ? f.rail : get.call(this, k); };
+    P.setItem = function (k, v) { if (k === RAIL && several()) { const was = get.call(this, k) || 'on'; for (const o of O.frames()) if (o !== f && !o.rail) o.rail = was; f.rail = String(v); if (O.same && O.same()) setTimeout(() => { for (const o of O.frames()) if (o !== f) { o.rail = f.rail; level(o); } }, 0); } return set.call(this, k, v); };
+  }
+  /* a copy whose bar is not as it was left (a new page starts from the shared setting) */
+  function level(f) { quiet(() => { const d = docOf(f), b = d.querySelector(BAR), on = f.rail !== 'off'; if (!f.rail || !b || !several() || !d.documentElement.classList.contains('shpn-hasrail') || d.documentElement.classList.contains('shp-duo') || f.lv === d.URL + f.rail || (b.getAttribute('aria-expanded') === 'true') === on) return; f.rail = on ? 'off' : 'on'; b.click(); f.lv = d.URL + f.rail; }); }
+
   function hook(f, w, path) {
-    const d = w.document; if (!d || seen.has(d) || !d.documentElement || d.URL === 'about:blank') return; seen.add(d);
+    const d = w.document; if (!d || seen.has(d) || !d.documentElement || d.URL === 'about:blank') return; seen.add(d); if (!path.length) quiet(() => own(f, w));
     const on = (n, fn) => w.addEventListener(n, e => { if (!e.isTrusted) return; if (n !== 'scroll' && n !== 'play') use(f); if (n === 'pointerdown' && O.tap) O.tap(f); if (several()) fn(e); }, { capture: true, passive: true });
     /* a repeated touch has no real finger behind it, and only the copy in use may take the keyboard */
     for (const n of ['setPointerCapture', 'releasePointerCapture']) { const was = w.Element.prototype[n]; w.Element.prototype[n] = function (id) { try { return was.call(this, id); } catch (e) {} }; }
@@ -74,7 +85,7 @@ window.HubSync = (() => {
     });
     for (const n of ['pointerdown', 'pointerup', 'pointercancel', 'mousedown', 'mouseup']) on(n, mouse);
     for (const n of ['pointermove', 'mousemove']) w.addEventListener(n, e => { if (e.isTrusted && e.buttons && lead === f && several()) mouse(e); }, { capture: true, passive: true });
-    for (const n of ['click', 'dblclick', 'contextmenu']) on(n, e => { const a = e.target.closest && e.target.closest('a,input'); if (away(a) || a && a.type === 'file') return;
+    for (const n of ['click', 'dblclick', 'contextmenu']) on(n, e => { const a = e.target.closest && e.target.closest('a,input'); if (away(a) || a && a.type === 'file' || e.target.closest && e.target.closest(BAR)) return;
       each(f, path, (o, D, W) => { const S = down.get(o) || {}, l = S.last, m = l && l.to.isConnected && e.detail && l.src.contains(e.target) ? l : find(e, D); if (m) m.to.dispatchEvent(new W.MouseEvent(n, point(e, m, W))); }); });
     const touch = e => each(f, path, (o, D, W) => {
       if (!W.Touch) return; let S = down.get(o); if (!S) down.set(o, S = {}); const T = S.touch || (S.touch = {});
@@ -145,7 +156,7 @@ window.HubSync = (() => {
   }
   return {
     start(o) { O = o; }, reset() { lead = null; down.clear(); hushed.clear(); },
-    tick() { for (const f of O.frames()) if (f.el) quiet(() => deep(f, f.el.contentWindow, [])); },
+    tick() { for (const f of O.frames()) if (f.el) { quiet(() => deep(f, f.el.contentWindow, [])); level(f); } },
     snap(f) { return quiet(() => { const d = docOf(f); return [d.scrollingElement, ...d.querySelectorAll('*')].filter(e => e && (e.scrollTop > 2 || e.scrollLeft > 2) && (isDoc(e) || shown(e))).slice(0, 8).map(read); }) || []; },
     put(f, l) { quiet(() => { const d = docOf(f); l.forEach(h => apply(d, h)); }); }
   };

@@ -2,6 +2,129 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "e60a95756354",
+   "d": "2026-12-30",
+   "p": "package",
+   "t": "1 more change to send",
+   "s": "Edit announcements and the calendar fully in the app."
+  },
+  {
+   "k": "138feccf752c",
+   "d": "2026-12-30",
+   "p": "changes",
+   "t": "1 change published, now v12.30.2",
+   "s": "Edit announcements and the calendar fully in the app."
+  },
+  {
+   "k": "befec1b2f3ef",
+   "d": "2026-12-30",
+   "p": "changes",
+   "t": "3 changes done, not on the Main Branch yet",
+   "s": "Product pages: two more scrolling fixes; Light look: right from the first moment; iPhone Duo: About, Videos and Yard Sign in their own pill."
+  },
+  {
+   "k": "29557778b5f9",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "3 changes added to the Dev Branch",
+   "s": "Product pages: two more scrolling fixes; Light look: right from the first moment; iPhone Duo: About, Videos and Yard Sign in their own pill."
+  },
+  {
+   "k": "95abaae3c24d",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "The Main Branch is now v12.30.2",
+   "s": "The version here moved with it."
+  },
+  {
+   "k": "c771342d599c",
+   "d": "2026-12-30",
+   "p": "tasks",
+   "t": "A shorter menu",
+   "s": "Six places on top: Demo, Task list, Brand & Design, Build guide, Ideas & Plan, and For Claude set apart. The other pages stand in a row inside their place. Nothing was removed.",
+   "at": "el=#nav"
+  },
+  {
+   "k": "6d6d1f202723",
+   "d": "2026-12-30",
+   "p": "guide",
+   "t": "A build guide",
+   "s": "Every part of the app: what it does, why, what it needs behind it and its files, with a button to it in the demo.",
+   "at": "el=#guide"
+  },
+  {
+   "k": "947557eb04d3",
+   "d": "2026-12-30",
+   "p": "tasks",
+   "t": "A simpler task list",
+   "s": "The rules stand on top as plain text. Under them are three lists: To do, All pages and Done. Each task shows who added it, and it checks itself off when there is proof.",
+   "at": "el=#tasks"
+  },
+  {
+   "k": "cab4654e6d6a",
+   "d": "2026-12-30",
+   "p": "tasks",
+   "t": "Every page in one list",
+   "s": "The same Ready check as in the demo, with filters, sorting and the match with the company version.",
+   "at": "part=pages;el=#tasks [data-rk]"
+  },
+  {
+   "k": "cb9ce560ea31",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "Each device keeps its own side bar",
+   "s": "With two devices open, hiding the side bar on one leaves the other as it is. Before, the button could undo itself. Two versions of the same device still move together.",
+   "at": "el=#cb"
+  },
+  {
+   "k": "4abec2744f79",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "One panel on the right",
+   "s": "This page, Comments, What’s new, Tracker and About share one panel. Closed it is a slim bar; tap anywhere on it and it gets wider. The part you open fills it, the others stay slim.",
+   "at": "el=#lists"
+  },
+  {
+   "k": "e7adfeb44763",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "Comments where you are looking",
+   "s": "The box at the bottom of the panel comments on the page in front of you. Tap the target first to pick a spot, and a numbered pin marks it. Your flags moved here, with their pictures. A badge counts comments you have not seen.",
+   "at": "lists=cm;el=#lists form"
+  },
+  {
+   "k": "9055fe3d4f7b",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "What each page does, and why",
+   "s": "This page lists the main points of a page. Tap one and it lights up on the screen. The 11 main pages have theirs so far.",
+   "at": "lists=pg;el=#lists [data-b1=pg]"
+  },
+  {
+   "k": "279603c02b1a",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "A Ready check on every page",
+   "s": "Tap Ready when a page is right. The match with the company version stands under it.",
+   "at": "lists=pg;el=#lists [data-rd]"
+  },
+  {
+   "k": "0a24f9bcbe56",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "A tracker for every request",
+   "s": "Asked, Being built, Ready to try, Live. What needs you is always on top.",
+   "at": "lists=tr;el=#lists [data-b1=tr]"
+  },
+  {
+   "k": "8e137bf4cb21",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "What’s new has every change since December 28",
+   "s": "Each one has its own line, pictures and a button to the spot. Opening one no longer moves the list.",
+   "at": "lists=new;el=#lists [data-b1=new]"
+  },
+  {
    "k": "94b2c5cc5422",
    "d": "2026-12-30",
    "p": "changes",
@@ -214,7 +337,7 @@
    "p": "demo",
    "t": "Lists can open a change on the iPhone Duo",
    "s": "The button in What’s new opens the demo on the Duo, closed or open, when that is where the change is.",
-   "at": "el=#sl"
+   "at": "el=#lists"
   },
   {
    "k": "0d312c798cd1",
@@ -258,7 +381,7 @@
    "p": "demo",
    "t": "Red dots stay until you open an item",
    "s": "In What’s new in the app and the Dev Branch list, a new item keeps its red dot through every update until you open it. The filter icon shows only unread ones.",
-   "at": "el=#sl"
+   "at": "el=#lists"
   },
   {
    "k": "3610bfe17851",
@@ -267,14 +390,6 @@
    "t": "Align keeps your order",
    "s": "It lines the devices up in the order you put them. The new Default button beside it goes back to the usual order and size.",
    "at": "el=#df|#al"
-  },
-  {
-   "k": "f41cddd3b32f",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "GitHub link is now called Main Branch",
-   "s": "It pairs with Dev Branch and matches the two branches on GitHub. It is still what reps get today.",
-   "at": "el=#ver"
   },
   {
    "k": "d87c67c5022c",
@@ -298,42 +413,12 @@
    "s": "3D Home: Motion Sensor lens opening sits inside the flat of the face; 3D Home: the load no longer holds the app's buttons, and a stopped load leaves a way out; Outdoor Camera: the light ring's corners run parallel to the frame's, measured off the official front render; 3D Home: new version stamps for the Outdoor Camera light ring; and 3 more."
   },
   {
-   "k": "e9b69c1aae93",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "6 changes added to the Dev Branch",
-   "s": "3D Home: Motion Sensor lens opening sits inside the flat of the face; 3D Home: the load no longer holds the app's buttons, and a stopped load leaves a way out; Outdoor Camera: the light ring's corners run parallel to the frame's, measured off the official front render; 3D Home: new version stamps for the Outdoor Camera light ring; and 2 more."
-  },
-  {
-   "k": "319df1f92b3f",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "The GitHub link is now v12.29.6",
-   "s": "The version here moved with it."
-  },
-  {
    "k": "257564bc3504",
    "d": "2026-12-29",
    "p": "ideas",
    "t": "Ideas has its own page",
    "s": "A simple list of ideas for the app, each with a short description and a status. It replaces the wish list under Tasks.",
    "at": "el=#ideas .rows|#ideas"
-  },
-  {
-   "k": "3a6502346060",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "What’s new is now two lists",
-   "s": "This one is only about the Design Hub. What’s new in the app is in the demo under Lists, for GitHub and for the Dev Branch, with pictures and a button to the screen.",
-   "at": "el=#sl"
-  },
-  {
-   "k": "666b451f5898",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "Badges mean one thing each",
-   "s": "A badge on a page is news about the app. News about this hub only shows on What’s new, up here.",
-   "at": "el=#hn"
   },
   {
    "k": "cfcf5a952cf7",
@@ -350,34 +435,11 @@
    "s": "3D Home: sunset and sunrise with a moving sun; 3D Home: the Outdoor Camera’s light ring matches its frame; 3D Home: the phone and the Door Sensor corrected; 3D Home: the light bars glow like the real ones; and 1 more."
   },
   {
-   "k": "012ec6850837",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "5 changes added to Not published",
-   "s": "3D Home: sunset and sunrise with a moving sun; 3D Home: the Outdoor Camera’s light ring matches its frame; 3D Home: the phone and the Door Sensor corrected; 3D Home: the light bars glow like the real ones; and 1 more."
-  },
-  {
-   "k": "d32aa0c1c971",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "A calmer top row, with a Light and Dark switch",
-   "s": "Everything is on one row, smaller, with the five pills centered. What’s new, Lists, About and Full screen are plain text, and the rest is frosted glass. Two versions next to each other share one highlight.",
-   "at": "el=#lt"
-  },
-  {
    "k": "1e6cb339d62b",
    "d": "2026-12-29",
    "p": "changes",
    "t": "See it before you push it",
    "s": "Each change that is ready shows the same screen on GitHub now and ready to push. Tap a picture to see it larger. Try it opens the change in the demo, with a way back."
-  },
-  {
-   "k": "7acc02489b67",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "The two lists are now one",
-   "s": "Not on GitHub yet shows the same changes, in the same order, as the Not published page. Open one to see its pictures, try it or push it.",
-   "at": "el=#sl"
   },
   {
    "k": "01ec146d4632",
@@ -392,13 +454,6 @@
    "p": "changes",
    "t": "1 change published, now v12.29.4",
    "s": "Each product's Overview icon is the product itself."
-  },
-  {
-   "k": "06a005762566",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "The GitHub link is now v12.29.4",
-   "s": "The version here moved with it."
   },
   {
    "k": "ec9e3b085035",
@@ -464,24 +519,10 @@
    "s": "Crash reports keep every hit, with what the live 3D was doing."
   },
   {
-   "k": "3bce30d81bc7",
-   "d": "2026-12-29",
-   "p": "changes",
-   "t": "1 change done, not published",
-   "s": "Fast Recruit on iPhone: the bottom menu looks like Fast Pitch’s."
-  },
-  {
    "k": "502ef9eda457",
    "d": "2026-12-29",
    "p": "package",
    "t": "1 more change to send",
-   "s": "Search works again on older iPads."
-  },
-  {
-   "k": "d8541e2b7936",
-   "d": "2026-12-29",
-   "p": "changes",
-   "t": "1 change published, now v12.29.2",
    "s": "Search works again on older iPads."
   },
   {
@@ -756,7 +797,7 @@
  ],
  "state": {
   "sent": 6,
-  "live": "12.30.1",
+  "live": "12.30.2",
   "given": "95299c31",
   "shown": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -802,11 +843,13 @@
    "6bf7aba1": "iPhone Duo: no names on the closed screen, very small ones on the open one",
    "8fa7c3c7": "Product pages: scrolling stops at every section",
    "b0d3d7d2": "About: no Patents page, and arrows only where a tile opens",
-   "626b2682": "Announcements and events can be fully edited in the app",
    "c9752992": "3D Home: soft shadows, the doorbell’s back plate and a new neighborhood",
    "258b54a4": "Light look: no blink, photos back, no shadows behind buttons",
    "3fe37013": "iPhone Duo: the side menu steps back into its corner",
-   "d7ca1bc7": "3D Home and Specs: seven products corrected, and myQ in 3D"
+   "d7ca1bc7": "3D Home and Specs: seven products corrected, and myQ in 3D",
+   "4ee789c7": "Product pages: two more scrolling fixes",
+   "f8cacfee": "Light look: right from the first moment",
+   "ffc2418c": "iPhone Duo: About, Videos and Yard Sign in their own pill"
   },
   "waiting": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -857,13 +900,16 @@
    "6bf7aba1": "iPhone Duo: no names on the closed screen, very small ones on the open one",
    "8fa7c3c7": "Product pages: scrolling stops at every section",
    "b0d3d7d2": "About: no Patents page, and arrows only where a tile opens",
-   "626b2682": "Announcements and events can be fully edited in the app",
    "c9752992": "3D Home: soft shadows, the doorbell’s back plate and a new neighborhood",
    "258b54a4": "Light look: no blink, photos back, no shadows behind buttons",
    "3fe37013": "iPhone Duo: the side menu steps back into its corner",
-   "d7ca1bc7": "3D Home and Specs: seven products corrected, and myQ in 3D"
+   "d7ca1bc7": "3D Home and Specs: seven products corrected, and myQ in 3D",
+   "4ee789c7": "Product pages: two more scrolling fixes",
+   "f8cacfee": "Light look: right from the first moment",
+   "ffc2418c": "iPhone Duo: About, Videos and Yard Sign in their own pill"
   },
   "since": [
+   "42d903be",
    "3356448b",
    "1128083d",
    "deba84dd",
@@ -1080,8 +1126,19 @@
    "Other files",
    "Page feedback"
   ],
-  "page": "87a4b5081cbf",
+  "page": "45bced8c05f1",
   "log": [
+   "c771342d599c",
+   "6d6d1f202723",
+   "947557eb04d3",
+   "cab4654e6d6a",
+   "cb9ce560ea31",
+   "4abec2744f79",
+   "e7adfeb44763",
+   "9055fe3d4f7b",
+   "279603c02b1a",
+   "0a24f9bcbe56",
+   "8e137bf4cb21",
    "8f061c26abf6",
    "cc631123f54e",
    "6b7fe0854fe9",
