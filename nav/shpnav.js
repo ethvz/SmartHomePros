@@ -130,6 +130,7 @@
   var duoSeen = {};
   if (DUOSA) try { duoSeen = JSON.parse(localStorage.getItem('shp_duoh') || '{}') || {}; localStorage.removeItem('shp_duolog'); } catch (e) { duoSeen = {}; }
   function duoH() { return DUOSA ? Math.max(innerHeight, duoSeen[innerWidth] || 0) : innerHeight; }
+  var DUONAMES = true;   /* the Duo's upright section menus (Fast Pitch, Fast Recruit): true = icon and small name, false = icons only, like its Dashboard menu (html.shp-noname) */
   var DUOHT = 21, DUOHR = 122; window.SHP_DUOHT = DUOHT;
   function duoIn() { return IPH && Math.min(innerWidth, duoH()) >= 600; }
   /* Duo, Home Screen app: when you leave, iOS resizes the hidden page to its other shapes (closed, upright) for the app
@@ -205,7 +206,7 @@
       var i = duoIn(), up = duoH() > innerWidth; H.classList.toggle('shp-duo-in', i); H.classList.toggle('shp-duo-out', !i);
       H.classList.toggle('shp-strip', i ? !up : up); H.classList.toggle('shp-duo-up', i && up);
     };
-    H.style.setProperty('--duo-ht', DUOHT + 'px'); H.style.setProperty('--duo-hr', DUOHR + 'px');
+    H.classList.toggle('shp-noname', !DUONAMES); H.style.setProperty('--duo-ht', DUOHT + 'px'); H.style.setProperty('--duo-hr', DUOHR + 'px');
     duoTag(); addEventListener('resize', duoTag); addEventListener('orientationchange', function () { setTimeout(duoTag, 250); });
     if (!document.body) document.addEventListener('DOMContentLoaded', duoTag);
   }
