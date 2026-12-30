@@ -22,6 +22,7 @@ def jobs():
 def shoot(a):
     base, part = a; out = []
     from playwright.sync_api import sync_playwright
+    import silent   # (no sound)
     with sync_playwright() as pw:
         b = pw.webkit.launch(); c = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=1, service_workers='block')
         # the app at its full width, without any bar (as on a tablet with the bar hidden, less its floating buttons); fr_pos: Fast Recruit goes back to

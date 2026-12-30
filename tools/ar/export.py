@@ -11,6 +11,7 @@ Serves the repo itself on a free port. Re-run after changing a product's model.
 """
 import argparse, functools, re, http.server, threading, base64, io, json, pathlib, shutil, subprocess, sys, tempfile, zipfile
 from playwright.sync_api import sync_playwright
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[1])); import silent   # (no sound)
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LIB = pathlib.Path(__file__).resolve().parent / 'lib'
