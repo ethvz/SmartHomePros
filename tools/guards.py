@@ -5730,8 +5730,9 @@ def dashboard_footer_pill_on_phones(page):
     cut = page.evaluate("() => { const e = [...document.querySelectorAll('.hfoot button')].find(b => { const s = b.querySelector('span'), i = b.querySelector('svg').getBBox(); return s.scrollWidth > s.clientWidth + 1 || !i.width; }); return e && e.textContent; }")
     if cut: return cut + ' is cut or has no icon in the pill'
     if any(x[2] < 44 or x[3] < 44 for x in b): return 'a button is smaller than 44: ' + str(b)
-    dim = page.evaluate("() => { const D = document.documentElement, was = D.classList.contains('lt'); D.classList.add('lt'); const c = [...document.querySelectorAll('.hfoot button')].map(b => { b.style.transition = 'none'; const v = getComputedStyle(b).color.match(/[\\d.]+/g).map(Number); return Math.max(v[0], v[1], v[2]); }), bg = getComputedStyle(document.querySelector('.hfoot')).backgroundColor.match(/[\\d.]+/g).map(Number); D.classList.toggle('lt', was); return [Math.max(...c), bg[0]]; }")
-    if dim[1] < 250: return 'the pill is not white in the Light look'
+    # (Light chosen = both classes. White on a phone; on the Duo white frosted glass, Ethan 2026-12-30, so white that lets a little through)
+    dim = page.evaluate("() => { const D = document.documentElement, K = ['lt', 'shpn-day'], was = K.map(k => D.classList.contains(k)); K.forEach(k => D.classList.add(k)); const c = [...document.querySelectorAll('.hfoot button')].map(b => { b.style.transition = 'none'; const v = getComputedStyle(b).color.match(/[\\d.]+/g).map(Number); return Math.max(v[0], v[1], v[2]); }), bg = getComputedStyle(document.querySelector('.hfoot')).backgroundColor.match(/[\\d.]+/g).map(Number), duo = D.classList.contains('shp-duo'); K.forEach((k, i) => D.classList.toggle(k, was[i])); return [Math.max(...c), Math.min(bg[0], bg[1], bg[2]), bg.length > 3 ? bg[3] : 1, duo]; }")
+    if dim[1] < 250 or dim[2] < (.6 if dim[3] else .9): return f"the pill is not {'light frosted glass' if dim[3] else 'white'} in the Light look ({dim[1]:.0f}, {dim[2]:.2f} solid)"
     if dim[0] > 125: return 'in the Light look the white pill has pale words'
     bad = page.evaluate("""async () => { const a = document.querySelector('.app'), f = document.querySelector('.hfoot'); a.scrollTop = 1e6; await new Promise(r => setTimeout(r, 900));
       const q = f.getBoundingClientRect(), t = q.height > q.width ? innerHeight : q.top, e = Math.max(...[...document.querySelectorAll('.more .wg')].filter(x => x.offsetHeight).map(x => x.getBoundingClientRect().bottom)); a.scrollTop = 0;
@@ -6161,9 +6162,9 @@ def side_bar_is_white_in_light_and_black_in_dark_in_every_app(page):
 @guard('ipad ipad-portrait iphone duo-up desktop')
 def banner_words_are_whole_and_clear_of_the_header(page):
     """2026-12-30: Upgrade Discount's words were part of its photo, so the full banner cut them off or ran them behind the title. The app draws them now:
-    all of them, whole, below the header, above the tiles and left of the phone in the photo."""
+    all of them, whole, below the header, above the tiles and left of the phone in the photo (its left edge is 55% across the sharp photo; the first picture is only the soft copy behind)."""
     page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_selector('.hfeat .fs.tx.on .fw', timeout=15000); page.wait_for_timeout(1500)
-    r = page.evaluate("""() => { const q = s => document.querySelector(s), R = e => e.getBoundingClientRect(), f = q('.hfeat .fs.tx .fw'), im = R(q('.hfeat .fs.tx img')), E = [...f.querySelectorAll('em,b,u,s,small')];
+    r = page.evaluate("""() => { const q = s => document.querySelector(s), R = e => e.getBoundingClientRect(), f = q('.hfeat .fs.tx .fw'), im = R(q('.hfeat .fs.tx img:not(.fbg)')), E = [...f.querySelectorAll('em,b,u,s,small')];
       const L = E.map(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }), h = [...document.querySelectorAll('.hero .brand .t, .hero .brand .news .sc')].map(R).filter(x => x.width);
       return { t: E.map(e => e.textContent).join('|'), top: Math.min(...L.map(x => x.top)), bot: Math.max(...L.map(x => x.bottom)), right: Math.max(...L.map(x => x.right)), head: Math.max(...h.map(x => x.bottom)),
         cards: R(q('.hero .cards')).top, phone: im.left + im.width * .54, small: Math.min(...E.map(e => parseFloat(getComputedStyle(e).fontSize))) }; }""")
