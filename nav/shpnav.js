@@ -216,10 +216,10 @@
     if (!document.body) document.addEventListener('DOMContentLoaded', duoTag);
     /* the menu in the strip steps back after 2 s without a scroll or a touch on it, as the section menu does on an iPad (Ethan 2026-12-30: html.shp-midle, shpnav.css) */
     var MSEL = '#duoStrip, #duoTool, #pfoot, .hfoot', mt = 0, mdown = false;
-    var menuWake = window.SHPMenuWake = function () { H.classList.remove('shp-midle'); clearTimeout(mt); mt = setTimeout(function () { if (mdown) menuWake(); else H.classList.add('shp-midle'); }, 2000); };
+    var menuWake = window.SHPMenuWake = function () { if (!mdown) H.classList.remove('shp-midle'); clearTimeout(mt); mt = setTimeout(function () { if (mdown) menuWake(); else H.classList.add('shp-midle'); }, 2000); };
     document.addEventListener('scroll', function (e) { if (H.classList.contains('shp-strip')) menuWake(); }, { capture: true, passive: true });
     document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest(MSEL)) { mdown = true; menuWake(); } }, { capture: true, passive: true });
-    ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function () { if (mdown) { mdown = false; menuWake(); } }, { capture: true, passive: true }); });
+    ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function () { if (mdown) setTimeout(function () { mdown = false; menuWake(); }, 60); }, { capture: true, passive: true }); });   /* (a tap on the small menu first lands, then the menu grows back: grown under the finger, the next button would take it) */
     document.addEventListener('focusin', function (e) { if (e.target.closest && e.target.closest(MSEL)) menuWake(); }); menuWake();
   }
   /* Home Screen app (iOS standalone): after the keyboard closes (sign-in, forms, search) iOS can leave the window short of the

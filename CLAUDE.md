@@ -153,11 +153,15 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Open and upright (`html.shp-duo-up`, 669x869): a pill along the bottom, the header just below the 82 px iOS keeps for its clock (taps there never arrive; `DUOHR`).
   Every Duo pill is frosted glass (`--dg*` in nav/shpnav.css). The upright one is as wide as iOS's own clock and battery pill above it (54, Ethan 2026-12-30): closed it shows icons only
   (`html.shp-noname`), open and sideways 9 px names under them. The pills along the bottom keep their names. More in the Dashboard's pill = tools of the whole app (`SHPNav.tools`).
+  Left alone 2 s the upright one fades and shrinks into its bottom right corner with the Bird's-eye button (`html.shp-midle`, `SHPMenuWake`; a tap lands first, then it grows back);
+  its names are light gray (`--dgn`); Fast Pitch home's About / Videos / Yard Sign stand in it. No space is kept at the left for the old section menu (`setVars` in pitch/index.html).
   Specs is always dark, in Light too, and turns the menus dark while it is on screen (`__fpDark`). Guards `duo_*`, `specs_stay_dark_in_light_mode`.
 - Light look (Settings > Light; Ethan 2026-12-30: every page). Fast Pitch: `READY` in pitch/index.html's head (1 = light, 2 / 3 = one full photo: words stay
   white, `html.ltph` turns only the menus white). Fast Recruit: every section but the full photos (`PHOTO` in recruit/src's head script); `ltPaint` reads a
   section's dark colours once and gives each element a light one (`.lc` words, `.lb` fills, `.lr` lines; `.ltm` stops transitions while it reads, `ltBack`
   puts them back when a page rewrites its styles), so new sections turn light by themselves. Specs always stay dark, menus too. Same place and size in both looks.
+  Fast Recruit paints every section light as it loads (`ltAhead`), never on arrival, so no white words flash; a section being read has `.ltr` / `.ltm`. Background photos stay, washed out
+  (`.ltp`), and only the black shades go (`.lts`). Fast Pitch parts that stay dark carry `.ltkd`. No drop shadows on buttons, menus, tiles or cards (Ethan 2026-12-30); a product keeps a soft one on the floor.
   Dashboard banner: the app writes each flyer's words (`tx` in POSTS, below the header); a posted picture stands whole beside its title.
 - `connect/desk/` - the app on a computer (Ethan, 2026-12-28): a mouse, no touch, 1000+ px wide (`deskOn` in nav/shpnav.js, `html.shpn-desk`); phones, iPads
   and the Duo never load it. `desk.js` draws the side bar with words (`.shpd`, 232 px, 264 from 1680 px, 72 as icons: `shpc_deskmin`; the icon bar stays the

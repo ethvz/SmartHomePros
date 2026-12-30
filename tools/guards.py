@@ -1416,7 +1416,7 @@ def duo_strip_pills_share_the_clock_column(page):
     import cv2, numpy as np
     W, H = (461, 678) if page.viewport_size['width'] < 500 else (951, 669); top = 206 if W < 500 else 178
     for url in ('index.html?pick&art', 'pitch/index.html?art', 'pitch/index.html?art#go=ocp', 'pitch/index.html?art#go=monitoring', 'recruit/index.html?art', 'recruit/index.html?art#averages'):
-        duo_out(page, url); r = page.evaluate(DUOPILL)
+        duo_out(page, url); page.evaluate("() => window.SHPMenuWake && SHPMenuWake()"); page.wait_for_timeout(1000); r = page.evaluate(DUOPILL)   # (left alone it fades and shrinks: duo_side_menu_steps_back_into_its_corner)
         home = url == 'recruit/index.html?art'   # (its home page has its own menu, no pill)
         if home: r = dict(h=400, w=64, c=W - 48, t=top, b=H, min=44)
         if not r: return url + ': no pill'
@@ -1447,7 +1447,7 @@ def duo_pitch_categories_swipe_up_and_down(page):
     """2026-12-30 (Ethan): on the Duo's strip Fast Pitch's home menu is upright, so a swipe up or down changes the category (not sideways), the lit
     button follows, a tap picks one, and no button moves."""
     duo_out(page, 'pitch/index.html?art')
-    C = "() => [hcat, (document.querySelector('#duoStrip .on') || {}).textContent]"; B = "() => [...document.querySelectorAll('#duoStrip button')].map(b => { const r = b.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })"
+    C = "() => [hcat, (document.querySelector('#duoStrip .on') || {}).textContent]"; B = "() => { SHPMenuWake(); return new Promise(ok => setTimeout(ok, 500)).then(() => [...document.querySelectorAll('#duoStrip button')].map(b => { const r = b.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })); }"
     def drag(x0, y0, x1, y1):
         page.mouse.move(x0, y0); page.mouse.down()
         for i in range(1, 9): page.mouse.move(x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * i / 8); page.wait_for_timeout(16)
@@ -1462,6 +1462,12 @@ def duo_pitch_categories_swipe_up_and_down(page):
     page.locator('#duoStrip button').nth(1).click(); page.wait_for_timeout(1000)
     if page.evaluate(C) != b: return 'a tap did not pick the category'
     if page.evaluate(B) != b0: return 'the buttons moved on a tap'
+    # a tap on the small, faded menu lands on the button under the finger (it grows back only after the tap)
+    for k in (0, 2, 3):
+        page.wait_for_timeout(2900); r = page.evaluate("k => { const r = document.querySelectorAll('#duoStrip button')[k].getBoundingClientRect(); return [r.left + r.width / 2, r.top + 5, document.documentElement.classList.contains('shp-midle')]; }", k)
+        if not r[2]: return 'the menu did not step back'
+        page.mouse.move(r[0], r[1]); page.mouse.down(); page.wait_for_timeout(180); page.mouse.up(); page.wait_for_timeout(900)
+        if page.evaluate("() => [...document.querySelectorAll('#duoStrip button')].findIndex(b => b.classList.contains('on'))") != k: return f'a tap on button {k} of the small menu picked another'
 
 
 @guard('duo-out duo')
@@ -1515,7 +1521,7 @@ def light_look_has_no_drop_shadows_and_keeps_photos(page):
 def light_words_are_dark_from_the_first_frame(page):
     """2026-12-30 (Ethan): "a blink where the text starts as white and then shifts to black". No frame of a light Fast Recruit section shows white words."""
     page.add_init_script("try{localStorage.setItem('shpc_theme','light')}catch(e){}")
-    page.add_init_script(r"""(() => { window.__W = 0; window.__N = 0; const f = () => { requestAnimationFrame(f); if (!document.body) return; const s = ['us-annual-salaries', 'career-comparison', 'summer-jobs', 'hourly-comparison'].map(k => document.querySelector('#sec-' + k)).find(x => { const r = x && x.getBoundingClientRect(); return r && r.top < innerHeight - 200 && r.bottom > 200; }); if (!s) return; __N++; let n = 0;
+    page.add_init_script(r"""(() => { window.__W = 0; window.__N = 0; const f = () => { requestAnimationFrame(f); if (!document.body) return; const s = ['rookie-scenarios', 'preseason-projections', 'averages'].map(k => document.querySelector('#sec-' + k)).find(x => { const r = x && x.getBoundingClientRect(); return r && r.top < innerHeight - 200 && r.bottom > 200; }); if (!s) return; __N++; let n = 0;
       for (const e of s.querySelectorAll('*')) { if (![...e.childNodes].some(t => t.nodeType === 3 && t.data.trim()) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue; let o = 1; for (let p = e; p && o > .15; p = p.parentElement) o *= +getComputedStyle(p).opacity;
         const c = getComputedStyle(e).color.match(/[\d.]+/g).map(Number); if (o > .15 && (c[3] ?? 1) > .3 && c[0] + c[1] + c[2] > 690) n++; } __W = Math.max(__W, n); }; f(); })()""")
     page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#hourly-comparison', timeout=60000); page.wait_for_timeout(5000)
@@ -1523,7 +1529,7 @@ def light_words_are_dark_from_the_first_frame(page):
         page.evaluate("() => { const s = [...document.querySelectorAll('section[id^=sec-]')].find(s => s.offsetHeight && s.getBoundingClientRect().top > 40); if (s) s.scrollIntoView({ behavior: 'smooth' }); }"); page.wait_for_timeout(2600)
     w, n = page.evaluate("() => [__W, __N]")
     if n < 5: return f'the section never came on screen ({n} frames)'
-    if w > 2: return f'{w} white words in a light section while it comes in'
+    if w: return f'{w} white words in a light section while it comes in'
 
 
 @guard('duo-out duo')
@@ -1642,7 +1648,7 @@ def specs_stay_dark_in_light_mode(page):
     page.add_init_script("try{localStorage.setItem('shpc_theme','light')}catch(e){}")
     for go in ('ocp', 'lock', 'hub'):
         page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(5000)
-        K = "() => { const h = document.documentElement.classList; return [h.contains('lt'), h.contains('shpn-day')]; }"
+        K = "() => { const h = document.documentElement.classList; return [h.contains('lt') && !h.contains('ltdk'), h.contains('shpn-day')]; }"
         page.wait_for_selector('.page.on [data-t=specs], #hbScroll > [data-t=feat]', state='attached', timeout=20000); k0 = page.evaluate(K)   # (a page that opens on a full photo has only light menus there: ltph)
         if not k0[1] or (go == 'ocp' and not k0[0]): return f'{go}: not light to start with: {k0}'
         TO = """d => { const s = document.querySelector('.page.on [data-t=specs]:not(.fb)') || document.querySelector('#hbScroll > [data-t=feat]'); if (!s) return false; let p = s.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 40 && /auto|scroll|hidden/.test(getComputedStyle(p).overflowY))) p = p.parentElement;
@@ -1652,6 +1658,9 @@ def specs_stay_dark_in_light_mode(page):
             if r is not True: return f'{go}: no Specs section to scroll to ({r}, {back})'
             page.wait_for_timeout(1500)
             if page.evaluate(K) != [False, False]: return f'{go}: Specs is not dark in Light ({page.evaluate(K)})'
+            import cv2, numpy as np
+            v = cv2.imdecode(np.frombuffer(page.screenshot(), np.uint8), 0)
+            if np.median(v) > 70: return f'{go}: Specs looks light ({np.median(v):.0f} of 255)'
             page.evaluate(TO, back); page.wait_for_timeout(1500)
             at = page.evaluate("() => { const s = document.querySelector('.page.on [data-t=specs]:not(.fb)') || document.querySelector('#hbScroll > [data-t=feat]'), r = s.getBoundingClientRect(); return r.top < innerHeight * .4 && r.bottom > innerHeight * .6; }")
             if not at and (not page.evaluate(K)[1] or not page.evaluate("() => ['lt', 'ltph'].some(c => document.documentElement.classList.contains(c))")): return f'{go}: still dark after leaving Specs ({"up" if back < 0 else "down"})'
