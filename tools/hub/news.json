@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "42f8c7b44298",
+   "d": "2026-12-30",
+   "p": "changes",
+   "t": "5 changes done, not on the Main Branch yet",
+   "s": "Packages in Light: the rows reach past the words; Three small fixes; 3D Home: the house rebuilt inside and out; 3D Home: move freely around the house; and 1 more."
+  },
+  {
+   "k": "a74a47ba48b9",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "5 changes added to the Dev Branch",
+   "s": "Packages in Light: the rows reach past the words; Three small fixes; 3D Home: the house rebuilt inside and out; 3D Home: move freely around the house; and 1 more."
+  },
+  {
    "k": "3fda1fe4f058",
    "d": "2026-12-30",
    "p": "changes",
@@ -413,13 +427,6 @@
    "s": "Search works again on older iPads."
   },
   {
-   "k": "3ceaef6ce9b3",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "The GitHub link is now v12.29.2",
-   "s": "The version here moved with it."
-  },
-  {
    "k": "89632d31f60f",
    "d": "2026-12-29",
    "p": "package",
@@ -481,13 +488,6 @@
    "p": "changes",
    "t": "1 change published, now v12.28.9",
    "s": "Side menu blink on a computer, and Fast Pitch keeps its place when the device turns."
-  },
-  {
-   "k": "a08a50d483af",
-   "d": "2026-12-29",
-   "p": "changes",
-   "t": "1 change done, not published",
-   "s": "Fast Pitch home on iPhone: no more skinny tiles."
   },
   {
    "k": "a53553a064b1",
@@ -784,7 +784,12 @@
    "b35c02db": "iPhone Duo: menus down the right side, or along the bottom",
    "f08d1337": "iPhone Duo: Hardware words are bigger and stay clear of the menu",
    "1df85153": "The four apps are widgets right away",
-   "168847df": "The light look on every page"
+   "168847df": "The light look on every page",
+   "f64bc605": "Packages in Light: the rows reach past the words",
+   "3989fc76": "Three small fixes",
+   "8aa110d1": "3D Home: the house rebuilt inside and out",
+   "60f6e592": "3D Home: move freely around the house",
+   "24fbceb7": "PreView: products open upright and turn freely"
   },
   "waiting": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -826,7 +831,12 @@
    "b35c02db": "iPhone Duo: menus down the right side, or along the bottom",
    "f08d1337": "iPhone Duo: Hardware words are bigger and stay clear of the menu",
    "1df85153": "The four apps are widgets right away",
-   "168847df": "The light look on every page"
+   "168847df": "The light look on every page",
+   "f64bc605": "Packages in Light: the rows reach past the words",
+   "3989fc76": "Three small fixes",
+   "8aa110d1": "3D Home: the house rebuilt inside and out",
+   "60f6e592": "3D Home: move freely around the house",
+   "24fbceb7": "PreView: products open upright and turn freely"
   },
   "since": [
    "1128083d",
