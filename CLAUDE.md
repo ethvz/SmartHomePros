@@ -202,7 +202,7 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   `social_posts`, same `ann-files` bucket). Share / Save / Copy caption.
   Its third tab, Customer videos (Ethan 2026-12-29), is Fast Pitch's Video Library for customers who aren't there in person: `connect/social/videos.json`,
   written from `#p-videos` in pitch/index.html by `tools/navstamp.py` (every build), so a new library video joins by itself; a tile with `data-noshare`
-  stays out (the two Welcome videos still promise Alexa). Share sends the video file, never a link. Guard `customer_videos_send_the_video_itself`.
+  stays out (none now: Ethan 2026-12-30 kept the two Welcome videos in until the new one comes). Share sends the video file, never a link. Guard `customer_videos_send_the_video_itself`.
   Notifications (the bell; index.html `.annx`) is one page with pills (swipe a panel sideways for the next; no total count in the header, only each pill's new count): Announcements (the grid: + tile, hold to wiggle, archive), What's new,
   Forum and Feedback.
   What's New lives in Notifications > What's new (`.annx .wnp`, painted by shp-poc.js; Settings `#stWn` is one row that opens it; data in `connect/whatsnew.js`): **every new feature or bigger change gets an
