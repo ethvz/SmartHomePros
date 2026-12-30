@@ -5294,7 +5294,12 @@ def customer_videos_send_the_video_itself(page):
     want = page.evaluate("""async () => { const d = new DOMParser().parseFromString(await (await fetch('pitch/index.html')).text(), 'text/html');
       return [...d.querySelectorAll('#p-videos .vl2-c[data-vid]:not([data-noshare])')].map(c => c.dataset.vt); }""")
     box = "() => JSON.stringify([...document.querySelectorAll('.soc-tabs button')].map(b => { const r = b.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); }))"
-    was = page.evaluate(box); page.evaluate("() => document.querySelector('.soc-tabs [data-lib=videos]').click()"); page.wait_for_timeout(900)
+    was = ''   # (measured once the card has finished sliding open: a busy computer is still moving it after 1.4 s)
+    for _ in range(20):
+        now = page.evaluate(box)
+        if now == was and now != '[]': break
+        was = now; page.wait_for_timeout(300)
+    page.evaluate("() => document.querySelector('.soc-tabs [data-lib=videos]').click()"); page.wait_for_timeout(900)
     if page.evaluate(box) != was: return 'choosing Customer videos moves the tabs'
     if page.evaluate("() => [...document.querySelectorAll('.soc-tabs button')].some(b => b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().height > 60)"): return 'a tab name is cut off'
     got = page.evaluate("() => [...document.querySelectorAll('.soc-cv .soc-i b')].map(b => b.textContent)")
