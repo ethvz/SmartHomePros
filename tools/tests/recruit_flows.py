@@ -617,6 +617,7 @@ def test_no_flows_button_opens_new_flow_sheet(page):
     assert page.evaluate("FR.get('ui')") == 'sheet'
     assert page.evaluate("!document.querySelector('.cfm')"), 'no switcher with nothing to switch to'
     page.keyboard.press('Escape'); idle(page, 300)
+    assert not page.evaluate("!!document.querySelector('.fsheet:not(.closing)')"), 'Escape closes the pop-up while the cursor is in the name'
     goto(page, PAGES[0])
     assert label(page) == 'Create Custom Flow'
     press_button(page)
