@@ -6557,12 +6557,14 @@ def recruit_page_pill_matches_fast_pitch_and_never_moves(page):
       const gl = cs(f).backdropFilter || cs(f).webkitBackdropFilter || '';   /* (the Duo's pills are frosted glass since 2026-12-30) */
       if (!(document.documentElement.classList.contains('shp-duo') ? /^rgba\\(52, 52, 56/.test(cs(f).backgroundColor) && /blur/.test(gl) : /^rgba?\\(28, 28, 28/.test(cs(f).backgroundColor))) return 'the pill is not the dark one: ' + cs(f).backgroundColor;
       if (cs(f.querySelector('.cur')).color !== 'rgb(5, 229, 175)') return 'the current page is not green';
-      let last = null; for (const b of T) { const i = b.querySelector('svg'), s = b.querySelector('span'), n = s.textContent; if (!i) return n + ' has no icon'; if (i.getBoundingClientRect().width < 20 || parseFloat(cs(s).fontSize) < (document.documentElement.classList.contains('shp-duo') ? 8.5 : 11)) return n + ' is too small: ' + cs(s).fontSize;
-        const g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(); if (last && q.left - last.r < 11) return n + ' stands ' + (q.left - last.r).toFixed(1) + ' px from ' + last.n; last = { n, r: q.right }; }
+      let last = null; for (const b of T) { const i = b.querySelector('svg'), s = b.querySelector('span'), n = s.textContent; if (!i) return n + ' has no icon'; const duo = document.documentElement.classList.contains('shp-duo'); if (i.getBoundingClientRect().width < (duo ? 18 : 20) || parseFloat(cs(s).fontSize) < (duo ? 8.5 : 11)) return n + ' is too small: ' + cs(s).fontSize + ', icon ' + i.getBoundingClientRect().width;
+        const g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(); const at = duo ? q.top : q.left; if (last && at - last.r < 11) return n + ' stands ' + (at - last.r).toFixed(1) + ' px from ' + last.n; last = { n, r: duo ? q.bottom : q.right }; }
       f.querySelectorAll('*').forEach(e => { e.style.transition = 'none'; });
       const R = () => [...f.querySelectorAll('button, svg, span')].map(e => { const r = e.getBoundingClientRect(); const g = document.createRange(); g.selectNodeContents(e); return [r.left, r.top, r.width, r.height, g.getBoundingClientRect().width]; }), a = R();
       for (const b of T) { T.forEach(x => x.classList.toggle('cur', x === b)); const c = R(); if (a.some((r, i) => r.some((v, k) => Math.abs(v - c[i][k]) > .3))) return 'choosing ' + b.textContent + ' moves or resizes the pill'; }
-      for (const n of [3, 2, 1]) { f.lastElementChild.remove(); f.dataset.n = n; const r = f.getBoundingClientRect(), w = f.firstElementChild.getBoundingClientRect().width; if (w < 80 || w > 112) return n + ' pages: buttons ' + Math.round(w) + ' px wide'; if (Math.abs(r.left - (innerWidth - r.right)) > 1) return n + ' pages: the pill is not centred'; }
+      for (const n of [3, 2, 1]) { f.lastElementChild.remove(); f.dataset.n = n; const r = f.getBoundingClientRect(), z = f.firstElementChild.getBoundingClientRect(), w = z.width;
+        if (document.documentElement.classList.contains('shp-duo')) { if (z.height < 44 || Math.abs(innerWidth - (r.left + r.right) / 2 - 48) > 2) return n + ' pages: the upright pill is ' + (innerWidth - (r.left + r.right) / 2) + ' px from the edge, its buttons ' + z.height + ' px high'; continue; }   /* (upright, on iOS's clock line, 48 from the edge) */
+        if (w < 80 || w > 112) return n + ' pages: buttons ' + Math.round(w) + ' px wide'; if (Math.abs(r.left - (innerWidth - r.right)) > 1) return n + ' pages: the pill is not centred'; }
       return null; }""")
 
 
