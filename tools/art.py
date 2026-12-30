@@ -93,7 +93,7 @@ def pitch():
     base = os.path.join(ROOT, 'pitch')
     groups = {}
     for f in files_under(base):
-        if not f.startswith('assets/') or not f.lower().endswith(IMG) or f.startswith(('assets/emu/', 'assets/tour/', 'assets/seq/')):
+        if not f.startswith('assets/') or not f.lower().endswith(IMG) or f.startswith(('assets/emu/', 'assets/tour/', 'assets/seq/', 'assets/spec3d/')):
             continue
         parts = f.split('/')
         g = parts[1] if len(parts) > 2 else 'root'

@@ -1,5 +1,5 @@
 // Key Fob (Vivint KF01): 29 x 64 x 11 mm. One continuous satin shell, charcoal key end / light-grey ring end split flush at a
-// hairline, back-shell hairline at z = 3, three pill keys sitting DOWN in recessed pockets (tops 0.3 mm below the face) with
+// hairline, the same gentle curve front and back with the seam down the middle, three pill keys sitting DOWN in recessed pockets (tops 0.3 mm below the face) with
 // printed light-grey legends and red dots, a debossed logo and a stadium key-ring slot with soft rounded edges.
 // Lies face-up on the counter (origin on the counter, face toward +y, ring end toward +z), its ring end resting on a steel split
 // ring that passes through the slot, with two house keys. Body modelled in mm (face +z), turned to lie flat, scaled to metres.
@@ -49,6 +49,29 @@ export default H => { const { THREE, G, add, rslab, rr4, DEC } = H;
     for (const u of T) { const t = u * Math.PI / 2; a.push([rb * (1 - Math.sin(t)), rb * (1 - Math.cos(t))]); }
     for (const u of T) { const t = u * Math.PI / 2; a.push([rf * (1 - Math.cos(t)), D - rf + rf * Math.sin(t)]); }
     return a; };
+  /* the edge: one round from the face down to the middle seam and the same round again to the back. ins(x, y) = how far in it reaches there */
+  const pillow = (D, ins, st = 8) => (x, y, nx, ny) => { const a = [], f = ins(x, y);
+    for (let i = 0; i <= 2 * st; i++) { const t = (i / st - 1) * Math.PI / 2, d = f * (1 - Math.cos(t)); a.push([x + nx * d, y + ny * d, D / 2 * (1 + Math.sin(t))]); }
+    return a; };
+  /* both faces are gently domed, the same front and back (Ethan, 2026-12-29: no flat side, face or back; the seam runs down the middle).
+     bend() splits long triangles, then squeezes every point toward the mid plane the nearer it is to the outline */
+  const bend = (root, hw, hh, D, c, L = 5) => { root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), M = new THREE.Matrix4(), v = new THREE.Vector3();
+    root.traverse(o => { if (!o.isMesh) return; let geo = o.geometry = o.geometry.clone(); if (!geo.index) geo.setIndex([...Array(geo.attributes.position.count).keys()]); if (!geo.attributes.normal) geo.computeVertexNormals();
+      const at = Object.entries(geo.attributes).map(([k, a]) => ({ k, s: a.itemSize, v: Array.from(a.array) })), P = at.find(a => a.k === 'position').v, Q = at.find(a => a.k === 'normal').v; let I = Array.from(geo.index.array);
+      for (let pass = 0; pass < 7; pass++) { const mid = new Map(), out = []; let hit = false;
+        const cut = (a, b) => { if (Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1]) <= L) return -1; const k = a < b ? a + '_' + b : b + '_' + a; let m = mid.get(k);
+          if (m == null) { m = P.length / 3; for (const q of at) for (let i = 0; i < q.s; i++) q.v.push((q.v[a * q.s + i] + q.v[b * q.s + i]) / 2); mid.set(k, m); } hit = true; return m; };
+        for (let t = 0; t < I.length; t += 3) { let [a, b, d] = [I[t], I[t + 1], I[t + 2]], x = cut(a, b), y = cut(b, d), z = cut(d, a);
+          for (let r = 0; r < 2 && !(x >= 0 && (z < 0 || y >= 0)); r++) { [a, b, d] = [b, d, a]; [x, y, z] = [y, z, x]; }      // turn it so the cut edges come first
+          if (x < 0) out.push(a, b, d); else if (y < 0) out.push(a, x, d, x, b, d); else if (z < 0) out.push(x, b, y, a, x, y, a, y, d); else out.push(a, x, z, x, b, y, z, y, d, x, y, z); }
+        I = out; if (!hit) break; }
+      M.multiplyMatrices(inv, o.matrixWorld); const N = M.clone().invert(), n = new THREE.Vector3();
+      for (let i = 0; i < P.length; i += 3) { v.set(P[i], P[i + 1], P[i + 2]).applyMatrix4(M); n.set(Q[i], Q[i + 1], Q[i + 2]).transformDirection(M);
+        const a = v.x / hw, b = v.y / hh, s = 1 - c * (Math.min(1, a * a) + .55 * Math.min(1, b ** 4)), h = v.z - D / 2;
+        const sx = Math.abs(a) < 1 ? -2 * c * a / hw : 0, sy = Math.abs(b) < 1 ? -2.2 * c * b ** 3 / hh : 0, nz = n.z / s;      // the light follows the new curve exactly, no facets
+        n.set(n.x - h * sx * nz, n.y - h * sy * nz, nz).normalize().transformDirection(N); v.z = D / 2 + h * s; v.applyMatrix4(N);
+        P[i] = v.x; P[i + 1] = v.y; P[i + 2] = v.z; Q[i] = n.x; Q[i + 1] = n.y; Q[i + 2] = n.z; }
+      geo = new THREE.BufferGeometry(); for (const q of at) geo.setAttribute(q.k, new THREE.Float32BufferAttribute(q.v, q.s)); geo.setIndex(I); o.geometry = geo; }); };
   const pts = (shape, n) => shape.getSpacedPoints(n);
   const offs = (P, dx, dy) => P.map(q => new THREE.Vector2(q.x + dx, q.y + dy));
   const circ = (cx, cy, r, n = 64) => { const a = []; for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; a.push(new THREE.Vector2(cx + r * Math.cos(t), cy + r * Math.sin(t))); } return a; };
@@ -105,32 +128,42 @@ export default H => { const { THREE, G, add, rslab, rr4, DEC } = H;
   const bare = (/[?&](bare|studio)=/.test(location.search) && !/[?&]full/.test(location.search));                          // bare: the fob alone, upright (face +z) for photo matching
   if (!bare) { F.rotation.x = -Math.PI / 2 - Math.atan(lift / L); F.position.y = lift / 2 * .001; }
 
+  /* the logo with heavier strokes: the artwork stamped in a small circle (r = extra stroke, as a fraction of its width) */
+  const fat = (img, r) => { const c = document.createElement('canvas'), w = 1200, h = Math.round(w * img.height / img.width), p = Math.ceil(r * w); c.width = w; c.height = h; const x = c.getContext('2d');
+    for (let i = 0; i < 16; i++) { const a = i / 8 * Math.PI, q = i % 2 ? p : p / 2; x.drawImage(img, p + q * Math.cos(a), p + q * Math.sin(a), w - 2 * p, h - 2 * p); } x.drawImage(img, p, p, w - 2 * p, h - 2 * p); return c; };
+  /* outline with full, slowly blending corners (superellipse): [rx, ry] for the top and the bottom pair */
+  const sq = (w, h, [ax, ay], [bx, by], p = 2.4) => { const o = [], q = (cx, cy, rx, ry, a0) => { for (let i = 0; i <= 24; i++) { const a = a0 + i / 24 * Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
+      o.push(new THREE.Vector2(cx + Math.sign(c) * rx * Math.pow(Math.abs(c), 2 / p), cy + Math.sign(s) * ry * Math.pow(Math.abs(s), 2 / p))); } };
+    q(w / 2 - ax, h / 2 - ay, ax, ay, 0); q(-w / 2 + ax, h / 2 - ay, ax, ay, Math.PI / 2); q(-w / 2 + bx, -h / 2 + by, bx, by, Math.PI); q(w / 2 - bx, -h / 2 + by, bx, by, Math.PI * 1.5); return new THREE.Shape(o); };
+
   /* 1-3. shell */
-  const grey = new THREE.MeshPhysicalMaterial({ color: 0x727270, roughness: .55, envMapIntensity: .5 });
-  const shell = lineMat(grey, [{ ax: 'y', at: -10.8, B: 0x28292b, rB: .6, w: 0 }, { ax: 'y', at: -10.9, w: .4, col: 0x1e1e1f, k: 1 }, { ax: 'y', at: -11.2, w: .2, col: 0xf4f4f2, k: .2 },
-    { ax: 'z', at: 3, w: .25, col: 0x303132, k: .6 }]);
-  const pocketP = []; pocketP.push([0, 9.6], [0, 10.5]); for (let i = 1; i <= 6; i++) { const t = i / 6 * Math.PI / 2; pocketP.push([.5 * (1 - Math.cos(t)), 10.5 + .5 * Math.sin(t)]); }
+  const grey = new THREE.MeshPhysicalMaterial({ color: 0xc4c4c4, roughness: .5, envMapIntensity: .5 });
+  const shell = lineMat(grey, [{ ax: 'y', at: -10.8, B: 0x5b5b5c, rB: .55, w: 0 }, { ax: 'y', at: -10.9, w: .4, col: 0x1e1e1f, k: 1 }, { ax: 'y', at: -11.2, w: .2, col: 0xf4f4f2, k: .2 },
+    { ax: 'z', at: D / 2, w: .28, col: 0x202122, k: .85 }]);
+  const pocketP = []; pocketP.push([0, 9.6], [0, 10.4]); for (let i = 1; i <= 6; i++) { const t = i / 6 * Math.PI / 2; pocketP.push([.9 * (1 - Math.cos(t)), 10.4 + .6 * Math.sin(t)]); }
   const keysY = [20.1, 10.2, .2];
-  const loops = [{ type: 'outer', pts: pts(rr4(W, L, [11, 11, 11.5, 11.5]), 300), prof: uni(rrP(D, 2.5, 2.5, 8)) },
-    ...keysY.map(y => ({ type: 'pocket', pts: offs(pts(H.rrShape(21.8, 7.1, 3.5), 110), 0, y), prof: uni(pocketP) })),
-    { type: 'hole', pts: offs(pts(H.rrShape(19, 6.5, 2.6), 140), 0, -23), prof: uni(rrP(D, 1.5, 2.0, 7)) }];
+  const loops = [{ type: 'outer', pts: pts(sq(W, L, [13.5, 15], [12.5, 13]), 170), prof: pillow(D, (x, y) => 5.2 - 1.3 * sm(12, 24, y) - 1.9 * sm(12, 22, -y)) },
+    ...keysY.map(y => ({ type: 'pocket', pts: offs(pts(H.rrShape(19.8, 7.1, 3.5), 64), 0, y), prof: uni(pocketP) })),
+    { type: 'hole', pts: offs(pts(H.rrShape(20, 6.2, 2.9), 84), 0, -23), prof: uni(rrP(D, 2.0, 2.0, 8)) }];
   add(F, solid(loops, shell));
 
   /* 4-6. keys (recessed 0.3 mm), legends, red dots */
-  const keyM = new THREE.MeshPhysicalMaterial({ color: 0x252628, roughness: .5 });
-  for (const y of keysY) add(F, rslab(19.9, 5.6, 1.6, 2.79, .6, keyM), 0, y, D - .3 - .8);
-  const leg = plane(24, 28, 50, (x, Pp) => { x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillStyle = '#626365';
-    x.font = '300 140px "Vivint Sans", Helvetica, Arial, sans-serif';
+  const gapM = new THREE.MeshStandardMaterial({ color: 0x141415, roughness: .9, envMapIntensity: .2 });
+  const keyM = new THREE.MeshPhysicalMaterial({ color: 0x545455, roughness: .5 });
+  for (const y of keysY) { add(F, rslab(19.0, 6.3, 1.6, 3.14, .5, keyM), 0, y, D - .3 - .8); add(F, rslab(19.7, 7.0, .3, 3.49, .05, gapM), 0, y, 9.95); }
+  const leg = plane(24, 28, 50, (x, Pp) => { x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillStyle = '#a9a9aa';
+    x.font = '400 140px "Vivint Sans", Helvetica, Arial, sans-serif';
     const fit = (s, x0, x1, y) => { const m = x.measureText(s).width, [a, b] = Pp(x0, y), [c] = Pp(x1, y); x.save(); x.translate(a, b); x.scale((c - a) / m, 1); x.fillText(s, 0, 4); x.restore(); };
     fit('DISARM', -5.6, 5.5, 20.1 - 10.2); fit('STAY', -3.9, 3.0, 0); fit('AWAY', -4.6, 3.6, .2 - 10.2);
-    x.fillStyle = '#6e1416'; for (const y of [20.1 - 10.2, .2 - 10.2]) { const [a, b] = Pp(-7.0, y); x.beginPath(); x.arc(a, b, .8 * 50, 0, Math.PI * 2); x.fill(); } }, { r: .8, x: { envMapIntensity: .3 } });
+    x.fillStyle = '#a82a2c'; for (const y of [20.1 - 10.2, .2 - 10.2]) { const [a, b] = Pp(-7.0, y); x.beginPath(); x.arc(a, b, .8 * 50, 0, Math.PI * 2); x.fill(); } }, { r: .8, x: { envMapIntensity: .3 } });
   add(F, leg, 0, 10.2, D - .3 + .02);
 
   /* 7. debossed logo on the grey end */
   const logo = plane(40, 12, 40, () => {}); add(F, logo, 0, -15.2, D + .02);
-  whenImg(DEC.logo, img => { const x = logo.material.map.image.getContext('2d'); deboss(x, img, 800, 240, 28 * 40, 7,
+  whenImg(DEC.logo, img => { const x = logo.material.map.image.getContext('2d'); deboss(x, fat(img, .0045), 800, 240, 28 * 40, 7,
     'rgba(10,10,10,.9)', 'rgba(255,255,255,.8)', 'rgba(0,0,0,.12)'); logo.material.map.needsUpdate = true; });
 
+  const spun = F.rotation.x; F.rotation.x = 0; bend(F, W / 2, L / 2, D, .16); F.rotation.x = spun;
   if (bare) return g;
   /* 9. split ring (two coils of flat steel wire) through the slot and under the ring end, leaning over; two house keys on it */
   const steel = new THREE.MeshPhysicalMaterial({ color: 0xcfd1d3, roughness: .2, metalness: 1, clearcoat: .3 });

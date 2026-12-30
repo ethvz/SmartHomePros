@@ -15,13 +15,13 @@ export default H => {
   /* side profile [inset, z]: plate (inset 0.5, R0.8 wall edge) -> dark shadow gap -> shell wall -> R3.5 roll (1.6 tall) */
   const prof = [];
   for (let i = 0; i <= 5; i++){ const a = i / 5 * Math.PI / 2; prof.push([.5 + .8 * (1 - Math.sin(a)), .8 * (1 - Math.cos(a))]); }
-  prof.push([.5, 2.1], [.62, 2.25], [1.1, 2.3], [1.1, 2.55], [.25, 2.6], [.04, 2.72], [0, 2.9]);
+  prof.push([.5, 3.2], [.62, 3.35], [1.1, 3.4], [1.1, 3.8], [.25, 3.85], [.04, 3.97], [0, 4.15]);
   for (const z of [6, 10, 14, 17.5, 19.6, 19.8]) prof.push([0, z]);
   const RZ = 1.3, Z0 = 19.8;
   for (let i = 1; i <= 12; i++){ const a = i / 12 * Math.PI / 2; prof.push([3.5 * (1 - Math.cos(a)), Z0 + RZ * Math.sin(a)]); }
   const rings = prof.map(([d, z]) => ring(d, z));
   const FZ = Z0 + RZ, FX = W / 2 - 3.5, FY = HT / 2 - 3.5;
-  const dome = (x, y) => { const r = Math.pow(Math.pow(Math.abs(x) / FX, 4) + Math.pow(Math.abs(y) / FY, 4), .25); return 1.8 * Math.pow(Math.max(0, 1 - r * r), 1.4); };
+  const dome = (x, y) => { const r = Math.pow(Math.pow(Math.abs(x) / FX, 4) + Math.pow(Math.abs(y) / FY, 4), .25); return 2.6 * Math.pow(Math.max(0, 1 - r * r), 1.25); };
 
   /* face: from the edge of the flat to the dish rim (circle r 13.25), points matched by angle */
   const outer = rings[rings.length - 1], RD = 13.25;
@@ -30,11 +30,11 @@ export default H => {
     rings.push(outer.map(([x, y], i) => { const X = x + (rim[i][0] - x) * e, Y = y + (rim[i][1] - y) * e; return [X, Y, FZ + dome(X, Y)]; })); }
 
   const plate = 0xb9babd, shell = 0xc4c5c8, white = 0xe2e2e0;
-  const PILL = { y: 0, z: 10, len: 21, wid: 6.5, gap: .45 };
+  const PILL = { y: 0, z: 10, len: 21, wid: 5.3, gap: .28 };
   const pa = (PILL.len + 2 * PILL.gap) / 2 - (PILL.wid + 2 * PILL.gap) / 2, pr = (PILL.wid + 2 * PILL.gap) / 2;
   const cut = `vOP.x > 32.0 && length(vec2(vOP.z - ${PILL.z.toFixed(3)}, max(abs(vOP.y - ${PILL.y.toFixed(3)}) - ${pa.toFixed(3)}, 0.0))) < ${pr.toFixed(3)}`;
   const bodyM = K.bandMat({ color: plate, roughness: .6, bumpMap: grain, bumpScale: .12 }, 'z',
-    [[2.42, shell, .55], [19.6, white, .48]], [['z', 2.42, .45, 0x3e4043, .9], ['z', 19.6, .25, 0x66696c, .8]], cut);
+    [[3.6, shell, .55], [19.6, white, .48]], [['z', 3.6, .75, 0x34363a, 1], ['z', 19.6, .25, 0x66696c, .8]], cut);
   const body = add(u, new THREE.Mesh(K.skin(rings, { start: true }), bodyM));
   body.castShadow = body.receiveShadow = true;
 
@@ -60,7 +60,7 @@ export default H => {
     bumpMap: K.noiseTex(3), bumpScale: 1.2 })), 0, 0, zf - 1.27);
 
   /* TEST pill */
-  K.pocket(u, K.pill(PILL.len + 2 * PILL.gap, PILL.wid + 2 * PILL.gap), 1.5, 'x', 33, PILL.y, PILL.z, 0x2e3033);
+  K.pocket(u, K.pill(PILL.len + 2 * PILL.gap, PILL.wid + 2 * PILL.gap), .5, 'x', 33, PILL.y, PILL.z, 0x4a4d50);
   const cap = add(u, rslab(PILL.wid, PILL.len, 2, PILL.wid / 2, .35, new THREE.MeshPhysicalMaterial({ color: shell, roughness: .45, bumpMap: grain, bumpScale: .12 })), 33 - .25 - 1, PILL.y, PILL.z);
   cap.rotation.y = Math.PI / 2;
   const tg = add(u, G(), 33 - .25 + .04, PILL.y, PILL.z); tg.rotation.y = Math.PI / 2;
@@ -147,7 +147,7 @@ function kit(THREE){
     const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'), im = x.createImageData(512, 256);
     for (let j = 0; j < 256; j++) for (let i = 0; i < 512; i++){
       const t = i / 512, P2 = Math.PI * 2, v = .5 * Math.sin(P2 * (2.3 * t + .13)) + .3 * Math.sin(P2 * (3.7 * t + .5)) + .2 * Math.sin(P2 * (5.9 * t + .8));   // non-periodic soft facets
-      let l = 234 + v * 12 + 6 * Math.exp(-(((t - .5) / .3) ** 2));   // plus a broad centre lift
+      let l = 240 + v * 4 + 4 * Math.exp(-(((t - .5) / .3) ** 2));   // plus a broad centre lift
       if (ao){ const top = j / 256, side = Math.min(t, 1 - t), bot = 1 - top;            // shade under the cover's top lip and along the walls
         l *= (1 - .28 * Math.exp(-top / .06) - .1 * Math.exp(-top / .3) + .05 * Math.exp(-bot / .25)) * (1 - .12 * Math.exp(-side / .025)) * (1 - .06 * Math.exp(-bot / .03)); }
       const k = (j * 512 + i) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = Math.round(l); im.data[k + 3] = 255; }

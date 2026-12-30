@@ -129,6 +129,9 @@ html.ipp :is(#ocScroll,#dbScroll)>[data-t=specs] .strip.fsx{left:0!important;top
 html.ipp :is(#ocScroll,#dbScroll)>[data-t=specs] .strip.fsx>.fsp-pane{width:1376px!important;height:var(--sh)!important;transform:none!important;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);grid-auto-rows:auto;gap:20px 40px;padding:calc(var(--bT) + 16px) calc(344px + 48px) 8px calc(var(--gx) + 48px);box-sizing:border-box;overflow:hidden}
 html.ipp :is(#ocScroll,#dbScroll)>[data-t=specs] .fsp-pane>svg,html.ipp :is(#ocScroll,#dbScroll)>[data-t=specs] .hl{display:none}
 html.ipp :is(#ocScroll,#dbScroll)>[data-t=specs] .fsp-im{position:relative!important;left:auto!important;top:auto!important;width:100%!important;height:100%!important;min-height:0;grid-row:1;grid-column:1/-1;object-fit:contain;object-position:50% 50%;translate:none!important;scale:none!important}
+/* Hardware: the product in the middle of the screen, not of the space right of the section menu */
+html.ipp :is(#ocScroll,#dbScroll)>[data-t=specs] .fsp-pane:has(.fsp-co) .fsp-im{left:calc(var(--gx) / -2)!important}
+html.ipp #dbScroll>[data-t=specs] .fsp-pane:has(.fsp-co) .fsp-im{left:-15px!important}
 html.ipp :is(#ocScroll,#dbScroll)>[data-t=specs] .fsp-im~.fsp-im{grid-column:2}
 html.ipp :is(#ocScroll,#dbScroll)>[data-t=specs] .fsp-im:has(~.fsp-im){grid-column:1}
 html.ipp :is(#ocScroll,#dbScroll)>[data-t=specs] .fsp-co{position:relative!important;left:auto!important;top:auto!important;right:auto!important;width:auto!important;text-align:left!important;font-size:15px!important;line-height:1.38!important;color:rgba(255,255,255,.8)!important}
@@ -145,7 +148,6 @@ html.ipp :is(#ocScroll,#dbScroll)>[data-t=specs] .fst .r span i{font-size:13px;l
 html.ipp :is(#ocScroll,#dbScroll)>[data-t=specs] .fsp.spill{left:calc(var(--gx) / 2 + 516px - 110px)!important;top:calc(var(--H) - var(--bF) - 84px)!important}
 html.ipp #ocScroll>[data-t=specs] .fsp.spill{left:calc(var(--gx) / 2 + 516px + 10px)!important}
 html.ipp #ocScroll>[data-t=specs] .fsp.spot{left:calc(var(--gx) / 2 + 516px - 10px - 322px)!important;top:calc(var(--H) - var(--bF) - 84px)!important}
-html.ipp #ocStrip img.fsp-im[src*="oc_f0"]{content:url(../assets/och/c1.webp?v=87)}   /* the red-ring render (as in landscape): its black rim alone vanished into the black page */
 
 /* ---------- History (OCP): the landscape grid, re-spaced to the upright width ---------- */
 html.ipp :is(#ocHist,#dbHist,#icHist).hx{left:0!important;width:1032px;padding:calc(var(--bT) + 20px) 36px 0 calc(var(--gx) + 30px);box-sizing:border-box}

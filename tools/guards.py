@@ -749,6 +749,54 @@ def the_3d_home_survives_a_failed_plan_read(page):
 
 
 @guard('ipad')
+def the_3d_home_never_shows_an_old_product(page):
+    """2026-12-29 (Ethan: "the new doorbell camera reverted back to an old version"): when pictures loaded slowly the Doorbell drew its logo
+    before the picture was there, threw, and the old simple model silently took its place. With every picture 4 s late, no product may fall back."""
+    page.add_init_script("""(() => { if (!/assets\\/tour\\//.test(location.pathname)) return; const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'); window.__late = 0;
+      Object.defineProperty(HTMLImageElement.prototype, 'src', { get() { return d.get.call(this); }, set(v) { if (/^blob:/.test(v)) { __late++; setTimeout(() => d.set.call(this, v), 4000); } else d.set.call(this, v); } }); })()""")
+    warn = []; page.on('console', lambda m: warn.append(m.text[:160]) if m.text.startswith('prod/') else None)
+    pitch(page, '3d', 9000)
+    st = None
+    for _ in range(25):
+        st = page.evaluate("""() => { const f = document.querySelector('#tour3d>iframe'); try { const w = f.contentWindow; return { up: !!w.__tour, late: w.__late, bad: w.__prodBad || [] }; } catch(e) { return null; } }""")
+        if warn or (st and (st['up'] or st['bad'])): break
+        page.wait_for_timeout(1000)
+    if warn or (st and st['bad']): return 'a product fell back to its old model: ' + (warn[0] if warn else ', '.join(st['bad']))
+    if not st or not st['up']: return 'the 3D Home did not open with slow pictures'
+    if not st['late']: return 'the test did not slow any picture down (it checks nothing)'
+    return None
+
+
+@guard('ipad')
+def two_open_3d_homes_are_not_a_crash(page):
+    """2026-12-29 (Ethan: the Indoor Camera lost its reflections): a second 3D Home in another tab took the first one for a crash and showed the
+    plainer house for 30 days. A second open home must leave the full look on; a home that really died (its mark is left, its page is gone) must not."""
+    pitch(page, '3d', 6000)
+    q = "() => { const f = document.querySelector('#tour3d>iframe'); try { return !!f.contentWindow.__tour; } catch(e) { return false; } }"
+    def up(p):
+        for _ in range(25):
+            if p.evaluate(q): return True
+            p.wait_for_timeout(1000)
+        return False
+    if not up(page): return 'the first 3D Home did not open'
+    if not page.evaluate("localStorage.getItem('fpTourOpen')"): return 'an open 3D Home leaves no mark, so a crash would go unnoticed'
+    two = page.context.new_page(); two.set_viewport_size(page.viewport_size)
+    pitch(two, '3d', 6000)
+    if not up(two): return 'the second 3D Home did not open'
+    if page.evaluate("localStorage.getItem('fpTourLite')"): return 'a second open 3D Home was taken for a crash (plainer look for a month)'
+    page.goto('about:blank'); page.wait_for_timeout(500)
+    if not two.evaluate("localStorage.getItem('fpTourOpen')"): return 'closing one 3D Home wiped the mark of the other'
+    two.evaluate("localStorage.setItem('fpTourOpen', JSON.stringify({gone: Date.now()}))")
+    pitch(page, '3d', 6000); lite = None
+    for _ in range(15):
+        lite = page.evaluate("localStorage.getItem('fpTourLite')")
+        if lite: break
+        page.wait_for_timeout(1000)
+    two.close()
+    return None if lite else 'a 3D Home that died on screen no longer brings the lighter house'
+
+
+@guard('ipad')
 def offline_helper_without_a_worker_is_no_crash(page):
     """2026-12-10 (crash report #36): a service worker registration with no worker in it made nav/shpnav.js throw
     "null is not an object (evaluating 'w.addEventListener')". It must fail quietly instead."""
@@ -2148,6 +2196,20 @@ def highlights_photos_keep_their_size_beside_the_phone(page):
     return None
 
 
+@guard('ipad ipad-portrait')
+def hardware_product_sits_mid_screen(page):
+    """2026-12-29: on Hardware the product stands in the middle of the screen, labels around it. The Outdoor Camera with + Spotlight Pro sat 40 px
+    to the right (switching never centered it again), and on upright iPads every product sat right of the middle by half the section menu."""
+    J = """() => { const s = document.querySelector('.page.on .lpage>[data-t=specs]'), im = [...s.querySelector('.strip').children[0].querySelectorAll(':scope>.fsp-im')].pop(), r = im.getBoundingClientRect(), b = s.parentElement.getBoundingClientRect(); return [im.naturalWidth, Math.round(r.left + r.width / 2 - b.left - b.width / 2)]; }"""
+    for go, spot in (('ocp', 0), ('ocp', 1), ('motion', 0)):
+        page.goto('about:blank'); page.goto(sweep.BASE + f'pitch/index.html?art&sp3=0#go={go}/specs'); page.wait_for_timeout(1800)
+        if spot: page.evaluate("() => [...document.querySelectorAll(`.page.on [data-specspot='1']`)].find(e => e.offsetWidth).click()"); page.wait_for_timeout(1200)
+        w, off = page.evaluate(J)
+        if not w: return f'{go}: the picture did not load'
+        if abs(off) > 3: return f'{go}{" with Spotlight" if spot else ""}: the product is {off} px off the middle'
+    return None
+
+
 @guard('ipad ipad-portrait iphone duo')
 def preview_object_product_stays_in_front_of_the_booth(page):
     """2026-12-12: in PreView > Object, pinching a product smaller pushed it back past the booth's foam wall and it disappeared
@@ -2163,6 +2225,71 @@ def preview_object_product_stays_in_front_of_the_booth(page):
     r = fr.evaluate("() => [1, 4, 8].map(m => window.__tour.pv.probe(m))")
     bad = [f'{m}x' for m, d in zip((1, 4, 8), r) if d < 6]
     return f'PreView Object: the product hides behind the booth when pushed back ({", ".join(bad)}; pixel change {r})' if bad else None
+
+
+@guard('ipad ipad-portrait iphone duo')
+def specs_3d_view_turns_and_shuts_down(page):
+    """2026-12-29: each product stands in 3D in front of the booth on Hardware and Specs, one 3D product shared by both, like the Smart Hub's.
+    Ethan saw it start as a photo, blink and fade into the 3D: from the first moment to the last the product must be there, fully shown and in
+    one place. Most crashes came from pages with live 3D, so only one 3D scene is ever open and it is gone once Specs closes; iPhones and the
+    Duo never open one and play a ready-made turn. The tabs turn it to each side's own angle without jumps, the words come in after it
+    lands, a drag turns it without flipping the tab (letting go counts as a click, which did that) and Reset view brings it back."""
+    phone = page.evaluate("() => /iPhone/.test(navigator.userAgent)")
+    FR = "() => [...document.querySelectorAll('iframe')].filter(f => /assets\\/(tour|emu|spec3d)\\//.test(f.src || '')).map(f => f.src.split('assets/')[1].split('/')[0])"
+    TAB = "n => { const b = [...document.querySelectorAll(`.page.on .fsp [data-fs=${n}]`)].find(e => e.offsetWidth); if (b) b.click(); }"
+    BTN = "() => JSON.stringify([...document.querySelectorAll('.page.on .fsp [data-fs]')].filter(b => b.offsetWidth).map(b => { const r = b.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); }))"
+    # every frame: is a picture of the product, the live 3D or the ready-made turn on show, and how far the turn is
+    page.add_init_script("""(() => { window.__spF = []; const f = () => { requestAnimationFrame(f); const s = document.querySelector('.page.on [data-t=specs]'); if (!window.SP3 || !s || s.dataset.vis !== '1') return;
+      const im = [...s.querySelectorAll('.strip>.fsp-pane')].map(p => [...p.querySelectorAll(':scope>.fsp-im')].pop()).filter(Boolean), v = e => e && getComputedStyle(e).visibility === 'visible', t = SP3.turn(), l = SP3.state();
+      const op = Math.max(...im.map(i => i.classList.contains('sp3h') ? 0 : +getComputedStyle(i).opacity)); __spF.push([op, v(document.querySelector('.sp3')) || v(document.querySelector('.sp3c')) && t && t.w > 0 ? 1 : 0, l ? l.t : t ? t.t : null, (s.className.match(/pop[HS]/) || [''])[0], im[0] ? +(s.contains(im[0]) && +getComputedStyle(im[0]).opacity < .01 && !im[0].classList.contains('sp3h')) : 0]); }; f(); })()""")
+    for go in ('ocp', 'motion'):
+        page.goto('about:blank'); pitch(page, go + '/specs', 2500)
+        try: page.wait_for_function("() => window.SP3 && " + ("SP3.turn()" if phone else "SP3.state()"), timeout=15000)
+        except Exception: return f'{go}: the product never got ready to turn in Specs'
+        page.wait_for_timeout(500); fr = page.evaluate(FR)
+        if phone and fr: return 'an iPhone opened live 3D in Specs'
+        if not phone and fr != ['spec3d']: return f'{go}: expected one 3D product on Hardware, found {fr}'
+        F = page.evaluate("() => __spF.splice(0)"); seen = next((i for i, f in enumerate(F) if f[0] > .99), len(F))
+        if any(f[0] < .99 and not f[1] for f in F[seen:]): return f'{go}: the product blinks while Specs opens (a moment with neither the picture nor the 3D)'
+        b0 = page.evaluate(BTN)
+        for n, end in (('s', 1), ('f', 0)):
+            page.evaluate("() => { __spF.length = 0; }"); page.evaluate(TAB, n); page.wait_for_timeout(2200); F = page.evaluate("() => __spF.splice(0)"); t = [f[2] for f in F if f[2] is not None]
+            if any(f[0] < .99 and not f[1] for f in F): return f'{go}: the product is gone for a moment while the tabs change'
+            if not t or abs(t[-1] - end) > .001: return f'{go}: the product does not turn to the other tab\'s angle'
+            if sum(.02 < v < .98 for v in t) < 5: return f'{go}: the product jumps to the other angle instead of turning'
+            if any((b - a) * (1 if end else -1) < -.001 for a, b in zip(t, t[1:])): return f'{go}: the turn goes back and forth'
+            if F[-1][3] != ('popS' if end else 'popH') or not any(f[3] == '' for f in F): return f'{go}: the words do not come in after the turn'
+        if page.evaluate(BTN) != b0: return f'{go}: Hardware and Specs moved when the tab changed'
+        page.evaluate(TAB, 's'); page.wait_for_timeout(1800)
+        if phone:
+            c = page.evaluate("() => { const t = SP3.turn(), c = document.querySelector('.sp3c'); return [t.moving, c.width]; }")
+            if c != [False, 0]: return f'{go}: the ready-made turn stays unpacked once it has landed'
+        else:
+            hit = page.evaluate("""() => { const R = e => e.getBoundingClientRect(), t = R(document.querySelector('.sp3-t')), a = { left: t.left + 16, right: t.right - 16, top: t.top + 16, bottom: t.bottom - 16 }, s = document.querySelector('.page.on [data-t=specs]');
+              const T = [...s.querySelectorAll('.fst b,.fst span')].concat([...s.querySelectorAll('.fsp')]).filter(e => e.offsetWidth).map(e => { const g = document.createRange(); g.selectNodeContents(e); return e.matches('.fsp') ? R(e) : g.getBoundingClientRect(); });
+              return T.some(b => a.left < b.right - 2 && a.right > b.left + 2 && a.top < b.bottom - 2 && a.bottom > b.top + 2); }""")
+            if hit: return f'{go}: the product sits on the specs or a switch'
+            y0 = page.evaluate("() => SP3.state().y"); x, y = page.evaluate("() => { const r = document.querySelector('.sp3-t').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }")
+            if page.evaluate("() => !!document.querySelector('.sp3-r.on')"): return f'{go}: Reset view shows before the product was turned by hand'
+            page.mouse.move(x, y); page.mouse.down()
+            for i in range(1, 9): page.mouse.move(x + i * 8, y); page.wait_for_timeout(16)
+            page.mouse.up(); page.wait_for_timeout(900); s = page.evaluate("() => SP3.state()")
+            if not s: return f'{go}: dragging the product closed the 3D view'
+            if abs(s['y'] - y0) < 8: return f'{go}: dragging does not turn the product'
+            if s['t'] != 1: return f'{go}: dragging the product flips the tab'
+            if not page.evaluate("() => { const b = document.querySelector('.sp3-r.on'); if (b) b.click(); return !!b; }"): return f'{go}: no Reset view after turning the product by hand'
+            page.wait_for_timeout(1200)
+            if abs(page.evaluate("() => SP3.state().y") - y0) > .5: return f'{go}: Reset view does not bring the product back'
+        page.evaluate("() => { document.querySelector('.page.on .lpage').scrollTop = 0; }"); page.wait_for_timeout(1800)
+        if page.evaluate("() => !!(SP3.live() || SP3.turn() || document.querySelector('.sp3,.sp3c,.sp3-t,.sp3h'))") or 'spec3d' in page.evaluate(FR): return f'{go}: the product\'s 3D stays open after Specs closes'
+    if phone: return None
+    page.goto('about:blank'); pitch(page, 'ocp/specs', 3000); page.wait_for_function("() => window.SP3 && SP3.live()", timeout=15000); page.evaluate("() => go('hub')")
+    for i in range(12):
+        page.wait_for_timeout(200); f = page.evaluate(FR)
+        if len(f) > 1: return f'two 3D scenes open at once ({", ".join(f)})'
+    page.route('**/spec3d/*.l.jpg*', lambda r: r.abort()); page.goto('about:blank'); pitch(page, 'motion/specs', 5000)
+    if not page.evaluate("() => [...document.querySelectorAll('.page.on [data-t=specs] .fsp-im')].some(i => i.offsetWidth && +getComputedStyle(i).opacity > .99)"): return 'the picture is gone when the 3D file cannot load'
+    return None
 
 
 @guard('ipad')
@@ -3462,12 +3589,6 @@ def permission_switches_sync_and_work(page):
       ['fb', 'comments', 'editmode', 'home'].forEach(k => { if (!D.FEATS.some(f => f.k === k)) bad.push('no ' + k + ' switch'); });
       if (D.permOn({}, 'editmode', 'role:admin')) bad.push('Send to Claude starts on for the Admins column (owners only to start)');
       if (!D.permOn({}, 'fb', 'role:rep')) bad.push('General feedback starts off for Reps');
-      const gate = () => { D.viewAs('rep'); const g = JSON.parse(localStorage.shp_gate).apps; D.viewAs('owner'); return g; };
-      let g;
-      // (2026-12-28: the unreleased sections left the live app, so there may be none to switch. Then their row must be gone too; the
-      //  checks below run again as soon as SOON names a section)
-      if (!D.SOON.length) { if (D.FEATS.some(f => f.k === 'frsoon')) bad.push('there are no coming-soon sections but "All coming-soon sections" is still listed'); }
-      else { if (!D.FEATS.some(f => f.k === 'frsoon')) bad.push('no "All coming-soon sections" switch');
       const kids = sc => D.SOON.map(k => +D.permOn(D.permRules(), k, sc)).join(''), sc = 'role:manager', all = n => String(n).repeat(D.SOON.length);
       const want = (step, a, k) => { if (D.soonAll(sc) !== a || kids(sc) !== k) bad.push(step + ': All coming-soon sections is ' + D.soonAll(sc) + ' and the sections are ' + kids(sc) + ' (should be ' + a + ' and ' + k + ')'); };
       want('to start', false, all(0));
@@ -3476,10 +3597,10 @@ def permission_switches_sync_and_work(page):
       await D.setPerm('frsoon', sc, true); want('All turned on again', true, all(1));
       for (const k of D.SOON) await D.setPerm(k, sc, false); want('every section turned off one by one', false, all(0));
       if (Object.keys(D.permRules()).length) bad.push('rules left behind after the sections went back to where they started: ' + Object.keys(D.permRules()).join(' '));
-      await D.setPerm(D.SOON[1], 'role:rep', true); g = gate();
+      const gate = () => { D.viewAs('rep'); const g = JSON.parse(localStorage.shp_gate).apps; D.viewAs('owner'); return g; };
+      await D.setPerm(D.SOON[1], 'role:rep', true); let g = gate();
       if (g[D.SOON[1]] !== true || g[D.SOON[0]] !== false || g.frsoon !== false) bad.push('one coming-soon section on for Reps: a Rep gets ' + JSON.stringify([g[D.SOON[1]], g[D.SOON[0]], g.frsoon]) + ' (should be true, false, false)');
       await D.setPerm(D.SOON[1], 'role:rep', null);
-      }
       const keys = D.FEATS.map(f => f.k).concat(D.FP_PAGES.map(x => D.pageKey('pitch', x[0])), pages), inside = k => D.FEATS.map(f => f.k).concat(D.SOON).filter(x => D.permParent(x) === k);
       for (const k of keys) {
         await D.setPerm(k, 'role:rep', false); g = gate(); if (g[k] !== false) bad.push(k + ' off for Reps is still on for a Rep');
@@ -3500,51 +3621,6 @@ def permission_switches_sync_and_work(page):
         page.evaluate("async () => { await SHPData.setPerm('fb', 'role:rep', null); }")
     if left[0]: return 'General feedback is off for Reps but the Dashboard still shows the Feedback bar to a Rep'
     if left[1]: return 'General feedback is off for Reps but the Feedback form still opened for a Rep'
-    return None
-
-
-@guard('ipad iphone')
-def unreleased_pages_stay_off_the_live_app(page):
-    """2026-12-28, Ethan: unreleased, coming-soon and placeholder pages leave the GitHub link and live only in the Design Hub's Not published
-    version. Off for everyone, owners too: seven Fast Recruit sections, the sample-number widgets (My FP+, Watch list, Team board),
-    Notifications > Activity and Fast Pitch's dead Privacy Policy link. An old link to a section opens the start of its page, a saved
-    Custom flow that names one keeps it stored and just skips it, and an old permission rule for one changes nothing.
-    (On the branch that keeps these pages on purpose this guard does not apply.)"""
-    GONE = {'vs-pest-control': 'why', 'vs-solar': 'why', 'vs-life-insurance': 'why', 'swag': 'experience', 'competitions': 'experience', 'actual-earnings': 'opportunity', 'pro-spotlight': 'opportunity'}
-    page.goto(sweep.BASE + 'recruit/proto.json')
-    page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('shpc_pushask', '1'); localStorage.setItem('shpc_a2hs', '1'); localStorage.setItem('shpc_betaok', 'art-owner'); }")
-    r = page.evaluate("""async gone => { const bad = [], P = await (await fetch('proto.json')).json(), S = await (await fetch('../connect/search.json')).json();
-      for (const [fn, b] of Object.entries(P.boards)) for (const x of b.sections || []) if (gone.includes(x.sid) || x.sid === 'pro-highlights' || x.ph) bad.push(fn + ' still has ' + x.name);
-      for (const f of ['Why-Vivint', 'Experience', 'Opportunity']) { const d = await (await fetch('boards_' + f + '.json')).json(); gone.concat('pro-highlights').forEach(k => { if (d.markup.includes('id="sec-' + k + '"')) bad.push(f + ' still holds ' + k); }); }
-      S.items.forEach(x => { if (gone.some(k => x.go === 'recruit:' + k)) bad.push('search still finds ' + x.t); });
-      if (/>Privacy Policy</.test(await (await fetch('../pitch/index.html')).text())) bad.push('Fast Pitch still has the Privacy Policy link that opens nothing');
-      return bad; }""", list(GONE))
-    if r: return '; '.join(r[:4])
-    # the Dashboard as the owner, with every widget switched on and an old saved order and rule that name the removed ones
-    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4000)
-    page.evaluate("""() => { localStorage.setItem('shpc_whide2_' + SHPData.me().id, '[]'); localStorage.setItem('shpc_order', JSON.stringify({ secs: ['team', 'me', 'doors', 'watch', 'cal', 'calls'] }));
-      localStorage.setItem('shpd_permrules', JSON.stringify([{ feature: 'fr_swag', scope: 'user:t1', allowed: true }, { feature: 'fr_vs_solar', scope: 'role:rep', allowed: false }])); }""")
-    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4500)
-    d = page.evaluate("""async () => { await SHPData.refreshPerms(); const w = [...document.querySelectorAll('.wg')].map(e => e.dataset.k), t = [...document.querySelectorAll('.annx [data-t]')].map(e => e.dataset.t);
-      const rules = Object.keys(SHPData.permRules()).filter(k => /^fr_(swag|vs_solar)/.test(k)); localStorage.removeItem('shpd_permrules');
-      shpcNotif('act'); await new Promise(r => setTimeout(r, 500)); const on = [...document.querySelectorAll('.annx [role=tabpanel]')].filter(e => !e.hidden).length;
-      return { w, t, rules, on, frsoon: SHPData.FEATS.some(f => f.k === 'frsoon') }; }""")
-    left = [k for k in ('me', 'watch', 'team') if k in d['w']]
-    if left: return 'the Dashboard still has the sample widgets: ' + ', '.join(left)
-    if not {'doors', 'cal', 'calls'} <= set(d['w']): return 'widgets are missing from the Dashboard: only ' + ', '.join(d['w'])
-    if 'act' in d['t']: return 'Notifications still has the Activity pill'
-    if d['on'] != 1: return f'Notifications opened on the old Activity pill shows {d["on"]} panels'
-    if d['rules'] or d['frsoon']: return 'an old rule or switch for a removed section still counts: ' + ', '.join(d['rules'] or ['All coming-soon sections'])
-    # old links and a saved flow in Fast Recruit
-    flow = {'t': 1, 'flows': [{'id': 'g1', 'name': 'Old flow', 'favs': ['Experience.dc.html#swag', 'Experience.dc.html#growth', 'Opportunity.dc.html#pro-highlights'], 'mord': None}]}
-    for h, first in GONE.items():
-        page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#' + h); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(900)
-        y = page.evaluate("i => { const s = document.getElementById(i); return s ? Math.round(s.getBoundingClientRect().top) : null; }", 'sec-' + first)
-        if y is None or abs(y) > 90: return f'an old link to {h} does not open the start of its page ({first} is at {y})'
-    page.evaluate("f => localStorage.setItem('fr_flows', JSON.stringify(f))", flow)
-    page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#growth'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(2500)
-    kept = page.evaluate("() => localStorage.getItem('fr_flows')")
-    if 'Experience.dc.html#swag' not in kept or 'Opportunity.dc.html#pro-highlights' not in kept: return 'a saved Custom flow lost the sections that are not in this build: ' + kept[:160]
     return None
 
 
@@ -4485,12 +4561,12 @@ def recruit_phone_text_is_readable_without_zooming(page):
         if (px < 10.9) out.push('"' + t.slice(0, 22) + '" is ' + px.toFixed(1) + 'px');
         else if (!slides && (b.left < -1 || b.right > innerWidth + 1)) out.push('"' + t.slice(0, 22) + '" runs off the side'); }
       return [c, out.length, out.slice(0, 2)]; }"""
-    PAGES = {'why-vivint': 'history awards nrg marketing products package-costs sales-tools',
-             'experience': 'job-description matts-big-3 growth environment travel housing schedule freedom incentive-trips guests amenities',
-             'opportunity': 'us-annual-salaries career-comparison summer-jobs hourly-comparison rookie-scenarios preseason-projections averages six-streams pay-scales override-calculator wealth-multiplier three-year-plan positions',
+    PAGES = {'why-vivint': 'history awards nrg marketing products package-costs sales-tools vs-pest-control vs-solar vs-life-insurance',
+             'experience': 'job-description matts-big-3 growth environment travel housing schedule freedom swag competitions incentive-trips guests amenities',
+             'opportunity': 'us-annual-salaries career-comparison summer-jobs hourly-comparison rookie-scenarios preseason-projections averages actual-earnings six-streams pay-scales override-calculator wealth-multiplier three-year-plan positions pro-highlights',
              'faqs': 'faqs'}
     LINK = {'matts-big-3': 'keys-to-success', 'amenities': 'campus', 'us-annual-salaries': 'us-salaries-by-age', 'summer-jobs': 'summer-job-comparison', 'six-streams': '5-streams-of-income',
-            'pay-scales': 'commission-calculator', 'wealth-multiplier': 'retirement-calculator', 'three-year-plan': '3-year-plan', 'positions': 'path-to-progression'}
+            'pay-scales': 'commission-calculator', 'wealth-multiplier': 'retirement-calculator', 'three-year-plan': '3-year-plan', 'positions': 'path-to-progression', 'pro-highlights': 'pro-spotlight'}
     bad = []; seen = 0
     for sec in ' '.join(PAGES.values()).split():
         page.evaluate("h => { location.hash = '#' + h; }", LINK.get(sec, sec)); r = None
@@ -4500,7 +4576,7 @@ def recruit_phone_text_is_readable_without_zooming(page):
         if not r or not r[0]: bad.append(sec + ' did not open'); continue
         seen += 1
         if r[1]: bad.append(f'{sec}: {r[1]} texts, {", ".join(r[2])}')
-    if seen < 31: return f'only {seen} sections could be checked: ' + '; '.join(bad[:3])
+    if seen < 38: return f'only {seen} sections could be checked: ' + '; '.join(bad[:3])
     return f'{len(bad)} sections with text too small or off screen: ' + '; '.join(bad[:4]) if bad else None
 
 
@@ -4558,7 +4634,7 @@ def recruit_phone_straight_jump_never_lands_on_an_empty_section(page):
       s.textContent = '*{animation-duration:1ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}'; document.head.appendChild(s); });""")
     page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(800)
     bad = []
-    for start, links in (('opportunity', {'averages': 'averages', 'commission-calculator': 'pay-scales', '3-year-plan': 'three-year-plan'}), ('experience', {'freedom': 'freedom', 'campus': 'amenities'})):
+    for start, links in (('opportunity', {'averages': 'averages', 'commission-calculator': 'pay-scales', '3-year-plan': 'three-year-plan'}), ('experience', {'swag': 'swag', 'campus': 'amenities'})):
         page.evaluate("h => { location.hash = '#' + h; }", start); page.wait_for_timeout(3000)
         page.wait_for_function("() => FR.snapshot().nav === 'idle'"); page.wait_for_timeout(500)   # (a busy machine changes page slowly)
         for h, sec in links.items():
@@ -5525,6 +5601,7 @@ def a_close_while_the_3d_home_loads_says_it_was_loading(page):
     if not a['g'].get('ld') or a['g']['ld'] < 2: return f"the 3D note does not say the home was still loading ({a['g']})"
 
 
+@guard('iphone')
 def the_3d_home_prepares_itself_a_little_at_a_time(page):
     """2026-12-29 (Ethan: "when it's loading, sometimes it sticks and none of the buttons or other menus work"): the 3D Home made all
     its ~100 shaders and handed over its ~200 pictures inside its first frame, in one go. The frame shares the page's thread with Fast
@@ -5573,6 +5650,67 @@ def a_3d_home_that_never_finishes_loading_leaves_a_way_out(page):
     page.evaluate("() => document.querySelector('#tour3d>iframe').contentDocument.querySelector('#ldBack').click()"); page.wait_for_timeout(700)
     r = page.evaluate("() => ({ on: document.querySelector('#hmode [data-hm=\"grid\"]').classList.contains('on'), d3: document.body.classList.contains('hd3') })")
     if not r['on'] or r['d3']: return '"Back to tiles" did not go back to the tiles'
+    return None
+
+
+def tour_ready(page):
+    """The 3D Home open and finished loading: its frame, or None."""
+    pitch(page, '3d', 7000)
+    for _ in range(60):
+        fr = next((f for f in page.frames if '/tour/' in f.url), None)
+        try:
+            if fr and fr.evaluate('!!(window.__warm && window.__demo && window.__tour)'): page.wait_for_timeout(1500); return fr
+        except Exception: pass
+        page.wait_for_timeout(1500)
+    return None
+
+
+@guard('ipad ipad-portrait duo duo-up')
+def the_3d_home_done_button_stays_clear_of_the_side_bar_buttons(page):
+    """2026-12-29 (Ethan): with the side bar hidden, Done in the iPhone emulator sat under the show button and Back. Done (and the hub's
+    Trigger alarm beside it) never touches a side bar button, and sits in the same spot with the bar hidden or open."""
+    page.add_init_script("try{ if(!sessionStorage.getItem('g_rl')){ sessionStorage.setItem('g_rl','1'); localStorage.setItem('shpc_rail','off'); sessionStorage.setItem('shpn_trail', JSON.stringify([{u:'../index.html?pick'}])); } }catch(e){}")
+    fr = tour_ready(page)
+    if not fr: return 'the 3D Home did not finish loading'
+    JS = """() => { const f = [...document.querySelectorAll('iframe')].find(f => f.src.includes('/tour/')), b = f.getBoundingClientRect(), k = b.width/f.offsetWidth, D = f.contentDocument;
+      const box = e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.right, r.bottom]; }, up = (e, w) => { for(let n = e; n; n = n.parentElement){ const c = w.getComputedStyle(n); if(c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .3) return false; } return true; };
+      const bar = [...document.querySelectorAll('button[class*=shpn-r]')].filter(e => up(e, window)).map(box).filter(r => r[2] - r[0] > 4);
+      const mine = ['dmDone', 'dmAlarmB'].map(i => D.getElementById(i)).filter(e => e && up(e, f.contentWindow)).map(e => { const r = box(e); return [e.id, r[0]*k + b.x, r[1]*k + b.y, r[2]*k + b.x, r[3]*k + b.y]; }).filter(r => r[3] - r[1] > 4);
+      const hit = mine.filter(m => bar.some(h => Math.min(m[3], h[2]) - Math.max(m[1], h[0]) > 1 && Math.min(m[4], h[3]) - Math.max(m[2], h[1]) > 1)).map(m => m[0]);
+      return { hit, bar:bar.length, done:(mine.find(m => m[0] === 'dmDone') || [0, null])[1] }; }"""
+    at = []
+    for rail in ('hidden', 'open'):
+        for what, js in (('iPhone', '__demo.enterApp()'), ('Smart Hub', '__demo.enterPanel()')):
+            fr.evaluate('() => { ' + js + ' }'); page.wait_for_timeout(4500); r = page.evaluate(JS)
+            if r['done'] is None: return f'no Done button in the {what} close-up (side bar {rail})'
+            if not r['bar']: return f'no side bar buttons found (side bar {rail})'
+            if r['hit']: return f"{' and '.join(r['hit'])} sits under a side bar button in the {what} close-up (side bar {rail})"
+            at.append(r['done']); fr.evaluate('() => { __demo.leaveMode() }'); page.wait_for_timeout(1800)
+        if rail == 'hidden': page.evaluate("() => document.querySelector('.shpn-rtg').click()"); page.wait_for_timeout(1500)
+    if max(at) - min(at) > 2: return f'Done moves when the side bar opens or hides ({[round(a) for a in at]})'
+    return None
+
+
+@guard('ipad')
+def the_door_sensor_stands_upright_across_the_gap_and_the_light_bars_shine(page):
+    """2026-12-29 (Ethan): the Door & Window Sensor lay sideways on the back slider, both pieces on one side. It stands upright, the magnet on the
+    frame, the sensor on the panel and moving with it. And the Thermostat, Keypad and Smart Hub each throw their light bar's cone, centred."""
+    fr = tour_ready(page)
+    if not fr: return 'the 3D Home did not finish loading'
+    r = fr.evaluate("""() => { const T = __tour, Z = T.SLIDER, V = T.THREE.Vector3, B = o => { o.updateWorldMatrix(true, true); return new T.THREE.Box3().setFromObject(o); };
+      const by = k => T.PRODUCTS.find(p => p.k === k).model; if(!Z || !by('window').userData.sensor) return { bad:'the sensor is not two pieces on a sliding panel' };
+      const g = by('window'), s = g.userData.sensor, mag = g.children.find(c => c !== s && c.type === 'Group') || g.children.find(c => c !== s), a = B(s), m = B(mag), z = a.getSize(new V());
+      const c0 = a.getCenter(new V()).x, m0 = m.getCenter(new V()).x; Z.open(.07); const c1 = B(s).getCenter(new V()).x, m1 = B(mag).getCenter(new V()).x; Z.open(0);
+      const cone = {}; for(const k of ['hub', 'keypad', 'therm']){ const P = __demo.parts(k), w = P.barWash || (P.led && P.led.meshes[2]); cone[k] = w ? { x:w.position.x, on:w.visible && w.material.opacity > .2 && !!w.parent } : null; }
+      return { tall:z.y > z.x*1.5, split:m0 < Z.seam && c0 > Z.seam, moves:Math.abs(c1 - c0 - .07) < .004 && Math.abs(m1 - m0) < .001, cone }; }""")
+    if r.get('bad'): return r['bad']
+    if not r['tall']: return 'the Door & Window Sensor is not upright'
+    if not r['split']: return 'the magnet and the sensor are not on either side of the gap'
+    if not r['moves']: return 'the sensor does not move with the sliding panel (or the magnet does)'
+    for k, c in r['cone'].items():
+        if not c: return f'{k} has no light under its bar'
+        if abs(c['x']) > .003: return f'the light under the {k} is off centre'
+        if k != 'therm' and not c['on']: return f'the light under the {k} is off'
     return None
 
 

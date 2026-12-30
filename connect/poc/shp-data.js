@@ -104,12 +104,7 @@
      has its own switch; "All coming-soon sections" (frsoon) is all of them at once (Ethan 2026-12-17: the two did not follow each
      other). For a rank or a division a section follows frsoon until it has a rule of its own; frsoon shows on only when every one is
      on; a tap on frsoon sets them all (setPerm). A coming-soon section added later starts wherever frsoon is. */
-  var SOON = [].map(function (x) { return pageKey('recruit', x); });
-  /* None in this build since Dec 28 2026 (Ethan: unreleased pages live only in the Design Hub's Not published version). With nothing to switch
-     the "All coming-soon sections" row goes too. GONE = the sections taken out: their rules stay in perm_rules, this build only skips them
-     (refreshPerms). To bring a section back: move it from GONE to SOON. */
-  var GONE = ['vs-pest-control', 'vs-solar', 'vs-life-insurance', 'swag', 'competitions', 'actual-earnings', 'pro-highlights'].map(function (x) { return pageKey('recruit', x); });
-  if (!SOON.length) { FEATS = FEATS.filter(function (x) { return x.k !== 'frsoon'; }); GONE.push('frsoon'); }
+  var SOON = ['vs-pest-control', 'vs-solar', 'vs-life-insurance', 'swag', 'competitions', 'actual-earnings', 'pro-highlights'].map(function (x) { return pageKey('recruit', x); });
   function isSoon(k) { return SOON.indexOf(k) >= 0; }
   /* the switch this one sits inside: turned off, everything inside it is off too (an app's pages, a Tool's own switches) */
   function parentOf(k) { var x = FEATS.filter(function (y) { return y.k === k; })[0]; return x ? x.in || x.need || null : /^fp_/.test(k) ? 'pitch' : /^fr_/.test(k) ? 'recruit' : null; }
@@ -871,7 +866,7 @@
     refreshPerms: function () {
       var b = B(); if (!b.perms) return Promise.resolve(false);
       return b.perms().then(function (l) { if (!l) return false; var R = {}, who = {};
-        l.forEach(function (x) { if (x && x.feature && x.scope && GONE.indexOf(x.feature) < 0) { R[x.feature + '|' + x.scope] = !!x.allowed; who[x.feature + '|' + x.scope] = { at: x.updated_at || null, by: x.updated_by || null }; } });
+        l.forEach(function (x) { if (x && x.feature && x.scope) { R[x.feature + '|' + x.scope] = !!x.allowed; who[x.feature + '|' + x.scope] = { at: x.updated_at || null, by: x.updated_by || null }; } });
         put('permwho', who); var ch = JSON.stringify(R) !== JSON.stringify(get('perms', null) || {}); put('perms', R);
         if (ch && me) { applyPerms(me); gate(); } return ch; }, function () { return false; });
     },

@@ -103,7 +103,7 @@ export default H => { const { THREE, G, add, rslab, rrShape, rr4 } = H;
   const g = G(), Q = new URLSearchParams(location.search), bare = (/[?&](bare|studio)=/.test(location.search) && !/[?&]full/.test(location.search)), nocord = bare || Q.has('nocord');
   const P = G(); P.scale.setScalar(.001); P.position.y = .006; g.add(P);                  // body sits a little above the plate centre (upper receptacle)
   const W = 96, HH = 53, D = 38, R = 6, crown = 0;   // flat plateau (a ring-indexed crown made an X crease along the diagonals)
-  const white = new THREE.MeshPhysicalMaterial({ color: 0xb6b4b2, roughness: .55, clearcoat: .04, clearcoatRoughness: .5, envMapIntensity: .6 });
+  const white = new THREE.MeshPhysicalMaterial({ color: 0xe6e5e7, roughness: .5, clearcoat: .08, clearcoatRoughness: .45, envMapIntensity: .8 });
 
   /* 1-2. housing + collar: one shell, hairline at x = +36 */
   const hx = W / 2 - R, hy = HH / 2 - R;
@@ -121,9 +121,9 @@ export default H => { const { THREE, G, add, rslab, rrShape, rr4 } = H;
     const bx = x + nx * w, by = y + ny * w;
     for (let j = 1; j <= 16; j++) { const f = 1 - .97 * Math.pow(j / 16, .8); out.push([bx * f, by * f, D + crown * (1 - f * f)]); }
     return out; };
-  const shellMat = lineMat(white, [{ ax: 'x', at: 41.5, w: .45, col: 0x7d7d7b, k: 1, mask: 'abs(normalize(vON).z) < .95' }, { ax: 'x', at: 41.9, w: .4, col: 0xffffff, k: .5, mask: 'abs(normalize(vON).z) < .95' },
-    { ax: 'z', at: 25.5, w: .35, col: 0x8a8a88, k: 1, mask: 'vOP.x > 45.0 && abs(normalize(vON).x) > .7' }, { ax: 'z', at: 25.85, w: .3, col: 0xffffff, k: .5, mask: 'vOP.x > 45.0 && abs(normalize(vON).x) > .7' },   // parting line on the outlet end face
-    { ax: 'y', at: -13.4, w: .3, col: 0x8a8a88, k: 1, mask: 'vOP.x > 45.0 && abs(normalize(vON).x) > .7' }]);   // line under the faceplate (sets off the "Max. 330W" strip)   // collar joint, drawn on the walls and the front-to-end round, not on the flat face
+  const shellMat = lineMat(white, [// one faint moulding seam: round the outlet end and along the top and bottom
+    { ax: 'z', at: 25.5, w: .4, col: 0xb4b3b2, k: 1, mask: '(vOP.x > 45.0 || abs(normalize(vON).y) > .7)' }, { ax: 'z', at: 25.85, w: .3, col: 0xffffff, k: .5, mask: '(vOP.x > 45.0 || abs(normalize(vON).y) > .7)' },   // parting line on the outlet end face
+    { ax: 'y', at: -13.4, w: .35, col: 0x9a9997, k: 1, mask: 'vOP.x > 45.0 && abs(normalize(vON).x) > .7 && vOP.z > 3.5 && vOP.z < 31.5' }]);   // line under the faceplate (sets off the "Max. 330W" strip)   // collar joint, drawn on the walls and the front-to-end round, not on the flat face
   { const sh = solid([{ type: 'outer', pts: pts(rr4(W, HH, [4.5, 6, 6, 4.5]), 520), prof: shellProf, fan: [0, 0, D + crown] }], shellMat);
     add(P, sh); }
   const zTop = D + crown;
@@ -150,20 +150,20 @@ export default H => { const { THREE, G, add, rslab, rrShape, rr4 } = H;
   
 
   /* 3. receptacle faceplate on the +x end: raised 3 mm, chamfered rim, NEMA 5-15R rotated (slots horizontal, ground toward the wall) */
-  { const pp = [[0, 0], [0, 9.7], [.1, 9.85], [1.1, 10.85], [1.2, 11]];   // 1.2 mm 45-degree chamfer                // embedded 8 mm, proud 3 mm
-    const slotProf = [[0, 8.6], [0, 10.6], [.15, 10.85], [.3, 11]];   // floor just outside the body's end wall (deeper would be hidden by it)
+  { const pp = [[0, 0], [0, 9.65], [.12, 9.8], [2.6, 10.88], [2.95, 11]];   // 1.2 mm 45-degree chamfer                // embedded 8 mm, proud 3 mm
+    const slotProf = [[0, 9.72], [0, 10.75], [.12, 10.9], [.25, 11]];   // floor just outside the body's end wall (deeper would be hidden by it)
     const U = []; { const r = 3.25, u0 = 1.4, u1 = 4.65;   // ground hole 6.5 x 6.5 mm
-    U.push(new THREE.Vector2(u0, -r));
-      for (let i = 0; i <= 24; i++) { const t = -Math.PI / 2 + i / 24 * Math.PI; U.push(new THREE.Vector2(u1 + r * Math.cos(t), r * Math.sin(t))); }
-      U.push(new THREE.Vector2(u0, r)); }
+    U.push(new THREE.Vector2(u1 + r, -r), new THREE.Vector2(u1 + r, r));   // photo: the round side faces the slots
+      for (let i = 0; i <= 24; i++) { const t = Math.PI / 2 + i / 24 * Math.PI; U.push(new THREE.Vector2(u1 + r * Math.cos(t), r * Math.sin(t))); }
+    }
     const dense = a => { const s = new THREE.Shape(a); return pts(s, 90); };
-    const deep = (k, K, v) => v[2] > 10.95 ? 1 : .22 + .4 * sm(8.7, 10.6, v[2]);   // dark slot walls; the rim ring stays white so the plate face is not tinted
+    const deep = (k, K, v) => v[2] > 10.95 ? 1 : .3 + .4 * sm(9.75, 10.8, v[2]);   // dark slot walls; the rim ring stays white so the plate face is not tinted
     const loops = [{ type: 'outer', pts: pts(rrShape(28, 27, .8), 160), prof: uni(pp) },
       { type: 'pocket', pts: offs(pts(rrShape(10, 3.0, .45), 80), -3.4, 6.35), prof: uni(slotProf), col: deep },
       { type: 'pocket', pts: offs(pts(rrShape(10, 3.0, .45), 80), -3.4, -6.35), prof: uni(slotProf), col: deep },
       { type: 'pocket', pts: dense(U), prof: uni(slotProf), col: deep }];
-    const bm = white.clone(); bm.vertexColors = true; bm.envMapIntensity = .5; const boss = solid(loops, bm, true);
-    boss.rotation.y = Math.PI / 2; add(P, boss, 39.5, .5, 17.5); }   // plate spans z 3.5-31.5
+    const bm = white.clone(); bm.vertexColors = true; bm.envMapIntensity = .7; const boss = solid(loops, bm, true);
+    boss.rotation.y = Math.PI / 2; add(P, boss, 38.4, .5, 17.5); }   // plate spans z 3.5-31.5
 
   /* 7. printed text: "Max. 330W / Incandescent" upside down under the faceplate; FCC block on the far end */
   const txt = plane(20, 7, 40, (x, Pp) => { x.save(); x.translate(...Pp(0, 0)); x.rotate(Math.PI); x.fillStyle = '#3a3a3a'; x.textAlign = 'center'; x.textBaseline = 'middle';
