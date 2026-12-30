@@ -19,7 +19,7 @@ PACK_MAX = 5_400_000
 LANDING_KEEP |= {os.path.relpath(_f, ROOT) for _f in __import__('glob').glob(os.path.join(ROOT, 'connect', '**', '*.*'), recursive=True) if ' 2.' not in os.path.basename(_f)}   # skip iCloud conflict copies
 # images that the iPhone-portrait stylesheets (pitch/pp/*.css) reference with url(): those files are not run through the
 # packer's HTML transform, so their images must stay as plain files in the artifact
-for _c in __import__('glob').glob(os.path.join(ROOT, 'pitch', 'pp', '*.css')) + __import__('glob').glob(os.path.join(ROOT, 'pitch', 'ipp', '*.css')):
+for _c in __import__('glob').glob(os.path.join(ROOT, 'pitch', 'pp', '*.css')) + __import__('glob').glob(os.path.join(ROOT, 'pitch', 'ipp', '*.css')) + __import__('glob').glob(os.path.join(ROOT, 'pitch', 'rb', 'rb.css')):
     for _u in re.findall(r"url\((?![\"']?data:)[\"']?([^)\"'?]+)", open(_c, encoding='utf-8').read()):
         LANDING_KEEP.add(os.path.normpath(os.path.join('pitch/pp', _u)))
 
@@ -96,6 +96,7 @@ def app(name, prefix_js, prefix_re, groups, first, strip=()):
     if name == 'recruit' and RP_OLD.search(html): html = RP_OLD.sub(lambda m: RP_NEW, html)
     assert "packs/' + p + '.json'" not in html, "Fast Recruit's reader of Fast Pitch's bundles changed: update RP_OLD in tools/art.py"
     ver = hashlib.sha256(json.dumps(sorted(shas.items())).encode()).hexdigest()[:10]   # (the same pictures give the same page)
+    if name == 'recruit': html = html.replace('url(a_lt_smarthub.webp)', 'url(../pitch/assets/tiles/shp2_lt.webp)')   # (the same picture: one copy in the artifact)
     html = transform(html, pmap, prefix_re, first, ver, prefix_js)
     os.makedirs(os.path.join(OUT, name), exist_ok=True)
     open(os.path.join(OUT, name, 'index.html'), 'w', encoding='utf-8').write(html)
@@ -107,6 +108,7 @@ def app(name, prefix_js, prefix_re, groups, first, strip=()):
         rel = name + '/' + f
         if f == 'index.html' or f.startswith('src/') or f.rsplit('.', 1)[-1].lower() not in SERVED:   # recruit/src: Fast Recruit's source, not served in the artifact
             continue
+        if rel == 'recruit/a_lt_smarthub.webp': continue
         if f in packed and rel not in LANDING_KEEP:
             continue
         copy(rel)
@@ -117,7 +119,7 @@ def pitch():
     base = os.path.join(ROOT, 'pitch')
     groups = {}
     for f in files_under(base):
-        if not f.startswith('assets/') or not f.lower().endswith(IMG) or f.startswith(('assets/emu/', 'assets/tour/', 'assets/seq/', 'assets/spec3d/')):
+        if not f.startswith('assets/') or not f.lower().endswith(IMG) or f.startswith(('assets/emu/', 'assets/tour/', 'assets/seq/', 'assets/spec3d/')) or f.endswith('_lt.webp'):   # (_lt: the light look's, used by rb.css alone, so they ship as plain files only)
             continue
         parts = f.split('/')
         g = parts[1] if len(parts) > 2 else 'root'

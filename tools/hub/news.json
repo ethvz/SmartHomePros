@@ -2,6 +2,28 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "a5964e744da6",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "1 change done, not on the Main Branch yet",
+   "s": "New layouts for every screen size, and a light look."
+  },
+  {
+   "k": "a11ed582b8a0",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "1 change added to the Dev Branch",
+   "s": "New layouts for every screen size, and a light look."
+  },
+  {
+   "k": "0a918af511dd",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "The Light switch works in more of the app",
+   "s": "On the Dev Branch, some pages of Fast Pitch and Fast Recruit have a light look too. The switch says which.",
+   "at": "el=#lt"
+  },
+  {
    "k": "7e299baefe63",
    "d": "2026-12-29",
    "p": "demo",
@@ -423,20 +445,6 @@
    "s": "Fast Pitch home on iPhone: no more skinny tiles."
   },
   {
-   "k": "de191f7da6ba",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "1 change added to Not published",
-   "s": "Fast Pitch home on iPhone: no more skinny tiles."
-  },
-  {
-   "k": "63644b4a6ae9",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "The GitHub link is now v12.28.9",
-   "s": "The version here moved with it."
-  },
-  {
    "k": "1f102c653cee",
    "d": "2026-12-28",
    "p": "changes",
@@ -498,13 +506,6 @@
    "p": "changes",
    "t": "1 change published, now v12.28.7",
    "s": "App-wide fixes: about 75 small ones, and menus that never shift."
-  },
-  {
-   "k": "94cd5fd8595a",
-   "d": "2026-12-28",
-   "p": "changes",
-   "t": "4 changes done, not published",
-   "s": "3D Home: Indoor, Outdoor and Spotlight cameras rebuilt from the Gen 3 pictures; 3D Home: Outdoor and Spotlight cameras, second round of fixes; fair camera distance in the match tool; 3D Home: thin back layer on both outdoor cameras, head's lower back corner and Spotlight glass corners measured off the photos; Smart Lock details; Highlights: on a sideways iPhone the Indoor Camera's phone sits at the Outdoor Camera's height too."
   },
   {
    "k": "3139a9175d8c",
@@ -766,7 +767,8 @@
    "3cfd2995": "3D Home: menus and buttons are readable by day",
    "001e4197": "Fast Pitch home on iPhone: no more skinny tiles",
    "35639dcc": "Fast Recruit Products on iPhone: no more skinny tiles, the Smart Hub has its name",
-   "46264336": "Hardware and Specs: each product turns in 3D"
+   "46264336": "Hardware and Specs: each product turns in 3D",
+   "139faf77": "New layouts for every screen size, and a light look"
   },
   "waiting": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -802,7 +804,8 @@
    "296": "Side bar: half of the next button peeks out when the app list scrolls",
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
    "480": "SHP Design Hub: build tools and artifact sync",
-   "504": "Forum off the live app + customer videos in Shareable content"
+   "504": "Forum off the live app + customer videos in Shareable content",
+   "139faf77": "New layouts for every screen size, and a light look"
   },
   "since": [
    "deba84dd",
@@ -1019,8 +1022,9 @@
    "Other files",
    "Page feedback"
   ],
-  "page": "d73554378a89",
+  "page": "c27bf620e3c8",
   "log": [
+   "0a918af511dd",
    "7e299baefe63",
    "3610bfe17851",
    "f41cddd3b32f",
