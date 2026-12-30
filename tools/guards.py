@@ -756,6 +756,76 @@ def the_3d_home_survives_a_failed_plan_read(page):
 
 
 @guard('ipad')
+def the_doorbell_sits_on_the_stone_with_its_goof_plate(page):
+    """2026-12-30 (Ethan: "the doorbell camera is floating off of the rock ... make sure the goof plate sits flush on the stone"): it hung 2 cm in
+    front of the wall. The plate must meet the stone, the doorbell must meet the plate, and the doorbell on its own (PreView, Specs) has no plate."""
+    pitch(page, '3d', 7000)
+    for _ in range(60):
+        if page.evaluate("() => { const f = document.querySelector('#tour3d>iframe'); try { return !!(f && f.contentWindow.__warm); } catch(e) { return false; } }"): break
+        page.wait_for_timeout(1500)
+    else: return 'the 3D Home did not finish loading'
+    r = page.evaluate("""() => { const T = document.querySelector('#tour3d>iframe').contentWindow.__tour, H = T.THREE; let plate = null;
+      T.scene.traverse(o => { if (o.userData.goof) plate = o; }); if (!plate) return 'the doorbell has no goof plate';
+      let alone = 0; T.MODELS.dbcp().traverse(o => { if (o.userData.goof) alone++; }); if (alone) return 'the doorbell on its own shows the goof plate too';
+      const m = plate.parent, b = new H.Box3().setFromObject(plate), d = new H.Box3(); m.updateMatrixWorld(true); m.children.forEach(c => { if (c !== plate) d.union(new H.Box3().setFromObject(c)); });
+      const solid = []; T.scene.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh) solid.push(o); });
+      for (const [x, y] of [[b.min.x - .02, (b.min.y + b.max.y)/2], [b.max.x + .02, (b.min.y + b.max.y)/2], [(b.min.x + b.max.x)/2, b.min.y - .02], [(b.min.x + b.max.x)/2, b.max.y + .02]]) {
+        const h = new H.Raycaster(new H.Vector3(x, y, b.max.z + .3), new H.Vector3(0, 0, -1), 0, .6).intersectObjects(solid, false).filter(h => h.object.visible && h.object.material && h.object.material.visible !== false && !h.object.material.transparent && h.object !== plate)[0];
+        if (!h) return 'no wall found beside the plate'; const gap = b.min.z - h.point.z; if (gap > .0005) return 'the goof plate stands ' + (gap*1000).toFixed(1) + ' mm off the wall'; if (b.max.z - h.point.z < .002) return 'the goof plate is sunk into the wall'; }
+      const g = d.min.z - b.max.z; if (g > .0015) return 'the doorbell stands ' + (g*1000).toFixed(1) + ' mm off its goof plate'; if (g < -.004) return 'the doorbell is sunk into its goof plate by ' + (-g*1000).toFixed(1) + ' mm';
+      return null; }""")
+    return r
+
+
+@guard('ipad')
+def the_3d_home_never_shows_an_old_product(page):
+    """2026-12-29 (Ethan: "the new doorbell camera reverted back to an old version"): when pictures loaded slowly the Doorbell drew its logo
+    before the picture was there, threw, and the old simple model silently took its place. With every picture 4 s late, no product may fall back."""
+    page.add_init_script("""(() => { if (!/assets\\/tour\\//.test(location.pathname)) return; const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'); window.__late = 0;
+      Object.defineProperty(HTMLImageElement.prototype, 'src', { get() { return d.get.call(this); }, set(v) { if (/^blob:/.test(v)) { __late++; setTimeout(() => d.set.call(this, v), 4000); } else d.set.call(this, v); } }); })()""")
+    warn = []; page.on('console', lambda m: warn.append(m.text[:160]) if m.text.startswith('prod/') else None)
+    pitch(page, '3d', 9000)
+    st = None
+    for _ in range(25):
+        st = page.evaluate("""() => { const f = document.querySelector('#tour3d>iframe'); try { const w = f.contentWindow; return { up: !!w.__tour, late: w.__late, bad: w.__prodBad || [] }; } catch(e) { return null; } }""")
+        if warn or (st and (st['up'] or st['bad'])): break
+        page.wait_for_timeout(1000)
+    if warn or (st and st['bad']): return 'a product fell back to its old model: ' + (warn[0] if warn else ', '.join(st['bad']))
+    if not st or not st['up']: return 'the 3D Home did not open with slow pictures'
+    if not st['late']: return 'the test did not slow any picture down (it checks nothing)'
+    return None
+
+
+@guard('ipad')
+def two_open_3d_homes_are_not_a_crash(page):
+    """2026-12-29 (Ethan: the Indoor Camera lost its reflections): a second 3D Home in another tab took the first one for a crash and showed the
+    plainer house for 30 days. A second open home must leave the full look on; a home that really died (its mark is left, its page is gone) must not."""
+    pitch(page, '3d', 6000)
+    q = "() => { const f = document.querySelector('#tour3d>iframe'); try { return !!f.contentWindow.__tour; } catch(e) { return false; } }"
+    def up(p):
+        for _ in range(25):
+            if p.evaluate(q): return True
+            p.wait_for_timeout(1000)
+        return False
+    if not up(page): return 'the first 3D Home did not open'
+    if not page.evaluate("localStorage.getItem('fpTourOpen')"): return 'an open 3D Home leaves no mark, so a crash would go unnoticed'
+    two = page.context.new_page(); two.set_viewport_size(page.viewport_size)
+    pitch(two, '3d', 6000)
+    if not up(two): return 'the second 3D Home did not open'
+    if page.evaluate("localStorage.getItem('fpTourLite')"): return 'a second open 3D Home was taken for a crash (plainer look for a month)'
+    page.goto('about:blank'); page.wait_for_timeout(500)
+    if not two.evaluate("localStorage.getItem('fpTourOpen')"): return 'closing one 3D Home wiped the mark of the other'
+    two.evaluate("localStorage.setItem('fpTourOpen', JSON.stringify({gone: Date.now()}))")
+    pitch(page, '3d', 6000); lite = None
+    for _ in range(15):
+        lite = page.evaluate("localStorage.getItem('fpTourLite')")
+        if lite: break
+        page.wait_for_timeout(1000)
+    two.close()
+    return None if lite else 'a 3D Home that died on screen no longer brings the lighter house'
+
+
+@guard('ipad')
 def offline_helper_without_a_worker_is_no_crash(page):
     """2026-12-10 (crash report #36): a service worker registration with no worker in it made nav/shpnav.js throw
     "null is not an object (evaluating 'w.addEventListener')". It must fail quietly instead."""
@@ -1553,6 +1623,36 @@ def product_pages_swipe_one_section_at_a_time(page):
                 if r['at'] == want and abs(r['off']) <= 3: break
                 page.wait_for_timeout(400); r = page.evaluate(S)
             if r['at'] != want or abs(r['off']) > 3: return f'{name}, {go}: a swipe {"up" if d > 0 else "down"} should land on {want}, it stands at {r["at"]} {r["off"]:+d} px'
+
+
+@guard('ipad iphone iphone-landscape')
+def history_and_compatibility_rest_at_their_very_end(page):
+    """2026-12-30 (caught before it went live): with the one-section swipe fix, scrolling to the bottom of History or Compatibility sprang back
+    by the footer's height, so the last line stood dimmed under the footer."""
+    for go, box in (('compat', '.cpS'), ('history', '.hyS')):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(4500)
+        r = page.evaluate("""async s => { const b = [...document.querySelectorAll('.page.on ' + s)].find(x => x.clientHeight > 200), W = t => new Promise(r => setTimeout(r, t)); if (!b) return null;
+          const e = b.scrollHeight - b.clientHeight; b.scrollTop = e - 200; await W(30); b.scrollTop = e; await W(3500); return { left: Math.round(e - b.scrollTop), pad: b.lastElementChild.offsetHeight }; }""", box)
+        if not r: return f'{go}: its page did not open'
+        if r['left'] > 3: return f"{go}: let go at the very end, the page springs back {r['left']}px (its last line sits under the footer)"
+
+
+@guard('iphone iphone-landscape')
+def a_menu_tap_after_a_swipe_stays_where_it_landed(page):
+    """2026-12-30 (caught before it went live): a swipe inside a section taller than the screen remembers that section's end as its stop. A tap on
+    the section menu ends that, or the next small shift of the page threw it back to the section it had left."""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=history', timeout=60000); page.wait_for_timeout(4500)
+    r = page.evaluate("""async () => { const W = t => new Promise(r => setTimeout(r, t)), b = [...document.querySelectorAll('.page.on .hyS')].find(x => x.clientHeight > 200), S = [...b.children].filter(c => c.dataset.t && !c.hidden && c.offsetHeight), Y = c => Math.max(0, c.offsetTop - (parseFloat(getComputedStyle(c).scrollMarginTop) || 0));
+      const tall = S.find((c, i) => c.offsetHeight > b.clientHeight + 40 && i < S.length - 2), M = [...document.querySelectorAll('#barRight [data-hytab]')], last = S.filter(c => M.some(m => m.dataset.hytab === c.dataset.t)).pop(); if (!tall || !last) return null;
+      b.scrollTop = Y(tall); await W(1000);
+      const ev = (k, y, end) => { const e = new Event(k, { bubbles: true, cancelable: true }), p = { clientX: 200, clientY: y, identifier: 1, target: tall }; e.touches = end ? [] : [p]; e.changedTouches = [p]; tall.dispatchEvent(e); };
+      ev('touchstart', 300); ev('touchmove', 260); ev('touchmove', 200); ev('touchend', 200, 1); await W(600);
+      M.find(m => m.dataset.hytab === last.dataset.t).click(); const end = Math.min(Y(last), b.scrollHeight - b.clientHeight);
+      for (let i = 0; i < 80 && Math.abs(b.scrollTop - end) > 4; i++) await W(100);
+      const landed = Math.round(b.scrollTop - end); await W(900); b.scrollTop -= 6; await W(2500); return { landed, off: Math.round(b.scrollTop - end) }; }""")
+    if not r: return 'History has no tall section to try'
+    if abs(r['landed']) > 4: return f"a tap on the section menu stopped {r['landed']}px from its section"
+    if abs(r['off']) > 12: return f"after a tap on the section menu the page was thrown {r['off']}px away from it"
 
 
 @guard('duo')
@@ -2597,6 +2697,30 @@ def preview_products_open_upright_and_turn_freely(page):
         for (const [n, b, g] of [['upright', 90, 0], ['on its left side', 0, -90], ['on its right side', 0, 90], ['upright again', 90, 0]]) { for (let i = 0; i < 3; i++) dispatchEvent(Object.assign(new Event('deviceorientation'), { alpha:0, beta:b, gamma:g*.98 }));
           document.querySelector('#pvReset').click(); document.querySelector('#pvReset').click(); if (!pv.state.motion) return 'the made-up motion never arrived'; if (pv.look.up[1] < .9) return 'AR on the Duo held ' + n + ': the product is sideways'; } }
       return null; }""")
+
+
+@guard('ipad ipad-portrait iphone duo')
+def spotlight_joins_the_camera_in_one_move(page):
+    """2026-12-29: adding or removing + Spotlight Pro in Specs switched to another product. Now the camera stays on screen, the view zooms out and the
+    Spotlight joins it (iPhones and the Duo: the same with two pictures), and a second tap on the way turns it round from where it is."""
+    phone = page.evaluate("() => /iPhone/.test(navigator.userAgent)"); pitch(page, 'ocp/specs', 2500)
+    page.wait_for_function("() => window.SP3 && " + ("SP3.turn()" if phone else "SP3.state()"), timeout=15000); page.wait_for_timeout(500)
+    tap = "n => [...document.querySelectorAll(`.page.on [data-specspot='${n}']`)].find(e => e.offsetWidth).click()"
+    page.evaluate("""() => { window.__sj = []; const v = e => !!e && getComputedStyle(e).visibility === 'visible', t0 = performance.now(); (function f() { const m = SP3.mix && SP3.mix(), im = [...document.querySelectorAll('.page.on [data-t=specs] .strip .fsp-im')].some(i => +getComputedStyle(i).opacity > .9);
+      __sj.push([m ? m.m : null, im || v(document.querySelector('.sp3')) || [...document.querySelectorAll('.sp3p')].some(i => +i.style.opacity > .9)]); if (performance.now() - t0 < 9000) requestAnimationFrame(f); })(); }""")
+    done = "n => { const m = SP3.mix && SP3.mix(); return !!m && m.m === n && !m.pend && !m.flat; }"
+    page.evaluate(tap, 1); page.wait_for_timeout(300)
+    try: page.wait_for_function(done, arg=1, timeout=8000)
+    except Exception: return 'the Spotlight never finished joining the camera'
+    page.evaluate(tap, 0); page.wait_for_timeout(420); page.evaluate(tap, 1); page.wait_for_timeout(300)
+    try: page.wait_for_function(done, arg=1, timeout=8000)
+    except Exception: return 'a second tap on the way did not turn the move round'
+    F = page.evaluate("() => __sj"); d = [f[0] for f in F if f[0] is not None]
+    if not all(f[1] for f in F): return 'a moment with no product on screen while the Spotlight comes or goes'
+    if sum(0.02 < m < .98 for m in d) < 12: return 'the Spotlight switches instead of joining in one move'
+    if max(abs(a - b) for a, b in zip(d, d[1:])) > .25: return 'the move jumps'
+    k = page.evaluate("() => document.querySelector('.page.on [data-t=specs] .strip').dataset.fs")
+    return None if k == 'ocp1' else f'the page ended on {k}'
 
 
 @guard('ipad ipad-portrait iphone duo')
@@ -6044,8 +6168,8 @@ def recruit_product_tiles_are_not_skinny_on_phones(page):
         bad = page.evaluate("""() => { const T = [...document.querySelectorAll('.frpt[data-pk]')].filter(t => t.offsetWidth), up = innerHeight > innerWidth; if (T.length < 20) return 'only ' + T.length + ' tiles';
           for (const t of T) { const r = t.getBoundingClientRect(), k = t.dataset.pk, z = r.width / t.offsetWidth; if (r.width / r.height < .75) return k + ' is ' + Math.round(r.width) + ' x ' + Math.round(r.height);
             const im = [...t.querySelectorAll('img')].filter(i => i.offsetHeight); if (im.length !== 1) return k + ' shows ' + im.length + ' pictures'; const m = im[0].getBoundingClientRect();
-            if (k === 'shp2') { const c = getComputedStyle(t, '::after'); if (!/Smart Hub Pro 2/.test(c.content) || parseFloat(c.fontSize) * z < 10.95) return 'the Smart Hub has no readable name'; if (m.bottom > r.bottom - 22 * z) return 'the Smart Hub picture is on its name'; continue; }
-            const n = [...t.querySelectorAll('.pl')].find(e => e.offsetHeight); if (!n) return k + ' has no name'; const q = n.getBoundingClientRect(), f = parseFloat(getComputedStyle(n).fontSize) * z; if (f < 10.95) return 'the name of ' + k + ' is ' + f.toFixed(1) + ' px';
+            if (k === 'shp2') { const c = getComputedStyle(t, '::after'); if (!/Smart Hub Pro 2/.test(c.content) || parseFloat(c.fontSize) * z < 11) return 'the Smart Hub has no readable name'; if (m.bottom > r.bottom - 22 * z) return 'the Smart Hub picture is on its name'; continue; }
+            const n = [...t.querySelectorAll('.pl')].find(e => e.offsetHeight); if (!n) return k + ' has no name'; const q = n.getBoundingClientRect(), f = parseFloat(getComputedStyle(n).fontSize) * z; if (f < 11) return 'the name of ' + k + ' is ' + f.toFixed(1) + ' px';
             if (q.bottom > r.bottom + .5 || q.top < r.top || n.scrollWidth > n.clientWidth + 1) return 'the name of ' + k + ' leaves its tile';
             if ((up || !/^oc/.test(k)) && m.bottom > q.top + 1.5 && m.top < q.bottom - 1.5) return 'the picture of ' + k + ' touches its name'; } return null; }""")
         if bad: return ('closed Duo sideways: ' if size else '') + bad
@@ -6969,6 +7093,7 @@ def a_close_while_the_3d_home_loads_says_it_was_loading(page):
     if not a['g'].get('ld') or a['g']['ld'] < 2: return f"the 3D note does not say the home was still loading ({a['g']})"
 
 
+@guard('iphone')
 def the_3d_home_prepares_itself_a_little_at_a_time(page):
     """2026-12-29 (Ethan: "when it's loading, sometimes it sticks and none of the buttons or other menus work"): the 3D Home made all
     its ~100 shaders and handed over its ~200 pictures inside its first frame, in one go. The frame shares the page's thread with Fast
@@ -7017,6 +7142,67 @@ def a_3d_home_that_never_finishes_loading_leaves_a_way_out(page):
     page.evaluate("() => document.querySelector('#tour3d>iframe').contentDocument.querySelector('#ldBack').click()"); page.wait_for_timeout(700)
     r = page.evaluate("() => ({ on: document.querySelector('#hmode [data-hm=\"grid\"]').classList.contains('on'), d3: document.body.classList.contains('hd3') })")
     if not r['on'] or r['d3']: return '"Back to tiles" did not go back to the tiles'
+    return None
+
+
+def tour_ready(page):
+    """The 3D Home open and finished loading: its frame, or None."""
+    pitch(page, '3d', 7000)
+    for _ in range(60):
+        fr = next((f for f in page.frames if '/tour/' in f.url), None)
+        try:
+            if fr and fr.evaluate('!!(window.__warm && window.__demo && window.__tour)'): page.wait_for_timeout(1500); return fr
+        except Exception: pass
+        page.wait_for_timeout(1500)
+    return None
+
+
+@guard('ipad ipad-portrait duo duo-up')
+def the_3d_home_done_button_stays_clear_of_the_side_bar_buttons(page):
+    """2026-12-29 (Ethan): with the side bar hidden, Done in the iPhone emulator sat under the show button and Back. Done (and the hub's
+    Trigger alarm beside it) never touches a side bar button, and sits in the same spot with the bar hidden or open."""
+    page.add_init_script("try{ if(!sessionStorage.getItem('g_rl')){ sessionStorage.setItem('g_rl','1'); localStorage.setItem('shpc_rail','off'); sessionStorage.setItem('shpn_trail', JSON.stringify([{u:'../index.html?pick'}])); } }catch(e){}")
+    fr = tour_ready(page)
+    if not fr: return 'the 3D Home did not finish loading'
+    JS = """() => { const f = [...document.querySelectorAll('iframe')].find(f => f.src.includes('/tour/')), b = f.getBoundingClientRect(), k = b.width/f.offsetWidth, D = f.contentDocument;
+      const box = e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.right, r.bottom]; }, up = (e, w) => { for(let n = e; n; n = n.parentElement){ const c = w.getComputedStyle(n); if(c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .3) return false; } return true; };
+      const bar = [...document.querySelectorAll('button[class*=shpn-r]')].filter(e => up(e, window)).map(box).filter(r => r[2] - r[0] > 4);
+      const mine = ['dmDone', 'dmAlarmB'].map(i => D.getElementById(i)).filter(e => e && up(e, f.contentWindow)).map(e => { const r = box(e); return [e.id, r[0]*k + b.x, r[1]*k + b.y, r[2]*k + b.x, r[3]*k + b.y]; }).filter(r => r[3] - r[1] > 4);
+      const hit = mine.filter(m => bar.some(h => Math.min(m[3], h[2]) - Math.max(m[1], h[0]) > 1 && Math.min(m[4], h[3]) - Math.max(m[2], h[1]) > 1)).map(m => m[0]);
+      return { hit, bar:bar.length, done:(mine.find(m => m[0] === 'dmDone') || [0, null])[1] }; }"""
+    at = []
+    for rail in ('hidden', 'open'):
+        for what, js in (('iPhone', '__demo.enterApp()'), ('Smart Hub', '__demo.enterPanel()')):
+            fr.evaluate('() => { ' + js + ' }'); page.wait_for_timeout(4500); r = page.evaluate(JS)
+            if r['done'] is None: return f'no Done button in the {what} close-up (side bar {rail})'
+            if not r['bar']: return f'no side bar buttons found (side bar {rail})'
+            if r['hit']: return f"{' and '.join(r['hit'])} sits under a side bar button in the {what} close-up (side bar {rail})"
+            at.append(r['done']); fr.evaluate('() => { __demo.leaveMode() }'); page.wait_for_timeout(1800)
+        if rail == 'hidden': page.evaluate("() => document.querySelector('.shpn-rtg').click()"); page.wait_for_timeout(1500)
+    if max(at) - min(at) > 2: return f'Done moves when the side bar opens or hides ({[round(a) for a in at]})'
+    return None
+
+
+@guard('ipad')
+def the_door_sensor_stands_upright_across_the_gap_and_the_light_bars_shine(page):
+    """2026-12-29 (Ethan): the Door & Window Sensor lay sideways on the back slider, both pieces on one side. It stands upright, the magnet on the
+    frame, the sensor on the panel and moving with it. And the Thermostat, Keypad and Smart Hub each throw their light bar's cone, centred."""
+    fr = tour_ready(page)
+    if not fr: return 'the 3D Home did not finish loading'
+    r = fr.evaluate("""() => { const T = __tour, Z = T.SLIDER, V = T.THREE.Vector3, B = o => { o.updateWorldMatrix(true, true); return new T.THREE.Box3().setFromObject(o); };
+      const by = k => T.PRODUCTS.find(p => p.k === k).model; if(!Z || !by('window').userData.sensor) return { bad:'the sensor is not two pieces on a sliding panel' };
+      const g = by('window'), s = g.userData.sensor, mag = g.children.find(c => c !== s && c.type === 'Group') || g.children.find(c => c !== s), a = B(s), m = B(mag), z = a.getSize(new V());
+      const c0 = a.getCenter(new V()).x, m0 = m.getCenter(new V()).x; Z.open(.07); const c1 = B(s).getCenter(new V()).x, m1 = B(mag).getCenter(new V()).x; Z.open(0);
+      const cone = {}; for(const k of ['hub', 'keypad', 'therm']){ const P = __demo.parts(k), w = P.barWash || (P.led && P.led.meshes[2]); cone[k] = w ? { x:w.position.x, on:w.visible && w.material.opacity > .2 && !!w.parent } : null; }
+      return { tall:z.y > z.x*1.5, split:m0 < Z.seam && c0 > Z.seam, moves:Math.abs(c1 - c0 - .07) < .004 && Math.abs(m1 - m0) < .001, cone }; }""")
+    if r.get('bad'): return r['bad']
+    if not r['tall']: return 'the Door & Window Sensor is not upright'
+    if not r['split']: return 'the magnet and the sensor are not on either side of the gap'
+    if not r['moves']: return 'the sensor does not move with the sliding panel (or the magnet does)'
+    for k, c in r['cone'].items():
+        if not c: return f'{k} has no light under its bar'
+        if abs(c['x']) > .003: return f'the light under the {k} is off centre'
+        if k != 'therm' and not c['on']: return f'the light under the {k} is off'
     return None
 
 
