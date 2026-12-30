@@ -1,11 +1,12 @@
 /* Smart Home Pros: offline copy of the app picker only. Fast Pitch (pitch/) and Fast Recruit (recruit/) run their own offline helpers. */
-const CACHE = 'shpc-289';
+const CACHE = 'shpc-290';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png?v=4', 'icon-512.png?v=4', 'apple-touch-icon.png?v=4', 'favicon-32.png?v=4', 'nav/shpnav.css', 'nav/shpnav.js', 'nav/ver.js',
   'pitch/assets/home2.webp', 'pitch/assets/vl/imagine.webp', 'pitch/assets/icon-192.png', 'recruit/a_470ace19f4f41e262a08af30291d0034.webp', 'recruit/icon.png', 'connect/bg.webp', 'connect/conveyour.jpg', 'connect/pulse_reps.jpg', 'connect/recruit_ho.jpg',
   'pitch/assets/fonts/VivintSans-Light.woff', 'pitch/assets/fonts/VivintSans-Regular.woff', 'pitch/assets/fonts/VivintSans-Medium.woff', 'pitch/assets/fonts/VivintSans-Bold.woff'];
 /* announcements (index.html POSTS): the full picture and the small one */
 ['upgrade', 'drug', 'pulse', 'training', 'drop', 'fs-dth', 'fs-gm', 'race1', 'race2', 'race3', 'race4', 'race5', 'paddock', 'platinum', 'gold', 'silver', 'silver2',
  'smokeco', 'water', 'smartlock', 'appfeat', 'homeview', 'deter', 'comfort'].forEach(id => FILES.push('connect/ann/' + id + '.webp', 'connect/ann/c/' + id + '.webp'));
+FILES.push('connect/ann/b/upgrade.webp');   // (the top banner's photo without words)
 const ROOT = new URL('./', self.location).href;
 /* SHP page extras: hero animation, More contacts (its teams come from the account and stay on the device, see connect/contacts.js) */
 FILES.push('connect/shp-mark.png?v=3', 'connect/hero/hero.js?v=12', 'connect/contacts.js?v=12', 'connect/contacts.css?v=14', 'connect/forum.js?v=12', 'connect/forum.css?v=11', 'connect/push.js?v=3', 'connect/doors.js?v=18', 'connect/doors.css?v=13', 'connect/resources.js?v=8', 'connect/resources.css?v=7', 'connect/res/apps/amigo_cov.webp', 'connect/res/apps/amigo_ic.webp', 'connect/res/apps/clerkchat_cov.webp', 'connect/res/apps/clerkchat_ic.webp', 'connect/res/apps/nfs_cov.webp', 'connect/res/apps/nfs_ic.webp', 'connect/res/apps/outlook_cov.webp', 'connect/res/apps/outlook_ic.webp', 'connect/res/apps/pipeline_cov.webp', 'connect/res/apps/pipeline_ic.webp', 'connect/res/apps/streetgenie_cov.webp', 'connect/res/apps/streetgenie_ic.webp', 'connect/res/apps/successfactors_cov.webp', 'connect/res/apps/successfactors_ic.webp', 'connect/res/apps/teams_cov.webp', 'connect/res/apps/teams_ic.webp', 'connect/res/apps/tiled_cov.webp', 'connect/res/apps/tiled_ic.webp', 'connect/res/apps/vivintapp_cov.webp', 'connect/res/apps/vivintapp_ic.webp', 'connect/search.js?v=12', 'connect/search.json?v=3', 'dock.js', 'connect/whatsnew.js?v=86', 'connect/poc/shp-data.js?v=63', 'connect/poc/shp-poc.js?v=83', 'connect/poc/shp-poc.css?v=45');

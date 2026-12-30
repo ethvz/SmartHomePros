@@ -5899,6 +5899,22 @@ def side_bar_is_white_in_light_and_black_in_dark_in_every_app(page):
     page.evaluate("() => localStorage.removeItem('shpc_theme')")
 
 
+@guard('ipad ipad-portrait iphone duo-up desktop')
+def banner_words_are_whole_and_clear_of_the_header(page):
+    """2026-12-30: Upgrade Discount's words were part of its photo, so the full banner cut them off or ran them behind the title. The app draws them now:
+    all of them, whole, below the header, above the tiles and left of the phone in the photo."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_selector('.hfeat .fs.tx.on .fw', timeout=15000); page.wait_for_timeout(1500)
+    r = page.evaluate("""() => { const q = s => document.querySelector(s), R = e => e.getBoundingClientRect(), f = q('.hfeat .fs.tx .fw'), im = R(q('.hfeat .fs.tx img')), E = [...f.querySelectorAll('em,b,u,s,small')];
+      const L = E.map(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }), h = [...document.querySelectorAll('.hero .brand .t, .hero .brand .news .sc')].map(R).filter(x => x.width);
+      return { t: E.map(e => e.textContent).join('|'), top: Math.min(...L.map(x => x.top)), bot: Math.max(...L.map(x => x.bottom)), right: Math.max(...L.map(x => x.right)), head: Math.max(...h.map(x => x.bottom)),
+        cards: R(q('.hero .cards')).top, phone: im.left + im.width * .54, small: Math.min(...E.map(e => parseFloat(getComputedStyle(e).fontSize))) }; }""")
+    if r['t'] != 'Existing Customers Only|10% Off $250+|15% Of $500+|20% Off $750+|October 16 - October 31|Maximum Discount of $150|25% Rep Deduction': return f"the words changed: {r['t']}"
+    if r['top'] < r['head'] - 1: return f"the words start at {r['top']:.0f}, the header ends at {r['head']:.0f}"
+    if r['bot'] > r['cards'] - 20: return f"the words end at {r['bot']:.0f}, the tiles start at {r['cards']:.0f}"
+    if r['right'] > r['phone']: return f"the words reach {r['right']:.0f}, over the phone at {r['phone']:.0f}"
+    if r['small'] < 9: return f"words of {r['small']} px"
+
+
 @guard('ipad ipad-portrait iphone duo-up')
 def light_tiles_stand_on_a_floor_shadow(page):
     """2026-12-30: in Light a product tile has its shadow on the floor under the product, none behind it (Ethan), in Fast Pitch and Fast Recruit; Dark has none."""
