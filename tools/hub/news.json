@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "94b2c5cc5422",
+   "d": "2026-12-30",
+   "p": "changes",
+   "t": "3 changes done, not on the Main Branch yet",
+   "s": "Light look: no blink, photos back, no shadows behind buttons; iPhone Duo: the side menu steps back into its corner; 3D Home and Specs: seven products corrected, and myQ in 3D."
+  },
+  {
+   "k": "01f4f1eb729e",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "3 changes added to the Dev Branch",
+   "s": "Light look: no blink, photos back, no shadows behind buttons; iPhone Duo: the side menu steps back into its corner; 3D Home and Specs: seven products corrected, and myQ in 3D."
+  },
+  {
    "k": "2c21babf3f4b",
    "d": "2026-12-30",
    "p": "changes",
@@ -415,13 +429,6 @@
    "s": "3D Home: six products shaped like the real ones; 3D Home: day and night, and a new outside; Overview icon is the product itself; Works With: the tiles stay still when you pick another product; and 1 more."
   },
   {
-   "k": "1842904a15ed",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "4 changes added to Not published",
-   "s": "3D Home: six products shaped like the real ones; 3D Home: day and night, and a new outside; Overview icon is the product itself; Works With: the tiles stay still when you pick another product."
-  },
-  {
    "k": "b3a30f2f7fb7",
    "d": "2026-12-29",
    "p": "changes",
@@ -482,13 +489,6 @@
    "d": "2026-12-29",
    "p": "package",
    "t": "1 more change to send",
-   "s": "A link to a product section stays on its spot when a section above grows late."
-  },
-  {
-   "k": "646c6912c8c4",
-   "d": "2026-12-29",
-   "p": "changes",
-   "t": "1 change published, now v12.29.1",
    "s": "A link to a product section stays on its spot when a section above grows late."
   },
   {
@@ -803,7 +803,10 @@
    "8fa7c3c7": "Product pages: scrolling stops at every section",
    "b0d3d7d2": "About: no Patents page, and arrows only where a tile opens",
    "626b2682": "Announcements and events can be fully edited in the app",
-   "c9752992": "3D Home: soft shadows, the doorbell’s back plate and a new neighborhood"
+   "c9752992": "3D Home: soft shadows, the doorbell’s back plate and a new neighborhood",
+   "258b54a4": "Light look: no blink, photos back, no shadows behind buttons",
+   "3fe37013": "iPhone Duo: the side menu steps back into its corner",
+   "d7ca1bc7": "3D Home and Specs: seven products corrected, and myQ in 3D"
   },
   "waiting": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -839,7 +842,6 @@
    "296": "Side bar: half of the next button peeks out when the app list scrolls",
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
    "480": "SHP Design Hub: build tools and artifact sync",
-   "509": "Custom flow test: wait for the scroll, not a fixed time",
    "139faf77": "New layouts for every screen size, and a light look",
    "5bb54f7c": "The four Dashboard apps are widgets",
    "065fe98a": "Hardware and Specs: every product in the middle",
@@ -856,7 +858,10 @@
    "8fa7c3c7": "Product pages: scrolling stops at every section",
    "b0d3d7d2": "About: no Patents page, and arrows only where a tile opens",
    "626b2682": "Announcements and events can be fully edited in the app",
-   "c9752992": "3D Home: soft shadows, the doorbell’s back plate and a new neighborhood"
+   "c9752992": "3D Home: soft shadows, the doorbell’s back plate and a new neighborhood",
+   "258b54a4": "Light look: no blink, photos back, no shadows behind buttons",
+   "3fe37013": "iPhone Duo: the side menu steps back into its corner",
+   "d7ca1bc7": "3D Home and Specs: seven products corrected, and myQ in 3D"
   },
   "since": [
    "3356448b",
