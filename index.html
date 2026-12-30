@@ -1148,7 +1148,9 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
 @keyframes fin { from { translate: var(--fx, 0) 0; } to { translate: 0 0; } }
 .hfeat.paused .fs.on img { animation-play-state: paused; }
 .hfeat .fb { display: none; }
-.hfeat .fsl .fs.tx { background: rgb(21,17,13); text-align: left; } .hfeat .fs.tx img { inset: auto; object-fit: fill; max-width: none; transform-origin: 62% 45%; }   /* (a photo without words, placed by fLay; the words are the app's own) */
+.hfeat .fsl .fs.tx { background: rgb(21,17,13); text-align: left; } .hfeat .fs.tx img:not(.fbg) { inset: auto; object-fit: fill; max-width: none; transform-origin: 62% 45%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%); mask-image: linear-gradient(90deg, transparent, #000 34%); }
+.hfeat .fs.tx .fbg { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 45%; filter: blur(26px) brightness(.5); transform: scale(1.14); }   /* the same picture, soft and dim, from edge to edge under the words (Ethan 2026-12-29: the full faded picture on every size) */
+   /* (a photo without words, placed by fLay; the words are the app's own) */
 .hfeat .fw { position: absolute; left: var(--pad, 16px); display: flex; flex-direction: column; justify-content: center; gap: .32em; color: #fff; line-height: 1.12; letter-spacing: -.015em; white-space: nowrap; text-shadow: 0 1px .3em rgba(0,0,0,.4); }
 .hfeat .fw > span { display: block; } .hfeat .fw :is(em, b, u, s, small) { display: block; text-decoration: none; }
 .hfeat .fw em { font-size: .52em; font-weight: 500; margin-bottom: .2em; } .hfeat .fw b { font-size: 1em; font-weight: 700; }
@@ -2312,7 +2314,7 @@ html.shp-ft.shp-strip.shp-strip:not(.shp-embed):not(.shp-peek) .hfoot { left: au
 html.shp-ft.shp-strip.shp-strip .hfoot button { flex-direction: column; gap: 4px; height: 54px; border-radius: 28px; font-size: 11px; letter-spacing: -.03em; } html.shp-ft.shp-strip.shp-strip .hfoot button svg { width: 23px; height: 23px; }
 /* the main menu is icons only there, a circle behind the one you are on (Ethan 2026-12-30: the Facebook layout on the Duo); the names stay for VoiceOver */
 html.shp-ft.shp-strip.shp-strip:not(.shp-embed):not(.shp-peek) .hfoot { width: 56px; right: calc(var(--st-r) + 4px); border-radius: 28px; grid-auto-rows: 48px; gap: 4px; }
-html.shp-ft.shp-strip.shp-strip .hfoot button { height: 48px; border-radius: 50%; font-size: 0; gap: 0; } html.shp-ft.shp-strip.shp-strip .hfoot button svg { width: 25px; height: 25px; }
+html.shp-ft.shp-strip.shp-strip .hfoot button { height: 48px; border-radius: 50%; font-size: 0; line-height: 0; gap: 0; } html.shp-ft.shp-strip.shp-strip .hfoot button svg { width: 25px; height: 25px; }
 /* open and upright: the header row level with iOS's clock, ending left of it (--duo-ht / --duo-hr, nav/shpnav.js) */
 html.shpn-home.shp-duo-in.shpn-hasrail.shpn-hasrail:not(.shpn-railon):not(.shp-embed) :is(.hero, .more) { padding-left: calc(var(--sal) + var(--pad)); }
 html.shpn-home.shp-duo-in.shpn-hasrail.shpn-float:not(.shpn-railon) .hero .brand { padding-left: 78px !important; } html.shpn-home.shp-duo-in.shpn-hasrail.shpn-float:not(.shpn-railon):not(.shpn-noback) .hero .brand { padding-left: 128px !important; }
@@ -2385,7 +2387,7 @@ html.lt body :is(.annx, .annx .pn) { background: linear-gradient(180deg, #f6f6f8
 html.lt :is(.seg, .mc-f, .mc-q:not(:focus-within), .pc-sec) { background: #e4e4e9; }
 html.lt .dc.out .n { color: rgba(18,18,20,.62); font-weight: 400; } html.lt .bar.past { opacity: 1; }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=0f1c5805">
+<link rel="stylesheet" href="nav/shpnav.css?v=2f89587b">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=45">
 </head>
 <body>
@@ -3023,7 +3025,7 @@ html.lt .dc.out .n { color: rgba(18,18,20,.62); font-weight: 400; } html.lt .bar
     FE = POSTS.map(function (_, i) { return i; }).slice(0, 5); fcur = 0; POSTS0 = POSTS;
     fsl.innerHTML = FE.map(function (k, j) {
       var p = POSTS[k], u = p.db ? p.img : big(p), f = p.f || [.5, .5];
-      if (p.tx) { var x = p.tx; return '<button type="button" class="fs tx" data-j="' + j + '" aria-label="' + esc(p.t + ': ' + [x.e].concat(x.m, x.d, x.p, x.s).join(', ')) + '"><img src="connect/ann/b/' + p.id + '.webp" alt="" draggable="false" decoding="async"><span class="fw"><span><em>' + esc(x.e) + '</em>' +
+      if (p.tx) { var x = p.tx; return '<button type="button" class="fs tx" data-j="' + j + '" aria-label="' + esc(p.t + ': ' + [x.e].concat(x.m, x.d, x.p, x.s).join(', ')) + '"><img class="fbg" src="connect/ann/b/' + p.id + '.webp" alt="" draggable="false" decoding="async"><img src="connect/ann/b/' + p.id + '.webp" alt="" draggable="false" decoding="async"><span class="fw"><span><em>' + esc(x.e) + '</em>' +
         x.m.map(function (l) { return '<b>' + esc(l) + '</b>'; }).join('') + '</span><span class="fw2"><u>' + esc(x.d) + '</u><s>' + esc(x.p) + '</s><small>' + esc(x.s) + '</small></span></span></button>'; }
       return '<button type="button" class="fs" data-j="' + j + '" aria-label="' + esc(p.t) + '">' + (u
         ? '<i class="fb" style="background-image:url(' + esc(p.db ? u : small(p)) + ')"></i><img src="' + esc(u) + '" alt="" draggable="false" decoding="async" style="object-position:' + Math.round(f[0] * 100) + '% ' + Math.round(f[1] * 100) + '%">'
@@ -3083,7 +3085,7 @@ html.lt .dc.out .n { color: rgba(18,18,20,.62); font-weight: 400; } html.lt .bar
     var row = up && !!sp0 && W <= 700 && (!DE.classList.contains('shpn-hasrail') || DE.classList.contains('shp-duo-in')) && !!$('.brand .news .sc', heroEl) && innerHeight - bb - sp0.offsetWidth * 9 / 16 - 26 - 30 - 84 >= 300; DE.classList.toggle('shp-nrow', row);   /* (the circles' row under the header, when the tiles keep their size) */
     if (up && c) { ft = c.getBoundingClientRect().top - hr.top; feat.style.setProperty('--ft', Math.round(ft) + 'px'); }
     var bw = feat.offsetWidth, bh = feat.offsetHeight;
-    $$('.fs.tx', fsl).forEach(function (b) { var x = POSTS[FE[+b.dataset.j]].tx, im = $('img', b), w = $('.fw', b), top = bb + (row ? 58 : 0) + 6, rm = Math.max(40, ft - (bw < 700 ? 44 : 58) - top);
+    $$('.fs.tx', fsl).forEach(function (b) { var x = POSTS[FE[+b.dataset.j]].tx, im = $('img:not(.fbg)', b), w = $('.fw', b), top = bb + (row ? 58 : 0) + 6, rm = Math.max(40, ft - (bw < 700 ? 44 : 58) - top);
       /* the photo covers the right side and melts into the dark left, its subject in the open part; the words stand at the left, one block (or two side by side when it is low), as big as fits */
       var iw = Math.max(bh * 1.06 * x.w / x.h, bw * (bw > 1000 ? .62 : .9)), ih = iw * x.h / x.w, cx = bw * (bw < 700 ? .8 : .74), l = Math.max(bw - iw, cx - x.x * iw), t = Math.min(0, Math.max(bh - ih, (top + ft - 20) / 2 - x.y * ih));
       im.style.cssText = 'left:' + Math.round(l) + 'px;top:' + Math.round(t) + 'px;width:' + Math.ceil(iw) + 'px;height:' + Math.ceil(ih) + 'px';
@@ -3969,7 +3971,7 @@ html.lt .dc.out .n { color: rgba(18,18,20,.62); font-weight: 400; } html.lt .bar
 <script src="connect/resources.js?v=8" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=0f1c5805" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=2f89587b" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>
