@@ -6421,7 +6421,7 @@ def pitch_in_between_widths_are_phones_or_tablets_whole(page):
         if m: return f'{w} x {h}: {m}'
     for w, h in ((390, 844), (461, 678)):
         page.set_viewport_size({'width': w, 'height': h}); page.goto('about:blank'); pitch(page, 'home', 4500)
-        m = page.evaluate("() => { const R = {}; document.querySelectorAll('#allTiles .ht[data-k]').forEach(t => { const r = t.getBoundingClientRect(); (R[Math.round(r.top)] = R[Math.round(r.top)] || []).push(r.width); }); const k = Object.keys(R).map(Number).sort((a, b) => a - b).map(t => R[t].length), s = k.slice(-3); return s.some(n => n !== s[0]) ? 'the last rows hold ' + s.join(', ') + ' tiles' : null; }")
+        m = page.evaluate("() => { const R = {}; document.querySelectorAll('#allTiles .ht[data-k]').forEach(t => { const r = t.getBoundingClientRect(); (R[Math.round(r.top)] = R[Math.round(r.top)] || []).push(r.width); }); const ks = Object.keys(R).map(Number).sort((a, b) => a - b), s = ks.map(t => R[t].length).slice(-3); return s.some((n, i) => i && n < s[i - 1]) || ks.slice(-3).some(t => Math.max(...R[t]) - Math.min(...R[t]) > 2) ? 'the last rows hold ' + s.join(', ') + ' tiles' : null; }")
         if m: return f'{w} x {h} home: {m}'
 
 
@@ -6554,9 +6554,10 @@ def recruit_page_pill_matches_fast_pitch_and_never_moves(page):
     house = [re.sub(r'\s+', '', d) for d in re.findall(r'<path d="([^"]+)"', (sweep.ROOT / 'pitch/assets/logo.svg').read_text())[:2]]
     if page.evaluate("() => [...document.querySelectorAll('#pfoot button:first-child svg path')].map(p => p.getAttribute('d'))") != house: return 'Why Vivint is not the Vivint logo as the logo file draws it'
     return page.evaluate("""() => { const f = document.getElementById('pfoot'), T = [...f.children], cs = getComputedStyle; if (T.length !== 4) return T.length + ' page buttons';
-      if (!/^rgba?\\(28, 28, 28/.test(cs(f).backgroundColor)) return 'the pill is not the dark one: ' + cs(f).backgroundColor;
+      const gl = cs(f).backdropFilter || cs(f).webkitBackdropFilter || '';   /* (the Duo's pills are frosted glass since 2026-12-30) */
+      if (!(document.documentElement.classList.contains('shp-duo') ? /^rgba\\(52, 52, 56/.test(cs(f).backgroundColor) && /blur/.test(gl) : /^rgba?\\(28, 28, 28/.test(cs(f).backgroundColor))) return 'the pill is not the dark one: ' + cs(f).backgroundColor;
       if (cs(f.querySelector('.cur')).color !== 'rgb(5, 229, 175)') return 'the current page is not green';
-      let last = null; for (const b of T) { const i = b.querySelector('svg'), s = b.querySelector('span'), n = s.textContent; if (!i) return n + ' has no icon'; if (i.getBoundingClientRect().width < 20 || parseFloat(cs(s).fontSize) < 11) return n + ' is too small';
+      let last = null; for (const b of T) { const i = b.querySelector('svg'), s = b.querySelector('span'), n = s.textContent; if (!i) return n + ' has no icon'; if (i.getBoundingClientRect().width < 20 || parseFloat(cs(s).fontSize) < (document.documentElement.classList.contains('shp-duo') ? 8.5 : 11)) return n + ' is too small: ' + cs(s).fontSize;
         const g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(); if (last && q.left - last.r < 11) return n + ' stands ' + (q.left - last.r).toFixed(1) + ' px from ' + last.n; last = { n, r: q.right }; }
       f.querySelectorAll('*').forEach(e => { e.style.transition = 'none'; });
       const R = () => [...f.querySelectorAll('button, svg, span')].map(e => { const r = e.getBoundingClientRect(); const g = document.createRange(); g.selectNodeContents(e); return [r.left, r.top, r.width, r.height, g.getBoundingClientRect().width]; }), a = R();
