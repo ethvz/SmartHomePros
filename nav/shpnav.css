@@ -790,7 +790,7 @@ html.shpn-day :is(.shpn-dw, #drawer, .dw.shpn-dwc) { --m-bg: #fff; }
 .shpn-dw.on .shpn-card, html.shpn-pitch body.menu #stage #drawer, html.shpn-recruit body .dw.shpn-dwc.on .dw-panel {
   clip-path: inset(0 -80px 0 0) !important; visibility: visible; transition: clip-path .36s var(--m-ease), visibility 0s !important; }
 html.shpn-recruit body .dw.shpn-dwc.drag .dw-panel { clip-path: inset(0 -80px 0 0) !important; visibility: visible; transform: translateX(var(--tx, 0px)) !important; transition: none !important; }
-html.shpn-day .shpn-dw .shpn-card, html.shpn-day.shpn-pitch body #stage #drawer, html.shpn-day.shpn-recruit body .dw.shpn-dwc .dw-panel { box-shadow: 18px 0 48px rgba(16, 24, 32, .16) !important; }
+html.shpn-day .shpn-dw .shpn-card, html.shpn-day.shpn-pitch body #stage #drawer, html.shpn-day.shpn-recruit body .dw.shpn-dwc .dw-panel { box-shadow: none !important; }
 /* the contents follow the edge in */
 .shpn-card > *, html.shpn-pitch body #drawer > *, html.shpn-recruit body .dw.shpn-dwc :is(.dw-in, .dw-head) {
   opacity: 0 !important; transform: translateX(-18px) !important; transition: opacity .12s ease, transform .2s ease-in !important; }
@@ -1317,7 +1317,7 @@ html.shpn-day .shpn-rdl .shpn-rdt { stroke: rgba(18, 18, 22, .13); } html.shpn-d
 html.shpn-day .shpn-rail .shpn-ra.shpn-rlift { background-color: #EDEDF1; box-shadow: 0 10px 24px rgba(16, 24, 32, .22); }
 html.shpn-day.shpe-editing .shpn-rail .shpn-rcm { color: var(--lb-g); background-color: var(--lb-on); }
 /* More's panel */
-html.shpn-day .shpn-rmp { background: #fff; color: var(--lb-i); box-shadow: 0 18px 48px rgba(16, 24, 32, .22); }
+html.shpn-day .shpn-rmp { background: #fff; color: var(--lb-i); box-shadow: 0 6px 20px rgba(16, 24, 32, .1); }
 html.shpn-day .shpn-rmp :is(.shpn-mlb, .shpn-mnone) { color: rgba(18, 18, 22, .62); } html.shpn-day .shpn-mi .shpn-ri { color: var(--lb-t); }
 html.shpn-day .shpn-mi:is(.pressed, :active) { background: var(--lb-p); } html.shpn-day .shpn-mi.shpn-mion { color: var(--lb-g); background: var(--lb-on); } html.shpn-day .shpn-mi.shpn-mion .shpn-ri { color: inherit; }
 html.shpn-day .shpn-rmp .shpn-medit { background: rgba(18, 18, 22, .07) !important; }

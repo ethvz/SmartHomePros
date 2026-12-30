@@ -664,10 +664,10 @@ html.sz.pp #ocArlo .cmx-win{--rf:max(16px,11.3*var(--g))}
 html.sz #stage #ocArlo .cmx-fb{font-size:max(15px,11.2*var(--q))!important}
 html.sz #stage #ocArlo .cmx-fb b{font-size:max(13px,11*var(--q))!important}
 #stage.phl #ocArlo .dbback{font-size:max(17px,11.2*var(--q))!important}
-/* Light look (html.lt: set by the fpTheme script in index.html, only while home's tiles or the Outdoor Camera is showing). Page #F6F6F8, tiles grey so
+/* Light look (html.lt: set by the fpTheme script in index.html, only while home's tiles or the Outdoor Camera is showing). Page #F0F0F4, tiles grey so
    the white products stand out, text #121214 / #55555D, green words #00704F on light. Footage and photos keep their own dark surround.
    The side bar and the menus that come out of it stay black. */
-html:is(.lt,.ltph){--lp:#F6F6F8;--li:#121214;--lq:#55555D;--lg:#00704F;--lb:#E4E4E9;--lh:#D9D9DF;--lw:#FFFFFF;--lc:#005A40;--flr:#F6F6F8}   /* (--lc: green words on a green tint; --flr: the fade over the page's foot) */
+html:is(.lt,.ltph){--lp:#F0F0F4;--li:#121214;--lq:#55555D;--lg:#00704F;--lb:#E4E4E9;--lh:#D9D9DF;--lw:#FFFFFF;--lc:#005A40;--flr:#F0F0F4}   /* (--lc: green words on a green tint; --flr: the fade over the page's foot) */
 html.lt:not(.ltph,.ltdk),html.lt:not(.ltph,.ltdk) body,html.lt:not(.ltph,.ltdk) #stage,html.lt:not(.ltph,.ltdk) .amb,html.lt #p-home:not(.ltkd,.ltkd *),html.lt:not(.ltph,.ltdk) #screen{background:var(--lp)!important}
 html.lt:not(.ltph,.ltdk) #stage{color:var(--li)}
 /* chrome: the three menus, All Products, Bird's-eye view, the arrow, the wordmark */
@@ -796,7 +796,7 @@ html.lt #p-ocp .ocm-fade:not(.ltkd,.ltkd *){display:none!important}
 html.lt #ltCard.on:not(.ltkd,.ltkd *){display:block}
 html.lt #stage #p-ocp .ocm.ltc :is(#ocmCard,#ocmSvw,#ocmBv):not(.ltkd,.ltkd *){-webkit-mask-image:none!important;mask-image:none!important;border-radius:0!important}
 html.lt #stage :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.dbm-h,.dbm-cap,.dbm-cap *):not(.ltkd,.ltkd *){text-shadow:none!important}
-html.lt #stage :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.dbm-h,.dbm-cap.on):not(.ltkd,.ltkd *)::before{background:radial-gradient(closest-side,rgba(246,246,248,.92),rgba(246,246,248,.7) 60%,rgba(246,246,248,0))!important}
+html.lt #stage :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.dbm-h,.dbm-cap.on):not(.ltkd,.ltkd *)::before{background:radial-gradient(closest-side,rgba(240,240,244,.92),rgba(240,240,244,.7) 60%,rgba(240,240,244,0))!important}
 /* upright (the footer pill, sz.css) and iPhones */
 html:is(.lt,.ltph):not(.ltdk) #stage.lnav #bar:not(.home) #barRight.pnav{background:#E9E9ED!important}
 html:is(.lt,.ltph):not(.ltdk):is(.pp) #stage.lnav #bar:not(.home) #barRight.pnav,html:is(.lt,.ltph):not(.ltdk) #stage.lnav.phl #bar:not(.home) #barRight.pnav{background:transparent!important}
@@ -808,7 +808,7 @@ html.lt:not(.ltph,.ltdk) #stage #burger svg,html.lt:not(.ltph,.ltdk) #stage #bur
 html.lt:not(.ltph,.ltdk) #stage.phl #bar::before{background:var(--lb);box-shadow:none}
 html.lt #stage.phl #p-ocp .ocm-cap.on:not(.ltkd,.ltkd *){background:rgba(228,228,233,.94)}
 html.lt #stage.phl .ocm-cap.on:not(.ltkd,.ltkd *)::before{display:none}
-html.lt:not(.ltph,.ltdk).sz #stage.phl #bar:not(.home)::after{background:linear-gradient(0deg,#F6F6F8 0,#F6F6F8 52px,rgba(246,246,248,.9) 76px,rgba(246,246,248,.6) 104px,rgba(246,246,248,.25) 132px,rgba(246,246,248,0) 172px)}
+html.lt:not(.ltph,.ltdk).sz #stage.phl #bar:not(.home)::after{background:linear-gradient(0deg,#F0F0F4 0,#F0F0F4 52px,rgba(240,240,244,.9) 76px,rgba(240,240,244,.6) 104px,rgba(240,240,244,.25) 132px,rgba(240,240,244,0) 172px)}
 html:is(.lt,.ltph):not(.ltdk):not(.pp) #stage.lnav:not(.phl) #bar:not(.home) #barRight.pnav.idle{background:#E9E9ED!important}
 /* the Products card */
 html.lt #psheet:not(.ltkd,.ltkd *){color:var(--li)}
@@ -839,7 +839,7 @@ html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .dbback svg:not(.ltkd,.ltkd 
 @media (max-aspect-ratio:62/100){html.lt.pp #stage #ocmCard>img[data-im="ocm/sensor"]:not(.ltkd,.ltkd *){--fd:70%!important}}
 
 /* the footer pill (and Bird's-eye view, All Products beside it) is white in Light, dark in Dark, as on the Dashboard (Ethan 2026-12-29) */
-html:is(.lt,.ltph):not(.ltdk):not(.pp) #stage.lnav:not(.phl) #bar:not(.home) :is(#barRight.pnav,#barRight.pnav.idle),html:is(.lt,.ltph):not(.ltdk) #stage #bar:not(.home) #pnBack,html:is(.lt,.ltph):not(.ltdk) #pnBack,html:is(.lt,.ltph):not(.ltdk) #stage:is(.lnav,:not(.lnav)) #bar #fpTools button,html:is(.lt,.ltph):not(.ltdk) #stage #bar:not(.home) :is(#prodBtn,#xBtn),html:is(.lt,.ltph):not(.ltdk) #stage #bar.home #homeX{background:#fff!important;box-shadow:0 8px 26px rgba(16,24,32,.13),0 1px 3px rgba(16,24,32,.07)!important}
+html:is(.lt,.ltph):not(.ltdk):not(.pp) #stage.lnav:not(.phl) #bar:not(.home) :is(#barRight.pnav,#barRight.pnav.idle),html:is(.lt,.ltph):not(.ltdk) #stage #bar:not(.home) #pnBack,html:is(.lt,.ltph):not(.ltdk) #pnBack,html:is(.lt,.ltph):not(.ltdk) #stage:is(.lnav,:not(.lnav)) #bar #fpTools button,html:is(.lt,.ltph):not(.ltdk) #stage #bar:not(.home) :is(#prodBtn,#xBtn),html:is(.lt,.ltph):not(.ltdk) #stage #bar.home #homeX{background:#fff!important;box-shadow:none!important}
 html:is(.lt,.ltph):not(.ltdk) #stage #bar:not(.home) #barRight.pnav .bbtn.on,html:is(.lt,.ltph):not(.ltdk) #stage.lnav #bar:not(.home) #barRight.pnav.idle .bbtn.on{background:rgba(0,150,108,.13)!important;color:#00704F!important}
 
 /* ---------- light look, the rest of Fast Pitch (Ethan 2026-12-30: "The light mode looks amazing"). Colours only: nothing here moves or resizes.
@@ -883,7 +883,7 @@ html.lt #stage#stage #p-pricing .kbf-h:not(.ltkd,.ltkd *){color:var(--lg)!import
 /* packages */
 html.lt #stage#stage #p-packages .pk-i b:not(.ltkd,.ltkd *){color:#fff!important}
 /* map */
-html.lt #stage#stage #p-map .usm-t:not(.ltkd,.ltkd *){background:radial-gradient(closest-side,rgba(246,246,248,.86),rgba(246,246,248,.6) 60%,rgba(246,246,248,0))!important}
+html.lt #stage#stage #p-map .usm-t:not(.ltkd,.ltkd *){background:radial-gradient(closest-side,rgba(240,240,244,.86),rgba(240,240,244,.6) 60%,rgba(240,240,244,0))!important}
 html.lt #stage#stage #p-map .usm-t :is(i,span):not(.ltkd,.ltkd *){color:var(--li)!important}
 html.lt #stage#stage #p-map .usm-t b:not(.ltkd,.ltkd *){color:#C44F00!important}
 /* videos: words on a picture stay white */
@@ -947,7 +947,7 @@ html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-history) .cpill:not(.ltkd,.ltkd *){b
 html.lt #stage#stage #p-comparisons th img:not(.ltkd,.ltkd *){filter:brightness(0)!important}
 html.lt #stage#stage #p-awards .go:not(.ltkd,.ltkd *){background:var(--lb)!important} html.lt #stage#stage #p-awards .go svg:not(.ltkd,.ltkd *){stroke:var(--lq)!important}
 html.lt #stage#stage #p-prod .ah-dev span:not(.ltkd,.ltkd *){background:var(--lb)!important;color:var(--lq)!important}
-html.lt #stage#stage .p4-tog:not(.ltkd,.ltkd *){background:var(--lw)!important;box-shadow:0 8px 26px rgba(16,24,32,.14)!important} html.lt #stage#stage .p4-tog button:not(.ltkd,.ltkd *){color:var(--lq)!important} html.lt #stage#stage .p4-tog button.on:not(.ltkd,.ltkd *){color:var(--lc)!important} html.lt #stage#stage .p4-tog i:not(.ltkd,.ltkd *){background:rgba(5,229,175,.22)!important}
+html.lt #stage#stage .p4-tog:not(.ltkd,.ltkd *){background:var(--lw)!important;box-shadow:none!important} html.lt #stage#stage .p4-tog button:not(.ltkd,.ltkd *){color:var(--lq)!important} html.lt #stage#stage .p4-tog button.on:not(.ltkd,.ltkd *){color:var(--lc)!important} html.lt #stage#stage .p4-tog i:not(.ltkd,.ltkd *){background:rgba(5,229,175,.22)!important}
 html.lt #stage#stage #p-reviews .rv2-hero .tx p:not(.ltkd,.ltkd *){color:rgba(255,255,255,.9)!important}
 html.lt #stage#stage #p-prod .smk-c.me .go:not(.ltkd,.ltkd *){background:transparent!important;color:var(--lg)!important}
 html.lt #stage#stage :is(#p-awards,#p-about) img[src*="nw/sec"]:not(.ltkd,.ltkd *),html.lt #stage#stage :is(#p-awards,#p-about) img[src*="nw/security"]:not(.ltkd,.ltkd *){filter:brightness(0)!important}
@@ -958,9 +958,9 @@ html.lt #stage#stage .pk2-r:not(.ltkd,.ltkd *){background:var(--lw)!important}
 html.lt:not(.pp):not(.ipp) #stage#stage .pk2-r:not(.ltkd,.ltkd *){background:none!important;z-index:0}
 html.lt:not(.pp):not(.ipp) #stage#stage .pk2-r:not(.ltkd,.ltkd *)::before{content:'';position:absolute;inset:3px -28px 3px -14px;border-radius:28px;background:var(--lw);z-index:-1}
 html.lt #stage#stage .pk-tog:not(.ltkd,.ltkd *),html.lt body#b .pk-tog:not(.ltkd,.ltkd *),html.lt body .pk-tog.pp-p4.pp-p4:not(.ltkd,.ltkd *){background:var(--lw)!important}
-html.lt #stage#stage #p-hub .rl:not(.ltkd,.ltkd *),html.lt #stage#stage #p-hub :has(>.rl):not(.ltkd,.ltkd *){background:var(--lp,#F6F6F8)!important}
+html.lt #stage#stage #p-hub .rl:not(.ltkd,.ltkd *),html.lt #stage#stage #p-hub :has(>.rl):not(.ltkd,.ltkd *){background:var(--lp,#F0F0F4)!important}
 /* phone pill: when its row does not scroll there is no #pnBack behind it, so the pill itself is white */
-html:is(.lt,.ltph):not(.ltdk):is(.pp,:has(#stage.phl)) #stage#stage #bar:not(.home) #barRight.pnav:not(.fpsc){background:var(--lw)!important;box-shadow:0 8px 26px rgba(16,24,32,.14)!important}
+html:is(.lt,.ltph):not(.ltdk):is(.pp,:has(#stage.phl)) #stage#stage #bar:not(.home) #barRight.pnav:not(.fpsc){background:var(--lw)!important;box-shadow:0 2px 12px rgba(16,24,32,.1)!important}
 html.lt #stage#stage #p-hub .hbt>div:first-child:not(.ltkd,.ltkd *){background:var(--lp)!important}
 html.lt #stage#stage .pk-tog button:not(.ltkd,.ltkd *){color:var(--lq)!important} html.lt #stage#stage .pk-tog button.on:not(.ltkd,.ltkd *){color:var(--lc)!important}
 html.lt.pp #stage#stage #p-videos .vl2-chips:not(.ltkd,.ltkd *){background:transparent!important}
@@ -983,3 +983,14 @@ html.lt #stage .page:has(.sp3bg) .lpage>.ltkd[data-t=specs]{background-color:tra
 html.lt #stage #hbScroll>.ltkd[data-t=feat]{box-shadow:0 -40px 0 #000!important}
 /* History's first screen keeps its photo in light too (it is one full photo with white words, and scrolls away as one piece) */
 html.lt #stage#stage #p-history .hyS>.hyT.ltkd{background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,.2),rgba(0,0,0,.92) 75%),linear-gradient(rgba(0,0,0,.66),rgba(0,0,0,.66)),url(../assets/ph/office.webp?v=97) 50% 50%/cover #000!important}
+/* (Ethan 2026-12-30: "way too many drop shadows behind buttons and menus" in light: buttons, pills, menus and cards stand apart by their own white on the light grey page, none has a shadow. What is left: the soft one on the floor under a product or phone) */
+html.lt #stage#stage .apph :is(img.p,.p):not(.ltkd,.ltkd *){filter:drop-shadow(0 22px 26px rgba(16,18,24,.16))!important}
+html.lt #stage#stage .apph img:is(.p2,.p4):not(.ltkd,.ltkd *){filter:drop-shadow(0 22px 26px rgba(16,18,24,.12)) brightness(.86)!important}
+html.lt #stage#stage #p-packages img[src]:not(.ltkd,.ltkd *){filter:drop-shadow(0 5px 6px rgba(16,18,24,.16))!important}
+html.lt #stage#stage #p-buyouts .gcard:not(.ltkd,.ltkd *){box-shadow:0 26px 34px -14px rgba(16,18,24,.22)!important}
+html.lt #stage#stage .lpage>*:not(.ltkd)::after{filter:none!important}
+html.lt #stage#stage #psheet .pan:not(.ltkd,.ltkd *){box-shadow:none!important}
+/* on a photo and on Specs the Tiles | 3D Home | PreView row has the dark look's colours (it copied them once, from the light page before) */
+html:is(.ltph,.ltdk) #stage #tourBack#tourBack.fm button{color:rgba(255,255,255,.72)!important;text-shadow:0 1px 8px rgba(0,0,0,.75)!important}
+html:is(.ltph,.ltdk) #stage #tourBack#tourBack.fm button.on,html:is(.ltph,.ltdk) #stage #tourBack#tourBack.fm button.on span{color:#05E5AF!important}
+html:is(.ltph,.ltdk) #stage #tourBack#tourBack.fm button:not(.on) span{color:inherit!important}
