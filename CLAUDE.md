@@ -290,12 +290,14 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Ethan (2026-12-28): unreleased pages taken off the GitHub link stay in Not published.
   `tools/art.py` packs each one (pictures in `packs/*.jpg`; caps 512 files / 256 MiB, the build stops above them). hub.py works in `~/.shp-hub/`.
   What shipped, what is waiting, what changed since the hand-over and what is missing are worked out at each build: never type them in.
+  - **Ideas** (Ethan 2026-12-29, was the wish list): its own page, rows `own-*` in the db's `hub` (`t`, `s`, `st` idea | plan | prog | done, `on` = planned date). New ideas he moves to later go there. When one is built, its
+    point in `launch.json` gets `"idea": "<row id>"`: it leaves Ideas and is tracked in the Dev Branch list only.
   - **Two What's new lists** (Ethan 2026-12-29): the hub's own, top right in the header (`#hn`), and the app's, in the demo under Lists (On GitHub | On the Dev Branch, before and after pictures from
     `launch.json` `pics`, a button to the spot). A badge on a menu item means news about the app on that page; news about the hub badges only `#hn`.
   - **What's new** is written by the build (`news.json`, never by hand; commit it with the manifest). New hub features go at the top of `tools/hub/log.json`;
     the build stops if the hub's page changed and nothing was added (`HUB_NOTHING_NEW=1` for an invisible fix).
   - **Tasks** (`tasks.json`): a commit body line `Hub-Task: <ids>` starts them, `Hub-Proof: <what was checked>` under it finishes them, `Hub-Go: <place>` is where a
-    tap on the change goes. Ethan's own checks, wish list and flagged screens live in the artifact's db, collection `hub`: read them before each update.
+    tap on the change goes. Ethan's own checks, ideas and flagged screens live in the artifact's db, collection `hub`: read them before each update.
     `decisions.json` holds the questions for him. Never ask there about earnings figures, stats or claims (he brings data up himself).
   - **Hand-overs** (`handoffs.json`: commit, version, date, what was in it, prompts): new entry at the top the day Ethan asks for files; he sends them the same day.
   - **Demo**: a canvas (`cam`: the wheel zooms, empty space drags; over a device both belong to the app). `SPEC` = each screen's size and safe areas, `BODY` = the device around it
