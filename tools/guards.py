@@ -5686,6 +5686,96 @@ def a_3d_home_that_never_finishes_loading_leaves_a_way_out(page):
     return None
 
 
+@guard('ipad iphone')
+def staff_can_change_everything_about_an_announcement_and_an_event(page):
+    """Ethan, Dec 30 2026: announcements and calendar items are kept up to date in the app, by staff, with no developer. After posting, only an
+    announcement's words could change; editing a built-in one took its dates off the calendar; an announcement's own date turned into a plain
+    event when edited; and an admin fixing an event of someone else's organization shared it with everyone."""
+    page.goto(sweep.BASE + 'recruit/proto.json'); page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('shpc_pushask', '1'); localStorage.setItem('shpc_a2hs', '1'); }")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4000)
+    page.evaluate("() => { localStorage.setItem('shpc_betaok', SHPData.me().id); document.querySelectorAll('.pz-sh.on').forEach(e => e.remove()); }")
+    px = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+    top = "[...document.querySelectorAll('.pz-sh.on')].pop()"
+    def form(set_js):
+        page.wait_for_timeout(900)
+        r = page.evaluate("() => { const s = %s; if (!s) return 'no form opened'; const f = s.querySelector('form'), q = x => s.querySelector(x), put = (n, v) => { const i = f.elements[n]; i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); }; const r = (() => { %s })(); if (r) return r; f.requestSubmit(); }" % (top, set_js))
+        page.wait_for_timeout(1500)
+        return r or page.evaluate("() => { const s = %s; return s ? 'the form did not save: ' + ((s.querySelector('.pz-err.on') || {}).textContent || '') : null; }" % top)
+    state = "async () => { const c = await SHPData.calendar(), a = await SHPData.announcements(); return { ev: c.events.map(e => [e.t, e.k, e.s, e.e, e.divs.join(), e.org || '', e.ann != null]), an: a.map(x => [x.title, x.body, x.aud + ':' + (x.div || ''), x.files.map(f => f.n).join()]) }; }"
+    ann = "async t => { const a = (await SHPData.announcements()).filter(x => x.title === t)[0]; shpcAnnEdit(a); }"
+    page.evaluate("() => { localStorage.setItem('shpd_ann2', '[]'); localStorage.setItem('shpd_cal', '[]'); }")
+    page.evaluate("async u => { const r = await SHPData.post({ title: 'Kickoff', body: 'Old words', aud: 'all', files: [{ n: 'old.png', u: u, ty: 'image/png', sz: 1 }] }); await SHPData.calAdd({ t: 'Kickoff', k: 'post', s: '2027-02-03', e: '2027-02-03', ann: r.id }); }", px)
+    # new words, date and audience, the picture gone
+    page.evaluate(ann, 'Kickoff')
+    m = form("if (f.elements.when.disabled || !/Feb 3/.test(f.elements.when.value)) return 'the date is not in the form (' + f.elements.when.value + ')'; if (!q('.pz-fi img')) return 'its picture is not in the form'; put('title', 'Big kickoff'); put('body', 'New words'); put('when', '2/10/2027 to 2/12/2027'); q('[data-aud=\"div:puma\"]').click(); q('[data-rm]').click();")
+    if m: return m
+    s = page.evaluate(state)
+    if s['an'] != [['Big kickoff', 'New words', 'division:puma', '']]: return 'the announcement did not take the edit: %r' % s['an']
+    if s['ev'] != [['Big kickoff', 'post', '2027-02-10', '2027-02-12', 'puma', '', True]]: return 'its date on the calendar did not follow: %r' % s['ev']
+    # clear the date; nothing else moves
+    page.evaluate(ann, 'Big kickoff'); m = form("put('when', '');")
+    if m: return m
+    s = page.evaluate(state)
+    if s['ev'] or s['an'][0][2] != 'division:puma': return 'clearing the date left %r' % s
+    # deleting one takes its date along; Undo brings both back
+    page.evaluate(ann, 'Big kickoff'); m = form("put('when', '3/1/2027');")
+    if m: return m
+    page.evaluate("async () => { const a = (await SHPData.announcements())[0]; await SHPData.removeAnn(a); }")
+    s = page.evaluate(state)
+    if s['ev'] or s['an']: return 'a deleted announcement left %r' % s
+    page.evaluate("async () => { const a = (await SHPData.annTrash())[0]; await SHPData.restoreAnn(a.id); }")
+    s = page.evaluate(state)
+    if len(s['ev']) != 1 or len(s['an']) != 1: return 'restoring it brought back %r' % s
+    # a built-in one with four weeks keeps them all
+    page.evaluate("() => { localStorage.setItem('shpd_ann2', '[]'); localStorage.setItem('shpd_cal', '[]'); }")
+    page.evaluate("() => { __annOpen('race3'); }"); page.wait_for_timeout(900)
+    page.evaluate("() => { const b = [...document.querySelectorAll('.story button')].find(x => /^edit/i.test((x.getAttribute('aria-label') || x.textContent).trim())); b.click(); }")
+    m = form("if (!f.elements.when.hidden) return 'a race with four dates shows one date box'; put('body', 'Race three');")
+    if m: return m
+    s = page.evaluate(state)
+    if len(s['ev']) != 4 or not all(e[1] == 'race' and e[6] for e in s['ev']) or len(s['an']) != 1 or not s['an'][0][3]: return 'editing a built-in race left %r' % s
+    # an announcement's own date stays a Posts date when edited in Calendar, and someone else's organization event stays theirs
+    page.evaluate("() => { localStorage.setItem('shpd_cal', JSON.stringify([{ id: 'c1', author: 'x', title: 'Theirs', kind: 'event', s: '2027-02-03', e: '2027-02-03', divs: [], org: 'someone' }, { id: 'c2', author: 'x', title: 'Mine', kind: 'post', s: '2027-02-04', e: '2027-02-04', divs: [] }])); }")
+    for i, t in ((0, 'Theirs 2'), (1, 'Mine 2')):
+        page.evaluate("async i => { const e = (await SHPData.calendar()).events[i]; shpcCalAdd(e.s, { id: e.id, key: 'x:' + e.id, t: e.t, k: e.k, s: e.s, e: e.e, divs: e.divs, org: e.org, aud: e.audName, ed: e.ed }); }", i)
+        m = form("put('t', '%s');" % t)
+        if m: return m
+    s = page.evaluate(state)
+    if [e[:6] for e in s['ev']] != [['Theirs 2', 'event', '2027-02-03', '2027-02-03', '', 'someone'], ['Mine 2', 'post', '2027-02-04', '2027-02-04', '', '']]: return 'editing in Calendar gave %r' % s['ev']
+    return None
+
+
+@guard('ipad')
+def the_two_editor_switches_open_only_their_own_tool(page):
+    """Dec 30 2026: a corporate employee with Manage all announcements or Manage the whole calendar edits that one for everyone, and is a rep
+    everywhere else. Off (every rank to start), a rep has neither."""
+    page.goto(sweep.BASE + 'recruit/proto.json'); page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('shpc_pushask', '1'); localStorage.setItem('shpc_a2hs', '1'); }")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4000)
+    look = "() => ({ ann: SHPData.annAll(), cal: SHPData.calAll(), post: SHPData.canPost(), all: SHPData.audiences().some(a => a.k === 'all'), plus: document.documentElement.classList.contains('shp-caled'), tile: !!window.shpcNewAnn, admin: SHPData.me().access.caps.perms || SHPData.me().access.caps.usage })"
+    for on, want in (([], (0, 0, 0, 0, 0, 0, 0)), (['annall'], (1, 0, 1, 1, 0, 1, 0)), (['calall'], (0, 1, 0, 0, 1, 0, 0))):
+        page.evaluate("async on => { SHPData.viewAs('owner'); for (const k of ['annall', 'calall']) await SHPData.setPerm(k, 'role:rep', on.includes(k) ? true : null); SHPData.viewAs('rep'); }", on)
+        page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3500)
+        g = page.evaluate(look)
+        if tuple(int(bool(g[k])) for k in ('ann', 'cal', 'post', 'all', 'plus', 'tile', 'admin')) != want: return 'a rep with %s on gets %r' % (on or 'neither', g)
+    page.evaluate("async () => { SHPData.viewAs('owner'); for (const k of ['annall', 'calall']) await SHPData.setPerm(k, 'role:rep', null); }")
+    return None
+
+
+@guard('ipad iphone')
+def the_clear_button_never_sits_over_a_form_title(page):
+    """2026-12-30: in a long form (Edit announcement) the title box's small clear x stayed on screen after its box scrolled away, on top of
+    the form's own close button. It must show beside its box and go when the box scrolls out."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("() => { localStorage.setItem('shpc_betaok', SHPData.me().id); document.querySelectorAll('.pz-sh').forEach(e => e.remove()); }")
+    page.evaluate("async () => { await SHPData.post({ title: 'Guard', body: 'Words', aud: 'all' }); shpcAnnEdit((await SHPData.announcements())[0]); }"); page.wait_for_timeout(1000)
+    page.evaluate("() => { const s = [...document.querySelectorAll('.pz-sh.on')].pop(); window._bd = s.querySelector('.bd'); _bd.style.maxHeight = '320px'; s.querySelector('input').focus(); }"); page.wait_for_timeout(500)
+    on = "() => !!document.querySelector('.shpx.on')"
+    if not page.evaluate(on): return 'the clear button does not show beside the title box'
+    page.evaluate("() => { _bd.scrollTop = 9999; }"); page.wait_for_timeout(500)
+    if page.evaluate("() => _bd.scrollTop") < 100: return 'the form jumps back up when you scroll the box you are typing in out of sight'
+    return 'the clear button stays over the form after its box scrolled away' if page.evaluate(on) else None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
