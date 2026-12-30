@@ -249,7 +249,7 @@
   function lv() { return D.ROLES[ME.access.role].lv; }
   function load() {
     return D.announcements().then(function (r) {
-      S.ann = r; try { if (window.__annDb) window.__annDb(S.ann, lv() >= 2); } catch (x) {} annTrashLoad();
+      S.ann = r; try { if (window.__annDb) window.__annDb(S.ann, D.annAll()); } catch (x) {} annTrashLoad();
     });
   }
 
@@ -301,10 +301,10 @@
       im.src = url;
     });
   }
-  /* edit / remove (admins and up), from the announcement's card in the story viewer (index.html) */
+  /* edit / remove (D.annAll: admins and up, and whoever has Manage all announcements), from the announcement's card in the story viewer (index.html) */
   window.shpcAnnEdit = function (a) { newAnn(a); };
   window.shpcAnnHide = function (p, on) {
-    if (lv() < 2) return; var key = 'annh:' + p.id;
+    if (!D.annAll()) return; var key = 'annh:' + p.id;
     if (window.__annArc) __annArc(p.id, on);
     (on ? D.calRemove({ key: key }) : D.calRestore(key)).then(function () {
       toast(on ? 'Hidden · in Archive' : 'Back for everyone', on ? 'Undo' : null, on ? function () { shpcAnnHide(p, false); } : null); calLoad(); },
@@ -317,7 +317,7 @@
     $('[data-no]', s).addEventListener('click', function () { closeSheet(s); end(false); });
     $('[data-yes]', s).addEventListener('click', function () { var b = this; if (b.getAttribute('aria-busy')) return; b.setAttribute('aria-busy', 'true'); b.textContent = 'Deleting…';
       (a.key ? D.calRemove({ key: a.key }).then(function () { closeSheet(s); end(true); if (window.__annRem) __annRem(a.id, true); return calLoad(); })
-        : D.removeAnn(a.id).then(function () { closeSheet(s); end(true); return reload(); })).then(function () { toast('Deleted · in Recently deleted', 'Undo', function () { shpcAnnRestore(a.key ? { key: a.key, sid: a.id } : { id: a.id }); }); },
+        : D.removeAnn(a).then(function () { closeSheet(s); end(true); calLoad(); return reload(); })).then(function () { toast('Deleted · in Recently deleted', 'Undo', function () { shpcAnnRestore(a.key ? { key: a.key, sid: a.id } : { id: a.id }); }); },
         function (x) { b.removeAttribute('aria-busy'); b.textContent = 'Delete'; var e = $('.pz-err', s); e.textContent = D.say(x, 'Couldn’t delete it'); e.classList.add('on'); }); });
     setTimeout(function () { if (!s.isConnected) end(false); }, 600000);
   };
@@ -326,7 +326,7 @@
   function annTrashLoad() { if (!D.annTrash || !window.__annTrash) return Promise.resolve(); return D.annTrash().then(function (l) { __annTrash(l || []); }, function () {}); }
   window.shpcAnnRestore = function (o) {   /* o: { id } a posted one, or { key, sid } a built-in one */
     return (o.key ? D.calRestore(o.key).then(function () { if (window.__annRem) __annRem(o.sid, false); return calLoad(); })
-      : D.trash('ann', o.id, false).then(function () { return Promise.all([reload(), annTrashLoad()]); })).then(function () { toast('Restored for everyone'); },
+      : D.restoreAnn(o.id).then(function () { return Promise.all([reload(), annTrashLoad(), calLoad()]); })).then(function () { toast('Restored for everyone'); },
       function (x) { toast(D.say(x, 'Couldn’t restore it')); });
   };
   /* 'Dec 5', 'December 5, 2026', '12/5', '2026-12-05', 'Dec 5 - 12', 'Dec 29 to Jan 3', '12/5-12/12' -> { s, e, txt } (YYYY-MM-DD), or null */
@@ -381,17 +381,24 @@
     });
   }
   function newAnn(ed) {
-    if (lv() < (ed ? 2 : 1)) return;
-    var aud = D.audiences(), picked = [];
+    if (ed ? !D.annAll() : !D.canPost()) return;
+    /* ed: the announcement to edit, everything about it: a posted one, or a built-in one ({ stat: its id, cal: its dates }), which is
+       saved as a posted copy that takes its place */
+    var aud = D.audiences(), picked = [], aud0 = ed ? (ed.aud === 'division' ? 'div:' + ed.div : ed.aud || 'all') : null;
+    if (ed) { picked = (ed.files || []).map(function (x) { return { f: { name: x.n }, up: x, th: /^image\//.test(x.ty || '') || /\.(jpe?g|png|webp|gif)$/i.test(x.u || '') ? x.u : '' }; });
+      /* "My organization" means the author's, so it is only offered on your own; someone else's keeps its own name */
+      aud = aud.filter(function (a) { return a.k !== 'team' || ed.by === ME.id; });
+      if (!aud.some(function (a) { return a.k === aud0; })) aud = [{ k: aud0, n: ed.audName || 'As it was' }].concat(aud); }
+    var files0 = picked.map(function (x) { return x.up; });
     var s = sheet(ed ? 'Edit announcement' : 'New announcement', '<form class="pz-nf" novalidate>' +
       '<label class="pz-fl"><span>Title</span><input name="title" type="text" maxlength="120" autocomplete="off" placeholder="What’s it about?"></label>' +
       '<label class="pz-fl"><span>Description</span><textarea name="body" rows="5" maxlength="2000" placeholder="Write the details"></textarea></label>' +
-      (ed ? '' : '<label class="pz-fl"><span>Date <em>(optional)</em></span><input name="when" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Dec 5 or Dec 5 \u2013 12"><small class="pz-dh" aria-live="polite"></small></label>') +
-      (ed ? '' : '<div class="pz-fl"><span>Photos &amp; files</span><div class="pz-drop"><div class="pz-fs"></div><div class="pz-fb">' +
+      ('<label class="pz-fl pz-anw"><span>Date <em>(optional)</em></span><input name="when" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Dec 5 or Dec 5 \u2013 12"><small class="pz-dh" aria-live="polite"></small></label>') +
+      ('<div class="pz-fl"><span>Photos &amp; files</span><div class="pz-drop"><div class="pz-fs"></div><div class="pz-fb">' +
         '<button type="button" class="pz-chip" data-add="ph">' + ic('img') + '<span>Photos</span></button><button type="button" class="pz-chip" data-add="fi">' + ic('clip') + '<span>Files</span></button></div></div>' +
         '<input type="file" accept="image/*,video/*" multiple hidden data-in="ph"><input type="file" multiple hidden data-in="fi"></div>') +
       (aud.length === 1 && aud[0].k === 'team' && !ed ? '<p class="pz-note pz-cdo">Goes to your organization: everyone under you.</p>' : '') +
-      (aud.length > 1 && !ed ? '<div class="pz-lb">Send to</div><div class="pz-seg pz-nfa" role="radiogroup" aria-label="Send to">' + aud.map(function (a, i) { return '<button type="button" role="radio" aria-checked="' + (i === 0) + '" data-aud="' + a.k + '">' + esc(a.n) + '</button>'; }).join('') + '</div>' : '') +
+      (aud.length > 1 ? '<div class="pz-lb">Send to</div><div class="pz-seg pz-nfa" role="radiogroup" aria-label="Send to">' + aud.map(function (a, i) { return '<button type="button" role="radio" aria-checked="' + (ed ? a.k === aud0 : i === 0) + '" data-aud="' + a.k + '">' + esc(a.n) + '</button>'; }).join('') + '</div>' : '') +
       '<div class="pz-nfr"><button type="button" class="pz-urg" role="switch" aria-checked="false">Urgent</button></div>' +
       '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">' + (ed ? 'Save changes' : 'Post announcement') + '</button></form>', 'sm nann');
     var f = $('form', s), fs = $('.pz-fs', s), er = $('.pz-err', s), go = $('.pz-go2', s);
@@ -411,19 +418,30 @@
       inp.value = ''; paintFiles(); }); });
     s.addEventListener('click', function (e) {
       var a = e.target.closest('[data-add]'); if (a) { $('[data-in="' + a.dataset.add + '"]', s).click(); return; }
-      var r = e.target.closest('[data-rm]'); if (r) { var x = picked.splice(+r.dataset.rm, 1)[0]; if (x && x.th) URL.revokeObjectURL(x.th); paintFiles(); return; }
+      var r = e.target.closest('[data-rm]'); if (r) { var x = picked.splice(+r.dataset.rm, 1)[0]; if (x && x.th && !x.up) URL.revokeObjectURL(x.th); paintFiles(); return; }
       var d = e.target.closest('.pz-nfa [data-aud]'); if (d) { $$('.pz-nfa [data-aud]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b === d)); }); return; }
       var u = e.target.closest('.pz-urg'); if (u) u.setAttribute('aria-checked', String(u.getAttribute('aria-checked') !== 'true'));
     });
     /* the optional date: read as typed, shown back in words; a date puts the announcement on the calendar */
     var wIn = f.elements.when, dh = $('.pz-dh', s);
-    function whenTxt() { var v = wIn ? wIn.value.trim() : '', r = v ? annDates(v) : null;
+    /* editing: the dates it has on the calendar now (evs). One: its date is in the box, to change or clear. Several (a race's weeks): they
+       stay, and Calendar edits each. when0 = the box as it opened: untouched, the date is left alone */
+    var evs = [], when0 = '', evP = Promise.resolve(), evKnown = !ed;
+    function whenShow() { var w = $('.pz-anw', s); evKnown = true;
+      if (evs.length > 1) { wIn.hidden = true; dh.textContent = evs.length + ' dates on the calendar. Change them in Calendar.'; return; }
+      wIn.disabled = false; wIn.placeholder = 'e.g. Dec 5 or Dec 5 \u2013 12'; if (!evs.length) return;
+      var us = function (d) { var a = d.split('-'); return +a[1] + '/' + +a[2] + '/' + a[0]; }, e = evs[0], x = annDates(us(e.s) + (e.e && e.e !== e.s ? ' to ' + us(e.e) : ''));
+      if (x && !wIn.value) { wIn.value = when0 = x.txt; whenTxt(); } }
+    if (ed && ed.stat) evs = ed.cal || [];
+    else if (ed) { wIn.disabled = true; wIn.placeholder = 'Loading\u2026';
+      evP = D.calendar().then(function (c) { evs = D.annEvents(c.events, ed); if (s.isConnected) whenShow(); }, function () { wIn.placeholder = 'Couldn\u2019t load its date. Change it in Calendar.'; }); }
+    function whenTxt() { var v = wIn ? wIn.value.trim() : '', r = v ? (v === when0 && evs[0] ? { s: evs[0].s, e: evs[0].e || evs[0].s, txt: v } : annDates(v)) : null;
       if (dh) { dh.textContent = !v ? '' : r ? 'Goes on the calendar: ' + r.txt : 'Try a date like Dec 5, 12/5 or Dec 5 \u2013 12'; dh.classList.toggle('bad', !!v && !r); } return r; }
     /* a picture with a date on it fills the Date box (so the announcement goes on the calendar); only while the box is empty or was
        filled this way, never over what someone typed. They can change or clear it before posting. */
     var autoSet = false, reading = 0, rdP = Promise.resolve();
     function autoDate(file) {
-      if (!wIn || (wIn.value.trim() && !autoSet)) return;
+      if (!wIn || wIn.disabled || wIn.hidden || (wIn.value.trim() && !autoSet)) return;
       reading++; if (dh && !wIn.value.trim()) { dh.textContent = 'Looking for a date in the picture…'; dh.classList.remove('bad'); }
       rdP = ocrText(file).then(function (txt) { var d = findDate(txt); if (!s.isConnected || !d || (wIn.value.trim() && !autoSet)) return;
         wIn.value = d.raw; autoSet = true; whenTxt(); if (dh) dh.textContent = 'From the picture: ' + d.r.txt + '. Goes on the calendar.';
@@ -431,42 +449,61 @@
         .catch(function () {}).then(function () { if (--reading === 0 && dh && s.isConnected && !wIn.value.trim()) dh.textContent = ''; });
       var mine = rdP; rdP = Promise.race([mine, new Promise(function (r) { setTimeout(r, 20000); })]);
     }
-    s.addEventListener('input', function (e) { if (e.target === wIn) autoSet = false; er.classList.remove('on'); whenTxt(); });
+    s.addEventListener('input', function (e) { if (e.target === wIn) autoSet = false; er.classList.remove('on'); if (evs.length < 2) whenTxt(); });
+    if (ed && ed.stat) whenShow();
     f.addEventListener('submit', function (e) {
       e.preventDefault(); if (go.getAttribute('aria-busy')) return;
       /* still reading a picture's date: post once it's done (at most 20 s), so the date isn't missed */
-      if (reading > 0 && !ed) { go.setAttribute('aria-busy', 'true'); go.textContent = 'Reading the date…'; rdP.then(function () { go.removeAttribute('aria-busy'); go.textContent = 'Post announcement'; reading = 0; if (s.isConnected) f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true })); }); return; }
-      var t = f.elements.title.value.trim(), m = f.elements.body.value.trim(), wd = whenTxt();
+      if (reading > 0) { go.setAttribute('aria-busy', 'true'); go.textContent = 'Reading the date…'; rdP.then(function () { go.removeAttribute('aria-busy'); go.textContent = ed ? 'Save changes' : 'Post announcement'; reading = 0; if (s.isConnected) f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true })); }); return; }
+      var t = f.elements.title.value.trim(), m = f.elements.body.value.trim(), wd = evs.length > 1 ? null : whenTxt();
       if (!t) { fail('Add a title'); f.elements.title.focus(); return; }
-      if (!m && !(ed && ed.stat)) { fail('Write a description'); f.elements.body.focus(); return; }
-      if (wIn && wIn.value.trim() && !wd) { fail('Check the date, or leave it empty'); wIn.focus(); return; }
-      if (ed && ed.stat) { go.setAttribute('aria-busy', 'true'); go.textContent = 'Saving…';
-        D.post({ title: t, body: m, aud: 'all', urgent: $('.pz-urg', s).getAttribute('aria-checked') === 'true', files: [{ n: t, u: ed.img, ty: 'image/webp', sz: 0 }] })
-          .then(function () { return D.calRemove({ key: 'annr:' + ed.stat, edit: 1 }); }).then(function () { closeSheet(s); if (window.__annRem) __annRem(ed.stat, true); return Promise.all([reload(), calLoad()]); })
-          .then(function () { toast('Announcement updated'); }, function (x) { if (s.isConnected) fail(D.say(x, 'Couldn’t save')); }); return; }
-      if (ed) { go.setAttribute('aria-busy', 'true'); go.textContent = 'Saving…';
-        D.editAnn(ed.id, { title: t, body: m, urgent: $('.pz-urg', s).getAttribute('aria-checked') === 'true' }).then(function () { closeSheet(s); return reload(); })
-          .then(function () { toast('Announcement updated'); }, function (x) { if (s.isConnected) fail(D.say(x, 'Couldn’t save')); }); return; }
-      var ad = $('.pz-nfa [aria-checked="true"]', s), k = ad ? ad.dataset.aud : (aud[0] && aud[0].k) || 'all', kn = ad ? ad.textContent : 'everyone';
+      if (!m) { fail('Write a description'); f.elements.body.focus(); return; }
+      if (wIn && !wIn.hidden && wIn.value.trim() && !wd) { fail('Check the date, or leave it empty'); wIn.focus(); return; }
+      var ad = $('.pz-nfa [aria-checked="true"]', s), k = ad ? ad.dataset.aud : (aud[0] && aud[0].k) || 'all', kn = ad ? ad.textContent : 'everyone', urg = $('.pz-urg', s).getAttribute('aria-checked') === 'true';
+      if (ed) return save(t, m, k, urg, wd);
       go.setAttribute('aria-busy', 'true'); go.textContent = picked.length ? 'Uploading…' : 'Posting…';
       Promise.all(picked.map(function (x) { return shrink(x.f); })).then(function (fl) {
         if (!(D.server() && !D.art) && fl.reduce(function (n, x) { return n + x.size; }, 0) > 3 * 1048576) throw new Error('On this device, attachments can total 3 MB. Pick fewer or smaller files.');
-        return D.post({ title: t, body: m, aud: k, urgent: $('.pz-urg', s).getAttribute('aria-checked') === 'true', files: fl });
-      }).then(function () {
+        return D.post({ title: t, body: m, aud: k, urgent: urg, files: fl });
+      }).then(function (row) {
         picked.forEach(function (x) { if (x.th) URL.revokeObjectURL(x.th); }); closeSheet(s);
         /* dated: the same title on the calendar, for the same people (a calendar miss never undoes the post) */
-        var cal = wd ? D.calAdd({ t: t, k: 'post', s: wd.s, e: wd.e, org: k === 'team', divs: /^div:/.test(k) ? [k.slice(4)] : [] }).then(function () { calLoad(); return true; }, function () { return false; }) : Promise.resolve(null);
+        var cal = wd ? D.calAdd(shared({ t: t, k: 'post', s: wd.s, e: wd.e, ann: row && row.id }, k)).then(function () { calLoad(); return true; }, function () { return false; }) : Promise.resolve(null);
         return Promise.all([reload(), cal]);
       }).then(function (r) { toast('Posted to ' + (k === 'all' ? 'everyone' : k === 'team' ? 'your organization' : kn) + (r[1] ? ' and added to the calendar' : r[1] === false ? ' (couldn\u2019t add it to the calendar)' : ''), 'View', function () { window.shpcWidget && shpcWidget.open('ann'); }); }, function (x) { if (s.isConnected) fail(D.say(x, 'Couldn’t post')); });
     });
+    /* who a date on the calendar is shared with: the announcement's people */
+    function shared(e, k) { e.org = k === 'team'; e.divs = /^div:/.test(k) ? [k.slice(4)] : []; return e; }
+    function save(t, m, k, urg, wd) {
+      go.setAttribute('aria-busy', 'true'); go.textContent = 'Saving\u2026';
+      var same = picked.length === files0.length && picked.every(function (x, i) { return x.up === files0[i]; }), touched = evs.length < 2 && evKnown && wIn.value.trim() !== when0, moved = k !== aud0;
+      evP.then(function () { return Promise.all(picked.map(function (x) { return x.up ? x.up : shrink(x.f); })); }).then(function (fl) {
+        if (!(D.server() && !D.art) && fl.reduce(function (n, x) { return n + (x.blob ? x.size : 0); }, 0) > 3 * 1048576) throw new Error('On this device, attachments can total 3 MB. Pick fewer or smaller files.');
+        if (ed.stat) return D.post({ title: t, body: m, aud: k, urgent: urg, files: fl }).then(function (row) {
+          /* its dates move to the copy first (as they were; the one in the box as typed), then the built-in one goes */
+          var l = evs.length > 1 ? evs : wd ? [{ t: evs[0] && t === ed.title ? evs[0].t : t, k: evs[0] ? evs[0].k : 'post', s: wd.s, e: wd.e }] : [];
+          return dates(l.map(function (e) { return function () { return D.calAdd(shared({ t: e.t, k: e.k, s: e.s, e: e.e, ann: row && row.id }, k)); }; }))
+            .then(function (ok) { return D.calRemove({ key: 'annr:' + ed.stat, edit: 1 }).then(function () { if (window.__annRem) __annRem(ed.stat, true); return ok; }); }); });
+        return D.editAnn(ed.id, { title: t, body: m, urgent: urg, aud: moved ? k : null, files: same ? null : fl }).then(function () {
+          if (!evs.length) return touched && wd ? dates([function () { return D.calAdd(shared({ t: t, k: 'post', s: wd.s, e: wd.e, ann: ed.id }, k)); }]) : true;
+          if (evs.length === 1 && touched && !wd) return dates([function () { return D.calRemove({ id: evs[0].id, k: evs[0].k, org: evs[0].org }); }]);
+          if (!touched && !moved && t === ed.title) return true;
+          return dates(evs.map(function (e) { return function () { var on = touched && wd ? wd : e, own = e.t.toLowerCase() !== String(ed.title).toLowerCase();   /* (a date with its own name keeps it) */
+            var x = { t: own ? e.t : t, k: e.k, s: on.s, e: on.e, tm: e.tm, te: e.te, keep: !moved }; return D.calSave(e, moved ? shared(x, k) : x); }; })); });
+      }).then(function (ok) { picked.forEach(function (x) { if (x.th && !x.up) URL.revokeObjectURL(x.th); }); closeSheet(s);
+        return Promise.all([reload(), calLoad()]).then(function () { toast(ok ? 'Announcement updated' : 'Announcement updated, but not its date. Change it in Calendar.'); }); })
+        .then(null, function (x) { if (s.isConnected) fail(D.say(x, 'Couldn’t save')); });
+    }
+    /* the calendar part of a save, one after the other: true when all of it worked (a miss there never undoes the announcement) */
+    function dates(l) { return l.reduce(function (p, f) { return p.then(function (ok) { return f().then(function () { return ok; }, function () { return false; }); }); }, Promise.resolve(true)); }
     setTimeout(function () { try { f.elements.title.focus({ preventScroll: true }); } catch (x) {} }, 350);
   }
   function annPlus() {   // the + is a tile in All announcements now (index.html buildGrid), not a header button
     var b = $('.brand .annp'); if (b) b.parentNode.removeChild(b);
     /* leaders post to their organization only, so the + shows once someone reports to them (D.orgReady counts them first) */
     var on = function () { return D.canPost() ? function () { D.orgReady().then(function () { newAnn(); }); } : null; };
-    window.shpcNewAnn = lv() >= 2 ? on() : null;
-    if (lv() === 1) D.orgReady().then(function () { var f = on(); if (!!f !== !!window.shpcNewAnn) { window.shpcNewAnn = f; if (window.__annRe) window.__annRe(); } });   /* (Permissions > Announcements > Post announcements: every rank but Rep to start) */
+    window.shpcNewAnn = D.annAll() ? on() : null;
+    if (lv() === 1 && !D.annAll()) D.orgReady().then(function () { var f = on(); if (!!f !== !!window.shpcNewAnn) { window.shpcNewAnn = f; if (window.__annRe) window.__annRe(); } });   /* (Permissions > Announcements > Post announcements: every rank but Rep to start) */
     if (window.__annRe) window.__annRe();   /* the grid may already be up from the saved copy: add or drop the + tile now */
   }
   /* ---------- widgets on the home grid ---------- */
@@ -2231,9 +2268,9 @@
   /* ---------- calendar: admins and up add events (everyone or chosen divisions) and remove any event ---------- */
   function calLoad() { return D.calendar().then(function (d) { if (window.shpcCalData) shpcCalData(d); }, function () {}); }
   function calSetup() {
-    /* shp-caled: may add events (admins and up; a leader for their organization, once someone reports to them). shp-calall: may edit any */
-    var de = document.documentElement; de.classList.toggle('shp-caled', lv() >= 2); de.classList.toggle('shp-calall', lv() >= 2);
-    if (lv() === 1) D.orgReady().then(function () { de.classList.toggle('shp-caled', D.canTeamCal()); });
+    /* shp-caled: may add events (D.calAll: admins and up, and whoever has Manage the whole calendar; a leader for their organization, once someone reports to them). shp-calall: may edit any */
+    var de = document.documentElement; de.classList.toggle('shp-caled', D.calAll()); de.classList.toggle('shp-calall', D.calAll());
+    if (lv() === 1 && !D.calAll()) D.orgReady().then(function () { de.classList.toggle('shp-caled', D.canTeamCal()); });
     calLoad();
     window.shpcCalAdd = function (day, ev) { D.orgReady().then(function () { calAdd(day, ev); }); };   /* (first: who is under me, for "My organization") */
     window.shpcCalRemove = function (o) {
@@ -2264,32 +2301,35 @@
         function (er) { b.disabled = false; $('span', b).textContent = 'Restore'; toast(D.say(er, 'Couldn’t restore it')); }); });
     fill();
   };
-  function calAdd(day, ev) {   // ev: an event to edit (saved as a new one, then the old one removed)
-    if (lv() < 2 && !D.canTeamCal()) return;
+  function calAdd(day, ev) {   // ev: an event to edit (changed in place; a built-in one: a copy takes its place)
+    if (!D.calAll() && !D.canTeamCal() && !(ev && ev.ed)) return;
     /* leaders add for their organization only; admins and up also get "My organization" when people report to them */
-    var only = lv() < 2, orgB = !only && D.canTeamCal() ? '<button type="button" aria-pressed="false" data-dv="org">My organization</button>' : '';
-    var kinds = window.shpcCalKinds ? shpcCalKinds() : [['event', 'Events']];
+    var only = !D.calAll(), orgB = !only && D.canTeamCal() ? '<button type="button" aria-pressed="false" data-dv="org">My organization</button>' : '';
+    var kinds = window.shpcCalKinds ? shpcCalKinds(ev && ev.k === 'post') : [['event', 'Events']];   /* (Posts only on an announcement's own date, so an edit keeps it one) */
+    /* an event shared with another leader's organization stays with it unless someone picks other people here */
+    var keep = !!(ev && ev.id != null && ((ev.org && ev.org !== ME.id) || (only && ev.org !== ME.id)));
+    if (keep && !only) orgB = '<button type="button" aria-pressed="false" data-dv="keep">' + esc(ev.aud || 'Their organization') + '</button>' + orgB;
     var s = sheet(ev ? 'Edit event' : 'Add to the calendar', '<form class="pz-nf pz-cal" novalidate>' +
       '<label class="pz-fl"><span>Title</span><input name="t" maxlength="120" autocomplete="off" placeholder="What\u2019s happening?"></label>' +
       '<div class="pz-lb">Kind</div><div class="pz-ck" role="radiogroup" aria-label="Kind">' + kinds.map(function (k) { return '<button type="button" role="radio" aria-checked="' + (k[0] === 'event') + '" data-ck="' + k[0] + '" style="--c:' + (k[2] || '170,140,255') + '"><i></i>' + esc(k[1]) + '</button>'; }).join('') + '</div>' +
       '<div class="pz-cd"><label class="pz-fl"><span>Starts</span><input type="date" name="s" value="' + esc(day || '') + '"></label><label class="pz-fl"><span>Ends <em>(optional)</em></span><input type="date" name="e"></label></div>' +
       '<div class="pz-cd"><label class="pz-fl"><span>Time <em>(optional)</em></span><input type="time" name="tm" step="300"></label><label class="pz-fl"><span>Until <em>(optional)</em></span><input type="time" name="te" step="300"></label></div>' +
-      (only ? '<p class="pz-note pz-cdo">Shared with your organization: everyone under you.</p>' :
+      (only ? '<p class="pz-note pz-cdo">' + (keep ? 'Shared with ' + esc(ev.aud || 'the same people') + '.' : 'Shared with your organization: everyone under you.') + '</p>' :
       '<div class="pz-lb">Share with</div><div class="pz-ck pz-cdv" aria-label="Share with"><button type="button" aria-pressed="true" data-dv="">Everyone</button>' + orgB + D.TEAMS.map(function (t) { return '<button type="button" aria-pressed="false" data-dv="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div>') +
       '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">' + (ev ? 'Save changes' : 'Add to calendar') + '</button></form>', 'sm nann');
     var f = $('form', s), er = $('.pz-err', s), go = $('.pz-go2', s);
     function fail(m) { er.textContent = m; er.classList.add('on'); go.removeAttribute('aria-busy'); go.textContent = ev ? 'Save changes' : 'Add to calendar'; }
     if (ev) { f.t.value = ev.t || ''; f.s.value = ev.s || ''; if (ev.e && ev.e !== ev.s) f.e.value = ev.e; f.tm.value = ev.tm || ''; f.te.value = ev.te || '';
       if ($('[data-ck="' + ev.k + '"]', s)) $$('[data-ck]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.ck === ev.k)); });
-      if (ev.org && $('[data-dv="org"]', s)) $$('[data-dv]', s).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.dv === 'org')); });
+      var on = keep ? 'keep' : ev.org ? 'org' : ''; if (on && $('[data-dv="' + on + '"]', s)) $$('[data-dv]', s).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.dv === on)); });
       else if (ev.divs && ev.divs.length) { $$('[data-dv]', s).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.dv ? ev.divs.indexOf(b.dataset.dv) >= 0 : false)); }); } }
     s.addEventListener('click', function (e) {
       var k = e.target.closest('[data-ck]'); if (k) { $$('[data-ck]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b === k)); }); return; }
       var d = e.target.closest('[data-dv]'); if (d) {
         /* Everyone and My organization stand alone; divisions can be picked together */
-        if (!d.dataset.dv || d.dataset.dv === 'org') $$('[data-dv]', s).forEach(function (b) { b.setAttribute('aria-pressed', String(b === d)); });
-        else { d.setAttribute('aria-pressed', String(d.getAttribute('aria-pressed') !== 'true')); var ob = $('[data-dv="org"]', s); if (ob) ob.setAttribute('aria-pressed', 'false');
-          var any = $$('[data-dv]:not([data-dv=""]):not([data-dv="org"])[aria-pressed="true"]', s).length; $('[data-dv=""]', s).setAttribute('aria-pressed', String(!any)); }
+        if (!d.dataset.dv || /^(org|keep)$/.test(d.dataset.dv)) $$('[data-dv]', s).forEach(function (b) { b.setAttribute('aria-pressed', String(b === d)); });
+        else { d.setAttribute('aria-pressed', String(d.getAttribute('aria-pressed') !== 'true')); $$('[data-dv="org"], [data-dv="keep"]', s).forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+          var any = $$('[data-dv]:not([data-dv=""]):not([data-dv="org"]):not([data-dv="keep"])[aria-pressed="true"]', s).length; $('[data-dv=""]', s).setAttribute('aria-pressed', String(!any)); }
         er.classList.remove('on'); }
     });
     s.addEventListener('input', function () { er.classList.remove('on'); });
@@ -2302,10 +2342,11 @@
       var tm = f.tm.value, te = f.te.value;
       if (te && !tm) { fail('Add the time it starts'); return; }
       if (tm && te && te <= tm && (!ed || ed === sd)) { fail('It can\u2019t end before it starts'); return; }
-      var ck = $('[data-ck][aria-checked="true"]', s), org = only || !!$('[data-dv="org"][aria-pressed="true"]', s),
-        divs = org ? [] : $$('[data-dv]:not([data-dv=""]):not([data-dv="org"])[aria-pressed="true"]', s).map(function (b) { return b.dataset.dv; });
+      var ck = $('[data-ck][aria-checked="true"]', s), kp = keep && (only || !!$('[data-dv="keep"][aria-pressed="true"]', s)), org = !kp && only || !!$('[data-dv="org"][aria-pressed="true"]', s),
+        divs = org ? [] : $$('[data-dv]:not([data-dv=""]):not([data-dv="org"]):not([data-dv="keep"])[aria-pressed="true"]', s).map(function (b) { return b.dataset.dv; });
       go.setAttribute('aria-busy', 'true'); go.textContent = ev ? 'Saving\u2026' : 'Adding\u2026';
-      D.calAdd({ t: t, k: ck ? ck.dataset.ck : 'event', s: sd, e: ed, tm: tm, te: te, divs: divs, org: org }).then(function () { return ev ? D.calRemove({ id: ev.id, key: ev.key, org: ev.org, edit: 1 }) : null; }).then(function () {
+      var a = { t: t, k: ck ? ck.dataset.ck : 'event', s: sd, e: ed, tm: tm, te: te, divs: divs, org: org, keep: kp };
+      (ev ? D.calSave(ev, a) : D.calAdd(a)).then(function () {
         closeSheet(s); calLoad(); toast((ev ? 'Saved' : 'Added to the calendar') + (org ? ' for your organization' : divs.length ? ' for ' + divs.map(function (d) { return D.DIVS[d]; }).join(', ') : ''));
       }, function (er2) { fail(D.say(er2, 'Couldn’t add it')); });
     });
@@ -2322,7 +2363,7 @@
     wnSetup(); fbpPaint(); if (window.SHPPush) SHPPush.settings();
     /* opened from inside an app (Calendar, Notifications through the side bar): the same posting rights, posted announcements
        and calendar events as the Dashboard (this copy used to show only its saved announcements, no + and no added events) */
-    if (EMB) { annPlus(); calSetup(); D.announcements().then(function (a) { S.ann = a || []; if (window.__annDb) window.__annDb(S.ann, lv() >= 2); annTrashLoad(); }, function () {}); embed(); return; }
+    if (EMB) { annPlus(); calSetup(); D.announcements().then(function (a) { S.ann = a || []; if (window.__annDb) window.__annDb(S.ann, D.annAll()); annTrashLoad(); }, function () {}); embed(); return; }
     /* just signed in and the Dashboard is off for this person: on to their app */
     if (!/[?&]peek\b/.test(location.search) && ME.access.apps.home === false && !needName()) { var to0 = ME.access.apps.pitch !== false ? 'pitch' : ME.access.apps.recruit !== false ? 'recruit' : null;
       if (to0) { document.documentElement.style.visibility = 'hidden'; location.replace(to0 + '/index.html'); return; } }

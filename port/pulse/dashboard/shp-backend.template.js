@@ -71,7 +71,7 @@
     /* post(a): a = { aud: 'all'|'division', division, title, body, urgent, files? }; insert with author = current user;
        resolve the new row. Rule: admin/owner any; manager only aud='division' and their own division; rep never. */
     post: function (a) { return call('post', { a: a }); },
-    /* annEdit(id, { title, body, urgent }): admin/owner only; resolve the updated row */
+    /* annEdit(id, patch): any of title, body, urgent, aud, division, files; people with annall only; resolve the updated row */
     annEdit: function (id, patch) { return call('annEdit', { id: id, patch: patch }); },
     /* annDel(id): the author, or admin/owner; resolve anything */
     annDel: function (id) { return call('annDel', { id: id }); },
@@ -88,6 +88,8 @@
     cals: function () { return call('cals'); },
     /* calPost(a): a = { title, kind, s, e, st, et, divs, hides, org }; admin/owner anything, a leader only org = themselves; resolve the new row */
     calPost: function (a) { return call('calPost', { a: a }); },
+    /* calEdit(id, patch): any of title, kind, s, e, st, et, divs, org, ann; people with calall any row, a leader the org rows they added */
+    calEdit: function (id, patch) { return call('calEdit', { id: id, patch: patch }); },
     /* calDel(id): admin/owner any row, a leader the org rows they added */
     calDel: function (id) { return call('calDel', { id: id }); },
     /* calKey(): the person's private calendar feed key, or null (no organization events in the feed) */
