@@ -3346,9 +3346,9 @@ window.__fpWhere=()=>{ if(cur==='home') return document.body.classList.contains(
   const PN={ocp:'Outdoor Camera Pro',dbcp:'Doorbell Camera Pro',hub:'Smart Hub',therm:'Smart Thermostat',about:'About Vivint',ai:'AI detection',awards:'Awards',birdseye:'Bird’s-eye view',buyouts:'Buyouts',comparisons:'Comparisons',compat:'Compatibility',gives:'Vivint Gives',history:'History',install:'Install',map:'Map',military:'Military',monitoring:'Monitoring',moves:'Moves',nrg:'NRG',packages:'Packages',patents:'Patents',playback:'Playback',preview:'PreView',protection:'Protection',psa:'PSA',reviews:'Reviews',sign:'Yard sign',social:'Social',verify:'Verify',videos:'Videos',whatsnew:'What’s New'};
   const nm=cur==='prod'?String(PTITLE[PR.id]||PR.id).replace(/^Vivint /,''):PN[cur]||cur, b=document.querySelector('#barRight .bbtn.on'), t=b&&(b.dataset.prtab||b.dataset.octab||b.dataset.hbtab||b.dataset.dbtab||(b.dataset.hytab&&b.textContent));
   return nm+(t?' › '+(NLAB[t]||t):''); };
-function fpfFit(){ const st=$('#stage'); if(!st||!st.offsetWidth) return; const r=st.getBoundingClientRect(), k=r.width/st.offsetWidth||1;
-  $$('.page.fpf iframe').forEach(f=>{ f.style.width=(st.offsetWidth*k)+'px'; f.style.height=(st.offsetHeight*k)+'px'; f.style.transform=k===1?'':`scale(${1/k})`;
-    try{ const d=f.contentDocument&&f.contentDocument.documentElement; if(d) d.style.setProperty('--fb',Math.round(76*k)+'px'); }catch(e){} }); }
+function fpfFit(){ const st=$('#stage'), X=document.documentElement.classList.contains('shp-strip')?84:0; if(!st||!st.offsetWidth) return;   /* X: the map runs on behind the Duo's strip, its buttons don't (--sr) */ const r=st.getBoundingClientRect(), k=r.width/st.offsetWidth||1;
+  $$('.page.fpf iframe').forEach(f=>{ f.style.width=(st.offsetWidth*k+X)+'px'; f.style.height=(st.offsetHeight*k)+'px'; f.style.transform=k===1?'':`scale(${1/k})`;
+    try{ const d=f.contentDocument&&f.contentDocument.documentElement; if(d) { d.style.setProperty('--fb',Math.round(76*k)+'px'); d.style.setProperty('--sr',X+'px'); d.classList.toggle('narrow',X&&innerWidth-X<=420); } }catch(e){} }); }
 addEventListener('resize',()=>setTimeout(fpfFit,60));
 function show(p){ document.body.classList.toggle('ishome',p==='home'); try{ if(p!=='ocp') ocCardX(); if(p!=='dbcp') dbCardX(); }catch(e){} try{ if(p!=='hub') hbDemo.stop(); }catch(e){} if(p!=='dbcp'){ const dv=document.querySelector('#dbVs video'); if(dv) dv.pause(); }
   $$('.page').forEach(e=>e.classList.remove('on'));
@@ -4461,7 +4461,7 @@ fpDock($('#barRight'),{ items:'.bbtn', active:()=>{ const rail=$('#barRight'), r
   const post=m=>{ try{ f.contentWindow&&f.contentWindow.postMessage(m,'*'); }catch(e){} };
   /* lay out Hardware / Specs around the rail and title, and tell the 3D Hub where its picture sits in each */
   let PRE=null;
-  const layout=()=>{ const br=box.getBoundingClientRect(); if(!br.width) return; const k=br.width/(box.offsetWidth||1)||1, Wl=box.offsetWidth, Hl=eS.offsetHeight||1032;
+  const layout=()=>{ const br=box.getBoundingClientRect(); if(!br.width) return; const k=br.width/(box.offsetWidth||1)||1, Wl=box.offsetWidth-(parseFloat(box.style.getPropertyValue('--dxX'))||0), Hl=eS.offsetHeight||1032;
     const rail=$('#barRight.pnav'), rr=rail&&rail.getBoundingClientRect(), L=(rr&&rr.width&&rr.right<br.left+br.width/2)?(rr.right-br.left)/k+26:40, R=Wl-30;
     const pill=eS.querySelector(':scope>.fsp'), phl=!!eS.closest('#stage.phl'), B=(pill&&!phl?pill.offsetTop:Hl-(phl?112:150))-20, T=phl?76:118;  /* phone landscape: Hardware/Specs sits top right */
     const fitp=(u0,u1,v0,v1,mx)=>{ const sc=Math.min(1.12,(R-L)/(u1-u0),(B-T)/(v1-v0)); return { sc, tx:(L+R)/2-sc*mx, ty:T+((B-T)-sc*(v1-v0))/2-sc*v0 }; };
@@ -4476,7 +4476,7 @@ fpDock($('#barRight'),{ items:'.bbtn', active:()=>{ const rail=$('#barRight'), r
       hm.querySelectorAll('.hbm').forEach(b=>{ const im=b.querySelector(':scope>img'); if(im){ const i=document.createElement('i'); i.className='mic'; i.style.setProperty('--m',`url("${im.getAttribute('src')}")`); im.replaceWith(i); }
         [...b.childNodes].forEach(n=>{ if(n.nodeType===3&&n.textContent.trim()){ const sp=document.createElement('span'); sp.textContent=n.textContent.trim(); n.replaceWith(sp); } }); });
       if(!hm.__dock){ hm.__dock=1; fpDock(hm,{ items:'.hbm', flip:true, pick:true, active:()=>parseFloat(getComputedStyle(hm).opacity)>.5&&hm.offsetHeight>hm.offsetWidth }); } }  /* Modes menu: same height and top as the left pill rail */
-    PRE={ modes:PP?{a0:L, a1:Wl-L, top:150, bot:Hl-60}:{a0:L, a1:Wl-L, top:MT, bot:mtop-28, cx:Wl/2, cy:(MT+mtop-28)/2}, hw:{cx:h.tx+h.sc*686, cy:h.ty+h.sc*498, w:h.sc*702}, sp:{cx:sp.tx+sp.sc*372, cy:sp.ty+sp.sc*450, w:sp.sc*480} }; };
+    PRE={ modes:PP?{a0:L, a1:Wl-L, top:150, bot:Hl-60, cx:Wl/2}:{a0:L, a1:Wl-L, top:MT, bot:mtop-28, cx:Wl/2, cy:(MT+mtop-28)/2}, hw:{cx:h.tx+h.sc*686, cy:h.ty+h.sc*498, w:h.sc*702}, sp:{cx:sp.tx+sp.sc*372, cy:sp.ty+sp.sc*450, w:sp.sc*480} }; };
   /* the overview headline sits centred on the screen, whatever the section's own offset (left rail, wide or upright stage) */
   const midH=()=>{ const t=box.querySelector('.hbh-top'), sg=$('#stage'); if(!t||!sg||!t.offsetWidth) return; const sr=sg.getBoundingClientRect(), k=sr.width/(sg.offsetWidth||1)||1, r=t.getBoundingClientRect();
     const cur=parseFloat(t.style.translate)||0, d=(sr.left+sr.width/2-(r.left+r.width/2))/k+cur; if(Math.abs(d-cur)>.5) t.style.translate=d.toFixed(1)+'px 0'; };
@@ -9194,6 +9194,7 @@ body.menu :is(#duoStrip,#duoTool){opacity:0!important;pointer-events:none!import
 html.shpn-day #duoStrip{--dsb:#fff} html.shpn-day #duoStrip:not(.scrub),html.shpn-day.shp-strip #duoTool.on{background:#fff;box-shadow:0 8px 26px rgba(16,24,32,.18)} html.shpn-day #duoStrip button{color:#5B5B63} html.shpn-day #duoStrip button.on{background:rgba(0,150,108,.13);color:#00704F} html.shpn-day #duoTool{color:#121214}
 html.shp-strip #stage #bar #barRight.pnav,html.shp-strip #stage #bar #barRight.pnav *,html.shp-strip #stage #bar #fpTools,html.shp-strip #stage #bar #fpTools *{visibility:hidden!important;pointer-events:none!important}
 html.shp-strip #stage #bar #barRight.pnav{opacity:0!important}
+html.shp-strip #stage #bar #pnBack{display:none!important}
 html.shp-strip #p-home{touch-action:none}
 </style>
 <script id="duoStripJs">
@@ -9228,4 +9229,43 @@ html.shp-strip #p-home{touch-action:none}
   if(window.ResizeObserver) new ResizeObserver(soon).observe(box); addEventListener('resize',soon); soon();
   let was=null; const turn=()=>{ const v=D.classList.contains('shp-strip'); if(v!==was){ was=v; try{ window.homeLayout&&homeLayout(); }catch(e){} } }; new MutationObserver(turn).observe(D,{attributes:true,attributeFilter:['class']}); turn();
 })();
+</script>
+<style id="duoEdgeCss">
+/* iPhone Duo with the strip (html.shp-strip): pictures and backgrounds that reached the page's right edge run on behind the strip to the edge of the screen; words, buttons and
+   tiles stay where they were (Ethan 2026-12-30: no fade behind the clock). #duoEdgeJs marks them; --dxw = the strip's width in stage px. */
+html.shp-strip #stage{--dxw:calc(84px / var(--sc,1));overflow:visible;-webkit-clip-path:inset(-60px calc(-1*var(--dxw)) -60px 0)!important;clip-path:inset(-60px calc(-1*var(--dxw)) -60px 0)!important}
+html.shp-strip #stage :is(#screen,.page){overflow:visible!important;clip-path:inset(-120px calc(-1*var(--dxw) - 60px) -120px -60px)}
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) .dxc{overflow:visible!important;clip-path:inset(0 calc(-1*var(--dxw) - 60px) 0 -600px)}
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) .dxs{width:var(--dxW)!important;max-width:none!important;right:auto!important;padding-right:calc(var(--dxP,0px) + var(--dxX,0px))!important;box-sizing:border-box!important}
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) .dxe{width:var(--dxW)!important;max-width:none!important;right:auto!important;margin-right:calc(-1*var(--dxw))!important}
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) .dxb{width:var(--dxW)!important;max-width:none!important;border-right:var(--dxw) solid transparent!important;box-sizing:border-box!important;background-origin:border-box!important;background-clip:border-box!important;margin-right:calc(-1*var(--dxw))!important}
+html.shp-strip.shp-duo-in #stage #p-history>:is(.bg,.sc){left:calc(var(--bC) - var(--W,1376px) / 2 / var(--bS,1))!important;width:calc(var(--W,1376px) / var(--bS,1))!important;top:calc(-1*var(--bY,0px) / var(--bS,1))!important;bottom:auto!important;height:calc(var(--H,1032px) / var(--bS,1))!important}   /* like NRG and Install: no black frame round the photo */
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) .emuf{width:calc(100% + var(--dxw))}   /* the Hub's room runs on; the page tells it where the Hub stands */
+html.shp-strip.shp-duo-out #stage:not(#_a):not(#_b):not(#_c) .sgn-sc{width:calc(var(--W) + var(--dxw))!important;right:auto!important}
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) .page.on .lpage>*{content-visibility:visible!important}   /* (auto cuts a section off at its own edge) */
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) .dxl{left:var(--dxL)!important}
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) :is(.hgl,.hgl figure){width:calc(var(--W) + var(--dxw))}
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) .hgw{overflow:visible!important;clip-path:inset(0 calc(-1*var(--dxw) - 60px) 0 -600px)}
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) #hbScroll>[data-t=hero]::before{width:calc(var(--W,1376px) + var(--dxw))}
+html.shp-strip #stage:not(#_a):not(#_b):not(#_c) .sp3bg{right:calc(-80px - var(--dxw))}
+html.shp-strip.shp-duo-in #stage:not(#_a):not(#_b):not(#_c) .mz-split .mz-v{width:calc(var(--W,1376px) - var(--gx,0px) - 600px + var(--dxw))}
+html.shp-strip.shp-duo-in #stage:not(#_a):not(#_b):not(#_c) .ocm-phone:not(.port){scale:.9;transform-origin:0 50%}   /* the phone demo ends before the strip */
+</style>
+<script id="duoEdgeJs">
+(function(){ const D=document.documentElement, st=document.getElementById('stage'), sr=document.getElementById('screen'), ON=()=>D.classList.contains('shp-strip'); if(!st||!sr) return; const CL=['dxc','dxs','dxe','dxb']; let had=false;
+  const clear=()=>{ st.querySelectorAll('.dxc,.dxs,.dxe,.dxb').forEach(e=>{ e.classList.remove(...CL,'dxl'); e.style.removeProperty('--dxW'); e.style.removeProperty('--dxL'); e.style.removeProperty('--dxX'); e.style.removeProperty('--dxP'); }); had=false; };
+  function run(){ if(!ON()){ if(had) clear(); return; } const pg=document.querySelector('.page.on'); if(!pg||pg.id==='p-home'||pg.classList.contains('fpf')) return;
+    const S=st.getBoundingClientRect(), Q=pg.getBoundingClientRect(); if(Math.min(Math.abs(Q.left+Q.right-S.left-S.right)/2,Math.abs(Q.left-S.left))>60) return; if(had) clear();
+    const R=S.right, E=R+84, at=r=>r.right>R-4&&r.right<R+130, todo=[], seen=new Set();
+    const put=(e,c,P)=>{ if(seen.has(e)) return; seen.add(e); const r=e.getBoundingClientRect(), k=r.width/e.offsetWidth||1; todo.push([e,c,Math.max(0,(E-r.right)/k+(c==='dxs'?0:10)),e.offsetWidth,P,/absolute|fixed/.test(getComputedStyle(e).position)&&c!=='dxc'?e.offsetLeft:null]); };
+    pg.querySelectorAll('img,video,canvas,div,section,i').forEach(e=>{ if(e.offsetHeight<90||e.offsetWidth<200||e.closest(D.classList.contains('shp-duo-in')?'.hgl,.mz-v,.sp3bg,.ocm-phone,.dbm-phone':'.hgl,.sp3bg,.ocm-phone,.dbm-phone')) return; const r=e.getBoundingClientRect(); if(r.height<S.height*.22||r.width<S.width*.25||!at(r)) return;
+      const c=getComputedStyle(e), im=/^(IMG|VIDEO)$/.test(e.tagName), pic=im&&c.objectFit==='cover', cut=im&&!pic, bg=!im&&(c.backgroundImage!=='none'||!/rgba\(.*, 0\)|rgb\(0, 0, 0\)/.test(c.backgroundColor))&&parseFloat(c.borderTopRightRadius)<4; if(!pic&&!bg&&!(cut&&r.right>R+4)) return;
+      if(!cut) put(e,pic||c.position==='absolute'&&!e.children.length?'dxe':'dxb');
+      for(let p=e.parentElement;p&&p!==pg;p=p.parentElement){ const s=getComputedStyle(p), q=p.getBoundingClientRect(), only=pic&&p===e.parentElement&&!p.matches('.lpage,.otab')&&[...p.children].every(x=>/^(IMG|VIDEO|I)$/.test(x.tagName));
+        if(only&&at(q)) put(p,'dxe'); else if((s.overflowX!=='visible'||s.overflowY!=='visible')&&q.right>R-30&&q.right<R+130) /auto|scroll/.test(s.overflowY)?put(p,'dxs',s.paddingRight):put(p,'dxc'); } });
+    todo.forEach(([e,c,w,W,P,L])=>{ if(c!=='dxc'){ if(L!==null){ e.style.setProperty('--dxL',L+'px'); e.classList.add('dxl'); } e.style.setProperty('--dxW',(W+w).toFixed(1)+'px'); e.style.setProperty('--dxX',w.toFixed(1)+'px'); if(P) e.style.setProperty('--dxP',P); } e.classList.add(c); had=true; }); }
+  /* its own marks never wake it again */
+  let T=[], last=0; const go=()=>{ last=Date.now(); run(); mo.takeRecords(); }, soon=()=>{ if(!ON()&&!had) return; T.forEach(clearTimeout); T=[Math.max(0,200-(Date.now()-last)),450,1100].map(t=>setTimeout(go,t)); };
+  const mo=new MutationObserver(soon); mo.observe(sr,{subtree:true,attributes:true,attributeFilter:['class'],childList:true}); addEventListener('resize',soon); new MutationObserver(soon).observe(D,{attributes:true,attributeFilter:['class']});
+  soon(); })();
 </script>
