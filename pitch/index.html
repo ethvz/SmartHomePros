@@ -5,7 +5,7 @@
    (A gate from before the split has only fpx, which was PreView and Bird's-eye view together.) */
 try{var fg=JSON.parse(localStorage.getItem('shp_gate')||'null'),fx=(fg&&fg.apps)||{},fh=document.documentElement,fon=function(k,o){return fx[k]!==false&&!(o&&!(k in fx)&&fx[o]===false)};if(fon('fppv','fpx'))fh.classList.add('fpadm');if(fon('fpbe','fpx'))fh.classList.add('fpbe');if(fon('fp3d'))fh.classList.add('fp3d')}catch(e){document.documentElement.classList.add('fpadm','fpbe','fp3d')}
 /* pages Admin > Permissions turned off for this person (fp_<page> false): their buttons and tiles leave, and go() refuses them */
-window.__fpOff={};try{var fa=(fg&&fg.apps)||{},fo=[];for(var fk in fa)if(/^fp_/.test(fk)&&fa[fk]===false){window.__fpOff[fk.slice(3)]=1;fo.push('[data-go="'+fk.slice(3)+'"]')}if(fo.length){var fs=document.createElement('style');fs.id='fpOff';fs.textContent=fo.join(',')+'{display:none!important}';document.head.appendChild(fs)}}catch(e){}</script><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad / iPhone Duo: the side bar from the first frame (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');var bk=0;try{var s=sessionStorage,t=JSON.parse(s.getItem('shpn_trail')||'[]'),L=JSON.parse(s.getItem('shpn_last')||'null');bk=(t&&t.length)||(!s.getItem('shpn_viaback')&&L&&L.u&&L.a!==a&&Date.now()-(L.t||0)<12e4)}catch(e){}h.classList.add('shpn-'+a,'shpn-hasrail');if(!bk)h.classList.add('shpn-noback');if(!u&&!navigator.maxTouchPoints&&innerWidth>=1000&&matchMedia('(hover: hover) and (pointer: fine)').matches){/* a computer: the bar with words (connect/desk/desk.js) */var mn=localStorage.getItem('shpc_deskmin')==='1',w=(mn?72:innerWidth>=1680?264:232)+'px';h.classList.add('shpn-railon','shpn-desk');if(mn)h.classList.add('shpn-deskmin');h.style.setProperty('--shpn-rw',w);h.style.setProperty('--shpn-rx',w);var dc=localStorage.getItem('shpc_deskc');if(dc){var n=document.createElement('nav');n.className='shpd shpd-pre'+(bk?'':' noback');n.setAttribute('aria-hidden','true');n.innerHTML=dc;var q=n.querySelector('[data-k="'+'+a+'+'"]');if(q)q.classList.add('shpd-on');h.appendChild(n)}return}var z=null;try{var m=JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{},bd=121;for(var k in m){var dd=Math.abs(k-innerWidth);if(dd<bd){bd=dd;z=m[k]}}}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;var q=sc.querySelector('.shpn-ron');if(q)sc.scrollTop=Math.max(0,q.offsetTop-(sc.clientHeight-q.offsetHeight)/2)};requestAnimationFrame(f)}})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><style id="shpvt">@view-transition{navigation:auto}::view-transition-group(root){animation-duration:.24s;animation-timing-function:ease-out}</style><script id="shpvtj">/* app switches (Ethan, Dec 13 2026: "the whole app stutters"): the old screen stays on until this one is drawn, then blends across (cross-document view transitions, Safari 18.2+) */try{addEventListener('pagereveal',function(e){if(e.viewTransition){var h=document.documentElement;h.classList.add('shpn-vt')}})}catch(e){}</script><script id="shpdp">/* switching apps: the Door counter dim backdrop (full counter open) and the minimized counter (tile or edge tab) from the first frame, a copy of the last page's (sessionStorage shpc_dpillc), so it stays put through the blend; nav/shpnav.js swaps in the live one */try{(function(){if(window.top!==window||/[?&](embed|peek)\b/.test(location.search))return;var t=+sessionStorage.getItem('shpn_dcopen')||0;if(t&&Date.now()-t<6e3){var m=document.createElement('div');m.className='shpn-dcdim';document.documentElement.appendChild(m)}var o=JSON.parse(localStorage.getItem('shpc_dpill')||'null'),c=JSON.parse(sessionStorage.getItem('shpc_dpillc')||'null');if(!o||!o.on||!c||c.w!==innerWidth||c.h!==innerHeight||Date.now()-c.t>6e4)return;var d=document.createElement('div');d.className=c.c+' shpn-dpre';d.setAttribute('aria-hidden','true');d.style.cssText=c.s;d.innerHTML=c.x;document.documentElement.appendChild(d)})()}catch(e){}</script><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=6f4d819e"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
+window.__fpOff={};try{var fa=(fg&&fg.apps)||{},fo=[];for(var fk in fa)if(/^fp_/.test(fk)&&fa[fk]===false){window.__fpOff[fk.slice(3)]=1;fo.push('[data-go="'+fk.slice(3)+'"]')}if(fo.length){var fs=document.createElement('style');fs.id='fpOff';fs.textContent=fo.join(',')+'{display:none!important}';document.head.appendChild(fs)}}catch(e){}</script><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad / iPhone Duo: the side bar from the first frame (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');var bk=0;try{var s=sessionStorage,t=JSON.parse(s.getItem('shpn_trail')||'[]'),L=JSON.parse(s.getItem('shpn_last')||'null');bk=(t&&t.length)||(!s.getItem('shpn_viaback')&&L&&L.u&&L.a!==a&&Date.now()-(L.t||0)<12e4)}catch(e){}h.classList.add('shpn-'+a,'shpn-hasrail');if(!bk)h.classList.add('shpn-noback');if(!u&&!navigator.maxTouchPoints&&innerWidth>=1000&&matchMedia('(hover: hover) and (pointer: fine)').matches){/* a computer: the bar with words (connect/desk/desk.js) */var mn=localStorage.getItem('shpc_deskmin')==='1',w=(mn?72:innerWidth>=1680?264:232)+'px';h.classList.add('shpn-railon','shpn-desk');if(mn)h.classList.add('shpn-deskmin');h.style.setProperty('--shpn-rw',w);h.style.setProperty('--shpn-rx',w);var dc=localStorage.getItem('shpc_deskc');if(dc){var n=document.createElement('nav');n.className='shpd shpd-pre'+(bk?'':' noback');n.setAttribute('aria-hidden','true');n.innerHTML=dc;var q=n.querySelector('[data-k="'+a+'"]');if(q)q.classList.add('shpd-on');h.appendChild(n);var md=n.querySelector('.shpd-mid'),sy=0,k=0,fx=function(){if(!md||!n.parentNode)return;if(getComputedStyle(n).position!=='fixed'){if(++k<60)requestAnimationFrame(fx);return}try{sy=+sessionStorage.getItem('shpc_desksc')||0}catch(e){}md.scrollTop=sy;md.classList.toggle('up',md.scrollTop>1);md.classList.toggle('dn',md.scrollTop<md.scrollHeight-md.clientHeight-1)};requestAnimationFrame(fx)}return}var z=null;try{var m=JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{},bd=121;for(var k in m){var dd=Math.abs(k-innerWidth);if(dd<bd){bd=dd;z=m[k]}}}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;var q=sc.querySelector('.shpn-ron');if(q)sc.scrollTop=Math.max(0,q.offsetTop-(sc.clientHeight-q.offsetHeight)/2)};requestAnimationFrame(f)}})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><style id="shpvt">@view-transition{navigation:auto}::view-transition-group(root){animation-duration:.24s;animation-timing-function:ease-out}</style><script id="shpvtj">/* app switches (Ethan, Dec 13 2026: "the whole app stutters"): the old screen stays on until this one is drawn, then blends across (cross-document view transitions, Safari 18.2+) */try{addEventListener('pagereveal',function(e){if(e.viewTransition){var h=document.documentElement;h.classList.add('shpn-vt')}})}catch(e){}</script><script id="shpdp">/* switching apps: the Door counter dim backdrop (full counter open) and the minimized counter (tile or edge tab) from the first frame, a copy of the last page's (sessionStorage shpc_dpillc), so it stays put through the blend; nav/shpnav.js swaps in the live one */try{(function(){if(window.top!==window||/[?&](embed|peek)\b/.test(location.search))return;var t=+sessionStorage.getItem('shpn_dcopen')||0;if(t&&Date.now()-t<6e3){var m=document.createElement('div');m.className='shpn-dcdim';document.documentElement.appendChild(m)}var o=JSON.parse(localStorage.getItem('shpc_dpill')||'null'),c=JSON.parse(sessionStorage.getItem('shpc_dpillc')||'null');if(!o||!o.on||!c||c.w!==innerWidth||c.h!==innerHeight||Date.now()-c.t>6e4)return;var d=document.createElement('div');d.className=c.c+' shpn-dpre';d.setAttribute('aria-hidden','true');d.style.cssText=c.s;d.innerHTML=c.x;document.documentElement.appendChild(d)})()}catch(e){}</script><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=0de68084"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style id="appLock">/* app, not a website: no text selection, callouts, image dragging, browser zoom or rubber banding */
@@ -920,7 +920,9 @@ html.ipp .apph .p3{bottom:250px}html.ipp .apph .p2,html.ipp .apph .p4{bottom:cal
 #barRight.pnav .bbtn{width:62px!important;height:50px!important;border-radius:999px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent!important;border:0!important;box-shadow:none!important;color:rgba(255,255,255,.62)!important;transition:background .25s,color .25s}
 #barRight.pnav .bbtn span{font-size:9.5px;line-height:1;font-weight:500;letter-spacing:.1px;white-space:nowrap}
 #barRight.pnav .bbtn.on{background:#3a3a3c!important;color:#fff!important;border:0!important}
-#barRight.pnav .bbtn .ic{filter:none!important}
+#barRight.pnav .bbtn .ic{filter:none!important;overflow:visible}
+/* (inside the menu a section icon is one colour, so green only ever means the section you are on; its detail part, .nk, can be tinted where an icon stands alone) */
+#barRight.pnav .bbtn .ic.nlogo{scale:.84}   /* a partner's own mark (Compatibility): drawn to the edges of its box, so a step smaller to match the line icons */
 .mi .ic{width:26px;height:26px;flex:none;color:#fff}
 #burger .ic{color:#fff}
 #burger{background:none!important;background-color:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;width:52px!important;height:52px!important}#burger .ic{width:30px;height:30px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
@@ -1193,13 +1195,19 @@ body,button,input{font-family:"Vivint Sans",'Vivint Sans',Helvetica,Arial,sans-s
 @property --xwL{syntax:'<length>';inherits:false;initial-value:0px}
 @property --xwR{syntax:'<length>';inherits:false;initial-value:0px}
 html.pp .xw-pick{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--xwL),#000 calc(100% - var(--xwR)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--xwL),#000 calc(100% - var(--xwR)),transparent 100%)}
-.xs[data-vis="1"] .xw-p.b:not(.on),.xw-p.b:not(.on){opacity:0!important;transform:translateX(40px) scale(.97)!important;pointer-events:none}
-.xw-why:not(.on){display:none}
-.xw-why.sw div{animation:fadeUp .5s var(--ease) backwards;animation-delay:calc(var(--j)*.07s)}
+/* another product: every box stays exactly where it is (Ethan 2026-12-29); only what is inside changes, with a short fade. The pairing
+   cards lie on each other: the chosen one paints the box, the others nothing at all */
+.xw-p.b:not(.on){background:transparent!important;pointer-events:none}.xw-p.b:not(.on)>*{opacity:0!important}
+.xw-p.b.sw>*,.xw-why.sw div>*,.xw-go.sw>*{animation:xwFade .28s ease backwards}
+@keyframes xwFade{from{opacity:0}}
+#stage#stage .xw-pick button:active,#stage#stage .xwa-b:active{transform:none!important;filter:brightness(1.3)}
+/* the View button is as wide as its longest name, so it never changes size either */
+.xw-go{justify-content:center}.xw-go .gl{display:grid;justify-items:center}.xw-go .gl>*{grid-area:1/1}.xw-go .gl i{visibility:hidden;font-style:normal}.xw-go .gl i::before{content:attr(data-t)}
+.xw-why:not(.on),.xw-go:not(.on){visibility:hidden;pointer-events:none}   /* (never display:none: coming back would play the page's rise again) */
 .xw-go{top:828px!important}
 /* landscape: five pairings (Doorbell) fit beside the headline */
+html.ipp .xw-pick:has(>button:nth-child(5)){gap:6px}html.ipp .xw-pick:has(>button:nth-child(5)) button{padding:0 12px 0 6px;gap:6px;font-size:15px}html.ipp .xw-pick:has(>button:nth-child(5)) img{width:38px;height:38px}
 html:not(.pp):not(.ipp) .xw-pick:has(>button:nth-child(5)){gap:8px}html:not(.pp):not(.ipp) .xw-pick:has(>button:nth-child(5)) button{padding:0 16px 0 8px;gap:8px;font-size:16px}
-.xw-go:not(.on){display:none!important}
 .xw-foot{position:absolute;left:72px;top:846px;display:flex;align-items:center;gap:12px;font-size:18px;color:#8e8e93;opacity:0;transition:opacity .5s .6s}
 .xs[data-vis="1"] .xw-foot{opacity:1}
 .xw-foot b{color:#fff;font-weight:500}
@@ -3306,10 +3314,10 @@ function barFor(p){
   if(p==='buyouts') r.innerHTML=`<button class="bbtn${big?' on':''}" id="amtBtn" aria-label="Change the amount" style="width:96px"><svg width="24" height="34" viewBox="0 0 24 34" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 2v30M19 9c0-3-3-4.5-7-4.5S5 6.5 5 10s3.5 4.5 7 5.5 7.5 2 7.5 6-3.5 6-7.5 6S4 25.5 4 22"/></svg></button>`;
   /* packages: no pricing button */
   if(p==='monitoring') r.innerHTML=[0,1,2,3,4,5].map(i=>`<button class="bbtn${i===monTab?' on':''}" data-mon="${i}"><img src="assets/icons/mon${i}.png" alt=""></button>`).join('');
-  if(p==='ocp') r.innerHTML=(OC.mode==='p3'?['hero','feat','specs','cmp','hist','act','with','faq','play']:['hero','feat']).map(k=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener" data-octab="cube"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===OC.tab||(k==='play'&&OC.tab==='videos')?' on':''}" data-octab="${k}">${k==='hist'?HISTICO:`<img src="assets/oc/i_${/^(act|with|faq)$/.test(k)?'hero':k}.png" alt="">`}</button>`).join(''); /* (act/with/faq: no artwork of their own; their icon is drawn over it) */
+  if(p==='ocp') r.innerHTML=(OC.mode==='p3'?['hero','feat','specs','cmp','hist','with','faq','play']:['hero','feat']).map(k=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener" data-octab="cube"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===OC.tab||(k==='play'&&OC.tab==='videos')?' on':''}" data-octab="${k}">${k==='hist'?HISTICO:`<img src="assets/oc/i_${/^(act|with|faq)$/.test(k)?'hero':k}.png" alt="">`}</button>`).join(''); /* (act/with/faq: no artwork of their own; their icon is drawn over it) */
   if(p==='prod') r.innerHTML=prBar();
-  if(p==='hub') r.innerHTML=[['hero','i_hero'],['modes',HBICO],['feat','i_specs'],['hist',HISTICO],['cmp','i_cmp'],['act','i_hero'],['with','i_hero'],['faq','i_hero'],['play','i_play']].map(([k,ic])=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===HB.tab||(k==='play'&&HB.tab==='videos')?' on':''}" data-hbtab="${k}">${ic.startsWith('<')?ic:`<img src="assets/oc/${ic}.png" alt="">`}</button>`).join('');
-  if(p==='dbcp') r.innerHTML=['hero','feat','specs','cmp','hist','act','with','faq','play'].map(k=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===DB.tab||(k==='play'&&DB.tab==='videos')?' on':''}" data-dbtab="${k}">${k==='feat'?DBICO:k==='hist'?HISTICO:`<img src="assets/oc/i_${/^(act|with|faq)$/.test(k)?'hero':k}.png" alt="">`}</button>`).join('');
+  if(p==='hub') r.innerHTML=[['hero','i_hero'],['modes',HBICO],['feat','i_specs'],['hist',HISTICO],['cmp','i_cmp'],['with','i_hero'],['faq','i_hero'],['play','i_play']].map(([k,ic])=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===HB.tab||(k==='play'&&HB.tab==='videos')?' on':''}" data-hbtab="${k}">${ic.startsWith('<')?ic:`<img src="assets/oc/${ic}.png" alt="">`}</button>`).join('');
+  if(p==='dbcp') r.innerHTML=['hero','feat','specs','cmp','hist','with','faq','play'].map(k=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===DB.tab||(k==='play'&&DB.tab==='videos')?' on':''}" data-dbtab="${k}">${k==='feat'?DBICO:k==='hist'?HISTICO:`<img src="assets/oc/i_${/^(act|with|faq)$/.test(k)?'hero':k}.png" alt="">`}</button>`).join('');
   if(p==='sign') r.innerHTML=`<button class="bbtn${signHouse?'':' on'}" data-sign="0"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2"><circle cx="15" cy="15" r="13"/><path d="M8 15h14"/></svg></button><button class="bbtn${signHouse?' on':''}" data-sign="1"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="24" height="22" rx="2"/><path d="M3 21l7-7 6 6 4-4 7 7"/><circle cx="20" cy="10" r="2"/></svg></button>`;
 }
 /* where you are, for the Admin page's usage insights (nav/shpnav.js SHPTrack): "Doorbell Camera Pro › Compare" */
@@ -3344,7 +3352,8 @@ function go(p){ if(window.__fpOff&&__fpOff[p]) return; closeMenu(); closeModals(
 /* deep links from What's New (Settings): #go=<page>[/<tab>] opens that page (and tab); #go=3d the 3D Home */
 function deepGo(){ const m=/^#go=([\w-]+)(?:\/([\w-]+))?$/.exec(location.hash); if(!m) return; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
   closeMenu(); closeModals();
-  const tabGo=()=>{ const f=()=>{ const b=[...document.querySelectorAll('#barRight button')].find(b=>Object.keys(b.dataset).some(k=>/tab$/i.test(k)&&b.dataset[k]===(m[1]==='garage'&&m[2]==='gphone'?'garage':m[2]))); if(b) b.click(); }; if(document.documentElement.classList.contains('booting')) f(); else setTimeout(f,650); };   /* (at launch, still hidden: at once) */
+  const sa=m[2]==='act'; if(sa) m[2]='with';   /* (Smart Actions: a button in Works With) */
+  const tabGo=()=>{ const f=()=>{ if(sa) xwaOpen(); const b=[...document.querySelectorAll('#barRight button')].find(b=>Object.keys(b.dataset).some(k=>/tab$/i.test(k)&&b.dataset[k]===(m[1]==='garage'&&m[2]==='gphone'?'garage':m[2]))); if(b) b.click(); }; if(document.documentElement.classList.contains('booting')) f(); else setTimeout(f,650); };   /* (at launch, still hidden: at once) */
   if(m[1]==='home'||m[1]==='3d'){ if(cur!=='home'){ stack.length=0; stack.push('home'); show('home'); } if(window.HOMEVIEW) HOMEVIEW(m[1]==='3d'?'3d':'grid'); return; }
   { const pi=document.querySelector('#psheet .pi[data-pk="'+m[1]+'"]'); if(pi&&!document.getElementById('p-'+m[1])){ pi.click(); if(m[2]) tabGo(); return; } }   /* a product (Smart Lock, Keypad...): as if picked in All Products */
   go(m[1]); if(m[1]==='compat'){ setTimeout(()=>{ cm(m[2]==='s'?'s':'p'); if(m[2]&&m[2]!=='s') cpGo(m[2]); },0); return; } if(m[2]) tabGo(); }
@@ -3508,7 +3517,7 @@ function spy(box,onTab){ let last='';
 const jumpY=x=>x.offsetTop-(parseFloat(getComputedStyle(x).scrollMarginTop)||0);
 function jumpEnd(box){ const x=box.__jx; box.__jx=null; if(!x||x.parentNode!==box||x.hidden) return; const y=Math.min(jumpY(x),box.scrollHeight-box.clientHeight); if(Math.abs(box.scrollTop-y)>4) box.scrollTo({top:y,behavior:'instant'}); }
 function jump(box,t){ const x=[...box.children].find(c=>c.dataset.t===t&&!c.hidden); if(x){ try{ window.__specFit&&__specFit(box,x); }catch(e){} x.classList.add('in'); requestAnimationFrame(()=>{ try{ x.getAnimations({subtree:true}).forEach(a=>{ if(/^(rise|riseAdd|fadeUp)$/.test(a.animationName)) a.finish(); }); }catch(e){} });
-    box.__jt=t; box.__jx=x; clearTimeout(box.__jtt); box.__jtt=setTimeout(()=>{ jumpEnd(box); box.__jt=null; },1500); if(box.__spy) box.__spy(); } if(x) box.scrollTo({top:jumpY(x),behavior:'smooth'}); }
+    box.__jt=t; box.__jx=x; clearTimeout(box.__jtt); box.__jtt=setTimeout(()=>{ jumpEnd(box); box.__jt=null; },1500); if(box.__spy) box.__spy(); } if(x) box.scrollTo({top:jumpY(x),behavior:document.documentElement.classList.contains('booting')?'instant':'smooth'}); }   /* (opened by a link: straight there while the app is still hidden; a glide was cut off on a sideways iPhone and stayed on Overview) */
 function ocStop(){ $$('#p-ocp video').forEach(v=>{v.pause()}); whistle.pause(); }
 const TPREV={};
 const IC={bulb:'<svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 2a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 10 2zM7.5 18h5M8.5 20.5h3"/></svg>',
@@ -3829,7 +3838,7 @@ function ocRender(){
       if(!sec.__drag) stripSet(sec,OC.spec==='s'?1:0,false); }
     if(inH) histRender();
   }
-  if(cur==='ocp'){const want=OC.mode==='p3'?9:2;const bs=$$('#barRight [data-octab]');if(bs.length!==want)barFor('ocp');else bs.forEach(b=>b.classList.toggle('on',b.dataset.octab===OC.tab||(b.dataset.octab==='play'&&OC.tab==='videos')));}
+  if(cur==='ocp'){const want=OC.mode==='p3'?8:2;const bs=$$('#barRight [data-octab]');if(bs.length!==want)barFor('ocp');else bs.forEach(b=>b.classList.toggle('on',b.dataset.octab===OC.tab||(b.dataset.octab==='play'&&OC.tab==='videos')));}
 }
 function ocTab(k){ if(k==='cube') return; if(k==='play'){ if(OC.mode==='g2') return toast('Gen 2 videos'); k='videos'; }
   if(k==='cmp'){ OC.arlo=false; ocRender();  }
@@ -4556,12 +4565,70 @@ const IP={
  mon4:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 7 5-3 5 3-1.5-7"/>',
  mon5:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>'};
 const SVGI=(k,sz=24)=>`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${IP[k]||''}</svg>`;
+/* the section menu's own icons (the pill on iPhone, the rail on iPad; Ethan 2026-12-28): 24px grid, 1.9 stroke, round ends, corners 2 to 2.5,
+   every shape fills the same 18 to 19 px. Each is [lines, its one detail]; in the menu both are one colour, green for the section you are on.
+   The products (hy...) are drawn from the real ones, front on (Ethan 2026-12-29): hub with its speaker bar, camera head level and centred on its mount, lens above the
+   doorbell's ring, Indoor Camera on its loop stand; their inner lines are finer (1.5, 1.6)
+   so they stay open at menu size, and lines meet without overlapping (the menu's grey is see-through: an overlap shows as a brighter spot).
+   The icons inside the pages stay in IP / LI. A new section gets its icon here; one without falls back to IP. */
+const NVI={
+ hero:['<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M8.5 9h.01" stroke-width="2.8"/>','<path d="M3.6 17.5l5-4.5 3.4 3 3.2-2.9 5.3 4.6"/>'],
+ feat:['<path d="M10.5 4.5l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6L3 12l5.6-1.9z"/>','<path d="M18.7 3v4.4M16.5 5.2h4.4"/>'],
+ specs:['<path d="M9.5 6H20.5M9.5 12H20.5M9.5 18H16.5"/>','<path d="M4.3 6h.01M4.3 12h.01M4.3 18h.01" stroke-width="2.8"/>'],
+ cmp:['<path d="M8.5 5H5.5A2.5 2.5 0 0 0 3 7.5v9A2.5 2.5 0 0 0 5.5 19h3M15.5 5h3A2.5 2.5 0 0 1 21 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-3"/>','<path d="M12 3v18"/>'],
+ hist:['<path d="M4.2 9.2A8.3 8.3 0 1 1 3.7 12"/><path d="M3.7 4.5v4.7h4.7"/>','<path d="M12 7.8V12l2.9 1.9"/>'],
+ act:['<rect x="3" y="3.5" width="7.5" height="7.5" rx="2"/><path d="M10.5 7.2h3.7a3 3 0 0 1 3 3V13"/>','<circle cx="17.2" cy="16.8" r="3.8"/>'],
+ with:['<path d="M9.5 7.5h-2a4.5 4.5 0 0 0 0 9h2M14.5 7.5h2a4.5 4.5 0 0 1 0 9h-2"/>','<path d="M8.5 12h7"/>'],
+ faq:['<path d="M6 4h12a3 3 0 0 1 3 3v7.5a3 3 0 0 1-3 3h-5.5L8 21v-3.5H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/>','<path d="M9.9 8.9a2.15 2.15 0 1 1 3.1 1.95c-.7.35-1 .7-1 1.25"/><path d="M12 14.3h.01" stroke-width="2.2"/>'],
+ play:['<rect x="3" y="4.5" width="18" height="15" rx="2.5"/>','<path d="M10 9l5 3-5 3z"/>'],
+ gal:['<rect x="7" y="3.5" width="14" height="12.5" rx="2.5"/><path d="M3 8v9.5a3 3 0 0 0 3 3h11"/>','<path d="M8 13.8l3.7-3.5 3 2.8 2-1.8 3.5 3"/>'],
+ modes:['<rect x="2.5" y="4" width="19" height="13" rx="2.5"/>','<path d="M8 20h8"/>'],   /* the original screen icon: Ethan chose it over a redrawn one (2026-12-29) */
+ hubemu:['<path d="M21 10V6.5A2.5 2.5 0 0 0 18.5 4h-13A2.5 2.5 0 0 0 3 6.5v8A2.5 2.5 0 0 0 5.5 17h4"/>','<path d="M12 10.5l8.5 3.2-3.7 1.6-1.6 3.7z"/>'],
+ phone:['<rect x="6.5" y="2.8" width="11" height="18.4" rx="2.5"/>','<path d="M11 17.8h2"/>'],
+ colors:['<path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.5 0 2.2-.9 2.2-1.9 0-1.5-1.1-1.7-1.1-2.9 0-1 .8-1.7 1.9-1.7h1.7c2.2 0 3.8-1.5 3.8-3.6C20.5 6.3 16.8 3.5 12 3.5z"/>','<path d="M7.7 12.2h.01M9.5 8h.01M14.2 7.5h.01" stroke-width="2.6"/>'],
+ which:['<path d="M12 21v-6.5L5 7.5M4.5 12V7h5"/>','<path d="M12 14.5l7-7M19.5 12V7h-5"/>'],
+ sens:['<path d="M8.3 15.9a5.3 5.3 0 0 1 0-7.8M15.7 8.1a5.3 5.3 0 0 1 0 7.8M5.2 19a9.7 9.7 0 0 1 0-14M18.8 5a9.7 9.7 0 0 1 0 14"/>','<path d="M12 12h.01" stroke-width="3.6"/>'],
+ pair:['<rect x="4" y="3" width="8.5" height="18" rx="2.5"/><path d="M8.25 7.5h.01" stroke-width="2.6"/>','<rect x="16" y="7" width="4.5" height="10" rx="1.8"/>'],
+ mon1:['<path d="M4 14.5V12a8 8 0 0 1 16 0v2.5"/><path d="M4 13.5h1.5A1.5 1.5 0 0 1 7 15v2.5A1.5 1.5 0 0 1 5.5 19 1.5 1.5 0 0 1 4 17.5zM20 13.5h-1.5A1.5 1.5 0 0 0 17 15v2.5a1.5 1.5 0 0 0 1.5 1.5 1.5 1.5 0 0 0 1.5-1.5z"/>','<path d="M18.3 19.2c-.6 1.4-2.3 2.2-5.3 2.2"/>'],
+ mon2:['<path d="M3 13a9 9 0 0 1 18 0z"/><path d="M12 3.5V2.6"/>','<path d="M12 13v5.5a2.3 2.3 0 0 0 4.6 0"/>'],
+ mon3:['<path d="M7 17v-4.5a5 5 0 0 1 10 0V17zM4.5 20.5h15"/>','<path d="M12 2.8v1.4M4.3 5.8l1.2 1M19.7 5.8l-1.2 1"/>'],
+ mon4:['<circle cx="12" cy="9" r="5.8"/>','<path d="M8.3 13.9L7 21l5-2.6L17 21l-1.3-7.1"/>'],
+ sign0:['<circle cx="12" cy="8.8" r="5.8"/>','<path d="M12 14.6V21M9 21h6"/>'],
+ sign1:['<path d="M4 11l8-7 8 7v6.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/>','<path d="M12 20v-5"/>'],
+ hyhub:['<rect x="2" y="3.6" width="20" height="16.8" rx="2.6"/><path d="M2.9 16h18.2" stroke-width="1.5" stroke-linecap="butt"/>','<rect x="6" y="7.3" width="12" height="5.1" rx=".5" stroke-width="1.5"/>'],
+ hyocp:['<rect x="4.8" y="2" width="14.4" height="12.8" rx="3.4"/><path d="M7.6 15.7v3.4a2.7 2.7 0 0 0 2.7 2.7h3.4a2.7 2.7 0 0 0 2.7-2.7v-3.4" stroke-linecap="butt"/>','<circle cx="12" cy="9" r="2.3" stroke-width="1.5"/>'],
+ hydbcp:['<rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="6.6" r="1.3" stroke-width="1.5"/>','<circle cx="12" cy="16.5" r="2.5" stroke-width="1.5"/>'],
+ hyicp:['<rect x="5.8" y="2" width="12.4" height="11" rx="3"/><path d="M9 13.9v2.3a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-2.3M12 18.95v1.95" stroke-width="1.6" stroke-linecap="butt"/><path d="M6 21.8h12"/>','<circle cx="12" cy="7.5" r="2.2" stroke-width="1.5"/>'],
+ solar:['<path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/>','<circle cx="12" cy="12" r="3.9"/>']};
+/* each product's Overview button shows the product itself (Ethan 2026-12-29), drawn from its real photo (the Firefighter
+   has no line at its top: the bar in the photo is glare on its thicker, slanted top); the hub and the three cameras share the
+   History page's icons above. A new product gets its icon here; without one its Overview falls back to the picture frame (NVI.hero). */
+const NVP={hub:NVI.hyhub,ocp:NVI.hyocp,dbcp:NVI.hydbcp,icp:NVI.hyicp,
+ motion:['<rect x="3" y="2.6" width="18" height="18.8" rx="4.2"/>','<path d="M7.2 6.6h9.6v6.6H7.2z" stroke-width="1.6"/>'],
+ glass:['<rect x="5.6" y="2.4" width="12.8" height="19.2" rx="3.4"/>','<circle cx="12" cy="12" r="3.1" stroke-width="1.5"/><path d="M12 12h.01" stroke-width="1.8"/>'],
+ window:['<rect x="10.4" y="2.4" width="9.6" height="19.2" rx="2.8"/>','<rect x="3.6" y="5.6" width="3.2" height="12.8" rx="1.6"/>'],
+ water:['<rect x="4.6" y="2.2" width="14.8" height="13" rx="3.8"/>','<path d="M2.6 20.4c1.6-1.7 3.1-1.7 4.7 0s3.1 1.7 4.7 0 3.1-1.7 4.7 0 3.1 1.7 4.7 0" />'],
+ smokeco:['<circle cx="12" cy="12" r="9.6"/><path d="M7.5 7.800a6.2 6.2 0 0 0 0 8.400M16.5 7.800a6.2 6.2 0 0 1 0 8.4" stroke-width="1.6"/>','<circle cx="12" cy="12" r="2.7" stroke-width="1.6"/>'],
+ fire:['<path d="M8 2.4h8l2 2v15.2l-2 2H8l-2-2V4.4z"/>','<path d="M12 9.2h.01" stroke-width="2.8"/>'],
+ pendant:['<rect x="6" y="2" width="12" height="20" rx="4.2"/><path d="M6.9 9.400h10.2" stroke-width="1.5" stroke-linecap="butt"/><path d="M12 5.800h.01" stroke-width="2.6"/>','<circle cx="12" cy="15.3" r="2.7" stroke-width="1.6"/>'],
+ fob:['<rect x="6" y="2" width="12" height="20" rx="4"/><path d="M10 6h4M10 9h4M10 12h4" stroke-width="1.7"/>','<rect x="9.6" y="15.9" width="4.8" height="2.9" rx="1.45" stroke-width="1.4"/>'],
+ chime:['<rect x="3" y="2.4" width="12.6" height="19.2" rx="3.8"/>','<path d="M19.2 8a6 6 0 0 1 0 8"/>'],
+ keypad:['<rect x="4.6" y="2" width="14.8" height="20" rx="3.2"/><path d="M8.4 6h2M13.6 6h2" stroke-width="2"/>','<path d="M8.4 10h.01M12 10h.01M15.6 10h.01M8.4 13.900h.01M12 13.900h.01M15.6 13.900h.01M8.4 17.800h.01M12 17.800h.01M15.6 17.800h.01" stroke-width="2"/>'],
+ lock:['<rect x="5" y="2" width="14" height="20" rx="1.6"/><path d="M8.6 5.900h.01M12 5.900h.01M15.4 5.900h.01M8.6 8.900h.01M12 8.900h.01M15.4 8.900h.01" stroke-width="1.9"/>','<circle cx="12" cy="15.7" r="3.3" stroke-width="1.6"/><path d="M12 15.200v1" stroke-width="1.4"/>'],
+ garage:['<rect x="2.6" y="2.6" width="18.8" height="18.8" rx="6.4"/><path d="M8.2 17.600h.01M12 17.600h.01M15.8 17.600h.01" stroke-width="2"/>','<rect x="8.8" y="7" width="6.4" height="6.2" rx="1.7" stroke-width="1.6"/>'],
+ therm:['<rect x="2.6" y="2.6" width="18.8" height="18.8" rx="4.2"/><path d="M10.4 6.6 12 5.200l1.6 1.400M10.4 17.400l1.6 1.4 1.6-1.4" stroke-width="1.5"/>','<path d="M10.3 9.700c-1.9.2-2.9 1.5-2.9 3.100a1.6 1.6 0 1 0 1.6-1.600c-.8 0-1.5.5-1.6 1.300M15 11.800a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.500zM15 14.600a1.45 1.45 0 1 0 0-2.8 1.45 1.45 0 0 0 0 2.800z" stroke-width="1.3"/>'],
+ plug:['<rect x="8.4" y="2.4" width="12" height="19.2" rx="2.8"/><path d="M3 8.800h4.500M3 15.200h4.5" stroke-width="2.1" stroke-linecap="butt"/>','<circle cx="14.4" cy="12" r="2" stroke-width="1.6"/>'],
+ app:['<rect x="5.4" y="1.8" width="13.2" height="20.4" rx="3"/><path d="M10.8 4.900h2.4" stroke-width="1.5"/>','<path d="M8.7 12.3 12 9.400l3.3 2.900v3.900H8.700z" stroke-width="1.5"/><path d="M10.7 19.300h2.6" stroke-width="1.5"/>']};
+NVP.door=NVP.window; Object.keys(NVP).forEach(k=>{ NVI['p_'+k]=NVP[k]; });
+const NOV=k=>{ if(k!=='hero') return k; const id=cur==='prod'?PR.id:cur; return NVP[id]?'p_'+id:k; };
+NVI.mon0=NVI.hero; NVI.mon5=NVI.vid=NVI.play; NVI.emu=NVI.phone; NVI.lock=NVI.garage=NVI.feat; NVI.hytop=NVI.hist;
+const NSVG=k=>NVI[k]?`<svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${NVI[k][0]}<g class="nk">${NVI[k][1]}</g></svg>`:SVGI(k,22);
 const NLAB={cube:'PreView',hero:'Overview',feat:'Highlights',phone:'App',cmp:'Compare',specs:'Specs',hist:'History',play:'Videos',videos:'Videos',modes:'Modes',hubemu:'Emulator',lock:'Lock',garage:'Highlights',build:'Build',mon0:'Overview',mon1:'Response',mon2:'Insurance',mon3:'Emergencies',mon4:'Trusted',mon5:'Videos'};
 function navify(){ const r=$('#barRight'); if(!r) return; const items=[...r.children].filter(e=>e.matches('.bbtn'));
   if(!items.length){ r.classList.remove('pnav'); return; }
   r.classList.add('pnav');
   items.forEach(b=>{ const d=b.dataset; let k=d.octab||d.prtab||d.dbtab||d.hbtab||(d.mon!==undefined?'mon'+d.mon:'')||(b.tagName==='A'?'cube':'');
-    if(!k) return; let key=k==='play'?'play':k; if(d.hbtab==='feat') key='specs'; /* Hub's callout/spec section is its Specs */ b.innerHTML=SVGI(key==='videos'?'play':key,22)+`<span>${NLAB[key]||key}</span>`; }); }
+    if(!k) return; let key=k==='play'?'play':k; if(d.hbtab==='feat') key='specs'; /* Hub's callout/spec section is its Specs */ b.innerHTML=NSVG(key==='videos'?'play':NOV(key))+`<span>${NLAB[key]||key}</span>`; }); }
 const _barFor=barFor; barFor=function(p){ _barFor(p); navify(); };
 /* menu icons */
 $$('#mitems .mi img').forEach(im=>{ const m=im.getAttribute('src').match(/m_([a-z]+)\.png/); if(m){ im.insertAdjacentHTML('beforebegin',SVGI(m[1],26)); im.remove(); } });
@@ -4742,36 +4809,43 @@ const XW2={
  garage:[['lock',['Bedtime: doors lock, garage closes','Leaving: everything secures','One tap from the app']],['app',['Open or close from anywhere','Open or closed at a glance','Auto-close every night']]]};
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-xw]'); if(!b) return; const sec=b.closest('.xs'), i=b.dataset.xw;
   sec.querySelectorAll('[data-xw]').forEach(x=>x.classList.toggle('on',x===b));
+  sec.classList.toggle('xwa-on',i==='sa'); if(i==='sa'){ xwaFit(sec); return; }
   sec.querySelectorAll('.xw-p.b,.xw-why,.xw-go').forEach(x=>x.classList.toggle('on',x.dataset.i===i));
-  const w=sec.querySelector('.xw-why.on'); if(w){ w.classList.remove('sw'); void w.offsetWidth; w.classList.add('sw'); } });
+  sec.querySelectorAll('.xw-p.b,.xw-why,.xw-go').forEach(x=>x.classList.remove('sw')); void sec.offsetWidth; sec.querySelectorAll('.xw-p.b.on,.xw-why.on,.xw-go.on').forEach(x=>x.classList.add('sw')); });
+/* Works With > Smart Actions: the actions take the place of the two cards and their reasons (on a phone down to the View button too) */
+function xwaFit(sec){ const p=sec.querySelector('.xwa'), st=sec.querySelector('.xw-stage'), why=sec.querySelector('.xw-why.on'), go=sec.querySelector('.xw-go.on'); if(!p||!st.offsetHeight) return;
+  const pp=document.documentElement.classList.contains('pp'), phl=!!sec.closest('#stage.phl'), low=e=>e&&e.offsetHeight?e.offsetTop+e.offsetHeight:0, n=p.children.length, y=st.offsetTop, w=st.offsetWidth, H=Math.max(low(st),low(why),pp||phl?low(go):0)-y, gap=w<700?8:10;
+  const v={'--hx':st.offsetLeft,'--hy':y-(parseFloat(getComputedStyle(p).marginTop)||0),'--hw':w,'--hh':H,'--hg':gap,'--hr':Math.min(pp?140:170,Math.floor((H-gap*(n-1))/n))};
+  p.classList.toggle('st',w<700); for(const k in v) p.style.setProperty(k,v[k].toFixed(1)+'px'); }
+const xwaOpen=()=>{ const b=document.querySelector('.page.on .xs[data-t=with] .xwa-b'); if(b&&!b.classList.contains('on'))b.click(); };   /* (old #go=<product>/act links) */
+{ const re=()=>document.querySelectorAll('.xwa-on').forEach(xwaFit); addEventListener('resize',()=>{ re(); setTimeout(re,250); setTimeout(re,900); }); }
 /* the pairings row fades only at an end with more chips to scroll (upright iPhone, html.pp .xw-pick above) */
 { const xwFade=t=>{ const m=t.scrollWidth-t.clientWidth, l=t.scrollLeft>2?'56px':'0px', r=t.scrollLeft<m-2?'56px':'0px';
     if(t.style.getPropertyValue('--xwL')!==l) t.style.setProperty('--xwL',l); if(t.style.getPropertyValue('--xwR')!==r) t.style.setProperty('--xwR',r); };
   document.addEventListener('scroll',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('xw-pick')) xwFade(t); },{capture:true,passive:true});
   new MutationObserver(ms=>ms.forEach(m=>{ const t=m.target.dataset.vis==='1'&&m.target.querySelector(':scope>.xw-pick'); if(t) xwFade(t); })).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['data-vis']});
   addEventListener('resize',()=>requestAnimationFrame(()=>document.querySelectorAll('.xw-pick').forEach(xwFade))); }
+/* one smart action (when -> what happens, with its switch): in Works With */
+const xaRow=([c,w,th],i)=>`<button type="button" class="hla-r" data-xa aria-pressed="true" style="--i:${i}">${XI(XCAT[c][1],30)}<span><small>When</small><b>${w}</b></span><u>${XARR}</u><span class="t"><small>${XCAT[c][0]}</small><b>${th}</b></span><i></i></button>`;
 function xsHTML(k,t){
-  if(t==='act'){ const L=XACT[k]||[];
-    return `<div class="xeb">Smart Actions</div><h2 class="xh">Set it once.<br><span>It just happens.</span></h2>
-     <div class="xa-list">`+L.map(([c,w,th],i)=>`<div class="xa" data-xa style="--d:${.12+i*.09}s"><div class="xa-ic">${XI(XCAT[c][1],26)}</div>
-      <div class="xa-col"><div class="xa-k">When</div><div class="xa-v">${w}</div></div><div class="xa-ar">${XARR}</div>
-      <div class="xa-col t"><div class="xa-k">${XCAT[c][0]}</div><div class="xa-v">${th}</div></div><div class="xa-tog"><i></i></div></div>`).join('')+`</div>
-     <div class="xa-foot">${XI('<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',20)}<span>Tap any action to switch it. Build your own in the <b>Vivint app › Smart Actions</b>.</span></div>`; }
-  if(t==='with'){ const L=[XWITH[k]||['hub',[]]].concat(XW2[k]||[]);
-    return `<div class="xeb">Works With</div><h2 class="xh">Better<br><span>together.</span></h2>
-     <div class="xw-pick">`+L.map(([p],i)=>`<button class="${i?'':'on'}" data-xw="${i}"><img src="${XIMG(p)}" alt=""><span>${XSHORT[p]||XNAME[p]}</span></button>`).join('')+`</div>
+  if(t==='with'){ const L=[XWITH[k]||['hub',[]]].concat(XW2[k]||[]), sa=XACT[k];   /* (its Smart Actions: a green button, not one more product) */
+    return `<div class="xeb">Works With</div><h2 class="xh">Better<br><span>together.</span></h2>`+
+     (sa?`<button class="xwa-b" data-xw="sa">${XI('<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z" fill="currentColor"/>',26)}<span>Smart Actions</span></button>`:'')+
+     `<div class="xw-pick">`+L.map(([p],i)=>`<button class="${i?'':'on'}" data-xw="${i}"><img src="${XIMG(p)}" alt=""><span>${XSHORT[p]||XNAME[p]}</span></button>`).join('')+`</div>
      <div class="xw-stage"><div class="xw-p a"><img src="${XIMG(k)}" alt=""><div class="nm"><small>This product</small>${XNAME[k]}</div></div>
       <div class="xw-link"><i></i></div><div class="xw-plus">${XI('<path d="M12 5v14M5 12h14"/>',26)}</div>`+
       L.map(([p],i)=>`<div class="xw-p b${i?'':' on'}" data-i="${i}" ${XGO(p)} style="cursor:pointer"><img src="${XIMG(p)}" alt=""><div class="nm"><small>Pairs with</small>${XNAME[p]}</div></div>`).join('')+`</div>`+
      L.map(([p,why],i)=>`<div class="xw-why${i?'':' on'}" data-i="${i}">`+why.map((w,j)=>`<div style="--d:${.55+j*.1}s;--j:${j}">${XCHK}<span>${w}</span></div>`).join('')+`</div>`).join('')+
      `<div class="xw-foot">${XI('<path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/>',20)}<span><b>One system. One app.</b> Every Vivint device works together.</span></div>`+
-     L.map(([p],i)=>`<button class="xw-go${i?'':' on'}" data-i="${i}" ${XGO(p)}>View ${XNAME[p]}${XI('<path d="M9 5l7 7-7 7"/>',20)}</button>`).join(''); }
+     L.map(([p],i)=>`<button class="xw-go${i?'':' on'}" data-i="${i}" ${XGO(p)}><span class="gl"><span>View ${XNAME[p]}</span>${L.map(([q])=>`<i aria-hidden="true" data-t="View ${XNAME[q]}"></i>`).join('')}</span>${XI('<path d="M9 5l7 7-7 7"/>',20)}</button>`).join('')+
+     (sa?`<div class="hla xwa">${sa.map(xaRow).join('')}</div><div class="xw-foot xwa-foot">${XI('<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',20)}<span>Tap any action to switch it. Build your own in the <b>Vivint app › Smart Actions</b>.</span></div>`:''); }
   if(t==='faq'){ const L=XFAQ[k]||[];
     return `<div class="xeb">FAQs</div><h2 class="xh">Questions,<br><span>answered.</span></h2>
      <div class="xf-src">${XI('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',18)}Based on vivint.com</div>
      <div class="xf-list">`+L.map(([q,a],i)=>`<div class="xf${i?'':' on'}" style="--d:${.1+i*.07}s"><div class="xf-q" data-xf><span>${q}</span><i>${XI('<path d="M12 6v12M6 12h12"/>',18)}</i></div><div class="xf-a"><p>${a}</p></div></div>`).join('')+`</div>`; }
   return ''; }
-const XS_TABS=['act','with','faq'];
+const XS_TABS=['with','faq'];
+/* Smart Actions are no section of their own (Ethan 2026-12-28, 12-29): a button of its own look in Works With, on every product */
 
 /* Outdoor Camera: Spotlight is implied, lead with the Smart Plug */
 if(XWITH.ocp&&XWITH.ocp[0]==='ocspot'&&XW2.ocp.length) XWITH.ocp=XW2.ocp.shift();
@@ -4793,7 +4867,7 @@ const xsSec=(k,t,cls)=>`<div class="${cls} xs" data-t="${t}" data-vis="0">${xsHT
 [['#ocScroll','ocp'],['#dbScroll','dbcp'],['#hbScroll','hub']].forEach(([q,k])=>{ const box=$(q), v=box&&box.querySelector(':scope>[data-t=videos]');
   if(v) v.insertAdjacentHTML('beforebegin',XS_TABS.map(t=>xsSec(k,t,'otab')).join('')); });
 /* generic product pages: add the three tabs before Videos (or at the end) */
-Object.values(PRB).forEach(set=>{ if(set.some(x=>x[0]==='act')) return; const i=set.findIndex(x=>x[0]==='play'); set.splice(i<0?set.length:i,0,...XS_TABS.map(t=>[t,'i_hero'])); });
+Object.entries(PRB).forEach(([k,set])=>{ if(set.some(x=>x[0]==='with')) return; const i=set.findIndex(x=>x[0]==='play'); set.splice(i<0?set.length:i,0,...XS_TABS.map(t=>[t,'i_hero'])); });
 /* tap a smart action to flip it; tap a question to open it */
 document.addEventListener('click',e=>{ const a=e.target.closest('[data-xa]'); if(a){ a.classList.add('tapped'); a.classList.toggle('off'); return; }
   const q=e.target.closest('[data-xf]'); if(q){ const f=q.parentElement, open=!f.classList.contains('on'); f.parentElement.querySelectorAll('.xf.on').forEach(x=>x.classList.remove('on')); f.classList.toggle('on',open); } });
@@ -4826,7 +4900,7 @@ navify=function(){ const r=$('#barRight'); if(!r) return;
   if(!items.length){ r.classList.remove('pnav'); return; }
   r.classList.add('pnav');
   items.forEach(b=>{ const d=b.dataset; let k=d.octab||d.prtab||d.dbtab||d.hbtab||(d.mon!==undefined?'mon'+d.mon:'')||(d.sign!==undefined?'sign'+d.sign:'');
-    if(!k) return; if(d.hbtab==='feat') k='specs'; b.innerHTML=SVGI(k==='videos'?'play':k,22)+`<span>${NLAB[k]||k}</span>`; }); };
+    if(!k) return; if(d.hbtab==='feat') k='specs'; b.innerHTML=NSVG(k==='videos'?'play':NOV(k))+`<span>${NLAB[k]||k}</span>`; }); };
 { const _ts=trackSet; trackSet=function(p,a){ _ts(p,a); const near=Math.round(Math.max(0,Math.min(3,p))); $$('#barRight [data-hcat]').forEach(b=>b.classList.toggle('on',b.dataset.hcat===HORD[near])); }; }
 
 /* page transitions: one motion for every page change. The incoming page is built, measured and laid out while it is still
@@ -5085,10 +5159,10 @@ const THI=k=>`assets/th/${k}.webp?v=93`;
     $$('#thfL button').forEach((b,i)=>b.classList.toggle('on',i===TH.f)); $$('#thfM>[data-k]').forEach(im=>im.classList.toggle('on',im.dataset.k===f[4])); { const v=$('#thSys'); if(v){ if(f[4]==='sys'){ if(TH._sv!==1){ TH._sv=1; try{v.currentTime=0;}catch(e){} v.play().catch(()=>{}); } } else { TH._sv=0; v.pause(); } } }
     $$('#thcP button').forEach((b,i)=>b.classList.toggle('on',i===TH.c)); $$('#thScroll .th-pan').forEach(x=>x.classList.toggle('on',+x.dataset.i===TH.c));
   };
-  const TABS=['hero','feat','specs','act','with','faq','videos'];
+  const TABS=['hero','feat','specs','with','faq','videos'];
   const thNav=()=>$$('#barRight [data-thtab]').forEach(b=>b.classList.toggle('on',b.dataset.thtab===TH.tab));
   const thSpy=spy($('#thScroll'),t=>{ TH.tab=t; thNav(); });
-  const _b=barFor; barFor=function(p){ _b(p); if(p==='therm'){ const r=$('#barRight'); r.innerHTML=TABS.map(k=>`<button class="bbtn${k===TH.tab?' on':''}" data-thtab="${k}">${SVGI(k==='videos'?'play':k,22)}<span>${NLAB[k]||k}</span></button>`).join(''); r.classList.add('pnav'); } };
+  const _b=barFor; barFor=function(p){ _b(p); if(p==='therm'){ const r=$('#barRight'); r.innerHTML=TABS.map(k=>`<button class="bbtn${k===TH.tab?' on':''}" data-thtab="${k}">${NSVG(k==='videos'?'play':NOV(k))}<span>${NLAB[k]||k}</span></button>`).join(''); r.classList.add('pnav'); } };
   const _g=go; go=function(p){ if(p==='therm'){ Object.assign(TH,{tab:'hero',f:0,c:0,a:0}); $('#thScroll').scrollTop=0; thR(); } _g(p); };
   const _s=show; show=function(p){ _s(p); if(p==='therm') thSpy(); };
   document.addEventListener('click',e=>{ const t=e.target.closest('[data-thtab],[data-thf],[data-thc],[data-tha]'); if(!t) return; const d=t.dataset;
@@ -5148,7 +5222,7 @@ $('#back').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-
     <div class="ae-phone"><div class="ae-btn ae-b1"></div><div class="ae-btn ae-b2"></div><div class="ae-btn ae-b3"></div>
       <div class="ae-screen" id="appEmu"></div></div></div>`;
   const _pb=prBuild; prBuild=function(){ _pb.apply(this,arguments); const s=$('#prScroll [data-t="emu"]'); if(s){ s.outerHTML=EMU(); window.AppEmu&&AppEmu.mount($('#appEmu')); } };
-  const _nv=navify; navify=function(){ _nv.apply(this,arguments); if(typeof cur!=='undefined'&&cur==='prod'&&PR.id==='app'){ const b=$('#barRight [data-prtab="phone"]'); if(b) b.innerHTML=SVGI('feat',22)+'<span>Highlights</span>'; } }; }
+  const _nv=navify; navify=function(){ _nv.apply(this,arguments); if(typeof cur!=='undefined'&&cur==='prod'&&PR.id==='app'){ const b=$('#barRight [data-prtab="phone"]'); if(b) b.innerHTML=NSVG('feat')+'<span>Highlights</span>'; } }; }
 /* ===== Products quick switcher ===== */
 { const G=[['Smart Hub & Mobile App',[['shp2','Smart Hub Pro 2','shp2_home'],['app','Vivint App']]],
    ['Cameras',[['ocp','Outdoor Camera Pro'],['ocspot','Outdoor Camera + Spotlight'],['dbcp','Doorbell Camera Pro'],['icp','Indoor Camera Pro']]],
@@ -5653,7 +5727,7 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
   /* the section pill, as on the product pages */
   let tab='sensors'; const NAV=[['sensors','Sensors'],...SEC], lit=()=>$$('#barRight [data-cptab]').forEach(b=>b.classList.toggle('on',b.dataset.cptab===tab));
   const _bf=barFor; barFor=function(q){ _bf.apply(this,arguments); if(q!=='compat') return; const r=$('#barRight'); r.classList.add('pnav');
-    r.innerHTML=NAV.map(([k,l])=>`<button class="bbtn" data-cptab="${k}">${LOGO[k]}<span>${l}</span></button>`).join(''); lit(); };
+    r.innerHTML=NAV.map(([k,l])=>`<button class="bbtn" data-cptab="${k}">${k==='sensors'?NSVG('pair'):k==='solar'?NSVG('solar'):LOGO[k].replace('class="ic"','class="ic nlogo"')}<span>${l}</span></button>`).join(''); lit(); };
   spy(S0,k=>{ tab=k; if(cur==='compat') lit(); });
   $('#barRight').addEventListener('click',e=>{ const b=e.target.closest('[data-cptab]'); if(b){ tab=b.dataset.cptab; lit(); jump(S0,tab); } });
   secSpring(S0,true);
@@ -5867,7 +5941,7 @@ IP.gal='<rect x="6.5" y="3.5" width="14" height="11" rx="2"/><path d="M3.5 7.5v1
   const PG={ocp:'#ocScroll',dbcp:'#dbScroll',hub:'#hbScroll',therm:'#thScroll',prod:'#prScroll'};
   const box=()=>{ const q=PG[cur]; const b=q&&$(q); return b&&b.querySelector(':scope>.gal')?b:null; };
   window.galBtn=()=>{ const b=box(); const r=$('#barRight'); r.querySelectorAll('[data-galgo]').forEach(x=>{ if(!b) x.remove(); }); if(!b||!r.firstElementChild||r.querySelector('[data-galgo]')) return;
-    const gb=`<button class="bbtn" data-galgo="1">${SVGI('gal',22)}<span>Gallery</span></button>`, fq=[...r.querySelectorAll('.bbtn')].find(x=>Object.entries(x.dataset).some(([k,v])=>/tab$/.test(k)&&v==='faq'));
+    const gb=`<button class="bbtn" data-galgo="1">${NSVG('gal')}<span>Gallery</span></button>`, fq=[...r.querySelectorAll('.bbtn')].find(x=>Object.entries(x.dataset).some(([k,v])=>/tab$/.test(k)&&v==='faq'));
     if(fq) fq.insertAdjacentHTML('beforebegin',gb); else r.insertAdjacentHTML('beforeend',gb); galSpy(); };
   const _bf=barFor; barFor=function(p){ _bf(p); galBtn(); };
   document.addEventListener('click',e=>{ if(!e.target.closest('[data-galgo]')) return; const b=box(); if(!b) return; const g=b.querySelector(':scope>.gal'); b.scrollTo({top:g.offsetTop,behavior:'smooth'}); },true);
@@ -6019,8 +6093,22 @@ function secSpring(box,own){ let goal=null, lim=null; let t=0, touching=false, l
   ['touchend','touchcancel'].forEach(ev=>box.addEventListener(ev,end,{passive:true}));
   box.addEventListener('wheel',e=>{ stopAnim(); if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)) return; const now=performance.now(); if(wY0==null||now-wT>600) wY0=box.scrollTop; wT=now; },{passive:true});
   box.addEventListener('touchstart',()=>{ wY0=null; },{passive:true});
+  /* turning the device (or the window changing height) keeps the section on screen: the sections change height but the scroll position stayed,
+     so Highlights opened upright stood 377 px too far down sideways, its title cut off (2026-12-28) */
+  let H0=0, at=null, hold=null, nt=0, still=false; const topOf=c=>c.offsetTop-(parseFloat(getComputedStyle(c).scrollMarginTop)||0);
+  const note=()=>{ still=true; if(hold||!box.clientHeight||box.clientHeight!==H0) return; const y=box.scrollTop; let x=null; [...box.children].forEach(c=>{ if(!c.hidden&&c.offsetHeight&&c.dataset.t&&topOf(c)<=y+4) x=c; });   /* (named sections only, as spy() does, not the helpers between them) */ at=x&&{x,f:Math.abs(y-topOf(x))<=4?0:(y-topOf(x))/x.offsetHeight}; };
+  const letGo=()=>{ if(hold){ hold.forEach(clearTimeout); hold=null; } };
+  const keep=()=>{ const {x,f}=at||{}; if(!x||x.parentNode!==box||x.hidden||!x.offsetHeight) return; stopAnim(); clearTimeout(t); const y=Math.max(0,Math.min(topOf(x)+f*x.offsetHeight,box.scrollHeight-box.clientHeight)); if(Math.abs(box.scrollTop-y)>1) box.scrollTo({top:y,behavior:'instant'}); };
+  box.addEventListener('scroll',()=>{ still=false; clearTimeout(nt); nt=setTimeout(note,160); },{passive:true});
+  ['touchstart','wheel'].forEach(k=>box.addEventListener(k,()=>{ still=false; letGo(); },{passive:true}));
+  /* a section above that grows late (its pictures arrive) pushed the open one down: a link to Firefighter's Works With stood 79 px off its spot */
+  if(window.ResizeObserver){ const ro=new ResizeObserver(()=>{ if(still&&at&&!at.f&&box.clientHeight===H0) keep(); }), all=()=>[...box.children].forEach(c=>ro.observe(c)); all(); new MutationObserver(all).observe(box,{childList:true}); }
+  if(window.ResizeObserver) new ResizeObserver(()=>{ const H=box.clientHeight; if(H===H0) return; const was=H0; H0=H; if(!was||!H){ letGo(); at=null; if(H){ clearTimeout(nt); nt=setTimeout(note,160); } return; }   /* (the page just opened or closed: its own scroll applies) */
+    if(box.__jx) at={x:box.__jx,f:0}; letGo(); keep(); hold=[120,350,800].map((ms,i)=>setTimeout(()=>{ keep(); if(i===2){ hold=null; note(); } },ms)); }).observe(box);   /* (again as the new layout's parts settle) */
 }
 $$('.lpage').forEach(secSpring);   /* (History's .hyS too, once it is built below) */
+/* a page never stays scrolled sideways: its photos reach past the right edge, so a script or the browser could shift it and leave the tiles under the section menu (Ethan 2026-12-28) */
+$$('.lpage').forEach(b=>b.addEventListener('scroll',()=>{ if(b.scrollLeft) b.scrollLeft=0; },{passive:true}));
 
 /* tap anywhere on a product section that has a list of tabs (features, app screens, modes, actions…) to go to the next tab; wraps to the first */
 { const TABS=['data-thf','data-tha','data-feat','data-ph','data-dbf','data-dbp','data-dbm','data-hbm','data-prsub'];
@@ -6089,7 +6177,7 @@ const LV={
  icfeat:[['hd','1080p HDR Camera'],['sd','High Speed Memory'],['expand','150 Degree Lens'],['touch','One Touch Call Out'],['speaker','HD Speaker &amp; Microphone'],['flame','Smoke &amp; CO Listener']],
  icph:[['hd','1080 HDR<br>Video'],['loop','Full 10 Day<br>Recording*'],['mic','2-Way Talk'],['sliders','Customize<br>Everything']],
  app:[['person','Familiar<br>Faces'],['film','Home<br>Highlights'],['sparkle','AI Video<br>Search'],['moon','Dark Mode'],['house','HomeView'],['search','Insights'],['palette','For You'],['energy','Energy<br>Insights'],['touch','Smart<br>Actions'],['shieldok','Arming'],['sliders','Customize<br>Home Page'],['clips','Video<br>Clips']],
- lock:[['touch','One Touch<br>Lock and Arm'],['lock','Unlock to<br>Disarm'],['remote','Remote<br>Control'],['calendar','Smart<br>Actions']],
+ lock:[['touch','One Touch<br>Lock and Arm'],['lock','Unlock to<br>Disarm'],['remote','Remote<br>Control'],['calendar','Create a<br>Shortcut']],
  gph:[['wifi','Garage<br>Control'],['remote','App<br>Control'],['sliders','Rules'],['bell','Notifications']],
  dbf:['hd','mic','sd','expand',['ring','red'],'chip'], dbt:['hd','loop','box',['ring','red'],'bulb','mic','expand','sliders','hub'],
  hbm:['shieldx','shieldok','speaker','bell','hd','sun','frame'], wi:['cmd','alert','installer','flame','battery','agent','upd']
@@ -6170,10 +6258,10 @@ const stripHot=(hot,attr)=>hot.replace(new RegExp('<div class="hot"[^>]*'+attr+'
   document.addEventListener('pointerup',e=>{ if(!d||!e.isPrimary) return; const o=d; d=null; if(!o.axis) return; const v=(e.clientX-o.x)/Math.max(Date.now()-o.t,1), n=o.b.querySelectorAll('.hxp').length-1; pane(o.b,Math.max(0,Math.min(n,Math.abs(v)>.3?o.b.__i+(v<0?1:-1):Math.round(o.p))),true); },{passive:true});
   document.addEventListener('pointercancel',drop);
   /* the section pill (the product pages' own): the timeline, then each product */
-  let tab='top'; const NAV=[['top','Timeline',IP.hist],...SEC.map(([k,,l,ic])=>[k,l,ic])], scr=$('#screen');
+  let tab='top'; const NAV=[['top','Timeline'],...SEC.map(([k,,l])=>[k,l])], scr=$('#screen');
   const lit=()=>$$('#barRight [data-hytab]').forEach(b=>b.classList.toggle('on',b.dataset.hytab===tab));
   const _bf=barFor; barFor=function(q){ _bf.apply(this,arguments); if(q!=='history'||!SEC.length) return; const r=$('#barRight'); r.classList.add('pnav');
-    r.innerHTML=NAV.map(([k,l,ic])=>`<button class="bbtn" data-hytab="${k}"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ic}</svg><span>${l}</span></button>`).join(''); lit(); };
+    r.innerHTML=NAV.map(([k,l])=>`<button class="bbtn" data-hytab="${k}">${NSVG('hy'+k)}<span>${l}</span></button>`).join(''); lit(); };
   secSpring(S0); spy(S0,k=>{ tab=k; if(cur==='history') lit(); });
   $('#barRight').addEventListener('click',e=>{ const b=e.target.closest('[data-hytab]'); if(b){ tab=b.dataset.hytab; lit(); jump(S0,tab); } });
   if(SEC.length) $('.hyGo',pg).addEventListener('click',()=>jump(S0,SEC[0][0]));
@@ -6898,7 +6986,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
 { NLAB.lock='Highlights'; if(IP.feat) IP.lock=IP.garage=IP.feat; IP.colors=LI.palette; NLAB.colors='Colors';
   const _ps2=prSecs; prSecs=function(){ const a=_ps2(); if(PR.id!=='lock'||a.includes('colors')) return a; const i=a.indexOf('lock'); a.splice(i<0?a.length:i+1,0,'colors'); return a; };
   const _bf=barFor; barFor=function(p){ _bf(p); if(p!=='prod'||PR.id!=='lock') return; const r=$('#barRight'); if(r.querySelector('[data-prtab=colors]')) return;
-    const ref=r.querySelector('[data-prtab=lock]'); const h=`<button class="bbtn${PR.tab==='colors'?' on':''}" data-prtab="colors">${SVGI('colors',22)}<span>Colors</span></button>`; if(ref) ref.insertAdjacentHTML('afterend',h); else r.insertAdjacentHTML('beforeend',h); };
+    const ref=r.querySelector('[data-prtab=lock]'); const h=`<button class="bbtn${PR.tab==='colors'?' on':''}" data-prtab="colors">${NSVG('colors')}<span>Colors</span></button>`; if(ref) ref.insertAdjacentHTML('afterend',h); else r.insertAdjacentHTML('beforeend',h); };
   if(cur==='prod'&&PR.id==='lock'){ try{ prBuild(); barFor('prod'); }catch(e){} } }
 
 
@@ -6988,12 +7076,14 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   let pvOn=false, pvUsed=false; window.__pvK=null;
   const pvSend=on=>{ pvOn=on; if(!on&&!pvUsed) return; pvUsed=true; const f=box.firstChild; if(f&&f.contentWindow) f.contentWindow.postMessage({fpTourCtl:'pv',on,k:window.__pvK},'*'); };
   addEventListener('message',e=>{ if(e.data&&e.data.fpTour==='ready'&&pvOn) pvSend(true); });
-  const mk=pv=>{ if(box.firstChild) return; if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=110&fb=76'+(pv?'&pv=1':'');   /* (pv: opened for PreView, its own loading screen) */   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); box.appendChild(f); fpHeavy(); };
+  const mk=pv=>{ if(box.firstChild) return; if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=111&fb=76'+(pv?'&pv=1':'');   /* (pv: opened for PreView, its own loading screen) */   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); tourRdy=false; box.appendChild(f); fpHeavy(); };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); if(b.dataset.hm==='pv') fpMotionAsk(); set(b.dataset.hm); } });
   /* PreView's AR follows the iPad's motion sensors; iOS asks for them only during a tap, so the taps that open PreView ask */
   window.fpMotionAsk=()=>{ try{ const D=window.DeviceOrientationEvent; if(D&&typeof D.requestPermission==='function'&&!fpMotionAsk.done){ fpMotionAsk.done=1; D.requestPermission().catch(()=>{ fpMotionAsk.done=0; }); } }catch(_){} };
   /* the 3D Home's "See it here" opens PreView on that product */
   addEventListener('message',e=>{ const d=e.data; if(!d||d.fpTour!=='pv'||!d.k) return; window.__pvK=d.k; set('pv'); });
+  /* a house that could not load offers Back to tiles; and one still loading is let go the moment you leave it (below), so leaving stops the load */
+  let tourRdy=false; addEventListener('message',e=>{ const d=e.data; if(!d) return; if(d.fpTour==='tiles') set('grid'); else if(d.fpTour==='ready'&&box.firstChild&&e.source===box.firstChild.contentWindow) tourRdy=true; });
   window.HOMEVIEW=set;
   /* the 3D Home never leaves the page scrolled out of place (a double tap on iOS could push it up, with no way back) */
   document.addEventListener('scroll',e=>{ if(!document.body.classList.contains('hd3')) return; const t=e.target===document?document.scrollingElement:e.target;
@@ -7035,7 +7125,8 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   const FREE=navigator.maxTouchPoints>1; let freeT=0;
   window.__tourDrop=()=>{ clearTimeout(freeT); const g=box.firstChild; if(g&&!(pg.classList.contains('on')&&pg.classList.contains('d3'))){ fpFree3d(g); try{ g.src='about:blank'; }catch(_){} g.remove(); } fpHeavy(); };
   const ctl=()=>{ const here=pg.classList.contains('on'), d3=pg.classList.contains('d3');
-    if(FREE){ clearTimeout(freeT); if(here&&d3) mk(document.body.classList.contains('hpv')); else if(box.firstChild) freeT=setTimeout(__tourDrop,4000); }   /* (another page, or Tiles) */
+    if(FREE){ clearTimeout(freeT); if(here&&d3) mk(document.body.classList.contains('hpv')); else if(box.firstChild) freeT=setTimeout(__tourDrop,tourRdy?4000:0); }
+    else if(here&&d3) mk(document.body.classList.contains('hpv')); else if(box.firstChild&&!tourRdy) __tourDrop();   /* (a computer keeps a finished house, but a load you walked away from stops there too) */   /* (another page, or Tiles) */
     fpHeavy();
     const f=box.firstChild; if(!f||!f.contentWindow) return; const on=d3&&here&&!document.hidden; f.contentWindow.postMessage({fpTourCtl:on?'resume':'pause'},'*'); };
   new MutationObserver(ctl).observe(pg,{attributes:true,attributeFilter:['class']}); document.addEventListener('visibilitychange',ctl);
@@ -7147,6 +7238,14 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   const _sh=setHcat; setHcat=function(){ const r=_sh.apply(this,arguments); sendCat(); return r; };
   addEventListener('message',e=>{ if(e.data&&e.data.fpTour==='ready') sendCat(); }); }
 
+/* Where a camera's sideways phone sits in Highlights, one rule for the Outdoor and Indoor Camera (Ethan 2026-12-28): the same small gap
+   right of the tiles, its bottom near the screen's foot (or level with a longer list); where the screen is too narrow for that the phone
+   is a touch smaller, never closer. Upright screens have their own layout: null */
+window.ocmSpot=(sec,L,ph)=>{ const R=document.documentElement.classList, phl=!!sec.closest('#stage.phl'); if(R.contains('pp')||R.contains('ipp')||ph.classList.contains('port')){ ph.style.width=ph.style.height=''; return null; }
+  const br=sec.parentElement.getBoundingClientRect(), sr=sec.getBoundingClientRect(), k=sr.width/sec.offsetWidth, lb=L.lastElementChild.getBoundingClientRect(), W=phl?570:920, H=phl?281:454,
+    left=(L.getBoundingClientRect().right-sr.left)/k+28, w=Math.min(W,Math.max(W*.8,(br.right-sr.left)/k-10-left)), h=H*w/W;
+  ph.style.width=w<W?w.toFixed(1)+'px':''; ph.style.height=w<W?h.toFixed(1)+'px':'';
+  return {left,w,h,top:Math.max(20,Math.max(lb.height?(lb.bottom-sr.top)/k:0,sec.offsetHeight-(phl?112:120))-h)}; };
 /* Indoor Camera Highlights: features + app clips in one list, the same layout as Outdoor Camera Highlights (list left, app video in a phone, camera photo behind it) */
 window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…), app clip (p/icph#) | null, caption]
    [['hd'],'1080p HDR Camera','See Clearly','Crisp 1080p HDR video keeps every room clear, day or night.','icm/front',0],
@@ -7175,9 +7274,9 @@ window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…),
     setTimeout(balance,20); };
   /* phone centered in the space right of the list, its bottom level with the last list item; photo starts behind the phone and runs off the right edge */
   const balance=()=>{ if(!S) return; const {sec,L,card,ph,cap}=S, box=sec.parentElement, br=box.getBoundingClientRect(), sr=sec.getBoundingClientRect(); if(!sr.width) return; const k=sr.width/sec.offsetWidth;
-    const port=ph.classList.contains('port'), w=port?556:920, hh=port?732:454, lr=(L.getBoundingClientRect().right-sr.left)/k, right0=(br.right-sr.left)/k, cx0=(br.left+br.width/2-sr.left)/k+70;
-    let pl=port?cx0-w/2+40:Math.min(Math.max(cx0-w/2,lr+28),right0-w-10); if(!port&&sec.closest('#stage.phl')) pl=Math.max(lr+20,right0-ph.offsetWidth-30);   /* iPhone on its side: its smaller phone sits right of the tiles */ ph.style.left=pl.toFixed(1)+'px';
-    const lb=L.lastElementChild&&L.lastElementChild.getBoundingClientRect(); /* list sits high, so the phone sits low and the camera render gets the space above it */ const ptop=port?150:(sec.closest('#stage.phl')&&lb)?Math.round((lb.bottom-sr.top)/k-ph.offsetHeight):Math.max(300,964-hh-60);   /* iPhone on its side: bottom level with the tiles, as on the Outdoor Camera */ ph.style.top=ptop+'px';
+    const port=ph.classList.contains('port'), sp=ocmSpot(sec,L,ph), w=sp?sp.w:port?556:920, hh=sp?sp.h:port?732:454, lr=(L.getBoundingClientRect().right-sr.left)/k, right0=(br.right-sr.left)/k, cx0=(br.left+br.width/2-sr.left)/k+70;
+    let pl=port?cx0-w/2+40:Math.min(Math.max(cx0-w/2,lr+28),right0-w-10); if(sp) pl=sp.left; ph.style.left=pl.toFixed(1)+'px';
+    const lb=L.lastElementChild&&L.lastElementChild.getBoundingClientRect(); /* list sits high, so the phone sits low and the camera render gets the space above it */ const ptop=port?150:sp?Math.round(sp.top):Math.max(300,964-hh-60); ph.style.top=ptop+'px';
     const sc=w/(port?504:1152), ins=port?[6,10,23,9]:[3,5,7,4], cp=`inset(${ins.map(v=>(v*sc).toFixed(1)+'px').join(' ')} round ${(85*sc).toFixed(1)}px)`; ph.querySelectorAll('video').forEach(v=>{ v.style.clipPath=cp; v.style.webkitClipPath=cp; });
     let cl=pl+w/2-120; if(sec.classList.contains('solo')) cl=lr+30; card.style.left=cl.toFixed(1)+'px'; card.style.width=Math.max(600,right0-cl).toFixed(1)+'px';
     /* product renders: centered over the phone with the base tucked behind its top edge (upright phone: beside it) */
@@ -7233,10 +7332,10 @@ window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…),
   document.addEventListener('click',e=>{ const b=e.target.closest('[data-ocm]'); if(!b) return; m=+b.dataset.ocm; render(); });
   /* phone centered on the screen; photos start just behind the phone and fade off the right edge of the screen */
   const balance=()=>{ const box=sec.parentElement, br=box.getBoundingClientRect(), sr=sec.getBoundingClientRect(); if(!sr.width) return; const k=sr.width/sec.offsetWidth;
-    const port=ph.classList.contains('port'), S=sec.closest('#stage.phl')?(port?.6:.62):1, cx0=(br.left+br.width/2-sr.left)/k+70, w=(port?556:920)*S, hh=(port?732:454)*S;   /* iPhone landscape: a smaller phone (lp/lp.css) */ const lrr=L.getBoundingClientRect(), lr=(lrr.right-sr.left)/k; const right0=(br.right-sr.left)/k;
-    let pl=cx0-w/2; if(!port) pl=Math.min(Math.max(pl,lr+28),right0-w-10); pl=port?pl+40:Math.max(lr+6,pl-30); /* phone sits a little further left on every tab */ ph.style.left=(port?pl:Math.max(pl,Math.min(pl+168.5,right0-w-40))).toFixed(1)+'px'; /* art-board bake: phone nudged right where the screen has room */ const cx=pl+w/2;
+    const port=ph.classList.contains('port'), S=sec.closest('#stage.phl')?(port?.6:.62):1, cx0=(br.left+br.width/2-sr.left)/k+70, sp=ocmSpot(sec,L,ph), w=sp?sp.w:(port?556:920)*S, hh=sp?sp.h:(port?732:454)*S;   /* iPhone landscape: a smaller phone (lp/lp.css) */ const lrr=L.getBoundingClientRect(), lr=(lrr.right-sr.left)/k; const right0=(br.right-sr.left)/k;
+    let pl=cx0-w/2; if(!port) pl=Math.min(Math.max(pl,lr+28),right0-w-10); pl=port?pl+40:Math.max(lr+6,pl-30); /* phone sits a little further left on every tab */ if(sp) pl=sp.left; ph.style.left=(port||sp?pl:Math.max(pl,Math.min(pl+168.5,right0-w-40))).toFixed(1)+'px'; const cx=pl+w/2;
     { const bv=$('#ocmBv'), bl=lr-120; bv.style.left=bl.toFixed(1)+'px'; bv.style.width=(right0-bl).toFixed(1)+'px'; }
-    /* bottom of the phone lines up with the bottom of the menu, or sits near the screen's foot when the tiles end higher (it stays where the long list had it) */ const lb=L.lastElementChild&&L.lastElementChild.getBoundingClientRect(); if(lb&&lb.height){ const bot=Math.max((lb.bottom-sr.top)/k,sec.offsetHeight-120); ph.style.top=Math.max(20,bot-hh).toFixed(1)+'px'; }
+    /* bottom of the phone lines up with the bottom of the menu, or sits near the screen's foot when the tiles end higher (it stays where the long list had it) */ const lb=L.lastElementChild&&L.lastElementChild.getBoundingClientRect(); if(lb&&lb.height){ const bot=Math.max((lb.bottom-sr.top)/k,sec.offsetHeight-120); ph.style.top=(sp?Math.round(sp.top):Math.max(20,bot-hh)).toFixed(1)+'px'; }
     /* clip the recording's square corners to its own rounded phone frame */ const sc=w/(port?504:1152), ins=port?[6,10,23,9]:[3,5,7,4]; const cp=`inset(${ins.map(v=>(v*sc).toFixed(1)+'px').join(' ')} round ${(85*sc).toFixed(1)}px)`; ph.querySelectorAll('video').forEach(v=>{ v.style.clipPath=cp; v.style.webkitClipPath=cp; });
     const right=(br.right-sr.left)/k; let cl=cx-120;
     if(sec.classList.contains('bleed')) cl=(br.left-sr.left)/k; else if(sec.classList.contains('solo')){ const lr=L.getBoundingClientRect(); cl=(lr.right-sr.left)/k+30; } if(sec.classList.contains('spotm')) cl=(br.left-sr.left)/k; card.style.left=cl.toFixed(1)+'px'; card.style.width=Math.max(600,right-cl).toFixed(1)+'px';
@@ -7980,12 +8079,12 @@ html.pp .cmx-pc b,#stage.phl .cmx-pc b{font-size:26px}html.pp .cmx-pc p,#stage.p
   .cmx-p,.cmx-p>video,.cmx-p>canvas,.cmx-pg,.cmx-pg button,.cmx-why,.cmx-win,.cmx-vids,.cmx-win button.cmx-li,.cmx-ai,button.cmx-fb,.cmx-pc,.cmx-l,.cmx-v video,.cmx-v canvas.cmx-m{transition:none!important}
   .cmx-win button.cmx-li:active,button.cmx-fb:active,.cmx-pg button:active{transform:none}.cmx-pc{transform:none}}
 </style>
-<link rel="stylesheet" href="pp/shell.css?v=33"><script src="pp/shell.js?v=14" defer></script>
+<link rel="stylesheet" href="pp/shell.css?v=34"><script src="pp/shell.js?v=15" defer></script>
 <link rel="stylesheet" href="pp/prodA.css?v=12"><script src="pp/prodA.js?v=6" defer></script>
 <link rel="stylesheet" href="pp/prodB.css?v=31"><script src="pp/prodB.js?v=10" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=8"><script src="pp/sales.js?v=3" defer></script>
 <link rel="stylesheet" href="pp/protect.css?v=7"><script src="pp/protect.js?v=3" defer></script>
-<link rel="stylesheet" href="pp/brand.css?v=6"><script src="pp/brand.js?v=2" defer></script>
+<link rel="stylesheet" href="pp/brand.css?v=7"><script src="pp/brand.js?v=2" defer></script>
 <!-- iPhone portrait top bar (after the pp files so it wins): the page eyebrow sits in the top-RIGHT corner, centred on the Vivint
      logo, right edge on the 28px content margin (x 572). Page headlines start below the bar, left edge on the logo wordmark (x 94).
      Stage px: the logo image (#barlogo content box) spans x 94-, y 29-60 (middle 44.5). -->
@@ -8024,11 +8123,11 @@ html.pp #p-monitoring .ppg[data-k=mon_hero]>.ppc.tx{left:var(--ppLx)!important}
 </style>
 <!-- iPad portrait layouts (html.ipp), one file per section group -->
 <link rel="stylesheet" href="ipp/shell.css?v=5"><script src="ipp/shell.js?v=6" defer></script>
-<link rel="stylesheet" href="ipp/brand.css?v=6"><script src="ipp/brand.js?v=2" defer></script>
-<link rel="stylesheet" href="ipp/prodA.css?v=6"><script src="ipp/prodA.js?v=4" defer></script>
+<link rel="stylesheet" href="ipp/brand.css?v=7"><script src="ipp/brand.js?v=2" defer></script>
+<link rel="stylesheet" href="ipp/prodA.css?v=7"><script src="ipp/prodA.js?v=4" defer></script>
 <link rel="stylesheet" href="ipp/prodB.css?v=11"><script src="ipp/prodB.js?v=4" defer></script>
 <link rel="stylesheet" href="ipp/protect.css?v=4"><script src="ipp/protect.js?v=2" defer></script>
-<link rel="stylesheet" href="ipp/sales.css?v=7"><script src="ipp/sales.js?v=2" defer></script>
+<link rel="stylesheet" href="ipp/sales.css?v=8"><script src="ipp/sales.js?v=2" defer></script>
 <style id="fpPress">
 /* every tappable thing answers: pressed states for the controls that had none. Transform / opacity only, one short ease-out. */
 :root{--fpP:.14s cubic-bezier(.22,1,.36,1)}
@@ -8119,7 +8218,7 @@ html:not(.pp):not(.ipp) #p-install .lh-txt.pv.d1,html:not(.pp):not(.ipp) #p-veri
 html:not(.pp):not(.ipp) #vrBg img{transform:scale(1.05);transform-origin:0 20%}
 </style>
 <!-- shared navigation (app selector in the menu): same in all three apps -->
-<script src="../nav/ver.js" defer></script><link rel="stylesheet" href="../nav/shpnav.css?v=6f4d819e"><script src="../nav/shpnav.js?v=6f4d819e" defer></script>
+<script src="../nav/ver.js" defer></script><link rel="stylesheet" href="../nav/shpnav.css?v=0de68084"><script src="../nav/shpnav.js?v=0de68084" defer></script>
 <style id="fpAlign">
 /* alignment pass: things close to centred are centred, edges that nearly line up are lined up. Landscape-only rules carry html:not(.pp):not(.ipp). */
 /* About: every stat label holds two lines, so the numbers above them share one top line */
@@ -8288,7 +8387,7 @@ html.ipp #stage :is(#ocScroll,#dbScroll)>.dbm .dbm-col:has(.dbm-list){left:128px
 html.ipp #stage #prScroll .icm .ocm-col:has(#icmList){bottom:calc(var(--ipBot) + 18px)!important;justify-content:space-between!important}
 html.ipp #stage #prScroll .icm #icmCap{top:calc(var(--ipTop) + 190px)!important}
 html.ipp #stage #prScroll .icm #icmCard{top:calc(var(--ipTop) + 290px)!important;height:calc(var(--H) - var(--ipTop) - var(--ipBot) - 814px)!important}
-html.ipp #stage #prScroll .icm #icmPhone{bottom:calc(var(--ipBot) + 514px)!important}
+html.ipp #stage #prScroll .icm #icmPhone{bottom:calc(var(--ipBot) + 510px)!important}
 html.ipp #stage #thScroll .thc .thc-col:has(#thfL){top:0!important;bottom:calc(var(--ipBot) + 18px)!important;justify-content:flex-start!important}
 html.ipp #stage #thScroll .thc .thc-col:has(#thfL) h2{padding:calc(var(--ipTop) + 22px) 0 0!important;font-size:40px!important}
 html.ipp #stage #thScroll .thc .thc-col:has(#thfL) .sub{height:calc(2 * 1.4em)!important;overflow:hidden}
@@ -8429,6 +8528,10 @@ html .lpage>#pEb{width:auto!important;height:auto!important;margin:0!important;p
 html .lpage>#pEb.on{opacity:1}
 /* pale photos (Smart Hub, Chime Extender, Thermostat, Installation): green washed out, so the page name is white on a soft shade (nightly design sweep 2026-12-28) */
 #p-hub #pEb,#p-prod:has(.lhero img[src*="chime3"]) #pEb,#p-therm .lhero .lh-txt .eb,#p-install .lh-txt .eb{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 14px rgba(0,0,0,.5)}
+/* Yard Sign (green on green grass): white too, at every size (nightly design sweep 2026-12-29) */
+#screen:has(#p-sign.on) #gTitle span{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 14px rgba(0,0,0,.5)}
+/* sideways iPhone shows the name in the header row (#gTitle): white there too (nightly design sweep 2026-12-29) */
+#stage.phl #screen:has(#p-prod.on .lhero img[src*="chime3"]) #gTitle span{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 14px rgba(0,0,0,.5)}
 html:not(.pp):not(.ipp) #stage:not(.phl) #hbScroll>[data-t=hero]::before{content:"";position:absolute;left:calc(-1*var(--gx,0px));width:var(--W,1376px);top:0;height:280px;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.44) 0,rgba(0,0,0,.3) 40%,rgba(0,0,0,0))}
 html:is(.pp,.ipp) #screen:has(#p-monitoring.on) #gTitle span{opacity:0}   /* (its photo is bright there, and the page has its own label by the headline) */
 </style>
@@ -8772,6 +8875,45 @@ addEventListener('resize',function(){ setTimeout(run,60); setTimeout(run,400); s
 setInterval(run,400);
 })();
 </script>
+<style id="hlaCss">
+/* Smart Actions in Works With (Ethan 2026-12-29: on every product). The actions (When -> what happens, with their switches) take the place of
+   the two cards and their reasons; xwaFit places them (--hx/--hy/--hw/--hh). */
+.hla{position:absolute;z-index:7;left:var(--hx,452px);top:var(--hy,92px);width:var(--hw,880px);height:var(--hh,700px);display:flex;flex-direction:column;justify-content:center;gap:var(--hg,10px);opacity:0;visibility:hidden;pointer-events:none;margin:0!important}
+.xwa-on>.hla{opacity:1;visibility:visible;pointer-events:auto}
+.hla-r{appearance:none;display:flex;align-items:center;gap:22px;width:100%;min-height:var(--hr,112px);margin:0;padding:14px 26px;border:0;border-radius:20px;background:rgba(255,255,255,.045);color:#fff;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .25s}
+.hla-r:active{background:rgba(255,255,255,.1)}
+.xwa-on .hla-r{animation:xwFade .28s ease backwards}
+@media (prefers-reduced-motion:reduce){.xwa-on .hla-r{animation:none}}
+.hla-r>svg{flex:none;width:30px;height:30px;color:var(--vg);transition:color .3s}
+.hla-r>span{flex:1 1 0;min-width:0}.hla-r>span.t{flex:1.25 1 0}
+.hla-r small{display:block;margin-bottom:5px;font-size:14px;line-height:1.2;color:rgba(255,255,255,.5)}
+.hla-r b{display:block;text-wrap:balance;font-size:20px;line-height:1.24;font-weight:500;transition:color .3s}
+.hla-r u{flex:none;display:grid;color:rgba(255,255,255,.35);text-decoration:none}
+.hla-r i{flex:none;position:relative;width:56px;height:34px;border-radius:17px;background:#d1d1d6;transition:background .3s}
+.hla-r i::after{content:"";position:absolute;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:#fff;transform:translateX(22px);transition:transform .4s cubic-bezier(.3,1.5,.5,1),background .3s;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.hla-r.off i{background:#3a3a3c}.hla-r.off i::after{transform:none;background:#8e8e93}
+.hla-r.off b,.hla-r.off>svg{color:rgba(255,255,255,.38)}
+@media (hover:hover) and (pointer:fine){.hla-r:hover{background:rgba(255,255,255,.1)}}
+/* the button: brand green and squarer, with no product picture, so it never reads as one more product */
+.xwa-b{position:absolute;z-index:3;right:72px;top:84px;height:58px;display:flex;align-items:center;gap:10px;padding:0 22px 0 18px;border:0;border-radius:16px;background:var(--vg);color:#04120e;font-size:19px;font-weight:700;white-space:nowrap;cursor:pointer;opacity:0;transform:translateY(12px);transition:opacity .45s ease .25s,transform .6s cubic-bezier(.22,.9,.2,1) .25s,background .25s}
+.xs[data-vis="1"] .xwa-b{opacity:1;transform:none}
+.xwa-b.on{background:rgb(223,255,26)}
+.xwa-b svg{flex:none}
+html.ipp #stage .xwa-b{right:var(--ipR,40px);top:calc(var(--ipTop,90px) + 116px)}
+html.ipp #stage :is(#ocScroll,#dbScroll) .xwa-b{right:36px;top:calc(var(--bT,96px) + 166px)}
+html.pp #stage .xwa-b{right:20px;top:186px;height:62px}
+#stage.phl .xwa-b{left:470px;right:auto;top:122px;height:54px}
+#stage:not(#hl0) .xwa-on>:is(.xw-stage,.xw-why,.xw-go,.xw-foot:not(.xwa-foot)),#stage:not(#hl0) .xs:not(.xwa-on)>.xwa-foot{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+#stage:not(#hl0) .xwa-on>.xw-stage *{visibility:hidden!important}
+.xwa{justify-content:flex-start}
+/* narrower screens: what happens goes under when */
+.hla.st .hla-r{display:grid;grid-template-columns:30px 1fr 56px;column-gap:20px;row-gap:4px;align-content:center;padding:10px 22px}
+.hla.st .hla-r>svg,.hla.st .hla-r>i{grid-row:1/3;align-self:center}.hla.st .hla-r>i{grid-column:3}
+.hla.st .hla-r>span{grid-column:2;grid-row:1}.hla.st .hla-r>span.t{grid-row:2}
+.hla.st .hla-r u,.hla.st .hla-r small{display:none}
+.hla.st .hla-r>span:not(.t) b{font-size:17px;font-weight:400;color:rgba(255,255,255,.62)}.hla.st .hla-r b{font-size:20px;line-height:1.2}
+.hla.st .hla-r.off b{color:rgba(255,255,255,.38)!important}
+</style>
 <style id="iphCss">
 /* One drawn iPhone (thin bezels, Dynamic Island) around every Highlights phone clip. The clips are cropped to the phone's screen
    (the recorded phone was cut out of each one), so the frame stays sharp at any size and the same frame serves every product,
@@ -8863,5 +9005,5 @@ addEventListener('keydown',function(k){ if(k.key==='Tab'){ tag(); return; }
 </script>
 <style>[data-kb]:focus-visible{outline:2px solid #fff!important;outline-offset:2px}:is(.ht,.vl2-c,.xv-card,.ab)[data-kb]:focus-visible{outline-offset:-3px}</style>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
-<link rel="stylesheet" href="lp/lp.css?v=20">
+<link rel="stylesheet" href="lp/lp.css?v=21">
 <link rel="stylesheet" href="rb/rb.css?v=5">

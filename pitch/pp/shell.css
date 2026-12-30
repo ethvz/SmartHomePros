@@ -70,16 +70,19 @@ html.pp #bar #prodBtn::after{content:"Products";font-size:12px;font-weight:500;l
    (the current one is scrolled into view); the last tab in view is cut in half to show there is more, and the row fades
    under the pill's ends where tabs hide (Ethan 2026-12-12: names on every tab, fade on the row not the pill). */
 html.pp #stage #bar:not(.home) #barRight.pnav.pph{position:absolute!important;top:auto!important;right:auto!important;left:16px!important;bottom:var(--ppB)!important;transform:none!important;
-  flex-direction:row!important;width:calc(100% - 32px)!important;height:76px!important;border-radius:38px!important;box-sizing:border-box;margin:0!important;padding:5px!important;gap:2px!important;justify-content:space-between;touch-action:none;animation:none!important}
-html.pp #bar:not(.home) #barRight.pnav.pph .bbtn{flex:1 1 0!important;width:auto!important;min-width:0;height:66px!important;border-radius:33px!important;gap:4px}
+  flex-direction:row!important;width:calc(100% - 32px)!important;height:78px!important;border-radius:39px!important;box-sizing:border-box;margin:0!important;padding:5px!important;gap:2px!important;justify-content:space-between;touch-action:none;animation:none!important}
+html.pp #bar:not(.home) #barRight.pnav.pph .bbtn{flex:1 1 0!important;width:auto!important;min-width:0;height:68px!important;border-radius:34px!important;gap:4px}
+/* two or three sections (App, Yard Sign): the pill wraps them, centred, instead of stretching each across the screen */
+html.pp #stage #bar:not(.home) #barRight.pnav.pph:not(.ico):not(:has(.bbtn:nth-of-type(4))){width:408px!important;right:16px!important;margin:0 auto!important}
+html.pp #stage #bar:not(.home) #barRight.pnav.pph:not(.ico):not(:has(.bbtn:nth-of-type(3))){width:276px!important}
 html.pp #bar:not(.home) #barRight.pnav.pph .rdiv{display:none}
-html.pp #stage #bar:not(.home) #barRight.pnav.pph.ico .bbtn .ic{width:28px!important;height:28px!important}
+html.pp #stage #bar:not(.home) #barRight.pnav.pph .bbtn .ic{width:28px!important;height:28px!important}
 html.pp #stage #bar:not(.home) #barRight.pnav.pph.ico{justify-content:flex-start;overflow-x:auto!important;overflow-y:hidden!important;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:none}
 /* the fade sits on the row inside the pill, not on the pill: the row is masked at each end where more tabs hide and the pill is drawn
    under it by #pnBack (pitch/index.html, script pnFade; Dec 13: the old sticky strips were too thin to read as a fade and drew a line mid-row) */
 html.pp #barRight.pnav.pph.ico::-webkit-scrollbar{display:none}
-html.pp #bar:not(.home) #barRight.pnav.pph.ico .bbtn{flex:0 0 auto!important;width:auto!important;min-width:var(--ppBM,64px);padding:0 var(--ppBP,11px)!important}   /* --ppBP: shell.js sizes the gaps so the tab at the right edge is cut in half */
-html.pp #stage #bar:not(.home) #barRight.pnav.pph.ico .bbtn span{display:block;font-size:15px!important;line-height:1;letter-spacing:0!important;white-space:nowrap}
+html.pp #bar:not(.home) #barRight.pnav.pph.ico .bbtn{flex:0 0 auto!important;width:auto!important;min-width:var(--ppBM,52px);padding:0 var(--ppBP,11px)!important}   /* --ppBP: shell.js sizes the gaps so the tab at the right edge is cut in half */
+html.pp #stage #bar:not(.home) #barRight.pnav.pph .bbtn span{display:block;font-size:15px!important;line-height:1;letter-spacing:0!important;white-space:nowrap}
 html.pp #bar:not(.home) #barRight.pnav.pph.idle{opacity:1}
 /* the vertical rail that stays (Yard Sign's 2 buttons, next to the centred About/Videos/Yard Sign pill): lower right, just above the footer */
 html.pp #stage #bar:not(.home) #barRight.pnav:not(.pph){top:auto!important;bottom:calc(var(--ppB) + 80px)!important;right:12px!important;left:auto!important;transform:none!important;animation:none!important;width:auto!important;padding:5px!important}
