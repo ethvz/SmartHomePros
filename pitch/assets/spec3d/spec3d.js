@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three';
 /* ?k product, d how many screen dots per page dot (the parent already counted its own zoom and the cap), ly / lp how far it may turn from the
    front (0 = all the way round). Where it stands and which way it faces comes from the page, every frame it moves: SP3I.put. */
-const SP3V = 7, Q = new URLSearchParams(location.search), num = (k, d) => { const v = parseFloat(Q.get(k)); return isFinite(v) ? v : d; }, RAD = Math.PI / 180;
+const SP3V = 8, Q = new URLSearchParams(location.search), num = (k, d) => { const v = parseFloat(Q.get(k)); return isFinite(v) ? v : d; }, RAD = Math.PI / 180;
 const K = Q.get('k'), STUDIO = K === 'ocp' || K === 'ocspot', LY = num('ly', 0) * RAD, LP = num('lp', 60) * RAD;
 const tell = (ph, o) => { try { parent.postMessage(Object.assign({ fpSp3: ph, k: K }, o), '*'); } catch (e) {} };
 let R = null, freed = false, raf = 0;

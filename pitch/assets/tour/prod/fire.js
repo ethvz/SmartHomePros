@@ -8,7 +8,7 @@ export default H => {
   const { THREE, G, add, ext } = H;
   const outer = G(), g = G(); g.scale.setScalar(.001); outer.add(g);
   const W = 43.4, Ht = 76.2, X = W / 2, Y = Ht / 2, C = 3.0, NW = 4.5, ND = .5;
-  const white = new THREE.MeshPhysicalMaterial({ color: 0xf6f6f7, roughness: .3, clearcoat: .45, clearcoatRoughness: .25 });
+  const white = new THREE.MeshPhysicalMaterial({ color: 0xe9e9eb, roughness: .16, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.7 });
 
   // outline polygon (CCW), with the top notch
   const CH = [[-X + C, -Y], [X - C, -Y], [X, -Y + C], [X, Y - C], [X - C, Y], [NW, Y], [NW, Y - ND], [-NW, Y - ND], [-NW, Y], [-X + C, Y], [-X, Y - C], [-X, -Y + C]];
@@ -71,7 +71,7 @@ export default H => {
         sp.push(x, y, hf(x - nx2 * 1e-3, y - ny2 * 1e-3), x, y, ZB - .3);
         if (k2) { const a = n - 2, b = n; si.push(a, a + 1, b, b, a + 1, b + 1); } n += 2; } }
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setIndex(si); sg.computeVertexNormals();
-    add(g, new THREE.Mesh(sg, new THREE.MeshPhysicalMaterial({ color: 0xf6f6f7, roughness: .3, clearcoat: .45, clearcoatRoughness: .25, side: THREE.DoubleSide }))); }
+    add(g, new THREE.Mesh(sg, new THREE.MeshPhysicalMaterial({ color: 0xe9e9eb, roughness: .16, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.7, side: THREE.DoubleSide }))); }
 
   // pinhole: shallow countersink (dia 2.6) into a dark brown 2.0 mm bore (photo), 27.8 mm below the top, square to the curve there
   { const V2 = (r, z) => new THREE.Vector2(r, z), h = add(g, G(), 0, PH, hf(0, PH)); h.rotation.x = -Math.atan((hf(0, PH - 1) - hf(0, PH + 1)) / 2);

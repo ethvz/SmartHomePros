@@ -13,15 +13,15 @@ JSON), then the pictures (WebP)."""
 import base64, io, json, os, pathlib, re, struct, sys
 from playwright.sync_api import sync_playwright
 from PIL import Image
-REPO = pathlib.Path(__file__).resolve().parents[2]; OUT = REPO / 'pitch/assets/spec3d'; FS = REPO / 'pitch/assets/fs'; sys.path.insert(0, str(REPO / 'tools/sweep')); os.chdir(REPO)
-import sweep
+REPO = pathlib.Path(__file__).resolve().parents[2]; OUT = REPO / 'pitch/assets/spec3d'; FS = REPO / 'pitch/assets/fs'; sys.path[:0] = [str(REPO / 'tools/sweep'), str(REPO / 'tools/spec3d')]; os.chdir(REPO)
+import sweep, made
 STEPS, SQ, SHARP, SMALL = 15, 1600, 1200, 480
 # (the Outdoor Camera has the same angles with and without the Spotlight: adding it only zooms)
 # product: (Hardware: turn, tilt), (Specs: turn, tilt), roll. Hardware's labels point at spots on the product: change its angle and check them
 POSE = {'ocp': ((-46, 6), (41, 7)), 'ocspot': ((-46, 6), (41, 7)), 'dbcp': ((-9, 0), (32, 4)), 'icp': ((0, 0), (-28, 16)), 'lock': ((-8, 3), (-32, 6)), 'therm': ((0, 0), (32, -12)),
         'plug': ((-40, 8), (28, 14)), 'keypad': ((0, 0), (-30, 6)), 'motion': ((0, 0), (-34, 8)), 'glass': ((0, 0), (-34, 6)), 'window': ((0, 0), (32, 6), 90), 'water': ((0, 88), (-30, 22)),
-        'smokeco': ((0, 0), (-34, 14)), 'fire': ((0, 0), (-32, 8)), 'pendant': ((0, 0), (-32, 6)), 'fob': ((0, 0), (-32, 6)), 'chime': ((0, 0), (70, 6))}
-PACKS = [['ocp', 'ocspot'], ['dbcp', 'chime', 'icp', 'lock'], ['therm', 'plug', 'keypad', 'motion', 'glass', 'window'], ['water', 'smokeco', 'fire', 'pendant', 'fob']]
+        'smokeco': ((0, 0), (-34, 14)), 'fire': ((0, 0), (-32, 8)), 'pendant': ((0, 0), (-32, 6)), 'fob': ((0, 0), (-32, 6)), 'chime': ((0, 0), (70, 6)), 'garage': ((0, 0), (-32, 8))}
+PACKS = [['ocp', 'ocspot'], ['dbcp', 'chime', 'icp', 'lock'], ['therm', 'plug', 'keypad', 'motion', 'glass', 'window'], ['water', 'smokeco', 'fire', 'pendant', 'fob', 'garage']]
 
 def webp(im, q): b = io.BytesIO(); im.save(b, 'WEBP', quality=q, alpha_quality=90, method=6); return b.getvalue()
 
@@ -49,6 +49,8 @@ def main():
             for k in ks: j, d, G[k], s = product(g, k); G[k]['n'] = n; stills += s; j['o'] = len(body); J[k] = j; body += d
             js = json.dumps(J, separators=(',', ':')).encode(); d = struct.pack('<I', len(js)) + js + body; (OUT / f'turn_{n}.jpg').write_bytes(d); tot += len(d)
         b.close()
-    srv.shutdown(); f = OUT / 'sp3.js'; s = f.read_text(); s, c = re.subn(r'(?m)^  const G = .*$', lambda m: '  const G = ' + json.dumps(G, separators=(',', ':')) + ';', s); assert c == 1; f.write_text(s)
+    srv.shutdown(); f = OUT / 'sp3.js'; s = f.read_text(); s, c = re.subn(r'(?m)^  const G = .*$', lambda m: '  const G = ' + json.dumps(G, separators=(',', ':')) + ';', s); assert c == 1; f.write_text(s); m = json.loads(made.F.read_text())
+    for k in G: m[k]['turn'] = made.sha(OUT / f"{'ocspot' if k == 'ocp' else k}.l.jpg")   # (what these pictures show: guard specs_copies_are_made_from_todays_models)
+    made.F.write_text(json.dumps(m, indent=1, sort_keys=True) + '\n')
     print(f'stills {stills / 1024:.0f} KB, {len(PACKS)} turn files {tot / 1024:.0f} KB')
 if __name__ == '__main__': main()

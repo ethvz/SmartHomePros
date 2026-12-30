@@ -1424,7 +1424,7 @@ def duo_strip_pills_share_the_clock_column(page):
     import cv2, numpy as np
     W, H = (461, 678) if page.viewport_size['width'] < 500 else (951, 669); top = 206 if W < 500 else 178
     for url in ('index.html?pick&art', 'pitch/index.html?art', 'pitch/index.html?art#go=ocp', 'pitch/index.html?art#go=monitoring', 'recruit/index.html?art', 'recruit/index.html?art#averages'):
-        duo_out(page, url); r = page.evaluate(DUOPILL)
+        duo_out(page, url); page.evaluate("() => window.SHPMenuWake && SHPMenuWake()"); page.wait_for_timeout(1000); r = page.evaluate(DUOPILL)   # (left alone it fades and shrinks: duo_side_menu_steps_back_into_its_corner)
         home = url == 'recruit/index.html?art'   # (its home page has its own menu, no pill)
         if home: r = dict(h=400, w=64, c=W - 48, t=top, b=H, min=44)
         if not r: return url + ': no pill'
@@ -1455,7 +1455,7 @@ def duo_pitch_categories_swipe_up_and_down(page):
     """2026-12-30 (Ethan): on the Duo's strip Fast Pitch's home menu is upright, so a swipe up or down changes the category (not sideways), the lit
     button follows, a tap picks one, and no button moves."""
     duo_out(page, 'pitch/index.html?art')
-    C = "() => [hcat, (document.querySelector('#duoStrip .on') || {}).textContent]"; B = "() => [...document.querySelectorAll('#duoStrip button')].map(b => { const r = b.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })"
+    C = "() => [hcat, (document.querySelector('#duoStrip .on') || {}).textContent]"; B = "() => { SHPMenuWake(); return new Promise(ok => setTimeout(ok, 500)).then(() => [...document.querySelectorAll('#duoStrip button')].map(b => { const r = b.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })); }"
     def drag(x0, y0, x1, y1):
         page.mouse.move(x0, y0); page.mouse.down()
         for i in range(1, 9): page.mouse.move(x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * i / 8); page.wait_for_timeout(16)
@@ -1470,6 +1470,74 @@ def duo_pitch_categories_swipe_up_and_down(page):
     page.locator('#duoStrip button').nth(1).click(); page.wait_for_timeout(1000)
     if page.evaluate(C) != b: return 'a tap did not pick the category'
     if page.evaluate(B) != b0: return 'the buttons moved on a tap'
+    # a tap on the small, faded menu lands on the button under the finger (it grows back only after the tap)
+    for k in (0, 2, 3):
+        page.wait_for_timeout(2900); r = page.evaluate("k => { const r = document.querySelectorAll('#duoStrip button')[k].getBoundingClientRect(); return [r.left + r.width / 2, r.top + 5, document.documentElement.classList.contains('shp-midle')]; }", k)
+        if not r[2]: return 'the menu did not step back'
+        page.mouse.move(r[0], r[1]); page.mouse.down(); page.wait_for_timeout(180); page.mouse.up(); page.wait_for_timeout(900)
+        if page.evaluate("() => [...document.querySelectorAll('#duoStrip button')].findIndex(b => b.classList.contains('on'))") != k: return f'a tap on button {k} of the small menu picked another'
+
+
+@guard('duo-out duo')
+def duo_side_menu_steps_back_into_its_corner(page):
+    """2026-12-30 (Ethan): left alone for 2 s the Duo's side menu fades and gets smaller, the round Bird's-eye button with it as one group, into the bottom
+    right corner (not its middle); a scroll brings it back. Its names are a light gray. Fast Pitch's home menu also holds About, Videos and Yard Sign."""
+    S = """() => [...document.querySelectorAll('.hfoot, #duoStrip, #duoTool.on, #pfoot.on')].filter(x => getComputedStyle(x).display !== 'none' && x.offsetHeight).map(e => { const r = e.getBoundingClientRect(); return { r: r.right, b: r.bottom, t: r.top, w: r.width / e.offsetWidth, o: +getComputedStyle(e).opacity }; })"""
+    for url in ('index.html?pick&art', 'pitch/index.html?art', 'pitch/index.html?art#go=ocp', 'recruit/index.html?art#averages'):
+        duo_out(page, url); page.evaluate("() => SHPMenuWake()"); page.wait_for_timeout(700); a = page.evaluate(S); page.wait_for_timeout(2600); b = page.evaluate(S)
+        if not a or len(a) != len(b): return f'{url}: menu {a} then {b}'
+        if any(q['o'] < .95 or abs(q['w'] - 1) > .02 for q in a): return f'{url}: not whole when in use: {a}'
+        if any(q['o'] > .7 or q['w'] > .9 for q in b): return f'{url}: does not step back after 2 s: {b}'
+        if abs(max(q['b'] for q in a) - max(q['b'] for q in b)) > 1.5 or any(abs(p['r'] - q['r']) > 1.5 for p, q in zip(a, b)): return f'{url}: not into the bottom right corner: {a} then {b}'
+        if len(b) == 2:
+            b.sort(key=lambda q: q['t'])
+            if not 4 < b[1]['t'] - b[0]['b'] < 13: return f'{url}: the menu and the round button drift apart: {b}'
+        page.mouse.move(200, 400); page.mouse.wheel(0, 60); page.wait_for_timeout(900) if 'averages' in url or '#go' in url else page.evaluate("() => SHPMenuWake()") or page.wait_for_timeout(700)
+        if any(q['o'] < .95 for q in page.evaluate(S)): return url + ': a scroll does not bring it back'
+        if url == 'pitch/index.html?art':
+            t = page.evaluate("() => [...document.querySelectorAll('#duoStrip button')].map(b => b.getAttribute('aria-label') || b.textContent.trim())")
+            if not all(any(k in x for x in t) for k in ('About', 'Videos', 'Yard Sign')): return f'home menu: {t}'
+            if page.evaluate("() => { const e = document.querySelector('#homeX'); return !!e && e.checkVisibility(); }"): return 'About / Videos / Yard Sign show twice'
+
+
+@guard('duo')
+def duo_pages_use_the_left_side(page):
+    """2026-12-30 (Ethan): "a lot of empty space on the left side ... now since we moved the menu". On the open Duo held sideways a page's words start near the
+    left edge, not where the old menu stood."""
+    for go in ('ocp', 'lock', 'compat', 'history'):
+        duo_out(page, 'pitch/index.html?art#go=' + go)
+        if go == 'history': page.evaluate("() => { const b = document.querySelector('.page.on .lpage, .page.on .hyS') || document.querySelector('.hyP').parentElement; b.style.scrollBehavior = 'auto'; document.querySelector('.hyP').scrollIntoView(); }"); page.wait_for_timeout(1200)
+        x = page.evaluate(r"""() => { let m = 1e9; const w = document.createTreeWalker(document.querySelector('.page.on'), 4); let n; while (n = w.nextNode()) { if (!n.data.trim()) continue; const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect();
+          if (r.width < 12 || r.left < 0 || r.top < 60 || r.bottom > innerHeight - 40 || !n.parentElement.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue; m = Math.min(m, r.left); } return Math.round(m); }""")
+        if not 20 <= x <= 72: return f'{go}: the words start {x} from the left edge'
+
+
+@guard('ipad iphone')
+def light_look_has_no_drop_shadows_and_keeps_photos(page):
+    """2026-12-30 (Ethan): "way too many drop shadows behind buttons and menus" and "a lot of the background images were removed in light mode"."""
+    page.add_init_script("try{localStorage.setItem('shpc_theme','light')}catch(e){}")
+    for url in ('index.html?pick&art', 'pitch/index.html?art', 'pitch/index.html?art#go=pricing', 'recruit/index.html?art#averages'):
+        page.goto('about:blank'); page.goto(sweep.BASE + url, timeout=60000); page.wait_for_timeout(5000)
+        m = page.evaluate(r"""() => { for (const e of document.querySelectorAll('button, .card, .wg, .hfoot, #pfoot, #barRight, .shpn-rail, .tile')) { const r = e.getBoundingClientRect(); if (!r.width || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+          for (const s of getComputedStyle(e).boxShadow.split(/,(?![^(]*\))/)) { const c = /rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?/.exec(s); if (!c || /inset/.test(s) || +c[1] + +c[2] + +c[3] > 150) continue; const a = c[4] === undefined ? 1 : +c[4], q = s.slice(s.indexOf(')') + 1).match(/[-\d.]+(?=px)/g).map(Number); if (a > .12 && q[2] > 2) return (e.id || e.className || e.tagName) + ': ' + s; } } return null; }""")
+        if m: return f'{url}: a drop shadow in Light: {m}'
+    o = page.evaluate(r"""() => { const e = [...document.querySelectorAll('.ltp')]; return e.length ? Math.max(...e.map(x => +getComputedStyle(x).opacity)) : -1; }""")
+    if o < .4: return f'Fast Recruit: the photo behind Averages does not show in Light ({o})'
+
+
+@guard('ipad')
+def light_words_are_dark_from_the_first_frame(page):
+    """2026-12-30 (Ethan): "a blink where the text starts as white and then shifts to black". No frame of a light Fast Recruit section shows white words."""
+    page.add_init_script("try{localStorage.setItem('shpc_theme','light')}catch(e){}")
+    page.add_init_script(r"""(() => { window.__W = 0; window.__N = 0; const f = () => { requestAnimationFrame(f); if (!document.body) return; const s = ['rookie-scenarios', 'preseason-projections', 'averages'].map(k => document.querySelector('#sec-' + k)).find(x => { const r = x && x.getBoundingClientRect(); return r && r.top < innerHeight - 200 && r.bottom > 200; }); if (!s) return; __N++; let n = 0;
+      for (const e of s.querySelectorAll('*')) { if (![...e.childNodes].some(t => t.nodeType === 3 && t.data.trim()) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue; let o = 1; for (let p = e; p && o > .15; p = p.parentElement) o *= +getComputedStyle(p).opacity;
+        const c = getComputedStyle(e).color.match(/[\d.]+/g).map(Number); if (o > .15 && (c[3] ?? 1) > .3 && c[0] + c[1] + c[2] > 690) n++; } __W = Math.max(__W, n); }; f(); })()""")
+    page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#hourly-comparison', timeout=60000); page.wait_for_timeout(5000)
+    for q in range(4):
+        page.evaluate("() => { const s = [...document.querySelectorAll('section[id^=sec-]')].find(s => s.offsetHeight && s.getBoundingClientRect().top > 40); if (s) s.scrollIntoView({ behavior: 'smooth' }); }"); page.wait_for_timeout(2600)
+    w, n = page.evaluate("() => [__W, __N]")
+    if n < 5: return f'the section never came on screen ({n} frames)'
+    if w: return f'{w} white words in a light section while it comes in'
 
 
 @guard('duo-out duo')
@@ -1588,7 +1656,7 @@ def specs_stay_dark_in_light_mode(page):
     page.add_init_script("try{localStorage.setItem('shpc_theme','light')}catch(e){}")
     for go in ('ocp', 'lock', 'hub'):
         page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(5000)
-        K = "() => { const h = document.documentElement.classList; return [h.contains('lt'), h.contains('shpn-day')]; }"
+        K = "() => { const h = document.documentElement.classList; return [h.contains('lt') && !h.contains('ltdk'), h.contains('shpn-day')]; }"
         page.wait_for_selector('.page.on [data-t=specs], #hbScroll > [data-t=feat]', state='attached', timeout=20000); k0 = page.evaluate(K)   # (a page that opens on a full photo has only light menus there: ltph)
         if not k0[1] or (go == 'ocp' and not k0[0]): return f'{go}: not light to start with: {k0}'
         TO = """d => { const s = document.querySelector('.page.on [data-t=specs]:not(.fb)') || document.querySelector('#hbScroll > [data-t=feat]'); if (!s) return false; let p = s.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 40 && /auto|scroll|hidden/.test(getComputedStyle(p).overflowY))) p = p.parentElement;
@@ -1598,6 +1666,9 @@ def specs_stay_dark_in_light_mode(page):
             if r is not True: return f'{go}: no Specs section to scroll to ({r}, {back})'
             page.wait_for_timeout(1500)
             if page.evaluate(K) != [False, False]: return f'{go}: Specs is not dark in Light ({page.evaluate(K)})'
+            import cv2, numpy as np
+            v = cv2.imdecode(np.frombuffer(page.screenshot(), np.uint8), 0)
+            if np.median(v) > 70: return f'{go}: Specs looks light ({np.median(v):.0f} of 255)'
             page.evaluate(TO, back); page.wait_for_timeout(1500)
             at = page.evaluate("() => { const s = document.querySelector('.page.on [data-t=specs]:not(.fb)') || document.querySelector('#hbScroll > [data-t=feat]'), r = s.getBoundingClientRect(); return r.top < innerHeight * .4 && r.bottom > innerHeight * .6; }")
             if not at and (not page.evaluate(K)[1] or not page.evaluate("() => ['lt', 'ltph'].some(c => document.documentElement.classList.contains(c))")): return f'{go}: still dark after leaving Specs ({"up" if back < 0 else "down"})'
@@ -2606,6 +2677,29 @@ def preview_object_product_stays_in_front_of_the_booth(page):
     r = fr.evaluate("() => [1, 4, 8].map(m => window.__tour.pv.probe(m))")
     bad = [f'{m}x' for m, d in zip((1, 4, 8), r) if d < 6]
     return f'PreView Object: the product hides behind the booth when pushed back ({", ".join(bad)}; pixel change {r})' if bad else None
+
+
+@guard('ipad')
+def specs_copies_are_made_from_todays_models(page):
+    """2026-12-30: Ethan's notes on the products were all from the Specs pages, which showed older copies than the 3D Home. Every product in
+    Specs is a copy of its 3D Home model (bake.py), with ready-made pictures of that copy (turn.py): fails when either was not made again."""
+    sys.path.insert(0, str(sweep.ROOT / 'tools/spec3d')); import made
+    b = made.behind(sweep.ROOT); return f'{len(b)} behind, run tools/spec3d/bake.py and turn.py: ' + '; '.join(b[:6]) if b else None
+
+
+@guard('ipad iphone')
+def specs_show_the_light_bars_and_myq(page):
+    """2026-12-30: the Thermostat and the Keypad had no light in Specs (their see-through values were dropped when copied), and MyQ had no 3D."""
+    for k in ('therm', 'keypad', 'garage'):
+        page.goto('about:blank'); pitch(page, k + '/specs', 500)
+        try: page.wait_for_function("k => { const s = document.querySelector('.page.on [data-t=specs] .strip.fsx'); return window.SP3 && s && s.dataset.fs === k && s.closest('[data-t=specs]').dataset.vis === '1'; }", arg=k, timeout=60000)
+        except Exception: return f'{k}: its Specs did not open'
+        if k == 'garage':
+            if not page.evaluate("() => /t_garage_f/.test([...document.querySelectorAll('.page.on [data-t=specs] .fsp-im')].map(i => i.src).join())"): return 'MyQ has no 3D picture in Specs'
+            continue
+        try: page.wait_for_function("() => { const e = document.querySelector('.page.on [data-t=specs] .sp3l'); return e && +getComputedStyle(e).opacity > .6; }", timeout=15000)
+        except Exception: return f'{k}: no light on the wall under its bar'
+    return None
 
 
 @guard('ipad ipad-portrait iphone duo')

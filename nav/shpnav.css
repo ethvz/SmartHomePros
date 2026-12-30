@@ -790,7 +790,7 @@ html.shpn-day :is(.shpn-dw, #drawer, .dw.shpn-dwc) { --m-bg: #fff; }
 .shpn-dw.on .shpn-card, html.shpn-pitch body.menu #stage #drawer, html.shpn-recruit body .dw.shpn-dwc.on .dw-panel {
   clip-path: inset(0 -80px 0 0) !important; visibility: visible; transition: clip-path .36s var(--m-ease), visibility 0s !important; }
 html.shpn-recruit body .dw.shpn-dwc.drag .dw-panel { clip-path: inset(0 -80px 0 0) !important; visibility: visible; transform: translateX(var(--tx, 0px)) !important; transition: none !important; }
-html.shpn-day .shpn-dw .shpn-card, html.shpn-day.shpn-pitch body #stage #drawer, html.shpn-day.shpn-recruit body .dw.shpn-dwc .dw-panel { box-shadow: 18px 0 48px rgba(16, 24, 32, .16) !important; }
+html.shpn-day .shpn-dw .shpn-card, html.shpn-day.shpn-pitch body #stage #drawer, html.shpn-day.shpn-recruit body .dw.shpn-dwc .dw-panel { box-shadow: none !important; }
 /* the contents follow the edge in */
 .shpn-card > *, html.shpn-pitch body #drawer > *, html.shpn-recruit body .dw.shpn-dwc :is(.dw-in, .dw-head) {
   opacity: 0 !important; transform: translateX(-18px) !important; transition: opacity .12s ease, transform .2s ease-in !important; }
@@ -1293,7 +1293,7 @@ html.shpn-desk.lt body .gmenu { background: rgba(255, 255, 255, .8) !important; 
 
 /* the floor shadow under a product (Light look; SHPFloor in shpnav.js) */
 .shp-fl{position:absolute;display:none;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(18,24,34,.5) 0,rgba(18,24,34,.3) 38%,rgba(18,24,34,.1) 72%,rgba(18,24,34,0) 100%)}
-html.lt .ht>.shp-fl,.layer.lt .frpt>.shp-fl{display:block}
+html.lt .ht>.shp-fl,html.ltw .layer .frpt>.shp-fl{display:block}
 
 /* ===== the side bar in the Light look (Ethan 2026-12-29: "white in light mode and dark in dark mode", the bar too). html.shpn-day = Light is chosen (or
    Match system on a light device), set before the first frame by each page's theme script (shpTheme, fpTheme, frLight): the bar follows the setting, not
@@ -1317,7 +1317,7 @@ html.shpn-day .shpn-rdl .shpn-rdt { stroke: rgba(18, 18, 22, .13); } html.shpn-d
 html.shpn-day .shpn-rail .shpn-ra.shpn-rlift { background-color: #EDEDF1; box-shadow: 0 10px 24px rgba(16, 24, 32, .22); }
 html.shpn-day.shpe-editing .shpn-rail .shpn-rcm { color: var(--lb-g); background-color: var(--lb-on); }
 /* More's panel */
-html.shpn-day .shpn-rmp { background: #fff; color: var(--lb-i); box-shadow: 0 18px 48px rgba(16, 24, 32, .22); }
+html.shpn-day .shpn-rmp { background: #fff; color: var(--lb-i); box-shadow: 0 6px 20px rgba(16, 24, 32, .1); }
 html.shpn-day .shpn-rmp :is(.shpn-mlb, .shpn-mnone) { color: rgba(18, 18, 22, .62); } html.shpn-day .shpn-mi .shpn-ri { color: var(--lb-t); }
 html.shpn-day .shpn-mi:is(.pressed, :active) { background: var(--lb-p); } html.shpn-day .shpn-mi.shpn-mion { color: var(--lb-g); background: var(--lb-on); } html.shpn-day .shpn-mi.shpn-mion .shpn-ri { color: inherit; }
 html.shpn-day .shpn-rmp .shpn-medit { background: rgba(18, 18, 22, .07) !important; }
@@ -1359,6 +1359,17 @@ html.shp-strip.shp-duo-out { --st-t: 210px; }
 /* the Duo's pills are frosted glass (Ethan 2026-12-30), every one, dark and light: no outline, the picture shows through blurred. The backdrop is
    dimmed (dark) or lifted (light) as well as blurred, so the small names stay readable over a bright sky or a night photo. */
 html.shp-duo { --dg: rgba(52,52,56,.54); --dgf: blur(22px) saturate(1.7) brightness(.46); --dgs: 0 6px 20px rgba(0,0,0,.28); --dgi: #EDEDF0; --dgc: rgb(5,229,175); --dgcb: rgba(5,229,175,.2); }
-html.shp-duo.shpn-day { --dg: rgba(255,255,255,.64); --dgf: blur(22px) saturate(1.7) contrast(.6) brightness(1.35); --dgs: 0 8px 26px rgba(16,24,32,.16); --dgi: #35353B; --dgc: #005F43; --dgcb: rgba(0,150,108,.17); }
+html.shp-duo.shpn-day { --dg: rgba(255,255,255,.64); --dgf: blur(22px) saturate(1.7) contrast(.6) brightness(1.35); --dgs: 0 2px 12px rgba(16,24,32,.1); --dgi: #35353B; --dgc: #005F43; --dgcb: rgba(0,150,108,.17); }
 @media (prefers-reduced-transparency: reduce) { html.shp-duo { --dg: #1c1c1e; --dgf: none; } html.shp-duo.shpn-day { --dg: #fff; } }
+/* the names are a light grey, so the icons lead (Ethan 2026-12-30, only this menu on the Duo; the lit one keeps its green) */
+html.shp-duo { --dgn: rgba(235,235,240,.6); } html.shp-duo.shpn-day { --dgn: #6C6C75; }
+/* left alone for 2 s the side menu fades and shrinks as one group into its bottom right corner, Bird's-eye view with it; a scroll or a touch brings it back (Ethan 2026-12-30;
+   .shp-midle: shpnav.js). --st-o: the group's corner, seen from the pill that stands above the round button */
+html.shp-strip :is(#duoStrip, #duoBack, #duoTool, #pfoot, .hfoot) { transform-origin: 100% 100% !important; }
+html.shp-strip :is(#duoStrip, #duoBack).tool { transform-origin: 100% calc(100% + var(--st-w) + var(--st-g)) !important; }
+html.shp-strip :is(#duoStrip, #duoBack, #duoTool) { transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1) !important; }
+html.shp-strip:not(#_):not(#_b) :is(#pfoot, .hfoot) { transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1); transform: none; opacity: 1; }
+html.shp-strip.shp-midle:not(#_):not(#_b) :is(#duoStrip:not(.scrub), #duoBack, #duoTool, #pfoot, .hfoot) { opacity: .5; transform: scale(.82); }
+html.shp-strip:not(.shp-midle):not(#_) :is(#duoStrip, #duoBack, #duoTool, #pfoot, .hfoot) { transition-duration: .22s !important; }
+@media (hover: hover) and (pointer: fine) { html.shp-strip.shp-midle:not(#_):not(#_b):has(:is(#duoStrip, #duoTool, #pfoot, .hfoot):hover) :is(#duoStrip, #duoBack, #duoTool, #pfoot, .hfoot) { opacity: 1; transform: none; } }
 html.shp-strip.shp-noname { --st-i: 26px; --st-h: 46px; }   /* closed: icons only (shpnav.js); the names stay in the page for VoiceOver */

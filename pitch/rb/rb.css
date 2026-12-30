@@ -664,314 +664,334 @@ html.sz.pp #ocArlo .cmx-win{--rf:max(16px,11.3*var(--g))}
 html.sz #stage #ocArlo .cmx-fb{font-size:max(15px,11.2*var(--q))!important}
 html.sz #stage #ocArlo .cmx-fb b{font-size:max(13px,11*var(--q))!important}
 #stage.phl #ocArlo .dbback{font-size:max(17px,11.2*var(--q))!important}
-/* Light look (html.lt: set by the fpTheme script in index.html, only while home's tiles or the Outdoor Camera is showing). Page #F6F6F8, tiles grey so
+/* Light look (html.lt: set by the fpTheme script in index.html, only while home's tiles or the Outdoor Camera is showing). Page #F0F0F4, tiles grey so
    the white products stand out, text #121214 / #55555D, green words #00704F on light. Footage and photos keep their own dark surround.
    The side bar and the menus that come out of it stay black. */
-html:is(.lt,.ltph){--lp:#F6F6F8;--li:#121214;--lq:#55555D;--lg:#00704F;--lb:#E4E4E9;--lh:#D9D9DF;--lw:#FFFFFF;--lc:#005A40;--flr:#F6F6F8}   /* (--lc: green words on a green tint; --flr: the fade over the page's foot) */
-html.lt,html.lt body,html.lt #stage,html.lt .amb,html.lt #p-home,html.lt #screen{background:var(--lp)!important}
-html.lt #stage{color:var(--li)}
+html:is(.lt,.ltph){--lp:#F0F0F4;--li:#121214;--lq:#55555D;--lg:#00704F;--lb:#E4E4E9;--lh:#D9D9DF;--lw:#FFFFFF;--lc:#005A40;--flr:#F0F0F4}   /* (--lc: green words on a green tint; --flr: the fade over the page's foot) */
+html.lt:not(.ltph,.ltdk),html.lt:not(.ltph,.ltdk) body,html.lt:not(.ltph,.ltdk) #stage,html.lt:not(.ltph,.ltdk) .amb,html.lt #p-home:not(.ltkd,.ltkd *),html.lt:not(.ltph,.ltdk) #screen{background:var(--lp)!important}
+html.lt:not(.ltph,.ltdk) #stage{color:var(--li)}
 /* chrome: the three menus, All Products, Bird's-eye view, the arrow, the wordmark */
-html.lt #stage #bar #barlogo{filter:none!important}
-html.lt body>.shpn-rlg{filter:brightness(0)!important}
-html.lt #burger svg{filter:none!important}
-html:is(.lt,.ltph) #pnBack{background:#E9E9ED!important;box-shadow:none!important}
-html:is(.lt,.ltph):is(.pp,:has(#stage.phl)) #stage #bar:not(.home) #barRight.pnav{background:transparent!important}
-html.lt #stage #bar :is(#hmode,#tourBack.fm) button{color:var(--lq)!important;text-shadow:none!important}
-html.lt #stage #bar :is(#hmode,#tourBack.fm) button svg{filter:none!important}
-html.lt #stage #bar :is(#hmode,#tourBack.fm) button.on,html.lt #stage #bar :is(#hmode,#tourBack.fm) button.on span{color:var(--lg)!important}
-html.lt #stage #bar :is(#hmode,#tourBack.fm) button:not(.on) span{color:var(--lq)!important}
-html.lt #bar :is(#hmode,#tourBack.fm) button+button{background-image:linear-gradient(rgba(0,0,0,.16),rgba(0,0,0,.16))!important}
-html.lt #stage #bar :is(#hmode,#tourBack.fm) i{background:var(--lg)!important;box-shadow:none!important}
-html.lt #stage #bar.home #barRight.pnav .bbtn span{color:var(--li)!important}
-html.lt #stage #bar.home #barRight.pnav .bbtn.on span{color:var(--lg)!important}
-html.lt #stage #bar.home #barRight.pnav .bbtn.on::before,html.lt #stage #bar.home #barRight.pnav .ul{background:var(--lg)!important;box-shadow:none!important}
-html.lt #stage #bar.home :is(#hmode,#barRight.pnav){background:transparent}
-html:is(.lt,.ltph) #stage #bar:not(.home) #barRight.pnav,html:is(.lt,.ltph) #stage #bar #fpTools button,html:is(.lt,.ltph) #stage #bar :is(#prodBtn,#xBtn,#homeX){background:var(--lb)!important;color:var(--li)!important;box-shadow:none!important}
-html:is(.lt,.ltph) #stage #bar:not(.home) #barRight.pnav.idle{background:#E9E9ED!important;opacity:1!important}
-html:is(.lt,.ltph) #stage #bar:not(.home) #barRight.pnav .bbtn,html:is(.lt,.ltph) #stage #bar #homeX .bbtn{color:var(--lq)!important}
-html:is(.lt,.ltph) #stage #bar:not(.home) #barRight.pnav .bbtn .ic{opacity:1!important}
-html:is(.lt,.ltph) #stage #bar:not(.home) #barRight.pnav .bbtn.on{color:var(--lc)!important;background:rgba(5,229,175,.22)!important}
-html:is(.lt,.ltph) #stage #bar #homeX .bbtn.on{color:var(--lc)!important}
-html:is(.lt,.ltph) #stage #bar #fpTools.idle{opacity:1!important}
-html:is(.lt,.ltph) #stage #bar #fpTools button svg{color:var(--lq)}
-html:is(.lt,.ltph) #stage #bar :is(#prodBtn,#xBtn) svg{color:var(--lq);stroke:var(--lq)}
-html.lt #stage .nxa{color:var(--li)!important}
-html.lt #gTitle span,html.lt .och-txt{text-shadow:none!important}
-html.lt #gTitle span{color:var(--lg)!important}
-html:is(.lt,.ltph).shpn-hasrail:not(.shpn-railon) body>.shpn-rtg{color:var(--li)!important;background-image:none!important;background-color:var(--lb)!important}
-html.lt.shpn-hasrail:not(.shpn-railon) body>.shpn-rmn:not(.shpn-mb){color:var(--li)}
+html.lt:not(.ltph,.ltdk) #stage #bar #barlogo{filter:none!important}
+html.lt:not(.ltph,.ltdk) body>.shpn-rlg{filter:brightness(0)!important}
+html.lt:not(.ltph,.ltdk) #burger svg{filter:none!important}
+html:is(.lt,.ltph):not(.ltdk) #pnBack{background:#E9E9ED!important;box-shadow:none!important}
+html:is(.lt,.ltph):not(.ltdk):is(.pp,:has(#stage.phl)) #stage #bar:not(.home) #barRight.pnav{background:transparent!important}
+html.lt:not(.ltph,.ltdk) #stage #bar :is(#hmode,#tourBack.fm) button{color:var(--lq)!important;text-shadow:none!important}
+html.lt:not(.ltph,.ltdk) #stage #bar :is(#hmode,#tourBack.fm) button svg{filter:none!important}
+html.lt:not(.ltph,.ltdk) #stage #bar :is(#hmode,#tourBack.fm) button.on,html.lt:not(.ltph,.ltdk) #stage #bar :is(#hmode,#tourBack.fm) button.on span{color:var(--lg)!important}
+html.lt:not(.ltph,.ltdk) #stage #bar :is(#hmode,#tourBack.fm) button:not(.on) span{color:var(--lq)!important}
+html.lt:not(.ltph,.ltdk) #bar :is(#hmode,#tourBack.fm) button+button{background-image:linear-gradient(rgba(0,0,0,.16),rgba(0,0,0,.16))!important}
+html.lt:not(.ltph,.ltdk) #stage #bar :is(#hmode,#tourBack.fm) i{background:var(--lg)!important;box-shadow:none!important}
+html.lt:not(.ltph,.ltdk) #stage #bar.home #barRight.pnav .bbtn span{color:var(--li)!important}
+html.lt:not(.ltph,.ltdk) #stage #bar.home #barRight.pnav .bbtn.on span{color:var(--lg)!important}
+html.lt:not(.ltph,.ltdk) #stage #bar.home #barRight.pnav .bbtn.on::before,html.lt:not(.ltph,.ltdk) #stage #bar.home #barRight.pnav .ul{background:var(--lg)!important;box-shadow:none!important}
+html.lt:not(.ltph,.ltdk) #stage #bar.home :is(#hmode,#barRight.pnav){background:transparent}
+html:is(.lt,.ltph):not(.ltdk) #stage #bar:not(.home) #barRight.pnav,html:is(.lt,.ltph):not(.ltdk) #stage #bar #fpTools button,html:is(.lt,.ltph):not(.ltdk) #stage #bar :is(#prodBtn,#xBtn,#homeX){background:var(--lb)!important;color:var(--li)!important;box-shadow:none!important}
+html:is(.lt,.ltph):not(.ltdk) #stage #bar:not(.home) #barRight.pnav.idle{background:#E9E9ED!important;opacity:1!important}
+html:is(.lt,.ltph):not(.ltdk) #stage #bar:not(.home) #barRight.pnav .bbtn,html:is(.lt,.ltph):not(.ltdk) #stage #bar #homeX .bbtn{color:var(--lq)!important}
+html:is(.lt,.ltph):not(.ltdk) #stage #bar:not(.home) #barRight.pnav .bbtn .ic{opacity:1!important}
+html:is(.lt,.ltph):not(.ltdk) #stage #bar:not(.home) #barRight.pnav .bbtn.on{color:var(--lc)!important;background:rgba(5,229,175,.22)!important}
+html:is(.lt,.ltph):not(.ltdk) #stage #bar #homeX .bbtn.on{color:var(--lc)!important}
+html:is(.lt,.ltph):not(.ltdk) #stage #bar #fpTools.idle{opacity:1!important}
+html:is(.lt,.ltph):not(.ltdk) #stage #bar #fpTools button svg{color:var(--lq)}
+html:is(.lt,.ltph):not(.ltdk) #stage #bar :is(#prodBtn,#xBtn) svg{color:var(--lq);stroke:var(--lq)}
+html.lt #stage .nxa:not(.ltkd,.ltkd *){color:var(--li)!important}
+html.lt:not(.ltph,.ltdk) #gTitle span,html.lt .och-txt:not(.ltkd,.ltkd *){text-shadow:none!important}
+html.lt:not(.ltph,.ltdk) #gTitle span{color:var(--lg)!important}
+html:is(.lt,.ltph):not(.ltdk).shpn-hasrail:not(.shpn-railon) body>.shpn-rtg{color:var(--li)!important;background-image:none!important;background-color:var(--lb)!important}
+html.lt:not(.ltph,.ltdk).shpn-hasrail:not(.shpn-railon) body>.shpn-rmn:not(.shpn-mb){color:var(--li)}
 /* home tiles */
-html.lt :is(#allTiles,.hcat,#flipLayer) .ht{background:none!important;box-shadow:none!important}
-html.lt :is(#allTiles,.hcat,#flipLayer) .ht .cl,html.lt #allTiles .ht[data-k=shp2]::after,html.lt .ht[data-k]>.ppcl{color:#3A3A42!important}   /* (a step darker: the products' shadows reach under the names) */
+html.lt :is(#allTiles,.hcat,#flipLayer) .ht:not(.ltkd,.ltkd *){background:none!important;box-shadow:none!important}
+html.lt :is(#allTiles,.hcat,#flipLayer) .ht .cl:not(.ltkd,.ltkd *),html.lt #allTiles .ht[data-k=shp2]:not(.ltkd,.ltkd *)::after,html.lt .ht[data-k]>.ppcl:not(.ltkd,.ltkd *){color:#3A3A42!important}   /* (a step darker: the products' shadows reach under the names) */
 /* (Ethan 2026-12-29: tiles a little darker; no shadow behind a product, one on the floor under it: .shp-fl, nav/shpnav.js) */
-html.lt :is(#allTiles,.hcat,#flipLayer) .ht .lg{background:linear-gradient(180deg,#DCDDE3 0,#D6D7DE 62%,#E0E1E7 100%)!important;box-shadow:none!important}
-html.lt body :is(#allTiles,.hcat,#flipLayer) .ht[data-k]>img.cp,html.lt body #allTiles .ht[data-k]>img.tall{filter:none!important}
+html.lt :is(#allTiles,.hcat,#flipLayer) .ht .lg:not(.ltkd,.ltkd *){background:linear-gradient(180deg,#DCDDE3 0,#D6D7DE 62%,#E0E1E7 100%)!important;box-shadow:none!important}
+html.lt body :is(#allTiles,.hcat,#flipLayer) .ht[data-k]>img.cp:not(.ltkd,.ltkd *),html.lt body #allTiles .ht[data-k]>img.tall:not(.ltkd,.ltkd *){filter:none!important}
 /* (the Keypad and App artwork has its name drawn in white: cut off, and a live name in the same spot. The picture stays the dark look's own: every
    product keeps its place and size in both looks, Ethan 2026-12-29) */
-html.lt:not(.pp):not(.szr):not(.sz) #stage #allTiles .ht:is([data-k=keypad],[data-k=app])>img:not(.ppalt){clip-path:inset(10.6% 0 0 0)}
-html.lt:not(.pp):not(.szr):not(.sz) #stage #allTiles .ht:is([data-k=keypad],[data-k=app])>.ppcl{display:block!important;top:3.7%!important;bottom:auto!important}
-html.lt .ht .cl{text-shadow:none!important}
-html.lt #allTiles .ht .cl[data-pps]{color:transparent}
-html.lt #stage #bar.home #barRight.pnav .bbtn span{text-shadow:none!important}
+html.lt:not(.pp):not(.szr):not(.sz) #stage #allTiles .ht:is([data-k=keypad],[data-k=app])>img:not(.ppalt):not(.ltkd,.ltkd *){clip-path:inset(10.6% 0 0 0)}
+html.lt:not(.pp):not(.szr):not(.sz) #stage #allTiles .ht:is([data-k=keypad],[data-k=app])>.ppcl:not(.ltkd,.ltkd *){display:block!important;top:3.7%!important;bottom:auto!important}
+html.lt .ht .cl:not(.ltkd,.ltkd *){text-shadow:none!important}
+html.lt #allTiles .ht .cl[data-pps]:not(.ltkd,.ltkd *){color:transparent}
+html.lt:not(.ltph,.ltdk) #stage #bar.home #barRight.pnav .bbtn span{text-shadow:none!important}
 /* Outdoor Camera: the page itself */
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub),html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.lpage,.otab,.ochx,.psec,.dbm,.fsp-co,.xvid,.hx){background-color:transparent!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .otab{background-color:var(--lp)!important}
-html.lt #p-ocp .och-glow{background:radial-gradient(closest-side,rgba(5,229,175,.34),rgba(5,229,175,.12) 55%,rgba(5,229,175,0) 75%)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(h1,h2,h3,h4,b,strong){color:var(--li)!important;text-shadow:none!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(p,em,small,.och-sub,.sub,li){color:var(--lq)!important;text-shadow:none!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.eb,.pEb,#pEb,.dbm-cap b){color:var(--lg)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub):not(.ltkd,.ltkd *),html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.lpage,.otab,.ochx,.psec,.dbm,.fsp-co,.xvid,.hx):not(.ltkd,.ltkd *){background-color:transparent!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .otab:not(.ltkd,.ltkd *){background-color:var(--lp)!important}
+html.lt #p-ocp .och-glow:not(.ltkd,.ltkd *){background:radial-gradient(closest-side,rgba(5,229,175,.34),rgba(5,229,175,.12) 55%,rgba(5,229,175,0) 75%)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(h1,h2,h3,h4,b,strong):not(.ltkd,.ltkd *){color:var(--li)!important;text-shadow:none!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(p,em,small,.och-sub,.sub,li):not(.ltkd,.ltkd *){color:var(--lq)!important;text-shadow:none!important}
+html.lt:not(.ltph,.ltdk) :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.eb,.pEb,#pEb,.dbm-cap b):not(.ltkd,.ltkd *){color:var(--lg)!important}
 /* switches */
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .htog{background:var(--lb)!important;box-shadow:none!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .htog button{color:var(--lq)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .htog button.on{color:var(--lc)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .htog .ind{background:rgba(5,229,175,.22)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .htog:not(.ltkd,.ltkd *){background:var(--lb)!important;box-shadow:none!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .htog button:not(.ltkd,.ltkd *){color:var(--lq)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .htog button.on:not(.ltkd,.ltkd *){color:var(--lc)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .htog .ind:not(.ltkd,.ltkd *){background:rgba(5,229,175,.22)!important}
 /* gallery dots */
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hg-dots:not(.pics){background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .otab:not(.hg-away) .hg-dots i{background:rgba(18,18,20,.36)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .otab:not(.hg-away) .hg-dots i.on{background:var(--li)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hg-dots:not(.pics):not(.ltkd,.ltkd *){background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .otab:not(.hg-away) .hg-dots i:not(.ltkd,.ltkd *){background:rgba(18,18,20,.36)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .otab:not(.hg-away) .hg-dots i.on:not(.ltkd,.ltkd *){background:var(--li)!important}
 /* Highlights */
-html.lt #stage #p-ocp #ocmList button{background:var(--lb)!important;color:var(--lq)!important}
-html.lt #stage #p-ocp #ocmList button.on{background:#CDE9E0!important;color:var(--lc)!important}
-html.lt #stage #p-ocp #ocmList button.on svg{color:var(--lc)!important;stroke:var(--lg)}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .dbm-cap span{color:var(--lq)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .dbm-cap i{background:rgba(18,18,20,.18)!important}
-html.lt #ocHeroHot .ait{color:#fff!important}
+html.lt #stage #p-ocp #ocmList button:not(.ltkd,.ltkd *){background:var(--lb)!important;color:var(--lq)!important}
+html.lt #stage #p-ocp #ocmList button.on:not(.ltkd,.ltkd *){background:#CDE9E0!important;color:var(--lc)!important}
+html.lt #stage #p-ocp #ocmList button.on svg:not(.ltkd,.ltkd *){color:var(--lc)!important;stroke:var(--lg)}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .dbm-cap span:not(.ltkd,.ltkd *){color:var(--lq)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .dbm-cap i:not(.ltkd,.ltkd *){background:rgba(18,18,20,.18)!important}
+html.lt #ocHeroHot .ait:not(.ltkd,.ltkd *){color:#fff!important}
 /* the other sections: Specs, Compare, History, Actions, Works With, FAQs (the video keeps its dark card) */
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.ocpk,.xa-list,.xw-p,.xw-why>div,.xf,.dbcard,.hc,.cpill,.spill,.spot,.xw-pick>button){box-shadow:none!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .ocpk{background:transparent!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.dbcard,.xa-list,.xw-p,.xw-why>div,.xf,.xw-pick>button,.hc,.cpill){background:#FFFFFF!important;color:var(--li)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.xf.on,.hc.p3){background:var(--lb)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.hc,.xw-why>div,.xw-pick>button,.xa-foot,.xw-foot,.xf-src,.dbhfn,.xa-foot span,.xw-foot span){color:var(--lq)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.hc.p3,.hd,.rl,.nm,.vs){color:var(--li)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xeb{color:var(--lg)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xh>span{color:#74747C!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.dbbadge,.dbplus,.xa-ic,.xw-plus,.xf-q>i){background:var(--lb)!important;color:var(--lq)!important;box-shadow:none!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.dbplus,.xa-ic,.xw-plus,.xf-q>i) svg{color:var(--lq);stroke:var(--lq)}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xf.on .xf-q>i{background:#D3D3DA!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xw-pick>button.on{background:#CDE9E0!important;color:var(--lc)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xw-pick>button.on span{color:var(--lc)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xw-pick>button>img{background:var(--lb)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.fsp.spill,.fsp.spot){background:var(--lb)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.fsp.spill,.fsp.spot) button{color:var(--lq)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.fsp.spill,.fsp.spot) button.on{color:var(--lc)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.fsp.spill,.fsp.spot) .ind{background:rgba(5,229,175,.22)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xw-go{background:var(--li)!important;color:#fff!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xv-card :is(b,.mt b){color:#fff!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xv-card em{color:rgba(255,255,255,.72)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hd img{filter:none}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.htog,.fsp) :is(button,.ind){text-shadow:none!important;filter:none!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xw-p{background:#E9E9ED!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.ocpk,.xa-list,.xw-p,.xw-why>div,.xf,.dbcard,.hc,.cpill,.spill,.spot,.xw-pick>button):not(.ltkd,.ltkd *){box-shadow:none!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .ocpk:not(.ltkd,.ltkd *){background:transparent!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.dbcard,.xa-list,.xw-p,.xw-why>div,.xf,.xw-pick>button,.hc,.cpill):not(.ltkd,.ltkd *){background:#FFFFFF!important;color:var(--li)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.xf.on,.hc.p3):not(.ltkd,.ltkd *){background:var(--lb)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.hc,.xw-why>div,.xw-pick>button,.xa-foot,.xw-foot,.xf-src,.dbhfn,.xa-foot span,.xw-foot span):not(.ltkd,.ltkd *){color:var(--lq)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.hc.p3,.hd,.rl,.nm,.vs):not(.ltkd,.ltkd *){color:var(--li)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xeb:not(.ltkd,.ltkd *){color:var(--lg)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xh>span:not(.ltkd,.ltkd *){color:#74747C!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.dbbadge,.dbplus,.xa-ic,.xw-plus,.xf-q>i):not(.ltkd,.ltkd *){background:var(--lb)!important;color:var(--lq)!important;box-shadow:none!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.dbplus,.xa-ic,.xw-plus,.xf-q>i) svg:not(.ltkd,.ltkd *){color:var(--lq);stroke:var(--lq)}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xf.on .xf-q>i:not(.ltkd,.ltkd *){background:#D3D3DA!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xw-pick>button.on:not(.ltkd,.ltkd *){background:#CDE9E0!important;color:var(--lc)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xw-pick>button.on span:not(.ltkd,.ltkd *){color:var(--lc)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xw-pick>button>img:not(.ltkd,.ltkd *){background:var(--lb)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.fsp.spill,.fsp.spot):not(.ltkd,.ltkd *){background:var(--lb)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.fsp.spill,.fsp.spot) button:not(.ltkd,.ltkd *){color:var(--lq)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.fsp.spill,.fsp.spot) button.on:not(.ltkd,.ltkd *){color:var(--lc)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.fsp.spill,.fsp.spot) .ind:not(.ltkd,.ltkd *){background:rgba(5,229,175,.22)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xw-go:not(.ltkd,.ltkd *){background:var(--li)!important;color:#fff!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xv-card :is(b,.mt b):not(.ltkd,.ltkd *){color:#fff!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xv-card em:not(.ltkd,.ltkd *){color:rgba(255,255,255,.72)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hd img:not(.ltkd,.ltkd *){filter:none}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.htog,.fsp) :is(button,.ind):not(.ltkd,.ltkd *){text-shadow:none!important;filter:none!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xw-p:not(.ltkd,.ltkd *){background:#E9E9ED!important}
 /* only the chosen product's card is a box (they lie on top of each other), and the Smart Actions behind their green button */
-html.lt #stage :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xw-p.b:not(.on){background:transparent!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hla-r{background:#FFFFFF;color:var(--li)}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hla-r>svg{color:var(--lg)}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hla-r :is(small,u){color:var(--lq)}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hla-r i{background:var(--lg)}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hla-r.off i{background:#C9C9D0} html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hla-r.off i::after{background:#fff}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hla-r.off :is(b,small),html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hla-r.off>svg{color:#74747C}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hla-r:active{background:#ECECF0}
-@media (hover:hover) and (pointer:fine){html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hla-r:hover{background:#ECECF0}}
+html.lt #stage :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xw-p.b:not(.on):not(.ltkd,.ltkd *){background:transparent!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hla-r:not(.ltkd,.ltkd *){background:#FFFFFF;color:var(--li)}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hla-r>svg:not(.ltkd,.ltkd *){color:var(--lg)}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hla-r :is(small,u):not(.ltkd,.ltkd *){color:var(--lq)}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hla-r i:not(.ltkd,.ltkd *){background:var(--lg)}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hla-r.off i:not(.ltkd,.ltkd *){background:#C9C9D0} html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hla-r.off i:not(.ltkd,.ltkd *)::after{background:#fff}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hla-r.off :is(b,small):not(.ltkd,.ltkd *),html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hla-r.off>svg:not(.ltkd,.ltkd *){color:#74747C}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hla-r:active:not(.ltkd,.ltkd *){background:#ECECF0}
+@media (hover:hover) and (pointer:fine){html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .hla-r:hover:not(.ltkd,.ltkd *){background:#ECECF0}}
 html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xw-p img{filter:drop-shadow(0 12px 18px rgba(0,0,0,.22))!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xa-k{color:var(--lq)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xw-why svg{color:var(--lg);stroke:var(--lg)}
-html.lt .nxa i{border-color:var(--li)!important;filter:none!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .fnote{background:#FFFFFF!important;color:var(--lq)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .fst .r{border-bottom-color:rgba(0,112,79,.24)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.fst-h,.fst .r span,.fst .r i){color:var(--lq)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .fst .r b{color:var(--li)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xa-k:not(.ltkd,.ltkd *){color:var(--lq)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xw-why svg:not(.ltkd,.ltkd *){color:var(--lg);stroke:var(--lg)}
+html.lt .nxa i:not(.ltkd,.ltkd *){border-color:var(--li)!important;filter:none!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .fnote:not(.ltkd,.ltkd *){background:#FFFFFF!important;color:var(--lq)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .fst .r:not(.ltkd,.ltkd *){border-bottom-color:rgba(0,112,79,.24)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.fst-h,.fst .r span,.fst .r i):not(.ltkd,.ltkd *){color:var(--lq)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .fst .r b:not(.ltkd,.ltkd *){color:var(--li)!important}
 /* Compare, one brand: both clips keep their dark boxes and labels */
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .ocar{background:transparent!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .cmx-h i{background:rgba(18,18,20,.3)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .cmx-win button.cmx-li{background:#FFFFFF!important;color:var(--li)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .cmx-win button.cmx-li.on{background:#CDE9E0!important;color:var(--lc)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .cmx-win button.cmx-li .dbci{background:var(--lb)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .cmx-win button.cmx-li .dbci svg{stroke:var(--li)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .cmx-win button.cmx-li.on .dbci{background:rgb(5,229,175)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .cmx-why,html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .cmx-why :is(p,span,small){color:var(--lq)!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .cmx-fb{color:var(--lg)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .ocar:not(.ltkd,.ltkd *){background:transparent!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .cmx-h i:not(.ltkd,.ltkd *){background:rgba(18,18,20,.3)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .cmx-win button.cmx-li:not(.ltkd,.ltkd *){background:#FFFFFF!important;color:var(--li)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .cmx-win button.cmx-li.on:not(.ltkd,.ltkd *){background:#CDE9E0!important;color:var(--lc)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .cmx-win button.cmx-li .dbci:not(.ltkd,.ltkd *){background:var(--lb)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .cmx-win button.cmx-li .dbci svg:not(.ltkd,.ltkd *){stroke:var(--li)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .cmx-win button.cmx-li.on .dbci:not(.ltkd,.ltkd *){background:rgb(5,229,175)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .cmx-why:not(.ltkd,.ltkd *),html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .cmx-why :is(p,span,small):not(.ltkd,.ltkd *){color:var(--lq)!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .cmx-fb:not(.ltkd,.ltkd *){color:var(--lg)!important}
 /* Highlights: a picture made for black (Spotlight Tracking, Smart Deter, 5.3X Zoom, AI + RADAR, Online, Weather) stands with its phone on one dark
    card with round corners, clear of the words and tiles; sz.js (ltCard) measures it and cuts the pictures to it */
-html.lt #p-ocp .ocm-fade{display:none!important}
+html.lt #p-ocp .ocm-fade:not(.ltkd,.ltkd *){display:none!important}
 #ltCard{position:absolute;display:none;background:#000;border-radius:28px;pointer-events:none}
-html.lt #ltCard.on{display:block}
-html.lt #stage #p-ocp .ocm.ltc :is(#ocmCard,#ocmSvw,#ocmBv){-webkit-mask-image:none!important;mask-image:none!important;border-radius:0!important}
-html.lt #stage :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.dbm-h,.dbm-cap,.dbm-cap *){text-shadow:none!important}
-html.lt #stage :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.dbm-h,.dbm-cap.on)::before{background:radial-gradient(closest-side,rgba(246,246,248,.92),rgba(246,246,248,.7) 60%,rgba(246,246,248,0))!important}
+html.lt #ltCard.on:not(.ltkd,.ltkd *){display:block}
+html.lt #stage #p-ocp .ocm.ltc :is(#ocmCard,#ocmSvw,#ocmBv):not(.ltkd,.ltkd *){-webkit-mask-image:none!important;mask-image:none!important;border-radius:0!important}
+html.lt #stage :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.dbm-h,.dbm-cap,.dbm-cap *):not(.ltkd,.ltkd *){text-shadow:none!important}
+html.lt #stage :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.dbm-h,.dbm-cap.on):not(.ltkd,.ltkd *)::before{background:radial-gradient(closest-side,rgba(240,240,244,.92),rgba(240,240,244,.7) 60%,rgba(240,240,244,0))!important}
 /* upright (the footer pill, sz.css) and iPhones */
-html:is(.lt,.ltph) #stage.lnav #bar:not(.home) #barRight.pnav{background:#E9E9ED!important}
-html:is(.lt,.ltph):is(.pp) #stage.lnav #bar:not(.home) #barRight.pnav,html:is(.lt,.ltph) #stage.lnav.phl #bar:not(.home) #barRight.pnav{background:transparent!important}
-html:is(.lt,.ltph) #stage.lnav #bar:not(.home) #barRight.pnav.idle .bbtn{color:var(--lq)!important}
-html:is(.lt,.ltph) #stage.lnav #bar:not(.home) #barRight.pnav.idle .bbtn.on{color:var(--lc)!important;background:rgba(5,229,175,.22)!important}
-html:is(.lt,.ltph) #stage.lnav #bar:not(.home) #barRight.pnav .bbtn.near{color:var(--lg)!important}
-html:is(.lt,.ltph) #stage.lnav #bar #fpTools button{background:var(--lb)!important}
-html.lt #stage #burger svg,html.lt #stage #burger svg path{stroke:var(--li)!important}
-html.lt #stage.phl #bar::before{background:var(--lb);box-shadow:none}
-html.lt #stage.phl #p-ocp .ocm-cap.on{background:rgba(228,228,233,.94)}
-html.lt #stage.phl .ocm-cap.on::before{display:none}
-html.lt.sz #stage.phl #bar:not(.home)::after{background:linear-gradient(0deg,#F6F6F8 0,#F6F6F8 52px,rgba(246,246,248,.9) 76px,rgba(246,246,248,.6) 104px,rgba(246,246,248,.25) 132px,rgba(246,246,248,0) 172px)}
-html:is(.lt,.ltph):not(.pp) #stage.lnav:not(.phl) #bar:not(.home) #barRight.pnav.idle{background:#E9E9ED!important}
+html:is(.lt,.ltph):not(.ltdk) #stage.lnav #bar:not(.home) #barRight.pnav{background:#E9E9ED!important}
+html:is(.lt,.ltph):not(.ltdk):is(.pp) #stage.lnav #bar:not(.home) #barRight.pnav,html:is(.lt,.ltph):not(.ltdk) #stage.lnav.phl #bar:not(.home) #barRight.pnav{background:transparent!important}
+html:is(.lt,.ltph):not(.ltdk) #stage.lnav #bar:not(.home) #barRight.pnav.idle .bbtn{color:var(--lq)!important}
+html:is(.lt,.ltph):not(.ltdk) #stage.lnav #bar:not(.home) #barRight.pnav.idle .bbtn.on{color:var(--lc)!important;background:rgba(5,229,175,.22)!important}
+html:is(.lt,.ltph):not(.ltdk) #stage.lnav #bar:not(.home) #barRight.pnav .bbtn.near{color:var(--lg)!important}
+html:is(.lt,.ltph):not(.ltdk) #stage.lnav #bar #fpTools button{background:var(--lb)!important}
+html.lt:not(.ltph,.ltdk) #stage #burger svg,html.lt:not(.ltph,.ltdk) #stage #burger svg path{stroke:var(--li)!important}
+html.lt:not(.ltph,.ltdk) #stage.phl #bar::before{background:var(--lb);box-shadow:none}
+html.lt #stage.phl #p-ocp .ocm-cap.on:not(.ltkd,.ltkd *){background:rgba(228,228,233,.94)}
+html.lt #stage.phl .ocm-cap.on:not(.ltkd,.ltkd *)::before{display:none}
+html.lt:not(.ltph,.ltdk).sz #stage.phl #bar:not(.home)::after{background:linear-gradient(0deg,#F0F0F4 0,#F0F0F4 52px,rgba(240,240,244,.9) 76px,rgba(240,240,244,.6) 104px,rgba(240,240,244,.25) 132px,rgba(240,240,244,0) 172px)}
+html:is(.lt,.ltph):not(.ltdk):not(.pp) #stage.lnav:not(.phl) #bar:not(.home) #barRight.pnav.idle{background:#E9E9ED!important}
 /* the Products card */
-html.lt #psheet{color:var(--li)}
-html.lt #psheet .pan{background:var(--lp)!important;box-shadow:0 -10px 40px rgba(16,18,24,.2)!important}
-html.lt #psheet .hd b{color:var(--li)!important}
-html.lt #psheet .x{background:var(--lb)!important}
-html.lt #psheet .x svg{stroke:var(--li)!important}
-html.lt #psheet .pi{background:#E9E9ED!important;color:var(--li)!important}
-html.lt #psheet .pi *{color:var(--li)!important;text-shadow:none!important}
-html.lt #psheet .pi.cur{background:#CDE9E0!important}
-html.lt #psheet .grp>:not(.row){color:var(--lq)!important}
+html.lt #psheet:not(.ltkd,.ltkd *){color:var(--li)}
+html.lt #psheet .pan:not(.ltkd,.ltkd *){background:var(--lp)!important;box-shadow:0 -10px 40px rgba(16,18,24,.2)!important}
+html.lt #psheet .hd b:not(.ltkd,.ltkd *){color:var(--li)!important}
+html.lt #psheet .x:not(.ltkd,.ltkd *){background:var(--lb)!important}
+html.lt #psheet .x svg:not(.ltkd,.ltkd *){stroke:var(--li)!important}
+html.lt #psheet .pi:not(.ltkd,.ltkd *){background:#E9E9ED!important;color:var(--li)!important}
+html.lt #psheet .pi *:not(.ltkd,.ltkd *){color:var(--li)!important;text-shadow:none!important}
+html.lt #psheet .pi.cur:not(.ltkd,.ltkd *){background:#CDE9E0!important}
+html.lt #psheet .grp>:not(.row):not(.ltkd,.ltkd *){color:var(--lq)!important}
 /* pictures cut out for a black page (a white ring round the hub, dark edge lines on the Smart Plug and the garage control): clean copies */
-html.lt img:is([src*="tiles/shp2.webp"],[data-pk-o-src*="tiles/shp2.webp"]){content:url(../assets/tiles/shp2_lt.webp)}
-html.lt img:is([src*="cat/shp2_home.webp"],[data-pk-o-src*="cat/shp2_home.webp"]){content:url(../assets/cat/shp2_home_lt.webp)}
-html.lt img:is([src*="cat/plug.webp"],[data-pk-o-src*="cat/plug.webp"]){content:url(data:image/webp;base64,UklGRhgKAABXRUJQVlA4WAoAAAAQAAAAkwAAAwEAQUxQSAAFAAANoCjbdtu2AnABsIlF9rz3/9+XokgsIIg6Y8UE7Qh30hMRjCBJagKXMBXpCCfon/xYe0opocdcJDHGA7EkJD7+EcZEwdnRSAW3uZByjLHgQ4zxwY+UTVOzoySoRYWYiqngzjq72RDig0qyqJrmVJYc4sGIeaedTxJ4IVYti96Mjw8oQdWd27IAvzl/NG7A09lEgw8MotN6nsZ1eySBvnjGi7I99zJsel5MOEpYna5OMVjHhRAFODVdJ2XDKxX85jrNeMEZ1E0jwZtlsW/JZMYPqF3wkXJeN6dSkHUaVYgJFXyVM++o0/u5DsALZm5fNh+/QfNECfCibLq2Is76AyoY3HvUcAoypdPAS86C03pSPn7DhkLW7dDWEmJSBWNQ06RMCPFNUlF17a5Ov4q6V4t9H814c4JqRpMqSL1R07ismzksUFbU3dDW/K7Tu62d8Q/RrFGQBWcHVBAEJ1ZPX25HS59C3T/3FbEJnQ4hPlZvmFRByuqurWG7frish4BC9fR/D3qarY8Z9dRM1G3byDB/vsMhfD7FeXYxt7EEyKI89XK93OEAPlXb1Xwl5SYwqIbnSr2IqZ7pLtfrxeaDRwqinD6mSoLK4b9Wf4XZwnlg14tyu47XT0O43jFj6Bt/HW3c5d0As3nBjIFXHayjCXu86is9v2DWICpptIl78eg6MlmSuWdCEmN3CCu6yt555kyWwuidE1DWYjUkf9IKO71mVNSVU55kT0Qp7A5hopX3cP4MwPuwnzNZho9NjBM5kwyjkTN/dfKREIqOC94DMGxkq60oBcWllgQ7WdEKhkQtQYZEp60oAZnDwa9WVDR123eJZ1AJu/qAzNyWl8JqF9Fh4H1AyQrwC3GQhANPD5JwIigdxum235/899AQnDEWQsBGBgHeenTWDnMWHDbBSL++D5vDdxLQwYq7NRKEzBYGC/sOhosIvqMmt0jYdlMcDdvuvv++se3iomqUF8JuLn7/2HOi3awoYM+eM1txEgwDo9KJ7u1GMB4koxhUErm/dwm8DTj0H7vTgLv6R5yMSih1J8Aw6nb595PN8q/inhISCUFwCR0SWxM9Nly2wszYBKGs+WrQCdeVU3iE37a3FYVdygadp3JJrEPozXhA6M04sODReTMefWBAKTLOW88EPtZBZ4gQDJug0VZ+Ly1VNaKU6JywhkicTvyEWvv82/g64x+6WRwIQGeMFCJlDB87KgvfR3ZU0QqEjHHi+2qN+B8m+7f/3bI41aZENP7zgRL5bvpu5591+2oiITT9HhqJFxapzRlIvNiBxC/vHCGofGuGilJa7XEgEp1lDcF7gPSyBhxuw3BZw5+6dq9fgv+TM6KV6PxPTq28LgGZ+bfXylZN9sFgJitPe8FtXEVX8cyd18pVcre4xpG0naSZh5dV1Lv11q23tewrnjNEt46uauj+Zunx6k99BRmDX28z78V+VJy6XNlwzhiiuV5s19BkXD5OxfM525PRqcson3i6zC6f12Lo64LRTC+ayAHdjneYWfuU4+Oj39bbRPr7sSPw4Uba56GSLKcLYghGTbclDmd+LJvU7TI6OHVNWXCWzydANr2Mk4bhLOjBrNrU9fPkeXlq6lzEGNQya0uqvgH6hjp++3xTDgoO2TSHbvO8bk+vdefwwXGatXY+FwK8LE8Np29WPrPpZVEhk9kUZXUjgL6PBtrNZTPnfM+WJcb4QzTrJFZQOCDyBAAAsCkAnQEqlAAEAT4pEoZDIaEJZwQMAUJaW7ATkMAXqJ+g/o6AfWXRA0SqIBGgF1AfiB0v3s3kzBKa0ccHgNCpG//vf5qUoe0VBig4ZDmgnapoIv1qR+Ce7rl7jhmBKsM1GN7GPLUdNE81D19hkQKH/+wKCfiZIwyVgGafJVOdxIFYhFkgniGUcvrOCMbFdmk4oU4yuACIQ8ojSC3RKpufivZpNm1Lhh2Kchq+pmdRxLfg6p0F/3FcEOOPkpUE5Sw1n5Z0lYUGFSAKEXpRY7/fn12JyK0AyZlIXfjGuMAWaRJjoX22ZEPVAO3yKqiGlgZe01SkXeuHioDe6ufi6+atZLdICpUc9voO2sBXER8ZGEKjTc4PV8VoY9fWHTysEd9hNL0UJPBVCQUC1AS1AyaSvOXp2qMAREAWZUMj3zoaeF7g5fiawGWX41xBcJaHlj8kGoMIEiwAAP78kb//7Uz//tPh//9oKvuLVP/54+U7PsBShpTJxYXyktKOZ0sq2aYkaavWgOHW51C3cys/69P3fKEc80kDysUKLS/AQexNzo0KL/WnWu+fOPLPuFrsJYpWXZNH0uCZDn62f7JfTdn1BMkKVt9oXvVuvzjVAvlgMMCLfO5gZQpJEuoun4xwZP5aNjbSFwHPH2ITL0+Uz6SskDhawshuB+rNXZZgTtjusDUFQtqEFra9uPrpyW06H7aFW8IguYuPa+/Mr7JuI4RbQf5eib+ZxA4soxCoItygAGceKWdpf24MRC0QOpzJk7qDghiemnyLgHyKKszhq5TMaYeHO5lNoHdkjSoq0KegwbuJDsX8pr1FRg+d3GRi6FfkwQkiAlDYbZBjVY7bf7fLmB29/zpv/Plaknx5OXwYI6aFJ7PQaFF4l63LX/JYNj+cpu9V8nzhZhtrPXN9idMwlmBUO67fhnrxbhJUrynFiknh7s0bP8QfW//OJ/5i3jaKaEH/4gCvqUsy0VHvxudf6nCIBAdZL+WuFW5kamZMPJKg9SvdAu0krjZMjwbHKVuyV7zDBmqzqnFxf+IsoeZhIPd/t8f8K9HJCJBcfFSDk6Tlx1A++U/3JpyjIK7EFEur92pEaaHMOCLQo9qMgIOkvGojQUulfMYsZFQw3BK8U8rvjjUwyGgU5WiZeoj2WU2wSWnWgK+1RK4dL5XHtmuVgK448yd98P+wIO+S/um8CD8OACIHb/W7ho4htKCiJP6v35+NSlwyXHsecr9de/SDWRyQeyiy8B1wp9OT1j0Gg6VjkLDzZ15q6LqrEkF3jIM0EAa3PTW3BJ6aRqRgxDW7DUNONrA+eEw+1A6N9cVXP1gWjtUYuXqqK6TkgfANM3el+EG7NSkQ94G1AgrAPaTJyGF4EJIZgCznccI7cYGrGvRR4HAFM1vI8KX0gnZSclkQLH5Jb7JfK8OmdV0EA44rpbxzk/PZ7Gr8iSNaG/a6MdtJYNP4el79dKy/06U/xYrUPMZtae62NPD6uz/TB8bRTzReeJrwpbA/lxtg13dBCAH0fYX/r6cSg2//m2n7eM0Yy//EJelhL4c/ISDdcR6zEJwuDjN8Hm+tEb1AU2Y1Zt9/8UL/v7eQk5M+D05x38QCrXsxWPdxyKU9P+7FeXJQ5qhYfzTkxyMjDwqgpwB9ZE1fw9iZZntK/+nuf/7+T//aJ2f/kZhFsxUAYsrA64XQAAAA)}
-html.lt img:is([src*="cat/garage.webp"],[data-pk-o-src*="cat/garage.webp"]){content:url(data:image/webp;base64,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)}
+html.lt img:is([src*="tiles/shp2.webp"],[data-pk-o-src*="tiles/shp2.webp"]):not(.ltkd,.ltkd *){content:url(../assets/tiles/shp2_lt.webp)}
+html.lt img:is([src*="cat/shp2_home.webp"],[data-pk-o-src*="cat/shp2_home.webp"]):not(.ltkd,.ltkd *){content:url(../assets/cat/shp2_home_lt.webp)}
+html.lt img:is([src*="cat/plug.webp"],[data-pk-o-src*="cat/plug.webp"]):not(.ltkd,.ltkd *){content:url(data:image/webp;base64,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)}
+html.lt img:is([src*="cat/garage.webp"],[data-pk-o-src*="cat/garage.webp"]):not(.ltkd,.ltkd *){content:url(data:image/webp;base64,UklGRr4fAABXRUJQVlA4WAoAAAAQAAAA/gAA/AAAQUxQSFcMAAANd8GobSNB2i6I5c/zWn8PQkTk01jTFI358V1mZyQgRrJbt5lHgACfR6//gvlF0kBE/ycA20/Kw+/Tfncf2+kze4CI3Ji9gS+B/gwbvoOP4eBRkiZphwdGSnbUdNbNMsQDjF+ePcyevZdEJmsyVfQHRRYhylj2K8uqllYEVUmtiFWNaq2E1CjhNMb/4cr9lc0L9yd2EBGZV5+duEeE1AgQArqE/co9QgBgiVv4lm27bmvbtnKpFaDcPG6P6/9/cdwskUAtD7blGy2se0TEBPwP/qe3QT9H0mNmld4pT4N+hkKd8FsCP0IGYR8yemu8BMkPzUtGvRWEmQj8qBiEa+LwmIf7G2Y0NdBPkJAZ8it6qx0RZqKHw0BNB1VHpeSIDQRE/uUvmxz8RDP+s99UAlRMMmhtHkKyJT0IBhgwp8isgIw/f/4I8Toyq/CPkKkRNADzn2t/znAFkdn2IE38fsa2KGY0R5LPT60mGWX7DdUxix8bmYkAFZgY1z3+GjA2beFAQvq9jMvDR+ua6n3zKHofcxA25gQN4m3PipCP6yVbjbltF0pbDRJLv5LLR9YtRVy2zaP1Ww3JxpyxkUW5SGqf3VK7dPmi17+P7arj6H30P5tn9DHLxpy9Qdhlz6qt3HviLQlAv0i5XMeI3J43gmPaxvyeBqpg7NnGPhupVuFfo6pqTkXf/sh5zLL5fS3D9Ig5PQ5CmUjIp2d7940Wl+cedUzb/NpGZafmrDGCbB1z9jVHDevp6alzHGXzy1sKIYZr0DJkn1p5XEXG3y5t7OXiIRSKoLs8Z7qlC5+UXaOOsf3jL7HfyuZxNLag5pGXhuqcijqG4q9PTeOo4tG0pNijSrGVjU/HVbfJ9uf58rJX8YAKCXnMzGjhKZ/LmEc6nv+026ziQRXSxHP2S7ONT6SYx6Gni46jeGQFyVFNYuNMpoZo23PuZT80IAvl7vzrJWx8Ci4Pntpl7rPMAyx5jhbZmsBnMKvm5W9Pbdg8xAJU4995uYB9AoxwaJZ5mEUi8hjRxU+3FNW3eZiHWliuKfPzZ2QEww8W0NvlmNO29IPkGDMSm4dbjlaaVSnr5+BgFg964CqTJfnHREXy2Ee4ZPmHeFLx2KlRZPmnJJjHv1HgnyDWcHJEST/AU7EEzpISf7dpZrGII0Ky/b3cXcsgaPKs+lbV6mhaBFdr2cbu72PP6THEMqqij4Nvq3kcVG/rYG6D/qfZ38Tc9j63YB09XZcnqupbKBopSQsBjv2A4jsKorcQS2msfZDfAo5rPK8GOMZMoa+THVPdrIeYmG8YuMVYD8i6amvhr7LLWxTrKWEiJ188Q0SUV4SIw4T8JZ7TusisqMRBRukrpKhd3awJKWoG/gJCibwoBHhcsvR5iqqpbk5Y1ivLXye9Y3Q2kDVdUZ+HOiM5IyHetPxFIhQCbIzORhb1hO3PEjVjMyccIQP29FeRatss4DYV0smgwDR9mgicnFG4pQs0S9SXSLRtYmNeuJyQmWQUnz6GujljNQwYkN4T6JXB76AoBMYmlD4bJEWq7M8RHptOSioAEdyrABDF3R4uhKKlOWFFgfQpCmk6zTmHMQhxr9ArBL7DeIbAW4gTlj3GpfO56nGYk4oKA8hRdxjrFYHueF8SpyzmUMP+BEULc97BayM+Lkn8niIULYrPYFTrOq23JX7/sPoc5Y8R4xqNX78ccW7CWOJjimDw6xsCWa/COiVgjqdmPh442okZAdJ9xq+E3hNY5s0Mztmq6FR9SDFueWITvRFxF9Yr4g5k7ZWIiLbFOQmbxB/KlsfktKenLEKb4j1JxceNx8gQ0tNF5wQMLq0+5CDytIphJzjC3Bv4YzCrIoXcOWsr21ajPlA6rn3TWVFVQmDfIxCfaEUgwW33WQk5XHw09VL4tJiBwFh3fH4LAcw6LeR5tPYRt6TEaVsOAPMNRciAOW/X4b9sdZ9dR/QT+94S569+Kc/7GC/ZWGQRtsXdmu2YWiWihreL70I5y8tUHPEc6J6qCGKZMC3Cdc+YL9u2TqIRE90xfX3JzjrLroh7NLUXKz3mvGzoPStrrlRx02XzHZQkLRQOZNU79k5mLJTIrDLv1dCl10KBman3VEWwVmP4qVFv4Z4uVtrHTc9t4rfCWazVPOLCLN4Vi21DVvm9FW+Fedt2hhZLYN6tXZe+WndXDf6yrZfjHTzyEiy2K8i35MhktavmU+BXKMKr5drjT/otQix3jfyTB35DC0ZkFJPXYr1FSlWsu4TM/yQ0oZUrkaF1M0OXzHVjTp6lhQPCrLtAZsGLRvFacWi9yvSoeoXDCzYzs1h243q2a91qqueIdZMblXPZoDPNygdgrZsQ/zdga+2M0MJJLH5gvHJgsfjL9//na62dEVo5gVh3BeCFgwAtHUJaOiT+r/qCcqycoqh1k5p888plHoqFs8EsvD1b6o3AeLkYzuR1kMN4tewSb2bzOIrlKshXwca1xnLdG+Ilh9dNZkax7tYUS28US7foKq2cVJS0bArpv0S+JbxcubGPjTcDVF6sluwZeiU17TXXisZMiTdai+tt1lrJEm+FGteX4bXCUvgNB7PVZLmDd6vc5PW612Gx1kIGvQPBYifhad4XeKmCy9MYdwQ5qZVSu/xhcsfmupYXit660TvBxiyWKqJ13ncOZRALFWDurahswTorgznqPUmAa50inmbteg9l3+ooL1PJJHep93GwTtSxJ3fLbt2xTFE15Lvw0VqyytLG3O+z6HKtEtH72HWX2HLu5VWiQPdFZo5ileS6mfudgwaxRorum3yfqtyCuUbU9jyH7gO1LXZ7hTynL6mPhHMbc41gzJh8uIY2LZJ61viYi2cd9grV5S9V+hDVuscKmaFWfHx6zO1iVlgwPoG55xMTr09tT2V9AtliFMtrRnXzmREZt5m1OtBijk+xonmWvThSbGV9BqjFPo/VsbMNPlkuT8pL4+rdU58EDaaXxkwSfVpkzmMuDQ558NkicI6qhQliO9BnEWoxJtKy2D20x+fZEUaxLqrWi+ALHb1sa1HsCPbgC0VLl4NFVVUWX2IRjZsXxY7GEF9qOyWDVkQ4q74I0TfmFEvaOkd+lVHIziVRjwPx5dOZLqPVCELe8+tM9SfNwquBmo8WfL1xiBKLKUWzg+9oR88wpZUIYtxG07fA1Z59DFZSROdw8F2mmmol5N5zzuC7ULM11UpI3l/6t8F29u6qRZAER7XgGzszhsvWClg9GrP4xtaQxj4crGA5e4ziW5eTMWbbYgHsqTzMNze4ZhPWw4fd0t8OUMuxW4+fwp78RHWNQSL8wMlkZvhnoIKGi8ddkvm5YkbFPPbxsGmKefwcRIsWVsajlhT4B4FqjJaUHzKpanbxo+3hS8sq4QdLMpma4ofbxlKC8QMlQmMOUj8OU0S2ZOzy40T2yz4OS/x8A1KPeuWHSIgMxsFZGtSapTnkhyg1Zhxt01mAx9T2l5h7GT84QnHZxn9uo4vzlPCl6sUNhdADI0W41dgzxLmqa4oDIQk9JhLRetyuuy4SZxOOS6vpqkBCD4iUPaVx/W+14IzVCZiTGQj0WEgotyeu/z7ij8QpB5YiNPBMC9DDIIgtsK/Xa7bgvI0igzGNJgI9AgIyts0v/3o5+hbi1I0yWhDHMUGAfjdhRUIyb//9J5cWnL6J8CWYs6xCBv1WwqFmRe3Xf//n2FqIX9IqXYKMq2X0Sr+OgEjFNu3j5VptC4nfUfasyHjKGr2ms+wA0K8hCSWKBnNej8O9pfg9TeFIij9ds2ftjjoawjI6NSFBRC+1vleO6zGsniF+4Zq+OJ42yqmbaLhMCiOfkCRQBlG6tNqT4zpnufUUv3MVnmpV/emyZ5GMGpFMLN628Q8T0huSOjjbdoA4jhcnx5aS+MVte8zcyP6X2C1CKt8UflVzjuLDFlgY3WG9IQTyR7JlBEBcUtNSqeo/t6zZUyF+f5fxUOuHuTz12HEQMsC83qbvsy0QWHzQQgSJVfi+fhGALKg6rkckuIckHkYXPpKg9+G4PLeZAZZC4LsYBSGVud8EkJFIk8GdsgELPK/XeRFHE2pNPJxVRWgqaErvBtEau+07jKtCwrbuQhYiAbmM37NrOhuCMWZPWRKPbAGTAwrIuHjs5k45JTOlAN8hhLFLplJC7+HrzK4EY4kHucSbinBR9xB0M3IqxN0ywHTJ0CTuLJB42AXmg1k5Y0p8BMBYFmJtZRmZRxEAVlA4IEATAAAwZQCdASr/AP0APjEWiUKiISEXejy8IAMEtLdwYNbkIYZfAtMDfYVQvj2JL9If5T8Uv1E8v/8x0onu6BZ4rvw5+786+/H5ZagX4//OP9PwRIA/zP+z/7zw7v8X0n+w3sB/qt/xfXP/S+HbQD/m/9e/6X+L/MD6X/7P/t/6b8uPcl9M/9z3B/5p/X/+T68Hnc+xn+viDFEL4zM/F3AKXwMTDJ4G9mliENEPV0mHd6iLRunw4uNra2/JkNPOh2AyVjGcWHZkuiWO5bN8LQaD8vwU6A7epdVdN12U6Z4PvQToL2vWfWO1MmijhUrr4KQ2snMzfsDc14DG84MQuYwtXW5fX/daFfI2xa5ab2EEfNQiV1jsZDwp2PeozoIoUIrQnbYpAyMUHCnZYzOJEh2F3NdtJcDtMB2DXOvitt55lS1enVumWwAqNlVXnbbpIfQWjJK3LXuIGgXPhj4ypmAatcWSgyO39Zr5NR9iOIDhsdxeDQpSJBOPRm3Ybb4/t5cf65JcU67RIyzFYt8tWzFHrux8vPd8jITlfUTx7nwhDK5q96s74j64cDBq0YQiWd2+OIqZegcKBuDikZKMXQLkC9+c02PWjbgHj5yf9GaNipJwKCR6anEuvPhxzHW5ILf0m39Tf5vWh/u5V7AJ6o3Sm9mcDqex6hctZx94qcqjicN2YbMTWm62VODL4ohHyeIMy7MOB1ytu91s4KnGuThw44IHcjmIB/VMsWIXZkgBj88nFZ2xatd1Z5xUm9/fUeHuUvHumoV0p/I0eWo97BsBm+GcM+HGzAR8c78JpA6qnv83c/9Qr9fH3l6aUEfeIxZclaUFbvDZG8bg2jwLDXKpmp8ySA94/bNtAm4vJH/DJCdA6TjQTtAPKpUskQZ5/3NuiO8iWYmVdxAatPsMTaoGBDy5fiwWOnBIHhr4S4BxEiDFbDhNtRmxbGh8rzHpssUbetjXpLa1JChw2ELBCbMbrHPnVuMSWFg9SKKZrpO6gbKPWZQ206X/c2/PnonLlQf59glyO7oh9CpywVzos6ZY0qSfAEk/vrcOv1/v4S3DWiN0ohvZj/+wRmLL9XbGWgvtm74YAAD+93fRf6ajRfEsn9Vt3wSC5PfqKRGcPP6wt2ro9XGSUfJLCOpn09KAS7d5YqtSdXHEuTyNn31dZKNNUeheLzZjh5m18pmXe4svO2oPz8x9nA4PAmNuRtpcIC+Cex3M/As/pZTHhnQ46v/RM3o2IKvv7HHu0qSwJv8WO/BlL+fo7a3EZpUe1UcebWNn8FJhS9IoqsfNmBNYiQaf5qvdOJLrs9epwPWrxP7y8nRqmvv7hPbobfDBJ4DVbZxD9UGxomSRGjynJDqNsEvt74RpLo4Ut7f3vW+vRAzz/CO2tS6a85cI3FCvVTnyLzUo4LeB91zfgNH9JugD7+cZrUIX8kwc/fGqsbGyxdtHxkiUY8oi9nTNBLqdYEA3TUTqSiYCPv2NCwVDOU54FwLUncsHY4Bu/vE1/5kbBZE93VMO7t1G0Ighu+vXqqe/nhkngrAX6Du7Yz4uPsXoHK4lmbVYITtut7m43K+TPA9UWx2YQf88eqBG+2/PPciS/lFxDz93qb3TJO7j0AgxzeFCZPIThddNNOlmlwdz7KLl3VSvBWjkyWjOhiLt5fyefsWptYg/yFxU7l65h0ZxJbo7hb657lYsv8JYIZiNUl6m0OA8LNuoLwwuQECDmiyUASoJMoR/vz/jCGMx3uRweu/Ci9ar7a9IrhTvPbjD7Ptu+jf+dMvT4y3T++v4mxwDqP5BiRyD8YE/0ct2P25nIYDoylDOsv7/NpV1CeISxFUjdL3r3J8sNqEXaR92IKVC2XM11VFQIqLPzn+JYors4vErZS+xzCBdvseueg5/T+eWOjx7j1LiUdoHnSsB5vfqtCAp+MDrr8/EnItepzHUmCWR4QyoUuJySjjrtEmqfR3v5WuApaPaWx2ZrThB6C9qullzx+KRXLqf7f/46YZG8OAcetsf+Y/UCfRhJP/89hN+9MIi4hsLQoS+xeyxGrSl9/jI8j1jXm7V0BKLjhqQRhNx4J4coWOH6FhY2wT+udK8WUfaQ6A75D2fZAl32XOtS29u/Zkf3V+e+vYRLxT0ylvdqC11kZDqkaR7vFB5W5pg9rvfv2PCfq/kVQ3YD0uRK0C/KAMQ3aUwd/CUF4KR5K4anMfGLp19ZqJeaHKshTcjv0Hb19e5Ydm+atAvV7yS/g+Q8X5Y7yE4/A2fkjw+AdD88Wj4hOy4+zbZNbY+Yk3RFYYDF6d6qESuYIp8VqEtn2bw+hrHm+UXLjpWfog92Ak7xI6SzIeHevdnlD6/C0L2p7nssGeg3CgY47M0xIhFDdJFlZEfojTvq5Yc39WXzvsuxT9bArViOU7gmILsK4ZZC4u0eTv/sTuv1/tn7r3q3kg1RpHL9ATOORV5ofgrdvbRz2QT4Vc9n5F/KKZgb/Prnn9dOpRj0gj9Ok5XqBFtjIvkqeIIlLpyQKqz9b7xyS6+tkG2qxWv6rQB0x77IN1nrQQUk6v+fDRRZJ8Sg31dOdHiPcTjZ92FbqkzGk/K52Deqa/M/3SAp0N5GBfAOwFdWNMHT9I0zJ9LOwkkVeom6IIcYy91r1ioC9JnBWtXabfEUzXpBG62CVc8BTZeVsA+VZKlWcgJRC2+lvdmuy/3wX//Za//+zO///ZbVSjs9TOdpXAbeWqp5M8UuGYIsV2fLN1rjVk6E7OlcYMAmnyg+fqw2gEvs0rDd4pitiPB9BbjAuAMnt6+sqGiIRAxLVdeeSD0J2AwfGoVso9WQkqNc2b7DLeWbtEZutTMHCO+/OiMCO4WGA2I4l+kLUoX1wfLEL3f9lftGWFPWCOvXWX/UZvtAxcT/+6UbSzeh3f6Aaz93gzLUSbawWB9/6Hle/5Eh+0S0HgmaGW0CnujVy4CO1hjgno+yGOQIOgFVM1LaGUR6knv8A+2Br8EmTb/r2opvB7+est1b9pt16ij/pMBmWjKbOzwc41dG24Wbp2ZvgVjS6kBT1wTP2YFWTn6js2SD94v1r3q+RZHdgsdOiygGr9nv0QLVLseEZddbwm9Pr6Krnha42xu/4G1/0cb8+me8ts6kMWRY1/Cji/1y81nQVYLVOW+cY7ld/n8r/7ZVUSyGsw4IS+/a7/knBbUvy7IV2ItHfdh3niUzZCQou1VZVbplQuFB/k7C1u1NOiBAt3oOQZc4Z66B+8I7sT2CUX53brYEfJzpNEhbED39g6i5UiiFlazxDSyQVg5zSjBXR7N1MHGH7f8t1xjqCX3VEh10JLe6EQXsg6+nUnBBpQ3hniyMbK1YwPpG2NyVi3YYdCeCzpufZe/8ycZrQRalBzOL2Vdns+3bomciJKhy/BoDbKFHeN5Q6jrnSsxASncfeJHmz0HTYaZ368cEpItezSZ5Be3e9twRI/ptT8ltz7V7fcWkT2uQSi/KK/CF1O31hPB1jPljzAI23pNCc8offOzVQoj2mKGxOW59SDtCIPA3mLTZn2IQ2aM96JCNJ4PenLnzi3+jFA7ZRAqEfctvw/MLcrapOYmrkJIiGBOsTycQftilBfhINGzWoCTebXj0rKOJQBFOMGwhbDDIck1d/Dpptvv77HwYYQnT+1hCiMtsKURvpoGpgA3RwbREtQz6Jd8ldsbEWPVyZratCgj3vIAZK5xgZ7HoMSHs5AcAUSCHMoN+HDs1hRx9+uv3Ihj9k2cd+gFmlsxe3Jk/t7GLByfSfpg6o05Hesbk4U9VQKjPyoQVwe1VuPQd4rOrw2FAAzOH+EHYL1PDs+jZjn2Cff0tAzWiz8T0q5lLQIkZzQ9ZrKeLzW/pW8iVaKoJxAqnGe2yrbqryj2oqTo/7k5hVTLYg6vHO3vWezkbEmcMsnRmorITiAvyruLQknktf8sDHvw7MFG3bYeR+o1vLBb+PiCpUmvxxDbouDpX5e/NCnjC0bvF/+W/ifiY+R3YF6XhTGSTmDVv51e0MyNoR1UjJu/IcL0jot91SnqHfTAVntrDOnx8l0xFPKgcMCG2SLCUATXs+0B41fJB9YSWmcEqccj4+fQvEVIm18Nw048Ca5gq24J7zTbCcybelfhrlcB84JZFJEnHXDYUai7P8h3gFoCwYJGoXiC/nNka8fHKlA0p6hMYFc4k2QwsV+oizdXid3eHS54mxjDpXPrPIq2CUWHHsYGbsddUGsW7ol/Ko4ad81jt2bb9SsGtGrbbLF8gTyo6B15yx509r+XlXYerm1vx5y+ZKEk/XEB20bQAiXvav8tESCcqM5T08wU5+ZW7fNm5+yr6E4fEmVLcn0oFbrxwffGlS6ZvAGBDSTfakv6qtSRCS2AjWIbCnI41rcAsAgndVQ8lJHReegdMsFvvFe9Ia3cXTq+uttV/ahIUYnMpr++GdjuAIbXCJPRqWOx22VYfcj8w+Y86/UqZuAwD3m7jy2FSHxV5f+DSb4k9NWFK5rAl16wZQ55dbkXE4m9Vf7RD6NPt36fvjfnT/ucXU+90iLeXMXGBV7XrRIxdpiX1FMDveF8V5jvbFGVvewxMNrIpVjFJniLMQX4SE87lPo58BRos60vxIjMko7GcDdQbU3Xzk8AaYiSfE0h0EU8aoXb/ASZQPwfmETSmLrD2G4tYeTwpS401OWdlkb9Kh4wsAEDEsMNo4Z1sZycKLKQiHdTAsGroM+invnQdY/QgkpBTEQY/5ITsQ8ASpumQSs1cCRIKTmgeWeD+Z94e9t4oFFFF+/tU744Irie1FK9+e6Rl0aW+yzYb5MeILMaBI7aTZmAdk1l8ziUTFB6KgCITTiALOfweJoQdtbVmaXw0GlTOMpRp3XfLbEXQj1WdyK2U5GKrWT9ce5F5E88PZRlMMaJSAotQjpbrvTMEmfJpNOJLFzIu6W5PJrIW9H1GpahtQkz6neo8GB8raeOpm5d6mcW1JztSsyIDAEUsEjaQ9DPettNhBynf6Ogqg7TtfeBKufLuMmWB0vdMcR1GqPCYwF19/WrLJMt6ouBKfC3TzWuaGBXwVzSaAT5pfEt726uXymK57XuUbhu+hGMSMrfGW3ZGUb/YzpAXOd0ReXYVAVhg0u9mw79rfzmRpyaBROUdBbaOmzDMRGI7gU3g4Ob0VKydsciD4M3qVw5lLQUnqCU8wIoJ/a5BDPZ+JP8VAOF8mib7HfvT9IS+jdEBXv98ObRcC0jVT5FRRTj8KmBFXWluwwNGnOrVK1hsTFy/1dhh0E3y7kufHNYC06mImWCzn3hTmhdiWxEIVXSt6lAMrKGUzvImjLXpd02XDbfF7tj8J1U6gMyv3vAM85g3MecSk4o5QGc5/Emxr+AlQlNNWkkPr8ukp+ATHXLsCc+hqtT1Pd3XZhVfhUsLyaGFlfCT1gfNDiZlkUhVRDJrnzX2CQnExZlg3ZU4NpmR7Q/QjLkGLZMUq+t4VO2XrkGLQL/tlQP47F/q+Alpnd/l4nRO3uwElcYvcQUU/9+Xy0C2VZAXUMKW1sUjseDfUOh49TZ8Pf+oqkDywBYwW7ppy5ZwIiCHeU5etTgivUgJV114jMMe4NgCgrjn7hI+kWd4bpXJHB8Yx7Qt9QCgj+nkM7qfMsC4betY91+IOsING0RXnuZmR2IVtcaG0MOfzuNTCZaM7oM/YgYn7rwSiHKIvPkSuqIfCaP4Ih2JtYFhujanDTwu10I/7ouN7oIPR7RxBGn18xO83/NJFa1adzDRbolb1TwGVACetx9NjU1h376sD1Zp15bS4WYUOBdT/wb4jfgX3Pm7fvaXg8SeNKtarl2AS6UDSSDCiXLI41k2wy3DpH35i4XJlCJhI/QEiBTAs0gp0zey1S43R2pQbaIl5OOabDZzSWDT7Rhe+dGcZkAOBzttP/1q3/+ug//m///9ahE92F2/gAEqYvN3xVqdP6OhZoQHJY7ka8WkNlpK6kIgQmi5J3j4WkznIZs7M5CQHE3atkH8/3brWMJBhmGTE+CNWz31X990ITY+mqRJQALuzcJKE338b6Mz3jFv66Mc91liMCeMEI7CMdNEOjHexLudgQRD3rLKyynNz6GKfyp2VUIwlPETduzuENX/RkjtOsI9+a8Hp4y719Y+gLaWcHnzbt7Pj3JBgnl/8i2iP49AVmL6KJ9TXzBLu1Juf28PRqteQ6T52igzc7PCxhX4TAa8gOdJQLyW1CL6otn3wl55sjHtXZgskjIW6LRvrDMXpuYUCXDgcB2+mGsCHia4o5WZyjHXl4uZvtmsPj4QIognSxtU0zSY4dWnKixfPpJao3GtMm9Pg0mmosncw+u/tsuvhJf4aNdWngeiHqYgaWqVOFGwsMHtVFm3B6Q/ZdH31+e/fHH6X594UaO1PnqahLuR07c3KeLV/IrsjTMDPeu13qTV8jtvDByAwtdzz5C078RDupkH7ifs7ZWVZPNXrO2oD8LPkys7ne2HpaMw4/FrRy10rmC0maDDEki9jdJbpG5rQG5+y/aer8kFfkENzunwcPTE2RdxUbIBB/zn6I1MSLL/YSt7t84wgUdWMpVStKow5u4wZWiL7tDCt1/+Kef//gAAAAAAA==)}
 /* Works With: the whole camera (the soft edge made for black left its mount smeared) */
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xw-p img{-webkit-mask-image:none!important;mask-image:none!important}
-html.lt #p-ocp .ocm-phone{filter:drop-shadow(0 12px 22px rgba(16,18,24,.24))!important}
-html.lt #stage #p-ocp .ocm.ltc .ocm-phone{filter:none!important}
-html.lt #stage #p-ocp .ocm.ltc #ocmCard>img[data-im="ocm/rain"]{-webkit-mask-image:none!important;mask-image:none!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xw-p img{scale:.9;transform-origin:50% 10%}
-html.lt.sz #stage.phl:has(#p-ocp.on .ocm.ltc[data-vis="1"]) #bar:not(.home)::after{display:none!important}
-html.lt #stage.phl #ocScroll .ocm.bleed #ocmCard>img.bleedim:not(#hlz0){width:42%!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .dbback{background:var(--lb)!important;color:var(--li)!important;box-shadow:none!important}
-html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .dbback svg{stroke:var(--li)}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xw-p img:not(.ltkd,.ltkd *){-webkit-mask-image:none!important;mask-image:none!important}
+html.lt #p-ocp .ocm-phone:not(.ltkd,.ltkd *){filter:drop-shadow(0 12px 22px rgba(16,18,24,.24))!important}
+html.lt #stage #p-ocp .ocm.ltc .ocm-phone:not(.ltkd,.ltkd *){filter:none!important}
+html.lt #stage #p-ocp .ocm.ltc #ocmCard>img[data-im="ocm/rain"]:not(.ltkd,.ltkd *){-webkit-mask-image:none!important;mask-image:none!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .xw-p img:not(.ltkd,.ltkd *){scale:.9;transform-origin:50% 10%}
+html.lt:not(.ltph,.ltdk).sz #stage.phl:has(#p-ocp.on .ocm.ltc[data-vis="1"]) #bar:not(.home)::after{display:none!important}
+html.lt #stage.phl #ocScroll .ocm.bleed #ocmCard>img.bleedim:not(#hlz0):not(.ltkd,.ltkd *){width:42%!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .dbback:not(.ltkd,.ltkd *){background:var(--lb)!important;color:var(--li)!important;box-shadow:none!important}
+html.lt :is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub) .dbback svg:not(.ltkd,.ltkd *){stroke:var(--li)}
 /* upright iPhone: the 4K sensor picture ends behind the phone, or its black speaker box stood beside the phone as a dark block */
-@media (max-aspect-ratio:62/100){html.lt.pp #stage #ocmCard>img[data-im="ocm/sensor"]{--fd:70%!important}}
+@media (max-aspect-ratio:62/100){html.lt.pp #stage #ocmCard>img[data-im="ocm/sensor"]:not(.ltkd,.ltkd *){--fd:70%!important}}
 
 /* the footer pill (and Bird's-eye view, All Products beside it) is white in Light, dark in Dark, as on the Dashboard (Ethan 2026-12-29) */
-html:is(.lt,.ltph):not(.pp) #stage.lnav:not(.phl) #bar:not(.home) :is(#barRight.pnav,#barRight.pnav.idle),html:is(.lt,.ltph) #stage #bar:not(.home) #pnBack,html:is(.lt,.ltph) #pnBack,html:is(.lt,.ltph) #stage:is(.lnav,:not(.lnav)) #bar #fpTools button,html:is(.lt,.ltph) #stage #bar:not(.home) :is(#prodBtn,#xBtn),html:is(.lt,.ltph) #stage #bar.home #homeX{background:#fff!important;box-shadow:0 8px 26px rgba(16,24,32,.13),0 1px 3px rgba(16,24,32,.07)!important}
-html:is(.lt,.ltph) #stage #bar:not(.home) #barRight.pnav .bbtn.on,html:is(.lt,.ltph) #stage.lnav #bar:not(.home) #barRight.pnav.idle .bbtn.on{background:rgba(0,150,108,.13)!important;color:#00704F!important}
+html:is(.lt,.ltph):not(.ltdk):not(.pp) #stage.lnav:not(.phl) #bar:not(.home) :is(#barRight.pnav,#barRight.pnav.idle),html:is(.lt,.ltph):not(.ltdk) #stage #bar:not(.home) #pnBack,html:is(.lt,.ltph):not(.ltdk) #pnBack,html:is(.lt,.ltph):not(.ltdk) #stage:is(.lnav,:not(.lnav)) #bar #fpTools button,html:is(.lt,.ltph):not(.ltdk) #stage #bar:not(.home) :is(#prodBtn,#xBtn),html:is(.lt,.ltph):not(.ltdk) #stage #bar.home #homeX{background:#fff!important;box-shadow:none!important}
+html:is(.lt,.ltph):not(.ltdk) #stage #bar:not(.home) #barRight.pnav .bbtn.on,html:is(.lt,.ltph):not(.ltdk) #stage.lnav #bar:not(.home) #barRight.pnav.idle .bbtn.on{background:rgba(0,150,108,.13)!important;color:#00704F!important}
 
 /* ---------- light look, the rest of Fast Pitch (Ethan 2026-12-30: "The light mode looks amazing"). Colours only: nothing here moves or resizes.
    Sections that are one full photo keep their white words (html.ltph, specsDark in index.html); Specs is always dark. ---------- */
-html.lt #stage#stage :is(#p-awards,#p-buyouts,#p-comparisons,#p-gives,#p-map,#p-moves,#p-packages,#p-about,#p-compat,#p-pricing,#p-protection,#p-reviews,#p-social,#p-videos,#p-history,#p-ai,#p-whatsnew){background-color:var(--lp)!important;color:var(--li)}
-html.lt #stage#stage :is(#p-awards,#p-buyouts,#p-comparisons,#p-gives,#p-moves,#p-packages,#p-compat,#p-pricing,#p-protection,#p-social,#p-history,#p-ai) :is(h1,h2,h3,h4,b,strong,.v,.v span,.lbl,.kbf-i,.st,.mo){color:var(--li)!important;text-shadow:none!important}
-html.lt #stage#stage :is(#p-awards,#p-buyouts,#p-comparisons,#p-gives,#p-moves,#p-packages,#p-compat,#p-pricing,#p-protection,#p-reviews,#p-social,#p-history) :is(p,small,.yr,.dt,.fine,.lab,.no,.sc:empty~.no,.k,.s,.qc,.d,.pk-fine,.in,.cpb-p,.cmp-nt,th){color:var(--lq)!important;text-shadow:none!important}
-html.lt #stage#stage :is(#pTitle,.ptitle,#pEb,.pEb){color:var(--lg)!important;text-shadow:none!important}
+html.lt #stage#stage :is(#p-awards,#p-buyouts,#p-comparisons,#p-gives,#p-map,#p-moves,#p-packages,#p-about,#p-compat,#p-pricing,#p-protection,#p-reviews,#p-social,#p-videos,#p-history,#p-ai,#p-whatsnew):not(.ltkd,.ltkd *){background-color:var(--lp)!important;color:var(--li)}
+html.lt #stage#stage :is(#p-awards,#p-buyouts,#p-comparisons,#p-gives,#p-moves,#p-packages,#p-compat,#p-pricing,#p-protection,#p-social,#p-history,#p-ai) :is(h1,h2,h3,h4,b,strong,.v,.v span,.lbl,.kbf-i,.st,.mo):not(.ltkd,.ltkd *){color:var(--li)!important;text-shadow:none!important}
+html.lt #stage#stage :is(#p-awards,#p-buyouts,#p-comparisons,#p-gives,#p-moves,#p-packages,#p-compat,#p-pricing,#p-protection,#p-reviews,#p-social,#p-history) :is(p,small,.yr,.dt,.fine,.lab,.no,.sc:empty~.no,.k,.s,.qc,.d,.pk-fine,.in,.cpb-p,.cmp-nt,th):not(.ltkd,.ltkd *){color:var(--lq)!important;text-shadow:none!important}
+html.lt:not(.ltph,.ltdk) #stage#stage :is(#pTitle,.ptitle,#pEb,.pEb):not(.ltkd,.ltkd *){color:var(--lg)!important;text-shadow:none!important}
 html.lt #stage#stage #p-about .ab:not(:has(>img)) .arr{background:rgba(0,0,0,.06)} html.lt #stage#stage #p-about .ab:not(:has(>img)) .arr svg{stroke:var(--li)}   /* (white on white: nobody could see it) */
 /* tiles: white on the grey page */
-html.lt #stage#stage :is(#p-awards .aw-c,#p-awards .aw-row,#p-moves .mcard,#p-pricing .kit,#p-protection .ptab,#p-reviews .rc,#p-about .ab:not(:has(img.cv,.sc)),#p-history .fnote){background:var(--lw)!important;box-shadow:none!important}
-html.lt #stage#stage :is(#p-gives .gvb-g section,#p-gives .gvb-g>*>section,#p-compat .cmp-b,#p-compat .cpt>div,#p-compat .cut){background:var(--lw)!important;box-shadow:none!important}
-html.lt #stage#stage :is(#p-awards .go,#p-moves .price,#p-buyouts .n){background:var(--lb)!important;color:var(--li)!important}
-html.lt #stage#stage #p-awards .aw-b i{background:rgba(18,18,20,.2)!important}
-html.lt #stage#stage #p-awards .go svg{color:var(--lq);stroke:var(--lq)}
+html.lt #stage#stage :is(#p-awards .aw-c,#p-awards .aw-row,#p-moves .mcard,#p-pricing .kit,#p-protection .ptab,#p-reviews .rc,#p-about .ab:not(:has(img.cv,.sc)),#p-history .fnote):not(.ltkd,.ltkd *){background:var(--lw)!important;box-shadow:none!important}
+html.lt #stage#stage :is(#p-gives .gvb-g section,#p-gives .gvb-g>*>section,#p-compat .cmp-b,#p-compat .cpt>div,#p-compat .cut):not(.ltkd,.ltkd *){background:var(--lw)!important;box-shadow:none!important}
+html.lt #stage#stage :is(#p-awards .go,#p-moves .price,#p-buyouts .n):not(.ltkd,.ltkd *){background:var(--lb)!important;color:var(--li)!important}
+html.lt #stage#stage #p-awards .aw-b i:not(.ltkd,.ltkd *){background:rgba(18,18,20,.2)!important}
+html.lt #stage#stage #p-awards .go svg:not(.ltkd,.ltkd *){color:var(--lq);stroke:var(--lq)}
 /* buyouts */
-html.lt #stage#stage #p-buyouts .gcard :is(b,span,div):not(.up,.up *,.amt,.amt *){color:#fff}
+html.lt #stage#stage #p-buyouts .gcard :is(b,span,div):not(.up,.up *,.amt,.amt *):not(.ltkd,.ltkd *){color:#fff}
 /* comparison tables */
-html.lt #stage#stage #p-comparisons .l{color:var(--li)!important}
-html.lt #stage#stage #p-comparisons .c{background:var(--lw)!important;color:var(--lq)!important}
-html.lt #stage#stage #p-comparisons .v{background:#CDE9E0!important;color:var(--li)!important}
-html.lt #stage#stage :is(#p-comparisons,#p-hub,#p-dbcp,#p-prod,#p-history) :is(.c,.v,.hc) svg{color:var(--lg);stroke:currentColor}
-html.lt #stage#stage :is(#p-hub,#p-dbcp,#p-prod,#p-history) .hc{background:var(--lw)!important;color:var(--lq)!important;box-shadow:none!important}
-html.lt #stage#stage :is(#p-hub,#p-dbcp,#p-prod,#p-history) .hc.p3{background:#CDE9E0!important;color:var(--li)!important}
-html.lt #stage#stage :is(#p-hub,#p-dbcp,#p-prod,#p-history) :is(.hd,.rl,.hbH,.th span,.th b){color:var(--li)!important}
-html.lt #stage#stage :is(#p-hub,#p-history) .th{background:transparent!important}
-html.lt #stage#stage #p-hub .c{background:var(--lw)!important;color:var(--lq)!important;box-shadow:none!important}
-html.lt #stage#stage #p-hub .c.me{background:#CDE9E0!important;color:var(--li)!important}
-html.lt #stage#stage #p-hub :is(.c small,.hbfoot,.hbsub){color:var(--lq)!important}
-html.lt #stage#stage :is(.hb3pill,#p-history .fsp.htog,#p-compat .pk-tog,.smk-tog){background:var(--lb)!important;box-shadow:none!important}
-html.lt #stage#stage :is(.hb3pill,#p-history .fsp.htog,#p-compat .pk-tog,.smk-tog) button{color:var(--lq)!important;text-shadow:none!important}
-html.lt #stage#stage :is(.hb3pill,#p-history .fsp.htog,#p-compat .pk-tog,.smk-tog) button.on{color:var(--lc)!important}
-html.lt #stage#stage :is(.hb3pill .ind,#p-history .fsp.htog .ind,#p-compat .pk-tog i,.smk-tog i){background:rgba(5,229,175,.22)!important}
+html.lt #stage#stage #p-comparisons .l:not(.ltkd,.ltkd *){color:var(--li)!important}
+html.lt #stage#stage #p-comparisons .c:not(.ltkd,.ltkd *){background:var(--lw)!important;color:var(--lq)!important}
+html.lt #stage#stage #p-comparisons .v:not(.ltkd,.ltkd *){background:#CDE9E0!important;color:var(--li)!important}
+html.lt #stage#stage :is(#p-comparisons,#p-hub,#p-dbcp,#p-prod,#p-history) :is(.c,.v,.hc) svg:not(.ltkd,.ltkd *){color:var(--lg);stroke:currentColor}
+html.lt #stage#stage :is(#p-hub,#p-dbcp,#p-prod,#p-history) .hc:not(.ltkd,.ltkd *){background:var(--lw)!important;color:var(--lq)!important;box-shadow:none!important}
+html.lt #stage#stage :is(#p-hub,#p-dbcp,#p-prod,#p-history) .hc.p3:not(.ltkd,.ltkd *){background:#CDE9E0!important;color:var(--li)!important}
+html.lt #stage#stage :is(#p-hub,#p-dbcp,#p-prod,#p-history) :is(.hd,.rl,.hbH,.th span,.th b):not(.ltkd,.ltkd *){color:var(--li)!important}
+html.lt #stage#stage :is(#p-hub,#p-history) .th:not(.ltkd,.ltkd *){background:transparent!important}
+html.lt #stage#stage #p-hub .c:not(.ltkd,.ltkd *){background:var(--lw)!important;color:var(--lq)!important;box-shadow:none!important}
+html.lt #stage#stage #p-hub .c.me:not(.ltkd,.ltkd *){background:#CDE9E0!important;color:var(--li)!important}
+html.lt #stage#stage #p-hub :is(.c small,.hbfoot,.hbsub):not(.ltkd,.ltkd *){color:var(--lq)!important}
+html.lt #stage#stage :is(.hb3pill,#p-history .fsp.htog,#p-compat .pk-tog,.smk-tog):not(.ltkd,.ltkd *){background:var(--lb)!important;box-shadow:none!important}
+html.lt #stage#stage :is(.hb3pill,#p-history .fsp.htog,#p-compat .pk-tog,.smk-tog) button:not(.ltkd,.ltkd *){color:var(--lq)!important;text-shadow:none!important}
+html.lt #stage#stage :is(.hb3pill,#p-history .fsp.htog,#p-compat .pk-tog,.smk-tog) button.on:not(.ltkd,.ltkd *){color:var(--lc)!important}
+html.lt #stage#stage :is(.hb3pill .ind,#p-history .fsp.htog .ind,#p-compat .pk-tog i,.smk-tog i):not(.ltkd,.ltkd *){background:rgba(5,229,175,.22)!important}
 /* compatibility */
-html.lt #stage#stage #p-compat :is(.cmp-key span,span){color:var(--lq)}
-html.lt #stage#stage #p-compat :is(small,em):is([style*="DFFF1A"],.y){color:#5E6E00!important}
-html.lt #stage#stage #p-compat .on{color:var(--lc)!important}
+html.lt #stage#stage #p-compat :is(.cmp-key span,span):not(.ltkd,.ltkd *){color:var(--lq)}
+html.lt #stage#stage #p-compat :is(small,em):is([style*="DFFF1A"],.y):not(.ltkd,.ltkd *){color:#5E6E00!important}
+html.lt #stage#stage #p-compat .on:not(.ltkd,.ltkd *){color:var(--lc)!important}
 /* pricing */
-html.lt #stage#stage #p-pricing :is(.kit h4[style*=orange],.s b){color:#B54A00!important}
-html.lt #stage#stage #p-pricing .kbf{background:rgba(5,229,175,.14)!important}
-html.lt #stage#stage #p-pricing .kbf-h{color:var(--lg)!important}
+html.lt #stage#stage #p-pricing :is(.kit h4[style*=orange],.s b):not(.ltkd,.ltkd *){color:#B54A00!important}
+html.lt #stage#stage #p-pricing .kbf:not(.ltkd,.ltkd *){background:rgba(5,229,175,.14)!important}
+html.lt #stage#stage #p-pricing .kbf-h:not(.ltkd,.ltkd *){color:var(--lg)!important}
 /* packages */
-html.lt #stage#stage #p-packages .pk-i b{color:#fff!important}
+html.lt #stage#stage #p-packages .pk-i b:not(.ltkd,.ltkd *){color:#fff!important}
 /* map */
-html.lt #stage#stage #p-map .usm-t{background:radial-gradient(closest-side,rgba(246,246,248,.86),rgba(246,246,248,.6) 60%,rgba(246,246,248,0))!important}
-html.lt #stage#stage #p-map .usm-t :is(i,span){color:var(--li)!important}
-html.lt #stage#stage #p-map .usm-t b{color:#C44F00!important}
+html.lt #stage#stage #p-map .usm-t:not(.ltkd,.ltkd *){background:radial-gradient(closest-side,rgba(240,240,244,.86),rgba(240,240,244,.6) 60%,rgba(240,240,244,0))!important}
+html.lt #stage#stage #p-map .usm-t :is(i,span):not(.ltkd,.ltkd *){color:var(--li)!important}
+html.lt #stage#stage #p-map .usm-t b:not(.ltkd,.ltkd *){color:#C44F00!important}
 /* videos: words on a picture stay white */
-html.lt #stage#stage #p-videos .vl2-h h2{color:var(--li)!important}
-html.lt #stage#stage #p-videos .vl2-chips{background:var(--lb)!important;box-shadow:none!important}
-html.lt #stage#stage #p-videos .vl2-chips b{color:var(--lq)!important}
-html.lt #stage#stage #p-videos .vl2-chips .on{color:var(--lc)!important;background:rgba(5,229,175,.22)!important}
-html.lt #stage#stage #p-reviews .rc :is(b,h4,.st){color:var(--li)!important}
+html.lt #stage#stage #p-videos .vl2-h h2:not(.ltkd,.ltkd *){color:var(--li)!important}
+html.lt #stage#stage #p-videos .vl2-chips:not(.ltkd,.ltkd *){background:var(--lb)!important;box-shadow:none!important}
+html.lt #stage#stage #p-videos .vl2-chips b:not(.ltkd,.ltkd *){color:var(--lq)!important}
+html.lt #stage#stage #p-videos .vl2-chips .on:not(.ltkd,.ltkd *){color:var(--lc)!important;background:rgba(5,229,175,.22)!important}
+html.lt #stage#stage #p-reviews .rc :is(b,h4,.st):not(.ltkd,.ltkd *){color:var(--li)!important}
 /* about: photo tiles keep white words, the plain ones turn white */
-html.lt #stage#stage #p-about .ab:not(:has(.sc)) :is(h2,h3,.num){color:var(--li)!important}
-html.lt #stage#stage #p-about .ab:not(:has(.sc)) .lab{color:var(--lq)!important}
-html.lt #stage#stage #p-about .ab:not(:has(.sc)) .eb{color:var(--lg)!important}
+html.lt #stage#stage #p-about .ab:not(:has(.sc)) :is(h2,h3,.num):not(.ltkd,.ltkd *){color:var(--li)!important}
+html.lt #stage#stage #p-about .ab:not(:has(.sc)) .lab:not(.ltkd,.ltkd *){color:var(--lq)!important}
+html.lt #stage#stage #p-about .ab:not(:has(.sc)) .eb:not(.ltkd,.ltkd *){color:var(--lg)!important}
 /* product pages */
-html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.psec,.otab){background-color:var(--lp)!important}
-html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm) :is(.dbm-list,.rb-list,#dbmList,#icmList,#thfL) button{background:var(--lb)!important;color:var(--lq)!important;box-shadow:none!important}
-html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm) :is(.dbm-list,.rb-list,#dbmList,#icmList,#thfL) button :is(span,svg){color:inherit!important}
-html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm) :is(.dbm-list,.rb-list,#dbmList,#icmList,#thfL) button.on{background:#CDE9E0!important;color:var(--lc)!important}
-html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm) :is(.dbm-h,.dbm-h *,.rb-h,.rb-t){color:var(--li)!important;text-shadow:none!important}
-html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm) :is(.dbm-h small,.rb-h small){color:var(--lq)!important}
-html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm) .dbm-cap *{text-shadow:none!important}
-html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm) .smk-c{background:var(--lw)!important;box-shadow:none!important}
-html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm) .smk-c.me{background:#CDE9E0!important}
-html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm) .smk-c :is(p,.nm,span){color:var(--lq)!important}
-html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm) .smk-c .best{color:#A34200!important}
-html.lt #stage#stage #p-prod .smk-c .go{background:var(--lb)!important;color:var(--li)!important}
+html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.psec,.otab):not(.ltkd,.ltkd *){background-color:var(--lp)!important}
+html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm) :is(.dbm-list,.rb-list,#dbmList,#icmList,#thfL) button:not(.ltkd,.ltkd *){background:var(--lb)!important;color:var(--lq)!important;box-shadow:none!important}
+html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm) :is(.dbm-list,.rb-list,#dbmList,#icmList,#thfL) button :is(span,svg):not(.ltkd,.ltkd *){color:inherit!important}
+html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm) :is(.dbm-list,.rb-list,#dbmList,#icmList,#thfL) button.on:not(.ltkd,.ltkd *){background:#CDE9E0!important;color:var(--lc)!important}
+html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm) :is(.dbm-h,.dbm-h *,.rb-h,.rb-t):not(.ltkd,.ltkd *){color:var(--li)!important;text-shadow:none!important}
+html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm) :is(.dbm-h small,.rb-h small):not(.ltkd,.ltkd *){color:var(--lq)!important}
+html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm) .dbm-cap *:not(.ltkd,.ltkd *){text-shadow:none!important}
+html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm) .smk-c:not(.ltkd,.ltkd *){background:var(--lw)!important;box-shadow:none!important}
+html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm) .smk-c.me:not(.ltkd,.ltkd *){background:#CDE9E0!important}
+html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm) .smk-c :is(p,.nm,span):not(.ltkd,.ltkd *){color:var(--lq)!important}
+html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm) .smk-c .best:not(.ltkd,.ltkd *){color:#A34200!important}
+html.lt #stage#stage #p-prod .smk-c .go:not(.ltkd,.ltkd *){background:var(--lb)!important;color:var(--li)!important}
 /* a sheet, a screen or a video inside a page keeps its own colours */
-html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.dch-sheet,.dch-sb) :is(h3,h4,h5,b,em,span){color:#fff!important}
-html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm,#p-hub) .dch-sheet p{color:rgb(241,240,242)!important}
+html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm,#p-hub) :is(.dch-sheet,.dch-sb) :is(h3,h4,h5,b,em,span):not(.ltkd,.ltkd *){color:#fff!important}
+html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-therm,#p-hub) .dch-sheet p:not(.ltkd,.ltkd *){color:rgb(241,240,242)!important}
 /* Vivint App */
-html.lt #stage#stage #p-prod .appemu{background:radial-gradient(at 72% 50%,rgba(5,229,175,.2),rgba(5,229,175,0) 60%),var(--lp)!important}
-html.lt #stage#stage #p-prod .ae-copy :is(h2){color:var(--li)!important} html.lt #stage#stage #p-prod .ae-copy p{color:var(--lq)!important}
-html.lt #stage#stage #p-prod .apph :is(.ah-st>div,.ah-go,.ah-os){background:var(--lb)!important;color:var(--li)!important}
-html.lt #stage#stage #p-prod .apph :is(.ah-st>div,.ah-go,.ah-os) :is(small,span,b){color:inherit!important}
-html.lt #stage#stage #p-prod .apph .ah-os button{color:var(--lq)!important} html.lt #stage#stage #p-prod .apph .ah-os button.on{color:#000!important}
-html.lt #stage#stage :is(#p-buyouts,#p-comparisons,#p-protection,#p-social,#p-awards,#p-gives,#p-prod,#p-dbcp,#p-hub,#p-history) svg[stroke="#fff"]{stroke:var(--li)}
-html.lt #stage#stage #p-protection .row{border-color:rgba(18,18,20,.14)!important}
-html.lt #stage#stage #p-protection .row span{color:var(--li)!important}
-html.lt #stage#stage #p-protection .row svg [fill="#232534"]{fill:var(--lp)}
-html.lt #stage#stage :is(#p-protection,#p-social){color:var(--li)}
-html.lt #stage#stage #p-social svg{color:var(--li)}
-html.lt #stage#stage #p-gives section span{color:var(--lq)!important} html.lt #stage#stage #p-gives section svg{color:var(--lg)}
-html.lt #stage#stage #p-comparisons :is(table,tr,td,th){border-color:var(--lp)!important}
-html.lt #stage#stage #p-history :is(.bg,.sc){opacity:0!important}
-html.lt #stage#stage #p-history .hyP{color:var(--li)}
-html.lt #stage#stage #p-about .ab:has(.sc) :is(h1,h2,h3,.num,p){color:#fff!important} html.lt #stage#stage #p-about .ab:has(.sc) :is(.eb){color:rgb(5,229,175)!important}
-html.lt #stage#stage #p-reviews .rv2-hero :is(h2,p){color:#fff!important}
-html.lt #stage#stage #p-ai .aitl,html.lt #stage#stage #p-ai .aitl b{color:#fff!important}
-html.lt #stage#stage #p-ai .aiw-g span{filter:brightness(.56) saturate(1.3)}
-html.lt #stage#stage :is(#p-prod,#p-dbcp) .ocm-fade{display:none!important}
-html.lt #stage#stage #p-prod .sns-c{background:var(--lw)!important;box-shadow:none!important} html.lt #stage#stage #p-prod .sns-c.me{background:#CDE9E0!important}
-html.lt #stage#stage #p-prod .sns-c :is(.nm,.best,li,li span){color:var(--lq)!important} html.lt #stage#stage #p-prod .sns-c :is(h3,.bv){color:var(--li)!important}
-html.lt #stage#stage #p-prod .sns-c .md span{background:var(--lb)!important;color:var(--lq)!important} html.lt #stage#stage #p-prod .sns-c .md span.y{background:rgba(5,229,175,.24)!important;color:var(--lc)!important}
-html.lt #stage#stage #p-prod .sns-c .go{color:var(--li)!important} html.lt #stage#stage #p-prod .sns-c button.go{background:var(--lb)!important} html.lt #stage#stage #p-prod .sns-c.me .go{color:var(--lg)!important}
-html.lt #stage#stage #p-prod .sns-c svg{color:inherit;stroke:currentColor}
-html.lt #stage#stage #p-prod .icm .dbm-cap *{color:var(--li)}
-html.lt #stage#stage #bar #amtBtn{background:var(--lb)!important;color:var(--li)!important;box-shadow:none!important} html.lt #stage#stage #bar #amtBtn svg{stroke:var(--li)}
-html.lt #stage#stage #bar .seg{background:var(--lb)!important;box-shadow:none!important} html.lt #stage#stage #p-pricing .seg{background:var(--lb)!important}
-html.lt #stage#stage :is(#bar,#p-pricing) .seg button{color:var(--lq)!important} html.lt #stage#stage :is(#bar,#p-pricing) .seg button.on{color:var(--lc)!important}
-html.lt #stage#stage :is(#p-hub .c.me,#p-dbcp .p3,#p-prod .p3,#p-history :is(.p3,.c.me),#p-comparisons .v) svg,html.lt #stage#stage :is(#p-hub .c.me,#p-dbcp .p3,#p-prod .p3,#p-history :is(.p3,.c.me),#p-comparisons .v) svg path{stroke:var(--lc)!important}
-html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-history) .cpill{background:var(--lw)!important;color:var(--li)!important;box-shadow:none!important}
-html.lt #stage#stage #p-comparisons th img{filter:brightness(0)!important}
-html.lt #stage#stage #p-awards .go{background:var(--lb)!important} html.lt #stage#stage #p-awards .go svg{stroke:var(--lq)!important}
-html.lt #stage#stage #p-prod .ah-dev span{background:var(--lb)!important;color:var(--lq)!important}
-html.lt #stage#stage .p4-tog{background:var(--lw)!important;box-shadow:0 8px 26px rgba(16,24,32,.14)!important} html.lt #stage#stage .p4-tog button{color:var(--lq)!important} html.lt #stage#stage .p4-tog button.on{color:var(--lc)!important} html.lt #stage#stage .p4-tog i{background:rgba(5,229,175,.22)!important}
-html.lt #stage#stage #p-reviews .rv2-hero .tx p{color:rgba(255,255,255,.9)!important}
-html.lt #stage#stage #p-prod .smk-c.me .go{background:transparent!important;color:var(--lg)!important}
-html.lt #stage#stage :is(#p-awards,#p-about) img[src*="nw/sec"],html.lt #stage#stage :is(#p-awards,#p-about) img[src*="nw/security"]{filter:brightness(0)!important}
-html.lt #stage#stage #p-videos .vl2-chips b{background:var(--lb)!important}
-html.lt #stage#stage #p-whatsnew :is(h2,b,li,u,p,span):not(.x){color:var(--li)!important} html.lt #stage#stage #p-whatsnew u{text-decoration-color:rgba(18,18,20,.35)!important}
-html.lt #stage#stage .pk2-r{background:var(--lw)!important}
+html.lt #stage#stage #p-prod .appemu:not(.ltkd,.ltkd *){background:radial-gradient(at 72% 50%,rgba(5,229,175,.2),rgba(5,229,175,0) 60%),var(--lp)!important}
+html.lt #stage#stage #p-prod .ae-copy :is(h2):not(.ltkd,.ltkd *){color:var(--li)!important} html.lt #stage#stage #p-prod .ae-copy p:not(.ltkd,.ltkd *){color:var(--lq)!important}
+html.lt #stage#stage #p-prod .apph :is(.ah-st>div,.ah-go,.ah-os):not(.ltkd,.ltkd *){background:var(--lb)!important;color:var(--li)!important}
+html.lt #stage#stage #p-prod .apph :is(.ah-st>div,.ah-go,.ah-os) :is(small,span,b):not(.ltkd,.ltkd *){color:inherit!important}
+html.lt #stage#stage #p-prod .apph .ah-os button:not(.ltkd,.ltkd *){color:var(--lq)!important} html.lt #stage#stage #p-prod .apph .ah-os button.on:not(.ltkd,.ltkd *){color:#000!important}
+html.lt #stage#stage :is(#p-buyouts,#p-comparisons,#p-protection,#p-social,#p-awards,#p-gives,#p-prod,#p-dbcp,#p-hub,#p-history) svg[stroke="#fff"]:not(.ltkd,.ltkd *){stroke:var(--li)}
+html.lt #stage#stage #p-protection .row:not(.ltkd,.ltkd *){border-color:rgba(18,18,20,.14)!important}
+html.lt #stage#stage #p-protection .row span:not(.ltkd,.ltkd *){color:var(--li)!important}
+html.lt #stage#stage #p-protection .row svg [fill="#232534"]:not(.ltkd,.ltkd *){fill:var(--lp)}
+html.lt #stage#stage :is(#p-protection,#p-social):not(.ltkd,.ltkd *){color:var(--li)}
+html.lt #stage#stage #p-social svg:not(.ltkd,.ltkd *){color:var(--li)}
+html.lt #stage#stage #p-gives section span:not(.ltkd,.ltkd *){color:var(--lq)!important} html.lt #stage#stage #p-gives section svg:not(.ltkd,.ltkd *){color:var(--lg)}
+html.lt #stage#stage #p-comparisons :is(table,tr,td,th):not(.ltkd,.ltkd *){border-color:var(--lp)!important}
+html.lt #stage#stage #p-history :is(.bg,.sc):not(.ltkd,.ltkd *){opacity:0!important}
+html.lt #stage#stage #p-history .hyP:not(.ltkd,.ltkd *){color:var(--li)}
+html.lt #stage#stage #p-about .ab:has(.sc) :is(h1,h2,h3,.num,p):not(.ltkd,.ltkd *){color:#fff!important} html.lt #stage#stage #p-about .ab:has(.sc) :is(.eb):not(.ltkd,.ltkd *){color:rgb(5,229,175)!important}
+html.lt #stage#stage #p-reviews .rv2-hero :is(h2,p):not(.ltkd,.ltkd *){color:#fff!important}
+html.lt #stage#stage #p-ai .aitl:not(.ltkd,.ltkd *),html.lt #stage#stage #p-ai .aitl b:not(.ltkd,.ltkd *){color:#fff!important}
+html.lt #stage#stage #p-ai .aiw-g span:not(.ltkd,.ltkd *){filter:brightness(.56) saturate(1.3)}
+html.lt #stage#stage :is(#p-prod,#p-dbcp) .ocm-fade:not(.ltkd,.ltkd *){display:none!important}
+html.lt #stage#stage #p-prod .sns-c:not(.ltkd,.ltkd *){background:var(--lw)!important;box-shadow:none!important} html.lt #stage#stage #p-prod .sns-c.me:not(.ltkd,.ltkd *){background:#CDE9E0!important}
+html.lt #stage#stage #p-prod .sns-c :is(.nm,.best,li,li span):not(.ltkd,.ltkd *){color:var(--lq)!important} html.lt #stage#stage #p-prod .sns-c :is(h3,.bv):not(.ltkd,.ltkd *){color:var(--li)!important}
+html.lt #stage#stage #p-prod .sns-c .md span:not(.ltkd,.ltkd *){background:var(--lb)!important;color:var(--lq)!important} html.lt #stage#stage #p-prod .sns-c .md span.y:not(.ltkd,.ltkd *){background:rgba(5,229,175,.24)!important;color:var(--lc)!important}
+html.lt #stage#stage #p-prod .sns-c .go:not(.ltkd,.ltkd *){color:var(--li)!important} html.lt #stage#stage #p-prod .sns-c button.go:not(.ltkd,.ltkd *){background:var(--lb)!important} html.lt #stage#stage #p-prod .sns-c.me .go:not(.ltkd,.ltkd *){color:var(--lg)!important}
+html.lt #stage#stage #p-prod .sns-c svg:not(.ltkd,.ltkd *){color:inherit;stroke:currentColor}
+html.lt #stage#stage #p-prod .icm .dbm-cap *:not(.ltkd,.ltkd *){color:var(--li)}
+html.lt:not(.ltph,.ltdk) #stage#stage #bar #amtBtn{background:var(--lb)!important;color:var(--li)!important;box-shadow:none!important} html.lt:not(.ltph,.ltdk) #stage#stage #bar #amtBtn svg{stroke:var(--li)}
+html.lt:not(.ltph,.ltdk) #stage#stage #bar .seg{background:var(--lb)!important;box-shadow:none!important} html.lt #stage#stage #p-pricing .seg:not(.ltkd,.ltkd *){background:var(--lb)!important}
+html.lt:not(.ltph,.ltdk) #stage#stage :is(#bar,#p-pricing) .seg button{color:var(--lq)!important} html.lt:not(.ltph,.ltdk) #stage#stage :is(#bar,#p-pricing) .seg button.on{color:var(--lc)!important}
+html.lt #stage#stage :is(#p-hub .c.me,#p-dbcp .p3,#p-prod .p3,#p-history :is(.p3,.c.me),#p-comparisons .v) svg:not(.ltkd,.ltkd *),html.lt #stage#stage :is(#p-hub .c.me,#p-dbcp .p3,#p-prod .p3,#p-history :is(.p3,.c.me),#p-comparisons .v) svg path:not(.ltkd,.ltkd *){stroke:var(--lc)!important}
+html.lt #stage#stage :is(#p-dbcp,#p-prod,#p-history) .cpill:not(.ltkd,.ltkd *){background:var(--lw)!important;color:var(--li)!important;box-shadow:none!important}
+html.lt #stage#stage #p-comparisons th img:not(.ltkd,.ltkd *){filter:brightness(0)!important}
+html.lt #stage#stage #p-awards .go:not(.ltkd,.ltkd *){background:var(--lb)!important} html.lt #stage#stage #p-awards .go svg:not(.ltkd,.ltkd *){stroke:var(--lq)!important}
+html.lt #stage#stage #p-prod .ah-dev span:not(.ltkd,.ltkd *){background:var(--lb)!important;color:var(--lq)!important}
+html.lt #stage#stage .p4-tog:not(.ltkd,.ltkd *){background:var(--lw)!important;box-shadow:none!important} html.lt #stage#stage .p4-tog button:not(.ltkd,.ltkd *){color:var(--lq)!important} html.lt #stage#stage .p4-tog button.on:not(.ltkd,.ltkd *){color:var(--lc)!important} html.lt #stage#stage .p4-tog i:not(.ltkd,.ltkd *){background:rgba(5,229,175,.22)!important}
+html.lt #stage#stage #p-reviews .rv2-hero .tx p:not(.ltkd,.ltkd *){color:rgba(255,255,255,.9)!important}
+html.lt #stage#stage #p-prod .smk-c.me .go:not(.ltkd,.ltkd *){background:transparent!important;color:var(--lg)!important}
+html.lt #stage#stage :is(#p-awards,#p-about) img[src*="nw/sec"]:not(.ltkd,.ltkd *),html.lt #stage#stage :is(#p-awards,#p-about) img[src*="nw/security"]:not(.ltkd,.ltkd *){filter:brightness(0)!important}
+html.lt #stage#stage #p-videos .vl2-chips b:not(.ltkd,.ltkd *){background:var(--lb)!important}
+html.lt #stage#stage #p-whatsnew :is(h2,b,li,u,p,span):not(.x):not(.ltkd,.ltkd *){color:var(--li)!important} html.lt #stage#stage #p-whatsnew u:not(.ltkd,.ltkd *){text-decoration-color:rgba(18,18,20,.35)!important}
+html.lt #stage#stage .pk2-r:not(.ltkd,.ltkd *){background:var(--lw)!important}
 /* the rows with the price at the right: their white starts and ends past the words (nothing moves: it is drawn behind the row) */
-html.lt:not(.pp):not(.ipp) #stage#stage .pk2-r{background:none!important;z-index:0}
-html.lt:not(.pp):not(.ipp) #stage#stage .pk2-r::before{content:'';position:absolute;inset:3px -28px 3px -14px;border-radius:28px;background:var(--lw);z-index:-1}
-html.lt #stage#stage .pk-tog,html.lt body#b .pk-tog,html.lt body .pk-tog.pp-p4.pp-p4{background:var(--lw)!important}
-html.lt #stage#stage #p-hub .rl,html.lt #stage#stage #p-hub :has(>.rl){background:var(--lp,#F6F6F8)!important}
+html.lt:not(.pp):not(.ipp) #stage#stage .pk2-r:not(.ltkd,.ltkd *){background:none!important;z-index:0}
+html.lt:not(.pp):not(.ipp) #stage#stage .pk2-r:not(.ltkd,.ltkd *)::before{content:'';position:absolute;inset:3px -28px 3px -14px;border-radius:28px;background:var(--lw);z-index:-1}
+html.lt #stage#stage .pk-tog:not(.ltkd,.ltkd *),html.lt body#b .pk-tog:not(.ltkd,.ltkd *),html.lt body .pk-tog.pp-p4.pp-p4:not(.ltkd,.ltkd *){background:var(--lw)!important}
+html.lt #stage#stage #p-hub .rl:not(.ltkd,.ltkd *),html.lt #stage#stage #p-hub :has(>.rl):not(.ltkd,.ltkd *){background:var(--lp,#F0F0F4)!important}
 /* phone pill: when its row does not scroll there is no #pnBack behind it, so the pill itself is white */
-html:is(.lt,.ltph):is(.pp,:has(#stage.phl)) #stage#stage #bar:not(.home) #barRight.pnav:not(.fpsc){background:var(--lw)!important;box-shadow:0 8px 26px rgba(16,24,32,.14)!important}
-html.lt #stage#stage #p-hub .hbt>div:first-child{background:var(--lp)!important}
-html.lt #stage#stage .pk-tog button{color:var(--lq)!important} html.lt #stage#stage .pk-tog button.on{color:var(--lc)!important}
-html.lt.pp #stage#stage #p-videos .vl2-chips{background:transparent!important}
-html.lt.pp #stage#stage #p-videos .vl2-chips b:not(.on){background:var(--lb)!important}
-html.lt #stage#stage #p-whatsnew i{color:var(--lq)!important}
-html.lt.pp #stage#stage #p-whatsnew .wnm .mo{color:var(--lg)!important}
-html.lt #stage#stage .apph :is(.ah-sh,.ah-qr){background:var(--lb)!important;color:var(--li)!important}
-html.lt #stage#stage .apph :is(.ah-shp,.ah-qrp){background:var(--lw)!important;box-shadow:0 24px 60px rgba(16,24,32,.22)!important}
-html.lt #stage#stage .apph .ah-os{background:var(--lb)!important} html.lt #stage#stage .apph .ah-os button{color:var(--lq)!important} html.lt #stage#stage .apph .ah-os button.on{color:var(--li)!important}
-html.lt #stage#stage .apph .ah-go a{background:var(--lb)!important;color:var(--li)!important} html.lt #stage#stage .apph .ah-go svg{color:var(--lg)!important} html.lt #stage#stage .apph .ah-go a.done{background:rgba(5,229,175,.22)!important}
-html.lt #stage#stage .apph .ah-qrp p{color:var(--lq)!important} html.lt #stage#stage .apph .ah-qrt{background:var(--lp)!important}
-html.lt #stage#stage #p-whatsnew li:before{background:var(--li)!important} html.lt #stage#stage #p-whatsnew .wnm{border-color:rgba(18,18,20,.14)!important}
-html.lt #stage#stage #p-hub :is(.rl,.hbt>div:first-child){box-shadow:none!important}
+html:is(.lt,.ltph):not(.ltdk):is(.pp,:has(#stage.phl)) #stage#stage #bar:not(.home) #barRight.pnav:not(.fpsc){background:var(--lw)!important;box-shadow:0 2px 12px rgba(16,24,32,.1)!important}
+html.lt #stage#stage #p-hub .hbt>div:first-child:not(.ltkd,.ltkd *){background:var(--lp)!important}
+html.lt #stage#stage .pk-tog button:not(.ltkd,.ltkd *){color:var(--lq)!important} html.lt #stage#stage .pk-tog button.on:not(.ltkd,.ltkd *){color:var(--lc)!important}
+html.lt.pp #stage#stage #p-videos .vl2-chips:not(.ltkd,.ltkd *){background:transparent!important}
+html.lt.pp #stage#stage #p-videos .vl2-chips b:not(.on):not(.ltkd,.ltkd *){background:var(--lb)!important}
+html.lt #stage#stage #p-whatsnew i:not(.ltkd,.ltkd *){color:var(--lq)!important}
+html.lt.pp #stage#stage #p-whatsnew .wnm .mo:not(.ltkd,.ltkd *){color:var(--lg)!important}
+html.lt #stage#stage .apph :is(.ah-sh,.ah-qr):not(.ltkd,.ltkd *){background:var(--lb)!important;color:var(--li)!important}
+html.lt #stage#stage .apph :is(.ah-shp,.ah-qrp):not(.ltkd,.ltkd *){background:var(--lw)!important;box-shadow:0 24px 60px rgba(16,24,32,.22)!important}
+html.lt #stage#stage .apph .ah-os:not(.ltkd,.ltkd *){background:var(--lb)!important} html.lt #stage#stage .apph .ah-os button:not(.ltkd,.ltkd *){color:var(--lq)!important} html.lt #stage#stage .apph .ah-os button.on:not(.ltkd,.ltkd *){color:var(--li)!important}
+html.lt #stage#stage .apph .ah-go a:not(.ltkd,.ltkd *){background:var(--lb)!important;color:var(--li)!important} html.lt #stage#stage .apph .ah-go svg:not(.ltkd,.ltkd *){color:var(--lg)!important} html.lt #stage#stage .apph .ah-go a.done:not(.ltkd,.ltkd *){background:rgba(5,229,175,.22)!important}
+html.lt #stage#stage .apph .ah-qrp p:not(.ltkd,.ltkd *){color:var(--lq)!important} html.lt #stage#stage .apph .ah-qrt:not(.ltkd,.ltkd *){background:var(--lp)!important}
+html.lt #stage#stage #p-whatsnew li:not(.ltkd,.ltkd *)::before{background:var(--li)!important} html.lt #stage#stage #p-whatsnew .wnm:not(.ltkd,.ltkd *){border-color:rgba(18,18,20,.14)!important}
+html.lt #stage#stage #p-hub :is(.rl,.hbt>div:first-child):not(.ltkd,.ltkd *){box-shadow:none!important}
+/* Every section carries its own look from its first frame (Ethan 2026-12-30: "a blink where the text starts as white and then shifts to black"): html.lt stays on for the
+   whole page; the sections that are dark in both looks (.ltkd: full photos and Specs, set by specsDark in index.html) bring their own black and are left out of every rule
+   above; only the pieces outside the pages (menus, wordmark) follow what fills the screen (html.ltph a photo, html.ltdk Specs) */
+html.lt #stage .page.on:is(#p-ocp,#p-dbcp,#p-prod,#p-therm,#p-hub,#p-history){background-color:var(--lp)!important}
+html.lt #stage .ltkd{background-color:#000!important;color:#fff}
+html.lt #stage .page:has(.sp3bg) .lpage>.ltkd[data-t=specs]{background-color:transparent!important}   /* (the booth behind it: assets/spec3d/sp3.js) */
+html.lt #stage #hbScroll>.ltkd[data-t=feat]{box-shadow:0 -40px 0 #000!important}
+/* History's first screen keeps its photo in light too (it is one full photo with white words, and scrolls away as one piece) */
+html.lt #stage#stage #p-history .hyS>.hyT.ltkd{background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,.2),rgba(0,0,0,.92) 75%),linear-gradient(rgba(0,0,0,.66),rgba(0,0,0,.66)),url(../assets/ph/office.webp?v=97) 50% 50%/cover #000!important}
+/* (Ethan 2026-12-30: "way too many drop shadows behind buttons and menus" in light: buttons, pills, menus and cards stand apart by their own white on the light grey page, none has a shadow. What is left: the soft one on the floor under a product or phone) */
+html.lt #stage#stage .apph :is(img.p,.p):not(.ltkd,.ltkd *){filter:drop-shadow(0 22px 26px rgba(16,18,24,.16))!important}
+html.lt #stage#stage .apph img:is(.p2,.p4):not(.ltkd,.ltkd *){filter:drop-shadow(0 22px 26px rgba(16,18,24,.12)) brightness(.86)!important}
+html.lt #stage#stage #p-packages img[src]:not(.ltkd,.ltkd *){filter:drop-shadow(0 5px 6px rgba(16,18,24,.16))!important}
+html.lt #stage#stage #p-buyouts .gcard:not(.ltkd,.ltkd *){box-shadow:0 26px 34px -14px rgba(16,18,24,.22)!important}
+html.lt #stage#stage .lpage>*:not(.ltkd)::after{filter:none!important}
+html.lt #stage#stage #psheet .pan:not(.ltkd,.ltkd *){box-shadow:none!important}
+/* on a photo and on Specs the Tiles | 3D Home | PreView row has the dark look's colours (it copied them once, from the light page before) */
+html:is(.ltph,.ltdk) #stage #tourBack#tourBack.fm button{color:rgba(255,255,255,.72)!important;text-shadow:0 1px 8px rgba(0,0,0,.75)!important}
+html:is(.ltph,.ltdk) #stage #tourBack#tourBack.fm button.on,html:is(.ltph,.ltdk) #stage #tourBack#tourBack.fm button.on span{color:#05E5AF!important}
+html:is(.ltph,.ltdk) #stage #tourBack#tourBack.fm button:not(.on) span{color:inherit!important}

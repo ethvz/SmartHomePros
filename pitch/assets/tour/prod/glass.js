@@ -1,6 +1,6 @@
 // Vivint Glass Break Detector: 66 W x 99.1 H x 22.9 D mm, portrait, wall mounted (back at z=0, face +z).
 // Grey back plate inset 0.5 mm behind a dark shadow gap, light-grey side shell and white front cap on ONE continuous wall
-// (flush hairline at z=19.6), R16.5 squircle corners, R3.5 front roll, 1.8 mm dome, concave 26.5 mm mic dish (2.8 mm deep,
+// (flush hairline at z=19.6), R16.5 squircle corners, R3.5 front roll, 1.8 mm dome, concave 26.5 mm mic dish (1.7 mm deep,
 // matched to the render) with a 5.6 mm white bore and dark acoustic felt 1.3 mm down, recessed 21 x 6.5 TEST pill on the right side,
 // fine bead-blast grain. Built in millimetres inside a 0.001-scaled group.
 export default H => {
@@ -15,7 +15,7 @@ export default H => {
   /* side profile [inset, z]: plate (inset 0.5, R0.8 wall edge) -> dark shadow gap -> shell wall -> R3.5 roll (1.6 tall) */
   const prof = [];
   for (let i = 0; i <= 5; i++){ const a = i / 5 * Math.PI / 2; prof.push([.5 + .8 * (1 - Math.sin(a)), .8 * (1 - Math.cos(a))]); }
-  prof.push([.5, 3.2], [.62, 3.35], [1.1, 3.4], [1.1, 3.8], [.25, 3.85], [.04, 3.97], [0, 4.15]);
+  prof.push([.5, 3.2], [.62, 3.35], [.95, 3.42], [.95, 3.72], [.25, 3.8], [.04, 3.97], [0, 4.15]);
   for (const z of [6, 10, 14, 17.5, 19.6, 19.8]) prof.push([0, z]);
   const RZ = 1.3, Z0 = 19.8;
   for (let i = 1; i <= 12; i++){ const a = i / 12 * Math.PI / 2; prof.push([3.5 * (1 - Math.cos(a)), Z0 + RZ * Math.sin(a)]); }
@@ -34,13 +34,13 @@ export default H => {
   const pa = (PILL.len + 2 * PILL.gap) / 2 - (PILL.wid + 2 * PILL.gap) / 2, pr = (PILL.wid + 2 * PILL.gap) / 2;
   const cut = `vOP.x > 32.0 && length(vec2(vOP.z - ${PILL.z.toFixed(3)}, max(abs(vOP.y - ${PILL.y.toFixed(3)}) - ${pa.toFixed(3)}, 0.0))) < ${pr.toFixed(3)}`;
   const bodyM = K.bandMat({ color: plate, roughness: .6, bumpMap: grain, bumpScale: .12 }, 'z',
-    [[3.6, shell, .55], [19.6, white, .48]], [['z', 3.6, .75, 0x34363a, 1], ['z', 19.6, .25, 0x66696c, .8]], cut);
+    [[3.6, shell, .55], [19.6, white, .48]], [['z', 3.6, .5, 0x8f9194, .6], ['z', 19.6, .2, 0x9a9c9f, .5]], cut);
   const body = add(u, new THREE.Mesh(K.skin(rings, { start: true }), bodyM));
   body.castShadow = body.receiveShadow = true;
 
-  /* concave spherical dish (2.8 deep at the centre), following the dome, crisp rim; white bore 1.0 deep, then a white ledge
+  /* concave spherical dish (1.7 deep at the centre: Ethan, 2026-12-30, the old 2.8 was too deep), following the dome, crisp rim; white bore 1.0 deep, then a white ledge
      ringing the dark felt 1.3 below the dish floor */
-  const DD = 2.8, SR = (RD * RD + DD * DD) / (2 * DD), sag = r => SR - Math.sqrt(SR * SR - r * r), D0 = sag(RD);
+  const DD = 1.7, SR = (RD * RD + DD * DD) / (2 * DD), sag = r => SR - Math.sqrt(SR * SR - r * r), D0 = sag(RD);
   const dz = (x, y) => { const r = Math.hypot(x, y); return FZ + dome(x, y) - (D0 - sag(r)); };
   const dish = [];
   for (const s of [1, .995, .96, .85, .74, .62, .5, .4, .3, 2.8 / RD]) dish.push(rim.map(([x, y]) => [x * s, y * s, dz(x * s, y * s)]));
@@ -53,7 +53,7 @@ export default H => {
   for (let i = 0; i < dp.count; i++){                 // baked occlusion: the upper-left inner wall (turned away from the room's light)
     const x = dp.getX(i), y = dp.getY(i), r = Math.hypot(x, y), d = r > 3 ? (.86 * y - .5 * x) / r : 0, q = Math.max(0, d), l = Math.max(0, -d);
     const f = Math.min(1, r / RD) ** .6;                              // and the lit lower-right wall, and a 0.4 mm rim shadow line
-    const k = Math.min(1.06, 1 - .6 * q * f + .06 * l * f - (r > RD - .4 ? .3 * q : 0)); dc.push(k, k, k); }
+    const k = Math.min(1.06, 1 - .3 * q * f + .05 * l * f - (r > RD - .4 ? .12 * q : 0)); dc.push(k, k, k); }
   dg.setAttribute('color', new THREE.Float32BufferAttribute(dc, 3)); wm.vertexColors = true;
   add(u, new THREE.Mesh(dg, wm));
   add(u, new THREE.Mesh(new THREE.CircleGeometry(2.25, 40), new THREE.MeshStandardMaterial({ color: 0x151515, roughness: .95,

@@ -85,8 +85,8 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   watches the page and puts one small frame, `index.html` + `spec3d.js`, over the still photo; drag turns it, Reset view, See inside on the
   Outdoor Camera). Only while Specs is open, never two 3D scenes at once (it closes for the 3D Home and the Smart Hub, and they for it), and
   leaving takes the whole frame away. The still photo stays until the 3D is ready, or for good if it fails. `ON` in sp3.js switches it per
-  kind of device (phones start on the photo; `?sp3=1|0` on one device). No 3D for the recessed door sensor and myQ (no model). The product files are light
-  copies of the 3D Home's models, `<k>.l.jpg` / `.s.jpg` (phones), made by `tools/spec3d/bake.py [k]`: run it when a model in `assets/tour` changes.
+  kind of device (phones start on the photo; `?sp3=1|0` on one device). No 3D for the recessed door sensor (no model). The Thermostat and Keypad throw their light on the wall there too (`GLOW` in sp3.js). The product files are light
+  copies of the 3D Home's models, `<k>.l.jpg` / `.s.jpg` (phones), made by `tools/spec3d/bake.py [k]`: run it, then `turn.py` (first pictures and the iPhone turn), when a model in `assets/tour` changes; guard `specs_copies_are_made_from_todays_models` fails until both are done (`made.json`).
   `tools/spec3d/memcheck.py` = memory per product and screen (budgets 60 MB phone, 120 MB others). Guard `specs_3d_view_turns_and_shuts_down`.
   PreView and Bird's-eye view (they replace the old links to the separate "Vivint AR App") are for everyone since Dec 10 2026: the
   `fpadm` script at the top of pitch/index.html now always sets `html.fpadm` (it used to check shp_gate.role for admin|owner), which shows anything with class `fpadmo`; put the role check back to hide a future concept.
@@ -153,11 +153,15 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Open and upright (`html.shp-duo-up`, 669x869): a pill along the bottom, the header just below the 82 px iOS keeps for its clock (taps there never arrive; `DUOHR`).
   Every Duo pill is frosted glass (`--dg*` in nav/shpnav.css). The upright one is as wide as iOS's own clock and battery pill above it (54, Ethan 2026-12-30): closed it shows icons only
   (`html.shp-noname`), open and sideways 9 px names under them. The pills along the bottom keep their names. More in the Dashboard's pill = tools of the whole app (`SHPNav.tools`).
+  Left alone 2 s the upright one fades and shrinks into its bottom right corner with the Bird's-eye button (`html.shp-midle`, `SHPMenuWake`; a tap lands first, then it grows back);
+  its names are light gray (`--dgn`); Fast Pitch home's About / Videos / Yard Sign stand in it. No space is kept at the left for the old section menu (`setVars` in pitch/index.html).
   Specs is always dark, in Light too, and turns the menus dark while it is on screen (`__fpDark`). Guards `duo_*`, `specs_stay_dark_in_light_mode`.
 - Light look (Settings > Light; Ethan 2026-12-30: every page). Fast Pitch: `READY` in pitch/index.html's head (1 = light, 2 / 3 = one full photo: words stay
   white, `html.ltph` turns only the menus white). Fast Recruit: every section but the full photos (`PHOTO` in recruit/src's head script); `ltPaint` reads a
   section's dark colours once and gives each element a light one (`.lc` words, `.lb` fills, `.lr` lines; `.ltm` stops transitions while it reads, `ltBack`
   puts them back when a page rewrites its styles), so new sections turn light by themselves. Specs always stay dark, menus too. Same place and size in both looks.
+  Fast Recruit paints every section light as it loads (`ltAhead`), never on arrival, so no white words flash; a section being read has `.ltr` / `.ltm`. Background photos stay, washed out
+  (`.ltp`), and only the black shades go (`.lts`). Fast Pitch parts that stay dark carry `.ltkd`. No drop shadows on buttons, menus, tiles or cards (Ethan 2026-12-30); a product keeps a soft one on the floor.
   Dashboard banner: the app writes each flyer's words (`tx` in POSTS, below the header); a posted picture stands whole beside its title.
 - `connect/desk/` - the app on a computer (Ethan, 2026-12-28): a mouse, no touch, 1000+ px wide (`deskOn` in nav/shpnav.js, `html.shpn-desk`); phones, iPads
   and the Duo never load it. `desk.js` draws the side bar with words (`.shpd`, 232 px, 264 from 1680 px, 72 as icons: `shpc_deskmin`; the icon bar stays the
