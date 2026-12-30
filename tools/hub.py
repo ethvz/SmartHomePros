@@ -49,6 +49,9 @@ STAMP = {'claude/specs-3d-view': ('pitch/index.html', r'(assets/tour/index\.html
 # words main's side added to a line the branch changed too: out for the merge, back in after it, so the line keeps both
 BOTH = {'claude/specs-3d-view': ('pitch/index.html', "accelerometer'); tourRdy=false; box.appendChild(f);", "accelerometer'); box.appendChild(f);")}
 # single commits taken from further up a pinned branch, without what lies between
+# a branch whose own copy of a folder goes in whole when it clashes. The sunset holds the rebuilt 3D Home, the corrected shapes and the loading fix of v12.29.6 (checked line by line 2026-12-29: a full merge
+# differs only in TOURV and the light cone line it replaces). Take this out once the 3D Home thread's own merge is in
+WHOLE = {'claude/home-sunset': 'pitch/assets/tour'}
 PICK = {'claude/specs-3d-view': ['61276a79', '90290ac9', '66ee3bfa', '317a2c0e']}
 # clearer words for a change whose own title is out of date ('' = not listed: another entry says it)
 TITLE = {'4f2596b6': '3D Home: sunset and sunrise with a moving sun', 'cb8a4a86': '', 'd2a41e97': '', '3cfd2995': '3D Home: menus and buttons are readable by day', 'e3127791': '3D Home: the Outdoor Camera\u2019s light ring matches its frame', '5fe6d243': '3D Home: the phone and the Door Sensor corrected', 'e8f8161f': '3D Home: the light bars glow like the real ones', '43b1d87e': '3D Home: day and night, and a new outside', 'a302afa5': '3D Home: six products shaped like the real ones', '4f21e822': '3D Home: the cameras always keep their new look', '206bef60': 'Overview icon is the product itself', 'e55bafae': '', '1a9eb66b': '', '5598f063': '', '62f36b2c': '', '1381b5f7': 'Works With: the tiles stay still when you pick another product', '7f43adbd': '', 'd71d36e0': '',
@@ -230,9 +233,11 @@ def stamps(d, f, mains=False):
     (d / f).write_text(s, encoding='utf-8'); return True
 
 
-def merge(d, ref):
+def merge(d, ref, whole=''):
     """Merges one line of work into the demo's copy. Returns '' or why it does not fit."""
-    return settle(d, 'merge', git('merge', '--no-edit', '--no-ff', '-q', ref, cwd=d, check=False))
+    r = git('merge', '--no-edit', '--no-ff', '-q', ref, cwd=d, check=False)
+    if whole and r.returncode: git('checkout', '-q', ref, '--', whole, cwd=d)
+    return settle(d, 'merge', r)
 
 
 def settle(d, how, r):
@@ -278,7 +283,7 @@ def build_next(live, warn):
             if t.count(x) != 1: raise SystemExit('hub: %s cannot keep both sides of a line in %s any more (BOTH)' % (b, bf))
             (d / bf).write_text(t.replace(x, y), encoding='utf-8'); git('commit', '-qam', 'both sides of a line', cwd=d, check=False)
         if two: swap(long, short)
-        why = merge(d, ref)
+        why = merge(d, ref, WHOLE.get(b, ''))
         if two: swap(short, long)
         for c in PICK.get(b, []) if not why else []:
             if git('merge-base', '--is-ancestor', c, live, check=False).returncode == 0: continue
