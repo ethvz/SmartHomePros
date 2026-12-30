@@ -8597,7 +8597,7 @@ html.pp :is(#prScroll,#hbScroll,#thScroll,#ocScroll,#dbScroll) .xw-p img{top:34%
    (nightly design sweep 2026-12-23) */
 html.shp-duo-in.shpn-hasrail:not(.pp):not(.ipp) #stage:not(.phl):not(.tallH){overflow:visible;-webkit-clip-path:inset(0 0 -26px 0);clip-path:inset(0 0 -26px 0)}
 /* the 13-inch iPad too, on the pages that keep their 4:3 stage (Packages): the stage ends 28pt above the screen's edge */
-html.shpn-hasrail:not(.pp):not(.ipp):not(.shp-duo):not(.shpn-desk) #stage:not(.phl):not(.tallH){overflow:visible;-webkit-clip-path:inset(0 0 -32px 0);clip-path:inset(0 0 -32px 0)}
+html.shpn-hasrail:not(.pp):not(.ipp):not(.shp-duo):not(.shpn-desk) #stage:not(.phl):not(.tallH){overflow:visible;-webkit-clip-path:inset(0 -1px -32px -1px);clip-path:inset(0 -1px -32px -1px)}   /* (1pt past the sides: the 11-inch iPad's stage ends on a fraction of a point, where a cut right on its edge drew a dark hairline down full-width photos) */
 html.shp-duo-in.shpn-hasrail:not(.shpn-railon) #stage:not(.phl) #gTitle{left:126px!important}   /* (only with the side bar hidden: with it open the button is on the bar, and the label starts on the headline's left edge; nightly design sweep 2026-12-23) */
 /* opened Duo, upright: the show / Back row stays under the status band, as in every other app and on iPads (Dec 11 2026: moved up into
    the band, the show button could not be tapped there and the side bar never opened; iOS keeps taps in the status bar for itself) */

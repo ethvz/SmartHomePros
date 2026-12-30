@@ -2026,6 +2026,22 @@ def pitch_all_products_button_is_whole_on_the_13_inch_ipad(page):
         if r[0] > r[1] + .5 or r[0] > h: return f'{w} x {h}: Packages cuts {r[0] - min(r[1], h):.0f} pt off the bottom of the All Products button'
 
 
+@guard('ipad')
+def pitch_full_width_photos_have_no_dark_line_at_the_sides(page):
+    """2026-12-30: letting the 13-inch iPad's bottom row show meant cutting the stage with a clip-path, and on the 11-inch iPad, whose stage ends on a fraction of
+    a point (1179.83 of 1180), that cut drew a half-dark line down both sides of every full-width photo. A white sheet over the stage must be white to the edge."""
+    import cv2, numpy as np
+    for w, h in ((1180, 820), (1194, 834), (1366, 1024)):
+        page.set_viewport_size({'width': w, 'height': h}); page.goto('about:blank'); pitch(page, 'install', 3000)
+        x = page.evaluate("""() => { const s = document.getElementById('stage'), d = document.createElement('div'); d.id = 'gdWhite';
+          d.style.cssText = 'position:absolute;inset:-6px;background:#fff;z-index:2147483647'; s.appendChild(d); const r = s.getBoundingClientRect(); return [r.left, r.right, r.top + r.height / 2]; }""")
+        page.wait_for_timeout(400); im = cv2.imdecode(np.frombuffer(page.screenshot(), np.uint8), 1).astype(int); k = im.shape[1] / w
+        row = im[int(x[2] * k)].min(axis=1); a, b = round(x[0] * k), min(round(x[1] * k), im.shape[1]) - 1
+        if row[(a + b) // 2] < 250: return f'{w} x {h}: the white test sheet did not show'
+        for side, c in (('left', a), ('right', b)):
+            if row[c] < 250: return f'{w} x {h}: a darker line down the {side} edge of the page (brightness {row[c]} of 255)'
+
+
 @guard('iphone')
 def recruit_faqs_label_is_clear_of_the_list_button(page):
     """2026-12-30: in the iPhone's Home Screen app the header and its round list button start below the clock (59 pt), but FAQs did not move down with them, so
