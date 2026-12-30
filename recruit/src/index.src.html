@@ -1176,6 +1176,7 @@
   html.shp-strip.shp-strip.shpn-recruit #pfoot { left: auto !important; right: var(--st-r) !important; bottom: var(--st-b); width: var(--st-w); max-width: none; margin: 0; max-height: calc(100% - var(--st-t) - var(--st-b)); border-radius: calc(var(--st-w) / 2); padding: 2px;
     grid-auto-flow: row; grid-auto-rows: calc(var(--st-h) + 2px); grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; transform-origin: 100% 60%; }
   html.shp-strip.shp-strip #pfoot button { height: calc(var(--st-h) + 2px); border-radius: 28px; padding: 0; gap: 3px; letter-spacing: -.03em; } html.shp-strip.shp-strip #pfoot button :is(svg, .ic) { width: var(--st-i); height: var(--st-i); } html.shp-strip.shp-strip.shp-strip #pfoot button span { max-width: none; overflow: visible; font-size: var(--st-n); }
+  html.shp-strip.shp-strip #pfoot button:not(.cur) span { color: var(--dgn); }
   html.shp-strip.shp-strip.shp-noname #pfoot button { gap: 0; } html.shp-strip.shp-strip.shp-noname #pfoot button span { font-size: 0; }
   /* frosted glass, as every pill on the Duo (--dg, nav/shpnav.css) */
   html.shp-duo:not(#_):not(#_b) #pfoot { background: var(--dg) !important; -webkit-backdrop-filter: var(--dgf); backdrop-filter: var(--dgf); box-shadow: var(--dgs) !important; } html.shp-duo:not(#_):not(#_b) #pfoot button { color: var(--dgi); } html.shp-duo:not(#_):not(#_b) #pfoot button.cur { color: var(--dgc); background: var(--dgcb); }

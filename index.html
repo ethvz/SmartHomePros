@@ -2315,7 +2315,7 @@ html.shp-ft:is(:not(.shpn-hasrail), .shp-duo-in) .hstrip { background: #000; } h
 html.shp-ft.shp-strip.shp-strip { --sar: var(--st-in); --ftr: 12px; }
 html.shp-ft.shp-strip.shp-strip:not(.shp-embed):not(.shp-peek) .hfoot { left: auto; right: var(--st-r); bottom: var(--st-b); width: var(--st-w); max-width: none; height: auto; max-height: calc(100% - var(--st-t) - var(--st-b)); padding: 2px; border-radius: calc(var(--st-w) / 2); transform-origin: 100% 60%;
   grid-auto-flow: row; grid-auto-rows: var(--st-h); grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
-html.shp-ft.shp-strip.shp-strip .hfoot button { flex-direction: column; gap: 3px; height: var(--st-h); border-radius: 28px; font-size: var(--st-n); letter-spacing: -.03em; } html.shp-ft.shp-strip.shp-strip .hfoot button { padding: 0; } html.shp-ft.shp-strip.shp-strip .hfoot button span { overflow: visible; max-width: none; } html.shp-ft.shp-strip.shp-strip.shp-noname .hfoot button { gap: 0; } html.shp-ft.shp-strip.shp-strip.shp-noname .hfoot button span { font-size: 0; } html.shp-ft.shp-strip.shp-strip .hfoot button svg { width: var(--st-i); height: var(--st-i); }
+html.shp-ft.shp-strip.shp-strip .hfoot button { flex-direction: column; gap: 3px; height: var(--st-h); border-radius: 28px; font-size: var(--st-n); letter-spacing: -.03em; } html.shp-ft.shp-strip.shp-strip .hfoot button { padding: 0; } html.shp-ft.shp-strip.shp-strip .hfoot button span { overflow: visible; max-width: none; } html.shp-ft.shp-strip.shp-strip .hfoot button:not(.cur) span { color: var(--dgn); } html.shp-ft.shp-strip.shp-strip.shp-noname .hfoot button { gap: 0; } html.shp-ft.shp-strip.shp-strip.shp-noname .hfoot button span { font-size: 0; } html.shp-ft.shp-strip.shp-strip .hfoot button svg { width: var(--st-i); height: var(--st-i); }
 /* frosted glass, as every pill on the Duo (--dg, nav/shpnav.css); the small names stay (Ethan 2026-12-30) */
 html.shp-duo.shp-ft body .hfoot.hfoot:not(#_):not(#_b) { background: var(--dg) !important; -webkit-backdrop-filter: var(--dgf); backdrop-filter: var(--dgf); box-shadow: var(--dgs); } html.shp-duo body .hfoot:not(#_) button { color: var(--dgi); } html.shp-duo body .hfoot:not(#_) button.cur { color: var(--dgc); background: var(--dgcb); }
 /* open and upright: the header row level with iOS's clock, ending left of it (--duo-ht / --duo-hr, nav/shpnav.js) */
@@ -2433,7 +2433,7 @@ html.shp-mix body.wedit .in > .card[data-sz="s"] .bd { padding-right: 34px; } ht
 html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: #06120e; filter: none; }
 .card[data-sz="m"], .card[data-sz="a"] { --ja: .55deg; } .card[data-sz="l"] { --ja: .38deg; }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=4b574888">
+<link rel="stylesheet" href="nav/shpnav.css?v=a0b56db8">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=45">
 </head>
 <body>
@@ -4055,7 +4055,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
 <script src="connect/resources.js?v=8" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=4b574888" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=a0b56db8" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>
