@@ -72,6 +72,22 @@
 "mb": 6.7
 },
 {
+"k": "welcome",
+"t": "Welcome to Vivint",
+"d": "1:19",
+"src": "assets/vl/welcome.mp4?v=1",
+"img": "assets/vl/welcome.webp?v=1",
+"mb": 8.8
+},
+{
+"k": "welcome_es",
+"t": "Bienvenido a Vivint",
+"d": "1:22",
+"src": "assets/vl/welcome_es.mp4?v=1",
+"img": "assets/vl/welcome_es.webp?v=1",
+"mb": 9.4
+},
+{
 "k": "bigdom",
 "t": "Big Dom × Comfort IQ",
 "d": "0:15",
