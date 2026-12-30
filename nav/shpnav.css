@@ -1293,7 +1293,7 @@ html.shpn-desk.lt body .gmenu { background: rgba(255, 255, 255, .8) !important; 
 
 /* the floor shadow under a product (Light look; SHPFloor in shpnav.js) */
 .shp-fl{position:absolute;display:none;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(18,24,34,.5) 0,rgba(18,24,34,.3) 38%,rgba(18,24,34,.1) 72%,rgba(18,24,34,0) 100%)}
-html.lt .ht>.shp-fl,.layer.lt .frpt>.shp-fl{display:block}
+html.lt .ht>.shp-fl,html.ltw .layer .frpt>.shp-fl{display:block}
 
 /* ===== the side bar in the Light look (Ethan 2026-12-29: "white in light mode and dark in dark mode", the bar too). html.shpn-day = Light is chosen (or
    Match system on a light device), set before the first frame by each page's theme script (shpTheme, fpTheme, frLight): the bar follows the setting, not
