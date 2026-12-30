@@ -148,6 +148,13 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Pinch in on Fast Pitch's or Fast Recruit's home screen (every size) to go to the Dashboard (`pinchHome` in shpnav.js: the app's
   #stage shrinks with `scale` + `translate` over the real Dashboard, `index.html?peek` in a frame loaded while on the home screen; Pitch's 3D Home and other pages keep their own pinch).
   On phones (no side bar) the Dashboard's header is menu (hamburger), title, stories, Notifications, settings, your photo.
+- iPhone Duo (Ethan, 2026-12-30): no resting side bar on it, whatever `shpc_rail` says; the menu button stands top left and opens the app's own menu with the
+  side bar beside it. Closed, or open and held sideways (`html.shp-strip`): every pill (Dashboard `.hfoot`, Fast Pitch `#duoStrip`, Fast Recruit `#pfoot`) stands in the
+  right strip under iOS's clock and battery, on their center line (`--st-c`, 48 px from the right); a long list scrolls inside it. Open and upright
+  (`html.shp-duo-up`): a pill along the bottom, and the header level with the clock and left of it (`DUOHT` / `DUOHR` in nav/shpnav.js). Pictures, backgrounds and
+  sideways rows run on behind the strip to the screen's edge, no fade; words, buttons and tiles stop before it. The Dashboard's pill there is icons only, section
+  pills keep small names (`DUONAMES`). Fast Pitch's home categories swipe up and down there. More in the Dashboard's pill = tools of the whole app (`SHPNav.tools`).
+  Specs is always dark, in Light too, and turns the menus dark while it is on screen (`__fpDark`). Guards `duo_*`, `specs_stay_dark_in_light_mode`.
 - `connect/desk/` - the app on a computer (Ethan, 2026-12-28): a mouse, no touch, 1000+ px wide (`deskOn` in nav/shpnav.js, `html.shpn-desk`); phones, iPads
   and the Duo never load it. `desk.js` draws the side bar with words (`.shpd`, 232 px, 264 from 1680 px, 72 as icons: `shpc_deskmin`; the icon bar stays the
   fallback when the file is missing): main pages 1-5 (the arrow opens an app's page list beside the bar), pinned Tools (`shpc_deskpin`), All tools, recents (`shpc_deskrec`, four fixed places), Settings; page

@@ -1337,10 +1337,11 @@ html.shpn-day.shpn-desk body :is(.shpn-dw .shpn-card, #stage #drawer, .dw.shpn-d
    button was, and turns into the X in the same spot; the one in the bottom corner is gone. Upright, the row is level with iOS's clock
    (--duo-ht / --duo-hr, nav/shpnav.js) ---------- */
 html.shp-duo-up { --shpn-rt: var(--duo-ht, 21px); }
-html.shp-duo-in :is(body, html) > .shpn-rmn, html.shp-duo-in .shpn-rmsp { display: none !important; }
-html.shp-duo-in.shpn-hasrail :is(body, html) > .shpn-rtg.shpn-rtg:not(.shpn-rbk) { zoom: 1; scale: 1; left: 20px; top: var(--shpn-rt); transition: background-color .25s ease, box-shadow .25s ease, transform .3s var(--shpn-e); }
-html.shp-duo-in.shpn-hasrail :is(body, html) > .shpn-rtg.shpn-rtg:not(.shpn-rbk) svg { rotate: none; width: 23px !important; height: 23px !important; }
+html.shp-duo-in :is(body, html) > .shpn-rmn, html.shp-duo-in > .shpn-rmn, html.shp-duo-in .shpn-rmsp { display: none !important; }
+html.shp-duo-in.shpn-hasrail body > .shpn-rtg.shpn-rtg:not(.shpn-rbk), html.shp-duo-in.shpn-hasrail > .shpn-rtg.shpn-rtg:not(.shpn-rbk) { zoom: 1; scale: 1; left: 20px; top: var(--shpn-rt); transition: background-color .25s ease, box-shadow .25s ease, transform .3s var(--shpn-e); }
+html.shp-duo-in.shpn-hasrail body > .shpn-rtg.shpn-rtg:not(.shpn-rbk) svg, html.shp-duo-in.shpn-hasrail > .shpn-rtg.shpn-rtg:not(.shpn-rbk) svg { rotate: none; width: 23px !important; height: 23px !important; }
 html.shp-duo-in.shpn-hasrail .shpn-rtg.shpn-rbk { zoom: 1; left: 74px; }
+html.shp-duo-in.shpn-hasrail:is(.shpn-open, :has(body.menu)) body > .shpn-rtg.shpn-rtg:not(.shpn-rbk) { pointer-events: auto !important; clip-path: none !important; }   /* (it is the X while the menu is open) */
 .shpn-rmp.shpn-ftm { transform: translateY(8px) scale(.96); transform-origin: 90% 100%; } .shpn-rmp.shpn-ftm.on { transform: none; } .shpn-ftm .shpn-mi { width: 100%; text-align: left; }
 /* the strip down the right edge (html.shp-strip): iOS's column there is 84 wide; the pills are 64 and stand in its middle, under the clock */
 html.shp-strip { --st-in: max(84px, env(safe-area-inset-right, 0px)); --st-w: 64px; --st-c: 48px; --st-r: calc(var(--st-c) - var(--st-w) / 2); --st-t: 182px; --st-b: max(12px, calc(4px + env(safe-area-inset-bottom, 0px) * .42)); }
