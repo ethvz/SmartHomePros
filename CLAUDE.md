@@ -151,8 +151,8 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   center line (`--st-c`, 48 px from the right edge); a long list scrolls inside it, and Fast Pitch's home categories swipe up and down. Pictures, backgrounds and
   sideways rows run on behind the strip, no fade; words, buttons and tiles stop before it. Without it the pill is along the bottom (`html.shp-duo-side` when open).
   Open and upright (`html.shp-duo-up`, 669x869): a pill along the bottom, the header just below the 82 px iOS keeps for its clock (taps there never arrive; `DUOHR`).
-  Every Duo pill is frosted glass with small names (`--dg*` in nav/shpnav.css). The upright one is slim, 48 px like the round buttons (Ethan liked the live app's width), 9 px names
-  (`DUOW` in nav/shpnav.js: 56 = 10 px names). More in the Dashboard's pill = tools of the whole app (`SHPNav.tools`).
+  Every Duo pill is frosted glass (`--dg*` in nav/shpnav.css). The upright one is as wide as iOS's own clock and battery pill above it (54, Ethan 2026-12-30): closed it shows icons only
+  (`html.shp-noname`), open and sideways 9 px names under them. The pills along the bottom keep their names. More in the Dashboard's pill = tools of the whole app (`SHPNav.tools`).
   Specs is always dark, in Light too, and turns the menus dark while it is on screen (`__fpDark`). Guards `duo_*`, `specs_stay_dark_in_light_mode`.
 - Light look (Settings > Light; Ethan 2026-12-30: every page). Fast Pitch: `READY` in pitch/index.html's head (1 = light, 2 / 3 = one full photo: words stay
   white, `html.ltph` turns only the menus white). Fast Recruit: every section but the full photos (`PHOTO` in recruit/src's head script); `ltPaint` reads a

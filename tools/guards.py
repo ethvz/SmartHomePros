@@ -1426,7 +1426,10 @@ def duo_strip_pills_share_the_clock_column(page):
         if r['t'] < top or r['b'] > H: return f"{url}: the pill runs {r['t']:.0f} to {r['b']:.0f} of {H}, under the battery or off the screen"
         if r['min'] < 44: return f"{url}: a button in the pill is only {r['min']:.0f}"
         if not home:
-            if r['w'] > 50: return f"{url}: the pill is {r['w']:.0f} wide, not slim like the round buttons (48)"
+            if abs(r['w'] - 54) > 1: return f"{url}: the pill is {r['w']:.0f} wide, iOS's own pill above it 54"   # (Ethan 2026-12-30: the same width as iOS's clock, battery and network pill)
+            z = page.evaluate("() => { const e = [...document.querySelectorAll('.hfoot, #duoStrip, #pfoot.on')].find(x => getComputedStyle(x).display !== 'none' && x.offsetHeight); return [...e.querySelectorAll('button')].map(b => { const s = [...b.querySelectorAll('span')].pop(); return [b.textContent.trim(), s ? parseFloat(getComputedStyle(s).fontSize) : -1]; }); }")
+            bad = [q for q in z if not q[0] or (q[1] > 0 if W < 500 else not 8 <= q[1] <= 9.5)]
+            if bad: return f"{url}: {'closed, the menu shows icons only' if W < 500 else 'open and sideways, every button has its very small name'} (Ethan 2026-12-30): {bad}"
             m = page.evaluate("""() => { const e = [...document.querySelectorAll('.hfoot, #duoStrip, #pfoot.on')].find(x => getComputedStyle(x).display !== 'none' && x.offsetHeight), p = e.getBoundingClientRect();
               for (const s of e.querySelectorAll('button span')) { const g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(), c = getComputedStyle(s); if (!q.width) continue;
                 if (q.left < p.left + 1 || q.right > p.right - 1 || c.overflow !== 'visible' && s.scrollWidth > s.clientWidth + 1) return s.textContent + ' does not fit (' + [q.left - p.left, p.right - q.right].map(Math.round) + ')'; } return null; }""")
@@ -2289,6 +2292,22 @@ def pitch_all_products_button_is_whole_on_the_13_inch_ipad(page):
           return [b.bottom, c.overflowY === 'visible' && !v ? innerHeight : (c.overflowY === 'visible' ? q.bottom - d * k : Math.min(q.bottom, q.bottom - d * k)), b.height]; }""")
         if not r[2]: return f'{w} x {h}: no All Products button on Packages'
         if r[0] > r[1] + .5 or r[0] > h: return f'{w} x {h}: Packages cuts {r[0] - min(r[1], h):.0f} pt off the bottom of the All Products button'
+
+
+@guard('ipad')
+def pitch_full_width_photos_have_no_dark_line_at_the_sides(page):
+    """2026-12-30: letting the 13-inch iPad's bottom row show meant cutting the stage with a clip-path, and on the 11-inch iPad, whose stage ends on a fraction of
+    a point (1179.83 of 1180), that cut drew a half-dark line down both sides of every full-width photo. A white sheet over the stage must be white to the edge."""
+    import cv2, numpy as np
+    for w, h in ((1180, 820), (1194, 834), (1366, 1024)):
+        page.set_viewport_size({'width': w, 'height': h}); page.goto('about:blank'); pitch(page, 'install', 3000)
+        x = page.evaluate("""() => { const s = document.getElementById('stage'), d = document.createElement('div'); d.id = 'gdWhite';
+          d.style.cssText = 'position:absolute;inset:-6px;background:#fff;z-index:2147483647'; s.appendChild(d); const r = s.getBoundingClientRect(); return [r.left, r.right, r.top + r.height / 2]; }""")
+        page.wait_for_timeout(400); im = cv2.imdecode(np.frombuffer(page.screenshot(), np.uint8), 1).astype(int); k = im.shape[1] / w
+        row = im[int(x[2] * k)].min(axis=1); a, b = round(x[0] * k), min(round(x[1] * k), im.shape[1]) - 1
+        if row[(a + b) // 2] < 250: return f'{w} x {h}: the white test sheet did not show'
+        for side, c in (('left', a), ('right', b)):
+            if row[c] < 250: return f'{w} x {h}: a darker line down the {side} edge of the page (brightness {row[c]} of 255)'
 
 
 @guard('iphone')
@@ -6820,8 +6839,8 @@ def recruit_page_pill_matches_fast_pitch_and_never_moves(page):
       const gl = cs(f).backdropFilter || cs(f).webkitBackdropFilter || '';   /* (the Duo's pills are frosted glass since 2026-12-30) */
       if (!(document.documentElement.classList.contains('shp-duo') ? /^rgba\\(52, 52, 56/.test(cs(f).backgroundColor) && /blur/.test(gl) : /^rgba?\\(28, 28, 28/.test(cs(f).backgroundColor))) return 'the pill is not the dark one: ' + cs(f).backgroundColor;
       if (cs(f.querySelector('.cur')).color !== 'rgb(5, 229, 175)') return 'the current page is not green';
-      let last = null; for (const b of T) { const i = b.querySelector('svg'), s = b.querySelector('span'), n = s.textContent; if (!i) return n + ' has no icon'; const duo = document.documentElement.classList.contains('shp-duo'); if (i.getBoundingClientRect().width < (duo ? 18 : 20) || parseFloat(cs(s).fontSize) < (duo ? 8.5 : 11)) return n + ' is too small: ' + cs(s).fontSize + ', icon ' + i.getBoundingClientRect().width;
-        const g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(); const at = duo ? q.top : q.left; if (last && at - last.r < 11) return n + ' stands ' + (at - last.r).toFixed(1) + ' px from ' + last.n; last = { n, r: duo ? q.bottom : q.right }; }
+      let last = null; for (const b of T) { const i = b.querySelector('svg'), s = b.querySelector('span'), n = s.textContent; if (!i) return n + ' has no icon'; const duo = document.documentElement.classList.contains('shp-duo'); if (i.getBoundingClientRect().width < (duo ? 18 : 20) || !duo && parseFloat(cs(s).fontSize) < 11) return n + ' is too small: ' + cs(s).fontSize + ', icon ' + i.getBoundingClientRect().width;
+        const g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(); const at = duo ? q.top : q.left; if (last && !duo && at - last.r < 11) return n + ' stands ' + (at - last.r).toFixed(1) + ' px from ' + last.n; last = { n, r: duo ? q.bottom : q.right }; }
       f.querySelectorAll('*').forEach(e => { e.style.transition = 'none'; });
       const R = () => [...f.querySelectorAll('button, svg, span')].map(e => { const r = e.getBoundingClientRect(); const g = document.createRange(); g.selectNodeContents(e); return [r.left, r.top, r.width, r.height, g.getBoundingClientRect().width]; }), a = R();
       for (const b of T) { T.forEach(x => x.classList.toggle('cur', x === b)); const c = R(); if (a.some((r, i) => r.some((v, k) => Math.abs(v - c[i][k]) > .3))) return 'choosing ' + b.textContent + ' moves or resizes the pill'; }
