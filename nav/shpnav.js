@@ -943,7 +943,7 @@
 
   /* ---------- the app selector ---------- */
   function selector() {
-    var w = document.createElement('div'); w.className = 'shpn-apps'; w.setAttribute('role', 'navigation'); w.setAttribute('aria-label', 'Apps');
+    var w = document.createElement('div'); w.className = 'shpn-apps'; w.setAttribute('role', 'navigation'); w.setAttribute('aria-label', 'Tools');
     APPS.forEach(function (a) {
       var on = a.k === APP, el;
       if (a.ext) { el = document.createElement('a'); el.href = a.url; el.target = '_blank'; el.rel = 'noopener'; }
@@ -1025,8 +1025,8 @@
     var e = document.createElement('div'); e.className = 'shpn-ver'; e.setAttribute('aria-label', 'Version ' + v); e.textContent = 'v' + v; return e;
   }
   function verAdd(after) { if (!after || !after.parentNode || after.parentNode.querySelector(':scope > .shpn-ver')) return; var e = verEl(); if (e) after.after(e); }
-  /* The Dashboard menu (Ethan 2026-12-18): every button looks like what it does. Search is a search field at the top; apps are app
-     icons; Tools (cards over the page) are tiles with an icon chip; the other places are plain rows; Settings sits at the very bottom,
+  /* The Dashboard menu (Ethan 2026-12-18): every button looks like what it does. Search is a search field at the top; the four apps
+     (Tools too since 2026-12-29) are app icons, the Tools that open as a card are tiles with an icon chip, all under Tools; the other places are plain rows; Settings sits at the very bottom,
      beside the version, with no title. Wherever the side bar shows with the menu (iPads, the upright iPhone), the menu lists only the
      apps and Tools that are NOT on the bar (shpc_order.railoff): the bar already has the rest. Phones held sideways have no bar, so
      there it lists them all. Filled fresh on every open, so a change to the bar shows at once. */
@@ -1057,7 +1057,7 @@
     /* apps not on the bar: app icons in their own colour */
     var apps = appOrder().filter(function (a) { return !onBar(a.k) && !toolOff(a.k); });
     if (apps.length) {
-      label('Apps'); var ag = add('div', 'shpn-ag', null);
+      label('Tools'); var ag = add('div', 'shpn-ag', null);
       apps.forEach(function (a) {
         var el = a.ext ? document.createElement('a') : document.createElement('button');
         if (a.ext) { el.href = a.url; el.target = '_blank'; el.rel = 'noopener'; } else el.type = 'button';
@@ -1072,7 +1072,7 @@
     }
     /* Tools not on the bar: tiles with an icon chip (they open as a card over the page) */
     var tools = MTOOLS.filter(function (t) { return !onBar(t.rk) && !toolOff(t.rk); });
-    if (tools.length) { label('Tools'); var tg = add('div', 'shpn-g', null);
+    if (tools.length) { if (!apps.length) label('Tools'); var tg = add('div', 'shpn-g', null);
       tools.forEach(function (t) { btn(tg, 'shpn-t', SEC_IC[t.k] + '<span>' + t.n + '</span>', later(shpGo(t.k))); }); }
     /* the other places: plain rows */
     var more = [
@@ -1276,8 +1276,8 @@
   }
 
   /* ---------- iPad: the master navigation bar down the left edge (html.shpn-hasrail; open = html.shpn-railon) ----------
-     Top to bottom: hamburger (this page's menu), Vivint house (the Dashboard), back | the four apps, in the Dashboard's tile order
-     (shpc_order.apps; drag one up or down to reorder both) | your photo (Settings, with Account settings inside). The hide/show button is a
+     Top to bottom: hamburger (this page's menu), Vivint house (the Dashboard), back | the four apps, always there (Ethan 2026-12-29;
+     shpc_order.rail holds the bar's own order, apart from the Dashboard's tiles) | your photo (Settings, with Account settings inside). The hide/show button is a
      glass bubble just outside the bar's top right; hidden, it and back float at the top left. Phones keep the corner instead.
      The apps make room for it: --shpn-rx is the bar's width while it's open (0 when hidden), and each app fits its screen
      to the right of it (Fast Pitch: its safe-area probe; Fast Recruit: fit() subtracts SHPNav.railW(); SHP page: shpnav.css). */
@@ -1303,13 +1303,13 @@
     { k: 'pulse', n: 'Pulse', full: 'Pulse', ic: IC.pulse, url: 'https://pulse.vivint.com', ext: 1 },
     { k: 'book', n: 'Conveyour', full: 'Conveyour', ic: IC.book, url: 'https://dthvivinttraining.conveyour.com/ui/portal/', ext: 1 }
   ];
-  /* the four apps in the Dashboard's order (shpc_order.apps, shared with the SHP page's tiles) */
+  /* the four apps in the bar's order (shpc_order.apps) */
   function appOrder() { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {}
     var w = o && Array.isArray(o.apps) ? o.apps : [], r = [];
     w.forEach(function (k) { RAPPS.forEach(function (a) { if (a.k === k && r.indexOf(a) < 0) r.push(a); }); });
     RAPPS.forEach(function (a) { if (r.indexOf(a) < 0) r.push(a); }); return r; }
-  /* the bar's middle group (apps, Contacts, Calendar) in one order: shpc_order.rail; the apps keep the Dashboard tiles' order
-     (shpc_order.apps) among the app spots, so moving a tile on the Dashboard moves it in the bar too */
+  /* the bar's middle group (apps, Contacts, Calendar) in one order: shpc_order.rail; the apps keep the bar's own order
+     (shpc_order.apps) among the app spots; moving a tile on the Dashboard never moves the bar (Ethan 2026-12-29) */
   var RFIX = ['con', 'cal', 'forum', 'doors'];   /* (doors: the Door counter, last on the bar for everyone until they move it) */
   function railKeys() { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {}
     var all = RAPPS.map(function (a) { return a.k; }).concat(RFIX), r = [];
@@ -1319,13 +1319,15 @@
     return r.map(function (k) { return RFIX.indexOf(k) >= 0 ? k : ap[i++]; }); }
   function saveOrder(keys) { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {}
     o = o && typeof o === 'object' ? o : {}; if (!Array.isArray(o.railoff)) o.railoff = railOff();   /* (the first edit keeps what was off) */
+    if (!Array.isArray(o.tiles)) o.tiles = appOrder().map(function (a) { return a.k; });   /* (the Dashboard's tiles keep their own order) */
     o.rail = keys; o.apps = keys.filter(function (k) { return RFIX.indexOf(k) < 0; });
     try { localStorage.setItem('shpc_order', JSON.stringify(o)); } catch (e) {}
-    if (APP === 'home' && window.shpcOrder) try { window.shpcOrder(o); } catch (e) {} }   /* (the Dashboard's tiles follow at once) */
+  }
   /* pages taken off the bar (shpc_order.railoff, follows the account): they wait under More, keeping their spot for when they come back */
-  /* never edited (no shpc_order.rail or .railoff yet): only Fast Pitch and Fast Recruit on the bar, the rest under More */
-  var ROFF0 = ['pulse', 'book', 'con', 'cal', 'forum'];
-  function railOff() { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {} var all = RAPPS.map(function (a) { return a.k; }).concat(RFIX);
+  /* never edited (no shpc_order.rail or .railoff yet): only the four apps and the Counter on the bar, the rest under More */
+  /* the four apps are locked on the bar (Ethan 2026-12-29): no - on them, never under More, whatever an older saved list says */
+  var ROFF0 = ['con', 'cal', 'forum'];
+  function railOff() { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {} var all = RFIX;
     return (o && Array.isArray(o.railoff) ? o.railoff : o && Array.isArray(o.rail) ? [] : ROFF0).filter(function (k, i, l) { return all.indexOf(k) >= 0 && l.indexOf(k) === i; }); }
   function setOff(list) { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {} o = o && typeof o === 'object' ? o : {}; o.railoff = list;
     try { localStorage.setItem('shpc_order', JSON.stringify(o)); } catch (e) {} }
@@ -1745,7 +1747,7 @@
     if (k === 'doors') return fixBtn('shpn-rdoor', 'Counter', 'Counter', RI.doors, k);
     var a = RAPPS.filter(function (x) { return x.k === k; })[0], on = a.k === APP, off = G && G.apps && G.apps[a.k] === false;
     return (a.ext ? '<a class="shpn-ra" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-ra' + (on ? ' shpn-ron' : '') + (off ? ' shpn-roff' : '') + '"' + (on ? ' aria-current="page"' : ''))
-      + ' data-ra="' + a.k + '" aria-label="' + a.full + (a.ext ? ' (opens in Safari)' : on ? ' (open now)' : '') + '"><span class="shpn-ri">' + a.ic + '</span><span class="shpn-rn">' + a.n + '</span>' + RDEL + (a.ext ? '</a>' : '</button>');
+      + ' data-ra="' + a.k + '" aria-label="' + a.full + (a.ext ? ' (opens in Safari)' : on ? ' (open now)' : '') + '"><span class="shpn-ri">' + a.ic + '</span><span class="shpn-rn">' + a.n + '</span>' + (a.ext ? '</a>' : '</button>');
   }
   /* the list again (a page taken off or put back, or the order changed elsewhere) */
   function railFill() { var sc = rail && rail.querySelector('.shpn-rscr'); if (!sc) return; var G = railGate();
@@ -1777,11 +1779,10 @@
       return '<div class="shpn-mr">' + (a.ext ? '<a class="shpn-mi" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-mi"') + ' data-k="' + k + '"><span class="shpn-ri">' + a.ic + '</span><span>' + a.n + '</span>' + (a.ext ? '</a>' : '</button>')
         + '<button type="button" class="shpn-madd" data-k="' + k + '" aria-label="Put ' + a.n + ' back on the bar">' + plus + '</button></div>'; };
     var none = '<p class="shpn-mnone">Hold an icon to take it off the bar</p>';
-    /* the apps, then the Tools (Ethan's names, 2026-12-11), each under its label */
-    var offA = off.filter(function (k) { return RFIX.indexOf(k) < 0; }), offT = off.filter(function (k) { return RFIX.indexOf(k) >= 0; });
+    /* (only Tools that open as a card: the four apps never leave the bar) */
     var sect = function (t, l) { return l.length ? '<div class="shpn-mlb">' + t + '</div>' + l.map(row).join('') : ''; };
     more = document.createElement('div'); more.className = 'shpn-rmp'; more.setAttribute('role', 'dialog'); more.setAttribute('aria-label', 'More');
-    more.innerHTML = '<div class="shpn-ml">' + (off.length ? sect('Apps', offA) + sect('Tools', offT) : none) + '</div><button type="button" class="shpn-medit">Edit bar</button>';
+    more.innerHTML = '<div class="shpn-ml">' + (off.length ? sect('Tools', off) : none) + '</div><button type="button" class="shpn-medit">Edit bar</button>';
     document.body.appendChild(more); [].forEach.call(more.querySelectorAll('button, a'), press);
     var r = b.getBoundingClientRect(), rr = rail.getBoundingClientRect(), h = more.offsetHeight;
     more.style.left = rr.right + 10 + 'px'; more.style.top = Math.max(12, Math.min(innerHeight - h - 12, r.top + r.height / 2 - h / 2)) + 'px';

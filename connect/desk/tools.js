@@ -15,7 +15,7 @@
 
   /* ---------- the Dashboard's app tiles ---------- */
   document.addEventListener('contextmenu', function (e) {
-    var a = e.target.closest && e.target.closest('.cards .card'), u = a && (a.href || { pitch: 'pitch/index.html', recruit: 'recruit/index.html' }[a.dataset.k]); if (!u) return;
+    var a = e.target.closest && e.target.closest('main .card'), u = a && (a.href || { pitch: 'pitch/index.html', recruit: 'recruit/index.html' }[a.dataset.k]); if (!u) return;
     menu(e, [['Open', function () { a.click(); }], ['Open in a new window', function () { W.open(u, '_blank', 'noopener'); }]]);
   });
 

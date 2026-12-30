@@ -770,9 +770,9 @@ html.lt .pz-isr.op { background: rgba(14,18,22,.07); } html.lt .pz-ish .sh b { c
 /* ===== never a fill and a border together (Ethan, Dec 2 2026): filled shapes lose their outline or ring; border-only shapes stay.
    Kept on purpose: the story rings (the ring marks unseen stories). ===== */
 html body .card .bd .go, html body #secCal .wbig > i, html body #secCalls .wbig > i, html body .pz-av, html body .fbar,
-html body .cards .card .tag, html body .brand .annb > i { box-shadow: none !important; border-color: transparent !important; }
+html body .card .tag, html body .brand .annb > i { box-shadow: none !important; border-color: transparent !important; }
 html body .brand :is(.srp, .annb, .meb) { box-shadow: 0 2px 10px rgba(0, 0, 0, .3) !important; }
-html body .hero .cards .card { box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .95) !important; }
+html body main .card { box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .95) !important; }
 html body .more .wg.sec { box-shadow: 0 14px 34px -16px rgba(0, 0, 0, .7) !important; }
 html body .gmenu { box-shadow: 0 24px 60px rgba(0, 0, 0, .55) !important; }
 html body .pz-sh .pn { box-shadow: 0 40px 90px rgba(0, 0, 0, .6) !important; }
