@@ -1,10 +1,10 @@
-/* Smart Home Pros: push notifications on this device (Forum answers, replies, upvotes, new posts (opt-in) and, for managers and up,
-   reports; and a What's new summary at 7 AM in the device's time zone when there is something new), on the lock screen even with
-   the app closed.
+/* Smart Home Pros: push notifications on this device (a What's new summary at 7 AM in the device's time zone when there is something
+   new and, for owners, new feedback), on the lock screen even with the app closed.
    On by default: once permission is given, the device subscribes by itself on every Dashboard visit. iOS only asks for permission
-   after a tap, so the Dashboard offers it once (shp-poc.js, "Turn on notifications"); Settings > Forum notifications has the switch.
+   after a tap, so the Dashboard offers it once (shp-poc.js, "Turn on notifications"); Settings > Notifications has the switch.
    iPhone / iPad: iOS 16.4+ and only the Home Screen app (Safari tabs can't get pushes).
-   The switch is per device (shpc_push '0' = turned off here; not synced). Which kinds come follows the account (shpc_fmn).
+   The switch is per device (shpc_push '0' = turned off here; not synced). The Forum left the live app Dec 29 2026: a push
+   about a post (an old one still on the lock screen) just opens the Dashboard.
    Sender: supabase/functions/shp-push; the subscription goes through SHPData (shp-data.js), so a host's own backend (and the native
    app later, with APNs) plugs in the same way.
    window.SHPPush = { state(): Promise<'on'|'off'|'ask'|'denied'|'home'|'none'>, on(): Promise<state>, off(), test(), offer(): bool, sync() } */
@@ -90,25 +90,58 @@
   /* the one-time offer: only in the installed (Home Screen) app, permission not asked yet, not turned off here, never offered on this device */
   function offer() { return signedIn() && API && SA && HOST && perm() === 'default' && wanted() && !ls('shpc_pushask'); }
 
-  /* a tap on a notification while the Dashboard is open (sw.js notificationclick), or arriving with ?fpost=<id> / ?fgo=reports /
-     ?wngo=<place> (the morning What's new summary: the one new entry's place, or 'shp:wn' = Notifications > What's new) */
-  function go(post, kind, to) {
+  /* a tap on a notification while the Dashboard is open (sw.js notificationclick), or arriving with ?wngo=<place> (the morning What's
+     new summary: the one new entry's place, or 'shp:wn' = Notifications > What's new; new feedback, owners: shp:feedback or shp:cm) */
+  function go(to) {
     var t0 = Date.now(), tick = function () {
       if (Date.now() - t0 > 9000) return;
-      var g = kind === 'wn' || kind === 'fb';   /* (fb: new feedback, owners: its go is shp:feedback or shp:cm) */
-      if ((g ? !window.shpcGo : !window.shpcForum) || !document.body.classList.contains('pz-in-ok')) return setTimeout(tick, 150);
-      try { if (g) shpcGo(/^(pitch|recruit|shp):[\w\/-]*$/.test(to || '') ? to : 'shp:wn'); else if (kind === 'report' && window.shpcGo) shpcGo('shp:reports'); else shpcForum.open(post || undefined); } catch (e) {}
+      if (!window.shpcGo || !document.body.classList.contains('pz-in-ok')) return setTimeout(tick, 150);
+      try { shpcGo(/^(pitch|recruit|shp):[\w\/-]*$/.test(to || '') ? to : 'shp:wn'); } catch (e) {}
     };
     tick();
   }
-  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) { var d = e.data || {}; if (d.shp === 'push') go(+d.post || 0, d.kind || '', d.go || ''); });
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) { var d = e.data || {}; if (d.shp === 'push' && (d.kind === 'wn' || d.kind === 'fb')) go(d.go || ''); });
   (function arrive() {
-    var q = location.search, p = /[?&]fpost=(\d+)/.exec(q), g = /[?&]fgo=reports\b/.test(q), w = /[?&]wngo=([^&#]*)/.exec(q); if (!p && !g && !w) return;
+    var q = location.search, w = /[?&]wngo=([^&#]*)/.exec(q); if (!w && !/[?&](fpost|fgo)=/.test(q)) return;   /* (fpost, fgo: older Forum notifications) */
     try { var u = new URL(location.href); u.searchParams.delete('fpost'); u.searchParams.delete('fgo'); u.searchParams.delete('wngo'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(&|$)/g, '$1') + u.hash); } catch (e) {}
-    if (w) { var to = ''; try { to = decodeURIComponent(w[1]); } catch (e) {} return go(0, 'wn', to); }
-    go(p ? +p[1] : 0, g ? 'report' : '');
+    if (w) { var to = ''; try { to = decodeURIComponent(w[1]); } catch (e) {} go(to); }
   })();
 
-  window.SHPPush = { state: state, on: on, off: off, sync: sync, test: test, offer: offer, supported: function () { return API && HOST; } };
+  /* Settings > Notifications: the switch for this device, and a test once it is on */
+  var PT = { on: 'On this device, even when the app is closed', off: 'Off on this device', ask: 'Tap to allow notifications on this device',
+    denied: 'Blocked in Settings > Notifications > Smart Home Pros', home: 'Works in the Home Screen app' };
+  function toast(t) { if (window.shpcToast) shpcToast(t); }
+  function paint(st) {
+    var b = document.querySelector('#stPn [data-push]'); if (!b) return;
+    var show = function (s) {
+      b.setAttribute('aria-checked', String(s === 'on')); b.setAttribute('aria-disabled', String(s === 'home' || s === 'none')); b.dataset.st = s;
+      b.querySelector('.st').textContent = PT[s] || PT.off;
+      var t = document.querySelector('#stPn [data-ptest]');
+      if (s === 'on' && !t) b.insertAdjacentHTML('afterend', '<button type="button" class="dlrow dlauto fm-sw fm-pt" data-ptest><span class="ot"><b>Send me a test</b><span class="st">See how one looks</span></span></button>'); else if (s !== 'on' && t) t.remove(); };
+    if (st) show(st); else state().then(show, function () { show('off'); });
+  }
+  function flip(b) {
+    var s = b.dataset.st; if (b.getAttribute('aria-busy') || s === 'none') return;
+    if (s === 'home') return toast('Add Smart Home Pros to your Home Screen, then open it from there');
+    if (s === 'denied') return toast('Turn them on in Settings > Notifications > Smart Home Pros');
+    b.setAttribute('aria-busy', 'true');
+    (s === 'on' ? off() : on()).then(function (r) { b.removeAttribute('aria-busy'); paint(r);
+      if (s !== 'on') toast(r === 'on' ? 'Notifications are on' : r === 'denied' ? 'Turn them on in Settings > Notifications > Smart Home Pros' : 'Notifications are off'); },
+      function () { b.removeAttribute('aria-busy'); paint(); });
+  }
+  function settings() {
+    var box = document.querySelector('#stPn'), me = D() && D().me && D().me(); if (!box) return;
+    var ok = !!me && (API && HOST || IOS); box.parentNode.hidden = !ok; if (!ok) { box.innerHTML = ''; return; }
+    if (!box.firstElementChild) box.innerHTML = '<button type="button" class="dlrow dlauto fm-sw fm-push" role="switch" aria-checked="false" data-push><span class="ot"><b>Push notifications</b><span class="st">&nbsp;</span></span><span class="tg" aria-hidden="true"></span></button>';
+    if (!box._wired) { box._wired = 1; box.addEventListener('click', function (e) {
+      var pb = e.target.closest('[data-push]'); if (pb) return flip(pb);
+      var tb = e.target.closest('[data-ptest]'); if (!tb) return; tb.disabled = true;
+      test().then(function (r) { tb.disabled = false; toast(r && r.sent ? 'Sent. It shows up in a few seconds' : 'Nothing sent. Turn notifications off and on again'); }, function () { tb.disabled = false; toast('Couldn\u2019t send. Try again.'); }); }); }
+    paint();
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) paint(); });
+  addEventListener('shppush-change', function () { paint(); });
+
+  window.SHPPush = { state: state, on: on, off: off, sync: sync, test: test, offer: offer, settings: settings, supported: function () { return API && HOST; } };
   try { dispatchEvent(new Event('shppush-ready')); } catch (e) {}
 })();

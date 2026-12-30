@@ -82,13 +82,12 @@
   /* ---------- widgets everyone has (Door tracker, Calendar, Who to call) and the ones signed-in people add ---------- */
   var ME = null;
   var WDEF = [
-    { k: 'ann', n: 'Announcements', sz: 'm', i: 'mega', d: 'From your leadership' },
-    { k: 'forum', n: 'Forum', sz: 'l', i: 'chat', d: 'Ask the team, answer each other' }
+    { k: 'ann', n: 'Announcements', sz: 'm', i: 'mega', d: 'From your leadership' }
   ];
   var OLD = { doors: ['door', 'Knocks, goals and past days'], cal: ['cal', 'Season dates'], calls: ['users', 'Support numbers'], res: ['doc', 'Apps, documents and HR'] };
   var HIDE_K = function () { return 'shpc_whide2' + (ME ? '_' + ME.id : ''); };
   /* everyone gets Calendar and Who to call; the other widgets are for admins and up, off the screen until they add them (+) */
-  var EVERY = ['doors', 'cal', 'calls', 'forum', 'res'];   /* (the Forum widget is for everyone too; res: the Resources widget, connect/resources.js, for everyone who has Resources) */
+  var EVERY = ['doors', 'cal', 'calls', 'res'];   /* (res: the Resources widget, connect/resources.js, for everyone who has Resources) */
   function extraKeys() { var a = $$(':scope > .wg', grid).map(function (el) { return el.dataset.k; }).concat(WDEF.map(function (w) { return w.k; }));
     return a.filter(function (k, i) { return EVERY.indexOf(k) < 0 && a.indexOf(k) === i; }); }
   /* a Tool an owner turned off for this person (Admin > People > Tools): its widget is never on the screen or in the + list */
@@ -164,7 +163,7 @@
   }
   window.shpcSheetAsk = { typing: typing, typed: typed, close: askClose };   /* (connect/resources.js's editor is a sheet of its own) */
   function closeSheet(s) { var a = document.activeElement; s.classList.remove('on'); if (s._from && s._from.isConnected && (!a || a === body || s.contains(a))) s._from.focus({ preventScroll: true }); try { window.SHPNav && SHPNav.sheet && SHPNav.sheet(false); } catch (e) {} setTimeout(function () { s.remove(); }, 420); }
-  addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (window.shpcForum && shpcForum.isOpen()) return;   /* (a reported post open over the Admin page) */
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') {
     var v = $('.soc-v.on'); if (v) { $('.x', v).click(); return; }   /* (an open post is over the library) */
     var s = $$('.pz-sh.on').pop(); if (s && !s.classList.contains('pz-must')) askClose(s); } });
 
@@ -246,11 +245,11 @@
   }
 
   /* ---------- state ---------- */
-  var S = { ann: [], forum: [] };
+  var S = { ann: [] };
   function lv() { return D.ROLES[ME.access.role].lv; }
   function load() {
-    return Promise.all([D.announcements(), D.forum().then(null, function () { return []; })]).then(function (r) {
-      S.forum = r[1] || []; if (window.shpcForumNotif) shpcForumNotif(); S.ann = r[0]; try { if (window.__annDb) window.__annDb(S.ann, lv() >= 2); } catch (x) {} annTrashLoad();
+    return D.announcements().then(function (r) {
+      S.ann = r; try { if (window.__annDb) window.__annDb(S.ann, lv() >= 2); } catch (x) {} annTrashLoad();
     });
   }
 
@@ -263,15 +262,6 @@
       if (!a.length) return wt('mega', 'Announcements') + '<div class="pz-empty"><span>All quiet</span></div>';
       return wt('mega', 'Announcements') + '<div class="pz-al">' + a.slice(0, sz === 'm' ? 2 : 4).map(function (x) {
         return '<div class="pz-ar' + (x.read ? '' : ' un') + (x.urgent ? ' ur' : '') + '"><i></i><span><b>' + esc(x.title) + '</b><small>' + esc(x.fromName) + ' · ' + ago(x.t) + '</small></span></div>';
-      }).join('') + '</div>';
-    },
-    forum: function (sz) {
-      /* the hottest posts (connect/forum.js opens the page; a row opens its post) */
-      var l = S.forum.slice().sort(function (a, b) { return (b.score - a.score) + (b.t - a.t) / 432e5; }), n = sz === 's' ? 1 : sz === 'm' ? 3 : 7, wt = function (i, t) { return '<div class="wt">' + ic(i) + '<span>' + esc(t) + '</span></div>'; };   /* (real posts: no Sample tag) */
-      if (sz === 's') return wt('chat', 'Forum') + '<div class="pz-big"><b>' + S.forum.length + '</b><small>' + (S.forum.length === 1 ? 'Post' : 'Posts') + '</small></div>' + (l[0] ? '<div class="pz-sub ell">' + esc(l[0].title) + '</div>' : '');
-      if (!l.length) return wt('chat', 'Forum') + '<div class="pz-empty">' + ic('plus') + '<span>Ask the first question</span></div>';
-      return wt('chat', 'Forum') + '<div class="pz-fml">' + l.slice(0, n).map(function (x) {
-        return '<div class="pz-fmr" data-wa="fp:' + x.id + '"><b class="' + (x.score < 0 ? 'neg' : '') + '">' + x.score + '</b><span><b>' + esc(x.title) + '</b><small>' + esc(first(x.by.n)) + ' · ' + x.n + (x.n === 1 ? ' comment' : ' comments') + ' · ' + ago(x.t) + '</small></span></div>';
       }).join('') + '</div>';
     }
   };
@@ -287,12 +277,8 @@
       return h + '<div class="pz-feed">' + (S.ann.length ? S.ann.map(function (x) {
         return '<article class="pz-msg' + (x.read ? '' : ' un') + (x.urgent ? ' ur' : '') + '" data-id="' + x.id + '"><header>' + av({ id: x.from, n: x.fromName }) + '<span><b>' + esc(x.fromName) + '</b><small>' + (x.fromRole ? esc(x.fromRole) + ' → ' : '') + esc(x.audName) + ' · ' + ago(x.t) + '</small></span>' + (x.urgent ? '<em>Urgent</em>' : '') + '</header><h3>' + esc(x.title) + '</h3><p>' + esc(x.body) + '</p>' + files(x.files) + '</article>';
       }).join('') : '<div class="pz-empty big"><span>No announcements yet</span></div>') + '</div>';
-    },
-    forum: function () { return ''; }   /* (never enlarged: the widget opens the Forum page, index.html openOv) */
+    }
   };
-  /* the Forum page loaded or changed its posts (connect/forum.js): the widget follows */
-  window.shpcForumNotif = function () { if (window.shpcForum && shpcForum.notif) shpcForum.notif.start(); };
-  window.shpcForumChanged = function (l) { S.forum = l || []; if (window.SHPW) $$('.pzw[data-k="forum"]', grid).forEach(window.SHPW.render); };
 
   /* attachments on a post: photos as thumbnails, other files as chips; each opens in a new tab */
   function safeUrl(u) { return /^(https:\/\/|data:(image|video|application|text)\/)/.test(u || '') ? u : ''; }
@@ -504,7 +490,7 @@
     var faces = window.SHPW && window.SHPW.faces; if (!faces) return;
     Object.keys(FACE).forEach(function (k) { faces[k] = FACE[k]; });
     var first = grid.firstElementChild;
-    WDEF.forEach(function (w) { if (!allowed(w)) return; if (w.k === 'forum') grid.appendChild(mk(w)); else grid.insertBefore(mk(w), first); });
+    WDEF.forEach(function (w) { if (!allowed(w)) return; grid.insertBefore(mk(w), first); });
     try { var o = JSON.parse(ls('shpc_order') || 'null'); if (o && window.shpcOrder) window.shpcOrder(o); } catch (e) {}
     var h = hidden(); $$(':scope > .wg', grid).forEach(function (el) { el.hidden = h.indexOf(el.dataset.k) >= 0; });
     refresh(); if (window.shpcFit) window.shpcFit();
@@ -639,7 +625,7 @@
     x.fbc = Object.keys(c).map(function (k) { return c[k]; }); x.fbs = Object.keys(sc).map(function (k) { return sc[k]; });
     return x;
   }
-  var FEAT = ['pitch', 'recruit', 'pulse', 'book', 'w:cal', 'w:who', 'cal:*', 'social:recruit', 'social:sell', 'social-share', 'social-save', 'social-copy', 'wn'];
+  var FEAT = ['pitch', 'recruit', 'pulse', 'book', 'w:cal', 'w:who', 'cal:*', 'social:recruit', 'social:sell', 'social:videos', 'social-share', 'social-save', 'social-copy', 'wn'];
   function rate(n, ms) { return ms > 0 ? n / (ms / 36e6) : 0; }   /* per 10 hours in the app */
   function rtxt(v) { return v >= 10 ? Math.round(v) + '' : v >= 1 ? v.toFixed(1) : v > 0 ? v.toFixed(2) : '0'; }
   /* the Admin dashboard's Insights: how the three apps are used (nav/shpnav.js SHPTrack -> supabase.sql shp_insights) and which
@@ -863,7 +849,7 @@
         '<div class="pz-iso">' + SL.slice(0, ALLX.so ? 100 : 8).map(function (s, i) { var W = s.who || [], op = !!SOP[s.k], th = safeUrl(s.th || '') || (/^connect\/social\/[\w.-]+$/.test(s.th || '') ? s.th : '');
           return '<div class="pz-isr' + (op ? ' op' : '') + '" style="--d:' + i + '"><button type="button" class="pz-ish" data-isoc="' + esc(s.k) + '" aria-expanded="' + op + '">' +
             '<span class="th">' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy" draggable="false">' : ic('img')) + '</span>' +
-            '<span class="tx"><b>' + esc(s.cap || 'Post') + '</b><small>' + (s.lib === 'sell' ? 'Selling' : 'Recruiting') + ' · last ' + ago(s.last) + '</small>' +
+            '<span class="tx"><b>' + esc(s.cap || 'Post') + '</b><small>' + libName(s.lib) + ' · last ' + ago(s.last) + '</small>' +
             '<span class="wh">' + W.slice(0, 5).map(function (w) { var p = who[w.u]; return p ? av(p) : '<span class="pz-av">' + esc(String(w.name || '?').charAt(0)) + '</span>'; }).join('') + (W.length > 5 ? '<em>+' + (W.length - 5) + '</em>' : '') + '</span></span>' +
             '<span class="ct"><span class="sh"><b>' + (+s.shares || 0) + '</b><small>' + ((+s.shares || 0) === 1 ? 'share' : 'shares') + '</small></span><span class="mn">' + (+s.saves || 0) + ' saved · ' + (+s.copies || 0) + ' copied</span></span>' + ic('down') + '</button>' +
             (op ? '<div class="pz-isw">' + W.map(function (w) { var p = who[w.u];
@@ -981,7 +967,7 @@
         var pw = {}; (X.people || []).forEach(function (r) { pw[r.p.id] = r.p; });
         (DS || []).forEach(function (r) { var p = pw[r.u]; if (p) rows.push([p.n, p.teamName, +r.doors || 0, +r.inst || 0, +r.upg || 0, +r.days || 0, r.last || '']); });
         rows.push([]); rows.push(['Social post', 'Library', 'Shares', 'Saves', 'Caption copies', 'Who']);
-        S.forEach(function (s) { rows.push([s.cap || s.k, s.lib === 'sell' ? 'Selling' : 'Recruiting', +s.shares || 0, +s.saves || 0, +s.copies || 0, (s.who || []).map(function (w) { return (w.name || '') + ' (' + w.n + ')'; }).join('; ')]); });
+        S.forEach(function (s) { rows.push([s.cap || s.k, libName(s.lib), +s.shares || 0, +s.saves || 0, +s.copies || 0, (s.who || []).map(function (w) { return (w.name || '') + ' (' + w.n + ')'; }).join('; ')]); });
         rows.push([]); rows.push(['Crashes: app', 'Section', 'Crashes', 'People']); (X.crash || []).forEach(function (r) { rows.push([APPN[r.a] || r.a, r.k, r.n, r.users]); });
         rows.push([]); rows.push(['Screen', 'Device', 'Minutes', 'Crashes', 'Crashes per 10 h']);
         var sm = {}; (X.scr || []).forEach(function (r) { sm[r.k] = [+r.ms || 0, 0]; }); (X.cscr || []).forEach(function (r) { (sm[r.k] = sm[r.k] || [0, 0])[1] += +r.n || 0; });
@@ -1206,15 +1192,14 @@
   }
   function adminPage(openId) {
     var st = { q: '', div: '', f: 'all', open: openId || null, rows: [], sort: CMP[ls('shpc_asort')] ? ls('shpc_asort') : 'active' }, OWN = D.isOwner(), ALL = lv() >= 2;
-    var s = sheet(ALL ? 'Admin dashboard' : 'Admin dashboard · ' + (D.DIVS[ME.team] || 'My division'), '<div class="pz-adm' + (OWN ? '' : ' ro') + '"><div class="pz-seg pz-atab" role="radiogroup" aria-label="View"><button type="button" role="radio" data-atab="people" aria-checked="true">' + ic('users') + 'People</button><button type="button" role="radio" data-atab="ins" aria-checked="false">' + ic('chart') + 'Insights</button><button type="button" role="radio" data-atab="rep" aria-checked="false">' + ic('flag') + 'Reports</button><button type="button" role="radio" data-atab="map" aria-checked="false">' + ic('pin') + 'Map</button>' + (ALL ? '<button type="button" role="radio" data-atab="perm" aria-checked="false">' + ic('key') + 'Permissions</button>' : '') + '</div><div class="pz-apeo"><div class="pz-kp pz-akp"></div><div class="pz-atb"><label class="pz-srch">' + ic('search') + '<input type="search" aria-label="Search people" placeholder="' + (ALL ? 'Search name, email or phone' : 'Search by name') + '" autocomplete="off" autocorrect="off" spellcheck="false"></label>' +
+    var s = sheet(ALL ? 'Admin dashboard' : 'Admin dashboard · ' + (D.DIVS[ME.team] || 'My division'), '<div class="pz-adm' + (OWN ? '' : ' ro') + '"><div class="pz-seg pz-atab" role="radiogroup" aria-label="View"><button type="button" role="radio" data-atab="people" aria-checked="true">' + ic('users') + 'People</button><button type="button" role="radio" data-atab="ins" aria-checked="false">' + ic('chart') + 'Insights</button><button type="button" role="radio" data-atab="map" aria-checked="false">' + ic('pin') + 'Map</button>' + (ALL ? '<button type="button" role="radio" data-atab="perm" aria-checked="false">' + ic('key') + 'Permissions</button>' : '') + '</div><div class="pz-apeo"><div class="pz-kp pz-akp"></div><div class="pz-atb"><label class="pz-srch">' + ic('search') + '<input type="search" aria-label="Search people" placeholder="' + (ALL ? 'Search name, email or phone' : 'Search by name') + '" autocomplete="off" autocorrect="off" spellcheck="false"></label>' +
       '<div class="pz-sortw"><button type="button" class="pz-sortb" aria-haspopup="menu" aria-expanded="false">' + ic('sort') + '<span>' + SORTS.map(function (o) { return '<i data-l="' + o[0] + '">' + o[1] + '</i>'; }).join('') + '</span>' + ic('down') + '</button><div class="pz-sortm" role="menu" aria-label="Sort by">' +
       SORTS.map(function (o) { return '<button type="button" role="menuitemradio" data-sort="' + o[0] + '">' + o[1] + ic('check') + '</button>'; }).join('') + '</div></div>' +
       (ALL ? '<div class="pz-seg pz-adiv" role="radiogroup" aria-label="Division"><button type="button" role="radio" aria-checked="true" data-dv="">All</button>' + D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="false" data-dv="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
-      '<div class="pz-acl pz-alist"><div class="pz-load"></div></div>' + (D.server() ? '' : '<p class="pz-note">Preview: this list shows accounts made on this device. Once the team server is connected it shows everyone.</p>') + '</div><div class="pz-ains" hidden></div><div class="pz-arep" hidden></div><div class="pz-amap" hidden></div><div class="pz-aperm" hidden></div></div>', 'wide adm');
-    var ins = $('.pz-ains', s), peo = $('.pz-apeo', s), rep = $('.pz-arep', s), mp = $('.pz-amap', s), pm = $('.pz-aperm', s), insOn = false, mv = null, pv = null;
-    function tab(k) { if (k === 'perm' && !ALL) k = 'people'; $$('[data-atab]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.atab === k)); }); peo.hidden = k !== 'people'; ins.hidden = k !== 'ins'; rep.hidden = k !== 'rep'; mp.hidden = k !== 'map'; pm.hidden = k !== 'perm'; ls('shpc_atab', k);
+      '<div class="pz-acl pz-alist"><div class="pz-load"></div></div>' + (D.server() ? '' : '<p class="pz-note">Preview: this list shows accounts made on this device. Once the team server is connected it shows everyone.</p>') + '</div><div class="pz-ains" hidden></div><div class="pz-amap" hidden></div><div class="pz-aperm" hidden></div></div>', 'wide adm');
+    var ins = $('.pz-ains', s), peo = $('.pz-apeo', s), mp = $('.pz-amap', s), pm = $('.pz-aperm', s), insOn = false, mv = null, pv = null;
+    function tab(k) { if (k === 'perm' && !ALL) k = 'people'; $$('[data-atab]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.atab === k)); }); peo.hidden = k !== 'people'; ins.hidden = k !== 'ins'; mp.hidden = k !== 'map'; pm.hidden = k !== 'perm'; ls('shpc_atab', k);
       if (k === 'perm') { if (!pv) pv = permView(pm, st); else pv.draw(); }
-      if (k === 'rep' && window.shpcForum) shpcForum.reports(rep);
       /* Map: tapping a person there opens them on People */
       if (k === 'map') { if (!mv) mv = mapView(mp, st, ALL, function (u) { st.open = u; st.f = 'all'; st.q = ''; var si = $('.pz-srch input', s); if (si) si.value = ''; tab('people'); draw();
         var c = $('.pz-ac[data-u="' + u + '"]', list); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, function () { $$('[data-dv]', s).forEach(function (x) { x.setAttribute('aria-checked', String(x.dataset.dv === st.div)); }); draw(); }); else mv.show(); }
@@ -1408,9 +1393,7 @@
     kp.innerHTML = ['People', 'Active now', 'Active this week', 'Time in apps this week', 'Not active 7+ days', 'Access removed'].map(function (t, i) {
       return '<button type="button" disabled class="' + (i === 1 ? 'live zero' : '') + '"><b>' + (i === 1 ? '<i class="pz-live"></i>' : '') + '–</b><small>' + t + '</small></button>'; }).join('');
     sortName();
-    load(); if (openId) tab('people'); else if (ls('shpc_atab') === 'ins') tab('ins'); else if (ls('shpc_atab') === 'rep') tab('rep'); else if (ls('shpc_atab') === 'map') tab('map'); else if (ls('shpc_atab') === 'perm' && ALL) tab('perm');
-    /* open forum reports: a count on the Reports tab */
-    if (window.shpcForum) shpcForum.openCount().then(function (n) { var tb = $('[data-atab="rep"]', s); if (tb && n) tb.dataset.n = n > 99 ? '99+' : n; });
+    load(); if (openId) tab('people'); else if (ls('shpc_atab') === 'ins') tab('ins'); else if (ls('shpc_atab') === 'map') tab('map'); else if (ls('shpc_atab') === 'perm' && ALL) tab('perm');
     var live = setInterval(function () { if (!s.isConnected) { clearInterval(live); return; } if (!document.hidden && (!peo.hidden || !mp.hidden)) load(); }, 60e3);
   }
 
@@ -1642,14 +1625,14 @@
   }
 
   /* ---------- push notifications: offered once per device in the Home Screen app (iOS only asks for permission after a tap).
-     "Not now", the X or a tap outside: never offered again on this device; Settings > Forum notifications keeps the switch
+     "Not now", the X or a tap outside: never offered again on this device; Settings > Notifications keeps the switch
      (and Settings > What's new the morning summary's). ---------- */
   function pushOffer() {
     var P = window.SHPPush; ls('shpc_pushask', '1');
-    var ben = [['chat', 'Answers to your questions', 'The moment someone comments on your post.'], ['up', 'Replies and upvotes', 'When someone replies to you or upvotes what you wrote.'], ['bell', 'What’s new, at 7 AM', 'One morning summary when the app gets something new.']];
+    var ben = [['bell', 'What’s new, at 7 AM', 'One morning summary when the app gets something new.']];
     var s = sheet('Turn on notifications', '<div class="pz-a2"><div class="pz-a2i"><img src="icon-192.png" alt="" draggable="false"></div>' +
       '<div class="pz-a2b">' + ben.map(function (b) { return '<div><span class="gi">' + hi(b[0]) + '</span><span><b>' + b[1] + '</b><small>' + b[2] + '</small></span></div>'; }).join('') + '</div>' +
-      '<p class="pz-note">Even when the app is closed. Pick which ones in Settings.</p>' +
+      '<p class="pz-note">Even when the app is closed. Turn it off any time in Settings.</p>' +
       '<button type="button" class="pz-go2" data-pn="go">Turn on</button><button type="button" class="pz-lnk" data-pn="later">Not now</button></div>', 'sm a2hs');
     s.addEventListener('click', function (e) {
       var b = e.target.closest('[data-pn]'); if (!b) return; D.track('pushask:' + b.dataset.pn); closeSheet(s);
@@ -1787,7 +1770,17 @@
     ['summer-jobs', 'The average summer job pays $15,764.'], ['hourly-comparison', '800 hours this summer. What are they worth?'], ['rookie-scenarios', 'Pick your pace. See your summer.'],
     ['preseason-projections', 'One preseason sale. 5× the summer.'], ['averages', 'Rookies average $38,000. Managers, $249,685.'], ['six-streams', 'More than a summer job.'],
     ['pay-scales', 'Your summer. Your number.'], ['override-calculator', 'Build a team. Earn on every sale.'], ['three-year-plan', 'Year 3: $183,138.'], ['positions', 'Age 19 to 35: $35k to $521k.']];
-  var LIBS = [['recruit', 'Recruiting'], ['sell', 'Selling']];
+  /* Customer videos (Ethan 2026-12-29): every video in Fast Pitch's Video Library, to send to a customer who isn't there in person. The list is
+     connect/social/videos.json, written from pitch/index.html by tools/navstamp.py on every build, so a new library video shows up here by
+     itself; the files are Fast Pitch's own (no copies). A tile with data-noshare there stays out. The video itself is shared, never a link:
+     the customer has no sign-in. */
+  var LIBS = [['recruit', 'Recruiting'], ['sell', 'Selling'], ['videos', 'Customer videos']];
+  function libName(k) { return (LIBS.filter(function (l) { return l[0] === k; })[0] || LIBS[0])[1]; }
+  function custVids() {
+    return fetch('connect/social/videos.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (l) {
+      return l.map(function (v) { return { k: 'v:' + v.k, u: 'pitch/' + v.src, th: 'pitch/' + v.img, vid: true, cust: true, t: v.t, d: v.d, mb: v.mb, cap: '',
+        n: 'Vivint ' + v.t.replace(/[^\wÀ-ÿ &-]+/g, ' ').replace(/ +/g, ' ').trim() + '.mp4' }; }); });
+  }
   function socItems(lib, added) {
     var a = added.filter(function (x) { return x.lib === lib && x.files.length; }).map(function (x) {
       var f = x.files[0]; return { id: x.id, k: 'p:' + x.id, u: safeUrl(f.u), th: safeUrl(f.u), vid: /^video\//.test(f.ty), n: f.n || 'Post', cap: x.cap, mine: x.mine, more: x.files.length - 1 }; });
@@ -1804,17 +1797,25 @@
       .sort(function (a, b) { return ord.indexOf(a.k) - ord.indexOf(b.k); });
     return fresh.concat(placed);   /* anything new (not placed yet) shows first */
   }
-  function socLibs() { return LIBS.filter(function (l) { return D.can(l[0] === 'sell' ? 'fpsoc' : 'frsoc'); }); }   /* (Selling = Fast Pitch's, Recruiting = Fast Recruit's) */
+  function socLibs() { return LIBS.filter(function (l) { return D.can(l[0] === 'recruit' ? 'frsoc' : 'fpsoc') && !(l[0] === 'videos' && D.goOff('pitch:videos')); }); }   /* (Selling and Customer videos = Fast Pitch's, Recruiting = Fast Recruit's; no Video Library page = no customer videos) */
   function socialLib(lib) {
     var LS = socLibs(); if (!LS.length) return;
-    lib = lib === 'sell' ? 'sell' : 'recruit'; if (!LS.some(function (l) { return l[0] === lib; })) lib = LS[0][0];
-    var added = [], lays = {}, editing = false, s = sheet('Shareable content', '<div class="pz-seg soc-tabs" role="tablist" aria-label="Library"' + (LS.length < 2 ? ' hidden' : '') + '>' + LS.map(function (l) {
+    if (!LS.some(function (l) { return l[0] === lib; })) lib = LS[0][0];
+    var added = [], lays = {}, cust = null, editing = false, s = sheet('Shareable content', '<div class="pz-seg soc-tabs" role="tablist" aria-label="Library"' + (LS.length < 2 ? ' hidden' : '') + '>' + LS.map(function (l) {
       return '<button type="button" role="tab" data-lib="' + l[0] + '" aria-selected="' + (l[0] === lib) + '">' + l[1] + '</button>'; }).join('') + '</div>' +
-      '<p class="soc-hint">Tap a post to share it, save it or copy its caption.</p><div class="soc-g" role="list"></div>', 'wide soc');
+      '<p class="soc-hint"></p><div class="soc-g" role="list"></div>', 'wide soc');
     var g = $('.soc-g', s), admin = lv() >= 2;
     if (admin) { var hd = $('.hd', s), dn = document.createElement('button'); dn.type = 'button'; dn.className = 'soc-done'; dn.textContent = 'Done'; hd.insertBefore(dn, $('.x', hd));
       dn.addEventListener('click', function () { edit(false); }); }
     function paint() {
+      var cv = lib === 'videos'; g.classList.toggle('soc-cv', cv);
+      $('.soc-hint', s).textContent = cv ? 'Send a video to a customer. No sign-in needed to watch.' : 'Tap a post to share it, save it or copy its caption.';
+      if (cv) {   /* (no + tile and no hold-to-edit: the list is Fast Pitch's Video Library) */
+        g._l = cust || [];
+        g.innerHTML = cust && !cust.length ? '<p class="soc-none">Customer videos need internet.</p>' : g._l.map(function (x, i) { return '<div class="soc-i" role="listitem" tabindex="0" data-si="' + i + '" data-k="' + esc(x.k) + '" aria-label="' + esc(x.t) + '"><span class="soc-im"><img src="' + esc(x.th) + '" alt="" loading="lazy" draggable="false"><span class="soc-pl">' + ic('play') + '</span>' +
+          (x.d ? '<span class="soc-more">' + esc(x.d) + '</span>' : '') + '</span><b>' + esc(x.t) + '</b></div>'; }).join('');
+        return;
+      }
       var l = socArrange(socItems(lib, added), lays[lib]);
       g.innerHTML = (admin ? '<button type="button" class="soc-add" data-sadd="1">' + ic('plus') + '<span>Add to ' + (lib === 'sell' ? 'Selling' : 'Recruiting') + '</span></button>' : '') +
         l.map(function (x, i) { return '<div class="soc-i" role="listitem" tabindex="0" data-si="' + i + '" data-k="' + esc(x.k) + '" aria-label="' + esc(x.cap || x.n) + '" style="--jd:' + (-(i % 5) * .07).toFixed(2) + 's">' +
@@ -1825,9 +1826,11 @@
     }
     paint();
     D.social().then(function (l) { added = l; if (s.isConnected && !editing) paint(); }, function () {});
+    function vids() { if (cust && cust.length) return; custVids().then(function (l) { cust = l; }, function () { cust = []; }).then(function () { if (s.isConnected && lib === 'videos') paint(); }); }
+    if (LS.some(function (l) { return l[0] === 'videos'; })) vids();
     D.socialLayout().then(function (l) { lays = l || {}; if (s.isConnected && !editing) paint(); }, function () {});
     function edit(on) {
-      if (editing === on) return; editing = on; s.classList.toggle('soc-ed', on);
+      if (editing === on || (on && lib === 'videos')) return; editing = on; s.classList.toggle('soc-ed', on);
       if (on) { try { navigator.vibrate && navigator.vibrate(12); } catch (x) {} }
     }
     function saveLay() {
@@ -1841,6 +1844,7 @@
       g.addEventListener('pointerdown', function (e) {
         var it = e.target.closest('.soc-i'); if (!it || e.target.closest('.pz-rm')) return;
         sx = e.clientX; sy = e.clientY;
+        if (lib === 'videos') return;
         if (!editing) { hold = setTimeout(function () { hold = null; edit(true); it.__held = true; }, 480); return; }
         drag = { el: it, id: e.pointerId, on: false };
       });
@@ -1877,7 +1881,7 @@
         return; }
       var held = e.target.closest('.soc-i'); if (held && (held.__held || held.__moved)) { held.__held = held.__moved = false; return; }
       if (editing && !e.target.closest('[data-lib],[data-sadd],.soc-done,.x')) { if (!e.target.closest('.soc-i')) edit(false); return; }
-      var t = e.target.closest('[data-lib]'); if (t) { edit(false); lib = t.dataset.lib; $$('[data-lib]', s).forEach(function (b) { b.setAttribute('aria-selected', String(b === t)); }); paint(); g.scrollTop = 0; D.track('social:' + lib); return; }
+      var t = e.target.closest('[data-lib]'); if (t) { edit(false); lib = t.dataset.lib; $$('[data-lib]', s).forEach(function (b) { b.setAttribute('aria-selected', String(b === t)); }); paint(); if (lib === 'videos') vids(); g.scrollTop = 0; D.track('social:' + lib); return; }
       if (e.target.closest('[data-sadd]')) { socAdd(lib, function () { D.social().then(function (l) { added = l; paint(); }); }); return; }
       var i = e.target.closest('[data-si]'); if (i) socView(g._l[+i.dataset.si], lib, function () { D.social().then(function (l) { added = l; paint(); }); });
     });
@@ -1886,9 +1890,9 @@
   }
   window.shpcSocial = function (lib) { if (ME) socialLib(lib); };
   function socView(x, lib, changed) {
-    var blob = null, failed = 0, v = document.createElement('div'); v.className = 'soc-v'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Post');
-    v.innerHTML = '<div class="scrim"></div><div class="soc-vc"><button type="button" class="x" aria-label="Close">' + ic('x') + '</button>' +
-      '<div class="soc-vm">' + (x.vid ? '<video src="' + esc(x.u) + '"' + (x.th !== x.u ? ' poster="' + esc(x.th) + '"' : '') + ' controls playsinline autoplay muted loop></video>' : '<img src="' + esc(x.u) + '" alt="" draggable="false">') + '</div>' +
+    var blob = null, failed = 0, ab = null, bu = '', v = document.createElement('div'); v.className = 'soc-v'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', x.t || 'Post');
+    v.innerHTML = '<div class="scrim"></div><div class="soc-vc' + (x.cust ? ' soc-cust' : '') + '"><button type="button" class="x" aria-label="Close">' + ic('x') + '</button>' + (x.t ? '<h3 class="soc-vt">' + esc(x.t) + '</h3>' : '') +
+      '<div class="soc-vm">' + (x.cust ? '<video poster="' + esc(x.th) + '" playsinline muted loop></video><i class="soc-bar"></i>' : x.vid ? '<video src="' + esc(x.u) + '"' + (x.th !== x.u ? ' poster="' + esc(x.th) + '"' : '') + ' controls playsinline autoplay muted loop></video>' : '<img src="' + esc(x.u) + '" alt="" draggable="false">') + '</div>' +
       '<div class="soc-vb">' + (x.cap ? '<p class="soc-cap">' + esc(x.cap) + '</p>' : '') +
       '<div class="soc-act"><button type="button" class="pz-go2" data-sa="share">' + ic('send') + '<span>Share</span></button>' +
       '<a class="pz-chip" data-sa="save" href="' + esc(x.u) + '" download="' + esc(x.n) + '">' + ic('down') + '<span>Save</span></a>' +
@@ -1896,30 +1900,52 @@
       (x.id && (x.mine || D.isOwner()) ? '<button type="button" class="pz-chip soc-rm" data-sa="rm">' + ic('trash') + '<span>Delete</span></button>' : '') + '</div></div></div>';
     body.appendChild(v); requestAnimationFrame(function () { v.classList.add('on'); });
     /* the file is fetched now so Share opens straight from the tap (iOS only allows sharing right after a tap) */
-    fetch(x.u).then(function (r) { return r.blob(); }).then(function (b) { blob = b; }, function () { failed = 1; });
-    function close() { v.classList.remove('on'); setTimeout(function () { v.remove(); }, 350); }
+    if (x.cust) load(); else fetch(x.u).then(function (r) { return r.blob(); }).then(function (b) { blob = b; }, function () { failed = 1; });
+    /* a customer video is downloaded once, for both watching and sending: the Share button counts up while it comes, then opens the share menu */
+    function say(t, p) { var b = $('[data-sa="share"]', v); $('span', b).textContent = t; b.classList.toggle('soc-wait', p != null); $('.soc-bar', v).style.transform = 'scaleX(' + (p == null ? 0 : p) + ')'; }
+    function load() {
+      failed = 0; say('0%', 0); try { ab = new AbortController(); } catch (e) {}
+      fetch(x.u, ab ? { signal: ab.signal } : {}).then(function (r) {
+        if (!r.ok) throw new Error('video ' + r.status);
+        var all = +r.headers.get('content-length') || x.mb * 1e6, got = 0, parts = [], rd = r.body && r.body.getReader && r.body.getReader(); if (!rd) return r.blob();
+        return (function next() { return rd.read().then(function (c) { if (c.done) return new Blob(parts); parts.push(c.value); got += c.value.length; var p = Math.min(.99, got / all); say(Math.round(p * 100) + '%', p); return next(); }); })();
+      }).then(function (b) {
+        if (!v.isConnected) return; blob = new Blob([b], { type: 'video/mp4' }); say('Share'); var vd = $('video', v); vd.src = bu = URL.createObjectURL(blob); vd.controls = true;
+        var pl = vd.play(); if (pl) pl.then(null, function () {});
+      }).then(null, function () { if (!v.isConnected) return; failed = 1; say('Try again'); });
+    }
+    var lg = { k: x.k, th: x.th, u: x.u, cap: x.cap || x.t };   /* (what the share log keeps) */
+    function close() { if (ab) ab.abort(); if (bu) setTimeout(function () { URL.revokeObjectURL(bu); }, 6e4); v.classList.remove('on'); setTimeout(function () { v.remove(); }, 350); }
     function copy(quiet) { if (!x.cap) return; try { navigator.clipboard.writeText(x.cap).then(function () { if (!quiet) toast('Caption copied'); }, function () {}); } catch (e) {} }
     /* Save: the picture itself. A posted one lives on the server's address, where a plain download link only opens it: iPhone and iPad get the
        share sheet (Save Image), a computer a real download. The link stays as the way out when the picture could not be fetched. */
     function saveIt(e) {
+      if (x.cust && !blob) { e.preventDefault(); toast(failed ? 'This video needs internet' : 'Still loading. Try again in a moment'); return; }
       if (blob === null) { if (navigator.onLine !== false && !failed) { e.preventDefault(); toast('Still loading. Try again in a moment'); return; } }
       else {
         var file = new File([blob], x.n, { type: blob.type || 'image/jpeg' }), ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
         e.preventDefault();
-        if (ios && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).then(function () { D.socialShare('save', x, lib); }, function () {}); return; }
+        if (ios && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).then(function () { D.socialShare('save', lg, lib); }, function () {}); return; }
         var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = x.n; a.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 6e4);
       }
-      try { D.socialShare('save', x, lib); } catch (er) {}
+      try { D.socialShare('save', lg, lib); } catch (er) {}
     }
     v.addEventListener('click', function (e) {
       if (e.target.closest('.x') || e.target.classList.contains('scrim')) return close();
       var a = e.target.closest('[data-sa]'); if (!a) return;
       var k = a.dataset.sa; D.track('social-' + k);
       /* shares, saves and caption copies are logged per post with who did it (Admin dashboard > Social media shares) */
-      function logged(act) { try { D.socialShare(act, x, lib); } catch (er) {} }
+      function logged(act) { try { D.socialShare(act, lg, lib); } catch (er) {} }
       if (k === 'copy') { logged('copy'); return copy(); }
       if (k === 'save') { saveIt(e); return; }
       if (k === 'rm') { a.setAttribute('aria-busy', 'true'); D.socialDel(x.id).then(function () { close(); toast('Deleted'); changed(); }, function (er) { a.removeAttribute('aria-busy'); toast(D.say(er, 'Couldn’t delete it')); }); return; }
+      if (k === 'share' && x.cust) {   /* the video itself or nothing: a link into the app would stop at the sign-in */
+        if (!blob) { if (failed) load(); return; }
+        var cf = new File([blob], x.n, { type: 'video/mp4' });
+        if (navigator.canShare && navigator.canShare({ files: [cf] })) navigator.share({ files: [cf] }).then(function () { logged('share'); }, function () {});
+        else { saveIt(e); toast('Video saved. Attach it to your message'); }
+        return;
+      }
       if (k === 'share') {
         var file = blob ? new File([blob], x.n, { type: blob.type || 'image/jpeg' }) : null;
         if (!file && blob === null && x.vid) { toast('Still loading the video. Try again in a moment'); return; }
@@ -2106,13 +2132,13 @@
   }
   /* the 7 AM push: one lock-screen summary each morning when there are What's new entries this person hasn't seen (sent by
      supabase/functions/shp-push, scheduled in supabase.sql). On unless turned off here (shpc_wnpush '0', follows the account);
-     it reaches the devices where Push notifications are on (Settings > Forum notifications, connect/push.js). */
+     it reaches the devices where Push notifications are on (Settings > Notifications, connect/push.js). */
   function wnPushRow() {
     return '<button type="button" class="dlrow dlauto fm-sw" role="switch" aria-checked="' + (ls('shpc_wnpush') !== '0') + '" data-wnpush><span class="ot"><b>Morning summary</b><span class="st">A notification at 7 AM when there’s something new</span></span><span class="tg" aria-hidden="true"></span></button>';
   }
   /* Settings > Feedback (Ethan 2026-12-18): the push when someone sends the Feedback form or leaves a page comment. Shown only to
      admins and owners with Admin > Permissions "Feedback push" on (owners only to start); on unless turned off here (shpc_fbpush '0',
-     follows the account). It reaches the devices where Push notifications are on (Settings > Forum notifications, connect/push.js).
+     follows the account). It reaches the devices where Push notifications are on (Settings > Notifications, connect/push.js).
      Sent by supabase/functions/shp-push from supabase/feedback-push.sql. Painted on every Settings open, so a switch change shows. */
   function fbpPaint() {
     var w = $('#stFbW'), box = $('#stFbp'); if (!w || !box) return;
@@ -2130,7 +2156,7 @@
     var m = /^(pitch|recruit|shp):([\w\/-]*)$/.exec(g || ''); if (!m) return;
     var post = function (u) { try { parent.postMessage({ shp: 'embed-go', u: u, app: m[1] }, location.origin); } catch (e) {} };
     if (m[1] !== 'shp') { var u = m[1] === 'pitch' ? 'pitch/index.html#go=' + m[2] : 'recruit/index.html#' + m[2]; if (EMB) post(u); else location.href = u; return; }
-    var p = m[2], inPlace = { social: 1, account: 1, admin: 1, insights: 1, map: 1, newann: 1, settings: 1, cal: 1, calls: 1, forum: 1, doors: 1 };   /* (the Tools open right over the app too) */
+    var p = m[2], inPlace = { social: 1, custvids: 1, account: 1, admin: 1, insights: 1, map: 1, newann: 1, settings: 1, cal: 1, calls: 1, doors: 1 };   /* (the Tools open right over the app too) */
     if (p === 'ann' || p === 'wn') { if (window.shpcNotif) shpcNotif(p); return; }   /* (already in Notifications: just the pill. wn: the What's new pill, from the morning push) */
     if (p === 'cm') {   /* Notifications > Feedback, from the owner's feedback push: its pill shows once nav/comments.js has loaded (a few seconds on a cold start) */
       var t0 = Date.now(), tryCm = function () { var b = $('.annx .seg [data-t="cm"]'); if ((!b || b.hidden) && Date.now() - t0 < 8000) return setTimeout(tryCm, 250); if (window.shpcNotif) shpcNotif(b && !b.hidden ? 'cm' : 'ann'); };
@@ -2146,10 +2172,10 @@
   window.shpcToolOff = function (k) { if (!ME || D.toolOn(k)) return false; toast(D.TOOLS[k] + ' is off for you. Ask your manager.'); return true; };
   function shpGo(p) {
     if (p === 'social') return socialLib('recruit');
+    if (p === 'custvids') return socialLib('videos');
     if (p === 'account') return accountPage();
     if (p === 'admin') return lv() >= 1 && adminPage();
     if (p === 'insights') { if (lv() < 1) return; ls('shpc_atab', 'ins'); return adminPage(); }
-    if (p === 'reports') { if (lv() < 1) return; ls('shpc_atab', 'rep'); return adminPage(); }
     if (p === 'map') { if (lv() < 1) return; ls('shpc_atab', 'map'); return adminPage(); }
     if (p === 'feedback') return lv() >= 2 ? feedbackPage() : feedbackSheet();
     if (p === 'sendfb') return feedbackSheet();
@@ -2166,7 +2192,7 @@
   var EMB = /[?&]embed=/.test(location.search);
   function embed() {
     var seen = false, idle = 0, post = function (m) { try { parent.postMessage(m, location.origin); } catch (e) {} };
-    var anyOn = function () { return !!$('.gmenu.on, .pz-sh.on, .sheet.on, .drawer.on, .soc-v, .wov.on, .mc.on, .fm.on, .evp.on, .annx.on, .story.on'); };
+    var anyOn = function () { return !!$('.gmenu.on, .pz-sh.on, .sheet.on, .drawer.on, .soc-v, .wov.on, .mc.on, .evp.on, .annx.on, .story.on'); };
     function open(k, gy, t) {
       if (gy) window.shpcEmbGy = gy;
       if (k === 'account') { if (!$('.pz-sh.on.acct')) { if ($('.gmenu.on')) window.shpcGear(); accountPage(); } }
@@ -2177,9 +2203,6 @@
       else if (k === 'cal' || k === 'calls') {   /* the nav bar's Calendar and Contacts: Tools, a card over the app; a tap outside closes it */
         if ($('.gmenu.on')) window.shpcGear();
         var tries = 0, go = function () { if (window.shpcPage && (k !== 'calls' || window.shpcContacts)) shpcPage.open(k); else if (++tries < 40) setTimeout(go, 75); }; go(); }
-      else if (k === 'forum') {   /* the nav bar's Forum: a Tool card over the app */
-        if ($('.gmenu.on')) window.shpcGear();
-        var tf = 0, gf = function () { if (window.shpcForum) shpcForum.open(); else if (++tf < 40) setTimeout(gf, 75); }; gf(); }
       else if (k === 'doors') {   /* the nav bar's Door tracker: the tracker card over the app; a tap outside closes it */
         if ($('.gmenu.on')) window.shpcGear();
         var td = 0, gd = function () { if (window.shpcDoors) { if (!$('.wov.on')) shpcDoors.open(); } else if (++td < 40) setTimeout(gd, 75); }; gd(); }
@@ -2191,7 +2214,7 @@
     function hideAll() {
       if ($('.gmenu.on')) window.shpcGear();
       [].forEach.call(document.querySelectorAll('.pz-sh.on .x, .sheet.on .x, .sheet.on [data-close], .drawer.on .x, .evp.on .scrim, .story.on .x, .annx.on .x'), function (x) { x.click(); });
-      try { if (window.shpcWidget) shpcWidget.close(true); if (window.shpcContacts) shpcContacts.close(); if (window.shpcForum) shpcForum.close(); } catch (e) {}
+      try { if (window.shpcWidget) shpcWidget.close(true); if (window.shpcContacts) shpcContacts.close(); } catch (e) {}
     }
     setInterval(function () {
       if (anyOn()) { seen = true; idle = 0; return; }
@@ -2295,9 +2318,8 @@
     document.documentElement.classList.add('pz-wset');
     locks(); menu(); cacheMe();
     /* Admin > Permissions: fetch the latest rules; if they changed, tiles, menus and the side bar follow (shp-data.js applyPerms) */
-    D.refreshPerms().then(function (ch) { if (!ch) return; locks(); menu(); try { var f1 = $('.annx .seg [data-t="fm"]'); if (f1) f1.hidden = !D.toolOn('forum'); } catch (e) {} });
-    try { var fmp = $('.annx .seg [data-t="fm"]'); if (fmp) fmp.hidden = !D.toolOn('forum'); } catch (e) {}   /* (Forum off for this person: no Forum pill in Notifications) */
-    wnSetup(); fbpPaint();
+    D.refreshPerms().then(function (ch) { if (!ch) return; locks(); menu(); });
+    wnSetup(); fbpPaint(); if (window.SHPPush) SHPPush.settings();
     /* opened from inside an app (Calendar, Notifications through the side bar): the same posting rights, posted announcements
        and calendar events as the Dashboard (this copy used to show only its saved announcements, no + and no added events) */
     if (EMB) { annPlus(); calSetup(); D.announcements().then(function (a) { S.ann = a || []; if (window.__annDb) window.__annDb(S.ann, lv() >= 2); annTrashLoad(); }, function () {}); embed(); return; }

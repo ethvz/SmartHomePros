@@ -13,7 +13,7 @@ it as it is**, from the `D2H_PROS_APP` repo as its own Snowpark Container Servic
 ## What is on screen
 
 - **Header row:**
-  - iPads: a black side bar down the left edge holds the menu, the Dashboard, the apps, Contacts, Calendar, Forum,
+  - iPads: a black side bar down the left edge holds the menu, the Dashboard, the apps, Contacts, Calendar,
     Notifications (the bell) and your photo (Settings).
   - iPhones: a top row with the menu, title, stories, bell, settings and photo.
 - **Background:** the rep's photo fills the screen behind everything.
@@ -22,15 +22,14 @@ it as it is**, from the `D2H_PROS_APP` repo as its own Snowpark Container Servic
   library), shown as four tiles.
 - **Widgets below the tiles:**
   - Everyone sees Calendar and Who to call.
-  - Admins and up can add more with the + tile in Edit mode: Announcements and Forum.
+  - Admins and up can add more with the + tile in Edit mode: Announcements.
   - My FP+, Watch list and Team board come later, with real Pulse production data. They are not in the page now.
 - **Door tracker, contacts, season calendar, feedback bar:** further down the page.
 - **Panels that open over the page:**
-  - Notifications, with Announcements, What's new and Forum pills
+  - Notifications, with Announcements and What's new pills
   - Settings
   - Account settings
   - Admin dashboard (people, usage, insights, reports)
-  - Forum
   - Social media library
   - Feedback
   - Add to Home Screen
@@ -56,7 +55,7 @@ it as it is**, from the `D2H_PROS_APP` repo as its own Snowpark Container Servic
    - If the service can only host the page in a sandboxed iframe without storage, the page still works, but settings reset on
      every visit. Say so before going that way.
 6. **Frames.**
-   - The page opens some panels by loading itself in an iframe (`index.html?embed=calls|cal|ann|settings|account|forum`)
+   - The page opens some panels by loading itself in an iframe (`index.html?embed=calls|cal|ann|settings|account`)
      and talks to that copy with `postMessage`.
    - The iframe must be same-origin: do not set a Content-Security-Policy `frame-src` or `frame-ancestors` that blocks
      the page framing itself.

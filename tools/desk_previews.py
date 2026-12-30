@@ -8,7 +8,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import desk_pages
 ROOT = desk_pages.ROOT; W, H = 1280, 800; CW, CH = 720, 450
-TOOL = {'cal': 'cal', 'calls': 'calls', 'forum': 'forum', 'doors': 'doors', 'ann': 'ann', 'res': 'res', 'vid': 'videos', 'soc': 'social'}
+TOOL = {'cal': 'cal', 'calls': 'calls', 'doors': 'doors', 'ann': 'ann', 'res': 'res', 'vid': 'videos', 'soc': 'social'}
 
 
 def jobs():

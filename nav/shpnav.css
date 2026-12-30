@@ -579,7 +579,7 @@ html.shpn-hasrail .shpn-rail { bottom: auto; height: max(100%, var(--shpn-rh, 0p
 .shpn-ra.shpn-ron, .shpn-ra.shpn-rmlit { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); box-shadow: none; }   /* (rmlit: More, while the open page waits under it) */
 .shpn-ra.shpn-roff { opacity: .4; }
 .shpn-ra.shpn-rhome { margin-bottom: 8px; }
-html.shpn-embon[data-shpn-emb="cal"] .shpn-rcal, html.shpn-embon[data-shpn-emb="calls"] .shpn-rcon, html.shpn-embon[data-shpn-emb="forum"] .shpn-rfm, .shpn-ra.shpn-rlit { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); }   /* (lit while open) */
+html.shpn-embon[data-shpn-emb="cal"] .shpn-rcal, html.shpn-embon[data-shpn-emb="calls"] .shpn-rcon, .shpn-ra.shpn-rlit { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); }   /* (lit while open) */
 html.shpn-embon[data-shpn-emb="doors"] .shpn-rdoor, html.shpn-dpon .shpn-rdoor, html.shpn-embon[data-shpn-emb="ann"] .shpn-rann, .shpn-rann.shpn-rlit { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); }
 /* announcements: the bell right above Settings, with the count of new ones */
 .shpn-rann { position: relative; }
@@ -637,7 +637,7 @@ html.shpn-hasrail .shpn-rme { width: 40px; height: 40px; margin: 2px 0; }
 .shpn-dlm .shpn-dlok { cursor: default; }
 .shpn-dlm .shpn-mi.shpn-rdlno { animation: shpn-rdln .4s ease; }
 @media (prefers-reduced-motion: reduce) { .shpn-dlm .shpn-dlbusy .shpn-rda { animation: none; } }
-html.shpn-embon:not(.shpn-railon):is([data-shpn-emb="cal"], [data-shpn-emb="calls"], [data-shpn-emb="forum"], [data-shpn-emb="doors"], [data-shpn-emb="ann"]) :is(.shpn-rtg, .shpn-rbk, .shpn-rmn, .shpn-rlg) { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble, Back and the corner menu button would sit on the Tool card's corners; its X and a tap outside close it) */
+html.shpn-embon:not(.shpn-railon):is([data-shpn-emb="cal"], [data-shpn-emb="calls"], [data-shpn-emb="doors"], [data-shpn-emb="ann"]) :is(.shpn-rtg, .shpn-rbk, .shpn-rmn, .shpn-rlg) { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble, Back and the corner menu button would sit on the Tool card's corners; its X and a tap outside close it) */
 @media (hover: hover) { .shpn-rb:hover, .shpn-ra:not(.shpn-ron):not(.shpn-rmlit):hover { background-color: rgba(255, 255, 255, .07); color: #fff; } }
 /* a mouse on a side bar button: one effect for the whole button (its tile turns grey and its icon and name turn white together); the shared
    hover in shpnav.js leaves the bar to this rule, so nothing inside a button moves or grows on its own (Ethan 2026-12-17) */
@@ -1015,7 +1015,7 @@ html.shpn-recruit.shpn-hasrail:not(.shpn-railon) .shpn-rlg { left: calc(66px + e
 /* the hide / show icon, turned 180 degrees */
 html.shpn-hasrail .shpn-rtg:not(.shpn-rbk) svg { rotate: 180deg; }
 
-/* the photo's menu and App settings open over the Tools (Contacts, Calendar, Forum), not behind them */
+/* the photo's menu and App settings open over the Tools (Contacts, Calendar), not behind them */
 html.shpn-home.shpn-hasrail .gmenu { z-index: 56 !important; }
 html.shpn-home.shpn-hasrail .sheet { z-index: 55 !important; }
 
