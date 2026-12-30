@@ -8,21 +8,24 @@ corners, joins parts of one material, takes away triangles nobody can see at the
 the textures. For iPads and computers (iPhones get pictures of it: turn.py, run it next). Specs then never loads the house (three.js + one small file).
 Re-run after changing a product's model (tour/prod/*.js), then bump SP3V in pitch/assets/spec3d/spec3d.js.
 File (gzip): uint32 length of the JSON, the JSON ({parts, mats, tex, size}), then the buffers it points at (4-byte aligned)."""
-import argparse, base64, functools, gzip, http.server, pathlib, threading
+import argparse, base64, functools, gzip, http.server, json, pathlib, threading
+import made
 from playwright.sync_api import sync_playwright
 REPO = pathlib.Path(__file__).resolve().parents[2]; LIB = REPO / 'tools/spec3d/lib'; OUT = REPO / 'pitch/assets/spec3d'
-FINE = {'dbcp': .1, 'ocp': .5, 'ocspot': .35, 'lock': .4, 'smokeco': .4, 'keypad': .5, 'motion': .5}   # thin layers close together: thinned out less, or one shows through the next
+FINE = {'dbcp': .1, 'ocp': .5, 'ocspot': .35, 'lock': .08, 'smokeco': .1, 'plug': .3, 'keypad': .5, 'motion': .25}   # thin layers close together: thinned out less, or one shows through the next
 EDGES = {'motion', 'fire'}   # two surfaces meet along an open edge: its corners stay put, or hairline cracks show between them
 FOLDS = {'motion'}           # the lens opening is a hair wider than the flat face round it, so the face folds under itself there: dark specks
 HEAD = 16   # how far the Outdoor Camera's head looks down, degrees: as in Vivint's own renders (the 3D Home's looks down 30)
-WHOLE = {'ocp', 'ocspot', 'dbcp', 'icp'}   # glossy black glass: parts this small keep every triangle, thinning them out only leaves creases
-KEYS = ['ocspot', 'dbcp', 'icp', 'lock', 'therm', 'plug', 'keypad', 'motion', 'glass', 'window', 'water', 'smokeco', 'fire', 'pendant', 'fob', 'chime']
+WHOLE = {'ocp': 18000, 'ocspot': 18000, 'dbcp': 18000, 'icp': 18000, 'smokeco': 40000, 'motion': 30000}   # glossy black glass: parts this small keep every triangle, thinning them out only leaves creases
+KEYS = ['ocspot', 'dbcp', 'icp', 'lock', 'therm', 'plug', 'keypad', 'motion', 'glass', 'window', 'water', 'smokeco', 'fire', 'pendant', 'fob', 'chime', 'garage']
 # tier: error (part of the product's size a surface may move), widest texture
 TIERS = {'l': (.00016, 1024)}
 JS = r"""
 async ([k, err, TEX, lock, fold, whole]) => {
   const T = __tour, H = T.THREE, { MeshoptSimplifier: MS } = await import('/__sp/meshopt_simplifier.module.js'); await MS.ready; MS.useExperimentalFeatures = true;
   const m = T.MODELS[k](); await new Promise(r => setTimeout(r, 1500));   /* (printed logos may still be arriving) */
+  /* light bars shine as they do in the 3D Home: the Thermostat cooling, the Keypad with the home disarmed (the light on the wall below is sp3.js's) */
+  if (k === 'keypad') { const s = m.userData.parts.slot; s.material = new H.MeshBasicMaterial({ color: 0x05E5AF, toneMapped: false }); }
   const root = new H.Group(); root.add(m); root.updateMatrixWorld(true);
   /* the Smart Lock: the keypad on the outside and the inside half, without the levers and the door between them; the inside half
      turned to face the front, up and behind on the right, as in Kwikset's own picture */
@@ -71,13 +74,13 @@ async ([k, err, TEX, lock, fold, whole]) => {
         const end = Math.min(n, gr.start + (gr.count === Infinity ? n : gr.count));
         for (let i = gr.start; i < end; i += 3) { tri0++; for (const j of flip ? [0, 2, 1] : [0, 1, 2]) { const q = g.index ? g.index.getX(i + j) : i + j;
           v.fromBufferAttribute(A.position, q); if (!hk) v.applyMatrix4(W); e.P.push(v.x, v.y, v.z); v.fromBufferAttribute(A.normal, q); if (!hk) v.applyMatrix3(NM); v.normalize(); e.N.push(v.x, v.y, v.z);
-          if (e.uv) e.U.push(A.uv ? A.uv.getX(q) : 0, A.uv ? A.uv.getY(q) : 0); if (e.col) e.C.push(A.color.getX(q), A.color.getY(q), A.color.getZ(q)); } } } } }
+          if (e.uv) e.U.push(A.uv ? A.uv.getX(q) : 0, A.uv ? A.uv.getY(q) : 0); if (e.col) e.C.push(A.color.getX(q), A.color.getY(q), A.color.getZ(q), A.color.itemSize > 3 ? A.color.getW(q) : 1); } } } } }
   const size = new H.Box3().setFromObject(m).getSize(new H.Vector3()), dia = size.length(); let tri1 = 0, verts = 0, bb = new H.Box3(), cb = new H.Box3();
   for (const e of B.values()) { let n = e.P.length / 3; const sc = e.M ? new H.Vector3().setFromMatrixScale(new H.Matrix4().fromArray(e.M)).x : 1, q = dia / sc;
     /* a face that folds under itself: the turned-over slivers at the front go, and the surface is smoothed again without them */
     if (fold && e.M) { let zl = 1e9, zh = -1e9; for (let i = 2; i < e.P.length; i += 3) { zl = Math.min(zl, e.P[i]); zh = Math.max(zh, e.P[i]); } const zf = zh - (zh - zl) * .12, X = [], sum = new Map(), at = i => [0, 1, 2].map(c => Math.round(e.P[i*3+c] / q * 2e5)).join(), a = new H.Vector3(), b = new H.Vector3(), c = new H.Vector3(), g = i => new H.Vector3().fromArray(e.P, i * 3);
       for (let i = 0; i < n; i += 3) { const p = g(i); a.copy(g(i + 1)).sub(p); b.copy(g(i + 2)).sub(p); c.crossVectors(a, b); if (c.z < 0 && Math.min(e.P[i*3+2], e.P[i*3+5], e.P[i*3+8]) > zf) continue; for (let j = i; j < i + 3; j++) { X.push(j); const y = at(j); sum.set(y, (sum.get(y) || new H.Vector3()).add(c)); } }
-      const N = X.flatMap(j => { const v = sum.get(at(j)); return v.lengthSq() ? v.clone().normalize().toArray() : [0, 0, 1]; }), get = (A, w) => X.flatMap(j => A.slice(j * w, j * w + w)); if (e.uv) e.U = get(e.U, 2); if (e.col) e.C = get(e.C, 3); e.P = get(e.P, 3); e.N = N; n = X.length; }
+      const N = X.flatMap(j => { const v = sum.get(at(j)); return v.lengthSq() ? v.clone().normalize().toArray() : [0, 0, 1]; }), get = (A, w) => X.flatMap(j => A.slice(j * w, j * w + w)); if (e.uv) e.U = get(e.U, 2); if (e.col) e.C = get(e.C, 4); e.P = get(e.P, 3); e.N = N; n = X.length; }
     /* corners that meet at one point and face nearly the same way (within 22 degrees) share one direction: smooth faces, so they can be thinned out.
        Each counts by the size of its triangle: a flat face stays flat beside its small rounded edge (or the edge tilts it and creases fan out over glossy glass) */
     const big = new Float32Array(n / 3); for (let i = 0; i < n; i += 3) { const a = i * 3, P = e.P, ux = P[a+3]-P[a], uy = P[a+4]-P[a+1], uz = P[a+5]-P[a+2], vx = P[a+6]-P[a], vy = P[a+7]-P[a+1], vz = P[a+8]-P[a+2]; big[i / 3] = Math.hypot(uy*vz-uz*vy, uz*vx-ux*vz, ux*vy-uy*vx) / q / q + 1e-12; }
@@ -85,17 +88,19 @@ async ([k, err, TEX, lock, fold, whole]) => {
       const x = e.N[i*3], y = e.N[i*3+1], z = e.N[i*3+2], b = big[i / 3 | 0]; let g = L.find(g => { const l = Math.hypot(g.x, g.y, g.z) || 1; return (g.x * x + g.y * y + g.z * z) / l > .927; }); if (!g) L.push(g = { x: 0, y: 0, z: 0, i: [] }); g.x += x * b; g.y += y * b; g.z += z * b; g.i.push(i); }
     for (const L of at0.values()) for (const g of L) { const l = Math.hypot(g.x, g.y, g.z) || 1; for (const i of g.i) { e.N[i*3] = g.x / l; e.N[i*3+1] = g.y / l; e.N[i*3+2] = g.z / l; } } at0.clear();
     const map = new Map(), idx = new Uint32Array(n), keep = [];
-    for (let i = 0; i < n; i++) { let key = ''; for (let c = 0; c < 3; c++) key += Math.round(e.P[i*3+c] / q * 1e6) + ',' + Math.round(e.N[i*3+c] * 60) + ','; if (e.uv) key += Math.round(e.U[i*2] * 4e3) + ',' + Math.round(e.U[i*2+1] * 4e3); if (e.col) key += ',' + Math.round(e.C[i*3] * 99);
+    for (let i = 0; i < n; i++) { let key = ''; for (let c = 0; c < 3; c++) key += Math.round(e.P[i*3+c] / q * 1e6) + ',' + Math.round(e.N[i*3+c] * 60) + ','; if (e.uv) key += Math.round(e.U[i*2] * 4e3) + ',' + Math.round(e.U[i*2+1] * 4e3); if (e.col) key += ',' + Math.round(e.C[i*4] * 99) + ',' + Math.round(e.C[i*4+3] * 99);
       let j = map.get(key); if (j === undefined) { j = keep.length; keep.push(i); map.set(key, j); } idx[i] = j; }
-    const S = 3 + (e.uv ? 2 : 0) + (e.col ? 1 : 0), pos = new Float32Array(keep.length * 3), at = new Float32Array(keep.length * S);
-    keep.forEach((i, j) => { for (let c = 0; c < 3; c++) { pos[j*3+c] = e.P[i*3+c]; at[j*S+c] = e.N[i*3+c]; } if (e.uv) { at[j*S+3] = e.U[i*2]; at[j*S+4] = e.U[i*2+1]; } if (e.col) at[j*S+S-1] = e.C[i*3]; });
+    const S = 3 + (e.uv ? 2 : 0) + (e.col ? 2 : 0), pos = new Float32Array(keep.length * 3), at = new Float32Array(keep.length * S);
+    keep.forEach((i, j) => { for (let c = 0; c < 3; c++) { pos[j*3+c] = e.P[i*3+c]; at[j*S+c] = e.N[i*3+c]; } if (e.uv) { at[j*S+3] = e.U[i*2]; at[j*S+4] = e.U[i*2+1]; } if (e.col) { at[j*S+S-2] = e.C[i*4]; at[j*S+S-1] = e.C[i*4+3]; } });
     const xl = [1e9,1e9,1e9], xh = [-1e9,-1e9,-1e9]; for (let i = 0; i < pos.length; i++) { xl[i%3] = Math.min(xl[i%3], pos[i]); xh[i%3] = Math.max(xh[i%3], pos[i]); }
     const ext = Math.max(xh[0]-xl[0], xh[1]-xl[1], xh[2]-xl[2]) || 1, er = Math.min(.05, err * q / ext), wn = er / .08, wu = er / .012;   // the error counts from the part's own size; a normal may turn about 5 degrees, a texture slide about 1%
-    let id2 = whole && n < 18000 ? idx : MS.simplifyWithAttributes(idx, pos, 3, at, S, [wn, wn, wn].concat(e.uv ? [wu, wu] : [], e.col ? [er / .03] : []), null, 0, er, lock ? ['LockBorder'] : [])[0];
+    let id2 = n < whole ? idx : MS.simplifyWithAttributes(idx, pos, 3, at, S, [wn, wn, wn].concat(e.uv ? [wu, wu] : [], e.col ? [er / .03, er / .03] : []), null, 0, er, lock ? ['LockBorder'] : [])[0];
     const re = new Int32Array(keep.length).fill(-1); let nv = 0; const ix = new Uint32Array(id2.length); for (let i = 0; i < id2.length; i++) { const a = id2[i]; if (re[a] < 0) re[a] = nv++; ix[i] = re[a]; } if (!nv) continue;
     const lo = [1e9,1e9,1e9], hi = [-1e9,-1e9,-1e9]; for (let a = 0; a < keep.length; a++) if (re[a] >= 0) for (let c = 0; c < 3; c++) { lo[c] = Math.min(lo[c], pos[a*3+c]); hi[c] = Math.max(hi[c], pos[a*3+c]); }
     const P = new Uint16Array(nv * 4), N = new Int8Array(nv * 4), U = e.uv ? new Float32Array(nv * 2) : null, C = e.col ? new Uint8Array(nv * 4) : null, span = Math.max(hi[0]-lo[0], hi[1]-lo[1], hi[2]-lo[2]) || 1, v = new H.Vector3();
-    for (let a = 0; a < keep.length; a++) { const b = re[a]; if (b < 0) continue; const i = keep[a]; for (let c = 0; c < 3; c++) { P[b*4+c] = Math.round((pos[a*3+c] - lo[c]) / span * 65535); N[b*4+c] = Math.round(e.N[i*3+c] * 127); if (C) C[b*4+c] = Math.min(255, Math.round(e.C[i*3+c] * 255)); }
+    for (let a = 0; a < keep.length; a++) { const b = re[a]; if (b < 0) continue; const i = keep[a]; for (let c = 0; c < 3; c++) { P[b*4+c] = Math.round((pos[a*3+c] - lo[c]) / span * 65535); N[b*4+c] = Math.round(e.N[i*3+c] * 127); if (C) C[b*4+c] = Math.min(255, Math.round(e.C[i*4+c] * 255)); }
+      if (C) C[b*4+3] = Math.max(0, Math.min(255, Math.round(e.C[i*4+3] * 255)));   // how see-through a corner is (the thermostat's light bar fades out at its ends)
+     
       if (U) { U[b*2] = e.U[i*2]; U[b*2+1] = e.U[i*2+1]; } v.set(pos[a*3], pos[a*3+1], pos[a*3+2]); if (e.M) v.applyMatrix4(new H.Matrix4().fromArray(e.M)); bb.expandByPoint(v); if (!J.mats[e.mi].x) cb.expandByPoint(v); }
     tri1 += ix.length / 3; verts += nv;
     J.parts.push({ m: e.mi, ro: e.ro, M: e.M, lo, span, P: put(P), N: put(N), U: U && put(U), C: C && put(C), I: put(nv < 65536 ? new Uint16Array(ix) : ix), w: nv < 65536 ? 2 : 4 }); }
@@ -113,11 +118,15 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch(channel='chromium', args=['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist']); pg = b.new_page(viewport={'width': 1180, 'height': 820})
         pg.route('**/__sp/*', lambda r: r.fulfill(path=str(LIB / r.request.url.rsplit('/', 1)[1]), headers={'content-type': 'text/javascript'}))
-        pg.add_init_script("localStorage.setItem('shp_gate', JSON.stringify({u: 'bake'}))"); pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/pitch/assets/tour/index.html?studio=hub&ocppitch={HEAD}')
+        pg.add_init_script("localStorage.setItem('shp_gate', JSON.stringify({u: 'bake'}))"); pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/pitch/assets/tour/index.html?studio=hub&part=nocord&ocppitch={HEAD}')
         pg.wait_for_function('window.__tour && window.__tour.MODELS', timeout=180000); pg.wait_for_timeout(2500)
         for k in a.keys or KEYS:
             for t, (err, tx) in TIERS.items():
-                r = pg.evaluate(JS, [k, err * FINE.get(k, 1), tx, k in EDGES, k in FOLDS, k in WHOLE]); d = gzip.compress(base64.b64decode(r['b']), 9, mtime=0); (OUT / f'{k}.{t}.jpg').write_bytes(d)
+                r = pg.evaluate(JS, [k, err * FINE.get(k, 1), tx, k in EDGES, k in FOLDS, WHOLE.get(k, 0)]); d = gzip.compress(base64.b64decode(r['b']), 9, mtime=0); (OUT / f'{k}.{t}.jpg').write_bytes(d)
                 print(f"{k:8s} {t}  {r['t0']:7d} -> {r['t1']:6d} triangles  {r['parts']:3d} parts  {len(d)//1024:5d} KB  textures {r['tex']}", flush=True)
+            if pathlib.Path(a.root).resolve() == REPO:   # (guard specs_copies_are_made_from_todays_models)
+                m = json.loads(made.F.read_text()) if made.F.exists() else {}; c = made.sha(OUT / f"{'ocspot' if k == 'ocp' else k}.l.jpg")
+                for n in (['ocp', 'ocspot'] if k == 'ocspot' else [k]): m.setdefault(n, {}).update(model=made.model(n), copy=c)
+                made.F.write_text(json.dumps(m, indent=1, sort_keys=True) + '\n')
         b.close()
 if __name__ == '__main__': main()

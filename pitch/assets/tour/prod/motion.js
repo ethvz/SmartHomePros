@@ -12,17 +12,17 @@ export default H => {
   const W = 70, HT = 76.5, RC = 17, P = 2.5, BOW = 1;                     // squircle corners read as R15; bow brings H to 78.5
   const ring = (d, z) => K.rr(W - 2 * d, HT - 2 * d, RC - d * .45, { p: P, bow: BOW * (1 - d / 20) }).map(([x, y]) => [x, y, z]);
 
-  /* crown of the front face: 0 (with zero slope) at the edge of the flat, 2.5 mm at the centre (front-most z = 50) */
-  const RR = 7, FX = W / 2 - RR, FY = HT / 2 - RR, FZ = 47.5;
-  const crown = (x, y) => { const r = Math.pow(Math.pow(Math.abs(x) / FX, 4) + Math.pow(Math.abs(y) / FY, 4), .25); return 2.5 * Math.pow(Math.max(0, 1 - r * r), 1.5); };
+  /* crown of the front face: the whole front is one pillow, 4 mm proud in the middle and still falling away where the roll takes over (front-most z = 50) */
+  const RR = 7, FX = W / 2 - RR, FY = HT / 2 - RR, FZ = 46, EA = 74 * Math.PI / 180;
+  const crown = (x, y) => { const r = Math.pow(Math.pow(Math.abs(x) / FX, 4) + Math.pow(Math.abs(y) / FY, 4), .25); return 4 * Math.max(0, 1 - r * r); };
 
   /* side profile [inset, z], back to front: rounded back edge, flat sides leaning out to the seam, the cover's short flat band, then its roll */
-  const SLOPE = 4.2, TAP = z => SLOPE * Math.max(0, 35.2 - z) / 35.2, TILT = Math.atan(SLOPE / 35.2), BR = 3, CZ = 38.4;
+  const SLOPE = 4.2, TAP = z => SLOPE * Math.max(0, 35.2 - z) / 35.2, TILT = Math.atan(SLOPE / 35.2), BR = 3, CZ = 36.4;
   const prof = [];
   for (let i = 0; i <= 8; i++){ const a = i / 8 * Math.PI / 2, z = BR * (1 - Math.cos(a)); prof.push([TAP(z) + BR * (1 - Math.sin(a)), z]); }
   for (const z of [5, 12, 20, 28, 34.8]) prof.push([TAP(z), z]);
   prof.push([.32, 35.05], [.32, 35.35], [0, 35.6], [0, CZ]);
-  for (let i = 1; i <= 16; i++){ const a = i / 16 * Math.PI / 2; prof.push([RR * (1 - Math.cos(a)), CZ + (FZ - CZ) * Math.sin(a)]); }
+  for (let i = 1; i <= 16; i++){ const a = i / 16 * EA; prof.push([RR * (1 - Math.cos(a)) / (1 - Math.cos(EA)), CZ + (FZ - CZ) * Math.sin(a) / Math.sin(EA)]); }
   const rings = prof.map(([d, z]) => ring(d, z));
 
   /* face: from the edge of the flat to the lens opening (top R4, bottom R6), then the 1.5 mm recess wall */
@@ -49,11 +49,13 @@ export default H => {
   /* Fresnel lens: frosted neutral grey (a hint of lavender), broad soft vertical facet bands (about +/-6 %), shade under the top lip; follows the crown 1 mm down */
   const lensRings = [];
   for (const s of [1, .92, .8, .65, .5, .35, .2, .08]) lensRings.push(lensO.map(([x, y]) => { const X = x * s, Y = LCY + (y - LCY) * s; return [X, Y, FZ + crown(X, Y) - 2.0 + .2 * (1 - (X / 27) ** 2)]; }));
-  const lensM = new THREE.MeshPhysicalMaterial({ color: 0xc6c8cc, roughness: .5, map: K.bandsTex(true), specularIntensity: .15 });
-  add(u, new THREE.Mesh(K.skin(lensRings, { end: [0, LCY, FZ + crown(0, LCY) - 1.8], uv: (x, y) => [(x + LX / 2) / LX, (y - LY0) / (LY1 - LY0)] }), lensM));
+  const lensM = new THREE.MeshPhysicalMaterial({ color: 0xc6c8cc, roughness: .2, map: K.bandsTex(true), specularIntensity: 1, clearcoat: .7, clearcoatRoughness: .06, envMapIntensity: .9 });
+  const lensX = add(u, new THREE.Mesh(K.skin(lensRings, { end: [0, LCY, FZ + crown(0, LCY) - 1.8], uv: (x, y) => [(x + LX / 2) / LX, (y - LY0) / (LY1 - LY0)] }), lensM));
+  { const z = (X, Y) => crown(X, Y) - .2 * (X / 27) ** 2, a = lensX.geometry.attributes.position, n = lensX.geometry.attributes.normal, e = .05;   // glossy: its direction comes from the curve itself, so the reflection has no creases
+    for (let i = 0; i < a.count; i++) { const X = a.getX(i), Y = a.getY(i), gx = (z(X + e, Y) - z(X - e, Y)) / (2 * e), gy = (z(X, Y + e) - z(X, Y - e)) / (2 * e), l = Math.hypot(gx, gy, 1); n.setXYZ(i, -gx / l, -gy / l, 1 / l); } }
 
   /* wordmark, tone-on-tone, flush on the crowned face */
-  add(u, decal(DEC.logo, 36, 9, { color: 0xd9dadb, r: .5 }), 0, -25.4, FZ + crown(0, -25.4) + .25);
+  add(u, decal(DEC.logo, 36, 9, { color: 0xd9dadb, r: .5 }), 0, -25.4, FZ + crown(0, -25.4) + .6).rotation.x = -Math.atan((crown(0, -24.4) - crown(0, -26.4)) / 2);   // leans with the curve
 
   /* TEST pill: dark gap ring pocket (1.5 mm deep), grey cap with a soft 0.35 edge whose top is 0.25 mm below the side surface,
      printed TEST reading downward */

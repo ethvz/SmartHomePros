@@ -1,5 +1,5 @@
 // Smart Lock: Kwikset Home Connect 620 Contemporary, matte black (finish 514).
-// Exterior: 70.6 x 109.5 mm flat escutcheon on a rubber gasket, Kwikset logo button, ten raised frosted keys, bell-shaped
+// Exterior: 70.6 x 109.5 mm flat escutcheon on a rubber gasket, Kwikset logo button, ten raised frosted keys, cone-shaped
 // deadbolt rose with a SmartKey plug and three hidden status LEDs. Interior (other side of the door, facing -z): 66.5 x 147 mm
 // housing with a gloss battery cover, matte lower panel, status LED and a sloped thumb-turn on a ringed rose.
 // Plus one matte-black lever on each face of the door below the deadbolt (these replace the door group's plain levers).
@@ -25,7 +25,7 @@ export default H => {
   const plugM = new THREE.MeshPhysicalMaterial({ color: 0x222223, roughness: .5, metalness: .2, envMapIntensity: .7 });
   const softA = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 31);
     gr.addColorStop(0, '#fff'); gr.addColorStop(.45, '#aaa'); gr.addColorStop(1, '#000'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
-  const ledOff = new THREE.MeshStandardMaterial({ color: 0x2a2a2b, roughness: .95, alphaMap: softA, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const ledOff = new THREE.MeshStandardMaterial({ color: 0x4a4b4d, roughness: .8, alphaMap: softA, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   // the gloss cover gets its own studio-style reflection: dark surroundings with one tall softbox just to the viewer's left of the
   // inside-of-the-door view direction (world -z), so the convex cover always carries a vertical highlight band, in the studio and in the house
   const glossEnv = (() => { const W = 1024, Hh = 512, c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d');
@@ -106,37 +106,43 @@ export default H => {
       cx.font = "600 61px " + FONT; cx.fillText(digit, ...P(0, mm(-2.1))); }), (px, py) => k.userData.zf(inset(px, py, KW, KH, KR))), x, y, PF);
   }
 
-  // deadbolt rose: concave foot fillet, bell shoulder, flat front disc, groove, SmartKey plug
-  const rose = [[26.5, 12.3], [26.2, 12.5]];
-  for (let i = 1; i <= 6; i++) { const a = i / 6 * Math.PI / 2; rose.push([26.2 - Math.sin(a), 13.5 - Math.cos(a)]); }
-  // bell: convex quarter ellipse (steep at the foot, flattening toward the disc), then a 1.5 mm round into the flat front disc
-  const bell = t => [17.9 + 7.3 * Math.cos(t), 13.5 + 17.75 * Math.sin(t)];
-  for (let i = 1; i <= 24; i++) rose.push(bell(i / 24 * Math.PI / 2));
-  for (let i = 1; i <= 6; i++) { const q = i / 6 * Math.PI / 2; rose.push([17.4 + .5 * Math.cos(q), 31.25 + .5 * Math.sin(q)]); }
-  rose.push([14, 31.75], [9.7, 31.75], [9.62, 31.55], [9.55, 30.9], [9.0, 30.6], [0, 30.6]);
+  // deadbolt rose: a small flared foot, a straight-sided cone, a crisp edge, a flat front disc, a groove and the SmartKey plug
+  // (Ethan, 2026-12-30: a cone with sharp corners, not a bowl; sizes measured off the official front picture, 1.25" off the door)
+  const C0 = [22.3, 15.6], C1 = [17.75, 31.3], cone = f => [C0[0] + (C1[0] - C0[0]) * f, C0[1] + (C1[1] - C0[1]) * f];
+  const rose = [[25.9, 12.3], [25.75, 12.6]];
+  for (let i = 1; i <= 8; i++) { const q = i / 8, u = 1 - q; rose.push([u * u * 25.75 + 2 * u * q * 23.1 + q * q * C0[0], u * u * 12.6 + 2 * u * q * 12.85 + q * q * C0[1]]); }
+  for (let i = 1; i <= 6; i++) rose.push(cone(i / 6));
+  rose.push([17.66, 31.55], [17.5, 31.7], [17.3, 31.75], [14, 31.75], [9.75, 31.75], [9.62, 31.6], [9.55, 30.9], [9.0, 30.4], [0, 30.4].map((v, i) => i ? v : 9));
   add(ex, lathe(rose, powderL), 0, ROSE_Y, 0);
-  add(ex, lathe([[9.0, 30.4], [9.0, 31.45], [8.7, 31.75], [0, 31.75]], plugM, 96), 0, ROSE_Y, 0);
-  { const ring = new THREE.Mesh(new THREE.RingGeometry(mm(8.95), mm(9.62), 96), gapM); add(ex, ring, 0, ROSE_Y, mm(30.95)); }
-  // three hidden status LEDs on the top of the shoulder (11, 12, 1 o'clock)
+  add(ex, lathe([[9.1, 29.6], [9.1, 31.5], [9.0, 31.68], [8.85, 31.75]], plugM, 96), 0, ROSE_Y, 0);
+  { const ring = new THREE.Mesh(new THREE.RingGeometry(mm(9.05), mm(9.6), 96), gapM); add(ex, ring, 0, ROSE_Y, mm(30.5)); }
+  // three hidden status LEDs on the top of the cone (11, 12, 1 o'clock)
   for (const deg of [-20, 0, 20]) {
-    const pts = []; for (let i = 0; i <= 6; i++) { const [r, z] = bell((.78 + i / 6 * .2) * Math.PI / 2); pts.push([r + .03, z + .03]); }
+    const pts = []; for (let i = 0; i <= 6; i++) { const [r, z] = cone(.45 + i / 6 * .5); pts.push([r + .03, z + .01]); }
     const w = 4 / 19.5;
     parts.led.push(add(ex, lathe(pts, ledOff.clone(), 8, Math.PI + deg * Math.PI / 180 - w / 2, w), 0, ROSE_Y, 0));
   }
-  // SmartKey keyway printed into the plug face
-  const kw = add(ex, printPlane(mm(16), mm(16), (x, P) => { x.fillStyle = '#000'; x.strokeStyle = '#000'; x.lineWidth = 3;
-    const R = (cx, cy, w, h, r) => { const [px, py] = P(mm(cx), mm(cy)); x.beginPath(); x.roundRect(px - w * 5, py - h * 5, w * 10, h * 10, r * 10); };
-    R(0, -3.3, 1.5, 10.8, .3); x.fill();                                   // vertical slot
-    R(0, 4.2, 2.4, 2.4, .25); x.stroke();                                // little square at the top
-    { const [px, py] = P(0, mm(-2.6)); x.beginPath(); x.arc(px, py, 34, 0, Math.PI * 2); x.fill(); }   // round hole
-    R(.9, -6.6, 1.5, 1.4, .2); x.fill();                                // jog at the bottom of the slot
-    R(-4.5, -3.0, .9, 2.4, .45); x.fill();                               // SmartKey re-key tool hole
-    { const [px, py] = P(0, mm(-2.6)); x.fillStyle = '#6a6a6a'; x.beginPath();   // the pin: a grey crescent on the right inside the solid black hole
-      x.arc(px, py, 33, -Math.PI / 3, Math.PI / 3); x.arc(px + 5, py, 22, Math.PI / 3, -Math.PI / 3, true); x.closePath(); x.fill(); }
-    x.strokeStyle = '#2a2a2a'; x.lineWidth = 1; R(0, 1.6, 1.3, 2.8, .2); x.stroke(); R(0, -7.6, 1.3, 1.6, .2); x.stroke();
-    x.strokeStyle = '#5a5a5a'; x.lineWidth = 2.2; R(0, 4.2, 2.4, 2.4, .25); x.stroke(); }),
-    0, ROSE_Y, mm(31.78));
-  kw.material.roughness = 1; kw.material.envMapIntensity = 0;   // the keyway is a hole: no sheen on it
+  // the SmartKey plug's face, with a real keyhole: a polished round funnel, the stepped key slot running through it 6 mm deep, and the small re-key tool hole
+  { const kh = add(ex, G(), 0, ROSE_Y, 0), F = 31.75, BY = -3.6, BR = 3.4, DEEP = 6, v2 = (x, y) => new THREE.Vector2(mm(x), mm(y));
+    const SL = [[2.4, -.8, .8], [-2.2, -.8, .8], [-2.2, -.8, 1.25], [-4.3, -.8, 1.25], [-4.3, -1.05, .25], [-5.7, -1.05, .25], [-5.7, -1.05, 1.3], [-8.2, -1.05, 1.3]];   // y, left edge, right edge
+    const funnel = (x, y) => { const r = Math.hypot(x, y - BY); return r < BR ? F - (BR - r) * .62 : F; };
+    const cy = x => Math.sqrt(BR * BR - x * x), arc = (x0, s0, x1, s1) => { const a0 = Math.atan2(s0 * cy(x0), x0); let a1 = Math.atan2(s1 * cy(x1), x1); while (a1 < a0) a1 += Math.PI * 2; return Array.from({ length: 33 }, (_, i) => { const a = a0 + (a1 - a0) * i / 32; return [BR * Math.cos(a), BY + BR * Math.sin(a)]; }); };
+    const hole = [[.8, 2.4], [-.8, 2.4], ...arc(-.8, 1, -1.05, -1), [-1.05, -8.2], [1.3, -8.2], ...arc(1.3, -1, .8, 1)];
+    const pill = Array.from({ length: 32 }, (_, i) => { const a = i / 32 * Math.PI * 2; return [-4.5 + .55 * Math.cos(a), -3.7 + .85 * Math.sign(Math.sin(a)) + .55 * Math.sin(a)]; });
+    const sh = new THREE.Shape(); sh.absarc(0, 0, mm(8.85), 0, Math.PI * 2, false); for (const h of [hole, pill]) sh.holes.push(new THREE.Path(h.map(p => v2(...p))));
+    add(kh, new THREE.Mesh(new THREE.ShapeGeometry(sh, 48), plugM), 0, 0, mm(F));
+    const inM = new THREE.MeshStandardMaterial({ color: 0x17171a, roughness: .55, metalness: .5, side: THREE.DoubleSide }), polish = new THREE.MeshPhysicalMaterial({ color: 0x6a6a6e, roughness: .3, metalness: .85, side: THREE.DoubleSide });
+    const mesh = (pos, idx, m) => { const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(pos.map(mm), 3)); ge.setIndex(idx); ge.computeVertexNormals(); return add(kh, new THREE.Mesh(ge, m)); };
+    // the funnel, left and right of the slot
+    for (const side of [1, 2]) { const pos = [], idx = [], ys = []; for (let j = 0; j < SL.length - 1; j++) { const y1 = Math.min(BY + BR, SL[j][0]), y0 = Math.max(BY - BR, SL[j + 1][0]); if (y1 - y0 < 1e-6) continue; const n = Math.max(2, Math.ceil((y1 - y0) / .25)); for (let i = 0; i <= n; i++) ys.push([y1 + (y0 - y1) * i / n, SL[j][side], i > 0]); }
+      const NX = 14; ys.forEach(([y, e, join], j) => { const c = Math.sqrt(Math.max(0, BR * BR - (y - BY) ** 2)), o = side === 1 ? -c : c, s = side === 1 ? Math.max(e, -c) : Math.min(e, c); for (let i = 0; i <= NX; i++) { const x = s + (o - s) * i / NX; pos.push(x, y, funnel(x, y)); }
+        if (join) for (let i = 0; i < NX; i++) { const a = (j - 1) * (NX + 1) + i, b = a + 1, c2 = a + NX + 1, d = c2 + 1; side === 1 ? idx.push(a, b, d, a, d, c2) : idx.push(a, d, b, a, c2, d); } }); mesh(pos, idx, polish); }
+    // the walls down into the lock, and its dark end
+    const walls = P => { const pos = [], idx = [], D = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length], n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / .3)); for (let k = 0; k < n; k++) D.push([p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n]); });
+      D.forEach(([x, y], i) => { pos.push(x, y, funnel(x, y), x, y, F - DEEP); const a = 2 * i, b = 2 * ((i + 1) % D.length); idx.push(a, a + 1, b, b, a + 1, b + 1); }); mesh(pos, idx, inM);
+      add(kh, new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(P.map(p => v2(...p)))), gapM), 0, 0, mm(F - DEEP)); };
+    walls([...SL.map(s => [s[1], s[0]]), ...SL.slice().reverse().map(s => [s[2], s[0]])]); walls(pill);
+    const sq = add(kh, printPlane(mm(4), mm(4), (x, P) => { const [a, b] = P(mm(-1.35), mm(1.6)), [c, d] = P(mm(1.55), mm(-1.6)); x.lineWidth = 3; x.strokeStyle = 'rgba(0,0,0,.8)'; x.strokeRect(a, b, c - a, d - b); x.lineWidth = 1.4; x.strokeStyle = 'rgba(120,120,124,.45)'; x.strokeRect(a + 1.6, b + 1.6, c - a, d - b); }), 0, mm(3.3), mm(F + .02)); sq.material.roughness = .8; }
 
   /* ================= INTERIOR (other side of the door) ================= */
   // built facing +z with the turn rose at the origin, then turned 180 deg about y onto the interior door face

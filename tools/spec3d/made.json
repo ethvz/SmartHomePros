@@ -1,0 +1,92 @@
+{
+ "chime": {
+  "copy": "c66eef053d42592c",
+  "model": "e351cdaf747f2376",
+  "turn": "c66eef053d42592c"
+ },
+ "dbcp": {
+  "copy": "5aac6e62f81ff508",
+  "model": "8bcab4003f9b5410",
+  "turn": "5aac6e62f81ff508"
+ },
+ "fire": {
+  "copy": "9858db84d952629e",
+  "model": "78bf0524220ebb91",
+  "turn": "9858db84d952629e"
+ },
+ "fob": {
+  "copy": "ad0be4d2fc7100dd",
+  "model": "d9cffc100b444c89",
+  "turn": "ad0be4d2fc7100dd"
+ },
+ "garage": {
+  "copy": "5944eaeb58db65af",
+  "model": "76e7cc43a8c3bfc7",
+  "turn": "5944eaeb58db65af"
+ },
+ "glass": {
+  "copy": "4b046eab71ce341c",
+  "model": "bc2286073217153d",
+  "turn": "4b046eab71ce341c"
+ },
+ "icp": {
+  "copy": "234f0748c768babf",
+  "model": "3e1238ee915fba54",
+  "turn": "234f0748c768babf"
+ },
+ "keypad": {
+  "copy": "94aa6080912a5877",
+  "model": "35bb9bc0a4c35847",
+  "turn": "94aa6080912a5877"
+ },
+ "lock": {
+  "copy": "568842dc0cfebcd8",
+  "model": "d4584ccb9b1ed5e3",
+  "turn": "568842dc0cfebcd8"
+ },
+ "motion": {
+  "copy": "58cb7be75a5321a1",
+  "model": "cf4d408e7ce996d3",
+  "turn": "58cb7be75a5321a1"
+ },
+ "ocp": {
+  "copy": "8e70357d043cb315",
+  "model": "a2a779b9a5daf2b1+14a6260c86b851c2",
+  "turn": "8e70357d043cb315"
+ },
+ "ocspot": {
+  "copy": "8e70357d043cb315",
+  "model": "a2a779b9a5daf2b1+14a6260c86b851c2",
+  "turn": "8e70357d043cb315"
+ },
+ "pendant": {
+  "copy": "2c5501d318b58bd6",
+  "model": "4c7acb35c246a5e8",
+  "turn": "2c5501d318b58bd6"
+ },
+ "plug": {
+  "copy": "f647f1b711b0049d",
+  "model": "a15cc9247e2fce98",
+  "turn": "f647f1b711b0049d"
+ },
+ "smokeco": {
+  "copy": "06c1d7f03b8e940e",
+  "model": "d5b36e813d378380",
+  "turn": "06c1d7f03b8e940e"
+ },
+ "therm": {
+  "copy": "c7c5e469f8bb6ab8",
+  "model": "d735f88c34000bdc",
+  "turn": "c7c5e469f8bb6ab8"
+ },
+ "water": {
+  "copy": "b3d6e29746479b2d",
+  "model": "d71e75ecc8f58fa0",
+  "turn": "b3d6e29746479b2d"
+ },
+ "window": {
+  "copy": "600b61d379675784",
+  "model": "ae56e0d301f09776",
+  "turn": "600b61d379675784"
+ }
+}

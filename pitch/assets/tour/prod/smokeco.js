@@ -8,30 +8,26 @@ export default H => {
   const D2R = Math.PI / 180, V2 = (r, z) => new THREE.Vector2(r, z);
 
   /* ---------- materials */
-  const white = new THREE.MeshPhysicalMaterial({ color: 0xf4f4f2, roughness: .26, clearcoat: .55, clearcoatRoughness: .18 });
-  const capM = new THREE.MeshPhysicalMaterial({ color: 0xf6f6f6, roughness: .4, clearcoat: .25, clearcoatRoughness: .35 });
+  const white = new THREE.MeshPhysicalMaterial({ color: 0xf6f6f6, roughness: .2, clearcoat: 1, clearcoatRoughness: .08 });
+  const capM = new THREE.MeshPhysicalMaterial({ color: 0xf8f8f8, roughness: .22, clearcoat: 1, clearcoatRoughness: .08 });
   const dark = mat(0x111111, { r: .8 }), fin = mat(0x0c0c0c, { r: .8 }), inner = mat(0x343536, { r: .8 });
 
   /* ---------- face surface: dome + scoop (mm) */
   // ZB: body side 3 mm taller than the spec sheet (photos show a deeper body); LIFT: chamber/cage/cap raised to the photos' proportions.
   // Face annulus RL..RF: a rounded R2.5 lip rolls from r 45.5 (where the pads begin, photo) down into the chamber well at r 43, then the
   // gentle dome out to RF.
-  const RL = 43, LR = 2.5, DL = 43, RF = 67, LIFT = 7, ZB = 3;
+  const RL = 43, LR = 2.5, DL = 43, RF = 67, LIFT = 7, ZB = 3, SH = 61, SHD = 11;   // SH, SHD: the face rolls into the side in one big round (10 mm in, 11 mm down), as in the official render
   const lipD = r => r >= RL + LR ? 0 : LR - Math.sqrt(Math.max(0, LR * LR - (RL + LR - r) ** 2));
-  const faceZ = r => ZB + 36.3 + 2.4 * (1 - Math.min(1, Math.max(0, (r - DL) / (RF - DL))) ** 2) - lipD(r);
+  const faceZ = r => ZB + 36.3 + 2.4 * (1 - Math.min(1, Math.max(0, (r - DL) / (RF - DL))) ** 2) - lipD(r) - (r > SH ? SHD * (1 - Math.sqrt(1 - Math.min(1, (r - SH) / (71 - SH)) ** 2)) : 0);
   const SC = { x: -48.5, y: 0, R: 13.5, d: 4.5 };       // half-moon scoop at 9 o'clock (crisp outer arc)
   const surfZ = (x, y) => { const r = Math.hypot(x, y); let z = faceZ(Math.max(r, RL));
     const q = ((x - SC.x) ** 2 + (y - SC.y) ** 2) / SC.R ** 2; if (q < 1) { const ed = SC.R * (1 - Math.sqrt(q)), w = Math.min(1, ed / .8); z -= SC.d * (1 - q) ** .5 * w * w * (3 - 2 * w); } return z; };   // 0.8 mm rounded rim
 
   /* ---------- body lathe: back, base seam, straight side, fillet into the face */
   const prof = [V2(0, 0), V2(69.6, 0), V2(70.7, .25), V2(71, 1), V2(71, 2.85), V2(70.7, 2.9), V2(70.7, 3.1), V2(71, 3.15)];
-  { const P0 = V2(71, 3.15), P1 = V2(71, 28 + ZB);              // straight cylinder, then a cubic fillet meeting the face slope
-    prof.push(P1); const s = -2.4 * 2 / (RF - DL), L = 2.2, n = Math.hypot(1, s);
-    const A = P1, B = V2(71, 32.2 + ZB), D = V2(RF, faceZ(RF)), C = V2(RF + L / n, D.y + L * s / n);   // C: outward along the face tangent
-    for (let i = 1; i <= 18; i++) { const t = i / 18, u = 1 - t;
-      prof.push(V2(u*u*u*A.x + 3*u*u*t*B.x + 3*u*t*t*C.x + t*t*t*D.x, u*u*u*A.y + 3*u*u*t*B.y + 3*u*t*t*C.y + t*t*t*D.y)); } }
+  for (let i = 0; i <= 22; i++) { const q = i / 22 * Math.acos((RF - SH) / (71 - SH)), r = SH + (71 - SH) * Math.cos(q); prof.push(V2(r, i === 22 ? faceZ(RF) : faceZ(r))); }   // straight side, then the big round up to the face
   const bodyM = splitMat(white, white, 'y', 3, .3, 0xb0b0b0);
-  const body = add(g, new THREE.Mesh(new THREE.LatheGeometry(prof, 180), bodyM));
+  const body = add(g, new THREE.Mesh(new THREE.LatheGeometry(prof, 144), bodyM));
   body.rotation.x = Math.PI / 2;
 
   /* ---------- openings (outline polygons in face XY, mm) */
@@ -47,9 +43,10 @@ export default H => {
     const end = out[out.length - 1]; out.push([u0 + e * .4, c - e]); out.push([u0, c - e * 1.6]); out.push([u0, -c + e * 1.6]); out.push([u0 + e * .4, -c + e]);
     return out; })();
   // bend a (u radial, v tangential) outline round the centre so its inner and outer sides are concentric arcs (photo slots are curved)
-  const bend = (pts, phi, um) => pts.map(([x0, y0]) => { const c = Math.cos(phi * D2R), s = Math.sin(phi * D2R), u = x0 * c + y0 * s, v = -x0 * s + y0 * c, a = phi * D2R + v / um;
+  const bend = (pts, phi, um) => pts.map(([x0, y0]) => { const c = Math.cos(phi * D2R), s = Math.sin(phi * D2R), v = -x0 * s + y0 * c; let u = x0 * c + y0 * s; const a = phi * D2R + v / um; u -= v * v * .0085;   // (a little more curved than the ring itself, like the official front picture)
     return [u * Math.cos(a), u * Math.sin(a)]; });
   const holes = [
+    { pts: Array.from({ length: 28 }, (_, i) => { const q = i / 28 * Math.PI * 2; return [4.9 + 1.9 * Math.cos(q), -65.2 + 1.9 * Math.sin(q)]; }), deep: 4, plain: 1 },
     { pts: bend(rrPts(44.2, 50.2, -11.7, 11.7, [1.2, 1.2, 1.2, 1.2], 0), 0, 47.2), phi: 0, u: [44.2, 50.2], v: 11.7 },
     { pts: bend(dPts, 0, 51.3), phi: 0, u: [51.3, 58.6], v: 12, d: 1 },
     { pts: bend(rrPts(44, 50.4, -12.5, 12.5, [1.2, 1.2, 1.2, 1.2], 180), 180, 47.2), phi: 180, u: [44, 50.4], v: 12.5 },
@@ -59,9 +56,8 @@ export default H => {
   const SZ = 142, N = 1536, k = N / SZ, P = (x, y) => [N / 2 + x * k, N / 2 - y * k];
   const cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d');
   const MK = 1536, mk = document.createElement('canvas'); mk.width = mk.height = MK; const m = mk.getContext('2d');   // hole mask (anti-aliased via alphaToCoverage; 2048 keeps iPad memory sane)
-  x.fillStyle = '#f4f4f2'; x.fillRect(0, 0, N, N); m.fillStyle = '#fff'; m.fillRect(0, 0, MK, MK);
+  x.fillStyle = '#f6f6f6'; x.fillRect(0, 0, N, N); m.fillStyle = '#fff'; m.fillRect(0, 0, MK, MK);
   const pathPts = (c, pts, sc) => { c.beginPath(); pts.forEach(([px, py], i) => { const X = MK / 2 + px * sc, Y = MK / 2 - py * sc; i ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.closePath(); };
-  m.fillStyle = '#000'; for (const h of holes) { pathPts(m, h.pts, MK / SZ); m.fill(); }
   // polar "quarter-tab" pad: r0..r1, a0..a1 (deg), corner radii [r0a0, r1a0, r1a1, r0a1] (mm)
   const polarPad = (r0, r1, a0, a1, R) => { const pts = [], seg = (fn, n) => { for (let i = 0; i <= n; i++) pts.push(fn(i / n)); };
     const pol = (r, a) => [r * Math.cos(a * D2R), r * Math.sin(a * D2R)];
@@ -89,50 +85,48 @@ export default H => {
       res.push([u * u * prevEnd[0] + 2 * u * T * cc[0] + T * T * e[0], u * u * prevEnd[1] + 2 * u * T * cc[1] + T * T * e[1]]); } }
     return res; };
   const drawPts = (pts) => { x.beginPath(); pts.forEach(([px, py], i) => i ? x.lineTo(...P(px, py)) : x.moveTo(...P(px, py))); x.closePath(); };
-  const pad = (pts, fill) => { drawPts(pts); x.fillStyle = fill; x.fill(); x.lineWidth = .32 * k; x.strokeStyle = '#2a2a2a'; x.stroke(); };
   // CO pad (big round corner outer / away from the LED), LED window, FIRE pad (mirror); they start right where the lip rolls over (photo)
   const coPts = polarPad(45.5, 59.3, 124.6, 138.6, [1.2, 1.4, 7, 1.2]);
   const fiPts = polarPad(45.5, 59.3, 100.8, 115.2, [1.2, 7, 1.4, 1.2]);
-  pad(coPts, '#45474a'); pad(fiPts, '#45474a');
-  const ledPts = polarPad(47.8, 55.9, 116.8, 122.8, [1.4, 1.4, 1.4, 1.4]); pad(ledPts, '#46494b');
-  x.fillStyle = '#505355'; drawPts(polarPad(49.5, 54, 118.1, 121.5, [.8, .8, .8, .8])); x.fill();
-  // soft sheen on the smoked pads (lighter toward their outer edge) and a thin darker lip on the side away from the light (glossy insert edge)
-  for (const pts of [coPts, fiPts, ledPts]) { x.save(); drawPts(pts); x.clip();
-    const [gx0, gy0] = P(0, 0); const gr = x.createRadialGradient(gx0, gy0, 45.5 * k, gx0, gy0, 59.3 * k);
-    gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,.10)'); x.fillStyle = gr; x.fillRect(0, 0, N, N);
-    x.translate(0, -.3 * k); drawPts(pts); x.lineWidth = .6 * k; x.strokeStyle = 'rgba(20,20,22,.55)'; x.stroke(); x.restore(); }
+  const ledPts = polarPad(47.8, 55.9, 116.8, 122.8, [1.4, 1.4, 1.4, 1.4]);
+  for (const p of [coPts, fiPts, ledPts]) holes.push({ pts: p.filter((_, i) => i % 2 === 0), deep: 1.6, plain: 1, rim: .28 });
+  m.fillStyle = '#000'; for (const h of holes) { pathPts(m, h.pts, MK / SZ); m.fill(); }
+  // soft contact shading where the layers meet (official picture): round the chamber, under each arm's foot and round the smoked lenses.
+  // Drawn as the shadow of a shape parked off the canvas (Safari has no canvas blur)
+  { const off = 4 * N, soft = (blur, al, dx, dy, path) => { x.save(); x.shadowColor = `rgba(52,54,60,${al})`; x.shadowBlur = blur * k; x.shadowOffsetX = off + dx * k; x.shadowOffsetY = dy * k; x.translate(-off, 0); x.fillStyle = '#000'; x.beginPath(); path(); x.fill(); x.restore(); };
+    soft(7, .75, .5, 1, () => x.arc(N / 2, N / 2, 44.2 * k, 0, Math.PI * 2));
+    for (const a of [90, 30, -30, -90, 150, 210]) soft(5, .8, .8, 1.4, () => { const c = Math.cos(a * D2R), s = Math.sin(a * D2R);
+      [[43, -6], [50.6, -6], [50.6, 6], [43, 6]].forEach(([u, v], i) => { const q = P(u * c - v * s, u * s + v * c); i ? x.lineTo(...q) : x.moveTo(...q); }); });
+    for (const p of [coPts, fiPts, ledPts]) soft(2, .7, .2, .4, () => p.forEach((q, i) => i ? x.lineTo(...P(...q)) : x.moveTo(...P(...q)))); }
   // printed text: straight lines tangent to the circle, letters' tops toward the centre, condensed caps
-  const txt = (s, r, phi, cap, w = 500, col = '#5e5e5e', cond = .86) => { const [px, py] = P(r * Math.cos(phi * D2R), r * Math.sin(phi * D2R));
+  const txt = (s, r, phi, cap, w = 400, col = '#8b8d8f', cond = .86) => { const [px, py] = P(r * Math.cos(phi * D2R), r * Math.sin(phi * D2R));
     x.save(); x.translate(px, py); x.rotate(Math.atan2(-Math.cos(phi * D2R), -Math.sin(phi * D2R))); x.scale(cond, 1);
-    x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.font = `${w} ${Math.round(cap * k / .72)}px "Helvetica Neue", Helvetica, Arial, sans-serif`; x.fillText(s, 0, 0); x.restore(); };
-  txt('CO', 61.2, 131.5, 2.4); txt('FIRE/FEU', 60.8, 111.5, 2.2);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = `${w} ${Math.round(cap * k / .72)}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+    const M = x.getTransform(), e = Math.max(1, cap * .045 * k);          // cut into the plastic: a lit lower lip, a shaded upper wall, then the grey floor
+    for (const [d, c] of [[e, '#ffffff'], [-e * .5, '#6c6e70'], [0, col]]) { x.setTransform(M.a, M.b, M.c, M.d, M.e + d * .6, M.f + d); x.fillStyle = c; x.fillText(s, 0, 0); } x.restore(); };
+  txt('CO', 61.8, 131.5, 2.4); txt('FIRE/FEU', 61.6, 111.5, 2.2);
   txt('TEST/ HUSH', 54.6, 93, 1.9); txt('TEST/SILENCIEUX', 57.6, 93.5, 1.9);
-  txt('GREEN/VERT - OK', 51.6, 160, 1.6); txt('YLW - FAULT JUANE - PANNE', 54.1, 160, 1.6); txt('RED - ALARM ROUGE - ALARME', 56.6, 160, 1.6);
+  txt('GREEN/VERT - OK', 51.6, 154, 1.6); txt('YLW - FAULT JUANE - PANNE', 54.1, 154, 1.6); txt('RED - ALARM ROUGE - ALARME', 56.6, 154, 1.6);
   txt('ENTRETIEN - 1 BIP', 52, 22, 1.75); txt('FEU ALARME - 3 BIPS', 54.7, 22.5, 1.75); txt('MONOXYDE DE CARBONE - 4 BIPS', 57.4, 23, 1.75);
   txt('SERVICE - 1 BEEP', 52, -22, 1.75); txt('FIRE ALARM - 3 BEEPS', 54.7, -22.5, 1.75); txt('CARBON MONOXIDE ALARM - 4 BEEPS', 57.4, -23, 1.75);
-  txt('ATTENTION', 46.4, 239, 4.3, 500, '#555', 1); txt('NOTICE', 51.3, 239.5, 3.2, 500, '#5a5a5a', 1); txt('SUPPLÉMENTAIRE AU DOS', 55.8, 240, 3.1, 500, '#5a5a5a', 1);
-  txt('CAUTION', 46.4, 299.5, 4.3, 500, '#555', 1); txt('ADDITIONAL', 51.3, 299.5, 3.2, 500, '#5a5a5a', 1); txt('MARKINGS ON BACK', 55.8, 299, 3.1, 500, '#5a5a5a', 1);
+  txt('ATTENTION', 46.4, 239, 3.8, 400, '#7d7f81', .96); txt('NOTICE', 51.3, 239.5, 2.9, 400, '#7d7f81', .96); txt('SUPPLÉMENTAIRE AU DOS', 55.8, 240, 2.8, 400, '#7d7f81', .96);
+  txt('CAUTION', 46.4, 299.5, 3.8, 400, '#7d7f81', .96); txt('ADDITIONAL', 51.3, 299.5, 2.9, 400, '#7d7f81', .96); txt('MARKINGS ON BACK', 55.8, 299, 2.8, 400, '#7d7f81', .96);
   // no-paint icon (photo: centre r 52, 60 deg from the top spoke; ring 8.6 mm radius, 1.3 mm line): a paintbrush tilted ~27 deg -
   // roller-like bar with a knob on top, a dark head with a white paint "crown" in it, a short neck and a tear-drop handle with a hole -
   // crossed by the slash from 10 to 4 o'clock
   { const [cx, cy] = P(52 * Math.cos(60 * D2R), 52 * Math.sin(60 * D2R)), R = 8.6 * k, u = k; x.save(); x.translate(cx, cy);
-    x.strokeStyle = x.fillStyle = '#3e3e3e'; x.lineWidth = 1.3 * k; x.beginPath(); x.arc(0, 0, R - .65 * k, 0, Math.PI * 2); x.stroke();
+    x.strokeStyle = x.fillStyle = '#55575a'; x.lineWidth = 1.3 * k; x.beginPath(); x.arc(0, 0, R - .65 * k, 0, Math.PI * 2); x.stroke();
     x.save(); x.beginPath(); x.arc(0, 0, R - 1.2 * k, 0, Math.PI * 2); x.clip(); x.rotate(27 * D2R);
     x.beginPath(); x.roundRect(-3.4 * u, -5.9 * u, 7.2 * u, 1.5 * u, .7 * u); x.fill(); x.beginPath(); x.arc(-3.5 * u, -5.15 * u, 1.05 * u, 0, Math.PI * 2); x.fill();   // top bar + knob
     x.fillRect(-2.9 * u, -4.0 * u, 6 * u, 3.0 * u);                                                                                             // head
-    x.fillStyle = '#f4f4f2'; x.beginPath(); x.moveTo(-2.2 * u, -1.6 * u); x.lineTo(-2.2 * u, -3.0 * u); x.lineTo(-1.3 * u, -2.2 * u); x.lineTo(-.3 * u, -3.4 * u);
+    x.fillStyle = '#f6f6f6'; x.beginPath(); x.moveTo(-2.2 * u, -1.6 * u); x.lineTo(-2.2 * u, -3.0 * u); x.lineTo(-1.3 * u, -2.2 * u); x.lineTo(-.3 * u, -3.4 * u);
     x.lineTo(.7 * u, -2.3 * u); x.lineTo(1.6 * u, -3.2 * u); x.lineTo(2.4 * u, -2.1 * u); x.lineTo(2.4 * u, -1.6 * u); x.closePath(); x.fill();   // paint crown
-    x.fillStyle = '#3e3e3e'; x.fillRect(-.55 * u, -1.1 * u, 1.3 * u, 2.2 * u);                                                                   // neck
+    x.fillStyle = '#55575a'; x.fillRect(-.55 * u, -1.1 * u, 1.3 * u, 2.2 * u);                                                                   // neck
     x.beginPath(); x.moveTo(-.55 * u, .9 * u); x.lineTo(.75 * u, .9 * u); x.bezierCurveTo(2.3 * u, 2.4 * u, 2 * u, 5.4 * u, .1 * u, 5.4 * u);
     x.bezierCurveTo(-1.8 * u, 5.4 * u, -2.1 * u, 2.4 * u, -.55 * u, .9 * u); x.fill();                                                          // tear-drop handle
-    x.fillStyle = '#f4f4f2'; x.beginPath(); x.arc(.1 * u, 4.2 * u, .38 * u, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#f6f6f6'; x.beginPath(); x.arc(.1 * u, 4.2 * u, .38 * u, 0, Math.PI * 2); x.fill();
     x.restore(); const sa = 22 * D2R; x.lineWidth = 1.3 * k; x.beginPath(); x.moveTo(-R * Math.cos(sa), -R * Math.sin(sa)); x.lineTo(R * Math.cos(sa), R * Math.sin(sa)); x.stroke(); x.restore(); }
-  // pinhole at 6 o'clock
-  { const [hx, hy] = P(0, -66.2), pg = x.createRadialGradient(hx + .3 * k, hy + .5 * k, .2 * k, hx, hy, 2.1 * k);
-    pg.addColorStop(0, '#5e5f61'); pg.addColorStop(.55, '#3c3d3f'); pg.addColorStop(1, '#222324');
-    x.fillStyle = pg; x.beginPath(); x.arc(hx, hy, 2.1 * k, 0, Math.PI * 2); x.fill();
-    x.strokeStyle = 'rgba(0,0,0,.45)'; x.lineWidth = .25 * k; x.beginPath(); x.arc(hx, hy, 2.05 * k, 0, Math.PI * 2); x.stroke(); }
   const tex = c => { const t = new THREE.CanvasTexture(c); t.anisotropy = Math.min(8, maxAniso); return t; };
   const mapT = tex(cv); mapT.colorSpace = THREE.SRGBColorSpace; const maskT = tex(mk);
 
@@ -146,7 +140,7 @@ export default H => {
     for (let i = 0; i < NR; i++) for (let j = 0; j < NA; j++) { const a = i * (NA + 1) + j, b = a + 1, c = a + NA + 1, d = c + 1; idx.push(a, d, b, a, c, d); }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
-    const fm = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: mapT, alphaMap: maskT, alphaTest: .5, roughness: .26, clearcoat: .55, clearcoatRoughness: .18, side: THREE.DoubleSide, alphaToCoverage: true });
+    const fm = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: mapT, alphaMap: maskT, alphaTest: .5, roughness: .3, clearcoat: .5, clearcoatRoughness: .2, side: THREE.DoubleSide, alphaToCoverage: true });
     add(g, new THREE.Mesh(geo, fm)); }
 
   /* ---------- sounder openings: 0.6 mm rounded white rim, dark wall, near-black floor and two deep fins */
@@ -155,23 +149,44 @@ export default H => {
     for (let i = 0; i < n; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % n]; ar += x1 * y2 - x2 * y1; }
     const sg = ar > 0 ? 1 : -1, inn = pts.map((p, i) => { const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n]; let tx = b[0] - a[0], ty = b[1] - a[1]; const l = Math.hypot(tx, ty) || 1;
       return [-ty / l * sg, tx / l * sg]; });                // inward unit normal per point
-    const cz = surfZ(...pts[0]) - 5.2, rimPts = [], rp = [], ri = [], RIM = .6, NS = 4;
+    const cz = Math.min(...pts.map(p => surfZ(...p))) - (h.deep || 5.2), rimPts = [], rp = [], ri = [], RIM = h.rim || .6, NS = 4;
     for (let i = 0; i < n; i++) { const [X, Y] = pts[i], [nx, ny] = inn[i], z0 = surfZ(X, Y);
       rp.push(X - nx * .2, Y - ny * .2, z0 - .04);            // tucked under the face edge, so the anti-aliased hole edge only ever shows the rim
       for (let k2 = 0; k2 <= NS; k2++) { const t = k2 / NS * Math.PI / 2; rp.push(X + nx * RIM * Math.sin(t), Y + ny * RIM * Math.sin(t), z0 - .01 - RIM * (1 - Math.cos(t))); }
       rimPts.push([X + nx * RIM, Y + ny * RIM, z0 - RIM]); }
     for (let i = 0; i < n; i++) { const a = i * (NS + 2), b = ((i + 1) % n) * (NS + 2); for (let k2 = 0; k2 <= NS; k2++) ri.push(a + k2, a + k2 + 1, b + k2, b + k2, a + k2 + 1, b + k2 + 1); }
     const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); rg.setIndex(ri); rg.computeVertexNormals();
-    add(g, new THREE.Mesh(rg, new THREE.MeshPhysicalMaterial({ color: 0xf4f4f2, roughness: .26, clearcoat: .55, clearcoatRoughness: .18, side: THREE.DoubleSide })));
+    add(g, new THREE.Mesh(rg, new THREE.MeshPhysicalMaterial({ color: 0xf6f6f6, roughness: .2, clearcoat: 1, clearcoatRoughness: .08, side: THREE.DoubleSide })));
     const pos = [], idx = [];
     for (const [X, Y, Z] of rimPts) pos.push(X, Y, Z, X, Y, cz);
     for (let i = 0; i < n; i++) { const a = 2 * i, b = 2 * ((i + 1) % n); idx.push(a, a + 1, b, b, a + 1, b + 1); }
     const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); wg.setIndex(idx); wg.computeVertexNormals();
     add(g, new THREE.Mesh(wg, wallM));
     const fl = add(g, new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(rimPts.map(p => V2(p[0], p[1])))), dark)); fl.position.z = cz;
+    if (h.plain) continue;
     const c = Math.cos(h.phi * D2R), s = Math.sin(h.phi * D2R), um = (h.u[0] + h.u[1]) / 2, ul = h.u[1] - h.u[0] - 1.6;
     for (const f of [-.5, .5]) { const v = f * h.v * (h.d ? .6 : 1), X = um * c - v * s, Y = um * s + v * c, top = surfZ(X, Y) - 4.2;
       const b = add(g, new THREE.Mesh(new THREE.BoxGeometry(ul, 1.6, 2.2), fin), X, Y, top - 1.1); b.rotation.z = h.phi * D2R; } }
+
+  /* ---------- the smoked lenses: solid glossy caps standing in their openings, rounded over at the edge and slightly crowned, with a
+     lower lip along the inner side; the small LED window sits below the surface with its lit tile inside */
+  { const lensM = new THREE.MeshPhysicalMaterial({ color: 0x696b70, roughness: .34, clearcoat: .45, clearcoatRoughness: .1 }), tileM = new THREE.MeshPhysicalMaterial({ color: 0x8d9195, roughness: .3, clearcoat: 1, clearcoatRoughness: .1 });
+    const lens = (raw, gap, up, crown, mt, dn = 2) => { const P0 = raw.filter((_, i) => i % 2 === 0), n = P0.length; let ar = 0, cx = 0, cy = 0;
+      P0.forEach((p, i) => { const q = P0[(i + 1) % n]; ar += p[0] * q[1] - q[0] * p[1]; cx += p[0] / n; cy += p[1] / n; }); const sg = ar > 0 ? 1 : -1;
+      const nn = P0.map((p, i) => { const a = P0[(i + n - 1) % n], b = P0[(i + 1) % n], tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1; return [-ty / l * sg, tx / l * sg]; });
+      // one smooth crowned top (height and direction from the same formula, so its reflection has no creases), rounded over into straight sides
+      const Z = (X, Y) => surfZ(X, Y) + up - crown * ((X - cx) ** 2 + (Y - cy) ** 2) / 40, pos = [], nor = [], idx = [], e = .05;
+      const put = (X, Y, dz, i, q) => { const z = Z(X, Y), gx = (Z(X + e, Y) - Z(X - e, Y)) / (2 * e), gy = (Z(X, Y + e) - Z(X, Y - e)) / (2 * e), l = Math.hypot(gx, gy, 1), s = Math.sin(q), c = Math.cos(q), o = i < 0 ? [0, 0] : nn[i];
+        pos.push(X, Y, z - dz); nor.push(-gx / l * s - o[0] * c, -gy / l * s - o[1] * c, s / l); };
+      const RD = .5, R = [[gap, dn, 0], ...[0, .25, .5, .75, 1].map(u => { const q = u * Math.PI / 2; return [gap + RD * (1 - Math.cos(q)), RD * (1 - Math.sin(q)), q]; })];
+      for (const [d, dz, q] of R) P0.forEach((p, i) => put(p[0] + nn[i][0] * d, p[1] + nn[i][1] * d, dz, i, q));
+      for (const f of [.75, .45]) P0.forEach((p, i) => { const d = gap + RD; put(cx + (p[0] + nn[i][0] * d - cx) * f, cy + (p[1] + nn[i][1] * d - cy) * f, 0, -1, Math.PI / 2); });
+      const T = R.length + 2; for (let j = 0; j < T - 1; j++) for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + (i + 1) % n, c = a + n, d = b + n; sg > 0 ? idx.push(a, b, d, a, d, c) : idx.push(a, d, b, a, c, d); }
+      const c0 = pos.length / 3; put(cx, cy, 0, -1, Math.PI / 2); for (let i = 0; i < n; i++) { const a = (T - 1) * n + i, b = (T - 1) * n + (i + 1) % n; sg > 0 ? idx.push(a, b, c0) : idx.push(b, a, c0); }
+      const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ge.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); ge.setIndex(idx); add(g, new THREE.Mesh(ge, mt)); };
+    for (const [a0, a1, big, sm1] of [[124.6, 138.6, 7, 1.2], [100.8, 115.2, 1.2, 7]]) { const co = a0 > 120;
+      lens(polarPad(47.3, 59.3, a0, a1, co ? [.5, 1.4, 7, .5] : [.5, 7, 1.4, .5]), .34, .55, .3, lensM); lens(polarPad(45.7, 47.9, a0 + .1, a1 - .1, [.6, .3, .3, .6]), .34, .02, 0, lensM); }
+    lens(ledPts, .36, -.45, 0, lensM, 1.1); lens(polarPad(49.4, 54.2, 118, 121.6, [.7, .7, .7, .7]), 0, -.3, 0, tileM, .4); }
 
   // the cup inside the lip is white plastic with soft shading in its inside corners (no AO in the renderer, so it is baked into vertex colours)
   const cupM = white.clone(); cupM.vertexColors = true;
@@ -192,16 +207,16 @@ export default H => {
     const mesh = add(g, new THREE.Mesh(mg, new THREE.MeshStandardMaterial({ map: t, roughness: .75, metalness: .1 }))); mesh.rotation.z = -Math.PI / 2; }
   // chamber: base ring A (r 37-43), stepped ring, ring B pulled in to r 31.5 with its top 1 mm under the cap (only a thin shadow line
   // straight on); the grey insect-mesh disc inside it (#9a9c9e, so the slot reads as shade, not a black line) shows only at an angle
-  { const cp = [V2(41.2, 44.2), V2(42.6, 44.5), V2(42.6, 44.9), V2(42.2, 45.3), V2(37, 45.3), V2(36.6, 46.6), V2(36.4, 46), V2(36.4, 45.6), V2(36.2, 46), V2(35.5, 46.1),
-      V2(32.2, 46.4), V2(31.7, 46.8), V2(31.5, 47.4), V2(31.5, 50.6), V2(31.3, 51.3), V2(31, 51.5), V2(30.6, 51.3), V2(30.4, 50.7), V2(30.35, 50)];   // ring B top 1 mm under the cap
-    // resample the profile every 0.25 mm and darken toward the inside corners at the wall feet (1.0 on ring tops and rounds, 0.72 in the
-    // corner, over 1.5 mm)
-    const ab = cp.map((p, i) => V2(p.x, p.y + ZB + (i > 5 ? LIFT : 0))), rs = [ab[0]];
-    for (let i = 1; i < ab.length; i++) { const a = ab[i - 1], b = ab[i], n = Math.max(1, Math.ceil(a.distanceTo(b) / .25)); for (let k2 = 1; k2 <= n; k2++) rs.push(a.clone().lerp(b, k2 / n)); }
-    const AO0 = .56;                                       // linear vertex colours: the studio's tone curve needs ~0.6 for the photo's ~220 ring tops
-    const CR = [[V2(36.9, 48.4), 1.5], [V2(36.45, 56.1), 1.5], [V2(31.6, 56.9), 3.2]], ao = rs.map(p => Math.min(...CR.map(([c, L]) => AO0 * (.6 + .4 * Math.min(1, p.distanceTo(c) / L)))));
-    const lg = new THREE.LatheGeometry(rs, 180), cc = [];
-    for (let i = 0; i <= 180; i++) for (let j = 0; j < rs.length; j++) cc.push(ao[j], ao[j], ao[j]);
+  { const cp = [V2(41, 47), V2(42.2, 47.1), V2(42.6, 47.5), V2(42.6, 48.1), V2(42.3, 48.7), V2(41.6, 49.1), V2(36, 51.3), V2(35.3, 51.8), V2(35.0, 52.6), V2(34.9, 55.4), V2(34.6, 56), V2(34, 56.2),
+      V2(32.2, 56.5), V2(31.7, 56.9), V2(31.5, 57.6), V2(31.5, 60.6), V2(31.3, 61.3), V2(31, 61.5), V2(30.6, 61.3), V2(30.4, 60.7), V2(30.35, 60)];   // one wide sloped ring, a step at r 35, then the wall up to 1 mm under the cap
+    const rs = [cp[0]];
+    for (let i = 1; i < cp.length; i++) { const a = cp[i - 1], b = cp[i], n = Math.max(1, Math.ceil(a.distanceTo(b) / 1)); for (let k2 = 1; k2 <= n; k2++) rs.push(a.clone().lerp(b, k2 / n)); }
+    const AO0 = .86;                                       // linear vertex colours: the studio's tone curve needs ~0.6 for the photo's ~220 ring tops
+    const CR = [[V2(35.2, 52), 3], [V2(31.6, 56.9), 3.2]], ao = rs.map(p => Math.min(...CR.map(([c, L]) => AO0 * (.6 + .4 * Math.min(1, p.distanceTo(c) / L)))));
+    const lg = new THREE.LatheGeometry(rs, 144), cc = [];
+    // darker toward the cap that hangs over it, and beside each arm (soft shading between the layers, as in the official picture)
+    for (let i = 0; i <= 144; i++) { const th = i / 144 * 360, da = Math.abs(((th + 30) % 60 + 60) % 60 - 30);   // degrees from the nearest arm (the arms stand every 60)
+      for (let j = 0; j < rs.length; j++) { const r = rs[j].x, q = Math.min(1, Math.max(0, (r - 30.8) / 10.5)), w = Math.min(1, da / 13), v = ao[j] * (.34 + .66 * q * q * (3 - 2 * q)) * (.58 + .42 * w * w * (3 - 2 * w)); cc.push(v, v, v); } }
     lg.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3));
     const ch = add(g, new THREE.Mesh(lg, cupM)); ch.rotation.x = Math.PI / 2;
     const mc = document.createElement('canvas'); mc.width = mc.height = 256; const mx = mc.getContext('2d'); mx.fillStyle = '#9a9c9e'; mx.fillRect(0, 0, 256, 256);
@@ -211,36 +226,26 @@ export default H => {
     const di = add(g, new THREE.Mesh(new THREE.LatheGeometry(dk.map(p => V2(p.x, p.y + ZB + LIFT)), 120), new THREE.MeshStandardMaterial({ map: mt, roughness: .8 }))); di.rotation.x = Math.PI / 2; }
 
   /* ---------- floating cap (TEST/HUSH button) with a shallow centre dimple */
-  // a drum: 6 mm straight side (r 29.2), R2 into a top domed +1 mm at the centre, 9 mm centre dish 0.9 deep with a crisp R0.3 edge
-  { const cp = [V2(0, 52.5), V2(27.6, 52.5), V2(28.6, 52.7), V2(29.1, 53.2), V2(29.2, 54)];
-    for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI / 2; cp.push(V2(27.2 + 2 * Math.cos(a), 58.5 + 2 * Math.sin(a))); }
+  // a drum: 6 mm straight side (r 30.1), R2 into a top domed +1 mm at the centre, 9 mm centre dish 0.9 deep with a crisp R0.3 edge
+  { const cp = [V2(0, 52.5), V2(28.5, 52.5), V2(29.5, 52.7), V2(30, 53.2), V2(30.1, 54)];
+    for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI / 2; cp.push(V2(28.1 + 2 * Math.cos(a), 58.5 + 2 * Math.sin(a))); }
     cp.push(V2(22, 60.8), V2(16, 61.1), V2(10, 61.32), V2(5.1, 61.43), V2(4.75, 61.4), V2(4.55, 61.28), V2(4.4, 61.0), V2(3.9, 60.74), V2(2.6, 60.6), V2(0, 60.55));
     const cap = add(g, new THREE.Mesh(new THREE.LatheGeometry(cp.map(p => V2(p.x, p.y + ZB + LIFT)), 160), capM)); cap.rotation.x = Math.PI / 2; }
 
   /* ---------- six arched spokes: foot on the face, arc up and in, joining the cap rim */
   // each spoke leaves the cap's side wall below its top (inner end buried in the cap) and drops in one convex arc to its foot on the lip;
   // nothing stands outside the cap at cap height. Chunky strap: 4.5-4.8 mm radial.
-  { const s = new THREE.Shape(); const f0 = faceZ(44.6) - 1.5, f1 = faceZ(49.6) - 1.2;
+  { const f0 = faceZ(44.6) - 1.5, f1 = faceZ(49.6) - 1.2, W0 = 11.2;
     // one even bowl in side view: the outer edge runs diagonally from the foot to the cap side, meeting it ~1.5 mm under the cap face
-    s.moveTo(27, 65); s.bezierCurveTo(37, 64.5, 44.6, 60, 44.6, f0 + 3); s.lineTo(44.6, f0); s.lineTo(49.6, f1);
-    s.bezierCurveTo(48.5, f1 + 7, 38, 67.8, 27, 69.5); s.lineTo(27, 65);
-    const bv = .9, W0 = 9.6;
-    const sg = new THREE.ExtrudeGeometry(s, { depth: W0 - 2 * bv, bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelOffset: -bv, bevelSegments: 4, curveSegments: 20 });
-    sg.translate(0, 0, -(W0 - 2 * bv) / 2);
-    // trapezoid cross-section: the top (outer edge) 1.2 mm narrower than the underside each side, so the side walls face the camera
-    const bez = (P0, P1, P2, P3, n) => { const o = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t;
-      o.push([u*u*u*P0[0] + 3*u*u*t*P1[0] + 3*u*t*t*P2[0] + t*t*t*P3[0], u*u*u*P0[1] + 3*u*u*t*P1[1] + 3*u*t*t*P2[1] + t*t*t*P3[1]]); } return o; };
-    const outL = bez([49.6, f1], [48.5, f1 + 7], [38, 67.8], [27, 69.5], 60), inL = bez([27, 65], [37, 64.5], [44.6, 60], [44.6, f0 + 3], 60).concat([[44.6, f0]]);
-    const dl = (L, x0, y0) => { let b = 1e9; for (let i = 1; i < L.length; i++) { const [x1, y1] = L[i - 1], [x2, y2] = L[i], dx = x2 - x1, dy = y2 - y1,
-      t = Math.max(0, Math.min(1, ((x0 - x1) * dx + (y0 - y1) * dy) / (dx * dx + dy * dy || 1))); b = Math.min(b, Math.hypot(x0 - x1 - t * dx, y0 - y1 - t * dy)); } return b; };
-    const p = sg.attributes.position;                       // + taper: 9.6 mm wide at the foot -> ~7 mm at the cap (photo front: 8-8.8 at r 45)
-    for (let i = 0; i < p.count; i++) { const r = p.getX(i), h = p.getY(i), di = dl(inL, r, h), dO = dl(outL, r, h), sv = di / (di + dO + 1e-6);
-      const t = Math.min(1, Math.max(0, (r - 27) / (49.6 - 27))); p.setZ(i, p.getZ(i) * (1 - 1.2 / (W0 / 2) * sv) * (.72 + .28 * t)); }
-    sg.computeVertexNormals();
-    { const nn = sg.attributes.normal, col = [];             // side walls (normal across the strap) 0.85: the straps read as solid
-      for (let i = 0; i < nn.count; i++) { const v = Math.abs(nn.getZ(i)) > .6 ? .75 : 1; col.push(v, v, v); }
-      sg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); }
-    const spM = white.clone(); spM.vertexColors = true;
+    const bz = (P0, P1, P2, P3, t) => { const u = 1 - t; return [0, 1].map(k => u*u*u*P0[k] + 3*u*u*t*P1[k] + 3*u*t*t*P2[k] + t*t*t*P3[k]); };
+    // a rounded strap swept from the foot to the cap: 11 mm wide at the foot, 6 at the cap (official front picture), its outer face a little narrower than the underside
+    const N = 22, pos = [], idx = [], sec = []; for (const [sx, sy, a0] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) for (let i = 0; i <= 5; i++) { const a = (a0 + i / 5) * Math.PI / 2; sec.push([sx, sy, Math.cos(a), Math.sin(a)]); }
+    const M = sec.length; for (let j = 0; j <= N; j++) { const t = j / N, O = bz([49.6, f1], [48.5, f1 + 7], [38, 67.8], [27, 69.5], t), I = t < .08 ? [44.6, f0 + 3 * t / .08] : bz([44.6, f0 + 3], [44.6, 60], [37, 64.5], [27, 65], (t - .08) / .92);
+      const h = Math.hypot(O[0] - I[0], O[1] - I[1]), ux = (O[0] - I[0]) / h, uy = (O[1] - I[1]) / h, w = W0 / 2 * (1 - .46 * t), r = Math.min(.8, h * .3);
+      for (const [sx, sy, c, s] of sec) { const v = sy * (h / 2 - r) + r * s, hw = w - .9 * (v / h + .5), z = sx * (hw - r) + r * c; pos.push(I[0] + ux * (v + h / 2), I[1] + uy * (v + h / 2), z); } }
+    for (let j = 0; j < N; j++) for (let i = 0; i < M; i++) { const a = j * M + i, b = j * M + (i + 1) % M; idx.push(a, a + M, b, b, a + M, b + M); }
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); sg.setIndex(idx); sg.computeVertexNormals();
+    const spM = white.clone(); spM.side = THREE.DoubleSide;
     for (const a of [90, 30, -30, -90, 150, 210]) { const c = Math.cos(a * D2R), sn = Math.sin(a * D2R);
       const M = new THREE.Matrix4().makeBasis(new THREE.Vector3(c, sn, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(sn, -c, 0));
       const sp = add(g, new THREE.Mesh(sg, spM)); sp.applyMatrix4(M); } }

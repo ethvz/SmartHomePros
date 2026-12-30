@@ -147,14 +147,14 @@ export default H => {
     const colFn = (xx, y) => { const f = y < -W/2 + 3 ? fall(xx) : 0; return [1, 1, 1, f]; };          // falloff as per-vertex alpha; the colour lives on the material
     const gm = new THREE.MeshBasicMaterial({color:blue, vertexColors:true, transparent:true, opacity:.95, depthWrite:false, toneMapped:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1});
     const bar = add(g, sweep(P, [[.98, 14.25], [.98, 15.85]], gm, (mx, my) => my > -W/2 + 3, colFn)); bar.castShadow = bar.receiveShadow = false;
-    const lip = add(g, sweep(P, [[.3, 14.2], [.95, 14.2]], gm, (mx, my) => my > -W/2 + 3, colFn)); lip.material = gm.clone(); lip.material.opacity = .35; lip.castShadow = lip.receiveShadow = false;
+    const lip = add(g, sweep(P, [[.3, 14.2], [.95, 14.2]], gm, (mx, my) => my > -W/2 + 3, colFn)); lip.material = gm.clone(); lip.material.opacity = .9; lip.castShadow = lip.receiveShadow = false;
     // the light on the wall below: a cone from the whole bar (measured off the official wall photos)
     const wash = H.lightCone({ bar:66, w:170, h:58, spread:.5, soft:20, a:.4, near:5, far:24 }); wash.material.color.set(blue);
     wash.position.set(0, (-W/2 + 1.2 - 29)*k, .4*k);
     bar.onBeforeRender = () => { if(!wash.parent) g.add(wash); };   // a wall effect: attached on the first frame so it stays out of the product's size/framing box
     var led = { meshes:[bar, lip, wash], material:gm, washMaterial:wash.material, colors:{cool:0x6fb0ff, heat:0xff9422},
       setColor(hex){ gm.color.set(hex); lip.material.color.set(hex); wash.material.color.set(hex); },
-      setIntensity(v){ gm.opacity = .95*v; lip.material.opacity = .35*v; wash.material.opacity = .8*v; [bar, lip, wash].forEach(o => o.visible = v > 0); } };
+      setIntensity(v){ gm.opacity = .95*v; lip.material.opacity = .9*v; wash.material.opacity = .8*v; [bar, lip, wash].forEach(o => o.visible = v > 0); } };
   }
   /* ---- live state for the interactive demo: g.userData.parts.setState({mode:'cool'|'heat'|'off', setpoint, current, display}) */
   const setState = (o = {}) => { Object.assign(display.state, o); display.redraw();

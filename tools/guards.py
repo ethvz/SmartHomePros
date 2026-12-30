@@ -2686,6 +2686,29 @@ def preview_object_product_stays_in_front_of_the_booth(page):
     return f'PreView Object: the product hides behind the booth when pushed back ({", ".join(bad)}; pixel change {r})' if bad else None
 
 
+@guard('ipad')
+def specs_copies_are_made_from_todays_models(page):
+    """2026-12-30: Ethan's notes on the products were all from the Specs pages, which showed older copies than the 3D Home. Every product in
+    Specs is a copy of its 3D Home model (bake.py), with ready-made pictures of that copy (turn.py): fails when either was not made again."""
+    sys.path.insert(0, str(sweep.ROOT / 'tools/spec3d')); import made
+    b = made.behind(sweep.ROOT); return f'{len(b)} behind, run tools/spec3d/bake.py and turn.py: ' + '; '.join(b[:6]) if b else None
+
+
+@guard('ipad iphone')
+def specs_show_the_light_bars_and_myq(page):
+    """2026-12-30: the Thermostat and the Keypad had no light in Specs (their see-through values were dropped when copied), and MyQ had no 3D."""
+    for k in ('therm', 'keypad', 'garage'):
+        page.goto('about:blank'); pitch(page, k + '/specs', 500)
+        try: page.wait_for_function("k => { const s = document.querySelector('.page.on [data-t=specs] .strip.fsx'); return window.SP3 && s && s.dataset.fs === k && s.closest('[data-t=specs]').dataset.vis === '1'; }", arg=k, timeout=60000)
+        except Exception: return f'{k}: its Specs did not open'
+        if k == 'garage':
+            if not page.evaluate("() => /t_garage_f/.test([...document.querySelectorAll('.page.on [data-t=specs] .fsp-im')].map(i => i.src).join())"): return 'MyQ has no 3D picture in Specs'
+            continue
+        try: page.wait_for_function("() => { const e = document.querySelector('.page.on [data-t=specs] .sp3l'); return e && +getComputedStyle(e).opacity > .6; }", timeout=15000)
+        except Exception: return f'{k}: no light on the wall under its bar'
+    return None
+
+
 @guard('ipad ipad-portrait iphone duo')
 def specs_3d_view_turns_and_shuts_down(page):
     """2026-12-29: each product stands in 3D in front of the booth on Hardware and Specs, one 3D product shared by both, like the Smart Hub's.

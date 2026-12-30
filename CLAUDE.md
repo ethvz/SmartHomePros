@@ -85,8 +85,8 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   watches the page and puts one small frame, `index.html` + `spec3d.js`, over the still photo; drag turns it, Reset view, See inside on the
   Outdoor Camera). Only while Specs is open, never two 3D scenes at once (it closes for the 3D Home and the Smart Hub, and they for it), and
   leaving takes the whole frame away. The still photo stays until the 3D is ready, or for good if it fails. `ON` in sp3.js switches it per
-  kind of device (phones start on the photo; `?sp3=1|0` on one device). No 3D for the recessed door sensor and myQ (no model). The product files are light
-  copies of the 3D Home's models, `<k>.l.jpg` / `.s.jpg` (phones), made by `tools/spec3d/bake.py [k]`: run it when a model in `assets/tour` changes.
+  kind of device (phones start on the photo; `?sp3=1|0` on one device). No 3D for the recessed door sensor (no model). The Thermostat and Keypad throw their light on the wall there too (`GLOW` in sp3.js). The product files are light
+  copies of the 3D Home's models, `<k>.l.jpg` / `.s.jpg` (phones), made by `tools/spec3d/bake.py [k]`: run it, then `turn.py` (first pictures and the iPhone turn), when a model in `assets/tour` changes; guard `specs_copies_are_made_from_todays_models` fails until both are done (`made.json`).
   `tools/spec3d/memcheck.py` = memory per product and screen (budgets 60 MB phone, 120 MB others). Guard `specs_3d_view_turns_and_shuts_down`.
   PreView and Bird's-eye view (they replace the old links to the separate "Vivint AR App") are for everyone since Dec 10 2026: the
   `fpadm` script at the top of pitch/index.html now always sets `html.fpadm` (it used to check shp_gate.role for admin|owner), which shows anything with class `fpadmo`; put the role check back to hide a future concept.
