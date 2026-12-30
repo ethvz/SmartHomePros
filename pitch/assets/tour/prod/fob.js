@@ -176,22 +176,31 @@ export default H => { const { THREE, G, add, rslab, rr4, DEC } = H;
   const RG = G(); RG.scale.setScalar(.001); RG.position.y = Rc * .001; piv.add(RG);
   for (const dx of [-.48, .48]) { const m = new THREE.Mesh(coil, steelD); m.rotation.z = Math.PI / 2; m.position.x = dx; RG.add(m); }
   const brass = new THREE.MeshPhysicalMaterial({ color: 0xb8954f, roughness: .32, metalness: 1 }), nickel = new THREE.MeshPhysicalMaterial({ color: 0xbfc3c6, roughness: .26, metalness: 1 });
-  const keyMesh = m => {                                       // house key lying flat, hole at the origin, blade along +x (mm, scaled to metres)
-    const s = new THREE.Shape(); s.moveTo(-4, -10); s.lineTo(14, -10); s.quadraticCurveTo(18, -10, 18, -6); s.lineTo(18, -4); s.lineTo(21, -3.5); s.lineTo(21, 3.5); s.lineTo(18, 4);
-    s.lineTo(18, 6); s.quadraticCurveTo(18, 10, 14, 10); s.lineTo(-4, 10); s.quadraticCurveTo(-8, 10, -8, 6); s.lineTo(-8, -6); s.quadraticCurveTo(-8, -10, -4, -10);
-    const hole = new THREE.Path(); hole.absarc(0, 0, 2.8, 0, Math.PI * 2, true); s.holes.push(hole);
-    const b = new THREE.Shape(); b.moveTo(21, 3); b.lineTo(55, 3); b.lineTo(58, 0); b.lineTo(55, -1.5);
-    for (let i = 0; i < 5; i++) { const x = 52 - i * 6; b.lineTo(x, -1.5); b.lineTo(x - 2, -4.5); b.lineTo(x - 4, -1.5); } b.lineTo(21, -3); b.lineTo(21, 3);
-    const kg = G(); kg.scale.setScalar(.001);
-    for (const sh of [s, b]) { const geo = new THREE.ExtrudeGeometry(sh, { depth: 1.4, bevelEnabled: true, bevelThickness: .25, bevelSize: .3, bevelSegments: 2, curveSegments: 16 }); geo.rotateX(-Math.PI / 2);
-      const mm = new THREE.Mesh(geo, m); mm.castShadow = true; kg.add(mm); }
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(6.2, .5, 8, 40), new THREE.MeshPhysicalMaterial({ color: 0x2b2c2e, roughness: .5 })); ring.rotation.x = Math.PI / 2; ring.position.set(4, 1.9, 0); kg.add(ring);   // rubber key-head ring
+  /* a cut house key lying flat, its hole at the origin, the blade along +x (mm, scaled to metres): a round three-lobed head with a raised rim,
+     a shoulder, and a blade with a milled groove down both faces and five cuts of different depths, each a flat between two slopes */
+  const keyMesh = (m, cuts) => {
+    const kg = G(); kg.scale.setScalar(.001); const T = 2;                                       // 2 mm thick
+    const slab = (sh, d, y, b = .16) => { const geo = new THREE.ExtrudeGeometry(sh, { depth: d - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 2, curveSegments: 14 });
+      geo.rotateX(-Math.PI / 2); geo.translate(0, y + b, 0); const x = new THREE.Mesh(geo, m); x.castShadow = true; kg.add(x); };
+    const head = r => { const s = new THREE.Shape(), n = 72, R = []; for (let q = 0; q < n; q++) { const a = q / n * Math.PI * 2, l = 11.4 + 1.15 * Math.cos(3 * (a - Math.PI)) - r; R.push(new THREE.Vector2(5.5 + l * Math.cos(a), l * Math.sin(a) * 1.04)); } s.setFromPoints(R); return s; };
+    const H0 = head(0), hole = (s, r) => { const h = new THREE.Path(); h.absarc(0, 0, r, 0, Math.PI * 2, true); s.holes.push(h); return s; };
+    slab(hole(H0, 2.6), 1.5, .25);                                                              // the head's plate, then its raised rim on both faces
+    for (const y of [0, T - .55]) { const s = head(0), q = new THREE.Path(); q.setFromPoints(head(1.5).getPoints().reverse()); s.holes.push(q); slab(s, .55, y, .12); }
+    const x0 = 14.5, xs = 19.5, xe = 47.5, yt = 4.1, yb = -4.1;                                  // shoulder, blade start and tip, back edge, cut edge
+    const edge = lim => { const P = [[xe - 3.2, lim(yb + 1.4)]]; for (let q = 4; q >= 0; q--) { const c = xs + 4.2 + q * 4.1, d = yb + cuts[q]; P.push([c + .9 + (d - yb) * .8, lim(yb)], [c + .8, lim(d)], [c - .8, lim(d)], [c - .9 - (d - yb) * .8, lim(yb)]); }
+      for (let q = 1; q < P.length; q++) if (P[q][0] > P[q - 1][0]) P[q][0] = P[q - 1][0] = (P[q][0] + P[q - 1][0]) / 2; return P; };
+    const poly = P => { const s = new THREE.Shape(); P.forEach(([x, y], q) => q ? s.lineTo(x, y) : s.moveTo(x, y)); return s; };
+    slab(poly([[x0, yb - .9], [xs, yb - .9], [xs, yt], [x0, yt + .9]].reverse()), T, 0);           // shoulder
+    const gt = 1.9, gb = .5;                                                                     // the groove runs between these
+    slab(poly([[x0 + 1, yt], [xe - 2.4, yt], [xe, yt - 2.6], ...edge(v => v), [x0 + 1, yb]].reverse()), .9, .55, .1);         // the blade's core, full outline
+    for (const y of [.0, T - .62]) { slab(poly([[x0 + 1, yt], [xe - 2.4, yt], [xe - .3, gt], [x0 + 1, gt]].reverse()), .62, y, .12);      // above the groove
+      slab(poly([[x0 + 1, gb], [xe - .9, gb], ...edge(v => Math.min(v, gb - .3)), [x0 + 1, yb]].reverse()), .62, y, .12); }             // below it, with the cuts
     return kg; };
   piv.updateMatrixWorld(true);
   const onRing = t => new THREE.Vector3(0, Rc * Math.sin(t), Rc * Math.cos(t)).applyMatrix4(RG.matrix).applyMatrix4(piv.matrix);
   for (const [t, yaw, m, dy] of [[.05, -1.2, brass, 0], [-.45, -2.1, nickel, -.0008]]) {
     const p = onRing(t), kg = G(); kg.position.copy(p); kg.position.y += dy; g.add(kg);
-    const pitch = Math.asin(Math.min(.9, (kg.position.y - .0009) / .049));
-    kg.rotation.set(0, yaw, -pitch); const k = keyMesh(m); k.position.set(0, -.0008, 0); kg.add(k); }
+    const pitch = Math.asin(Math.min(.9, (kg.position.y - .0009) / .042));
+    kg.rotation.set(0, yaw, -pitch); const k = keyMesh(m, m === brass ? [1.6, 2.7, 1.1, 2.3, 1.8] : [2.4, 1.3, 2.9, 1.7, 1.0]); k.position.set(0, -.0008, 0); kg.add(k); }
   return g;
 };

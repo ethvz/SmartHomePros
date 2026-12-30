@@ -954,6 +954,9 @@ html.lt #stage#stage :is(#p-awards,#p-about) img[src*="nw/sec"],html.lt #stage#s
 html.lt #stage#stage #p-videos .vl2-chips b{background:var(--lb)!important}
 html.lt #stage#stage #p-whatsnew :is(h2,b,li,u,p,span):not(.x){color:var(--li)!important} html.lt #stage#stage #p-whatsnew u{text-decoration-color:rgba(18,18,20,.35)!important}
 html.lt #stage#stage .pk2-r{background:var(--lw)!important}
+/* the rows with the price at the right: their white starts and ends past the words (nothing moves: it is drawn behind the row) */
+html.lt:not(.pp):not(.ipp) #stage#stage .pk2-r{background:none!important;z-index:0}
+html.lt:not(.pp):not(.ipp) #stage#stage .pk2-r::before{content:'';position:absolute;inset:3px -28px 3px -14px;border-radius:28px;background:var(--lw);z-index:-1}
 html.lt #stage#stage .pk-tog,html.lt body#b .pk-tog,html.lt body .pk-tog.pp-p4.pp-p4{background:var(--lw)!important}
 html.lt #stage#stage #p-hub .rl,html.lt #stage#stage #p-hub :has(>.rl){background:var(--lp,#F6F6F8)!important}
 /* phone pill: when its row does not scroll there is no #pnBack behind it, so the pill itself is white */

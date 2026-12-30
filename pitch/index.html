@@ -7163,7 +7163,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   let pvOn=false, pvUsed=false; window.__pvK=null;
   const pvSend=on=>{ pvOn=on; if(!on&&!pvUsed) return; pvUsed=true; const f=box.firstChild; if(f&&f.contentWindow) f.contentWindow.postMessage({fpTourCtl:'pv',on,k:window.__pvK},'*'); };
   addEventListener('message',e=>{ if(e.data&&e.data.fpTour==='ready'&&pvOn) pvSend(true); });
-  const mk=pv=>{ if(box.firstChild) return; if(window.SP3) SP3.drop(); if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=131&fb=76'+(pv?'&pv=1':'');   /* (pv: opened for PreView, its own loading screen) */   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); tourRdy=false; box.appendChild(f); fpHeavy(); };
+  const mk=pv=>{ if(box.firstChild) return; if(window.SP3) SP3.drop(); if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=132&fb=76'+(pv?'&pv=1':'');   /* (pv: opened for PreView, its own loading screen) */   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); tourRdy=false; box.appendChild(f); fpHeavy(); };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); if(b.dataset.hm==='pv') fpMotionAsk(); set(b.dataset.hm); } });
   /* PreView's AR follows the iPad's motion sensors; iOS asks for them only during a tap, so the taps that open PreView ask */
   window.fpMotionAsk=()=>{ try{ const D=window.DeviceOrientationEvent; if(D&&typeof D.requestPermission==='function'&&!fpMotionAsk.done){ fpMotionAsk.done=1; D.requestPermission().catch(()=>{ fpMotionAsk.done=0; }); } }catch(_){} };
@@ -8700,6 +8700,8 @@ html.pp :is(#prScroll,#hbScroll,#thScroll,#ocScroll,#dbScroll) .xw-p img{top:34%
    (--fpBarY), so the stage's edge sliced the bottom off All Products and the page menus. The cut moves down to below that row
    (nightly design sweep 2026-12-23) */
 html.shp-duo-in.shpn-hasrail:not(.pp):not(.ipp) #stage:not(.phl):not(.tallH){overflow:visible;-webkit-clip-path:inset(0 0 -26px 0);clip-path:inset(0 0 -26px 0)}
+/* the 13-inch iPad too, on the pages that keep their 4:3 stage (Packages): the stage ends 28pt above the screen's edge */
+html.shpn-hasrail:not(.pp):not(.ipp):not(.shp-duo):not(.shpn-desk) #stage:not(.phl):not(.tallH){overflow:visible;-webkit-clip-path:inset(0 0 -32px 0);clip-path:inset(0 0 -32px 0)}
 html.shp-duo-in.shpn-hasrail:not(.shpn-railon) #stage:not(.phl) #gTitle{left:126px!important}   /* (only with the side bar hidden: with it open the button is on the bar, and the label starts on the headline's left edge; nightly design sweep 2026-12-23) */
 /* opened Duo, upright: the show / Back row stays under the status band, as in every other app and on iPads (Dec 11 2026: moved up into
    the band, the show button could not be tapped there and the side bar never opened; iOS keeps taps in the status bar for itself) */

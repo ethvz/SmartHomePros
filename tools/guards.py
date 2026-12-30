@@ -2239,6 +2239,48 @@ def settings_and_menus_open_beside_the_side_bar(page):
     return None
 
 
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def pitch_packages_light_rows_have_room_for_the_words(page):
+    """2026-12-30: Packages in Light: the white rows ended exactly where the prices end, so the words touched the edge. The white reaches at least 10 pt past
+    every word, inside the screen."""
+    page.evaluate("() => localStorage.setItem('shpc_theme', 'light')"); page.goto('about:blank'); pitch(page, 'packages', 4500)
+    m = page.evaluate("""() => { const R = [...document.querySelectorAll('.pk2-r')].filter(e => e.offsetHeight); if (R.length < 4) return 'only ' + R.length + ' packages';
+      for (const e of R) { const q = e.getBoundingClientRect(), k = q.width / e.offsetWidth, b = getComputedStyle(e, '::before'), on = b.content !== 'none' && b.position === 'absolute' && b.backgroundColor === 'rgb(255, 255, 255)';
+        const right = q.right - (on ? parseFloat(b.right) * k : 0); if (!on && getComputedStyle(e).backgroundColor !== 'rgb(255, 255, 255)') return 'a row is not white'; if (right > innerWidth) return 'a row runs off the screen';
+        const w = document.createTreeWalker(e, 4), g = document.createRange(); let x; while ((x = w.nextNode())) { if (!x.data.trim()) continue; g.selectNodeContents(x); const r = g.getBoundingClientRect(); if (r.width && r.right > right - 10) return '"' + x.data.trim() + '" ends ' + Math.round(right - r.right) + ' pt from the edge of its white row'; } } return null; }""")
+    page.evaluate("() => localStorage.removeItem('shpc_theme')"); return m
+
+
+@guard('ipad')
+def pitch_all_products_button_is_whole_on_the_13_inch_ipad(page):
+    """2026-12-30: on the 13-inch iPad the pages that keep their 4:3 stage (Packages, Patents and 25 more) end 28 pt above the screen's edge, and the
+    stage's edge cut the bottom off the All Products button, whose row is lowered onto the side bar's menu button line."""
+    for w, h in ((1366, 1024), (1376, 1032)):
+        page.set_viewport_size({'width': w, 'height': h}); page.goto('about:blank'); pitch(page, 'packages', 4000)
+        r = page.evaluate("""() => { const s = document.getElementById('stage'), c = getComputedStyle(s), b = document.getElementById('prodBtn').getBoundingClientRect(), q = s.getBoundingClientRect(), k = q.height / s.offsetHeight;
+          const m = /inset\\(([^)]*)\\)/.exec(c.clipPath), v = m && m[1].split(' ').map(parseFloat), d = v ? (v.length > 2 ? v[2] : v[0]) : 0;
+          return [b.bottom, c.overflowY === 'visible' && !v ? innerHeight : (c.overflowY === 'visible' ? q.bottom - d * k : Math.min(q.bottom, q.bottom - d * k)), b.height]; }""")
+        if not r[2]: return f'{w} x {h}: no All Products button on Packages'
+        if r[0] > r[1] + .5 or r[0] > h: return f'{w} x {h}: Packages cuts {r[0] - min(r[1], h):.0f} pt off the bottom of the All Products button'
+
+
+@guard('iphone')
+def recruit_faqs_label_is_clear_of_the_list_button(page):
+    """2026-12-30: in the iPhone's Home Screen app the header and its round list button start below the clock (59 pt), but FAQs did not move down with them, so
+    the button covered the small FAQS label. WebKit can't fake env(), so the pages are served with an iPhone's margins in place of it."""
+    V = {}
+    page.route(re.compile(r'(\.html(\?[^/]*)?|nav/shpnav\.(css|js)(\?.*)?)$'), lambda route: (lambda r: route.fulfill(response=r, body=re.sub(
+        r'env\(safe-area-inset-(top|right|bottom|left)\s*(,[^()]*(\([^()]*\))?)?\)', lambda m: f'{V.get(m[1], 0)}px', r.text())))(route.fetch()))
+    for w, h, top in ((393, 852, 59), (440, 956, 62), (375, 667, 20), (390, 844, 0)):
+        V.update(top=top, bottom=34 if top > 20 else 0); page.set_viewport_size({'width': w, 'height': h})
+        page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#faqs', timeout=60000); page.wait_for_timeout(4500)
+        page.evaluate("() => { document.querySelectorAll('.stk-sc').forEach(e => { e.scrollTop = 0; }); }"); page.wait_for_timeout(300)   # (a window that changed size keeps its place in the page)
+        r = page.evaluate("""() => { const b = document.querySelector('#phdr .ph-sec').getBoundingClientRect(), t = [...document.querySelectorAll('#sec-faqs div')].find(e => !e.children.length && e.textContent.trim().toUpperCase() === 'FAQS');
+          return t ? [b.bottom, t.getBoundingClientRect().top] : null; }""")
+        if not r: return f'{w} x {h}: no FAQS label'
+        if r[1] < r[0] + 6: return f'{w} x {h}, {top} pt for the clock: the FAQS label starts at {r[1]:.0f}, the list button ends at {r[0]:.0f}'
+
+
 @guard('ipad ipad-portrait iphone duo')
 def highlights_headlines_same_spot_and_clear(page):
     """2026-12-11: on iPad portrait the Smart Thermostat's picture covered its Highlights headline and subtitle, and the headline sat
@@ -2414,6 +2456,62 @@ def specs_3d_stands_on_its_picture_on_a_computer(page):
     page.wait_for_function("() => (SP3.state() || {}).t === 1", timeout=8000); page.wait_for_timeout(700)
     return page.evaluate("""() => { const s = document.querySelector('.page.on .lpage>[data-t=specs]'), r = s.getBoundingClientRect(), i = s.querySelector('.strip').children[1].querySelector(':scope>.fsp-im').getBoundingClientRect();
       const d = Math.round(r.left + SP3.state().x * r.width / s.offsetWidth - (i.left + i.right) / 2); return Math.abs(d) < 40 ? null : `the 3D stands ${Math.abs(d)} px ${d < 0 ? 'left' : 'right'} of its picture`; }""")
+
+
+@guard('ipad ipad-portrait iphone duo duo-up')
+def home_free_tour_goes_anywhere_and_never_through_a_wall(page):
+    """2026-12-29 (Ethan: "I want to be able to just go to any area of the house freely"): with no product open a pinch goes in where the fingers
+    are, two fingers slide, a tap on the floor stands you there at eye level, a wall stops you, a product tap still opens it, and Back
+    (on a phone the button, clear of everything else on the screen) returns to the whole home."""
+    pitch(page, '3d', 9000)
+    fr = next((f for f in page.frames if '/assets/tour/' in f.url), None)
+    if not fr: return 'the 3D Home did not load'
+    fr.wait_for_function("() => window.__warm && window.__tour && window.__tour.ROAM", timeout=90000); page.wait_for_timeout(2500)
+    msg = fr.evaluate("""async () => { const T = window.__tour, R = T.ROAM, c = T.camera.position, cv = document.querySelector('canvas'), W = innerWidth, H = innerHeight, wait = ms => new Promise(r => setTimeout(r, ms));
+      for (const k of ['setPointerCapture', 'releasePointerCapture']) { const o = Element.prototype[k]; cv[k] = function (i) { try { o.call(this, i); } catch (e) {} }; }
+      const ev = (t, id, x, y) => cv.dispatchEvent(new PointerEvent(t, { pointerId: id, isPrimary: id === 51, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true }));
+      const two = async (x, y, d, X, Y, D) => { ev('pointerdown', 51, x - d/2, y); ev('pointerdown', 52, x + d/2, y); for (let i = 1; i <= 16; i++) { const k = i/16, a = x + (X - x)*k, b = y + (Y - y)*k, e = d + (D - d)*k; ev('pointermove', 51, a - e/2, b); ev('pointermove', 52, a + e/2, b); await wait(16); } ev('pointerup', 51, X - D/2, Y); ev('pointerup', 52, X + D/2, Y); };
+      const idle = async () => { for (let i = 0; i < 100 && (T.state.fly || T.state.walk); i++) await wait(100); await wait(150); };
+      T.overview(true); await idle(); const back = document.querySelector('#back'); if (!back.hidden) return 'Back shows before anyone moved';
+      const z0 = c.z; await two(W*.5, H*.5, 80, W*.5, H*.5, 200); await idle(); if (z0 - c.z < 6) return 'a pinch does not go toward the house'; if (back.hidden) return 'no way back after moving in';
+      const V = T.THREE.Vector3; if (!R.land(new V(1.4, .15, -.9))) return 'could not stand in the great room'; await idle();
+      if (!R.eye || Math.abs(c.y - 1.7) > .06) return 'a tap on the floor does not stand you at eye level (' + c.y.toFixed(2) + ')';
+      for (let i = 0; i < 40; i++) { const a = i*2.4; R.shift(new V(Math.cos(a)*1.7, 0, Math.sin(a)*1.7)); if (R.hits(c.x, c.z, .05)) return 'walked into a wall or the furniture at ' + c.x.toFixed(2) + ', ' + c.z.toFixed(2); }
+      if (Math.hypot(c.x, c.z - 6) > 26.5) return 'left the lot';
+      const b = back.getBoundingClientRect(), dsp = getComputedStyle(back).display; if (dsp !== 'none') for (const e of document.querySelectorAll('button, #rail, .glass, h1')) { if (e === back || e.contains(back) || back.contains(e) || e.closest('#spots')) continue; const s = getComputedStyle(e), r = e.getBoundingClientRect(); if (!r.width || s.visibility === 'hidden' || +s.opacity < .05) continue;
+        if (r.left < b.right - 1 && r.right > b.left + 1 && r.top < b.bottom - 1 && r.bottom > b.top + 1) return 'the whole home button covers ' + (e.id || e.className || e.textContent).slice(0, 40); }
+      T.focus('hub'); if (!T.state.focus) return 'a product tap no longer opens it at once'; await idle(); T.overview(); await idle(); if (!back.hidden || R.eye) return 'Back did not return to the whole home'; return ''; }""")
+    return msg or None
+
+
+@guard('ipad ipad-portrait iphone duo duo-up duo-out')
+def preview_products_open_upright_and_turn_freely(page):
+    """2026-12-29 (Ethan: "on object, I notice on the Duo a lot of times the devices are sideways, and there's no good way for me to be able to
+    rotate it"): the Key Fob and Water Sensor opened edge-on, a pinch tipped products by accident, and a finger whose lift was never reported
+    turned every drag into a two finger one. Every product opens facing you, one finger turns it, a plain pinch does not tip it, double tap
+    resets. In AR on a Duo that is held sideways but says its screen is not turned, the product still stands upright."""
+    duo = sorted(page.viewport_size.values()) in ([604, 859], [466, 678])
+    if duo: page.add_init_script("for (const [k, v] of [['width', 466], ['height', 678]]) Object.defineProperty(screen, k, { get: () => v });")      # (what a real Duo reports, open or closed)
+    page.add_init_script("if (!window.DeviceOrientationEvent) window.DeviceOrientationEvent = class extends Event {};")      # (the test browser has no motion sensors)
+    pitch(page, '3d', 9000)
+    fr = next((f for f in page.frames if '/assets/tour/' in f.url), None)
+    if not fr: return 'the 3D Home did not load'
+    fr.evaluate("() => window.postMessage({ fpTourCtl: 'pv', on: true, k: 'hub' }, '*')")
+    fr.wait_for_function("() => window.__tour && window.__tour.pv && window.__tour.pv.state.P.model", timeout=60000)
+    return fr.evaluate("""() => { const pv = window.__tour.pv, cv = document.querySelector('#pvC'), off = () => { const l = pv.look; return Math.max(1 - l.face[2], 1 - l.up[1]); }; pv.setMode('obj');
+      for (const b of document.querySelectorAll('#railIn .pi')) { const k = b.dataset.k; if (k === 'app') continue; pv.pick(k); if (off() > .03) return k + ' does not open upright and facing you'; }
+      cv.setPointerCapture = () => {}; const W = innerWidth/2, H = innerHeight/2, ev = (t, id, x, y, pr) => cv.dispatchEvent(new PointerEvent(t, { pointerId:id, isPrimary:pr, clientX:x, clientY:y, bubbles:true }));
+      const pinch = turn => { ev('pointerdown', 11, W - 60, H, true); ev('pointerdown', 12, W + 60, H, false);
+        for (let i = 1; i <= 20; i++) { const a = turn*i/20, r = 60 + i*2; ev('pointermove', 11, W - r*Math.cos(a), H - r*Math.sin(a), true); ev('pointermove', 12, W + r*Math.cos(a), H + r*Math.sin(a), false); } ev('pointerup', 11, 0, 0, true); ev('pointerup', 12, 0, 0, false); };
+      const twice = () => { for (let i = 0; i < 2; i++) { ev('pointerdown', 21, W, H, true); ev('pointerup', 21, W, H, true); } };
+      twice(); pinch(.15); if (off() > .001) return 'a plain pinch tipped the product'; pinch(1); if (pv.look.up[0] < .4) return 'a clear two finger twist did not turn it clockwise with the fingers';
+      twice(); if (off() > .001) return 'a double tap did not put it back upright';
+      ev('pointerdown', 31, W, H, true); ev('pointerdown', 32, W, H, true); for (let i = 1; i <= 10; i++) ev('pointermove', 32, W + i*12, H, true); ev('pointerup', 32, W + 120, H, true);
+      if (Math.abs(pv.look.face[0]) < .3) return 'one finger no longer turns the product after a lift that was never reported';
+      if (screen.width === 466) { pv.setMode('ar');
+        for (const [n, b, g] of [['upright', 90, 0], ['on its left side', 0, -90], ['on its right side', 0, 90], ['upright again', 90, 0]]) { for (let i = 0; i < 3; i++) dispatchEvent(Object.assign(new Event('deviceorientation'), { alpha:0, beta:b, gamma:g*.98 }));
+          document.querySelector('#pvReset').click(); document.querySelector('#pvReset').click(); if (!pv.state.motion) return 'the made-up motion never arrived'; if (pv.look.up[1] < .9) return 'AR on the Duo held ' + n + ': the product is sideways'; } }
+      return null; }""")
 
 
 @guard('ipad ipad-portrait iphone duo')
