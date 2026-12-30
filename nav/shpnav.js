@@ -3262,15 +3262,20 @@
     }
     function unpad() { if (pad) { pad.el.style.paddingRight = pad.v; pad = null; } }
     function hide() { if (b) b.classList.remove('on'); unpad(); }
+    function away() { if (b) b.classList.remove('on'); }   /* scrolled out of sight: the box keeps its padding, or Safari jumps back to the box */
     function place() {
       raf = 0;
       var el = cur;
       if (!el || document.activeElement !== el || !el.value || !ok(el)) return hide();
       var r = el.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
-      if (!r.width || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return hide();
+      if (!r.width || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return away();
       var cs = getComputedStyle(el);
       if (!pad || pad.el !== el) { unpad(); if (cs.boxSizing === 'border-box' && parseFloat(cs.paddingRight) < 30) { pad = { el: el, v: el.style.paddingRight }; el.style.setProperty('padding-right', (parseFloat(cs.paddingRight) + 26) + 'px', 'important'); } }
       var x = r.right - parseFloat(cs.borderRightWidth) - 18, y = el.tagName === 'TEXTAREA' ? r.top + Math.min(r.height / 2, 20) : r.top + r.height / 2;
+      for (var q = el.parentElement; q && q !== document.body; q = q.parentElement) {   /* scrolled out of its list or form: the x goes with it, never over the title above */
+        if (!/auto|scroll|hidden|clip/.test(getComputedStyle(q).overflowY)) continue;
+        var c = q.getBoundingClientRect(); if (c.height && (y - 10 < c.top || y + 10 > c.bottom)) return away();
+      }
       var k = btn(); k.style.left = x + 'px'; k.style.top = y + 'px'; k.classList.add('on');
     }
     function soon() { if (!raf) raf = requestAnimationFrame(place); }

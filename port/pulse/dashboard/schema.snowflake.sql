@@ -55,6 +55,7 @@ CREATE HYBRID TABLE IF NOT EXISTS cal_events (
   s           DATE, e DATE,
   st          VARCHAR(5), et VARCHAR(5),                -- 'HH:MM' or null
   divs        VARIANT,                                  -- [] = everyone, else division ids
+  ann         NUMBER,                                   -- the announcement this date came with, or null
   hides       VARCHAR(200),                             -- set: this row hides a built-in event (its key)
   created_at  TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP()
 );
