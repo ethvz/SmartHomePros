@@ -179,6 +179,7 @@ def main():
     quick = '--quick' in sys.argv
     try:
         from playwright.sync_api import sync_playwright
+        import silent   # (no sound)
     except ImportError:
         print('railcheck: needs Playwright (~/.shp-sweep/bin/python)'); return 2
     port = free_port()
