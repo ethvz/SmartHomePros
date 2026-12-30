@@ -8,16 +8,17 @@
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark only">
 <script id="frLight">/* light / dark, the Dashboard's setting (shpTheme in the root index.html): shpc_theme = 'dark' (default) | 'auto' (Match system) | 'light'.
-   Light shows only on sections in READY; set before the first paint when the address names one. page(on) is called as sections change. */
+   Every section has a light look except the ones that are one full photo (PHOTO): those keep their white words and only the menus turn white.
+   Set before the first paint when the address names a section. page(on) is called as sections change. */
 (function () {
-  var d = document.documentElement, mq = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null, READY = { 'products': 'sec-products', 'us-salaries-by-age': 'sec-us-annual-salaries' }, on = null;
+  var d = document.documentElement, mq = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null, PHOTO = { 'why': 1, 'why-vivint': 1, 'experience': 1, 'opportunity': 1, 'history': 1, 'environment': 1, 'incentive-trips': 1 }, on = null;
   function want() { var v = 'dark'; try { v = localStorage.getItem('shpc_theme') || 'dark'; } catch (e) {} return v === 'light' || (v === 'auto' && !!(mq && mq.matches)); }
   function page(lt) { lt = !!lt; if (lt === on) return; if (on === null && !lt) { on = lt; return; } on = lt;
     d.classList.toggle('lt', lt); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', lt ? '#f6f6f8' : '#000000');
     var c = document.querySelector('meta[name="color-scheme"]'); if (c) c.setAttribute('content', lt ? 'light only' : 'dark only'); }
-  var L = window.__frLt = { want: want, page: page, ready: function (id) { for (var k in READY) if (READY[k] === id) return true; return false; }, on: null };
+  var L = window.__frLt = { want: want, page: page, ready: function (id) { return /^sec-/.test(id || '') && !PHOTO[id.slice(4)]; }, on: null };
   function set() { var w = want(); d.classList.toggle('ltw', w); d.classList.toggle('shpn-day', w); if (L.on) L.on(); }
-  set(); page(want() && READY.hasOwnProperty(location.hash.slice(1)));
+  set(); (function (h) { page(want() && !!h && !PHOTO[h] && !/^(home|guide|onboard)/.test(h)); })(location.hash.slice(1));
   if (mq) { if (mq.addEventListener) mq.addEventListener('change', set); else if (mq.addListener) mq.addListener(set); }
   addEventListener('storage', function (e) { if (e.key === 'shpc_theme' || e.key === null) set(); });
 })();
@@ -2312,9 +2313,20 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
 </style>
 <style id="frLight">
   /* ================ Light look (pilot, Dec 29 2026) ================
-     Only when Settings asks for it (shpc_theme, script frLight in the head), and only on sections in its ready list: every other section,
-     Home, the guide and the pop-ups stay fully dark. html.ltw = light is wanted; .layer.lt = this page shows a ready section now (ltSet, called
-     with the background crossfade in setupPin); html.lt = the page on screen is one of those (the pieces outside the pages follow it). The side bar is black in both. */
+     Only when Settings asks for it (shpc_theme, script frLight in the head). html.ltw = light is wanted; .layer.lt = this page shows a light section
+     now (ltSet, called with the background crossfade in setupPin); html.lt = the page on screen is one of those (the pieces outside the pages follow it).
+     Full photo sections (PHOTO in frLight), Home, the guide and the pop-ups keep their look; the menus are white there too.
+     Products and US salaries have their own rules below; in every other section ltPaint (setupPin's neighbour) reads each element's dark colours once and
+     gives it light ones: .lc words, .lb fills, .lr outlines, .lk icons, used only under .layer.lt. */
+  .layer.ltm, .layer.ltm * { transition: none !important; }
+  .layer.lt .lc { color: var(--lc) !important; } .layer.lt section:not(#_):not(#_b) :is(.lc, .lsh) { text-shadow: none !important; }
+  .layer.lt .lwl { filter: brightness(0) !important; clip-path: polygon(0 0, 62% 0, 62% 44%, 100% 44%, 100% 100%, 0 100%); } .ltst { display: none; } .layer.lt .ltst { display: block; filter: none !important; clip-path: inset(0 0 56% 62%); position: absolute !important; } .layer.lt .lwb { filter: brightness(0) !important; }   /* white logos (NRG, Security.org): the white turns dark, their colours stay */
+  html.lt .shpn-rlg:not(#_) { filter: none; }
+  .layer.lt .lb { background-color: var(--lb) !important; background-image: var(--lg, none) !important; }
+  .layer.lt .lf { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .layer.lt .lr { border-color: var(--lr) !important; } .layer.lt section:not(#_):not(#_b) .ls { box-shadow: var(--ls) !important; }
+  .layer.lt #sec-faqs { background: radial-gradient(70% 45% at 80% 0%, rgba(5,229,175,.16), rgba(5,229,175,0) 100%), linear-gradient(180deg, #F7F7F9, #F0F0F4) !important; }
+  .layer.lt .lks { stroke: var(--lks) !important; } .layer.lt .lkf { fill: var(--lkf) !important; } 
   html.lt { --bg: #F1F1F4; color-scheme: light only; }
   html.ltw #viewport, html.ltw .layer .board > .fx-full, html.ltw .pinbg { transition: background-color .24s linear; }
   html.lt #loading { background: linear-gradient(180deg, #F6F6F8, #EBEBEF); } html.lt #loading img { filter: brightness(0); opacity: .85; }
@@ -2327,11 +2339,13 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   html.ltw .layer:is(.fr-prep, .rv-now) .pbsec::after, html.ltw .layer:is(.fr-prep, .rv-now) :is(.pinbg, .board > .fx-full) { transition: none !important; }
   html.ltw .pbsec[data-sid="sec-products"]::after { background: radial-gradient(46% 62% at 86% 2%, rgba(5,229,175,.27), rgba(5,229,175,.1) 48%, rgba(5,229,175,0) 100%), radial-gradient(60% 60% at 6% 104%, rgba(5,229,175,.1), rgba(5,229,175,0) 100%), linear-gradient(165deg, #FBFCFC 0%, #EEF2F2 52%, #DFE6E6 100%); }   /* (Ethan 2026-12-29: the dark look's gradient and green light, here too) */
   html.ltw .pbsec[data-sid="sec-us-annual-salaries"]::after { background: linear-gradient(180deg, rgba(247,247,249,.965), rgba(240,240,244,.95)); }
-  .layer.lt .pbsec:is([data-sid="sec-products"], [data-sid="sec-us-annual-salaries"])::after { opacity: 1; }
-  .layer.lt section:is(#sec-products, #sec-us-annual-salaries) > [data-name^="Background"] { opacity: 0 !important; }
-  /* a section that has no light look yet never shows its white words on the light page: they come in with their own dark background */
+  html.ltw .pbsec::after { background: linear-gradient(180deg, rgba(247,247,249,.965), rgba(240,240,244,.95)); }
+  html.ltw .pbsec:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])::after { display: none; }
+  .layer.lt .pbsec::after { opacity: 1; }
+  .layer.lt section[id^="sec-"]:not(#sec-why, #sec-experience, #sec-opportunity, #sec-history, #sec-environment, #sec-incentive-trips) > [data-name^="Background"] { opacity: 0 !important; }
+  /* a photo section never shows its white words on the light page: they come in with their own photo */
   html.ltw .layer.pinon section[id^="sec-"] > :is(.pcont, .favpin) { transition: opacity .3s ease; }
-  .layer.lt section[id^="sec-"]:not(#sec-products):not(#sec-us-annual-salaries) > :not([data-name^="Background"]) { opacity: 0 !important; transition-duration: .12s !important; }
+  .layer.lt section:is(#sec-why, #sec-experience, #sec-opportunity, #sec-history, #sec-environment, #sec-incentive-trips) > :not([data-name^="Background"]) { opacity: 0 !important; transition-duration: .12s !important; }
 
   /* words and icons of the frame */
   /* (the background takes .24s; the words flip in its middle, so none stands on its own colour for more than a moment) */
@@ -2370,8 +2384,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   html.lt #phdr .ph-fav button.on { background: #C6EFE3; } html.lt #phdr .ph-fav button.on svg path { fill: #00704F; stroke: #00704F; }
   html.lt.pph :is(#phdr.on, #pfoot)::before { background: none !important; }
   html.ltw #pfoot { transition: background-color .16s linear .04s, box-shadow .16s linear .04s, transform .3s ease, opacity .3s ease; }
-  html.lt:is(.pph, .shp-duo-in) #pfoot { background: rgba(255,255,255,.94) !important; box-shadow: 0 8px 26px rgba(16,24,32,.18), 0 1px 3px rgba(16,24,32,.08) !important; }   /* (white in Light, dark in Dark: Ethan 2026-12-29) */
-  html.lt:is(.pph, .shp-duo-in) #pfoot button { color: #5B5B63; } html.lt:is(.pph, .shp-duo-in) #pfoot button.cur { background: rgba(0,150,108,.13); color: #00704F; }
+  html:is(.lt, .ltw):is(.pph, .shp-duo-in) #pfoot { background: rgba(255,255,255,.94) !important; box-shadow: 0 8px 26px rgba(16,24,32,.18), 0 1px 3px rgba(16,24,32,.08) !important; }   /* (white in Light, dark in Dark: Ethan 2026-12-29) */
+  html.ltw:is(.pph, .shp-duo-in) #pfoot button { color: #5B5B63; } html.ltw:is(.pph, .shp-duo-in) #pfoot button.cur { background: rgba(0,150,108,.13); color: #00704F; }
 
   /* section titles */
   .layer.lt section:is(#sec-products, #sec-us-annual-salaries) .pcont * { text-shadow: none !important; }
@@ -6338,13 +6352,59 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   }
   // Light look (frLight in the head): a page turns light while the section on screen is on the ready list, together with its background's
   // crossfade; the menu, wordmark and iPhone header follow the page that is on screen
-  function ltSet(layer, sec) { const T = window.__frLt; if (!T) return; layer.__ltSec = sec; const on = !!(sec && T.want() && T.ready(sec.id)); if (layer.classList.contains('lt') !== on) layer.classList.toggle('lt', on); if (on && sec.id === 'sec-products' && window.SHPFloor) requestAnimationFrame(() => SHPFloor(layer.querySelectorAll('#sec-products .frpt'))); ltPage(); }
+  function ltSet(layer, sec) { const T = window.__frLt; if (!T) return; layer.__ltSec = sec; const on = !!(sec && T.want() && T.ready(sec.id)); if (on) ltPaint(sec); if (layer.classList.contains('lt') !== on) layer.classList.toggle('lt', on); if (on && sec.id === 'sec-products' && window.SHPFloor) requestAnimationFrame(() => SHPFloor(layer.querySelectorAll('#sec-products .frpt'))); ltPage(); }
+  // Light colours for one section, worked out from its dark ones: white words turn ink or grey, green words dark green, dark and see-through tiles white,
+  // thin light fills light grey, light outlines grey. Solid green and lime fills, photos and anything on them stay. Runs once per section, again for
+  // whatever a tap or a slider restyles.
+  const LTC = /rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)/;
+  // (what an element's own colours hang on: movement, sizes and our own classes don't count, or a carousel would be read again on every frame)
+  function ltKey(e) { const t = e.style || {}; return [t.color, t.backgroundColor, t.backgroundImage, t.borderColor, t.boxShadow, t.fill, t.stroke, [...e.classList].filter(c => !/^l[cbfrs]$|^lsh$|^lk[sf]$|^lw[lb]$/.test(c)).join(' '), e.getAttribute('fill'), e.getAttribute('stroke')].join('|'); }
+  function ltEl(e, sec) { e.__ltK = ltKey(e);
+    if (e.__lt) { e.classList.remove(...e.__lt); e.__lt = null; }
+    const c = getComputedStyle(e), svg = e instanceof SVGElement && e.tagName !== 'svg', k = [], set = (cl, v, x) => { k.push(cl); if (v) e.style.setProperty(v, x); };
+    const rgb = t => { const m = LTC.exec(t || ''); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null; };
+    const grn = q => q[1] > 150 && q[1] - q[0] > 60, lime = q => q[0] > 180 && q[1] > 200 && q[2] < 120, pale = q => Math.min(q[0], q[1], q[2]) > 140 && !lime(q), dark = q => Math.max(q[0], q[1], q[2]) < 62;
+    const word = q => q[3] < .16 && pale(q) ? 'rgba(18,18,20,' + (q[3] * .9).toFixed(3) + ')' : lime(q) ? '#5F6E00' : grn(q) ? '#00704F' : pale(q) ? (q[3] < .3 ? '#85888F' : q[3] < .9 || q[0] < 215 ? '#55555D' : '#121214') : null;
+    if (!svg) {
+      const t = word(rgb(c.color) || [0, 0, 0, 1]); if (t && !e.__ltKeep) set('lc', '--lc', t);
+      const b = rgb(c.backgroundColor), g = c.backgroundImage;
+      if (b && b[3] > 0) { const t = dark(b) ? (b[3] < .12 ? null : 'rgba(255,255,255,.86)') : (pale(b) && b[3] < .6) ? 'rgba(18,18,20,.08)' : (grn(b) && b[3] < .6) ? 'rgba(0,150,108,.14)' : null; if (t) set('lb', '--lb', t); }
+      if (g !== 'none' && !/url\(/.test(g)) { const q = [...g.matchAll(new RegExp(LTC, 'g'))].map(m => [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]]), m = Math.max(...q.map(x => x[3]));
+        const grey = x => Math.max(x[0], x[1], x[2]) - Math.min(x[0], x[1], x[2]) < 14;
+        if (q.length && q.every(x => grey(x) && x[3] > .7) && !q.every(dark) && !q.every(pale)) set('lb', '--lb', '#D3D4DA');
+        else if (q.length && q.every(x => pale(x) || dark(x) || x[3] < .05)) { if (!k.includes('lb')) set('lb', '--lb', m < .06 ? 'transparent' : 'rgba(255,255,255,.86)'); }
+        else if (q.length && q.some(grn) && m < .6) { if (!k.includes('lb')) set('lb', '--lb', 'rgba(255,255,255,.86)'); e.style.setProperty('--lg', 'linear-gradient(160deg, rgba(5,229,175,.24), rgba(5,229,175,.08))'); } }
+      if ((c.backdropFilter || c.webkitBackdropFilter || 'none') !== 'none') k.push('lf');
+      if (c.borderTopWidth !== '0px' || c.borderBottomWidth !== '0px' || c.borderLeftWidth !== '0px') { const r = rgb(c.borderTopWidth !== '0px' ? c.borderTopColor : c.borderBottomWidth !== '0px' ? c.borderBottomColor : c.borderLeftColor); if (r && r[3] > 0) { const t = grn(r) ? 'rgba(0,112,79,' + Math.min(1, r[3] + .2) + ')' : pale(r) ? 'rgba(18,18,20,' + Math.min(.8, r[3] < .5 ? .12 : .6) + ')' : null; if (t) set('lr', '--lr', t); } }
+      if (c.boxShadow !== 'none') { const wide = e.offsetWidth > 150 && e.offsetHeight > 70; set('ls', '--ls', wide ? '0 10px 34px rgba(18,20,28,.09)' : 'none'); }
+      if (c.textShadow !== 'none' && !k.includes('lc')) k.push('lsh');
+    } else { const a = rgb(c.stroke), b = rgb(c.fill), t = a && c.stroke !== 'none' && word(a), f = b && c.fill !== 'none' && word(b); if (t) set('lks', '--lks', t); if (f) set('lkf', '--lkf', f); }
+    if (k.length) { e.classList.add(...k); e.__lt = k; }
+  }
+  const LTSKIP = 'img, video, canvas, iframe, [data-name^="Background"], script, style';
+  function ltOver(sec) {   // photos with words on them: a picture that fills its tile keeps the tile as it is
+    const out = []; sec.querySelectorAll('img, video').forEach(im => { if (im.closest('[data-name^="Background"]')) return; const r = im.getBoundingClientRect(); if (r.width < 90 || r.height < 90 || im.closest('[data-name$="logo"]')) return; let t = im.parentElement;
+      for (let i = 0; i < 4 && t && t !== sec && !t.classList.contains('pcont'); i++, t = t.parentElement) { const q = t.getBoundingClientRect(); if (q.width * q.height > r.width * r.height * 2.4 || !q.width) break; out.push(t); } });
+    sec.querySelectorAll('div, a').forEach(e => { const m = LTC.exec(getComputedStyle(e).backgroundColor); if (m && m[4] === undefined && +m[1] > 215 && +m[2] > 215 && +m[3] > 190 && e.offsetWidth > 150 && e.offsetHeight > 60) out.push(e); });   // (light in both looks: the boarding pass)
+    return out; }
+  // read the dark colours: light off and no transitions while reading (a colour still sliding reads wrong), then back without a flicker
+  function ltRead(lay, fn) { if (!lay) return; const on = lay.classList.contains('lt'); lay.classList.add('ltm'); if (on) lay.classList.remove('lt'); try { fn(); } finally { if (on) lay.classList.add('lt'); void lay.offsetWidth; getComputedStyle(lay.querySelector('.lc') || lay).color; lay.classList.remove('ltm'); } }
+  function ltPaint(sec) {
+    if (!sec || sec.id === 'sec-products' || sec.id === 'sec-us-annual-salaries') return;
+    sec.querySelectorAll('[data-name="NRG logo"] img').forEach(e => { if (e.classList.contains('lwl') || e.classList.contains('ltst')) return; e.classList.add('lwl'); const k = e.cloneNode(); k.classList.replace('lwl', 'ltst'); k.setAttribute('aria-hidden', 'true'); k.style.left = e.offsetLeft + 'px'; k.style.top = e.offsetTop + 'px'; e.after(k); }); sec.querySelectorAll('img[style*="invert(1)"], svg[style*="invert(1)"]').forEach(e => e.classList.add('lwb'));
+    const all = () => { const keep = new Set(ltOver(sec));
+      sec.querySelectorAll('*').forEach(e => { if (e.matches(LTSKIP) || e.closest(LTSKIP)) return; for (let p = e; p && p !== sec; p = p.parentElement) if (keep.has(p)) { e.__ltKeep = 1; return; } ltEl(e, sec); }); };
+    if (sec.__ltDone) return; sec.__ltDone = true; ltRead(sec.closest('.layer'), all);
+    let q = new Set(), raf = 0; const run = () => { raf = 0; const L = q; q = new Set(); ltRead(sec.closest('.layer'), () => L.forEach(e => { if (e.isConnected && !e.__ltKeep && !e.matches(LTSKIP) && !e.closest(LTSKIP)) ltEl(e, sec); })); ob.takeRecords(); };
+    const ob = new MutationObserver(M => { M.forEach(m => { if (m.type === 'childList') m.addedNodes.forEach(n => { if (n.nodeType === 1) { q.add(n); n.querySelectorAll('*').forEach(x => q.add(x)); } }); else if (ltKey(m.target) !== m.target.__ltK) q.add(m.target); }); if (q.size && !raf) raf = requestAnimationFrame(run); });
+    ob.observe(sec, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class', 'fill', 'stroke'] });
+  }
   function ltPage() { if (current && current.layer && window.__frLt) window.__frLt.page(current.layer.classList.contains('lt')); }
   if (window.__frLt) window.__frLt.on = () => { document.querySelectorAll('.layer').forEach(l => { if (l.__ltSec) ltSet(l, l.__ltSec); }); ltPage(); };
   function setupPin(layer) {
     if (layer.__pin || SAFE) return; const sc = scrollerOf(layer); if (!sc || !sc.parentElement) return;
     const secs = () => [...sc.querySelectorAll('section[id^="sec-"]')].filter(x => x.parentElement === (sc.__in || sc) && x.offsetHeight > 0);
-    if (secs().length < 2) return;
+    if (secs().length < 2) { ltSet(layer, secs()[0]); return; }
     pinCss();
     const root = sc.parentElement, box = document.createElement('div'); box.className = 'pinbg'; box.setAttribute('aria-hidden', 'true'); root.insertBefore(box, root.firstChild);
     // content scrolling under the header or the bottom row fades into a dark band instead of running into the buttons
