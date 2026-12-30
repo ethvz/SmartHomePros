@@ -30,7 +30,6 @@ nav/                    Shared by all three apps
 connect/                Dashboard assets and features
   poc/                  Accounts, roles, admin, widgets: shp-data.js (SHPData, the only door to the backend),
                         shp-poc.js / .css (the screens), supabase.sql (database), README.md (feature notes)
-  forum.js / .css       Forum (Reddit-style)
   contacts.*            Contacts Tool (the corporate teams come from the account, never from a file)
   whatsnew.js           What's New entries (newest first)
   cal-base.json, shp.ics  Built-in calendar dates (built by tools/ics.py)
