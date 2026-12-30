@@ -40,7 +40,7 @@ OWNER = WORK / 'owner'   # plans, decisions and their news: never a file of the 
 OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
 BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'), ('claude/home-sunset', 'New 3D Home'), ('claude/project-thread-hmed8m', 'Wider product tiles'), ('claude/specs-3d-view', 'Specs in 3D'))   # shown in the demo before they are live
-SAY = {'139faf77': 'A trial. New layouts for iPhone, the upright iPad, the Duo and computers, and a light look for Fast Pitch and Fast Recruit.', 'claude/project-thread-jqh2lv': 'In Fast Pitch, the Overview button in each product\u2019s section menu shows that product instead of one shared icon. Approved, and waiting for its turn to go live.', '43b1d87e': 'Waiting for Ethan\u2019s look. Stone and vertical walnut on the outside, a day and night switch at the bottom right with menus that read clearly by day, closer Smart Hub screens, and a loading fix. The sunset and sunrise are not in it yet.', 'a302afa5': 'Waiting for Ethan\u2019s look. The Motion Sensor, Firefighter, myQ, Indoor Camera, Key Fob and Panic Pendant, corrected from the real pictures. The new shapes are in Specs too, except myQ, which has no 3D there.', 'claude/specs-3d-view': 'Every product turns as you go between Hardware and Specs, like the Smart Hub. On iPads and computers it is live 3D and you can drag it; iPhones and the Duo play a short ready-made turn to save memory. See inside is out for now.', 'claude/project-thread-42zz2x': 'Ready to look at: the Indoor, Outdoor and Doorbell cameras, Spotlight Pro, the Smart Lock, and every room of the house.'}   # what to say about a branch, in place of its own notes
+SAY = {'5bb54f7c': 'A trial. Fast Pitch, Fast Recruit, Pulse and Conveyour can be moved, resized and taken off the Dashboard like the other widgets.', '139faf77': 'A trial. New layouts for iPhone, the upright iPad, the Duo and computers, and a light look for Fast Pitch and Fast Recruit.', 'claude/project-thread-jqh2lv': 'In Fast Pitch, the Overview button in each product\u2019s section menu shows that product instead of one shared icon. Approved, and waiting for its turn to go live.', '43b1d87e': 'Waiting for Ethan\u2019s look. Stone and vertical walnut on the outside, a day and night switch at the bottom right with menus that read clearly by day, closer Smart Hub screens, and a loading fix. The sunset and sunrise are not in it yet.', 'a302afa5': 'Waiting for Ethan\u2019s look. The Motion Sensor, Firefighter, myQ, Indoor Camera, Key Fob and Panic Pendant, corrected from the real pictures. The new shapes are in Specs too, except myQ, which has no 3D there.', 'claude/specs-3d-view': 'Every product turns as you go between Hardware and Specs, like the Smart Hub. On iPads and computers it is live 3D and you can drag it; iPhones and the Duo play a short ready-made turn to save memory. See inside is out for now.', 'claude/project-thread-42zz2x': 'Ready to look at: the Indoor, Outdoor and Doorbell cameras, Spotlight Pro, the Smart Lock, and every room of the house.'}   # what to say about a branch, in place of its own notes
 PIN = {'claude/home-sunset': '3cfd2995', 'claude/project-thread-42zz2x': 'f08b4549', 'claude/project-thread-hmed8m': '35639dcc', 'claude/specs-3d-view': '46264336'}   # a branch shown only up to this commit: what came after is not ready to look at
 # a branch that is only on this Mac so far, and the commit of another shown branch it stands on (its own work is what comes after that)
 LOCAL = {'claude/home-sunset': 'f08b4549', 'claude/project-thread-42zz2x': 'origin/main'}
@@ -52,11 +52,11 @@ BOTH = {'claude/specs-3d-view': ('pitch/index.html', "accelerometer'); tourRdy=f
 # a branch whose own copy of a folder goes in whole when it clashes. The sunset holds the rebuilt 3D Home, the corrected shapes and the loading fix of v12.29.6 (checked line by line 2026-12-29: a full merge
 # differs only in TOURV and the light cone line it replaces). Take this out once the 3D Home thread's own merge is in
 WHOLE = {'claude/home-sunset': 'pitch/assets/tour'}
-PICK = {'claude/specs-3d-view': ['61276a79', '90290ac9', '66ee3bfa', '317a2c0e']}
-# work that was merged with an earlier copy of the Dev Branch: only what it adds to that copy goes on top of everything else, last. branch: (its commit, the dev commit it was merged with)
-ONTOP = {'claude/project-thread-hmed8m': ('139faf77', '3a57cfd2')}
+PICK = {'claude/specs-3d-view': ['61276a79', '90290ac9', '66ee3bfa', '317a2c0e', 'fa18ef40']}
+# work that stands on an earlier copy of the Dev Branch or on other work shown here: only what it adds to that goes on top of everything else, last and in this order. (branch, its commit, the commit it stands on, name)
+ONTOP = [('claude/project-thread-hmed8m', '139faf77', '3a57cfd2', 'Screen sizes'), ('app-widgets-trial', '5bb54f7c', '67ad81e5', 'App widgets')]   # (app-widgets-trial is only on this Mac)
 # clearer words for a change whose own title is out of date ('' = not listed: another entry says it)
-TITLE = {'139faf77': 'New layouts for every screen size, and a light look', '4f2596b6': '3D Home: sunset and sunrise with a moving sun', 'cb8a4a86': '', 'd2a41e97': '', '3cfd2995': '3D Home: menus and buttons are readable by day', 'e3127791': '3D Home: the Outdoor Camera\u2019s light ring matches its frame', '5fe6d243': '3D Home: the phone and the Door Sensor corrected', 'e8f8161f': '3D Home: the light bars glow like the real ones', '43b1d87e': '3D Home: day and night, and a new outside', 'a302afa5': '3D Home: six products shaped like the real ones', '4f21e822': '3D Home: the cameras always keep their new look', '206bef60': 'Overview icon is the product itself', 'e55bafae': '', '1a9eb66b': '', '5598f063': '', '62f36b2c': '', '1381b5f7': 'Works With: the tiles stay still when you pick another product', '7f43adbd': '', 'd71d36e0': '',
+TITLE = {'5bb54f7c': 'The four Dashboard apps are widgets', '139faf77': 'New layouts for every screen size, and a light look', '4f2596b6': '3D Home: sunset and sunrise with a moving sun', 'cb8a4a86': '', 'd2a41e97': '', '3cfd2995': '3D Home: menus and buttons are readable by day', 'e3127791': '3D Home: the Outdoor Camera\u2019s light ring matches its frame', '5fe6d243': '3D Home: the phone and the Door Sensor corrected', 'e8f8161f': '3D Home: the light bars glow like the real ones', '43b1d87e': '3D Home: day and night, and a new outside', 'a302afa5': '3D Home: six products shaped like the real ones', '4f21e822': '3D Home: the cameras always keep their new look', '206bef60': 'Overview icon is the product itself', 'e55bafae': '', '1a9eb66b': '', '5598f063': '', '62f36b2c': '', '1381b5f7': 'Works With: the tiles stay still when you pick another product', '7f43adbd': '', 'd71d36e0': '',
          'd44b8b98': '', '6c734f91': 'Works With: Smart Actions on every product, behind its own green button', '46264336': 'Hardware and Specs: each product turns in 3D', 'f4511fab': 'Fast Pitch: a link to a section lands on it even when the page above is still loading'}
 GOES = {'206bef60': 'pitch:lock', '1381b5f7': 'pitch:ocp/with', '43b1d87e': 'pitch:3d', 'a302afa5': 'pitch:3d', '6c734f91': 'pitch:ocp/act', '46264336': 'pitch:ocp/specs'}   # where a tap on one of them goes, when the words point elsewhere
 # open pull requests the demo leaves out, and why
@@ -273,7 +273,7 @@ def build_next(live, warn):
             git('update-ref', '-d', 'refs/remotes/' + ref, check=False); continue   # (not started yet, or gone after it went live)
         if b in PIN:
             if git('merge-base', '--is-ancestor', PIN[b], ref, check=False).returncode: raise SystemExit('hub: %s no longer holds %s (PIN)' % (b, PIN[b]))
-            if git('rev-parse', PIN[b]) != git('rev-parse', ref) and b not in ONTOP: warn.append('%s has newer work that is not shown (PIN %s)' % (b, PIN[b]))
+            if git('rev-parse', PIN[b]) != git('rev-parse', ref) and b not in [x[0] for x in ONTOP]: warn.append('%s has newer work that is not shown (PIN %s)' % (b, PIN[b]))
             ref = git('rev-parse', PIN[b])
         refs.append(ref); f, rx = STAMP.get(b, ('', '')); mine = re.search(rx, (d / f).read_text(encoding='utf-8')) if f else None
         def num(n):
@@ -331,13 +331,14 @@ def build_next(live, warn):
         item['shown'] = True
         if n not in byone: refs.append(ref)
         for x in ALSO.get(n, []): out.append({'d': item['d'], 'shown': True, **x})
-    for b, (c, on) in ONTOP.items():
-        if git('merge-base', '--is-ancestor', c, 'origin/' + b, check=False).returncode: raise SystemExit('hub: %s no longer holds %s (ONTOP)' % (b, c))
-        if git('rev-parse', c) != git('rev-parse', 'origin/' + b): warn.append('%s has newer work that is not shown (ONTOP %s)' % (b, c))
-        up = git('show', '-s', '--format=%P', c).split(); n = 1 + [git('rev-parse', x) for x in up].index(git('rev-parse', on))
-        why = settle(d, 'cherry-pick', git('cherry-pick', '-m', str(n), c, cwd=d, check=False)); refs.append(git('rev-parse', c))
+    for b, c, on, name in ONTOP:
+        ref = 'refs/heads/' + b if git('ls-remote', '--heads', 'origin', b) == '' else 'origin/' + b
+        if git('merge-base', '--is-ancestor', c, ref, check=False).returncode: raise SystemExit('hub: %s no longer holds %s (ONTOP)' % (b, c))
+        if git('rev-parse', c) != git('rev-parse', ref): warn.append('%s has newer work that is not shown (ONTOP %s)' % (b, c))
+        one = git('commit-tree', c + '^{tree}', '-p', on, '-m', TITLE[c])
+        why = settle(d, 'cherry-pick', git('cherry-pick', one, cwd=d, check=False)); refs.append(git('rev-parse', c))
         if why: raise SystemExit('hub: %s does not fit on top any more: %s' % (c, why))
-        out.append({'c': c, 'b': 'Screen sizes', 't': TITLE[c], 's': SAY[c], 'd': git('show', '-s', '--format=%cs', c), 'a': areas(real_files(on, c)), 'go': 'shp:', 'shown': True})
+        out.append({'c': c, 'b': name, 't': TITLE[c], 's': SAY[c], 'd': git('show', '-s', '--format=%cs', c), 'a': areas(real_files(on, c)), 'go': 'shp:', 'shown': True})
     if any(i['shown'] for i in kept + out):
         sh(sys.executable, 'tools/build.py', cwd=d); sh(sys.executable, 'tools/navstamp.py', cwd=d)
         f = d / 'nav/ver.js'; s = re.sub(r"(SHP_VER = ')[^']+", lambda m: m[1] + ver(live) + ' preview', f.read_text())   # never a number a launch has used or will use
@@ -396,7 +397,7 @@ def pictures(pts, live, warn, since):
             pair = []
             for v, c in ((('was', git('rev-parse', was + '^1')), ('live', was)) if was else (('live', live[:8]), ('next', p['c']))):
                 if q.get('new') and not pair: pair.append(None); continue
-                j = {'v': 'live' if v == 'was' else v, 'go': q['go'], 'on': q.get('on', 'pro side'), 'do': q.get('do', '') if v == 'next' or not q.get('doafter') else '', 'wait': q.get('wait', 0), **({'box': q['box']} if q.get('box') else {}), **({'lt': 1} if q.get('lt') else {})}
+                j = {'v': 'live' if v == 'was' else v, 'go': q['go'], 'on': q.get('on', 'pro side'), 'do': q.get('do', '') if v == 'next' or not q.get('doafter') else '', 'wait': q.get('wait', 0) if v == 'next' or not q.get('doafter') else 0, **({'box': q['box']} if q.get('box') else {}), **({'lt': 1} if q.get('lt') else {})}
                 f = keep / (hashlib.sha1(json.dumps([c, '' if was else how, j], sort_keys=True).encode()).hexdigest()[:16] + '.png'); pair.append(f); l = jobs.setdefault(c if v == 'was' else '', [])
                 if not f.exists() and not any(x['out'] == str(f) for x in l): l.append({**j, 'out': str(f)})
             rows.append((p, q, pair))
@@ -409,7 +410,7 @@ def pictures(pts, live, warn, since):
     for name, mine in (('', [r for r in rows if r[0]['st'] == 'ask']), ('2', [r for r in rows if r[0]['st'] != 'ask'])):
         ims = {f: Image.open(f) for _, _, pair in mine for f in pair if f}
         if not ims: continue
-        W = 960; at = {}; x = y = tall = 0   # side by side while they fit, then a new row
+        W = 1080; at = {}; x = y = tall = 0   # side by side while they fit, then a new row
         for f, i in ims.items():
             if x + i.width > W: x = 0; y += tall; tall = 0
             at[f] = [x, y, i.width, i.height, name]; x += i.width; tall = max(tall, i.height)

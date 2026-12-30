@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "0d312c798cd1",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "1 change done, not on the Main Branch yet",
+   "s": "The four Dashboard apps are widgets."
+  },
+  {
+   "k": "21abbe1b0927",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "1 change added to the Dev Branch",
+   "s": "The four Dashboard apps are widgets."
+  },
+  {
    "k": "a5964e744da6",
    "d": "2026-12-29",
    "p": "changes",
@@ -417,13 +431,6 @@
    "s": "Fast Recruit Products on iPhone: no more skinny tiles, the Smart Hub has its name."
   },
   {
-   "k": "c3de1a94c170",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "1 change added to Not published",
-   "s": "Fast Recruit Products on iPhone: no more skinny tiles, the Smart Hub has its name."
-  },
-  {
    "k": "04f6e47e1e1e",
    "d": "2026-12-29",
    "p": "package",
@@ -498,13 +505,6 @@
    "d": "2026-12-28",
    "p": "package",
    "t": "1 more change to send",
-   "s": "App-wide fixes: about 75 small ones, and menus that never shift."
-  },
-  {
-   "k": "d3af0af37977",
-   "d": "2026-12-28",
-   "p": "changes",
-   "t": "1 change published, now v12.28.7",
    "s": "App-wide fixes: about 75 small ones, and menus that never shift."
   },
   {
@@ -768,7 +768,8 @@
    "001e4197": "Fast Pitch home on iPhone: no more skinny tiles",
    "35639dcc": "Fast Recruit Products on iPhone: no more skinny tiles, the Smart Hub has its name",
    "46264336": "Hardware and Specs: each product turns in 3D",
-   "139faf77": "New layouts for every screen size, and a light look"
+   "139faf77": "New layouts for every screen size, and a light look",
+   "5bb54f7c": "The four Dashboard apps are widgets"
   },
   "waiting": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -805,7 +806,8 @@
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
    "480": "SHP Design Hub: build tools and artifact sync",
    "504": "Forum off the live app + customer videos in Shareable content",
-   "139faf77": "New layouts for every screen size, and a light look"
+   "139faf77": "New layouts for every screen size, and a light look",
+   "5bb54f7c": "The four Dashboard apps are widgets"
   },
   "since": [
    "deba84dd",
