@@ -4,6 +4,13 @@
   {
    "p": "demo",
    "d": "2026-12-29",
+   "t": "Lists can open a change on the iPhone Duo",
+   "s": "The button in What’s new opens the demo on the Duo, closed or open, when that is where the change is.",
+   "at": "el=#sl"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-29",
    "t": "The Light switch works in more of the app",
    "s": "On the Dev Branch, some pages of Fast Pitch and Fast Recruit have a light look too. The switch says which.",
    "at": "el=#lt"

@@ -362,7 +362,7 @@ const vname = k => VERS().find(v => v[0] === k), cmp = () => narrow() || FS ? ''
 const ONE = () => narrow() || FS ? fresh1('fill') : S.cmp === 'v' && S.e.k === 'fill' ? fresh1('pro') : S.e;
 /* the two lists beside the demo: what the Main Branch does not have yet, and what the last package does not have. The build works out both and which page shows each change */
 let sideOn = false, /* the lists start hidden each time (Ethan 2026-12-28); the Lists button shows them */ shutL = ['new', 'hub', 'pack'], pickd = '';
-const ONN = { 'ip up': 'iPhone', 'ip side': 'iPhone, sideways', 'pro up': 'iPad, upright', 'pro side': 'iPad, sideways', mac: 'a computer' };
+const ONN = { 'ip up': 'iPhone', 'ip side': 'iPhone, sideways', 'pro up': 'iPad, upright', 'pro side': 'iPad, sideways', mac: 'a computer', 'duo up': 'the closed iPhone Duo', 'duo side open': 'the open iPhone Duo, sideways', 'duo up open': 'the open iPhone Duo, upright' };
 function lists() {
   $('#demo').classList.toggle('lists', sideOn); $('#sl').setAttribute('aria-pressed', String(sideOn)); if (!sideOn) return;
   const who = P.person || 'the company app', G = ['Fast Pitch', 'Fast Recruit', 'Dashboard', 'Side bar and menus'], box = $('#lists'), y = $$('.in', box).map(e => e.scrollTop), L = [];
@@ -388,7 +388,7 @@ function visit(x, nw, old) {
   const m = /^(pitch|recruit|shp):(.*)$/.exec(x.go); if (!m) return; const app = m[1] === 'shp' ? 'home' : m[1];
   at = { app, go: app === 'home' ? '' : app === 'recruit' ? '#' + m[2] : m[2] }; tool = app === 'home' ? m[2] : ''; held = []; cam.auto = true;
   if (old) { S.cmp = 'v'; S.vs = VK.filter(v => v === old || v === nw); } else if (S.cmp === 'v') { if (!S.vs.includes(nw)) S.vs = VK.filter(v => v === nw || S.vs.includes(v)); } S.v = nw;
-  if (x.on && !lent) lent = S.e; if (!x.on && lent) { S.e = lent; lent = null; } if (x.on && S.cmp !== 's') { const [k, o] = x.on.split(' '); if (S.e.k !== k || S.e.o !== (o || '')) toast('Shown on ' + ONN[x.on] + ', where this changed'); S.e = fine({ k, o }); }
+  if (x.on && !lent) lent = S.e; if (!x.on && lent) { S.e = lent; lent = null; } if (x.on && S.cmp !== 's') { const [k, o, wide] = x.on.split(' '); if (S.e.k !== k || S.e.o !== (o || '') || !!S.e.open !== !!wide) toast('Shown on ' + ONN[x.on] + ', where this changed'); S.e = fine({ k, o, open: !!wide }); }
   ls.s('ver', S.v); ses.s('cmp', S.cmp); ses.s('cmpv', S.vs); if (innerWidth < 1024) sideOn = false; lists(); bar(); build();
 }
 /* a panel of the Dashboard (Calendar, Settings...) opens once the page is ready, in every copy */

@@ -3,7 +3,7 @@
 An artifact version holds at most 512 files, so both apps' images ship as bundles (tools/pack.py).
   python3 tools/art.py
 """
-import hashlib, json, os, re, shutil, sys
+import base64, hashlib, json, os, re, shutil, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from pack import transform, write_packs, IMG
 
@@ -49,6 +49,8 @@ def copy(rel):
     os.makedirs(os.path.dirname(t), exist_ok=True)
     if r == 'recruit/social.html':
         h = open(s, encoding='utf-8').read(); assert "DIR = 'social_'" in h
+        for f in set(re.findall(r'src="(a_[0-9a-f]+\.png)"', h)):   # (its wordmark travels in Fast Recruit's pack, which this small page does not open)
+            h = h.replace('"%s"' % f, '"data:image/png;base64,%s"' % base64.b64encode(open(os.path.join(os.path.dirname(s), f), 'rb').read()).decode())
         open(t, 'w', encoding='utf-8').write(h.replace("DIR = 'social_'", "DIR = '../connect/social/fr_'")); return
     shutil.copy2(s, t)
 

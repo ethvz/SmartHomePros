@@ -40,8 +40,8 @@ OWNER = WORK / 'owner'   # plans, decisions and their news: never a file of the 
 OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
 BRANCHES = (('claude/artifact-next', 'Refinements'), ('claude/project-thread-42zz2x', 'New 3D Home'), ('claude/home-sunset', 'New 3D Home'), ('claude/project-thread-hmed8m', 'Wider product tiles'), ('claude/specs-3d-view', 'Specs in 3D'))   # shown in the demo before they are live
-SAY = {'5bb54f7c': 'A trial. Fast Pitch, Fast Recruit, Pulse and Conveyour can be moved, resized and taken off the Dashboard like the other widgets.', '139faf77': 'A trial. New layouts for iPhone, the upright iPad, the Duo and computers, and a light look for Fast Pitch and Fast Recruit.', 'claude/project-thread-jqh2lv': 'In Fast Pitch, the Overview button in each product\u2019s section menu shows that product instead of one shared icon. Approved, and waiting for its turn to go live.', '43b1d87e': 'Waiting for Ethan\u2019s look. Stone and vertical walnut on the outside, a day and night switch at the bottom right with menus that read clearly by day, closer Smart Hub screens, and a loading fix. The sunset and sunrise are not in it yet.', 'a302afa5': 'Waiting for Ethan\u2019s look. The Motion Sensor, Firefighter, myQ, Indoor Camera, Key Fob and Panic Pendant, corrected from the real pictures. The new shapes are in Specs too, except myQ, which has no 3D there.', 'claude/specs-3d-view': 'Every product turns as you go between Hardware and Specs, like the Smart Hub. On iPads and computers it is live 3D and you can drag it; iPhones and the Duo play a short ready-made turn to save memory. See inside is out for now.', 'claude/project-thread-42zz2x': 'Ready to look at: the Indoor, Outdoor and Doorbell cameras, Spotlight Pro, the Smart Lock, and every room of the house.'}   # what to say about a branch, in place of its own notes
-PIN = {'claude/home-sunset': '3cfd2995', 'claude/project-thread-42zz2x': 'f08b4549', 'claude/project-thread-hmed8m': '35639dcc', 'claude/specs-3d-view': '46264336'}   # a branch shown only up to this commit: what came after is not ready to look at
+SAY = {'8fb8c48e': 'A trial. Closed, or open and sideways, every menu pill stands under the clock on the right. Open and upright, it runs along the bottom.', '5bb54f7c': 'A trial. Fast Pitch, Fast Recruit, Pulse and Conveyour can be moved, resized and taken off the Dashboard like the other widgets.', '139faf77': 'A trial. New layouts for iPhone, the upright iPad, the Duo and computers, and a light look for Fast Pitch and Fast Recruit.', 'claude/project-thread-jqh2lv': 'In Fast Pitch, the Overview button in each product\u2019s section menu shows that product instead of one shared icon. Approved, and waiting for its turn to go live.', '43b1d87e': 'Waiting for Ethan\u2019s look. Stone and vertical walnut on the outside, a day and night switch at the bottom right with menus that read clearly by day, closer Smart Hub screens, and a loading fix. The sunset and sunrise are not in it yet.', 'a302afa5': 'Waiting for Ethan\u2019s look. The Motion Sensor, Firefighter, myQ, Indoor Camera, Key Fob and Panic Pendant, corrected from the real pictures. The new shapes are in Specs too, except myQ, which has no 3D there.', 'claude/specs-3d-view': 'Every product turns as you go between Hardware and Specs, like the Smart Hub. On iPads and computers it is live 3D and you can drag it; iPhones and the Duo play a short ready-made turn to save memory. See inside is out for now.', 'claude/project-thread-42zz2x': 'Ready to look at: the Indoor, Outdoor and Doorbell cameras, Spotlight Pro, the Smart Lock, and every room of the house.'}   # what to say about a branch, in place of its own notes
+PIN = {'claude/home-sunset': '0d19d632', 'claude/project-thread-42zz2x': 'f08b4549', 'claude/project-thread-hmed8m': '35639dcc', 'claude/specs-3d-view': '46264336'}   # a branch shown only up to this commit: what came after is not ready to look at
 # a branch that is only on this Mac so far, and the commit of another shown branch it stands on (its own work is what comes after that)
 LOCAL = {'claude/home-sunset': 'f08b4549', 'claude/project-thread-42zz2x': 'origin/main'}
 # a version number on a line both sides changed: the demo's copy takes the branch's number for the merge, and its own again after it
@@ -49,14 +49,13 @@ STAMP = {'claude/specs-3d-view': ('pitch/index.html', r'(assets/tour/index\.html
 # words main's side added to a line the branch changed too: out for the merge, back in after it, so the line keeps both
 BOTH = {'claude/specs-3d-view': ('pitch/index.html', "accelerometer'); tourRdy=false; box.appendChild(f);", "accelerometer'); box.appendChild(f);")}
 # single commits taken from further up a pinned branch, without what lies between
-# a branch whose own copy of a folder goes in whole when it clashes. The sunset holds the rebuilt 3D Home, the corrected shapes and the loading fix of v12.29.6 (checked line by line 2026-12-29: a full merge
-# differs only in TOURV and the light cone line it replaces). Take this out once the 3D Home thread's own merge is in
-WHOLE = {'claude/home-sunset': 'pitch/assets/tour'}
 PICK = {'claude/specs-3d-view': ['61276a79', '90290ac9', '66ee3bfa', '317a2c0e', 'fa18ef40']}
 # work that stands on an earlier copy of the Dev Branch or on other work shown here: only what it adds to that goes on top of everything else, last and in this order. (branch, its commit, the commit it stands on, name)
-ONTOP = [('claude/project-thread-hmed8m', '139faf77', '3a57cfd2', 'Screen sizes'), ('app-widgets-trial', '5bb54f7c', '67ad81e5', 'App widgets')]   # (app-widgets-trial is only on this Mac)
+ONTOP = [('claude/project-thread-hmed8m', '139faf77', '3a57cfd2', 'Screen sizes'), ('app-widgets-trial', '5bb54f7c', '67ad81e5', 'App widgets'), ('claude/project-thread-hmed8m', '8fb8c48e', '96a20ffb', 'Duo menus')]   # (app-widgets-trial is only on this Mac)
+# files in that work that are older copies of what `dev` has: the Dev Branch keeps its own (the automatic copying PR 505 removed, and the notes and tools that went with it)
+OLDER = {'8fb8c48e': ['.github/workflows/dev-keep-up.yml', 'CLAUDE.md', 'tools/git-sync.sh', 'tools/ship.sh']}
 # clearer words for a change whose own title is out of date ('' = not listed: another entry says it)
-TITLE = {'5bb54f7c': 'The four Dashboard apps are widgets', '139faf77': 'New layouts for every screen size, and a light look', '4f2596b6': '3D Home: sunset and sunrise with a moving sun', 'cb8a4a86': '', 'd2a41e97': '', '3cfd2995': '3D Home: menus and buttons are readable by day', 'e3127791': '3D Home: the Outdoor Camera\u2019s light ring matches its frame', '5fe6d243': '3D Home: the phone and the Door Sensor corrected', 'e8f8161f': '3D Home: the light bars glow like the real ones', '43b1d87e': '3D Home: day and night, and a new outside', 'a302afa5': '3D Home: six products shaped like the real ones', '4f21e822': '3D Home: the cameras always keep their new look', '206bef60': 'Overview icon is the product itself', 'e55bafae': '', '1a9eb66b': '', '5598f063': '', '62f36b2c': '', '1381b5f7': 'Works With: the tiles stay still when you pick another product', '7f43adbd': '', 'd71d36e0': '',
+TITLE = {'8fb8c48e': 'iPhone Duo: menus down the right side, or along the bottom', '5bb54f7c': 'The four Dashboard apps are widgets', '139faf77': 'New layouts for every screen size, and a light look', '4f2596b6': '3D Home: sunset and sunrise with a moving sun', 'cb8a4a86': '', 'd2a41e97': '', '3cfd2995': '3D Home: menus and buttons are readable by day', 'e3127791': '3D Home: the Outdoor Camera\u2019s light ring matches its frame', '5fe6d243': '3D Home: the phone and the Door Sensor corrected', 'e8f8161f': '3D Home: the light bars glow like the real ones', '43b1d87e': '3D Home: day and night, and a new outside', 'a302afa5': '3D Home: six products shaped like the real ones', '4f21e822': '3D Home: the cameras always keep their new look', '206bef60': 'Overview icon is the product itself', 'e55bafae': '', '1a9eb66b': '', '5598f063': '', '62f36b2c': '', '1381b5f7': 'Works With: the tiles stay still when you pick another product', '7f43adbd': '', 'd71d36e0': '',
          'd44b8b98': '', '6c734f91': 'Works With: Smart Actions on every product, behind its own green button', '46264336': 'Hardware and Specs: each product turns in 3D', 'f4511fab': 'Fast Pitch: a link to a section lands on it even when the page above is still loading'}
 GOES = {'206bef60': 'pitch:lock', '1381b5f7': 'pitch:ocp/with', '43b1d87e': 'pitch:3d', 'a302afa5': 'pitch:3d', '6c734f91': 'pitch:ocp/act', '46264336': 'pitch:ocp/specs'}   # where a tap on one of them goes, when the words point elsewhere
 # open pull requests the demo leaves out, and why
@@ -235,11 +234,18 @@ def stamps(d, f, mains=False):
     (d / f).write_text(s, encoding='utf-8'); return True
 
 
-def merge(d, ref, whole=''):
+def merge(d, ref):
     """Merges one line of work into the demo's copy. Returns '' or why it does not fit."""
     r = git('merge', '--no-edit', '--no-ff', '-q', ref, cwd=d, check=False)
-    if whole and r.returncode: git('checkout', '-q', ref, '--', whole, cwd=d)
     return settle(d, 'merge', r)
+
+
+def without(c, on, keep):
+    """c's files, with those in keep as they are in the commit on (gone when it has none)"""
+    if not keep: return git('rev-parse', c + '^{tree}')
+    env = {**os.environ, 'GIT_INDEX_FILE': str(WORK / 'index-without')}; g = lambda *a, **k: subprocess.run(['git', *a], cwd=ROOT, env=env, check=True, capture_output=True, text=True, **k).stdout.strip()
+    g('read-tree', c); has = git('ls-tree', '-r', on, '--', *keep).splitlines()
+    g('update-index', '--force-remove', '--', *keep); g('update-index', '--index-info', input='\n'.join(has) + '\n'); return g('write-tree')
 
 
 def settle(d, how, r):
@@ -285,7 +291,7 @@ def build_next(live, warn):
             if t.count(x) != 1: raise SystemExit('hub: %s cannot keep both sides of a line in %s any more (BOTH)' % (b, bf))
             (d / bf).write_text(t.replace(x, y), encoding='utf-8'); git('commit', '-qam', 'both sides of a line', cwd=d, check=False)
         if two: swap(long, short)
-        why = merge(d, ref, WHOLE.get(b, ''))
+        why = merge(d, ref)
         if two: swap(short, long)
         for c in PICK.get(b, []) if not why else []:
             if git('merge-base', '--is-ancestor', c, live, check=False).returncode == 0: continue
@@ -334,8 +340,8 @@ def build_next(live, warn):
     for b, c, on, name in ONTOP:
         ref = 'refs/heads/' + b if git('ls-remote', '--heads', 'origin', b) == '' else 'origin/' + b
         if git('merge-base', '--is-ancestor', c, ref, check=False).returncode: raise SystemExit('hub: %s no longer holds %s (ONTOP)' % (b, c))
-        if git('rev-parse', c) != git('rev-parse', ref): warn.append('%s has newer work that is not shown (ONTOP %s)' % (b, c))
-        one = git('commit-tree', c + '^{tree}', '-p', on, '-m', TITLE[c])
+        if git('rev-parse', c) != git('rev-parse', ref) and c == [x[1] for x in ONTOP if x[0] == b][-1]: warn.append('%s has newer work that is not shown (ONTOP %s)' % (b, c))
+        one = git('commit-tree', without(c, on, OLDER.get(c, [])), '-p', on, '-m', TITLE[c])
         why = settle(d, 'cherry-pick', git('cherry-pick', one, cwd=d, check=False)); refs.append(git('rev-parse', c))
         if why: raise SystemExit('hub: %s does not fit on top any more: %s' % (c, why))
         out.append({'c': c, 'b': name, 't': TITLE[c], 's': SAY[c], 'd': git('show', '-s', '--format=%cs', c), 'a': areas(real_files(on, c)), 'go': 'shp:', 'shown': True})
@@ -387,7 +393,7 @@ def pictures(pts, live, warn, since):
     opened in What's new. A picture belongs to the commit it was taken of (before: the live version, after: the point's own commit) and to how it was taken; when one changes it is
     taken again. For a point that is live: before = the version just before its launch, after = the live app; those are taken once and kept."""
     from PIL import Image
-    keep = WORK / 'shots'; keep.mkdir(parents=True, exist_ok=True); jobs = {}; rows = []; how = hashlib.sha1((SRC / 'shoot.py').read_bytes()).hexdigest()[:8]
+    keep = WORK / 'shots'; keep.mkdir(parents=True, exist_ok=True); jobs = {}; rows = []; how = hashlib.sha1('\n'.join(l for l in (SRC / 'shoot.py').read_text(encoding='utf-8').splitlines() if 'errs' not in l).encode()).hexdigest()[:8]
     for p in pts:
         out = p.get('out') or p['st'] == 'off'; pics = [] if out else p.get('pics') or ([p['try']] if p['st'] == 'ask' and p.get('try') else [])
         if p['st'] == 'ask' and not pics: warn.append('launch.json: %s has no screen for its before and after pictures' % p['id'])
@@ -407,18 +413,25 @@ def pictures(pts, live, warn, since):
     for f in keep.glob('*.png'):
         if f not in used: f.unlink()
     for p in pts: p.pop('pics', None)
-    for name, mine in (('', [r for r in rows if r[0]['st'] == 'ask']), ('2', [r for r in rows if r[0]['st'] != 'ask'])):
-        ims = {f: Image.open(f) for _, _, pair in mine for f in pair if f}
-        if not ims: continue
-        W = 1080; at = {}; x = y = tall = 0   # side by side while they fit, then a new row
+    def pack(mine, name):
+        ims = {f: Image.open(f) for _, _, pair in mine for f in pair if f}; W = 1080; at = {}; x = y = tall = 0   # side by side while they fit, then a new row
         for f, i in ims.items():
             if x + i.width > W: x = 0; y += tall; tall = 0
             at[f] = [x, y, i.width, i.height, name]; x += i.width; tall = max(tall, i.height)
-        im = Image.new('RGB', (W, y + tall))
-        if im.height > 16000: raise SystemExit('hub: too many pictures for one file (shots%s)' % name)
+        return ims, W, y + tall, at
+    sheets = [('', [r for r in rows if r[0]['st'] == 'ask'])]; n = 2; cur = []
+    for r in [r for r in rows if r[0]['st'] != 'ask']:   # (a sheet holds what fits in 12000 pixels of height, one point's pair always together)
+        if cur and pack(cur + [r], '')[2] > 12000: sheets.append((str(n), cur)); n += 1; cur = []
+        cur.append(r)
+    sheets.append((str(n), cur))
+    for name, mine in sheets:
+        if not mine: continue
+        ims, W, H, at = pack(mine, name)
+        if H > 16000: raise SystemExit('hub: too many pictures for one file (shots%s)' % name)
+        im = Image.new('RGB', (W, H))
         for f, i in ims.items(): im.paste(i, tuple(at[f][:2]))
         im.save(OUT / 'hub' / ('shots%s.webp' % name), 'WEBP', quality=62, method=6)
-        for p, q, pair in mine: p.setdefault('shots', []).append({'a': at.get(pair[0]), 'b': at[pair[1]], 'z': [W, im.height], **({'move': q['move']} if q.get('move') else {})})
+        for p, q, pair in mine: p.setdefault('shots', []).append({'a': at.get(pair[0]), 'b': at[pair[1]], 'z': [W, H], **({'move': q['move']} if q.get('move') else {})})
 
 
 # ---- tasks a commit finished -------------------------------------------------------------------------------------------------------
@@ -710,6 +723,43 @@ def trim(d):
     f.write_text(rx.sub(lambda m: '<div class="lb hubcut">' + m.group(1) + '<div class="grp hubcut">' + m.group(2) + '<p class="note hubcut" id="dlNote">', s), encoding='utf-8')
 
 
+THUMBS = """/* the hub: the social library's small pictures travel in one file here (one version holds 512 files). A picture shows as an empty one of its size until the file is in */
+var SOCT = (function () { var AT = %s, B = {}, ask = 0; function name(u) { var m = /^(.*connect\\/social\\/)([\\w-]+\\.jpg)$/.exec(u || ''); return m && AT[m[2]] ? m : null; }
+  function load(dir) { if (ask) return; ask = 1; fetch(dir + 'small.jpg').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) {
+    for (var k in AT) B[k] = URL.createObjectURL(new Blob([b.slice(AT[k][0], AT[k][0] + AT[k][1])], { type: 'image/jpeg' }));
+    ['src', 'poster'].forEach(function (a) { document.querySelectorAll('[' + a + '*="#soct="]').forEach(function (e) { e.setAttribute(a, B[e.getAttribute(a).split('#soct=')[1]]); }); }); }).catch(function () { ask = 0; }); }
+  return function (u) { var m = name(u); if (!m) return u; if (B[m[2]]) return B[m[2]]; load(m[1]); var z = AT[m[2]]; return 'data:image/svg+xml,%%3Csvg xmlns=%%27http://www.w3.org/2000/svg%%27 width=%%27' + z[2] + '%%27 height=%%27' + z[3] + '%%27/%%3E#soct=' + m[2]; }; })();
+"""
+
+
+def thumbs(app):
+    """The social library's small pictures (41 files) in one file, connect/social/small.jpg, for all three versions. The full pictures and videos stay files."""
+    d = app / 'connect/social'; fs = sorted(p for p in d.glob('*.jpg') if re.fullmatch(r'\w[\w-]*(_t|-v?thumb)\.jpg', p.name)); at = {}; blob = b''
+    for p in fs:
+        b = p.read_bytes(); w, h = jpeg_size(b); at[p.name] = [len(blob), len(b), w, h]; blob += b
+    code = THUMBS % json.dumps(at, separators=(',', ':')); done = 0
+    for p in sorted((app / 'connect/poc').glob('shp-poc*.js')):
+        s = p.read_text(encoding='utf-8')
+        if s.count('esc(x.th)') != 2 or s.count('esc(th)') != 1: raise SystemExit('hub: %s draws the social library another way now (thumbs)' % p.name)
+        p.write_text(code + s.replace('esc(x.th)', 'esc(SOCT(x.th))').replace('esc(th)', 'esc(SOCT(th))'), encoding='utf-8'); done += 1
+    for p in sorted((app / 'recruit').glob('social*.html')):
+        s = p.read_text(encoding='utf-8'); a = "DIR + x.id + (x.kind === 'vid' ? '-vthumb.jpg' : '-thumb.jpg')"; b = "DIR + x.id + '-vthumb.jpg\" "; c = 'const ITEMS = '
+        if (s.count(a), s.count(b), s.count(c)) != (1, 1, 1): raise SystemExit('hub: %s draws its pictures another way now (thumbs)' % p.name)
+        p.write_text(s.replace(a, 'SOCT(%s)' % a).replace(b, "SOCT(DIR + x.id + '-vthumb.jpg') + '\" ").replace(c, code + c), encoding='utf-8'); done += 1
+    if done < 4: raise SystemExit('hub: the social library is missing from a version (thumbs)')
+    (d / 'small.jpg').write_bytes(blob)
+    for p in fs: p.unlink()
+
+
+def jpeg_size(b):
+    i = 2
+    while i < len(b):
+        k, n = b[i + 1], int.from_bytes(b[i + 2:i + 4], 'big')
+        if 0xC0 <= k <= 0xCF and k not in (0xC4, 0xC8, 0xCC): return int.from_bytes(b[i + 7:i + 9], 'big'), int.from_bytes(b[i + 5:i + 7], 'big')
+        i += 2 + n
+    raise SystemExit('hub: a picture of the social library is not a JPEG')
+
+
 def inline(app):
     """The app list's small icons and covers travel inside resources.json."""
     p = app / 'connect/res/resources.json'; t = p.read_text(encoding='utf-8'); d = app / 'connect/res/apps'
@@ -882,6 +932,7 @@ def main():
         for x in sorted((app / a / 'packs').glob('next*.jpg')):
             y = x.with_name('given' + x.name[4:]); pg = app / a / 'index.next.html'
             if y.exists() and x.read_bytes() == y.read_bytes(): pg.write_text(pg.read_text(encoding='utf-8').replace('"%s"' % x.stem, '"%s"' % y.stem), encoding='utf-8'); x.unlink(); count['next'] -= 1
+    thumbs(app)
     (plain if os.environ.get('HUB_PLAIN') else squeeze)(app)
     page(); store(app)
     names = git('diff', '--name-status', '--no-renames', given, live, '--', 'index.html', 'dock.js', 'sw.js', 'manifest.webmanifest', 'nav', 'connect', 'pitch', 'recruit', 'supabase', 'port').splitlines()

@@ -2,6 +2,28 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "adfe97ee1be4",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "1 change done, not on the Main Branch yet",
+   "s": "iPhone Duo: menus down the right side, or along the bottom."
+  },
+  {
+   "k": "c9e07f031c68",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "1 change added to the Dev Branch",
+   "s": "iPhone Duo: menus down the right side, or along the bottom."
+  },
+  {
+   "k": "9317c4c740b7",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "Lists can open a change on the iPhone Duo",
+   "s": "The button in What’s new opens the demo on the Duo, closed or open, when that is where the change is.",
+   "at": "el=#sl"
+  },
+  {
    "k": "0d312c798cd1",
    "d": "2026-12-29",
    "p": "changes",
@@ -403,24 +425,10 @@
    "s": "3D Home: Vivint App phone with rounder corners, antenna lines, charging port, speaker holes, sharper screen and a soft shadow; smoother countertop veins; 3D Home: laundry room lit like the rooms beside it (its two lights were too weak for its size); 3D Home: thermostat numbers, keypad emergency icons, chime fabric and window sensor corners redrawn from the photos."
   },
   {
-   "k": "b2c948931be0",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "3 changes added to Not published",
-   "s": "3D Home: Vivint App phone with rounder corners, antenna lines, charging port, speaker holes, sharper screen and a soft shadow; smoother countertop veins; 3D Home: laundry room lit like the rooms beside it (its two lights were too weak for its size); 3D Home: thermostat numbers, keypad emergency icons, chime fabric and window sensor corners redrawn from the photos."
-  },
-  {
    "k": "a2ca801afb0d",
    "d": "2026-12-29",
    "p": "changes",
    "t": "1 change done, not published",
-   "s": "3D Home: beds and plants rebuilt, house lit again at higher quality without smudges on walls, doors and trim, smooth car paint, brighter garage."
-  },
-  {
-   "k": "fc3f28f62068",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "1 change added to Not published",
    "s": "3D Home: beds and plants rebuilt, house lit again at higher quality without smudges on walls, doors and trim, smooth car paint, brighter garage."
   },
   {
@@ -478,13 +486,6 @@
    "p": "changes",
    "t": "2 changes done, not published",
    "s": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage; Fast Pitch section menu: even spacing and new icons (preview)."
-  },
-  {
-   "k": "06739aff26e0",
-   "d": "2026-12-28",
-   "p": "changes",
-   "t": "3 changes done, not published",
-   "s": "3D Home: true colours on the thermostat, plug, fire sensor, keyfob, pendant, motion, glass break, chime, keypad and lock; pendant width and motion window edge from the photos; 3D Home: independent check's fixes: plug outlet and seams, fuller corners and bolder logos on the key fob and pendant, thermostat edge, glass break button, keypad emergency buttons, lock inside; Side menu on a computer: no blink going to the Dashboard."
   },
   {
    "k": "777633e6185d",
@@ -769,7 +770,8 @@
    "35639dcc": "Fast Recruit Products on iPhone: no more skinny tiles, the Smart Hub has its name",
    "46264336": "Hardware and Specs: each product turns in 3D",
    "139faf77": "New layouts for every screen size, and a light look",
-   "5bb54f7c": "The four Dashboard apps are widgets"
+   "5bb54f7c": "The four Dashboard apps are widgets",
+   "8fb8c48e": "iPhone Duo: menus down the right side, or along the bottom"
   },
   "waiting": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -807,7 +809,8 @@
    "480": "SHP Design Hub: build tools and artifact sync",
    "504": "Forum off the live app + customer videos in Shareable content",
    "139faf77": "New layouts for every screen size, and a light look",
-   "5bb54f7c": "The four Dashboard apps are widgets"
+   "5bb54f7c": "The four Dashboard apps are widgets",
+   "8fb8c48e": "iPhone Duo: menus down the right side, or along the bottom"
   },
   "since": [
    "deba84dd",
@@ -1024,8 +1027,9 @@
    "Other files",
    "Page feedback"
   ],
-  "page": "c27bf620e3c8",
+  "page": "c2ffbd52fa2e",
   "log": [
+   "9317c4c740b7",
    "0a918af511dd",
    "7e299baefe63",
    "3610bfe17851",

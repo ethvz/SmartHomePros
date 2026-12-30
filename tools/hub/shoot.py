@@ -8,7 +8,7 @@ import io
 ROOT, JOBS = os.path.realpath(sys.argv[1]), json.load(open(sys.argv[2])); H = 'https://t.claudeusercontent.com/a/'
 UA = {'m': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15', 'i': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1', 'p': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15'}
 DEV = {'ip up': (402, 874, 'phone', 'i', '402,874', '62,0,34,0'), 'ip side': (874, 402, 'phone', 'i', '402,874', '0,62,20,62'), 'pro side': (1376, 1032, 'tablet', 'p', '1032,1376', '32,0,20,0'), 'pro up': (1032, 1376, 'tablet', 'p', '1032,1376', '32,0,20,0'),
-       'duo side': (859, 604, 'tablet', 'i', '466,678', '0,84,20,0'), 'mac': (1440, 860, 'tablet', 'm', '1440,900', '0,0,0,0')}   # (duo side: open)
+       'duo side open': (859, 604, 'tablet', 'i', '466,678', '0,84,20,0'), 'duo up open': (604, 859, 'tablet', 'i', '466,678', '62,0,20,0'), 'duo up': (466, 678, 'phone', 'i', '466,678', '0,84,34,0'), 'mac': (1440, 860, 'tablet', 'm', '1440,900', '0,0,0,0')}
 PAGE = {'pitch': 'pitch/index', 'recruit': 'recruit/index', 'shp': 'index'}
 
 
@@ -27,7 +27,7 @@ with sync_playwright() as p:
     for j in JOBS:
         w, h, kind, ua, scr, safe = DEV[j['on']]; app, go = j['go'].split(':', 1); up = h > w
         c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1.5 if kind == 'phone' else 1, has_touch=ua != 'm', user_agent=UA[ua]); c.route('**/*', serve)
-        c.add_init_script("if(top===window)window.name='shpsim&sim=%s&ua=%s&scr=%s&safe=%s'" % (kind, ua, scr, safe)); pg = c.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
+        c.add_init_script("if(top===window)window.name='shpsim&sim=%s&ua=%s&scr=%s&safe=%s'" % (kind, ua, scr, safe)); pg = c.new_page(); errs = []; pg.on('pageerror', lambda e: None if 'ResizeObserver loop completed' in str(e) else errs.append(str(e)[:160]))   # (errs: that one is only a notice from the browser)
         pg.goto(H + 'app/index' + ('' if j['v'] == 'live' else '.next') + '.html?pick'); pg.wait_for_timeout(2500); pg.evaluate("localStorage.setItem('shpc_betaok', 'art-owner')" + (";localStorage.setItem('shpc_theme', 'light')" if j.get('lt') else '')); pg.goto('about:blank')   # (the Dashboard first: it signs the demo in)
         pg.goto(H + 'app/' + PAGE[app] + ('' if j['v'] == 'live' else '.next') + '.html' + ('?pick' if app == 'shp' else '') + ('#go=' if app == 'pitch' and go else '#' if go else '') + (go if app != 'shp' else ''))
         pg.wait_for_timeout(4000)

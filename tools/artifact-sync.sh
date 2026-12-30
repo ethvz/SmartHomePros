@@ -6,6 +6,7 @@
 #   artifact-sync.sh build   - build the packed copy in _artifact/ and list the files that differ from the last publish
 #   artifact-sync.sh mark    - after publishing: remember what is now live
 input=""; [ "$1" = "check" ] && input=$(cat)
+[ "$1" = "build" ] && export PYTHONPATH="$(cd "$(dirname "$0")" && pwd)/quiet${PYTHONPATH:+:$PYTHONPATH}"   # the pictures are taken without sound
 cwd=$(printf '%s' "$input" | python3 -c 'import json,sys
 try: print(json.load(sys.stdin).get("cwd",""))
 except Exception: pass' 2>/dev/null)
