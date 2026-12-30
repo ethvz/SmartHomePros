@@ -2,6 +2,49 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "64074b574c09",
+   "d": "2026-12-29",
+   "p": "package",
+   "t": "1 more change to send",
+   "s": "Forum off the live app + customer videos in Shareable content."
+  },
+  {
+   "k": "ba56bf72b263",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "1 change published, now v12.29.7",
+   "s": "Forum off the live app + customer videos in Shareable content."
+  },
+  {
+   "k": "83abc44fd774",
+   "d": "2026-12-29",
+   "p": "changes",
+   "t": "4 changes done, not on the Main Branch yet",
+   "s": "Hardware and Specs: every product in the middle; iPhone Duo: menus down the right side, or along the bottom; iPhone Duo: Hardware words are bigger and stay clear of the menu; The four apps are widgets right away."
+  },
+  {
+   "k": "9672f9353f06",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "4 changes added to the Dev Branch",
+   "s": "Hardware and Specs: every product in the middle; iPhone Duo: menus down the right side, or along the bottom; iPhone Duo: Hardware words are bigger and stay clear of the menu; The four apps are widgets right away."
+  },
+  {
+   "k": "031a6cc213fb",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "The Main Branch is now v12.29.7",
+   "s": "The version here moved with it."
+  },
+  {
+   "k": "60db1c2b779a",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "The open iPhone Duo at its real screen size",
+   "s": "951 by 669, with the clock where iOS draws it.",
+   "at": "el=#fr"
+  },
+  {
    "k": "adfe97ee1be4",
    "d": "2026-12-29",
    "p": "changes",
@@ -390,32 +433,11 @@
    "s": "Fast Pitch: the yard sign post reaches the ground; Fast Pitch: Chime Extender top row reads on the cream wall; Fast Pitch: Reviews words move off the homeowner's face; Fast Recruit: product pop-up without cut words around it; and 2 more."
   },
   {
-   "k": "e3fb7268c19a",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "5 changes added to Not published",
-   "s": "Search works again on older iPads; Fast Pitch: the yard sign post reaches the ground; Fast Pitch: Reviews words move off the homeowner's face; Fast Recruit: product pop-up without cut words around it; and 1 more."
-  },
-  {
-   "k": "ebbe3efa227e",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "The GitHub link is now v12.29.1",
-   "s": "The version here moved with it."
-  },
-  {
    "k": "65133c98995b",
    "d": "2026-12-29",
    "p": "changes",
    "t": "2 changes done, not published",
    "s": "3D Home: countertop veins drawn sharp at any distance, so they are no longer jagged behind the phone; Search works again on older iPads."
-  },
-  {
-   "k": "69c89e6f55d5",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "1 change added to Not published",
-   "s": "3D Home: countertop veins drawn sharp at any distance, so they are no longer jagged behind the phone."
   },
   {
    "k": "bdd1f7c694e9",
@@ -472,20 +494,6 @@
    "p": "package",
    "t": "1 more change to send",
    "s": "Fast Recruit Products: pictures match Fast Pitch's size."
-  },
-  {
-   "k": "2969e48a683b",
-   "d": "2026-12-28",
-   "p": "changes",
-   "t": "1 change published, now v12.28.8",
-   "s": "Fast Recruit Products: pictures match Fast Pitch's size."
-  },
-  {
-   "k": "595a4c5918c9",
-   "d": "2026-12-28",
-   "p": "changes",
-   "t": "2 changes done, not published",
-   "s": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage; Fast Pitch section menu: even spacing and new icons (preview)."
   },
   {
    "k": "777633e6185d",
@@ -738,7 +746,7 @@
  ],
  "state": {
   "sent": 6,
-  "live": "12.29.6",
+  "live": "12.29.7",
   "given": "95299c31",
   "shown": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -771,7 +779,10 @@
    "46264336": "Hardware and Specs: each product turns in 3D",
    "139faf77": "New layouts for every screen size, and a light look",
    "5bb54f7c": "The four Dashboard apps are widgets",
-   "8fb8c48e": "iPhone Duo: menus down the right side, or along the bottom"
+   "065fe98a": "Hardware and Specs: every product in the middle",
+   "b35c02db": "iPhone Duo: menus down the right side, or along the bottom",
+   "f08d1337": "iPhone Duo: Hardware words are bigger and stay clear of the menu",
+   "1df85153": "The four apps are widgets right away"
   },
   "waiting": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -807,12 +818,15 @@
    "296": "Side bar: half of the next button peeks out when the app list scrolls",
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
    "480": "SHP Design Hub: build tools and artifact sync",
-   "504": "Forum off the live app + customer videos in Shareable content",
    "139faf77": "New layouts for every screen size, and a light look",
    "5bb54f7c": "The four Dashboard apps are widgets",
-   "8fb8c48e": "iPhone Duo: menus down the right side, or along the bottom"
+   "065fe98a": "Hardware and Specs: every product in the middle",
+   "b35c02db": "iPhone Duo: menus down the right side, or along the bottom",
+   "f08d1337": "iPhone Duo: Hardware words are bigger and stay clear of the menu",
+   "1df85153": "The four apps are widgets right away"
   },
   "since": [
+   "1128083d",
    "deba84dd",
    "975e7e29",
    "9cb662b7",
@@ -1027,8 +1041,9 @@
    "Other files",
    "Page feedback"
   ],
-  "page": "c2ffbd52fa2e",
+  "page": "5ba7992d4f1c",
   "log": [
+   "60db1c2b779a",
    "9317c4c740b7",
    "0a918af511dd",
    "7e299baefe63",
