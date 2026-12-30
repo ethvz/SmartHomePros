@@ -841,7 +841,7 @@ def main():
         if on != ver(live): warn.append('the live link serves v%s while main is v%s (GitHub is still publishing, or it failed)' % (on, ver(live)))
     except Exception: on = None; warn.append('could not reach the live link to compare its version')
     tl = tree('live', live); tn, todo, refs = build_next(live, warn); tg = tree('given', given)
-    snap, said = devbranch.snapshot(tn, live, 'on v' + ver(live)); tn = tree('next', snap); print('dev-branch: %s, %s' % (snap[:8], said))   # the demo is packed from this very commit; `artifact-sync.sh mark` pushes it
+    snap, said = devbranch.snapshot(tn, live, 'on v' + ver(live)); tn = tree('next', snap); print('dev: %s, %s' % (snap[:8], said))   # the demo is packed from this very commit; `artifact-sync.sh mark` pushes it
     al = art(tl, 'live')
     with ThreadPoolExecutor(2) as ex: an, ag = ex.map(lambda a: art(*a, al), ((tn, 'next'), (tg, 'given')))
     trim(ag)

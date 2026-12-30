@@ -2,6 +2,30 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "7e299baefe63",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "Red dots stay until you open an item",
+   "s": "In What’s new in the app and the Dev Branch list, a new item keeps its red dot through every update until you open it. The filter icon shows only unread ones.",
+   "at": "el=#sl"
+  },
+  {
+   "k": "3610bfe17851",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "Align keeps your order",
+   "s": "It lines the devices up in the order you put them. The new Default button beside it goes back to the usual order and size.",
+   "at": "el=#df|#al"
+  },
+  {
+   "k": "f41cddd3b32f",
+   "d": "2026-12-29",
+   "p": "demo",
+   "t": "GitHub link is now called Main Branch",
+   "s": "It pairs with Dev Branch and matches the two branches on GitHub. It is still what reps get today.",
+   "at": "el=#ver"
+  },
+  {
    "k": "d87c67c5022c",
    "d": "2026-12-29",
    "p": "package",
@@ -420,13 +444,6 @@
    "s": "Works With: Smart Actions is the last pill on the products without Highlights; Fast Pitch: a link to a section lands on it even when the page above is still loading."
   },
   {
-   "k": "5d4b730b1784",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "2 changes added to Not published",
-   "s": "Works With: Smart Actions is the last pill on the products without Highlights; Fast Pitch: a link to a section lands on it even when the page above is still loading."
-  },
-  {
    "k": "a53553a064b1",
    "d": "2026-12-28",
    "p": "package",
@@ -446,20 +463,6 @@
    "p": "changes",
    "t": "2 changes done, not published",
    "s": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage; Fast Pitch section menu: even spacing and new icons (preview)."
-  },
-  {
-   "k": "df6ade0d00af",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "2 changes added to Not published",
-   "s": "Highlights: Smart Actions is now a tile in Highlights on the cameras, Thermostat, Smart Lock and Garage; Fast Pitch section menu: even spacing and new icons (preview)."
-  },
-  {
-   "k": "a53238b854ca",
-   "d": "2026-12-28",
-   "p": "demo",
-   "t": "The GitHub link is now v12.28.8",
-   "s": "The version here moved with it."
   },
   {
    "k": "06739aff26e0",
@@ -1016,8 +1019,11 @@
    "Other files",
    "Page feedback"
   ],
-  "page": "6d0294a8b86c",
+  "page": "d73554378a89",
   "log": [
+   "7e299baefe63",
+   "3610bfe17851",
+   "f41cddd3b32f",
    "257564bc3504",
    "3a6502346060",
    "666b451f5898",

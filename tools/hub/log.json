@@ -4,6 +4,20 @@
   {
    "p": "demo",
    "d": "2026-12-29",
+   "t": "Red dots stay until you open an item",
+   "s": "In What’s new in the app and the Dev Branch list, a new item keeps its red dot through every update until you open it. The filter icon shows only unread ones.",
+   "at": "el=#sl"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-29",
+   "t": "Align keeps your order",
+   "s": "It lines the devices up in the order you put them. The new Default button beside it goes back to the usual order and size.",
+   "at": "el=#df|#al"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-29",
    "t": "GitHub link is now called Main Branch",
    "s": "It pairs with Dev Branch and matches the two branches on GitHub. It is still what reps get today.",
    "at": "el=#ver"
