@@ -15,7 +15,7 @@
 #   (Before the checks it stamps the app version, nav/ver.js: the "v<month>.<day>.<n>" at the bottom of every menu.)
 #   5. Pushes to main, brings the main checkout (/Users/ethan/Documents/SmartHomePros) up to date when nobody is editing it, and
 #      releases the lock. Then publish the artifact (bash tools/artifact-sync.sh build / publish / mark) and ship that manifest commit.
-# The Dev branch never ships this way (CLAUDE.md: only when Ethan says so, by merging dev from the main checkout).
+# `dev` never ships this way: it is the SHP Design Hub's Dev Branch, everything unreleased in one. Each change ships from its own branch.
 set -u
 cd "$(git rev-parse --show-toplevel)" || exit 1
 EXPECT=""
@@ -27,7 +27,7 @@ MAIN="$(git worktree list --porcelain | awk '/^worktree /{print substr($0,10); e
 branch="$(git rev-parse --abbrev-ref HEAD)"
 say() { printf '\nship: %s\n' "$*"; }
 
-[ "$branch" = "dev" ] && { say "this is the Dev branch: it ships only when Ethan says so (merge dev from the main checkout)."; exit 1; }
+[ "$branch" = "dev" ] && { say "this is dev, the Design Hub's Dev Branch: everything unreleased in one. Ship one change from its own branch instead."; exit 1; }
 [ -z "$EXPECT" ] && { say "say which screens this change is meant to change: --expect <names> (or --expect none / --expect all)."; exit 2; }
 if [ -n "$(git status --porcelain)" ]; then say "commit your work first (git status shows changes that are not committed)."; git status --short | head -20; exit 1; fi
 
