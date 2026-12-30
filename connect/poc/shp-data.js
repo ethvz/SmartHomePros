@@ -77,6 +77,9 @@
        (shp_feat_off in supabase/feedback-push.sql). Each of them can turn it off in Settings > Feedback (shpc_fbpush '0') */
     { g: 'Feedback', k: 'fbpush', n: 'Feedback push', d: 'A notification on your lock screen when someone leaves feedback. Admins and owners only; owners to start', off: RANKS.concat(['admin']).map(function (r) { return 'role:' + r; }) },
     { in: 'cal', k: 'caladd', n: 'Add to calendar' },
+    /* content editors (Ethan 2026-12-30): corporate staff keep the calendar and the announcements up to date without being admins. Off for every
+       rank, on for the Admins column; an owner turns one on for a person (server: shp_cal_all / shp_ann_all in supabase/content-editors.sql) */
+    { in: 'cal', k: 'calall', n: 'Manage the whole calendar', d: 'Add, edit and delete events for everyone. Admins and owners to start', off: RANKS.map(function (r) { return 'role:' + r; }) },
     /* Contacts > Corporate (connect/contacts.js, Ethan 2026-12-16): edit a team's name, numbers (call only / text only), emails, keys to press,
        description and website, add or remove teams, and drag them into the order everyone sees. Admins and owners to start (server:
        shp_perm('ccedit', ranks) in supabase/corp-contacts.sql) */
@@ -84,6 +87,7 @@
     { in: 'ann', k: 'annpost', n: 'Post announcements', off: ['role:rep'] },
     { in: 'forum', k: 'fmpost', n: 'Post and comment' },
     { in: 'forum', k: 'fmdel', n: 'Delete other people’s posts and comments', d: 'Everyone can delete their own', off: ['role:rep'] },
+    { in: 'ann', k: 'annall', n: 'Manage all announcements', d: 'Post to everyone, edit, hide and delete any. Admins and owners to start', off: RANKS.map(function (r) { return 'role:' + r; }) },
     /* made for one division or role (Admin > Permissions lists these under "Made for a division or role" so they can be tracked):
        for = who it was made for; off = where it starts off. Add every new personalization here. */
     { g: 'Made for a division or role', k: 'rcalc', n: 'Recruiter override calculator', app: 'recruit', for: 'Evolution', off: ['div:puma', 'div:coalition', 'div:triumph', 'div:corporate'], wip: 1 },
@@ -350,6 +354,7 @@
     doorStats: function (days) { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_dt_' + (me ? me.id : 'me')) || localStorage.getItem('shpc_dt_me') || 'null'); } catch (e) {}
       return Promise.resolve(me && o ? doorStatsOf([{ u: me.id, v: o }], days) : []); },
     calPost: function (a) { var l = get('cal', []); a.id = 'c' + Date.now(); a.created_at = new Date().toISOString(); l.push(a); put('cal', l); return Promise.resolve(a); },
+    calEdit: function (id, patch) { var l = get('cal', []), a = l.filter(function (x) { return String(x.id) === String(id); })[0]; if (!a) return Promise.reject(err('That event is gone')); Object.assign(a, patch); put('cal', l); return Promise.resolve(a); },
     calDel: function (id) { put('cal', get('cal', []).filter(function (x) { return String(x.id) !== String(id); })); return Promise.resolve(); },
     calKey: function () { return Promise.resolve(null); },   /* (no private calendar feed without a server) */
     socLaySave: function (lib, o) { var l = get('soclay', {}); l[lib] = o; put('soclay', l); return Promise.resolve(); },
@@ -558,7 +563,8 @@
     post: function (a) { delete a.author; if (!a.files || !a.files.length) delete a.files;
       return SB.rest('announcements', { method: 'POST', body: a, prefer: 'return=representation' }).then(function (r) { return r && r[0]; },
         function (e) { if (a.files && /files/i.test(e.message)) throw err('Attachments need the latest database update (supabase.sql). Post without files for now.'); throw e; }); },
-    annEdit: function (id, patch) { return SB.rest('announcements?id=eq.' + encodeURIComponent(id), { method: 'PATCH', body: patch, prefer: 'return=representation' }).then(function (r) { if (!r || !r[0]) throw err('Editing announcements needs the latest database update (supabase.sql).'); return r[0]; }); },
+    annEdit: function (id, patch) { return SB.rest('announcements?id=eq.' + encodeURIComponent(id), { method: 'PATCH', body: patch, prefer: 'return=representation' }).then(function (r) { if (!r || !r[0]) throw err('You can’t edit that announcement'); return r[0]; },
+      function (e) { if (/permission|42501|403/i.test(e.message)) throw err('Editing announcements needs the latest database update (ann-cal-edit.sql).'); throw e; }); },
     annDel: function (id) { return SB.rest('announcements?id=eq.' + encodeURIComponent(id), { method: 'DELETE', prefer: 'return=representation' }).then(function (r) { if (Array.isArray(r) && !r.length) throw err('Removing announcements needs the latest database update (supabase.sql).'); return r; }); },
     /* social media library (social_posts): everyone reads, admins and the owner add, the author or an owner removes */
     socs: function () { return SB.rest('social_posts?select=*&order=created_at.desc&limit=300').then(null, function () { return []; }); },
@@ -602,6 +608,9 @@
       if (/shp_insights|function|404|PGRST/i.test(e.message)) throw err('Insights need the latest database update: run supabase.sql in Supabase.'); throw e; }); },
     calPost: function (a) { delete a.author; return SB.rest('cal_events', { method: 'POST', body: a, prefer: 'return=representation' }).then(function (r) { return r && r[0]; },
       function (e) { if (/\b(st|et)\b|column/i.test(e.message)) throw err('Event times need the latest database update: run supabase.sql in Supabase.'); if (/cal_events|relation|404/i.test(e.message)) throw err('The calendar needs the latest database update (supabase.sql).'); throw e; }); },
+    /* change an event in place (supabase/ann-cal-edit.sql) */
+    calEdit: function (id, patch) { return SB.rest('cal_events?id=eq.' + encodeURIComponent(id), { method: 'PATCH', body: patch, prefer: 'return=representation' }).then(function (r) { if (!r || !r[0]) throw err('You can’t edit that event'); return r[0]; },
+      function (e) { if (/permission|42501|403|column/i.test(e.message)) throw err('Editing events needs the latest database update (ann-cal-edit.sql).'); throw e; }); },
     calDel: function (id) { return SB.rest('cal_events?id=eq.' + encodeURIComponent(id), { method: 'DELETE', prefer: 'return=representation' }).then(function (r) { if (Array.isArray(r) && !r.length) throw err('You can only remove events you added for your organization'); return r; }); },
     /* this person's private calendar feed key (role tiers step 3): the feed then carries their leaders' "My organization" events. null = not there yet */
     calKey: function () { return SB.rest('rpc/shp_cal_key', { method: 'POST', body: {} }).then(function (k) { return typeof k === 'string' && k ? k : null; }, function () { return null; }); },
@@ -659,7 +668,7 @@
      Every write to the server fails with a plain message (RO 1) or is quietly skipped (RO 2: usage counts and share counts), so
      nothing is saved as that person or as the admin. The sign-in underneath stays the admin's own. */
   var RO = { setApps: 1, update: 1, post: 1, annEdit: 1, annDel: 1, trash: 1, socPost: 1, socDel: 1, resSave: 1, resDel: 1, ccSave: 1, permSet: 1,
-    calPost: 1, calDel: 1, calKey: 1, socLaySave: 1, wnHide: 1, wnUnhide: 1, pushSave: 1, pushDrop: 1, pushTest: 1, pcPush: 1, fmPost: 1, fmComment: 1, fmVote: 1,
+    calPost: 1, calEdit: 1, calDel: 1, calKey: 1, socLaySave: 1, wnHide: 1, wnUnhide: 1, pushSave: 1, pushDrop: 1, pushTest: 1, pcPush: 1, fmPost: 1, fmComment: 1, fmVote: 1,
     fmDel: 1, fmReport: 1, fmReportSet: 1, upload: 1, verify: 1, events: 2, socShare: 2 };
   function viewing() { return !!(me && me.viewUser); }
   function viewMsg() { return 'View only: you’re seeing ' + (me && me.viewUser ? me.viewUser.n.split(' ')[0] + '’s' : 'their') + ' view. Nothing is saved.'; }
@@ -817,6 +826,15 @@
   /* may I add calendar events for my organization? a leader (or an admin or owner who leads people), with Calendar > Add to calendar on */
   function teamCal() { return !!me && ROLES[me.role].lv >= 1 && ORGN > 0 && !(me.access && me.access.apps.caladd === false); }
 
+  /* pictures and files: the ones already online stay as they are, new ones are uploaded -> [{ n, u, ty, sz }] */
+  function upAll(fl) { return Promise.all(fl.map(function (f) { return f.u ? Promise.resolve(f) : B().upload(f).then(function (u) { return { n: f.name || 'File', u: u, ty: f.type || '', sz: f.size || 0 }; }); })); }
+  function each(l, f) { return Promise.all(l.map(function (x) { return f(x).then(null, function () {}); })); }
+  /* a calendar form's answers as a cal_events row */
+  function calRow(a) { var TM = /^\d\d:\d\d$/, t = TM.test(a.tm || '');
+    return { title: String(a.t).slice(0, 120), kind: a.k || 'event', s: a.s, e: a.e && a.e > a.s ? a.e : a.s, st: t ? a.tm : null, et: t && TM.test(a.te || '') ? a.te : null,
+      divs: a.org ? [] : (a.divs || []).filter(function (d) { return DIVS[d]; }), org: a.org ? me.id : null }; }
+  function plain(t) { return String(t || '').toLowerCase().replace(/[\s\u2013\u2014-]+/g, ' ').trim(); }   /* (as annT in index.html) */
+
   /* ---------- public API ---------- */
   var D = window.SHPData = {
     config: config, ROLES: ROLES, ROLE_ORDER: ROLE_ORDER, downline: under, canApps: canApps, APPS: APPS, TOOLS: TOOLS, CAPS: { post: 'Send announcements', usage: 'See app usage', perms: 'Admin page' }, AUD: AUD, DIVS: DIVS, TEAMS: TEAMS, TODAY: TODAY, fromDay: fromDay,
@@ -836,7 +854,7 @@
       if (!me || !go) return false; var A = me.access.apps, no = function (k) { return A[k] === false; }, m = /^(pitch|recruit|shp):([\w-]+)/.exec(go); if (!m) return false;
       if (m[1] === 'pitch') { if (no('pitch')) return true; if (m[2] === '3d') return no('fp3d'); if (m[2] === 'preview') return no('fppv'); if (m[2] === 'birdseye') return no('fpbe'); return no(pageKey('pitch', m[2])); }
       if (m[1] === 'recruit') return no('recruit') || no(pageKey('recruit', m[2]));
-      var t = m[2]; if (t === 'social') return no('fpsoc') && no('frsoc'); if (t === 'custvids') return no('pitch') || no('fpsoc') || no(pageKey('pitch', 'videos')); if (t === 'newann') return no('ann') || no('annpost');
+      var t = m[2]; if (t === 'social') return no('fpsoc') && no('frsoc'); if (t === 'custvids') return no('pitch') || no('fpsoc') || no(pageKey('pitch', 'videos')); if (t === 'newann') return no('ann') || (no('annpost') && no('annall'));
       if (t === 'res') { var rs = /^shp:res\/(\w+)/.exec(go); return no('res') || (!!rs && no('res_' + rs[1])); }
       return /^(cal|calls|forum|doors)$/.test(t) && no(t);
     },
@@ -951,23 +969,27 @@
     candidates: function () { if (!me.access.caps.people) return Promise.resolve([]); return rows().then(function (l) { return l.filter(function (p) { return p.id !== me.id && !p.disabled; }); }); },
     /* announcements: managers post to their division, admins and the owner to any division or everyone */
     audiences: function () {
-      if (!me || !me.access.caps.post) return [];
-      var org = ORGN > 0 ? [{ k: 'team', n: 'My organization' }] : [];   /* (call D.orgReady() first) */
-      if (ROLES[me.role].lv >= 2) return [{ k: 'all', n: 'Everyone' }].concat(org, TEAMS.map(function (t) { return { k: 'div:' + t.id, n: t.n }; }));
+      if (!me || !(me.access.caps.post || D.annAll())) return [];
+      var org = me.access.caps.post && ORGN > 0 ? [{ k: 'team', n: 'My organization' }] : [];   /* (call D.orgReady() first) */
+      if (D.annAll()) return [{ k: 'all', n: 'Everyone' }].concat(org, TEAMS.map(function (t) { return { k: 'div:' + t.id, n: t.n }; }));
       return org;   /* leaders: their organization only; Everyone and divisions are for admins and owners (Ethan 2026-12-12) */
     },
     /* counts the people under me, for audiences() and canTeamCal(); resolves with the count */
     orgReady: function () { return me ? orgCount() : Promise.resolve(0); },
     canTeamCal: function () { return teamCal(); },
+    /* may I manage every announcement / the whole calendar? (annall / calall on Admin > Permissions: admins and owners to start, and
+       whoever an owner turned it on for) */
+    annAll: function () { return !!me && D.can('ann') && D.can('annall'); },
+    calAll: function () { return !!me && D.can('cal') && D.can('calall'); },
     /* may I post announcements at all? (Announcements > Post on, and someone to post to: admins and owners anyone, a leader their organization) */
-    canPost: function () { return !!me && D.can('ann') && D.can('annpost') && (ROLES[me.role].lv >= 2 || (ROLES[me.role].lv === 1 && ORGN > 0)); },
+    canPost: function () { return !!me && ((D.annAll() && (ROLES[me.role].lv < 2 || D.can('annpost'))) || (D.can('ann') && D.can('annpost') && ROLES[me.role].lv === 1 && ORGN > 0)); },
     announcements: function () {
       return Promise.all([B().anns(), rows()]).then(function (r) {
-        var read = get('read_' + me.id, {}), l = r[1], lv = ROLES[me.role].lv;
-        return (r[0] || []).filter(function (a) { return !a.deleted_at && ((B0() !== LOCAL && !viewing()) || lv >= 2 || a.author === me.id || a.aud === 'all' || (a.aud === 'team' ? under(l, a.author).some(function (p) { return p.id === me.id; }) : a.division === me.team)); })
+        var read = get('read_' + me.id, {}), l = r[1], all = D.annAll();
+        return (r[0] || []).filter(function (a) { return !a.deleted_at && ((B0() !== LOCAL && !viewing()) || all || a.author === me.id || a.aud === 'all' || (a.aud === 'team' ? under(l, a.author).some(function (p) { return p.id === me.id; }) : a.division === me.team)); })
           .map(function (a) { var f = a.author === me.id ? me : byId(l, a.author), co = a.aud === 'all';
             /* sent to Everyone: a company-wide announcement, from Smart Home Pros, never a person's name (Ethan 2026-12-12). by = the real author */
-            return { id: a.id, from: co ? 'smarthomepros' : a.author, by: a.author, fromName: co || !f ? 'Smart Home Pros' : f.n, fromRole: co || !f ? '' : f.roleName, aud: a.aud, audName: audName(a, f), t: Date.parse(a.created_at), urgent: !!a.urgent, title: a.title, body: a.body, files: Array.isArray(a.files) ? a.files : [], read: !!read[a.id] || a.author === me.id }; })
+            return { id: a.id, from: co ? 'smarthomepros' : a.author, by: a.author, fromName: co || !f ? 'Smart Home Pros' : f.n, fromRole: co || !f ? '' : f.roleName, aud: a.aud, div: a.division || null, audName: audName(a, f), t: Date.parse(a.created_at), urgent: !!a.urgent, title: a.title, body: a.body, files: Array.isArray(a.files) ? a.files : [], read: !!read[a.id] || a.author === me.id }; })
           .sort(function (a, b) { return b.t - a.t; });
       });
     },
@@ -975,21 +997,35 @@
       var div = /^div:/.test(a.aud) ? a.aud.slice(4) : null;
       var row = { author: me.id, aud: div ? 'division' : a.aud === 'team' ? 'team' : 'all', division: div, title: a.title, body: a.body, urgent: !!a.urgent };
       /* attachments (photos come in already shrunk): uploaded first, then the post lists them { n: name, u: address, ty: type, sz: bytes } */
-      var fl = a.files || [];
-      return Promise.all(fl.map(function (f) { if (f.u) return Promise.resolve(f);   // already online (an edited built-in one's picture)
-        return B().upload(f).then(function (u) { return { n: f.name || 'File', u: u, ty: f.type || '', sz: f.size || 0 }; }); }))
+      return upAll(a.files || [])
         .then(function (files) { if (files.length) row.files = files; return B().post(row); }).then(function (r) { D.track('post'); return r; });
     },
-    /* admins and up edit (title, words, urgent) and remove any announcement */
-    editAnn: function (id, a) { if (ROLES[me.role].lv < 2) return Promise.reject(err('Only admins can edit announcements')); return B().annEdit(id, { title: a.title, body: a.body, urgent: !!a.urgent }); },
-    removeAnn: function (id) { if (ROLES[me.role].lv < 2) return Promise.reject(err('Only admins can remove announcements')); return B().trash('ann', id, true); },
+    /* edit any announcement (annAll). a: title, body, urgent always; aud ('all' | 'team' | 'div:<id>') and files only when they changed:
+       files is the whole new list, the ones already online as { n, u, ty, sz } and new ones as picked */
+    editAnn: function (id, a) {
+      if (!D.annAll()) return Promise.reject(err('Only admins can edit announcements'));
+      var p = { title: a.title, body: a.body, urgent: !!a.urgent }, div = /^div:/.test(a.aud || '') ? a.aud.slice(4) : null;
+      if (a.aud) { p.aud = div ? 'division' : a.aud === 'team' ? 'team' : 'all'; p.division = div; }
+      return (a.files ? upAll(a.files) : Promise.resolve(null)).then(function (fl) { if (fl) p.files = fl; return B().annEdit(id, p); }).then(function (r) { D.track('ann-edit'); return r; });
+    },
+    /* the calendar events that belong to an announcement: linked to it (ann), or, from before links, a Posts event with its title */
+    annEvents: function (l, a) { var k = plain(a.title); return (l || []).filter(function (e) { return e.ann != null ? String(e.ann) === String(a.id) : e.k === 'post' && plain(e.t) === k; }); },
+    /* delete an announcement, or restore it (on false): its dates on the calendar go and come back with it. A date that can't follow never
+       stops the announcement itself; only dates deleted together with it come back */
+    removeAnn: function (a) { if (!D.annAll()) return Promise.reject(err('Only admins can remove announcements'));
+      return D.calendar().then(function (c) { return D.annEvents(c.events, a); }, function () { return []; }).then(function (l) {
+        return B().trash('ann', a.id, true).then(function (r) { D.track('trash-ann'); return each(l, function (e) { return B().trash('cal', e.id, true); }).then(function () { return r; }); }); }); },
+    restoreAnn: function (id) {
+      return Promise.all([D.annTrash(), D.calendar().then(null, function () { return { trash: [] }; })]).then(function (r) {
+        var a = r[0].filter(function (x) { return String(x.id) === String(id); })[0], l = a ? D.annEvents(r[1].trash, a).filter(function (e) { return e.at >= a.at && e.at - a.at < 3e4; }) : [];
+        return D.trash('ann', id, false).then(function (x) { return each(l, function (e) { return B().trash('cal', e.id, false); }).then(function () { return x; }); }); }); },
     /* Recently deleted (supabase/recently-deleted.sql): what was removed in the last 30 days, for the people who may restore it.
        t: 'ann' | 'cal' | 'cc'. trashed() is when a removed row went (its deleted_at, or for a hides row its created_at), in ms */
     TRASH_DAYS: 30,
     trashLeft: function (at) { return Math.max(0, Math.ceil((at + 30 * 864e5 - Date.now()) / 864e5)); },
     trash: function (t, id, on) { return B().trash(t, id, on).then(function (r) { D.track((on ? 'trash-' : 'restore-') + t); return r; }); },
     annTrash: function () {
-      if (!me || ROLES[me.role].lv < 2) return Promise.resolve([]);
+      if (!D.annAll()) return Promise.resolve([]);
       return B().anns().then(function (l) { return (l || []).filter(function (a) { return a.deleted_at && D.trashLeft(Date.parse(a.deleted_at)) > 0; })
         .map(function (a) { return { id: a.id, title: a.title, files: Array.isArray(a.files) ? a.files : [], at: Date.parse(a.deleted_at) }; }).sort(function (a, b) { return b.at - a.at; }); }); },
     /* social media library: what admins added (the starter content is in shp-poc.js). lib: 'recruit' | 'sell' */
@@ -1033,31 +1069,38 @@
     /* calendar: events admins add (everyone, or chosen divisions) and built-in events they removed.
        { events: [{ id, t, k, s, e, divs, audName }], hides: [built-in keys] } */
     calendar: function () {
-      return Promise.all([B().cals(), rows().then(null, function () { return []; })]).then(function (r) { var l = r[0], pl = r[1], lv = ROLES[me.role].lv, ev = [], hides = [];
+      return Promise.all([B().cals(), rows().then(null, function () { return []; })]).then(function (r) { var l = r[0], pl = r[1], all = D.calAll(), annE = D.annAll(), ev = [], hides = [];
         var trash = [], gone = [];
         (l || []).forEach(function (x) { if (x.hides) { hides.push(x.hides);
             /* a removed built-in (not an edit's stand-in, title '~edit'; not an archived announcement): Recently deleted, admins only */
-            var at = Date.parse(x.created_at); if (lv >= 2 && !x.title && /^(annr|b):/.test(x.hides) && D.trashLeft(at) > 0) gone.push({ id: x.id, key: x.hides, at: at }); return; }
-          if (x.deleted_at) { var da = Date.parse(x.deleted_at); if ((lv >= 2 || (x.org && x.author === me.id)) && D.trashLeft(da) > 0) trash.push({ id: x.id, t: x.title, k: x.kind || 'event', s: x.s, e: x.e || x.s, tm: x.st || null, at: da }); return; }
+            var at = Date.parse(x.created_at); if ((/^annr:/.test(x.hides) ? annE : /^b:/.test(x.hides) && all) && !x.title && D.trashLeft(at) > 0) gone.push({ id: x.id, key: x.hides, at: at }); return; }
+          if (x.deleted_at) { var da = Date.parse(x.deleted_at); if ((all || (annE && x.kind === 'post') || (x.org && x.author === me.id)) && D.trashLeft(da) > 0) trash.push({ id: x.id, t: x.title, ann: x.ann == null ? null : x.ann, k: x.kind || 'event', s: x.s, e: x.e || x.s, tm: x.st || null, at: da }); return; }
           var dv = Array.isArray(x.divs) ? x.divs : [], org = x.org || null, mine = !!org && org === me.id;
-          if ((B0() === LOCAL || viewing()) && lv < 2 && (org ? !mine && !under(pl, org).some(function (p) { return p.id === me.id; }) : dv.length && dv.indexOf(me.team) < 0)) return;
+          if ((B0() === LOCAL || viewing()) && !all && !(annE && x.kind === 'post') && (org ? !mine && !under(pl, org).some(function (p) { return p.id === me.id; }) : dv.length && dv.indexOf(me.team) < 0)) return;
           /* ed: may I edit or remove it? admins and up any event; a leader the ones they added for their organization */
-          ev.push({ id: x.id, t: x.title, k: x.kind || 'event', s: x.s, e: x.e || x.s, tm: x.st || null, te: x.st && x.et || null, divs: dv, org: org, ed: lv >= 2 || mine,
+          ev.push({ id: x.id, t: x.title, k: x.kind || 'event', s: x.s, e: x.e || x.s, tm: x.st || null, te: x.st && x.et || null, divs: dv, org: org, ann: x.ann == null ? null : x.ann, ed: all || (annE && x.kind === 'post') || mine,
             audName: org ? orgName(byId(pl, org), mine) : dv.length ? dv.map(function (d) { return DIVS[d] || d; }).join(', ') : 'Everyone' }); });
         return { events: ev, hides: hides, trash: trash, gone: gone }; });
     },
     calAdd: function (a) {
-      /* a.org: for my organization only (leaders: the only choice; admins and up: one of them) */
-      if (ROLES[me.role].lv < 2 && !(a.org && teamCal())) return Promise.reject(err('Only admins can add to the calendar'));
+      /* a.org: for my organization only (leaders: the only choice; admins and up: one of them). a.ann: the announcement this date belongs to */
+      if (!D.calAll() && !(a.org && teamCal()) && !(a.k === 'post' && D.annAll())) return Promise.reject(err('Only admins can add to the calendar'));
       if (!a.t || !a.s) return Promise.reject(err('Add a title and a date'));
-      var row = { author: me.id, title: String(a.t).slice(0, 120), kind: a.k || 'event', s: a.s, e: a.e && a.e > a.s ? a.e : a.s, divs: a.org ? [] : (a.divs || []).filter(function (d) { return DIVS[d]; }) }, TM = /^\d\d:\d\d$/;
-      if (a.org) row.org = me.id;
-      if (TM.test(a.tm || '')) { row.st = a.tm; if (TM.test(a.te || '')) row.et = a.te; }   /* times only when set: untimed events need no database change */
+      var row = calRow(a); row.author = me.id; if (a.org) row.org = me.id; else delete row.org; if (a.ann != null) row.ann = a.ann;
+      if (!row.st) { delete row.st; delete row.et; }   /* times only when set: untimed events need no database change */
       return B().calPost(row);
+    },
+    /* change an added event in place. o: { id, key, org } as shown, a: as calAdd, plus a.keep = still shared with the same people */
+    calSave: function (o, a) {
+      if (!a.t || !a.s) return Promise.reject(err('Add a title and a date'));
+      if (o.id == null || !B().calEdit) return D.calAdd(a).then(function () { return D.calRemove({ id: o.id, key: o.key, org: o.org, k: o.k, edit: 1 }); });   /* (a built-in one: a copy takes its place) */
+      var row = calRow(a); if (a.keep) { delete row.org; delete row.divs; }
+      return B().calEdit(o.id, row);
     },
     /* remove: an added event goes; a built-in one is hidden for everyone */
     calRemove: function (o) {
-      if (ROLES[me.role].lv < 2 && !(o.id != null && o.org && o.org === me.id)) return Promise.reject(err('Only admins can change the calendar'));
+      var ann = o.id == null ? /^ann[hr]:/.test(o.key || '') : o.k === 'post';
+      if (!(D.calAll() && (o.id != null || !ann)) && !(ann && D.annAll()) && !(o.id != null && o.org && o.org === me.id)) return Promise.reject(err('Only admins can change the calendar'));
       /* o.edit: the old copy of an edited event goes for good; a real removal goes to Recently deleted (30 days) */
       return o.id != null ? (o.edit ? B().calDel(o.id) : B().trash('cal', o.id, true)) : B().calPost({ author: me.id, title: o.edit ? '~edit' : '', hides: String(o.key).slice(0, 200), divs: [] });
     },

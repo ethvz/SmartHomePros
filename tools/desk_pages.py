@@ -12,7 +12,7 @@ PITCH = [('Products', [('3d', '3D Home'), ('hub', 'Smart Hub Pro'), ('dbcp', 'Do
                    ('moves', 'Moves'), ('social', 'Social'), ('psa', 'PSA'), ('ai', 'AI Technologies')])]
 
 # not in the bar's list (the products screen has them), but found with Command K, with a picture
-MORE = ['app', 'ocspot', 'lock', 'garage', 'plug', 'keypad', 'motion', 'glass', 'window', 'water', 'smokeco', 'fire', 'pendant', 'fob', 'chime', 'gives', 'map', 'patents']
+MORE = ['app', 'ocspot', 'lock', 'garage', 'plug', 'keypad', 'motion', 'glass', 'window', 'water', 'smokeco', 'fire', 'pendant', 'fob', 'chime', 'gives', 'map']
 
 
 def slug(n): return re.sub(r'^-|-$', '', re.sub(r'[^a-z0-9]+', '-', n.lower().replace('\u2019', '')))

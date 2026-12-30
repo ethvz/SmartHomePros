@@ -580,7 +580,7 @@ html.sz #ocScroll #ocPick .dbcard .nm{font-size:max(17px,12.4*var(--q))!importan
 html.sz #ocScroll #ocPick .dbcard .nm .dbbadge{margin-bottom:calc(3*var(--q))!important}
 
 /* ---- History: the section grows with its table and scrolls ---- */
-html.sz #ocScroll>[data-t=hist]{height:max(var(--H),var(--hxH,0px))!important}
+html.sz #ocScroll>[data-t=hist]{height:max(var(--H),var(--hxH,0px))!important}html.sz #stage #ocScroll>[data-t=hist]{overflow:clip!important}   /* (hidden made this tall section a box of its own that kept a swipe: the page stood still on History, Dec 30) */
 html.sz #stage #ocHist .hgrid .hc{font-size:calc(11.1*var(--q))!important;line-height:1.3!important;padding:calc(6*var(--q)) calc(5*var(--q))!important;letter-spacing:-.01em}
 html.sz #ocHist .hgrid .hd{font-size:calc(11.3*var(--q))!important;line-height:1.2!important;height:auto!important}
 html.sz #ocHist .fcol .hd{font-size:calc(11.3*var(--q))!important;line-height:1.2!important}
@@ -844,12 +844,13 @@ html:is(.lt,.ltph) #stage #bar:not(.home) #barRight.pnav .bbtn.on,html:is(.lt,.l
 
 /* ---------- light look, the rest of Fast Pitch (Ethan 2026-12-30: "The light mode looks amazing"). Colours only: nothing here moves or resizes.
    Sections that are one full photo keep their white words (html.ltph, specsDark in index.html); Specs is always dark. ---------- */
-html.lt #stage#stage :is(#p-awards,#p-buyouts,#p-comparisons,#p-gives,#p-map,#p-moves,#p-packages,#p-about,#p-compat,#p-patents,#p-pricing,#p-protection,#p-reviews,#p-social,#p-videos,#p-history,#p-ai,#p-whatsnew){background-color:var(--lp)!important;color:var(--li)}
-html.lt #stage#stage :is(#p-awards,#p-buyouts,#p-comparisons,#p-gives,#p-moves,#p-packages,#p-compat,#p-patents,#p-pricing,#p-protection,#p-social,#p-history,#p-ai) :is(h1,h2,h3,h4,b,strong,.v,.v span,.lbl,.kbf-i,.st,.mo){color:var(--li)!important;text-shadow:none!important}
-html.lt #stage#stage :is(#p-awards,#p-buyouts,#p-comparisons,#p-gives,#p-moves,#p-packages,#p-compat,#p-patents,#p-pricing,#p-protection,#p-reviews,#p-social,#p-history) :is(p,small,.yr,.dt,.fine,.lab,.no,.sc:empty~.no,.k,.s,.qc,.d,.pk-fine,.in,.cpb-p,.cmp-nt,th){color:var(--lq)!important;text-shadow:none!important}
+html.lt #stage#stage :is(#p-awards,#p-buyouts,#p-comparisons,#p-gives,#p-map,#p-moves,#p-packages,#p-about,#p-compat,#p-pricing,#p-protection,#p-reviews,#p-social,#p-videos,#p-history,#p-ai,#p-whatsnew){background-color:var(--lp)!important;color:var(--li)}
+html.lt #stage#stage :is(#p-awards,#p-buyouts,#p-comparisons,#p-gives,#p-moves,#p-packages,#p-compat,#p-pricing,#p-protection,#p-social,#p-history,#p-ai) :is(h1,h2,h3,h4,b,strong,.v,.v span,.lbl,.kbf-i,.st,.mo){color:var(--li)!important;text-shadow:none!important}
+html.lt #stage#stage :is(#p-awards,#p-buyouts,#p-comparisons,#p-gives,#p-moves,#p-packages,#p-compat,#p-pricing,#p-protection,#p-reviews,#p-social,#p-history) :is(p,small,.yr,.dt,.fine,.lab,.no,.sc:empty~.no,.k,.s,.qc,.d,.pk-fine,.in,.cpb-p,.cmp-nt,th){color:var(--lq)!important;text-shadow:none!important}
 html.lt #stage#stage :is(#pTitle,.ptitle,#pEb,.pEb){color:var(--lg)!important;text-shadow:none!important}
+html.lt #stage#stage #p-about .ab:not(:has(>img)) .arr{background:rgba(0,0,0,.06)} html.lt #stage#stage #p-about .ab:not(:has(>img)) .arr svg{stroke:var(--li)}   /* (white on white: nobody could see it) */
 /* tiles: white on the grey page */
-html.lt #stage#stage :is(#p-awards .aw-c,#p-awards .aw-row,#p-moves .mcard,#p-patents .pc,#p-pricing .kit,#p-protection .ptab,#p-reviews .rc,#p-about .ab:not(:has(img.cv,.sc)),#p-history .fnote){background:var(--lw)!important;box-shadow:none!important}
+html.lt #stage#stage :is(#p-awards .aw-c,#p-awards .aw-row,#p-moves .mcard,#p-pricing .kit,#p-protection .ptab,#p-reviews .rc,#p-about .ab:not(:has(img.cv,.sc)),#p-history .fnote){background:var(--lw)!important;box-shadow:none!important}
 html.lt #stage#stage :is(#p-gives .gvb-g section,#p-gives .gvb-g>*>section,#p-compat .cmp-b,#p-compat .cpt>div,#p-compat .cut){background:var(--lw)!important;box-shadow:none!important}
 html.lt #stage#stage :is(#p-awards .go,#p-moves .price,#p-buyouts .n){background:var(--lb)!important;color:var(--li)!important}
 html.lt #stage#stage #p-awards .aw-b i{background:rgba(18,18,20,.2)!important}

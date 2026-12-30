@@ -2432,8 +2432,8 @@ html.shp-mix body.wedit .in > .card[data-sz="s"] .bd { padding-right: 34px; } ht
 html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: #06120e; filter: none; }
 .card[data-sz="m"], .card[data-sz="a"] { --ja: .55deg; } .card[data-sz="l"] { --ja: .38deg; }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=35dbd9bb">
-<link rel="stylesheet" href="connect/poc/shp-poc.css?v=45">
+<link rel="stylesheet" href="nav/shpnav.css?v=cd877a83">
+<link rel="stylesheet" href="connect/poc/shp-poc.css?v=46">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i></div>
@@ -2903,7 +2903,8 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     buildCircles(); buildGrid(); unread(); buildFeat(); if (window.__calRe) __calRe();
     if (typeof st !== 'undefined' && st.classList.contains('on')) closeStory();
   }
-  function annSig() { return (window.__annOff ? 'off' : '') + (window.shpcNewAnn ? '+' : '') + POSTS.concat(ARCH).map(function (p) { return p.id + '|' + p.t + '|' + (p.img || '') + '|' + (p.sub || '') + '|' + (p.db ? (p.db.body || '') + (p.db.urgent ? 1 : 0) + (p.db.files || []).length : ''); }).join('~') + '#' + ARCH.length + ANNADM + (window.shpcNewAnn ? '+' : '') + '#' + ATRL.map(function (p) { return p.id + p.at; }).join(','); }   /* (+ : the New announcement tile, once posting is allowed) */
+  function fSig(a) { return (a.files || []).map(function (f) { return String(f.u).length + String(f.u).slice(-40); }).join(','); }   /* (a swapped picture is a change too) */
+  function annSig() { return (window.__annOff ? 'off' : '') + (window.shpcNewAnn ? '+' : '') + POSTS.concat(ARCH).map(function (p) { return p.id + '|' + p.t + '|' + (p.img || '') + '|' + (p.sub || '') + '|' + (p.db ? (p.db.body || '') + (p.db.urgent ? 1 : 0) + fSig(p.db) : ''); }).join('~') + '#' + ARCH.length + ANNADM + (window.shpcNewAnn ? '+' : '') + '#' + ATRL.map(function (p) { return p.id + p.at; }).join(','); }   /* (+ : the New announcement tile, once posting is allowed) */
   window.__annRe = function () { applyAnn(); };   /* (shp-poc.js, when it learns who may post) */
   window.__annArc = function (id, on) { if (on) AARC[id] = 1; else delete AARC[id]; applyAnn(); };
   window.__annRem = function (id, on) { if (on) AREM[id] = 1; else delete AREM[id]; applyAnn(); };
@@ -3186,7 +3187,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
       return { id: 'db' + a.id, db: a, t: a.title, l: a.title.length > 12 ? a.title.slice(0, 11) + '…' : a.title, img: ph[0] ? ph[0].u : '', ic: ph[0] ? null : 'mega', photos: ph,
         files: (a.files || []).filter(function (f) { return ph.indexOf(f) < 0; }), sub: (a.fromRole && a.fromName ? a.fromName + ' · ' : '') + AGO(a.t) };   /* (company-wide ones: no name, like the built-in ones) */
     });
-    var sig = dbp.map(function (p) { return p.id + p.t + p.db.body + p.db.urgent + (p.db.files || []).length; }).join('|') + ANNADM;
+    var sig = dbp.map(function (p) { return p.id + p.t + p.db.body + p.db.urgent + p.db.audName + fSig(p.db); }).join('|') + ANNADM;
     if (!annC.boot) annCPut({ db: list || [], adm: ANNADM });
     if (sig === window.__annSig) return; window.__annSig = sig;
     DBP = dbp; applyAnn();
@@ -3329,7 +3330,8 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
   });
   edB.addEventListener('click', function () { var p = POSTS[seq[cur]]; if (!p) return; closeStory(); closeGrid();
     /* a built-in one is edited into a posted copy (same picture) that takes its place */
-    if (window.shpcAnnEdit) shpcAnnEdit(p.db ? p.db : { title: p.t, body: '', stat: p.id, img: new URL(big(p), location.href).href }); });
+    if (window.shpcAnnEdit) shpcAnnEdit(p.db ? p.db : { title: p.t, body: '', stat: p.id, files: [{ n: p.t, u: new URL(big(p), location.href).href, ty: 'image/webp', sz: 0 }],
+      cal: (p.cal || []).map(function (c) { return { t: c.t, k: c.k, s: c.s || c.d, e: c.e || c.d }; }).filter(function (c) { return !CALHIDE['b:' + c.s + ':' + c.t]; }) }); });
   rmB.addEventListener('click', function () { var p = POSTS[seq[cur]]; if (!p) return; held = true; hold(); if (window.shpcAnnDel) shpcAnnDel(p.db ? p.db : { title: p.t, key: 'annr:' + p.id, id: p.id }, function (gone) { held = false; hold(); if (gone) closeStory(); }); });
   $('.stxt', st).addEventListener('pointerdown', function (e) { e.stopPropagation(); reading = true; hold(); });
   bars.addEventListener('animationend', function (e) { if (e.target.classList.contains('run') && st.classList.contains('on')) next(); });
@@ -3443,9 +3445,9 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     EV.length = 0;
     EVENTS.forEach(function (e) { var x = tmOf(e.t); EV.push({ t: x ? x.t : e.t, ot: e.t, tm: x && x.tm, k: kal(e.k), s: dn(e.s || e.d), e: dn(e.e || e.d), ss: e.s || e.d, es: e.e || e.d }); });
     POSTS.forEach(function (p, i) { (p.cal || []).forEach(function (e) { EV.push({ t: e.t, k: kal(e.k), s: dn(e.s || e.d), e: dn(e.e || e.d), ss: e.s || e.d, es: e.e || e.d, p: i }); }); });
-    /* an added event with an announcement's title is that announcement on the calendar: it shows its picture and opens it */
-    var pt = {}; POSTS.forEach(function (p, i) { var k = annT(p.t); if (k && !(k in pt)) pt[k] = i; });
-    CALX.forEach(function (e) { if (e.s) EV.push({ t: e.t, tm: e.tm || null, te: e.te || null, k: KINDS[kal(e.k)] ? kal(e.k) : 'event', s: dn(e.s), e: dn(e.e || e.s), ss: e.s, es: e.e || e.s, id: e.id, aud: e.audName, ed: !!e.ed, org: e.org || null, p: pt[annT(e.t)] }); });
+    /* an added event linked to an announcement (ann), or with its title, is that announcement on the calendar: it shows its picture and opens it */
+    var pt = {}, pa = {}; POSTS.forEach(function (p, i) { var k = annT(p.t); if (p.db) pa[p.db.id] = i; if (k && !(k in pt)) pt[k] = i; });
+    CALX.forEach(function (e) { if (e.s) EV.push({ t: e.t, tm: e.tm || null, te: e.te || null, k: KINDS[kal(e.k)] ? kal(e.k) : 'event', s: dn(e.s), e: dn(e.e || e.s), ss: e.s, es: e.e || e.s, id: e.id, aud: e.audName, ed: !!e.ed, org: e.org || null, p: e.ann != null ? pa[e.ann] : pt[annT(e.t)] }); });
     for (var j = EV.length - 1; j >= 0; j--) if (EV[j].id == null && CALHIDE[evKey(EV[j])]) EV.splice(j, 1);
     EV.forEach(function (e) { e.long = e.e - e.s >= 21; e.c = (KINDS[e.k] || KINDS.event)[1]; });
     EV.sort(function (a, b) { var ta = a.tm || '~', tb = b.tm || '~'; return a.s - b.s || (b.e - b.s) - (a.e - a.s) || (ta < tb ? -1 : ta > tb ? 1 : 0); }).forEach(function (e, i) { e.i = i; });   /* same day: by time, untimed last */
@@ -3477,7 +3479,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     };
   };
   window.__annOpen = function (id) { for (var i = 0; i < POSTS.length; i++) if (POSTS[i].id === id) return openStory([i], 0, null); };
-  window.shpcCalKinds = function () { return Object.keys(KINDS).filter(function (k) { return k !== 'post'; }).map(function (k) { return [k, KINDS[k][0], KINDS[k][1]]; }); };
+  window.shpcCalKinds = function (post) { return Object.keys(KINDS).filter(function (k) { return post || k !== 'post'; }).map(function (k) { return [k, KINDS[k][0], KINDS[k][1]]; }); };
   var hide = {}; try { (JSON.parse(localStorage.getItem('shpc_calhide') || '[]')).forEach(function (k) { hide[k] = 1; }); } catch (e) {}
   var calV = 'month'; try { calV = localStorage.getItem('shpc_calv') || 'month'; } catch (e) {}
   var cd = TODAY, calv = $('.calv'), seg = $('.seg');
@@ -3614,10 +3616,10 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
       (document.documentElement.classList.contains('shp-calall') || e.ed ? '<div class="adm"><button class="ed" type="button"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Edit</button>' +
         '<button class="rm" type="button"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>Delete</button></div>' : '');
     /* admins and up: edit or remove any event, the built-in ones too (a built-in one is hidden for everyone; edited, a copy takes its place) */
-    var rmb = $('.rm', evp); if (rmb) rmb.addEventListener('click', function () { closeEv(true); if (window.shpcCalRemove) shpcCalRemove({ id: e.id, key: evKey(e), t: e.t, org: e.org }); });
+    var rmb = $('.rm', evp); if (rmb) rmb.addEventListener('click', function () { closeEv(true); if (window.shpcCalRemove) shpcCalRemove({ id: e.id, key: evKey(e), t: e.t, k: e.k, org: e.org }); });
     var edb = $('.adm .ed', evp); if (edb) edb.addEventListener('click', function () { closeEv(true);
       var x = e.id != null ? CALX.filter(function (c) { return c.id === e.id; })[0] : null;
-      if (window.shpcCalAdd) shpcCalAdd(e.ss, { id: e.id, key: evKey(e), t: e.t, tm: e.tm, te: e.te, k: e.k, s: e.ss, e: e.es, divs: x ? x.divs : [], org: e.org }); });
+      if (window.shpcCalAdd) shpcCalAdd(e.ss, { id: e.id, key: evKey(e), t: e.t, tm: e.tm, te: e.te, k: e.k, s: e.ss, e: e.es, divs: x ? x.divs : [], org: e.org, aud: e.aud, ed: e.ed }); });
     var openP = function () { closeEv(true); openStory(ALL, e.p, from); };
     if (p) { if ($('.im', evp)) $('.im', evp).addEventListener('click', openP); $('.open', evp).addEventListener('click', openP); }
     $('.x', evp).addEventListener('click', function () { closeEv(); });
@@ -4045,16 +4047,16 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
 <script src="connect/contacts.js?v=12" defer></script>
 <script src="connect/search.js?v=12" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=86" defer></script>
-<script src="connect/poc/shp-data.js?v=63" defer></script>
-<script src="connect/poc/shp-poc.js?v=83" defer></script>
+<script src="connect/whatsnew.js?v=88" defer></script>
+<script src="connect/poc/shp-data.js?v=65" defer></script>
+<script src="connect/poc/shp-poc.js?v=85" defer></script>
 <script src="connect/forum.js?v=12" defer></script>
 <script src="connect/push.js?v=4" defer></script>
 <script src="connect/doors.js?v=18" defer></script>
 <script src="connect/resources.js?v=8" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=35dbd9bb" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=cd877a83" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

@@ -2,7 +2,7 @@
 /* Stage is 1032 wide x var(--H) tall. Pages are pulled back to the stage's left edge (left:-gx, 1032 wide) so children use stage
    coordinates. Top reserve var(--ippT) (section title), bottom reserve var(--ippFoot) (footer); landscape text sizes are kept. */
 html.ipp #stage{--isT:var(--ippT,96px);--isB:var(--ippFoot,84px);--isE:cubic-bezier(.22,1,.36,1)}
-html.ipp #p-buyouts,html.ipp #p-moves,html.ipp #p-comparisons,html.ipp #p-reviews,html.ipp #p-patents,html.ipp #p-social,html.ipp #p-packages,html.ipp #p-pricing{left:calc(-1*var(--gx,0px))!important;right:auto!important;width:1032px!important}
+html.ipp #p-buyouts,html.ipp #p-moves,html.ipp #p-comparisons,html.ipp #p-reviews,html.ipp #p-social,html.ipp #p-packages,html.ipp #p-pricing{left:calc(-1*var(--gx,0px))!important;right:auto!important;width:1032px!important}
 
 /* ---------- Buyouts: steps on top, the gift card below them, fine print above the footer ---------- */
 html.ipp #p-buyouts h2{left:72px;top:max(86px,calc(var(--isT) - 10px))}
@@ -87,19 +87,6 @@ html.ipp #p-reviews .rv2-sc .rc .st{color:var(--vg,#05e5af)}
 html.ipp #p-reviews .rv2-sc .rc h4{font-size:27px!important;line-height:1.2;margin:38px 0 14px!important}
 html.ipp #p-reviews .rv2-sc .rc p{font-size:19px!important}
 @media (min-aspect-ratio:37/50){html.ipp #p-reviews{--rcH:400px}}
-
-/* ---------- Patents: four marquee rows of larger cards fill the height ---------- */
-html.ipp #p-patents{--pT:calc(var(--isT) + 176px);--pR:calc((var(--H) - var(--pT) - var(--isB) - 8px)/4)}
-html.ipp #p-patents h2{left:72px;top:max(70px,calc(var(--isT) - 26px))}
-html.ipp #p-patents .sc{top:calc(var(--isT) + 122px)}
-html.ipp #p-patents .prow{height:calc(var(--pR) - 22px);gap:20px}
-html.ipp #p-patents .prow:nth-child(1){top:var(--pT)!important}
-html.ipp #p-patents .prow:nth-child(2){top:calc(var(--pT) + var(--pR))!important}
-html.ipp #p-patents .prow:nth-child(3){top:calc(var(--pT) + 2*var(--pR))!important}
-html.ipp #p-patents .prow:nth-child(4){top:calc(var(--pT) + 3*var(--pR))!important}
-html.ipp #p-patents .pc{height:100%;border-radius:22px}
-html.ipp #p-patents .pc .no{font-size:10px}
-html.ipp #p-patents .pc h4{font-size:17px;line-height:20px;max-height:60px}
 
 @media (prefers-reduced-motion:reduce){html.ipp #p-reviews .rv2-sc .rc:active{transform:none}}
 
