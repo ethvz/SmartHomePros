@@ -47,7 +47,10 @@ kitchen, laundry and dining on the left behind the garage, entry and great room 
    or `$B -b -P ranch_bake.py -- --samples 128 --scale 1` - lightmap UVs, `ranch.glb`, and the Cycles bake of three atlases
    (interior 4096, exterior 2048, ground 1024) into `bake/*.exr`. About 30-40 min on Metal. `--scale .5 --samples 16`
    gives a quick draft; `--nobake` only exports.
-   The current pack (Dec 2026) is `--samples 256 --scale .75`, about 20 min; the script uses half the computer's cores.
+   The current pack (Dec 2026) is `--samples 256 --scale .75`; the rooms get 2x (night) and 4x (day) those samples, or their walls come out smudged,
+   so night + day takes about an hour. Night and day must come from the same model build and the same `--scale` (the layout differs otherwise).
+   `--dayin 4.5` = how much brighter the sun and sky are baked into the rooms by day than outside (an eye adapted indoors). `panes` in
+   ranch_cans.json lists every window; the day bake marks each one as a way in for the sky, which takes most of the grain out.
    Cloth and leaves (`sheet()` in ranch.py) keep their lightmap in one piece, so no seam shows across a pillow.
    Then `$B -b -P hidden.py` marks the texels that lie under a board or a cabinet (3 min). post.py refills those from the lit side;
    without it the walls and doors get dark smudges along every trim.

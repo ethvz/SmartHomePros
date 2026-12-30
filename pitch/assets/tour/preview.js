@@ -167,9 +167,12 @@ function build(k) { if (cache.has(k)) return cache.get(k); let m = null; try { m
    (upright to gravity, towards where the iPad was when it was put down) and the rep's own turn of it (q) */
 const UP = new THREE.Vector3(0, 1, 0);
 const P = { k: null, model: null, pos: new THREE.Vector3(0, 0, -1), face: new THREE.Quaternion(), q: new THREE.Quaternion(), wall: true };
+/* what lies on its back in the house (the Key Fob on the counter, the Water Sensor on the floor) stands up here, so it opens showing its
+   face like the rest; in AR the Water Sensor stays flat, the way it sits on a floor */
+const STAND = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2), base = () => P.k === 'fob' || (P.k === 'water' && mode !== 'ar');
 const holder = new THREE.Group(); scene.add(holder);
 function place() { const g = P.model; if (!g) return; const { inner, s } = g.userData;
-  holder.position.copy(P.pos); holder.quaternion.copy(P.face); inner.quaternion.copy(P.q); inner.position.set(0, 0, 0);
+  holder.position.copy(P.pos); holder.quaternion.copy(P.face); inner.quaternion.copy(P.q); if (base()) inner.quaternion.multiply(STAND); inner.position.set(0, 0, 0);
   shadow.visible = mode === 'ar' && !P.wall;
   if (shadow.visible) { const b = new THREE.Box3().setFromObject(g); shadow.position.set(P.pos.x, b.min.y - .002, P.pos.z); const r = Math.max(s.x, s.z) * 1.7; shadow.scale.set(r, r, 1); } }
 const fwd = () => new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
@@ -250,20 +253,26 @@ function motionAsk() { if (asked) return; asked = true; const D = window.DeviceO
   if (typeof D.requestPermission === 'function') D.requestPermission().then(r => { if (r === 'granted') addEventListener('deviceorientation', onOri); }).catch(() => { asked = false; });
   else addEventListener('deviceorientation', onOri); }
 try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== 'function') motionAsk(); } catch (e) {}
+const DUO = /iPhone/.test(navigator.userAgent) && Math.max(screen.width, screen.height) / Math.min(screen.width, screen.height) < 1.7, vx = new THREE.Vector3(), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)); let quarter = 0;
 function aim() { if (!ori || mode !== 'ar') return; const d = Math.PI / 180, so = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * d;
-  eu.set(ori.beta * d, ori.alpha * d, -ori.gamma * d, 'YXZ'); cam.quaternion.setFromEuler(eu); cam.quaternion.multiply(q1); cam.quaternion.multiply(q0.setFromAxisAngle(zee, -so)); }
+  eu.set(ori.beta * d, ori.alpha * d, -ori.gamma * d, 'YXZ'); cam.quaternion.setFromEuler(eu); cam.quaternion.multiply(q1); cam.quaternion.multiply(q0.setFromAxisAngle(zee, -so));
+  if (!DUO) return;      // an unfolded Duo does not report which way its screen is turned reliably: gravity decides, in quarter turns
+  const ux = UP.dot(vx.set(1, 0, 0).applyQuaternion(cam.quaternion)), uy = UP.dot(vx.set(0, 1, 0).applyQuaternion(cam.quaternion));
+  if (Math.hypot(ux, uy) > .35) { const a = Math.atan2(-ux, uy) + quarter * Math.PI / 2; if (Math.abs(wrap(a)) > 1.05) quarter = ((quarter - Math.round(wrap(a) / (Math.PI / 2))) % 4 + 4) % 4; }
+  if (quarter) cam.quaternion.multiply(q0.setFromAxisAngle(zee, -quarter * Math.PI / 2)); }
 
 /* ---------- touch ----------
    one finger: turns it like a ball under the finger (sideways spins it, up and down tips it toward or away from you)
    two fingers: it follows them across the screen, a pinch brings it nearer (bigger) or farther (smaller) and a twist turns it flat on
-   the screen; double tap: back in the middle, facing you. Close to square-on it settles square-on (within 7°). */
-const pts = new Map(); let g0 = null, lastTap = 0;
+   the screen; double tap: back in the middle, facing you. Close to square-on it settles square-on (within 7°). A pinch or a slide never tips it by accident: the twist only starts
+   after a clear 12° turn of the fingers. */
+const pts = new Map(); let g0 = null, lastTap = 0, tw0 = 0, twOn = false;
 const gest = () => { const a = [...pts.values()]; if (a.length < 2) return null; const [p, q] = a; return { d: Math.hypot(q.x - p.x, q.y - p.y), a: Math.atan2(q.y - p.y, q.x - p.x), x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }; };
 const turnBy = (axis, ang) => { /* a turn about an axis seen from the iPad, applied to the product's own turn */
   const w = axis.clone().applyQuaternion(cam.quaternion), local = w.applyQuaternion(P.face.clone().invert()).normalize();
   P.q.premultiply(new THREE.Quaternion().setFromAxisAngle(local, ang)); };
 const toScreen = (x, y, d) => { const r = cv.getBoundingClientRect(); return new THREE.Vector3((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1, .5).unproject(cam).sub(cam.position).normalize().multiplyScalar(d).add(cam.position); };
-cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} pts.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }); g0 = gest(); motionAsk(); tip(false); });
+cv.addEventListener('pointerdown', e => { if (e.isPrimary) pts.clear(); /* a finger whose lift was never reported must not turn every drag into a two finger one */ tw0 = 0; twOn = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {} pts.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }); g0 = gest(); motionAsk(); tip(false); });
 cv.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p || !P.model) return;
   if (pts.size === 1) { const r = 3.2 / Math.min(innerWidth, innerHeight); turnBy(new THREE.Vector3(0, 1, 0), (e.clientX - p.x) * r); turnBy(new THREE.Vector3(1, 0, 0), (e.clientY - p.y) * r); }
   p.x = e.clientX; p.y = e.clientY;
@@ -272,7 +281,7 @@ cv.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p
     const sd = spawnDist(); d = THREE.MathUtils.clamp(d * g0.d / Math.max(10, g.d), Math.max(.1, sd * .5), Math.max(1.5, sd * 4));                      // pinch: nearer / farther, staying under the fingers
     const a = toScreen(g0.x, g0.y, d), b = toScreen(g.x, g.y, d), off = P.pos.clone().sub(cam.position).normalize().multiplyScalar(d).add(cam.position);
     P.pos.copy(off).add(b.sub(a));                                                         // follows the fingers
-    let tw = g.a - g0.a; if (tw > Math.PI) tw -= 2 * Math.PI; if (tw < -Math.PI) tw += 2 * Math.PI; turnBy(new THREE.Vector3(0, 0, 1), -tw);   // twist
+    let tw = g.a - g0.a; if (tw > Math.PI) tw -= 2 * Math.PI; if (tw < -Math.PI) tw += 2 * Math.PI; if (!twOn) { tw0 += tw; if (Math.abs(tw0) > .21) twOn = true; } else turnBy(new THREE.Vector3(0, 0, 1), -tw);   // twist
     keepOn(); g0 = g; } }
   place(); });
 const up = e => { const p = pts.get(e.pointerId); pts.delete(e.pointerId); g0 = gest();
@@ -325,5 +334,5 @@ function probe(m) { const d = spawnDist() * m; P.pos.copy(cam.position).addScale
   const grab = () => { draw(); x.clearRect(0, 0, c.width, c.height); x.drawImage(cv, 0, 0); return [...x.getImageData(X, Y, 9, 9).data]; };
   const a = grab(); P.model.visible = false; const b = grab(); P.model.visible = true; centre();
   let diff = 0; for (let i = 0; i < a.length; i++) diff += Math.abs(a[i] - b[i]); return diff / (a.length / 4); }   // 0 = the product is not on screen
-T.pv = { setOn, pick, setMode, probe, get model() { return P.model; }, /* (for tools/guards.py) */ get state() { return { on, mode, k: P.k, live: !!stream, motion, fov: cam.fov, P: { turn: +(P.q.angleTo(new THREE.Quaternion()) * 180 / Math.PI).toFixed(1), dist: +P.pos.distanceTo(cam.position).toFixed(3), wall: P.wall, pos: P.pos.toArray().map(v => +v.toFixed(3)), model: !!P.model } }; } };
+T.pv = { setOn, pick, setMode, probe, /* which way the product's face and top point on the screen */ get look() { const c = cam.quaternion.clone().invert(), m = holder.quaternion.clone().multiply(P.q); if (base()) m.multiply(STAND); const L = P.k === 'fob' || P.k === 'water', f = L ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1), u = L ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 1, 0); return { face: f.applyQuaternion(m).applyQuaternion(c).toArray(), up: u.applyQuaternion(m).applyQuaternion(c).toArray() }; }, get model() { return P.model; }, /* (for tools/guards.py) */ get state() { return { on, mode, k: P.k, live: !!stream, motion, fov: cam.fov, P: { turn: +(P.q.angleTo(new THREE.Quaternion()) * 180 / Math.PI).toFixed(1), dist: +P.pos.distanceTo(cam.position).toFixed(3), wall: P.wall, pos: P.pos.toArray().map(v => +v.toFixed(3)), model: !!P.model } }; } };
 if (window.parent !== window) parent.postMessage({ fpTour: 'pvReady' }, '*');

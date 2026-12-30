@@ -2485,6 +2485,62 @@ def specs_3d_stands_on_its_picture_on_a_computer(page):
       const d = Math.round(r.left + SP3.state().x * r.width / s.offsetWidth - (i.left + i.right) / 2); return Math.abs(d) < 40 ? null : `the 3D stands ${Math.abs(d)} px ${d < 0 ? 'left' : 'right'} of its picture`; }""")
 
 
+@guard('ipad ipad-portrait iphone duo duo-up')
+def home_free_tour_goes_anywhere_and_never_through_a_wall(page):
+    """2026-12-29 (Ethan: "I want to be able to just go to any area of the house freely"): with no product open a pinch goes in where the fingers
+    are, two fingers slide, a tap on the floor stands you there at eye level, a wall stops you, a product tap still opens it, and Back
+    (on a phone the button, clear of everything else on the screen) returns to the whole home."""
+    pitch(page, '3d', 9000)
+    fr = next((f for f in page.frames if '/assets/tour/' in f.url), None)
+    if not fr: return 'the 3D Home did not load'
+    fr.wait_for_function("() => window.__warm && window.__tour && window.__tour.ROAM", timeout=90000); page.wait_for_timeout(2500)
+    msg = fr.evaluate("""async () => { const T = window.__tour, R = T.ROAM, c = T.camera.position, cv = document.querySelector('canvas'), W = innerWidth, H = innerHeight, wait = ms => new Promise(r => setTimeout(r, ms));
+      for (const k of ['setPointerCapture', 'releasePointerCapture']) { const o = Element.prototype[k]; cv[k] = function (i) { try { o.call(this, i); } catch (e) {} }; }
+      const ev = (t, id, x, y) => cv.dispatchEvent(new PointerEvent(t, { pointerId: id, isPrimary: id === 51, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true }));
+      const two = async (x, y, d, X, Y, D) => { ev('pointerdown', 51, x - d/2, y); ev('pointerdown', 52, x + d/2, y); for (let i = 1; i <= 16; i++) { const k = i/16, a = x + (X - x)*k, b = y + (Y - y)*k, e = d + (D - d)*k; ev('pointermove', 51, a - e/2, b); ev('pointermove', 52, a + e/2, b); await wait(16); } ev('pointerup', 51, X - D/2, Y); ev('pointerup', 52, X + D/2, Y); };
+      const idle = async () => { for (let i = 0; i < 100 && (T.state.fly || T.state.walk); i++) await wait(100); await wait(150); };
+      T.overview(true); await idle(); const back = document.querySelector('#back'); if (!back.hidden) return 'Back shows before anyone moved';
+      const z0 = c.z; await two(W*.5, H*.5, 80, W*.5, H*.5, 200); await idle(); if (z0 - c.z < 6) return 'a pinch does not go toward the house'; if (back.hidden) return 'no way back after moving in';
+      const V = T.THREE.Vector3; if (!R.land(new V(1.4, .15, -.9))) return 'could not stand in the great room'; await idle();
+      if (!R.eye || Math.abs(c.y - 1.7) > .06) return 'a tap on the floor does not stand you at eye level (' + c.y.toFixed(2) + ')';
+      for (let i = 0; i < 40; i++) { const a = i*2.4; R.shift(new V(Math.cos(a)*1.7, 0, Math.sin(a)*1.7)); if (R.hits(c.x, c.z, .05)) return 'walked into a wall or the furniture at ' + c.x.toFixed(2) + ', ' + c.z.toFixed(2); }
+      if (Math.hypot(c.x, c.z - 6) > 26.5) return 'left the lot';
+      const b = back.getBoundingClientRect(), dsp = getComputedStyle(back).display; if (dsp !== 'none') for (const e of document.querySelectorAll('button, #rail, .glass, h1')) { if (e === back || e.contains(back) || back.contains(e) || e.closest('#spots')) continue; const s = getComputedStyle(e), r = e.getBoundingClientRect(); if (!r.width || s.visibility === 'hidden' || +s.opacity < .05) continue;
+        if (r.left < b.right - 1 && r.right > b.left + 1 && r.top < b.bottom - 1 && r.bottom > b.top + 1) return 'the whole home button covers ' + (e.id || e.className || e.textContent).slice(0, 40); }
+      T.focus('hub'); if (!T.state.focus) return 'a product tap no longer opens it at once'; await idle(); T.overview(); await idle(); if (!back.hidden || R.eye) return 'Back did not return to the whole home'; return ''; }""")
+    return msg or None
+
+
+@guard('ipad ipad-portrait iphone duo duo-up duo-out')
+def preview_products_open_upright_and_turn_freely(page):
+    """2026-12-29 (Ethan: "on object, I notice on the Duo a lot of times the devices are sideways, and there's no good way for me to be able to
+    rotate it"): the Key Fob and Water Sensor opened edge-on, a pinch tipped products by accident, and a finger whose lift was never reported
+    turned every drag into a two finger one. Every product opens facing you, one finger turns it, a plain pinch does not tip it, double tap
+    resets. In AR on a Duo that is held sideways but says its screen is not turned, the product still stands upright."""
+    duo = sorted(page.viewport_size.values()) in ([604, 859], [466, 678])
+    if duo: page.add_init_script("for (const [k, v] of [['width', 466], ['height', 678]]) Object.defineProperty(screen, k, { get: () => v });")      # (what a real Duo reports, open or closed)
+    page.add_init_script("if (!window.DeviceOrientationEvent) window.DeviceOrientationEvent = class extends Event {};")      # (the test browser has no motion sensors)
+    pitch(page, '3d', 9000)
+    fr = next((f for f in page.frames if '/assets/tour/' in f.url), None)
+    if not fr: return 'the 3D Home did not load'
+    fr.evaluate("() => window.postMessage({ fpTourCtl: 'pv', on: true, k: 'hub' }, '*')")
+    fr.wait_for_function("() => window.__tour && window.__tour.pv && window.__tour.pv.state.P.model", timeout=60000)
+    return fr.evaluate("""() => { const pv = window.__tour.pv, cv = document.querySelector('#pvC'), off = () => { const l = pv.look; return Math.max(1 - l.face[2], 1 - l.up[1]); }; pv.setMode('obj');
+      for (const b of document.querySelectorAll('#railIn .pi')) { const k = b.dataset.k; if (k === 'app') continue; pv.pick(k); if (off() > .03) return k + ' does not open upright and facing you'; }
+      cv.setPointerCapture = () => {}; const W = innerWidth/2, H = innerHeight/2, ev = (t, id, x, y, pr) => cv.dispatchEvent(new PointerEvent(t, { pointerId:id, isPrimary:pr, clientX:x, clientY:y, bubbles:true }));
+      const pinch = turn => { ev('pointerdown', 11, W - 60, H, true); ev('pointerdown', 12, W + 60, H, false);
+        for (let i = 1; i <= 20; i++) { const a = turn*i/20, r = 60 + i*2; ev('pointermove', 11, W - r*Math.cos(a), H - r*Math.sin(a), true); ev('pointermove', 12, W + r*Math.cos(a), H + r*Math.sin(a), false); } ev('pointerup', 11, 0, 0, true); ev('pointerup', 12, 0, 0, false); };
+      const twice = () => { for (let i = 0; i < 2; i++) { ev('pointerdown', 21, W, H, true); ev('pointerup', 21, W, H, true); } };
+      twice(); pinch(.15); if (off() > .001) return 'a plain pinch tipped the product'; pinch(1); if (pv.look.up[0] < .4) return 'a clear two finger twist did not turn it clockwise with the fingers';
+      twice(); if (off() > .001) return 'a double tap did not put it back upright';
+      ev('pointerdown', 31, W, H, true); ev('pointerdown', 32, W, H, true); for (let i = 1; i <= 10; i++) ev('pointermove', 32, W + i*12, H, true); ev('pointerup', 32, W + 120, H, true);
+      if (Math.abs(pv.look.face[0]) < .3) return 'one finger no longer turns the product after a lift that was never reported';
+      if (screen.width === 466) { pv.setMode('ar');
+        for (const [n, b, g] of [['upright', 90, 0], ['on its left side', 0, -90], ['on its right side', 0, 90], ['upright again', 90, 0]]) { for (let i = 0; i < 3; i++) dispatchEvent(Object.assign(new Event('deviceorientation'), { alpha:0, beta:b, gamma:g*.98 }));
+          document.querySelector('#pvReset').click(); document.querySelector('#pvReset').click(); if (!pv.state.motion) return 'the made-up motion never arrived'; if (pv.look.up[1] < .9) return 'AR on the Duo held ' + n + ': the product is sideways'; } }
+      return null; }""")
+
+
 @guard('ipad ipad-portrait iphone duo')
 def preview_object_product_stays_in_front_of_the_booth(page):
     """2026-12-12: in PreView > Object, pinching a product smaller pushed it back past the booth's foam wall and it disappeared

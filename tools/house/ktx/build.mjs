@@ -5,7 +5,7 @@
    pack.jpg's in their own pack, ktx.jpg). The originals stay
    (the page falls back to them if KTX2 can't run). Then packs them back in with packset.py.
      cd tools/house/ktx && npm install && node build.mjs            (about 10-20 minutes)
-     node build.mjs --only bake/int.webp                              one entry
+     node build.mjs --only bake/int.webp                              one entry (or every entry that starts so: --only bake/)
    Pictures loaded with three's TextureLoader (flipY) are flipped here; glTF textures and the baked light maps are not. */
 import { encodeToKTX2 } from 'ktx2-encoder'; import sharp from 'sharp'; import fs from 'fs'; import path from 'path'; import { execFileSync } from 'child_process';
 import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS, KHRTextureBasisu } from '@gltf-transform/extensions'; import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
@@ -33,19 +33,19 @@ async function glb(key, buf) { const t0 = Date.now(), doc = await io.readBinary(
   if (n) doc.createExtension(KHRTextureBasisu).setRequired(true);
   const out = await io.writeBinary(doc), f = OUT + '/' + key.replace(/\//g, '__');
   fs.writeFileSync(f, out); console.log(key, n + ' textures', (buf.length / 1e3 | 0) + ' KB ->', (out.length / 1e3 | 0) + ' KB', ((Date.now() - t0) / 1e3).toFixed(1) + ' s'); return f; }
-for (const pack of ['house.jpg', 'pack.jpg']) {
+for (const pack of ['house.jpg', 'day.jpg', 'pack.jpg']) {
   const P = readPack(TOUR + '/' + pack), set = [];
-  for (const key of Object.keys(P).sort()) { if (only && key !== only) continue; const { buf, type } = P[key];
+  for (const key of Object.keys(P).sort()) { if (only && !key.startsWith(only)) continue; const { buf, type } = P[key];
     let f = null;
     /* compressed blocks are 4x4: a picture whose sides aren't multiples of 4 stays plain. (dec/ and ph/ pictures stay plain too: the
        product models draw some of them into canvases, e.g. DEC.logo, which needs a plain picture; they are small.) */
     if (/^image\//.test(type)) { const m = await sharp(buf).metadata(); if (m.width % 4 || m.height % 4) { console.log(key, 'skipped:', m.width + 'x' + m.height); continue; } }
-    if (/^bake\/.*\.webp$/.test(key)) f = await one(key, buf, UASTC(false, true));                    // light maps: glTF UVs, no flip
+    if (/^(bake|day)\/.*\.webp$/.test(key)) f = await one(key, buf, UASTC(false, true));                    // light maps: glTF UVs, no flip
     else if (/^tex\/.*_[nr]\.jpg$/.test(key)) f = await one(key, buf, ETC1S(true, false));             // normal / roughness tiles: linear
     else if (/^tex\/.*\.(jpe?g|png|webp)$/.test(key)) f = await one(key, buf, ETC1S(true, true));   // TextureLoader pictures (flipY)
     else if (/^mdl\/.*\.glb$/.test(key) && !/ranch|car/.test(key)) f = await glb(key, buf);   // (the car is mostly geometry: its small textures stay)
     if (f) set.push('k/' + key + (key.endsWith('.glb') ? '' : '.ktx2'), f); }
   /* the house's own light maps go into house.jpg; everything from pack.jpg into a pack of its own, ktx.jpg (each pack stays under 15 MB) */
-  const to = pack === 'house.jpg' ? pack : 'ktx.jpg';
+  const to = pack !== 'pack.jpg' ? pack : 'ktx.jpg';
   if (set.length) console.log(execFileSync('python3', [ROOT + '/tools/house/packset.py', ...set], { env: { ...process.env, TOUR_PACK: TOUR + '/' + to } }).toString().trim(), to);
 }
