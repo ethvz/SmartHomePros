@@ -3332,8 +3332,9 @@ def birdseye_button_stays_centred_under_the_section_menu(page):
         if (a && p && a.classList.contains('on') && +getComputedStyle(a).opacity > .05) { const A = a.firstChild.getBoundingClientRect(), P = p.getBoundingClientRect();
           let mv = false; try { mv = p.getAnimations().some(x => x.animationName === 'railIn' && x.playState === 'running'); } catch (e) {}
           if (!mv && P.height > P.width) __ftS.push(+((A.left + A.width / 2) - (P.left + P.width / 2)).toFixed(1));
-          /* (Ethan 2026-12-29: upright the menu is a footer pill and the button stands at the right end of its row, level with it, with All Products on the row above; the few px each rises while it comes in (ftIn, sfIn) are its own) */
-          else if (!mv && P.height && getComputedStyle(a).visibility !== 'hidden') { const Q = document.getElementById('prodBtn').getBoundingClientRect(), sk = Q.width / document.getElementById('prodBtn').offsetWidth || 1; const own = new DOMMatrix(getComputedStyle(a).transform === 'none' ? '' : getComputedStyle(a).transform).f * sk, gap = A.left - P.right, rise = (parseFloat((getComputedStyle(p).translate || '').split(' ')[1]) || 0) * sk; __ftS.push(+((A.top - own + A.height / 2) - (P.top - rise + P.height / 2) + (gap < 4 || gap > 24 || A.right > innerWidth - 4 ? 99 : 0) + (Q.height && Q.bottom > A.top - own ? 99 : 0)).toFixed(1)); } }
+          /* (2026-12-30: upright the menu is a footer pill with room kept at its right end for the button (--sfB, rb.css): the button's middle is level with the pill's, 4 to 24 px right of it, on screen, clear of All Products; the few px each of the two rises while it fades in are its own: resting places are compared) */
+          else if (!mv && P.height) { const Q = document.getElementById('prodBtn').getBoundingClientRect(), k = A.width / a.firstChild.offsetWidth, ty = e => { const g = getComputedStyle(e), tr = g.transform; return (new DOMMatrix(tr === 'none' ? '' : tr).f + (parseFloat((g.translate || '').split(' ')[1]) || 0)) * k; }, own = ty(a), pwn = ty(p), gap = A.left - P.right, over = Q.width && A.left < Q.right && A.right > Q.left && A.top - own < Q.bottom && A.bottom - own > Q.top;
+            __ftS.push(+((A.top - own + A.height / 2) - (P.top - pwn + P.height / 2) + (gap < 4 || gap > 24 ? 99 : 0) + (A.right > innerWidth ? 99 : 0) + (over ? 99 : 0)).toFixed(1)); } }
         if (performance.now() - t0 < ms) requestAnimationFrame(f); }; requestAnimationFrame(f); }"""
     pitch(page, 'home', 3500)
     page.evaluate(SAMPLE, 5000); page.evaluate("() => { location.hash = '#go=ocp'; }"); page.wait_for_timeout(5300)
@@ -7397,6 +7398,35 @@ def the_3d_home_opens_in_the_apps_look_and_its_buttons_follow_the_house(page):
     if look()[0]['at'] != at: return 'the top buttons moved or changed size'
     page.evaluate("localStorage.setItem('shpc_theme', 'light')"); page.evaluate("localStorage.setItem('shpc_theme', 'dark')"); page.wait_for_timeout(3000)
     if not fr.evaluate('__day.S.on && !__day.S.busy'): return 'a choice made with the switch did not hold'
+
+
+@guard('ipad ipad-portrait iphone')
+def every_product_close_up_shows_the_product(page):
+    """2026-12-30: the garage controller got a cord down to an outlet, its close-up measured the cord's plug as part of the product, and showed bare wall with the
+    controller out of view. Every product, opened from its tile in the 3D Home: once the camera rests, the product itself (not a cord, plug, plate or glow) is on
+    the screen, near the middle of the open part, big enough to see, and nothing stands in front of it."""
+    fr = tour_ready(page)
+    if not fr: return 'the 3D Home did not finish loading'
+    bad = []; seen = []
+    for k in fr.evaluate("() => __tour.PRODUCTS.filter(p => p.model).map(p => p.k)"):
+        fr.evaluate("k => { __tour.state.idleAt = 1e12; __tour.focus(k); }", k); last = None
+        for _ in range(40):
+            page.wait_for_timeout(400); at = fr.evaluate("() => [...__tour.camera.position.toArray(), ...__tour.controls.target.toArray()].map(v => +v.toFixed(3)).join()")
+            if at == last and _ > 3: break
+            last = at
+        r = fr.evaluate("""k => { const T = __tour, H = T.THREE, C = T.camera, p = T.byKey[k], M = [], pts = [], v = new H.Vector3(); C.updateMatrixWorld(true); p.model.updateWorldMatrix(true, true);
+          p.model.traverse(o => { const m = [].concat(o.material || [])[0]; if (!o.isMesh || !o.visible || !o.geometry || o.userData.goof || o.userData.cshadow || !m || m.transparent || m.blending !== H.NormalBlending || /cord|cable/i.test(o.name) || o.geometry.type === 'TubeGeometry') return; M.push(o); });
+          if (!M.length) return 'has no body to look at'; let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+          for (const o of M) { const a = o.geometry.attributes.position, st = Math.max(1, Math.floor(a.count / 150)); for (let i = 0; i < a.count; i += st) { v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).project(C); if (v.z > 1) return 'is behind the camera'; x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } }
+          const W = innerWidth, h = innerHeight, w = (x1 - x0) / 2 * W, t = (y1 - y0) / 2 * h, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, big = Math.max(w / W, t / h);
+          const all = [], mine = new Set(); p.model.traverse(o => mine.add(o)); T.scene.traverseVisible(o => { if (!o.isMesh || o.userData.cshadow) return; const m = [].concat(o.material)[0]; if (m && m.visible !== false && !(m.transparent && m.opacity < .5) && !(m.blending !== H.NormalBlending)) all.push(o); });
+          const rc = new H.Raycaster(); let hit = 0, n = 0; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { rc.setFromCamera(new H.Vector2(cx + (x1 - x0) / 2 * i / 4, cy + (y1 - y0) / 2 * j / 4), C); const own = rc.intersectObjects(M, false)[0]; if (!own) continue; n++; const f = rc.intersectObjects(all, false)[0]; if (!f || mine.has(f.object) || f.distance > own.distance - .004) hit++; }
+          const s = [cx, cy, big, n ? hit / n : 0].map(q => q.toFixed(2)).join(' ');
+          if (Math.abs(cx) > .55 || Math.abs(cy) > .55) return 'is not near the middle (' + s + ')'; if (big < .1) return 'is tiny (' + s + ')'; if (n < 4 || hit / n < .6) return 'is hidden behind something (' + s + ')'; return '~' + s; }""", k)
+        (seen if r[0] == '~' else bad).append(k + ' ' + r)
+    if len(seen) + len(bad) < 18: bad.append(f'only {len(seen) + len(bad)} products found')
+    if bad: print('     fine:', '; '.join(seen))
+    return '; '.join(bad) or None
 
 
 @guard('ipad')
