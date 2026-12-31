@@ -2,6 +2,27 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "60b08b17f3eb",
+   "d": "2026-12-31",
+   "p": "package",
+   "t": "1 more change to send",
+   "s": "A section taller than the screen scrolls under a finger."
+  },
+  {
+   "k": "15c3a8501be1",
+   "d": "2026-12-31",
+   "p": "changes",
+   "t": "1 change published, now v12.31.3",
+   "s": "A section taller than the screen scrolls under a finger."
+  },
+  {
+   "k": "c8e100610a9d",
+   "d": "2026-12-31",
+   "p": "demo",
+   "t": "The Main Branch is now v12.31.3",
+   "s": "The version here moved with it."
+  },
+  {
    "k": "a1f92be6e090",
    "d": "2026-12-31",
    "p": "package",
@@ -374,13 +395,6 @@
    "s": "3D Home: soft shadows, the doorbell’s back plate and a new neighborhood."
   },
   {
-   "k": "a0d18035aa07",
-   "d": "2026-12-30",
-   "p": "demo",
-   "t": "1 change added to the Dev Branch",
-   "s": "3D Home: soft shadows, the doorbell’s back plate and a new neighborhood."
-  },
-  {
    "k": "564b912195e4",
    "d": "2026-12-30",
    "p": "changes",
@@ -541,13 +555,6 @@
    "p": "changes",
    "t": "1 change published, now v12.29.4",
    "s": "Each product's Overview icon is the product itself."
-  },
-  {
-   "k": "ec9e3b085035",
-   "d": "2026-12-29",
-   "p": "changes",
-   "t": "Push to GitHub, one change at a time",
-   "s": "Every change that is ready has a button. Press it when you want that change live, and press again to take it back. Each one shows whether it is waiting for you, in line or not ready yet."
   },
   {
    "k": "8f2b3a1ed78e",
@@ -835,7 +842,7 @@
  ],
  "state": {
   "sent": 6,
-  "live": "12.31.2",
+  "live": "12.31.3",
   "given": "95299c31",
   "shown": {
    "24fbceb7": "PreView: products open upright and turn freely",
@@ -853,6 +860,7 @@
    "973bec08": "3D Home: the day and night switch in the bottom right corner"
   },
   "since": [
+   "034457b1",
    "26227dae",
    "dbaae825",
    "8da85294",
