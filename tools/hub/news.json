@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "99038403af35",
+   "d": "2026-12-30",
+   "p": "changes",
+   "t": "5 changes done, not on the Main Branch yet",
+   "s": "3D Home and Specs: four products corrected again; 3D Home: the Doorbell Camera like its marketing picture; Specs: the Thermostat’s and Keypad’s light falls on the wall; 3D Home: mirrors, garage, car and smooth walls; and 1 more."
+  },
+  {
+   "k": "a9f378b0d8f9",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "5 changes added to the Dev Branch",
+   "s": "3D Home and Specs: four products corrected again; 3D Home: the Doorbell Camera like its marketing picture; Specs: the Thermostat’s and Keypad’s light falls on the wall; 3D Home: mirrors, garage, car and smooth walls; and 1 more."
+  },
+  {
    "k": "e60a95756354",
    "d": "2026-12-30",
    "p": "package",
@@ -384,14 +398,6 @@
    "at": "el=#lists"
   },
   {
-   "k": "3610bfe17851",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "Align keeps your order",
-   "s": "It lines the devices up in the order you put them. The new Default button beside it goes back to the usual order and size.",
-   "at": "el=#df|#al"
-  },
-  {
    "k": "d87c67c5022c",
    "d": "2026-12-29",
    "p": "package",
@@ -510,13 +516,6 @@
    "p": "changes",
    "t": "2 changes done, not published",
    "s": "3D Home: the cameras always keep their new look; Overview icon is the product itself."
-  },
-  {
-   "k": "c9755576b046",
-   "d": "2026-12-29",
-   "p": "changes",
-   "t": "1 change done, not published",
-   "s": "Crash reports keep every hit, with what the live 3D was doing."
   },
   {
    "k": "502ef9eda457",
@@ -849,7 +848,12 @@
    "d7ca1bc7": "3D Home and Specs: seven products corrected, and myQ in 3D",
    "4ee789c7": "Product pages: two more scrolling fixes",
    "f8cacfee": "Light look: right from the first moment",
-   "ffc2418c": "iPhone Duo: About, Videos and Yard Sign in their own pill"
+   "ffc2418c": "iPhone Duo: About, Videos and Yard Sign in their own pill",
+   "b5d6bc7a": "3D Home and Specs: four products corrected again",
+   "de043b9b": "3D Home: the Doorbell Camera like its marketing picture",
+   "916260f7": "Specs: the Thermostat’s and Keypad’s light falls on the wall",
+   "60a1ba3d": "3D Home: mirrors, garage, car and smooth walls",
+   "62f0d362": "3D Home and Specs: a new Smoke & CO"
   },
   "waiting": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -906,7 +910,12 @@
    "d7ca1bc7": "3D Home and Specs: seven products corrected, and myQ in 3D",
    "4ee789c7": "Product pages: two more scrolling fixes",
    "f8cacfee": "Light look: right from the first moment",
-   "ffc2418c": "iPhone Duo: About, Videos and Yard Sign in their own pill"
+   "ffc2418c": "iPhone Duo: About, Videos and Yard Sign in their own pill",
+   "b5d6bc7a": "3D Home and Specs: four products corrected again",
+   "de043b9b": "3D Home: the Doorbell Camera like its marketing picture",
+   "916260f7": "Specs: the Thermostat’s and Keypad’s light falls on the wall",
+   "60a1ba3d": "3D Home: mirrors, garage, car and smooth walls",
+   "62f0d362": "3D Home and Specs: a new Smoke & CO"
   },
   "since": [
    "42d903be",
