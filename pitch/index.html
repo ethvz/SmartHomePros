@@ -2743,6 +2743,10 @@ body.psopen #bar #tourBack{opacity:0;pointer-events:none}
 #bar #tourBack.fm:not(.tbTop) button{font-size:16px;padding:0 15px} #bar #tourBack.fm:not(.tbTop) button svg{width:19px;height:19px}
 #tour3d{position:absolute;left:0;right:0;top:0;bottom:76px;z-index:30;opacity:0;pointer-events:none;transition:opacity .5s ease;background:#0b0f0f;border-radius:0 0 28px 28px;overflow:hidden}
 #tour3d iframe{width:100%;height:100%;border:0;display:block}
+/* (--k: the stage is drawn scaled to fit, so sizes here are real screen sizes) */
+#tourMiss{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(10px*var(--k,1));padding:0 calc(24px*var(--k,1));text-align:center;color:#fff;background:radial-gradient(120% 80% at 50% 42%,#0b1312 0,#050708 70%)}
+#tourMiss svg{width:calc(64px*var(--k,1));height:calc(64px*var(--k,1));color:#05E5AF;margin-bottom:calc(6px*var(--k,1))}#tourMiss b{font-size:calc(22px*var(--k,1));line-height:1.2}#tourMiss p{margin:0 0 calc(10px*var(--k,1));max-width:calc(340px*var(--k,1));font-size:calc(16px*var(--k,1));line-height:1.4;color:rgba(255,255,255,.72)}
+#tourMiss button{min-width:calc(168px*var(--k,1));height:calc(48px*var(--k,1));padding:0 calc(24px*var(--k,1));border:0;border-radius:calc(24px*var(--k,1));background:none;color:rgba(255,255,255,.8);font:inherit;font-size:calc(16px*var(--k,1));font-weight:700;cursor:pointer}#tourMiss button.go{background:#05E5AF;color:#06110e}#tourMiss button:active{opacity:.7}
 /* PreView / Bird's-eye view: the frame covers the stage itself (fixed = the scaled stage's own box, the same on every layout, even where a
    page is the wide canvas), at the screen's own pixel size: sized up by the stage's scale, then scaled back down (fpfFit) */
 .page.fpf{background:#0b0f0f}.page.fpf iframe{position:fixed;left:0;top:0;width:100%;height:100%;border:0;display:block;transform-origin:0 0}
@@ -7179,7 +7183,24 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   let pvOn=false, pvUsed=false; window.__pvK=null;
   const pvSend=on=>{ pvOn=on; if(!on&&!pvUsed) return; pvUsed=true; const f=box.firstChild; if(f&&f.contentWindow) f.contentWindow.postMessage({fpTourCtl:'pv',on,k:window.__pvK},'*'); };
   addEventListener('message',e=>{ if(e.data&&e.data.fpTour==='ready'&&pvOn) pvSend(true); });
-  const mk=pv=>{ if(box.firstChild) return; if(window.SP3) SP3.drop(); if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=141&fb=76'+(pv?'&pv=1':'');   /* (pv: opened for PreView, its own loading screen) */   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); tourRdy=false; box.appendChild(f); fpHeavy(); };
+  const mk=pv=>{ if(box.firstChild) return; if(window.SP3) SP3.drop(); if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=142&fb=76'+(pv?'&pv=1':'');   /* (pv: opened for PreView, its own loading screen) */   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); tourRdy=false; box.appendChild(f); tourWatch(f); fpHeavy(); };
+  /* the 3D Home's own page never came (no signal and not saved on this device): its frame stayed empty, a blank white page on an iPad. The frame is unseen
+     until its page is there (its own loading screen takes over from then on), and a page that does not come leaves a short message with a way back. Without
+     signal the saved files decide at once; else 8 s. The message goes again by itself when the page does come, and signal coming back tries again */
+  const tourSaved=async src=>{ if(!window.caches) return null; try{ return !!(await caches.match(new URL(src.split('?')[0],location.href).href,{ignoreSearch:true})); }catch(e){ return null; } };
+  const tourMsg=(f,saved)=>{ let m=document.getElementById('tourMiss'); if(m||!f.isConnected) return; const off=!navigator.onLine&&saved!==true; m=document.createElement('div'); m.id='tourMiss'; m.setAttribute('role','alert');
+    m.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2M6 9.6V20h12V9.6"/><path d="M4 21 20 3.6"/></svg><b>${off?'No signal':'The 3D Home did not open'}</b><p>${off?'The 3D Home isn’t saved on this device yet. Open it once with internet.':'Check your internet, then try again.'}</p><button type="button" class="go">Try again</button><button type="button">Back to tiles</button>`;
+    const [again,back]=m.querySelectorAll('button'); again.addEventListener('click',e=>{ e.stopPropagation(); tourAgain(); }); back.addEventListener('click',e=>{ e.stopPropagation(); set('grid'); }); box.appendChild(m); tourFit(); };
+  const tourFit=()=>{ const m=document.getElementById('tourMiss'); if(m) m.style.setProperty('--k',(box.offsetWidth/(box.getBoundingClientRect().width||1)).toFixed(3)); };
+  addEventListener('resize',()=>{ tourFit(); setTimeout(tourFit,400); });
+  const tourAgain=()=>{ const g=box.querySelector('iframe'); if(g) g.remove(); const m=document.getElementById('tourMiss'); if(m) m.remove(); mk(document.body.classList.contains('hpv')); };
+  addEventListener('online',()=>{ if(document.getElementById('tourMiss')&&pg.classList.contains('d3')) tourAgain(); });
+  const tourWatch=f=>{ let gone=0, saved; f.style.opacity='0'; if(!navigator.onLine) tourSaved(f.src).then(v=>saved=v);
+    const look=()=>{ if(!f.isConnected){ clearInterval(iv); const m=document.getElementById('tourMiss'); if(m&&!box.querySelector('iframe')) m.remove(); return; }
+      let here=false; try{ here=!!f.contentDocument.getElementById('loading'); }catch(e){}
+      if(here||tourRdy){ gone=0; f.style.opacity=''; const m=document.getElementById('tourMiss'); if(m) m.remove(); if(tourRdy) clearInterval(iv); return; }
+      f.style.opacity='0'; if(document.hidden){ gone=0; return; } gone=gone||Date.now(); if(Date.now()-gone>(!navigator.onLine&&saved===false?400:8000)) tourMsg(f,saved); };
+    const iv=setInterval(look,100); f.addEventListener('load',look); };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); if(b.dataset.hm==='pv') fpMotionAsk(); set(b.dataset.hm); } });
   /* PreView's AR follows the iPad's motion sensors; iOS asks for them only during a tap, so the taps that open PreView ask */
   window.fpMotionAsk=()=>{ try{ const D=window.DeviceOrientationEvent; if(D&&typeof D.requestPermission==='function'&&!fpMotionAsk.done){ fpMotionAsk.done=1; D.requestPermission().catch(()=>{ fpMotionAsk.done=0; }); } }catch(_){} };

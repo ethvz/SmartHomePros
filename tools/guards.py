@@ -1788,11 +1788,14 @@ def recruit_sales_rules_clear_of_calculator_switch(page):
     draws over the top of the right edge (84pt). With the side bar shown and hidden, the section's Sales rules and star must
     touch neither the switch nor Guide, and on the Duo they and Guide stay left of that column."""
     w, h = page.viewport_size['width'], page.viewport_size['height']; duo = h < 700 and w > h
+    if duo: page.set_viewport_size({'width': 951, 'height': 669})   # (Ethan's own Duo open sideways, 2026-12-30: when the page runs behind that column iOS reports it as an 84 px margin)
     for rail in ('on', 'off'):
         page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
-        page.goto(sweep.BASE + 'recruit/index.html?art&sim=ipad&safe=' + ('0,0,20,0' if duo else '24,0,20,0')); page.wait_for_timeout(4000)
+        if duo: duo_env(page, 'recruit/index.html?art', 4000, right=84, bottom=34)
+        else: page.goto(sweep.BASE + 'recruit/index.html?art&sim=ipad&safe=24,0,20,0'); page.wait_for_timeout(4000)
         for hs, sec in (('commission-calculator', 'pay-scales'), ('override-calculator', 'override-calculator')):
             page.evaluate("a => { location.hash = '#' + a; }", hs); page.wait_for_timeout(3500)
+            page.evaluate("""async w => { let y = null, n = 0; for (let i = 0; i < 80 && n < 8; i++) { await new Promise(r => setTimeout(r, 200)); const e = [...document.querySelectorAll('#sec-' + w)].pop(), t = e && Math.round(e.getBoundingClientRect().top); n = e && t === y ? n + 1 : 0; y = t; } }""", sec)   # (until the page rests: a slow computer is still gliding)
             msg = page.evaluate("""([duo, where]) => {
               const vis = e => { const q = e.getBoundingClientRect(); return q.width > 0 && q.bottom > 0 && q.top < innerHeight && getComputedStyle(e).visibility !== 'hidden'
                 && (!e.checkVisibility || e.checkVisibility({ opacityProperty: true, visibilityProperty: true })); };
@@ -3400,8 +3403,9 @@ def birdseye_button_stays_centred_under_the_section_menu(page):
         if (a && p && a.classList.contains('on') && +getComputedStyle(a).opacity > .05) { const A = a.firstChild.getBoundingClientRect(), P = p.getBoundingClientRect();
           let mv = false; try { mv = p.getAnimations().some(x => x.animationName === 'railIn' && x.playState === 'running'); } catch (e) {}
           if (!mv && P.height > P.width) __ftS.push(+((A.left + A.width / 2) - (P.left + P.width / 2)).toFixed(1));
-          /* (2026-12-29: upright the menu is a footer pill; the button stands on the row above it, level with All Products and just left of it; its few px of rise while it fades in are its own) */
-          else if (!mv && P.height) { const Q = document.getElementById('prodBtn').getBoundingClientRect(); const own = new DOMMatrix(getComputedStyle(a).transform === 'none' ? '' : getComputedStyle(a).transform).f * Q.width / document.getElementById('prodBtn').offsetWidth, gap = Q.left - A.right; __ftS.push(+((A.top - own + A.height / 2) - (Q.top + Q.height / 2) + (gap < 6 || gap > 24 ? 99 : 0) + (A.bottom > P.top ? 99 : 0)).toFixed(1)); } }
+          /* (2026-12-30: upright the menu is a footer pill with room kept at its right end for the button (--sfB, rb.css): the button's middle is level with the pill's, 4 to 24 px right of it, on screen, clear of All Products; the few px each of the two rises while it fades in are its own: resting places are compared) */
+          else if (!mv && P.height) { const Q = document.getElementById('prodBtn').getBoundingClientRect(), k = A.width / a.firstChild.offsetWidth, ty = e => { const g = getComputedStyle(e), tr = g.transform; return (new DOMMatrix(tr === 'none' ? '' : tr).f + (parseFloat((g.translate || '').split(' ')[1]) || 0)) * k; }, own = ty(a), pwn = ty(p), gap = A.left - P.right, over = Q.width && A.left < Q.right && A.right > Q.left && A.top - own < Q.bottom && A.bottom - own > Q.top;
+            __ftS.push(+((A.top - own + A.height / 2) - (P.top - pwn + P.height / 2) + (gap < 4 || gap > 24 ? 99 : 0) + (A.right > innerWidth ? 99 : 0) + (over ? 99 : 0)).toFixed(1)); } }
         if (performance.now() - t0 < ms) requestAnimationFrame(f); }; requestAnimationFrame(f); }"""
     pitch(page, 'home', 3500)
     page.evaluate(SAMPLE, 5000); page.evaluate("() => { location.hash = '#go=ocp'; }"); page.wait_for_timeout(5300)
@@ -4804,6 +4808,9 @@ def pitch_page_label_clear_of_the_title(page):
         m = page.evaluate(r"""s => { const g = document.querySelector('#gTitle span:not(.out)').getBoundingClientRect(), e = document.querySelector(s), r = document.createRange(); r.selectNodeContents(e);
           const h = r.getBoundingClientRect(), fs = parseFloat(getComputedStyle(e).fontSize) * (e.getBoundingClientRect().height / e.offsetHeight), cap = h.top + h.height / 2 - fs * .36;
           if (cap - g.bottom < 5) return 'the page label is ' + (cap - g.bottom).toFixed(1) + 'px above the title capitals';
+          // (the open Duo, 2026-12-30: no side bar, so the menu button and Back stand top left and the label follows Back on their row)
+          if (document.documentElement.classList.contains('shp-duo-in')) { const B = [...document.querySelectorAll('body > .shpn-rtg')].map(e => e.getBoundingClientRect()).filter(q => q.width && q.top < 90), x = Math.max(...B.map(q => q.right)), t = B.find(q => q.right === x);
+            return !t ? 'no Back button' : g.left < x + 2 || g.left > x + 24 ? 'the page label stands ' + (g.left - x).toFixed(1) + 'px from Back' : Math.abs((g.top + g.bottom) / 2 - (t.top + t.bottom) / 2) > 6 ? 'the page label is not level with Back' : null; }
           if (Math.abs(g.left - h.left) > 6) return 'the page label starts ' + (g.left - h.left).toFixed(1) + 'px off the title';
           return null; }""", sel)
         if m: return pg + ': ' + m
@@ -5598,7 +5605,7 @@ def recruiting_guide_clears_the_side_bar(page):
     """Fast Recruit's Recruiting Guide card covered half of the side bar's names (nightly design sweep 2026-12-28)"""
     page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint', timeout=60000); page.wait_for_timeout(5000)
     page.evaluate("() => document.querySelector('[aria-label=\"Open the recruiting guide\"]').click()"); page.wait_for_timeout(1500)
-    return page.evaluate("""() => { const p = document.querySelector('.pg-panel'), w = window.SHPNav && SHPNav.railW ? SHPNav.railW() : 0; if (!p) return 'the guide did not open'; if (!w) return 'no side bar to check against';
+    return page.evaluate("""() => { const p = document.querySelector('.pg-panel'), w = window.SHPNav && SHPNav.railW ? SHPNav.railW() : 0; if (!p) return 'the guide did not open'; if (!w && !document.documentElement.classList.contains('shp-duo-in')) return 'no side bar to check against';   // (the open Duo has no resting side bar, Ethan 2026-12-30: there the card keeps off both edges)
       const r = p.getBoundingClientRect(); return r.left < w + 8 ? 'the card starts at ' + Math.round(r.left) + ', the side bar ends at ' + w : r.right > innerWidth - 8 ? 'the card runs off the right' : null; }""")
 
 
@@ -5695,7 +5702,7 @@ def smart_actions_live_in_works_with(page):
           const P = [...s.querySelectorAll('.xw-pick button')], sa = s.querySelector('.xwa-b'), rows = [...s.querySelectorAll('.hla-r')], st = s.querySelector('.xw-stage'); if (!sa || !sa.matches('.on')) return 'its button is not lit'; if ([...pg.querySelectorAll('.dbm-list button,#thfL button,.rb-list button')].some(b => /smart\\s*actions/i.test(b.innerText))) return 'Smart Actions is a Highlights tile again';
           if (sa.closest('.xw-pick') || sa.querySelector('img') || P.some(b => getComputedStyle(b).borderRadius === getComputedStyle(sa).borderRadius)) return 'its button looks like one more product';
           const q = R(sa); if (q.left < 0 || q.right > innerWidth) return 'its button is off the screen'; if (rows.length < 3) return 'only ' + rows.length + ' actions';
-          const pk = R(s.querySelector('.xw-pick')), g = document.createRange(); g.selectNodeContents(s.querySelector('.xh')); const h = g.getBoundingClientRect(), a = R(rows[0]), bar = R(document.getElementById('barRight'));
+          const pk = R(s.querySelector('.xw-pick')), g = document.createRange(); g.selectNodeContents(s.querySelector('.xh')); const h = g.getBoundingClientRect(), a = R(rows[0]), ds = document.getElementById('duoStrip'), bar = R(ds && ds.offsetWidth ? ds : document.getElementById('barRight'));   // (the open Duo's section menu is #duoStrip, along the bottom)
           if (a.top < pk.bottom) return 'the actions sit on the pills'; for (const [n, b] of [['the heading', h], ...P.map(b => ['a product pill', R(b)]), ['the actions', a], ['the section menu', bar]]) if (q.left < b.right - 1 && q.right > b.left + 1 && q.top < b.bottom - 1 && q.bottom > b.top + 1) return 'its button sits on ' + n; if (h.bottom > a.top + 1 && h.right > a.left) return 'the actions sit on the heading'; if (h.right > pk.left && h.bottom > pk.top + 1 && pk.bottom > h.top) return 'the pills sit on the heading';
           for (const e of rows) { const b = R(e); if (b.left < 0 || b.right > innerWidth || b.bottom > innerHeight) return 'an action runs off the screen'; if (e.scrollHeight > e.clientHeight + 1) return 'an action does not hold its text: ' + e.innerText;
             if (b.right > bar.left && b.left < bar.right && b.bottom > bar.top + 1 && b.top < bar.bottom) return 'an action runs under the section menu'; }
@@ -5717,6 +5724,17 @@ def works_with_buttons_and_light_card_hold(page):
       for (const p of s.querySelectorAll('.xw-pick button')) { const q = R(p); if (a.left < q.right && a.right > q.left && a.bottom > q.top) return 'Smart Actions lies on a product pill'; }
       const bad = [...s.querySelectorAll('.xw-p.b:not(.on)')].filter(e => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)').length; if (bad) return bad + ' hidden cards cover the chosen product';
       const i = s.querySelector('.hla-r i'), c = getComputedStyle(i).backgroundColor.match(/\\d+/g); if (document.documentElement.classList.contains('lt') && +c[1] < +c[0] + 40) return 'a Smart Action that is on is not green in light'; return null; }""")
+
+
+@guard('duo-up')
+def duo_upright_works_with_and_history_end_above_the_footer(page):
+    """2026-12-31 (launch check): with the section menu along the bottom of the open Duo held upright, the line under the Works With cards ran through
+    the wordmark, All Products lay on the last reason, and Smart Hub History's table ran under its own pill. As iOS shows it, clock on top."""
+    for go, sel, foot in (('ocp/with', '.xw-why.on div,.xw-foot', '#barlogo,#prodBtn'), ('dbcp/with', '.xw-why.on div,.xw-foot', '#barlogo,#prodBtn'), ('ocp/act', '.hla-r,.xw-foot', '#barlogo,#prodBtn'), ('hub/hist', '#hbHist .hbt', '#hb3')):
+        duo_up(page, 'pitch/index.html?art#go=' + go)
+        r = page.evaluate("""([sel, foot]) => { const R = e => e.getBoundingClientRect(), T = [...document.querySelectorAll('.page.on :is(' + sel + ')')].filter(e => R(e).width && getComputedStyle(e).visibility === 'visible' && +getComputedStyle(e).opacity > .1 && R(e).top < innerHeight), F = [...document.querySelectorAll(foot)].filter(e => R(e).width);
+          if (!T.length || !F.length) return 'nothing to measure'; for (const t of T) for (const f of F) { const a = R(t), b = R(f); if (a.left < b.right && a.right > b.left && a.bottom > b.top && a.top < b.bottom) return (t.innerText || t.className).slice(0, 40) + ' runs ' + Math.round(a.bottom - b.top) + ' px under ' + f.id; } return null; }""", [sel, foot])
+        if r: return go + ': ' + r
 
 
 @guard('ipad ipad-portrait iphone iphone-landscape duo')
@@ -5766,7 +5784,7 @@ def section_pill_never_changes_size_while_scrolling(page):
 def section_pill_names_keep_the_same_room_and_size(page):
     """Ethan 2026-12-28: "a lot of the spacing looks off" in the iPhone section pill. Names stood 9 to 19 px apart from page to page, the pages with few
     sections had 7 px names, and icons came in two sizes. Every page: one name size, one icon size, at least 11 px between two names, nothing
-    spilling out of its button, and each icon from the menu's own set (NVI) or a partner's mark."""
+    spilling out of its button, and each icon from the menu's own set (NVI) or a partner's mark. Compatibility's nine names may be up to an eighth smaller, so all stay in view."""
     seen = {}
     for go in ('ocp', 'icp', 'hub', 'app', 'keypad', 'sign', 'compat', 'monitoring', 'history'):
         page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(3500)
@@ -5779,8 +5797,11 @@ def section_pill_names_keep_the_same_room_and_size(page):
             last = { n, r: q.right }; S.add(getComputedStyle(s).fontSize + ' / ' + getComputedStyle(i).width); }
           return S.size > 1 ? 'names or icons of ' + S.size + ' sizes: ' + [...S].join(' | ') : { z: [...S][0] }; }""")
         if isinstance(r, str): return go + ': ' + r
+        if go == 'compat': own = [float(x.split('px')[0]) for x in r['z'].split(' / ')]; continue   # (nine names, all in view: Ethan's other rule for this page, section_pill_never_changes_size_while_scrolling)
         seen.setdefault(r['z'], go)
-    return None if len(seen) == 1 else 'the pill changes size between pages: ' + str(seen)
+    if len(seen) != 1: return 'the pill changes size between pages: ' + str(seen)
+    all_ = [float(x.split('px')[0]) for x in [*seen][0].split(' / ')]
+    if own[1] != all_[1] or not all_[0] * .87 < own[0] <= all_[0]: return f"Compatibility's names / icons are {own}, the other pages' {all_}"
 
 
 @guard('iphone-landscape ipad duo')
@@ -6692,6 +6713,22 @@ def recruit_pilot_sections_read_on_medium_screens(page):
       return s < 80 ? 'the tallest salary bar is only ' + Math.round(s) + ' px high' : w < 3 ? 'the salary bars are only ' + w.toFixed(1) + ' px wide' : null; }""")
 
 
+@guard('iphone ipad-portrait duo')
+def recruit_salary_bars_keep_their_scale_after_a_tap(page):
+    """2026-12-31: a tap on an age in US salaries by age redrew the chart's card, which dropped the bars' stretch: on iPhones and upright
+    iPads the bars grew past the $1M line and over the page's heading. The tallest bar ($930k) stays at its place under $1M."""
+    js = """() => { const c = [...document.querySelectorAll('#sec-us-annual-salaries [data-name="Income chart"]')].pop(), b = c.querySelector(':scope > button');
+      return Math.max(...[...c.querySelectorAll(':scope > button > span')].map(e => frs.R(e).height)) / frs.R(b).height; }"""
+    frs_open(page, '#us-salaries-by-age'); a = page.evaluate(js)
+    lit = """() => [...document.querySelectorAll('#sec-us-annual-salaries [data-name="Income chart"] > button')].map(b => b.innerHTML).join()"""; was = page.evaluate(lit)
+    x, y = page.evaluate("""() => { const r = frs.R(document.querySelectorAll('#sec-us-annual-salaries [data-name="Income chart"] > button')[30]); return [r.x + r.width / 2, r.bottom - 12]; }""")
+    page.touchscreen.tap(x, y); page.wait_for_timeout(900)
+    if page.evaluate(lit) == was: return 'a tap on an age in the salaries chart did nothing'
+    b = page.evaluate(js)
+    for when, v in (('on opening', a), ('after a tap on an age', b)):
+        if not .9 < v < .97: return f'the tallest salary bar is {v * 100:.0f}% of the chart {when} (94% is right)'
+
+
 @guard('ipad-portrait duo-up duo iphone-landscape')
 def recruit_frame_buttons_take_a_finger_on_small_and_medium(page):
     """2026-12-29: the section dots took 16x14 taps, Home's page names 18 px tall ones, and on the upright opened Duo the star was 28x22. A
@@ -7123,13 +7160,13 @@ def pitch_monitor_pages_keep_their_menus_and_products(page):
 
 @guard('duo duo-up iphone iphone-landscape duo-out ipad-portrait')
 def pitch_outdoor_camera_sections_read_on_small_screens(page):
-    """2026-12-29: Specs, Compare, History, Actions, Works With, FAQs and Videos had words of 4 to 10 px on the Duo, iPhones and upright iPads:
+    """2026-12-29: Specs, Compare, History, Works With (its Smart Actions too), FAQs and Videos had words of 4 to 10 px on the Duo, iPhones and upright iPads:
     11 px and up in every section, and in Compare with a brand open."""
     small = """() => { const W = innerWidth, H = innerHeight, zoom = e => { let z = 1; for (let a = e; a && a.nodeType === 1; a = a.parentElement) { const c = getComputedStyle(a); if (c.scale !== 'none') z *= parseFloat(c.scale); if (c.transform !== 'none') { const t = new DOMMatrix(c.transform); z *= Math.hypot(t.a, t.b); } } return z; };
       const w = document.createTreeWalker(document.querySelector('.page.on'), 4); let n; while (n = w.nextNode()) { const t = n.textContent.trim(), e = n.parentElement; if (!t || e.closest('svg,style,script')) continue; const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.right < 1 || r.left > W - 1 || r.bottom < 1 || r.top > H - 1) continue;
         let o = 1; for (let a = e; a; a = a.parentElement) { const c = getComputedStyle(a); if (c.visibility === 'hidden') o = 0; o *= +c.opacity; } const f0 = parseFloat(getComputedStyle(e).fontSize); if (o < .05 || !f0) continue; const f = f0 * zoom(e); if (f < 10.9) return '"' + t.slice(0, 24) + '" is ' + f.toFixed(1) + ' px'; } return null; }"""
     pitch(page, 'ocp', 5000)
-    for i, name in enumerate(('Specs', 'Compare', 'History', 'Actions', 'Works With', 'FAQs', 'Videos'), 2):
+    for i, name in enumerate(('Specs', 'Compare', 'History', 'Works With', 'FAQs', 'Videos'), 2):
         if not page.evaluate(_SEC, i): return f'no {name}'
         page.wait_for_timeout(1900); m = page.evaluate(small)
         if m: return f'{name}: {m}'
@@ -7232,14 +7269,30 @@ def recruit_pilot_sections_clear_of_the_controls(page):
             m = page.evaluate("""([sid, duo, up, phone]) => { const S = document.getElementById(sid), words = [...S.querySelectorAll('.pcont *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && frs.see(e)).map(e => { const r = document.createRange(); r.selectNodeContents(e); let q = r.getBoundingClientRect(); const L = e.closest('[data-name="Income rows"]');
                   if (L) { const l = frs.R(L); if (q.top > l.bottom - 8) return null; } return { t: e.textContent.trim().slice(0, 24), l: q.left, r: q.right, a: q.top, b: q.bottom }; }).filter(Boolean);
               const over = (r, pad, what) => { const x = words.find(t => t.r > r.left + pad && t.l < r.right - pad && t.b > r.top + pad && t.a < r.bottom - pad); return x ? '"' + x.t + '" stands under ' + what : null; };
-              if (!(phone && up)) for (const [q, what] of [['.board .pgflow', 'Create Custom Flow'], ['.secdn svg', 'the arrow'], ['.shpn-corner', 'the menu button'], ['.favw .fstar', 'the star']]) for (const e of document.querySelectorAll(q)) { if (!e.getBoundingClientRect().width || (q === '.shpn-corner' && !phone)) continue; const m = over(frs.R(e), 3, what); if (m) return m; }
+              if (!(phone && up)) for (const [q, what] of [['.board .pgflow', 'Create Custom Flow'], ['.secdn:not(.off) svg', 'the arrow'], ['.shpn-corner', 'the menu button'], ['.favw .fstar', 'the star']]) for (const e of document.querySelectorAll(q)) { if (!e.getBoundingClientRect().width || (q === '.shpn-corner' && !phone)) continue; const m = over(frs.R(e), 3, what); if (m) return m; }
               const box = [...S.querySelectorAll('.frpt, [data-name="Income chart"]')].map(frs.R), bot = Math.max(...box.map(r => r.bottom)), right = Math.max(...box.map(r => r.right)), left = Math.min(...box.map(r => r.left));
-              if (!phone) { const a = frs.R(document.querySelector('.secdn svg')); if (bot > a.top) return 'the content runs ' + Math.round(bot - a.top) + ' px into the arrow';
+              if (!phone) { const n = document.querySelector('.secdn'), a = frs.R(n.querySelector('svg')); if (bot > a.top && !n.classList.contains('off')) return 'the content runs ' + Math.round(bot - a.top) + ' px into the arrow';
                 if (up) { const d = [...document.querySelectorAll('.board nav a > span:first-child')].filter(e => frs.see(e)).map(e => frs.R(e).right); if (d.length && Math.max(...d) > left + 1) return 'the section dots stand on the content'; } }
               if (duo && right > innerWidth - 84) return "the content runs into the clock column (right edge at " + Math.round(right) + ')';
               const src = S.querySelector('[data-name="Income source"]'); if (src && !(phone && up)) { const r = document.createRange(); r.selectNodeContents(src); if (r.getBoundingClientRect().height > 22) return 'the source line takes two lines'; }
               const bar = S.querySelector('[data-name="Income chart"] > button > span'); if (bar && frs.R(bar).width < 2.5) return 'a salary bar is ' + frs.R(bar).width.toFixed(1) + ' px wide'; return null; }""", [sid, w == 859, h > w, phone])
             if m: return f'{m} ({sec}, side bar {rail})'
+
+
+@guard('duo duo-up')
+def recruit_duo_bottom_menu_covers_nothing(page):
+    """2026-12-31: on the opened Duo with its section menu along the bottom, that menu covered the last row of Products and the source line of US
+    salaries by age, and the next-section arrow blinked behind it. Both sections end above the menu and the arrow never meets it."""
+    up = page.viewport_size['height'] > page.viewport_size['width']
+    page.set_viewport_size({'width': 669, 'height': 951} if up else {'width': 867, 'height': 669})
+    for bottom in (34, 0):
+        for sec, q in (('products', '#sec-products .frpg'), ('us-salaries-by-age', '#sec-us-annual-salaries :is([data-name="Income chart"], [data-name="Income source"])')):
+            duo_env(page, 'recruit/index.html?art', 300, top=82 if up else 0, bottom=bottom); page.evaluate("() => sessionStorage.clear()")
+            duo_env(page, 'recruit/index.html?art#' + sec, 300, top=82 if up else 0, bottom=bottom); page.evaluate("async () => { await FR.whenIdle(); }"); page.wait_for_timeout(2500)
+            m = page.evaluate("""q => { const R = e => e.getBoundingClientRect(), f = document.querySelector('#pfoot.on'); if (!f) return 'no section menu along the bottom'; const p = R(f), t = Math.min(p.top, f.offsetTop), e = [...document.querySelectorAll(q)].filter(x => R(x).height);
+              if (!e.length) return 'the section did not open'; const b = Math.max(...e.map(x => R(x).bottom)); if (b > t) return 'the section menu covers ' + Math.round(b - t) + ' px of it';
+              const a = [...document.querySelectorAll('.secdn:not(.gone):not(.off)')].map(x => R(x)).find(r => r.bottom > t); return a ? 'the arrow stands on the section menu' : null; }""", q)
+            if m: return f'{sec}, bottom margin {bottom}: {m}'
 
 
 @guard('desktop')
@@ -7413,6 +7466,41 @@ def the_3d_home_done_button_stays_clear_of_the_side_bar_buttons(page):
     return None
 
 
+@guard('ipad ipad-portrait iphone duo')
+def the_3d_home_without_signal_says_so_and_has_a_way_back(page):
+    """2026-12-31: opened without signal and without saved files the 3D Home was a blank white page on iPads and iPhones. Now a short message with Try again and
+    Back to tiles stands there, never a white frame; signal coming back opens the house; and with the files saved the message never shows, however slow they come."""
+    page.add_init_script("window.__off = 1; Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => !window.__off });")
+    mode = {'m': 'gone'}
+    def tour(r):
+        if mode['m'] == 'gone': return r.abort()
+        if mode["m"] == "slow": __import__("time").sleep(3)
+        r.continue_()
+    page.route('**/assets/tour/index.html*', tour); pitch(page, 'home', 3500)
+    see = """() => { const m = document.querySelector('#tourMiss'), f = document.querySelector('#tour3d iframe'); return { msg: m ? m.innerText : '', white: !!f && getComputedStyle(f).opacity !== '0' && !(f.contentDocument && f.contentDocument.getElementById('loading')),
+      small: m ? [...m.querySelectorAll('button')].filter(b => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.height < 43.5 || r.left < 0 || r.right > innerWidth || r.bottom > innerHeight || !b.contains(e); }).length : 0 }; }"""
+    page.evaluate("HOMEVIEW('3d')"); page.wait_for_timeout(400)
+    if page.evaluate(see)['white']: return 'a blank frame shows before the message'
+    page.wait_for_timeout(2200); a = page.evaluate(see)
+    if a['white']: return 'without signal the 3D Home is a blank white page'
+    if 'No signal' not in a['msg'] or 'Back to tiles' not in a['msg']: return f"without signal no message with a way back ({a['msg']!r})"
+    if a['small']: return 'a button of the message is too small, off the screen or covered'
+    page.evaluate("() => [...document.querySelectorAll('#tourMiss button')].pop().click()"); page.wait_for_timeout(700)
+    if page.evaluate("() => document.body.classList.contains('hd3') || !!document.querySelector('#tourMiss')"): return 'Back to tiles does not go back'
+    page.evaluate("HOMEVIEW('3d')"); page.wait_for_timeout(2500)
+    if not page.evaluate(see)['msg']: return 'the message did not come the second time'
+    mode['m'] = 'ok'; page.evaluate("() => { window.__off = 0; dispatchEvent(new Event('online')); }")
+    try: page.wait_for_function("() => { const f = document.querySelector('#tour3d iframe'); return f && f.contentDocument && f.contentDocument.getElementById('loading') && !document.querySelector('#tourMiss'); }", timeout=15000)
+    except Exception: return 'signal came back and the 3D Home did not open'
+    # saved on the device, no signal, and slow to come: never a message
+    page.evaluate("() => HOMEVIEW('grid')"); page.wait_for_timeout(1200); mode['m'] = 'slow'
+    page.evaluate("""async () => { const c = await caches.open('fp-guard'); await c.put(new URL('assets/tour/index.html', location.href).href, new Response('x')); window.__off = 1; window.__mm = 0;
+      new MutationObserver(() => { if (document.querySelector('#tourMiss')) __mm++; }).observe(document.querySelector('#tour3d'), { childList: true }); HOMEVIEW('3d'); }""")
+    page.wait_for_timeout(6000); r = page.evaluate("() => [__mm, !!(document.querySelector('#tour3d iframe').contentDocument || document).getElementById('loading')]"); page.evaluate("() => caches.delete('fp-guard')")
+    if r[0]: return 'the message shows although the 3D Home is saved on the device'
+    if not r[1]: return 'the saved 3D Home did not open'
+
+
 @guard('ipad ipad-portrait')
 def the_3d_home_opens_in_the_apps_look_and_its_buttons_follow_the_house(page):
     """2026-12-30: the house opens in day when the app is light and in night when it is dark, and follows along until the switch is used. The product tiles, the
@@ -7454,6 +7542,35 @@ def the_3d_home_opens_in_the_apps_look_and_its_buttons_follow_the_house(page):
     if look()[0]['at'] != at: return 'the top buttons moved or changed size'
     page.evaluate("localStorage.setItem('shpc_theme', 'light')"); page.evaluate("localStorage.setItem('shpc_theme', 'dark')"); page.wait_for_timeout(3000)
     if not fr.evaluate('__day.S.on && !__day.S.busy'): return 'a choice made with the switch did not hold'
+
+
+@guard('ipad ipad-portrait iphone')
+def every_product_close_up_shows_the_product(page):
+    """2026-12-30: the garage controller got a cord down to an outlet, its close-up measured the cord's plug as part of the product, and showed bare wall with the
+    controller out of view. Every product, opened from its tile in the 3D Home: once the camera rests, the product itself (not a cord, plug, plate or glow) is on
+    the screen, near the middle of the open part, big enough to see, and nothing stands in front of it."""
+    fr = tour_ready(page)
+    if not fr: return 'the 3D Home did not finish loading'
+    bad = []; seen = []
+    for k in fr.evaluate("() => __tour.PRODUCTS.filter(p => p.model).map(p => p.k)"):
+        fr.evaluate("k => { __tour.state.idleAt = 1e12; __tour.focus(k); }", k); last = None
+        for _ in range(40):
+            page.wait_for_timeout(400); at = fr.evaluate("() => [...__tour.camera.position.toArray(), ...__tour.controls.target.toArray()].map(v => +v.toFixed(3)).join()")
+            if at == last and _ > 3: break
+            last = at
+        r = fr.evaluate("""k => { const T = __tour, H = T.THREE, C = T.camera, p = T.byKey[k], M = [], pts = [], v = new H.Vector3(); C.updateMatrixWorld(true); p.model.updateWorldMatrix(true, true);
+          p.model.traverse(o => { const m = [].concat(o.material || [])[0]; if (!o.isMesh || !o.visible || !o.geometry || o.userData.goof || o.userData.cshadow || !m || m.transparent || m.blending !== H.NormalBlending || /cord|cable/i.test(o.name) || o.geometry.type === 'TubeGeometry') return; M.push(o); });
+          if (!M.length) return 'has no body to look at'; let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+          for (const o of M) { const a = o.geometry.attributes.position, st = Math.max(1, Math.floor(a.count / 150)); for (let i = 0; i < a.count; i += st) { v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).project(C); if (v.z > 1) return 'is behind the camera'; x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } }
+          const W = innerWidth, h = innerHeight, w = (x1 - x0) / 2 * W, t = (y1 - y0) / 2 * h, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, big = Math.max(w / W, t / h);
+          const all = [], mine = new Set(); p.model.traverse(o => mine.add(o)); T.scene.traverseVisible(o => { if (!o.isMesh || o.userData.cshadow) return; const m = [].concat(o.material)[0]; if (m && m.visible !== false && !(m.transparent && m.opacity < .5) && !(m.blending !== H.NormalBlending)) all.push(o); });
+          const rc = new H.Raycaster(); let hit = 0, n = 0; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { rc.setFromCamera(new H.Vector2(cx + (x1 - x0) / 2 * i / 4, cy + (y1 - y0) / 2 * j / 4), C); const own = rc.intersectObjects(M, false)[0]; if (!own) continue; n++; const f = rc.intersectObjects(all, false)[0]; if (!f || mine.has(f.object) || f.distance > own.distance - .004) hit++; }
+          const s = [cx, cy, big, n ? hit / n : 0].map(q => q.toFixed(2)).join(' ');
+          if (Math.abs(cx) > .55 || Math.abs(cy) > .55) return 'is not near the middle (' + s + ')'; if (big < .1) return 'is tiny (' + s + ')'; if (n < 4 || hit / n < .6) return 'is hidden behind something (' + s + ')'; return '~' + s; }""", k)
+        (seen if r[0] == '~' else bad).append(k + ' ' + r)
+    if len(seen) + len(bad) < 18: bad.append(f'only {len(seen) + len(bad)} products found')
+    if bad: print('     fine:', '; '.join(seen))
+    return '; '.join(bad) or None
 
 
 @guard('ipad')

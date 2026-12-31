@@ -1220,12 +1220,14 @@
   html.shp-strip.pph :is(#stage, #viewport) { overflow: visible; } html.shp-strip.pph .layer { overflow: visible; clip-path: inset(0 calc(-1 * var(--stx)) 0 0); }
   html.shp-strip.pph .pinbg { width: calc(var(--FW, 1466px) + var(--stx)); }
   html.shp-strip.pph .pinbg .pbsec > [data-name^="Background (stays"], html.shp-strip.pph .pinbg .pbsec > [data-name^="Background (stays"] > .fx-full, html.shp-strip.pph .pinbg .pbsec > [data-name^="Background (stays"] :is(.pbgw, .bgv, .lbg-ov, .lbg-fade) { width: 100% !important; }
+  html.shp-strip.pph .pinbg [data-name="NRG stadium photo"] { width: calc(766px + var(--stx)) !important; right: auto !important; } html.shp-strip.pph .pinbg [data-name="NRG stadium photo"] ~ [data-name="Blend to black"] { width: 100% !important; }
   html.shp-strip.pph .secdn { left: calc((100% - 84px) / 2); }
   html.shp-strip.pph .layer :is(.board, .board > .fx-full) { overflow: visible !important; }
   html.shp-strip.pph .layer[data-fn="Main.dc.html"] .board > .fx-full > :is([data-name^="Photo"], [data-name="Background shade"]) { width: calc(100% + var(--stx)) !important; right: auto !important; }
   /* open and upright: Custom Flow is a round + at the right end of the pill's row (as Bird's-eye view is in Fast Pitch), the arrow just above the pill */
   html:is(.shp-duo-up, .shp-duo-side).shpn-recruit #pfoot { right: 88px !important; }
   html:is(.shp-duo-up, .shp-duo-side) .layer:not([data-fn="Main.dc.html"]) .board .pgflow { --k: var(--isc, 1); margin-top: calc(-11px * var(--k)) !important; width: calc(60px * var(--k)) !important; height: calc(60px * var(--k)) !important; left: calc((100vw - 78px) * var(--k)) !important; translate: none; scale: 1; border-radius: 50%; background: rgba(28,28,30,.94); justify-content: center; }
+  html.shp-duo-side .layer:not([data-fn="Main.dc.html"]) .board .pgflow { margin-top: calc(-11px * var(--k) + var(--sabd, 0px) * .5) !important; }   /* (level with the section menu, which stands lower than the footer line there) */
   html:is(.shp-duo-up, .shp-duo-side) .layer:not([data-fn="Main.dc.html"]) .board .pgflow > :not(svg) { display: none; }
   html:is(.shp-duo-up, .shp-duo-side) .layer.lt:not([data-fn="Main.dc.html"]) .board .pgflow { background: rgba(255,255,255,.94); box-shadow: none; }
   html:is(.shp-duo-up, .shp-duo-side) .layer:not([data-fn="Main.dc.html"]) .board .pgflow svg { scale: var(--k); margin: 0 !important; filter: none; }
@@ -2250,6 +2252,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   html.med:not(.tport) #sec-us-annual-salaries > .pcont > :is([data-name="Section eyebrow"], [data-name="Headline line"], [data-name="Income source"]) { left: 352px !important; }
   html.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Chart legend"] { left: calc(976px - var(--duoR, 0px)) !important; width: 440px !important; font-size: calc(12px * var(--isc, 1)) !important; }
   html.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Income source"] { top: min(988px, calc(var(--H, 1024px) / 2 + 512px - 62px * var(--isc, 1))) !important; font-size: calc(11.7px * var(--isc, 1)) !important; white-space: nowrap; letter-spacing: -.01em; }
+  /* the opened Duo sideways without iOS's clock column: its section menu is along the bottom, so both sections end above it */
+  html.shp-duo-side.med:not(.tport) .board #sec-products > .pcont > .frpg { height: min(780px, calc(var(--H, 1024px) / 2 + 290px - 88px * var(--isc, 1))) !important; }
+  html.shp-duo-side.med:not(.tport) #sec-us-annual-salaries > .pcont > .icx { height: min(660px, calc(var(--H, 1024px) / 2 + 186px - 97px * var(--isc, 1))) !important; }
+  html.shp-duo-side.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Income source"] { top: min(988px, calc(var(--H, 1024px) / 2 + 512px - 97px * var(--isc, 1))) !important; }
   html.shp-duo-in.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Income source"] { font-size: calc(11.7px * var(--isc, 1)) !important; letter-spacing: -.02em; }
   html.med:not(.tport) .icx > div[style*="font-size: 12.5px"], html.med:not(.tport) .icx > div[style*="font-size: 15px"] { font-size: calc(12px * var(--isc, 1)) !important; letter-spacing: 0 !important; line-height: 1.2 !important; }
   html.med:not(.tport) .icx > div[style*="width: 1px; height: 532px"] { left: calc(100% - 416px) !important; height: calc(100% - 52px) !important; }
@@ -3079,7 +3085,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       else if (performance.now() > A.end) { clearInterval(l.__ancT); l.__anc = null; return; }
       if (performance.now() > T0 + 7000) { clearInterval(l.__ancT); l.__anc = null; } };
     put(); l.__ancT = setInterval(put, 90); }
-  { const drop = () => { document.querySelectorAll('.layer').forEach(l => { if (l.__anc) { l.__anc = null; clearInterval(l.__ancT); } }); }; ['pointerdown', 'touchstart', 'wheel', 'keydown', 'hashchange'].forEach(t => addEventListener(t, drop, { capture: true, passive: true })); }
+  { const drop = () => { document.querySelectorAll('.layer').forEach(l => { if (l.__anc) { l.__anc = null; clearInterval(l.__ancT); } }); }; ['pointerdown', 'touchstart', 'wheel', 'keydown', 'click', 'hashchange'].forEach(t => addEventListener(t, drop, { capture: true, passive: true })); }
   // portrait: the section menu starts collapsed to its dots so the bigger content has room (the + still opens it)
   function navFor(l) { const i = l && l._inst; if (i && i.renderVals && i.sections && i.setState) withOwner(null, () => i.setState({ navOpen: (!(upright && H !== 1024) && !plandOn()) || (pstackOn() && !pphOn() && !!l._atTitle) })); }   // (phones, upright or sideways: just the dots)
   // section menu collapsed (landscape): slide each section's content over to the middle of the screen; back when it opens
@@ -3661,7 +3667,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const cols = String(!on ? 1 : WIDE ? (FW >= 2640 ? 4 : FW >= 2240 ? 3 : FW >= 1860 ? 2 : 1) : pstackOn() && FW * scale > 640 ? 2 : 1); if (c.dataset.cols !== cols) c.dataset.cols = cols;
     if (!on) return;
     const b = c.querySelector(':scope > button'); let ru = c.querySelector(':scope > .icxr'); if (!ru) { ru = document.createElement('i'); ru.className = 'icxr'; c.appendChild(ru); }
-    const ky = () => { const h = b.getBoundingClientRect().height, r = ru.getBoundingClientRect().height, v = h && r ? (h / r).toFixed(4) : ''; if (v && c.style.getPropertyValue('--ky') !== v) c.style.setProperty('--ky', v); };
+    const ky = () => { const h = b.getBoundingClientRect().height, r = ru.getBoundingClientRect().height, v = h && r ? (h / r).toFixed(4) : ''; if (v && sec.style.getPropertyValue('--ky') !== v) sec.style.setProperty('--ky', v); };   // (on the section: a tap on an age redraws the card's own style, which dropped it)
     ky(); requestAnimationFrame(ky); setTimeout(ky, 500);
     if (!c.__icx && typeof ResizeObserver === 'function') { const ro = c.__icx = new ResizeObserver(ky); ro.observe(b); const l = sec.closest('.layer'); if (l) (l._off = l._off || []).push(() => ro.disconnect()); }
   }
@@ -6858,6 +6864,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // pinned to the screen (not the page), bottom centre, level with the page arrows
     document.body.appendChild(b); layer.__dn = b;
     const pills = [...host.querySelectorAll('[data-name="Glass arrow pill"]')];
+    // the opened Duo with its section menu along the bottom: the arrow stands above that menu, like an iPhone's (it blinked behind the menu)
+    const duoPf = () => { const c = document.documentElement.classList; if (!c.contains('shp-duo-up') && !c.contains('shp-duo-side')) return null; const f = document.getElementById('pfoot'); return f && f.classList.contains('on') && f.offsetHeight ? f : null; };
+    const onPage = () => pphOn() || !!duoPf();
     const place = () => {
       const r = pills.map(p => p.getBoundingClientRect()).find(x => x.width > 0 && x.bottom > 0 && x.top < innerHeight);
       const size = r ? Math.max(34, Math.min(54, Math.round(r.height * 0.96))) : 44;
@@ -6866,6 +6875,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       // (iPad upright: the full-size page pills leave no room between them, so the arrow sits level with Create Custom Flow)
       // (iPads either way: level with Custom Flow, which alignFlowRow puts on the footer line; the hidden page pills sit a little higher)
       const cf = !pphOn() && host.querySelector('.pgflow'), cr = cf && cf.getBoundingClientRect();
+      const pf = duoPf(); if (pf) { b.style.top = (pf.offsetTop - 6 - size) + 'px'; b.style.bottom = ''; return; }
       if (cr && cr.width > 0) { b.style.top = (cr.top + cr.height / 2 - size / 2) + 'px'; b.style.bottom = ''; }
       else if (r) { b.style.top = (r.top + r.height / 2 - size / 2) + 'px'; b.style.bottom = ''; }
       else { b.style.top = 'auto'; b.style.bottom = pphOn() ? 'calc(max(8px, calc(4px + var(--sab, 0px) * .42)) + 66px)' : 'calc(env(safe-area-inset-bottom) + 22px)'; }
@@ -6875,11 +6885,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     let ov = false, ovT = 0;
     const words = () => { const n = b.offsetWidth; if (!n) return ov; const l = b.offsetLeft + 6, t = b.offsetTop + 8, r = l + n - 12, d = t + n - 16, on = q => q.right > l && q.left < r && q.bottom > t && q.top < d, rg = document.createRange();
       for (const s of secs) { if (!s.isConnected || !on(s.getBoundingClientRect())) continue;
+        if (!pphOn() && [].some.call(s.querySelectorAll('.frpt, [data-name="Income chart"]'), e => on(e.getBoundingClientRect()))) return true;   // (the opened Duo: nor on a tile)
         const w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT); let x;
         while ((x = w.nextNode())) { if (!x.data.trim() || !on(x.parentElement.getBoundingClientRect())) continue; rg.selectNodeContents(x); if ([].some.call(rg.getClientRects(), on)) return true; } }
       return false; };
     const inStrip = (x, y) => {
-      if (pphOn()) { const q = b.getBoundingClientRect(); return q.width > 0 && x > q.left - 36 && x < q.right + 36 && y > q.top - 26 && y < q.bottom + 18; }   // phone portrait: the page arrows are hidden, the arrow sits above the footer pill
+      if (onPage()) { const q = b.getBoundingClientRect(); return q.width > 0 && x > q.left - 36 && x < q.right + 36 && y > q.top - 26 && y < q.bottom + 18; }   // phone portrait: the page arrows are hidden, the arrow sits above the footer pill
       // (pages list their two arrows in either order, so sort them left to right)
       const rs = pills.map(p => p.getBoundingClientRect()).sort((x, y) => x.left - y.left), r1 = rs[0], r2 = rs[rs.length - 1], lr = layer.getBoundingClientRect();
       const left = pills.length > 1 ? r1.right + 10 : lr.left, right = pills.length > 1 ? r2.left - 10 : lr.right;
@@ -6898,7 +6909,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (!layer.isConnected) { b.remove(); DN.delete(upd); return; }
       const mine = current && current.layer === layer && !layer.__gone;
       b.classList.toggle('gone', !mine); if (!mine) return;
-      place(); if (pphOn()) { clearTimeout(ovT); ovT = setTimeout(() => { const v = words(); if (v !== ov) { ov = v; upd(); } }, 140); } else ov = false;
+      place(); if (onPage()) { clearTimeout(ovT); ovT = setTimeout(() => { const v = words(); if (v !== ov) { ov = v; upd(); } }, 140); } else ov = false;
       b.classList.toggle('off', ov || target() == null || layer.classList.contains('fav-idle') || uiTop() !== 'none'); };
     DN.add(upd);
     sc.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });

@@ -680,7 +680,7 @@ body.focus #dn{opacity:0;pointer-events:none}
   var msg = document.getElementById('loadMsg'), bar = document.getElementById('loadBar'), barI = bar && bar.firstElementChild;
   var WORDS = ['Building the house…','Pouring the foundation','Drawing the floor plan','Stacking the walls','Setting the roof','Installing Vivint'], said = WORDS[0];
   var BASE = [.03,.55,.82], CAP = [.55,.82,.975], TAU = [14,10,2.6];
-  var FAIL = 'The 3D home could not load. Connect to the internet once, then tap Download for Offline in the menu.';
+  var FAIL = navigator.onLine ? 'The 3D Home did not open. Check your internet, then try again.' : 'No signal, and the 3D Home isn’t all saved on this device yet. Open it once with internet.';
   /* failed: 0 ok, 1 stalled (15 s with no progress; undone if progress resumes), 2 hard (pack.jpg missing: stays) */
   var stage = 0, real = 0, creep = 0, shown = 0, fin = null, finT = 0, timer = 0, gone = false, failed = 0, paused = false, retry = null;
   var lastAdv = Date.now(), lastTick = lastAdv;
@@ -744,7 +744,7 @@ body.focus #dn{opacity:0;pointer-events:none}
 <script>
 // Shows a readable message if the 3D library can't load (not downloaded yet and offline). The loader (#ldJs) does this itself,
 // progress-based (15 s with no progress), so this only runs if it is missing.
-window.__failT = setTimeout(()=>{ if(!window.__booted && !window.__ld){ const m=document.getElementById('loadMsg'); if(m) m.textContent='The 3D home could not load. Connect to the internet once, then tap Download for Offline in the menu.'; } }, 15000);
+window.__failT = setTimeout(()=>{ if(!window.__booted && !window.__ld){ const m=document.getElementById('loadMsg'); if(m) m.textContent='The 3D Home did not open. Check your internet, then try again.'; } }, 15000);
 </script>
 <script type="module" onerror="window.__ld&&__ld.fail()">
 import * as THREE from 'three';
@@ -2585,6 +2585,11 @@ for(const [k, d] of Object.entries(RJ.products)) PLACE[k] = {...d, pos:V(...d.po
 /* boxes the hotspot rings can hide behind: every solid wall run of the plan (window walls count as solid), plus the attic
    space under the roofs while they are on */
 const OCC = RJ.walls.map(a => new THREE.Box3(V(a[0],a[1],a[2]), V(a[3],a[4],a[5])));
+/* the strip of wall above each doorway: OCC leaves a doorway open to the ceiling (you walk through it), so a close-up of a ceiling product backed its camera
+   through that strip into the next room (Smoke & CO, upright and on iPhone). Only freeDist reads these */
+const HEADS = []; for(const [ax, al] of [['x','z'],['z','x']]) for(const a of OCC) for(const b of OCC){ const gap = b.min[al] - a.max[al];
+  if(a === b || gap < .6 || gap > 3.2 || Math.abs(a.min[ax] - b.min[ax]) > .01 || Math.abs(a.max[ax] - b.max[ax]) > .01 || a.max[ax] - a.min[ax] > .4) continue;
+  const h = a.clone(); h.min[al] = a.max[al]; h.max[al] = b.min[al]; h.min.y = FL + 2.05; h.max.y = FL + CH; HEADS.push(h); }
 const OCC_ROOF = OCC.concat([new THREE.Box3(V(RJ.house.x[0], FL+CH, RJ.house.z[0]), V(RJ.house.x[1], EAVE+2.4, RJ.house.z[1])),
   new THREE.Box3(V(RJ.rooms.garage.x[0], EAVE-.15, RJ.rooms.garage.z[0]), V(RJ.rooms.garage.x[1], EAVE+1.6, RJ.rooms.garage.z[1]))]);
 /* the Door & Window Sensor on the great room's back slider, as Vivint installs it: upright, the sensor on the panel that slides, the magnet
@@ -2764,7 +2769,7 @@ function fitDist(p){
   const av = Math.atan(tv * freeH*fv / H), ah = Math.atan(tv * W/H * fw);
   return THREE.MathUtils.clamp(p.R / Math.sin(Math.min(av, ah)), p.d*.2, p.d*1.8);
 }
-const HERO = {chime:{yaw:-.45}, pendant:{yaw:-.5}, glass:{yaw:-.5}, hub:{yaw:.5}, keypad:{yaw:-.5}, window:{yaw:.45}, ocspot:{yaw:.55, dp:-.12}, ocp:{yaw:.55}, plug:{yaw:.12, dp:-.02}, water:{yaw:-.2}};
+const HERO = {chime:{yaw:-.45}, pendant:{yaw:-.5}, glass:{yaw:-.5}, hub:{yaw:.5}, keypad:{yaw:-.5}, window:{yaw:.45}, ocspot:{yaw:.55, dp:-.12}, ocp:{yaw:.55}, smokeco:{yaw:.7}, plug:{yaw:.12, dp:-.02}, water:{yaw:-.2}};
 function focusPose(p){
   const s = new THREE.Spherical().setFromVector3(p.view);
   const base = {phi:s.phi, theta:s.theta};
@@ -2833,6 +2838,7 @@ const _fr = new THREE.Ray();
 function freeDist(o, dir, max){ _fr.origin.copy(o); _fr.direction.copy(dir).normalize(); let f = max;
   const room = inHouse(o.x, o.z) && o.y < FL + CH;
   for(const b of OCC){ if(b.containsPoint(o)) continue; if(_fr.intersectBox(b, _lh)) f = Math.min(f, _lh.distanceTo(o)); }
+  if(room) for(const b of HEADS) if(!b.containsPoint(o) && _fr.intersectBox(b, _lh)) f = Math.min(f, _lh.distanceTo(o));
   if(room && _fr.direction.y > 1e-3) f = Math.min(f, (FL + CH - .08 - o.y)/_fr.direction.y);
   if(room && _fr.direction.y < -1e-3) f = Math.min(f, (FL + .15 - o.y)/_fr.direction.y);
   return f; }
