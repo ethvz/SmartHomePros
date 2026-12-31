@@ -13,35 +13,52 @@
   function setGeo() {
     if (!PP()) { if (geo) { ['--ppB', '--ppFoot', '--ppHomeFoot'].forEach(k => st.style.removeProperty(k)); geo = ''; } return; }
     const sc = (st.getBoundingClientRect().width / st.offsetWidth) || 1, sab = probe.offsetHeight / sc;
-    const B = Math.round(Math.max(8, 4 + sab * 0.42)), sig = B + '';   /* just clear of the home indicator (owner: no black bar below the tabs) */
+    const B = Math.round(Math.max(8, 4 + sab * 0.42)), S = document.documentElement.classList.contains('shp-strip'), sig = B + (S ? 's' : '');   /* (S: the closed Duo's menu stands in the strip at the right, so the foot is free) */   /* just clear of the home indicator (owner: no black bar below the tabs) */
     if (sig === geo) return; geo = sig;
-    st.style.setProperty('--ppB', B + 'px'); st.style.setProperty('--ppFoot', (B + 84) + 'px');   /* the 76px section pill + 8 */  st.style.setProperty('--ppHomeFoot', (B + 76) + 'px');   /* Home footer: one row now */
+    st.style.setProperty('--ppB', B + 'px'); st.style.setProperty('--ppFoot', (B + (S ? 12 : 84)) + 'px');   /* the 76px section pill + 8 */  st.style.setProperty('--ppHomeFoot', (B + (S ? 6 : 76)) + 'px');   /* Home footer: one row now */
     tourInset();
   }
 
   /* ---- Home: All Products grid re-cut for an upright screen ----
-     4 columns: Outdoor Camera | Spotlight, then Doorbell, Indoor, Smart Hub; then 3 rows of 5 smaller tiles */
+     Outdoor Camera | Spotlight, then Doorbell, Indoor, Smart Hub, then the smart home devices, then the sensors and security devices.
+     Ethan 2026-12-29: "a lot of them are too skinny". And (same day): the cameras and the Smart Hub take the most room, smart home devices less, sensors and
+     security devices the least: 2, 3, 3, 3, 4, 5 in a row. Each choice of rows is laid out and the one whose tiles have the best shape wins (the closed Duo
+     gets its six devices in one row) */
   function ppGrid(Wd, Ht) {
     /* built from rows, so a tile of a page switched off on Admin > Permissions (tileOff, index.html) just isn't in its row: the row's
-       other tiles share it, an empty row goes and the big rows share its height (with nothing off: exactly the old grid) */
-    const off = window.tileOff || (() => false), G = 12, X0 = 16, Y0 = 84,   /* Y0: below the top corner (--ppNavT) */ Y1 = Ht - 10, w = Wd - 2 * X0, c5 = (w - 4 * G) / 5, P = {};
-    const BR = [[['ocp', 2], ['ocspot', 2]], [['dbcp', 1], ['icp', 1], ['shp2', 2]]].map(r => r.filter(t => !off(t[0]))).filter(r => r.length);
-    const sm = ['keypad', 'app', 'lock', 'garage', 'therm', 'plug', 'motion', 'glass', 'window', 'water', 'smokeco', 'fire', 'pendant', 'fob', 'chime'].filter(k => !off(k)), SR = [];
-    for (let i = 0; i < sm.length; i += 5) SR.push(sm.slice(i, i + 5));
-    const avail = Y1 - Y0, sh = Math.round(Math.min(c5 / 0.74, (avail - 4 * G) * 0.2)), big = (avail - SR.length * sh - (BR.length + SR.length - 1) * G) / Math.max(1, BR.length);
-    let y = Y0;
-    BR.forEach(r => { const n = r.reduce((a, t) => a + t[1], 0), u = (w - (n - 1) * G) / n; let x = X0;
-      r.forEach(([k, s]) => { const wd = s * u + (s - 1) * G; P[k] = [x, y, wd, big]; x += wd + G; }); y += big + G; });
-    SR.forEach(r => { const u = r.length === 5 ? c5 : (w - (r.length - 1) * G) / r.length; r.forEach((k, ci) => P[k] = [X0 + ci * (u + G), y, u, sh]); y += sh + G; });
-    return P;
+       other tiles share it, and an empty row goes */
+    const off = window.tileOff || (() => false), G = 12, X0 = 16, Y0 = 84,   /* Y0: below the top corner (--ppNavT) */ Y1 = Ht - 10, w = Wd - 2 * X0;
+    const sm = ['keypad', 'app', 'lock', 'garage', 'therm', 'plug', 'motion', 'glass', 'window', 'water', 'smokeco', 'fire', 'pendant', 'fob', 'chime'].filter(k => !off(k));
+    const DEV = ['keypad', 'app', 'lock', 'garage', 'therm', 'plug'], cut = n => {   /* rows of [[key, columns it spans], ...] with the row's share of the height */
+      const R = [[[['ocp', 1], ['ocspot', 1]], n > 3 ? 1.5 : 1.62], [[['dbcp', 1], ['icp', 1], ['shp2', n > 3 ? 2 : 1]], n > 3 ? 1.4 : 1.58]].map(([r, f]) => [r.filter(t => !off(t[0])), f]).filter(r => r[0].length);
+      const dv = sm.filter(k => DEV.includes(k)), se = sm.filter(k => !DEV.includes(k)), d = n > 3 ? 6 : 3, f4 = se.length > 5 ? Math.floor(se.length / 2) : se.length;
+      for (let i = 0; i < dv.length; i += d) R.push([dv.slice(i, i + d).map(k => [k, 1]), n > 3 ? 1 : 1.02]);
+      [se.slice(0, f4), se.slice(f4)].forEach((r, i) => { if (r.length) R.push([r.map(k => [k, 1]), n > 3 ? .94 : i ? .92 : .98]); });
+      const u = (Y1 - Y0 - (R.length - 1) * G) / R.reduce((a, r) => a + r[1], 0), P = {}; let y = Y0, worst = 0;
+      R.forEach(([r, f]) => { const c = r.reduce((a, t) => a + t[1], 0), cw = (w - (c - 1) * G) / c, h = u * f; let x = X0;
+        r.forEach(([k, s]) => { const wd = s * cw + (s - 1) * G; P[k] = [x, y, wd, h]; x += wd + G; if (DEV.includes(k)) worst = Math.max(worst, Math.abs(Math.log(wd / h / 1.15))); }); y += h + G; });
+      return [worst + ((P.app || P.lock || [0, 0, 999])[2] < 128 ? .15 : 0), P, n]; };   /* (under about 100 px on the glass the longer names take two lines) */
+    const best = [3, 5].map(cut).sort((a, b) => a[0] - b[0])[0]; ppGrid.n = best[2]; return best[1];
   }
   function ppHome() {
     if (!PP()) return;
     const pane = $('#homeAll'), Ht = (pane && pane.offsetHeight) || (window.SH - 160);
     const P = ppGrid(600, Ht);
+    st.style.setProperty('--ppTL', ((ppGrid.n > 3 ? 11.5 : 12) / (parseFloat(st.style.getPropertyValue('--sc')) || .65)).toFixed(1) + 'px');   /* the tiles' names: about 12 px on the glass at every size */
+    st.style.setProperty('--ppNB', (ppGrid.n > 3 ? 8 : 12) + 'px'); st.style.setProperty('--ppTX', ppGrid.n > 3 ? '1' : '.93'); st.style.setProperty('--ppLS', ppGrid.n > 3 ? '-.35px' : '-.1px');
     $$('#allTiles .ht[data-k]').forEach(el => { const r = P[el.dataset.k]; if (!r) return; const [x, y, w, h] = r;
-      Object.assign(el.style, { left: x.toFixed(1) + 'px', top: y.toFixed(1) + 'px', width: w.toFixed(1) + 'px', height: h.toFixed(1) + 'px' }); });
+      Object.assign(el.style, { left: x.toFixed(1) + 'px', top: y.toFixed(1) + 'px', width: w.toFixed(1) + 'px', height: h.toFixed(1) + 'px' }); const se = !/^(oc|dbcp|icp|shp2|keypad|app|lock|garage|therm|plug)/.test(el.dataset.k); if (se) el.style.setProperty('--ppTL', (11.1 / (parseFloat(st.style.getPropertyValue('--sc')) || .65)).toFixed(1) + 'px'); else el.style.removeProperty('--ppTL'); });   /* (sensors: the smallest names) */
+    ppNames();
   }
+  /* the pictures' box: from the tile's top to its name. Tiles of one kind share one box, so a row's pictures line up */
+  function ppNames() {
+    if (!PP()) return;
+    const T = $$('#allTiles .ht[data-k]').filter(t => t.dataset.k !== 'shp2'), kind = t => /^oc/.test(t.dataset.k) ? 0 : /^(dbcp|icp)$/.test(t.dataset.k) ? 1 : /^(keypad|app|lock|garage|therm|plug)$/.test(t.dataset.k) ? 2 : /^(motion|glass|window|water)$/.test(t.dataset.k) ? 3 : 4, nb = parseFloat(st.style.getPropertyValue('--ppNB')) || 12;
+    [0, 1, 2, 3, 4].map(i => T.filter(t => kind(t) === i)).forEach(g => { if (!g.length) return;
+      const lb = Math.max(...g.map(t => { const c = [...t.querySelectorAll(':scope>.cl')].find(e => e.offsetHeight); return c ? c.offsetHeight : 0; })); if (!lb) return;
+      g.forEach(t => { const room = t.offsetHeight - lb - 1.8 * nb - 4; t.style.setProperty('--ppIH', room + 'px'); t.style.setProperty('--ppIT', (nb + room / 2) + 'px'); }); });
+  }
+  if (document.fonts) document.fonts.ready.then(() => setTimeout(ppNames, 60)); addEventListener('load', () => setTimeout(ppNames, 60));   /* again with the real font: a name may take a second line */
   const _hl = window.homeLayout;
   if (_hl) window.homeLayout = function () { _hl.apply(this, arguments); setGeo(); ppHome(); };
 
@@ -199,7 +216,7 @@
   const WHOLE = { keypad: 1, app: 1, ocp: 1, ocspot: 1 };
   const SHORT = { therm: 'Thermostat', glass: 'Glass Break', window: 'Door/Window' };
 
-  function all() { setGeo(); ppHome(); navMode(); tourInset(); bigLabels(); wholeTiles(); }
+  function all() { setGeo(); ppHome(); navMode(); tourInset(); bigLabels(); wholeTiles(); ppNames(); }
   addEventListener('resize', () => { all(); setTimeout(all, 320); });
   addEventListener('orientationchange', () => setTimeout(all, 350));
   new MutationObserver(() => { navMode(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });

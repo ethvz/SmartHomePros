@@ -1,12 +1,58 @@
 <!doctype html>
 <html lang="en">
-<head><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad / iPhone Duo: the side bar from the first frame (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');var bk=0;try{var s=sessionStorage,t=JSON.parse(s.getItem('shpn_trail')||'[]'),L=JSON.parse(s.getItem('shpn_last')||'null');bk=(t&&t.length)||(!s.getItem('shpn_viaback')&&L&&L.u&&L.a!==a&&Date.now()-(L.t||0)<12e4)}catch(e){}h.classList.add('shpn-'+a,'shpn-hasrail');if(!bk)h.classList.add('shpn-noback');if(!u&&!navigator.maxTouchPoints&&innerWidth>=1000&&matchMedia('(hover: hover) and (pointer: fine)').matches){/* a computer: the bar with words (connect/desk/desk.js) */var mn=localStorage.getItem('shpc_deskmin')==='1',w=(mn?72:innerWidth>=1680?264:232)+'px';h.classList.add('shpn-railon','shpn-desk');if(mn)h.classList.add('shpn-deskmin');h.style.setProperty('--shpn-rw',w);h.style.setProperty('--shpn-rx',w);var dc=localStorage.getItem('shpc_deskc');if(dc){var n=document.createElement('nav');n.className='shpd shpd-pre'+(bk?'':' noback');n.setAttribute('aria-hidden','true');n.innerHTML=dc;var q=n.querySelector('[data-k="'+a+'"]');if(q)q.classList.add('shpd-on');h.appendChild(n);var md=n.querySelector('.shpd-mid'),sy=0,k=0,fx=function(){if(!md||!n.parentNode)return;if(getComputedStyle(n).position!=='fixed'){if(++k<60)requestAnimationFrame(fx);return}try{sy=+sessionStorage.getItem('shpc_desksc')||0}catch(e){}md.scrollTop=sy;md.classList.toggle('up',md.scrollTop>1);md.classList.toggle('dn',md.scrollTop<md.scrollHeight-md.clientHeight-1)};requestAnimationFrame(fx)}return}var z=null;try{var m=JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{},bd=121;for(var k in m){var dd=Math.abs(k-innerWidth);if(dd<bd){bd=dd;z=m[k]}}}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;var q=sc.querySelector('.shpn-ron');if(q)sc.scrollTop=Math.max(0,q.offsetTop-(sc.clientHeight-q.offsetHeight)/2)};requestAnimationFrame(f)}})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><style id="shpvt">@view-transition{navigation:auto}::view-transition-group(root){animation-duration:.24s;animation-timing-function:ease-out}</style><script id="shpvtj">/* app switches (Ethan, Dec 13 2026: "the whole app stutters"): the old screen stays on until this one is drawn, then blends across (cross-document view transitions, Safari 18.2+) */try{addEventListener('pagereveal',function(e){if(e.viewTransition){var h=document.documentElement;h.classList.add('shpn-vt')}})}catch(e){}</script><script id="shpdp">/* switching apps: the Door counter dim backdrop (full counter open) and the minimized counter (tile or edge tab) from the first frame, a copy of the last page's (sessionStorage shpc_dpillc), so it stays put through the blend; nav/shpnav.js swaps in the live one */try{(function(){if(window.top!==window||/[?&](embed|peek)\b/.test(location.search))return;var t=+sessionStorage.getItem('shpn_dcopen')||0;if(t&&Date.now()-t<6e3){var m=document.createElement('div');m.className='shpn-dcdim';document.documentElement.appendChild(m)}var o=JSON.parse(localStorage.getItem('shpc_dpill')||'null'),c=JSON.parse(sessionStorage.getItem('shpc_dpillc')||'null');if(!o||!o.on||!c||c.w!==innerWidth||c.h!==innerHeight||Date.now()-c.t>6e4)return;var d=document.createElement('div');d.className=c.c+' shpn-dpre';d.setAttribute('aria-hidden','true');d.style.cssText=c.s;d.innerHTML=c.x;document.documentElement.appendChild(d)})()}catch(e){}</script>
+<head><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad / iPhone Duo: the side bar from the first frame (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u){var i=document.createElement('i');i.style.cssText='position:fixed;visibility:hidden;width:env(safe-area-inset-right,0px);height:env(safe-area-inset-top,0px)';h.appendChild(i);var ir=i.offsetWidth,it=i.offsetHeight;i.remove();h.classList.add('shp-duo','shp-duo-in',innerHeight>innerWidth?'shp-duo-up':ir>=40?'shp-strip':'shp-duo-side');h.style.setProperty('--duo-ht',(it?it+2:12)+'px')}var bk=0;try{var s=sessionStorage,t=JSON.parse(s.getItem('shpn_trail')||'[]'),L=JSON.parse(s.getItem('shpn_last')||'null');bk=(t&&t.length)||(!s.getItem('shpn_viaback')&&L&&L.u&&L.a!==a&&Date.now()-(L.t||0)<12e4)}catch(e){}h.classList.add('shpn-'+a,'shpn-hasrail');if(!bk)h.classList.add('shpn-noback');if(!u&&!navigator.maxTouchPoints&&innerWidth>=1000&&matchMedia('(hover: hover) and (pointer: fine)').matches){/* a computer: the bar with words (connect/desk/desk.js) */var mn=localStorage.getItem('shpc_deskmin')==='1',w=(mn?72:innerWidth>=1680?264:232)+'px';h.classList.add('shpn-railon','shpn-desk');if(mn)h.classList.add('shpn-deskmin');h.style.setProperty('--shpn-rw',w);h.style.setProperty('--shpn-rx',w);var dc=localStorage.getItem('shpc_deskc');if(dc){var n=document.createElement('nav');n.className='shpd shpd-pre'+(bk?'':' noback');n.setAttribute('aria-hidden','true');n.innerHTML=dc;var q=n.querySelector('[data-k="'+a+'"]');if(q)q.classList.add('shpd-on');h.appendChild(n);var md=n.querySelector('.shpd-mid'),sy=0,k=0,fx=function(){if(!md||!n.parentNode)return;if(getComputedStyle(n).position!=='fixed'){if(++k<60)requestAnimationFrame(fx);return}try{sy=+sessionStorage.getItem('shpc_desksc')||0}catch(e){}md.scrollTop=sy;md.classList.toggle('up',md.scrollTop>1);md.classList.toggle('dn',md.scrollTop<md.scrollHeight-md.clientHeight-1)};requestAnimationFrame(fx)}return}var z=null;try{var m=JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{},bd=121;for(var k in m){var dd=Math.abs(k-innerWidth);if(dd<bd){bd=dd;z=m[k]}}}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(!u&&localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;var q=sc.querySelector('.shpn-ron');if(q)sc.scrollTop=Math.max(0,q.offsetTop-(sc.clientHeight-q.offsetHeight)/2)};requestAnimationFrame(f)}})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><style id="shpvt">@view-transition{navigation:auto}::view-transition-group(root){animation-duration:.24s;animation-timing-function:ease-out}</style><script id="shpvtj">/* app switches (Ethan, Dec 13 2026: "the whole app stutters"): the old screen stays on until this one is drawn, then blends across (cross-document view transitions, Safari 18.2+) */try{addEventListener('pagereveal',function(e){if(e.viewTransition){var h=document.documentElement;h.classList.add('shpn-vt')}})}catch(e){}</script><script id="shpdp">/* switching apps: the Door counter dim backdrop (full counter open) and the minimized counter (tile or edge tab) from the first frame, a copy of the last page's (sessionStorage shpc_dpillc), so it stays put through the blend; nav/shpnav.js swaps in the live one */try{(function(){if(window.top!==window||/[?&](embed|peek)\b/.test(location.search))return;var t=+sessionStorage.getItem('shpn_dcopen')||0;if(t&&Date.now()-t<6e3){var m=document.createElement('div');m.className='shpn-dcdim';document.documentElement.appendChild(m)}var o=JSON.parse(localStorage.getItem('shpc_dpill')||'null'),c=JSON.parse(sessionStorage.getItem('shpc_dpillc')||'null');if(!o||!o.on||!c||c.w!==innerWidth||c.h!==innerHeight||Date.now()-c.t>6e4)return;var d=document.createElement('div');d.className=c.c+' shpn-dpre';d.setAttribute('aria-hidden','true');d.style.cssText=c.s;d.innerHTML=c.x;document.documentElement.appendChild(d)})()}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Fast Recruit</title>
 <meta name="description" content="See why top reps choose Vivint: the experience, the culture, and the earning opportunity — in one interactive recruiting guide.">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark only">
+<script id="shpfloor">
+/* Light look: the product tiles' shadow lies on the floor under the product, not behind it (Ethan 2026-12-29). Fast Pitch's home tiles and Fast
+   Recruit's Products call SHPFloor(tiles); it measures the picture as drawn (object-fit) and puts one <i class="shp-fl"> under it, in shares of the
+   tile, so copies of a tile keep it. Shown only in the Light look (nav/shpnav.css). A product cut by the tile's edge stands on nothing: no shadow. */
+(function () {
+  var C = { shp2_lt: [.065, .935, .952], smarthub: [.065, .935, .952], ocspot: [.2, .83, .868], smokeco: [.16, .84, 1], garage: [.08, .92, 1] }, ro = null;   /* (left, right, foot of the product inside its picture) */
+  function key(t, im) { var k = t.getAttribute('data-k') || t.getAttribute('data-pk'); return k === 'shp2' && !im.classList.contains('cp') ? 'shp2_lt' : k === 'ocspot' && im.classList.contains('cp') ? 'x' : k; }
+  function one(t) {
+    if (!t.isConnected || !t.offsetWidth) return;
+    var im = [].filter.call(t.children, function (e) { return e.tagName === 'IMG' && e.offsetWidth; })[0], f = t.querySelector(':scope>.shp-fl'), k = t.getAttribute('data-k') || t.getAttribute('data-pk');
+    if (!im || !im.complete || !im.naturalWidth || k === 'ocp') { if (f) f.style.display = 'none'; return; }
+    var T = t.getBoundingClientRect(), R = im.getBoundingClientRect(); if (!T.width || !R.width) return;
+    var cs = getComputedStyle(im), s = Math.min(R.width / im.naturalWidth, R.height / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s, oy = parseFloat((cs.objectPosition || '50% 50%').split(' ')[1]); if (isNaN(oy)) oy = 50;
+    var c = C[key(t, im)] || [0, 1, 1], x = R.left - T.left + (R.width - w) / 2, y = R.top - T.top + (R.height - h) * oy / 100 + h * c[2], a = x + w * c[0], b = x + w * c[1];
+    if (!f) { f = document.createElement('i'); f.className = 'shp-fl'; f.setAttribute('aria-hidden', 'true'); }
+    if (f.nextSibling !== im) t.insertBefore(f, im);
+    if (/\bld[fi]\b/.test(im.className) && !f.__in) { f.__in = 1; f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease' }); }   /* (a late picture fades in: its shadow with it) */
+    if (y > T.height - 3) { f.style.display = 'none'; return; }
+    var W = (b - a) * 1.16, H = Math.min(Math.max(7, Math.min(20, W * .13)), (T.height - y) / .48), P = function (v, m) { return (v / m * 100).toFixed(2) + '%'; };
+    f.style.cssText = 'left:' + P((a + b) / 2 - W / 2, T.width) + ';top:' + P(y - H * .52, T.height) + ';width:' + P(W, T.width) + ';height:' + P(H, T.height);
+  }
+  window.SHPFloor = function (list) {
+    if (!window.ResizeObserver) return;
+    if (!ro) document.addEventListener('load', function (e) { var t = e.target.parentNode; if (e.target.tagName === 'IMG' && t && t.__fl) one(t); }, true);   /* (a picture put in later too) */
+    if (!ro) ro = new ResizeObserver(function (es) { es.forEach(function (e) { one(e.target.tagName === 'IMG' ? e.target.parentNode : e.target); }); });
+    [].forEach.call(list, function (t) { if (!t.__fl) { t.__fl = 1; ro.observe(t); } [].forEach.call(t.children, function (im) { if (im.tagName === 'IMG' && !im.__fl) { im.__fl = 1; ro.observe(im); im.addEventListener('load', function () { one(t); }); } }); one(t); });
+  };
+})();
+</script>
+<script id="frLight">/* light / dark, the Dashboard's setting (shpTheme in the root index.html): shpc_theme = 'dark' (default) | 'auto' (Match system) | 'light'.
+   Every section has a light look except the ones that are one full photo (PHOTO): those keep their white words and only the menus turn white.
+   Set before the first paint when the address names a section. page(on) is called as sections change. */
+(function () {
+  var d = document.documentElement, mq = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null, PHOTO = { 'why': 1, 'why-vivint': 1, 'experience': 1, 'opportunity': 1, 'history': 1, 'environment': 1, 'incentive-trips': 1 }, on = null;
+  function want() { var v = 'dark'; try { v = localStorage.getItem('shpc_theme') || 'dark'; } catch (e) {} return v === 'light' || (v === 'auto' && !!(mq && mq.matches)); }
+  function page(lt) { lt = !!lt; if (lt === on) return; if (on === null && !lt) { on = lt; return; } on = lt;
+    d.classList.toggle('lt', lt); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', lt ? '#f6f6f8' : '#000000');
+    var c = document.querySelector('meta[name="color-scheme"]'); if (c) c.setAttribute('content', lt ? 'light only' : 'dark only'); }
+  var L = window.__frLt = { want: want, page: page, ready: function (id) { return /^sec-/.test(id || '') && !PHOTO[id.slice(4)]; }, on: null };
+  function set() { var w = want(); d.classList.toggle('ltw', w); d.classList.toggle('shpn-day', w); if (L.on) L.on(); }
+  set(); (function (h) { page(want() && !!h && !PHOTO[h] && !/^(home|guide|onboard)/.test(h)); })(location.hash.slice(1));
+  if (mq) { if (mq.addEventListener) mq.addEventListener('change', set); else if (mq.addListener) mq.addListener(set); }
+  addEventListener('storage', function (e) { if (e.key === 'shpc_theme' || e.key === null) set(); });
+})();
+</script>
+<script>if (document.documentElement.classList.contains('ltw')) new Image().src = 'a_lt_smarthub.webp';   // (the Smart Hub's own light picture: there when Products opens)</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -198,7 +244,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* opened iPhone Duo held sideways: the star / Sales rules read small, so they are a third bigger. iOS draws its clock, battery and
      wifi in a column down the top of the right edge (84pt, over the page), so they sit left of it, and between Guide and the
      section's own top-right controls (the calculators' Sales Rep / Leader switch sat under them: Dec 11 2026) */
-  html.shp-duo-in:not(.pph):not(.tport) .board section[id^="sec-"] > .favpin > .favw { scale: 1.35; translate: calc(-84px / var(--fsc, 1)) calc(var(--edgeT, 0px) + var(--duoFY, 0px)); }   /* (--duoFY: hdrRow puts them just under Guide) */
+  html.shp-duo-side:not(.pph):not(.tport) .board section[id^="sec-"] > .favpin > .favw { scale: 1.35; translate: 0 calc(var(--edgeT, 0px) + var(--duoFY, 0px)); }
+  html.shp-strip.shp-duo-in:not(.pph):not(.tport) .board section[id^="sec-"] > .favpin > .favw { scale: 1.35; translate: calc(-84px / var(--fsc, 1)) calc(var(--edgeT, 0px) + var(--duoFY, 0px)); }   /* (--duoFY: hdrRow puts them just under Guide) */
   /* Onboard now is gone from every page, size and orientation (Dec 4 2026): Guide takes its place at the right (its right edge
      on Onboard's, 172 design px over); Onboard's box stays (hidden) because other layouts measure against it */
   .board [aria-label="Open the onboarding tool"] { visibility: hidden !important; pointer-events: none !important; }
@@ -750,16 +797,33 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   #sec-freedom .pf div[style*="padding: 0 6px"], #sec-freedom .pf div[style*="padding: 0px 6px"] { gap: 7px !important; padding: 0 !important; }
   #sec-freedom .pf div:is([style*="padding: 0 6px"], [style*="padding: 0px 6px"]) > div { min-width: 0; font-size: 11.5px !important; line-height: 14px !important; letter-spacing: 0 !important; text-transform: none !important; }
   /* Products */
-  #sec-products .pf .frpg { height: auto !important; container-type: normal; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 100px; gap: 8px; }
-  #sec-products .pf .frpt { position: relative; left: auto; top: auto; width: auto; height: auto; order: 3; border-radius: 18px; }
-  #sec-products .pf .frpt:is([data-pk="ocp"], [data-pk="ocspot"], [data-pk="shp2"]) { grid-column: span 2; grid-row: span 2; order: 1; }
-  #sec-products .pf .frpt:is([data-pk="dbcp"], [data-pk="icp"]) { grid-row: span 2; order: 2; }
-  #sec-products .pf .frpt[data-pk="shp2"] { order: 2; }
-  #sec-products .pf .frpt .ph { display: block; }
-  #sec-products .pf .frpt[data-pk="ocp"] .pl { top: 7%; bottom: auto; translate: none; }   /* (its bigger name ran over the camera's light mount: the room is above it) */
-  html.pland #sec-products .pf .frpt[data-pk="ocp"] .pl { top: auto; bottom: 8px; translate: 23% 0 !important; }   /* (sideways iPhone: the wide tile has room beside the mount; on top the name ran across the red ring. Nightly design sweep 2026-12-28) */
-  #sec-products .pf .frpt:not([data-pk="ocp"], [data-pk="ocspot"], [data-pk="shp2"], [data-pk="dbcp"], [data-pk="icp"]) img.cp { top: 34%; height: 46%; }
-  #sec-products .pf .frpt .pl { font-size: 12.5px; line-height: 14px; left: 2px; right: 2px; bottom: 8px; translate: none !important; color: rgba(255,255,255,.8); }
+  /* (Ethan 2026-12-29, Fast Pitch's home tiles: "a lot of them are too skinny") as on Fast Pitch's iPhone home, in the same order: two outdoor
+     cameras, then Doorbell, Indoor and the Smart Hub at one width, then the smart home devices three to a row, the sensors four and five to a row (the least room). Sixty columns */
+  #sec-products .pf:not(.mf) .frpg { height: auto !important; container-type: normal; display: grid; grid-template-columns: repeat(60, minmax(0, 1fr)); grid-template-rows: 176px 147px 108px 108px 98px; grid-auto-rows: 83px; column-gap: 0; row-gap: 8px; margin: 0 -4px; }
+  #sec-products .pf:not(.mf) .frpt { position: relative; left: auto; top: auto; width: auto; height: auto; margin: 0 4px; grid-column: span 20; border-radius: 18px; }
+  #sec-products .pf:not(.mf) .frpt:is([data-pk="motion"], [data-pk="glass"], [data-pk="window"], [data-pk="water"]) { grid-column: span 15; }
+  #sec-products .pf:not(.mf) .frpt:is([data-pk="smokeco"], [data-pk="fire"], [data-pk="pendant"], [data-pk="fob"], [data-pk="chime"]) { grid-column: span 12; }
+  #sec-products .pf:not(.mf) .frpt:is([data-pk="ocp"], [data-pk="ocspot"]) { grid-column: span 30; }
+  #sec-products .pf:not(.mf) .frpt[data-pk="ocp"] { order: 1; } #sec-products .pf:not(.mf) .frpt[data-pk="ocspot"] { order: 2; } #sec-products .pf:not(.mf) .frpt[data-pk="dbcp"] { order: 3; } #sec-products .pf:not(.mf) .frpt[data-pk="icp"] { order: 4; } #sec-products .pf:not(.mf) .frpt[data-pk="shp2"] { order: 5; } #sec-products .pf:not(.mf) .frpt[data-pk="keypad"] { order: 6; } #sec-products .pf:not(.mf) .frpt[data-pk="app"] { order: 7; } #sec-products .pf:not(.mf) .frpt[data-pk="lock"] { order: 8; } #sec-products .pf:not(.mf) .frpt[data-pk="garage"] { order: 9; } #sec-products .pf:not(.mf) .frpt[data-pk="therm"] { order: 10; } #sec-products .pf:not(.mf) .frpt[data-pk="plug"] { order: 11; } #sec-products .pf:not(.mf) .frpt[data-pk="motion"] { order: 12; } #sec-products .pf:not(.mf) .frpt[data-pk="glass"] { order: 13; } #sec-products .pf:not(.mf) .frpt[data-pk="window"] { order: 14; } #sec-products .pf:not(.mf) .frpt[data-pk="water"] { order: 15; } #sec-products .pf:not(.mf) .frpt[data-pk="smokeco"] { order: 16; } #sec-products .pf:not(.mf) .frpt[data-pk="fire"] { order: 17; } #sec-products .pf:not(.mf) .frpt[data-pk="pendant"] { order: 18; } #sec-products .pf:not(.mf) .frpt[data-pk="fob"] { order: 19; } #sec-products .pf:not(.mf) .frpt[data-pk="chime"] { order: 20; }
+  /* sideways there is room for four small ones and for a bigger row of cameras; the wide iPhone also keeps its wide Smart Hub */
+  html.pland #sec-products .pf:not(.mf) .frpg { grid-template-rows: 208px 208px 116px; grid-auto-rows: 98px; }
+  html.pland #sec-products .pf:not(.mf) .frpt:is([data-pk="keypad"], [data-pk="app"], [data-pk="lock"], [data-pk="garage"], [data-pk="therm"], [data-pk="plug"]) { grid-column: span 10; }
+  @media (min-width: 760px) { html.pland #sec-products .pf:not(.mf) .frpt:is([data-pk="dbcp"], [data-pk="icp"]) { grid-column: span 15; } html.pland #sec-products .pf:not(.mf) .frpt[data-pk="shp2"] { grid-column: span 30; } }
+  #sec-products .pf:not(.mf) .frpt .ph { display: block; }
+  #sec-products .pf:not(.mf) .frpt:is([data-pk="keypad"], [data-pk="app"]) img.pk { display: none; }   /* (the big picture showed behind the small one) */
+  #sec-products .pf:not(.mf) .frpt[data-pk="ocspot"] img.pk { object-position: 50% 0; }   /* (the photo's cut edge sits on the tile's edge) */
+  #sec-products .pf:not(.mf) .frpt[data-pk="ocp"] .pl { top: 7%; bottom: auto; translate: none; }   /* (its bigger name ran over the camera's light mount: the room is above it) */
+  html.pland #sec-products .pf:not(.mf) .frpt[data-pk="ocp"] .pl { top: auto; bottom: 8px; translate: 23% 0 !important; }   /* (sideways iPhone: the wide tile has room beside the mount; on top the name ran across the red ring. Nightly design sweep 2026-12-28) */
+  html.pstack #sec-products .pf:not(.mf) .frpt[data-pk="ocp"] img.pk { inset: 34px 0 auto; height: calc(100% - 34px); }   /* upright: the name above the camera, or under the spotlight, never on them */
+  html.pstack #sec-products .pf:not(.mf) .frpt[data-pk="ocspot"] img.pk { inset: 0 0 auto; height: calc(100% - 40px); }
+  #sec-products .pf:not(.mf) .frpt img.cp { top: calc(50% - 9px); height: calc(100% - 38px); }   /* (Ethan 2026-12-29: "the product images are too small ... the product labels could be smaller") */
+  #sec-products .pf:not(.mf) .frpt:is([data-pk="dbcp"], [data-pk="smokeco"], [data-pk="fire"], [data-pk="pendant"], [data-pk="chime"], [data-pk="fob"], [data-pk="motion"], [data-pk="glass"], [data-pk="window"], [data-pk="water"]) img.cp { top: calc(50% - 14px); height: calc(100% - 46px); }
+  #sec-products .pf:not(.mf) .frpt:is([data-pk="smokeco"], [data-pk="fire"], [data-pk="pendant"], [data-pk="fob"], [data-pk="chime"]) img.cp { height: calc(100% - 42px); }
+  html.pland #sec-products .pf:not(.mf) .frpt[data-pk="therm"] img.cp { top: calc(50% - 14px); height: calc(100% - 46px); }   /* (its name takes two lines there) */
+  #sec-products .pf:not(.mf) .frpt[data-pk="shp2"] img.pk { inset: 6px 5px auto; width: calc(100% - 10px); height: calc(100% - 32px); }
+  #sec-products .pf:not(.mf) .frpt[data-pk="shp2"]::after { content: "Smart Hub Pro 2"; position: absolute; left: 2px; right: 2px; bottom: 7px; text-align: center; font: 400 11px/12px 'Vivint Sans', Helvetica, Arial, sans-serif; color: rgba(255,255,255,.8); pointer-events: none; }
+  #sec-products .pf:not(.mf) .frpt .pl { font-size: 11.1px; line-height: 12px; letter-spacing: 0; left: 2px; right: 2px; bottom: 7px; translate: none !important; color: rgba(255,255,255,.8); text-wrap: balance; }
+  html.pstack #sec-products .pf:not(.mf) .frpt[data-pk="dbcp"] .pl { left: 14px; right: 14px; }   /* (two even lines, not a lone 2) */
   /* Package costs: name and price over the equipment */
   .pf [data-name="Package rows"] { display: flex; flex-direction: column; gap: 10px; flex: 1 0 auto; }
   .pf [data-name="Package rows"] > div { position: relative !important; left: auto !important; top: auto !important; width: auto !important; height: auto !important; flex: 1 0 auto; flex-wrap: wrap; align-content: center; padding: 14px 16px !important; row-gap: 10px; }
@@ -894,29 +958,29 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   #sec-amenities .pf > [data-name="Amenity tile"] > div:last-child > div:last-child { font-size: 19px !important; line-height: 22px !important; margin-top: 2px !important; letter-spacing: -.02em !important; }
 
   /* US salaries: the bars on top (drawn at 60%), the age list under them */
-  .pf > [data-name="Chart legend"] { justify-content: flex-start !important; gap: 18px !important; font-size: 14px !important; margin-top: 10px !important; }
-  .pf > [data-name="Income chart"] { padding: 336px 10px 12px; margin-top: 10px !important; }
-  .pf > [data-name="Income chart"] > :not([data-name="Income list"]) { zoom: .59; }
-  .pf > [data-name="Income chart"] > div[style*="font-size: 12.5px"] { font-size: 21px !important; }
-  .pf > [data-name="Income chart"] > div[style*="font-size: 13px"] { font-size: 21px !important; }
-  .pf > [data-name="Income chart"] > div[style*="font-size: 14px"] { font-size: 21px !important; }
-  .pf > [data-name="Income chart"] > div[style*="font-size: 15px"] { font-size: 24px !important; line-height: 32px !important; left: 14px !important; width: 540px !important; }
-  .pf > [data-name="Income chart"] > div[style*="width: 1px; height: 532px"] { display: none !important; }
-  .pf [data-name="Income list"] { position: relative !important; left: auto !important; top: auto !important; width: auto !important; height: 300px !important; }
-  html.pland .pf > [data-name="Income chart"] { padding: 14px 10px 12px 352px; min-height: 338px !important; }   /* (sideways: the ages beside the bars) */
+  .pf:not(.mf) > [data-name="Chart legend"] { justify-content: flex-start !important; gap: 18px !important; font-size: 14px !important; margin-top: 10px !important; }
+  .pf:not(.mf) > [data-name="Income chart"] { padding: 336px 10px 12px; margin-top: 10px !important; }
+  .pf:not(.mf) > [data-name="Income chart"] > :not([data-name="Income list"]) { zoom: .59; }
+  .pf:not(.mf) > [data-name="Income chart"] > div[style*="font-size: 12.5px"] { font-size: 21px !important; }
+  .pf:not(.mf) > [data-name="Income chart"] > div[style*="font-size: 13px"] { font-size: 21px !important; }
+  .pf:not(.mf) > [data-name="Income chart"] > div[style*="font-size: 14px"] { font-size: 21px !important; }
+  .pf:not(.mf) > [data-name="Income chart"] > div[style*="font-size: 15px"] { font-size: 24px !important; line-height: 32px !important; left: 14px !important; width: 540px !important; }
+  .pf:not(.mf) > [data-name="Income chart"] > div[style*="width: 1px; height: 532px"] { display: none !important; }
+  .pf:not(.mf) [data-name="Income list"] { position: relative !important; left: auto !important; top: auto !important; width: auto !important; height: 300px !important; }
+  html.pland .pf:not(.mf) > [data-name="Income chart"] { padding: 14px 10px 12px 352px; min-height: 338px !important; }   /* (sideways: the ages beside the bars) */
   @media (max-width: 740px) {
-    html.pland .pf > [data-name="Income chart"] { padding-left: 274px; min-height: 280px !important; }
-    html.pland .pf > [data-name="Income chart"] > :not([data-name="Income list"]) { zoom: .46; }
-    html.pland .pf > [data-name="Income chart"] > div:is([style*="font-size: 12.5px"], [style*="font-size: 13px"], [style*="font-size: 14px"], [style*="font-size: 15px"]) { font-size: 25px !important; letter-spacing: 0 !important; }
-    html.pland .pf [data-name="Income list"] { height: 252px !important; }
-    html.pland .pf [data-name="Income list"] :is(button, div) { padding-left: 4px !important; padding-right: 4px !important; }
-    html.pland .pf [data-name="Income list"] button { font-size: 13.5px !important; }
-    html.pland .pf [data-name="Income list"] > div:first-child > span { font-size: 11.5px !important; }
-    html.pland .pf [data-name="Income list"] :is(button, div) > span:first-child { width: 26px !important; }
+    html.pland .pf:not(.mf) > [data-name="Income chart"] { padding-left: 274px; min-height: 280px !important; }
+    html.pland .pf:not(.mf) > [data-name="Income chart"] > :not([data-name="Income list"]) { zoom: .46; }
+    html.pland .pf:not(.mf) > [data-name="Income chart"] > div:is([style*="font-size: 12.5px"], [style*="font-size: 13px"], [style*="font-size: 14px"], [style*="font-size: 15px"]) { font-size: 25px !important; letter-spacing: 0 !important; }
+    html.pland .pf:not(.mf) [data-name="Income list"] { height: 252px !important; }
+    html.pland .pf:not(.mf) [data-name="Income list"] :is(button, div) { padding-left: 4px !important; padding-right: 4px !important; }
+    html.pland .pf:not(.mf) [data-name="Income list"] button { font-size: 13.5px !important; }
+    html.pland .pf:not(.mf) [data-name="Income list"] > div:first-child > span { font-size: 11.5px !important; }
+    html.pland .pf:not(.mf) [data-name="Income list"] :is(button, div) > span:first-child { width: 26px !important; }
   }
-  .pf [data-name="Income list"] > div:first-child > span, .pf [data-name="Income list"] button { letter-spacing: 0 !important; }
-  .pf [data-name="Income list"] button { font-size: 15.5px !important; }
-  .pf [data-name="Income list"] > div:first-child > span:first-child { width: 40px !important; }
+  .pf:not(.mf) [data-name="Income list"] > div:first-child > span, .pf:not(.mf) [data-name="Income list"] button { letter-spacing: 0 !important; }
+  .pf:not(.mf) [data-name="Income list"] button { font-size: 15.5px !important; }
+  .pf:not(.mf) [data-name="Income list"] > div:first-child > span:first-child { width: 40px !important; }
   /* Career comparison: each major over its own bar */
   .pf > [data-name="Career chart"] > div { position: relative !important; inset: auto !important; padding: 16px !important; }
   .pf > [data-name="Career chart"] > div > div:first-child { flex-direction: column; gap: 10px; }
@@ -1101,7 +1165,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
      --phGW and --phR) use these, so changing them changes both */
   html.pph { --phGW: 80px; --phOW: 128px; --phPH: 28.8px; --phGap: 5.6px; --phR: 12px; }   /* (fit() sets --phR wider on the iPhone Duo's outer screen: its clock column) */
   html.pph #phdr .ph-scroll { padding-right: var(--phR); -webkit-mask-image: none; mask-image: none; }
-  html.pph #phdr .ph-p:not(.ic) { box-sizing: border-box; width: var(--phGW); height: var(--phPH); line-height: calc(var(--phPH) - 2px); padding: 0; text-align: center; font-size: calc(var(--phPH) * .3472); font-weight: 600; letter-spacing: .22em; text-indent: .22em; }
+  html.pph #phdr .ph-p:not(.ic) { box-sizing: border-box; width: var(--phGW); height: var(--phPH); line-height: calc(var(--phPH) - 2px); padding: 0; text-align: center; font-size: max(11px, calc(var(--phPH) * .3472)); font-weight: 600; letter-spacing: .18em; text-indent: .18em; }
   html.pph #phdr .ph-p.g:not(.ic) { width: var(--phOW); font-weight: 700; letter-spacing: .2em; text-indent: .2em; }
   html.pph #phdr .ph-p:not(.ic) + .ph-p.g { margin-left: var(--phGap); }
   /* upright iPhone, FAQs: the intro stacks (heading, then its line at full width) and every size steps up to read at arm's length
@@ -1137,7 +1201,37 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
     -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
     box-shadow: 0 4px 14px rgba(0,0,0,.45);
     transform-origin: 50% 100%; transition: transform .38s cubic-bezier(.2,.8,.2,1), opacity .38s ease; }
-  html.pph #pfoot.on { display: grid; }
+  html.pph #pfoot.on, html.shp-duo-in #pfoot.on { display: grid; }
+  /* iPhone Duo, closed or open and held sideways: they stand in the strip down the right edge, under iOS's clock (Ethan 2026-12-30) */
+  html.shp-strip.shp-strip.shpn-recruit #pfoot { left: auto !important; right: var(--st-r) !important; bottom: var(--st-b); width: var(--st-w); max-width: none; margin: 0; max-height: calc(100% - var(--st-t) - var(--st-b)); border-radius: calc(var(--st-w) / 2); padding: 2px;
+    grid-auto-flow: row; grid-auto-rows: calc(var(--st-h) + 2px); grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; transform-origin: 100% 60%; }
+  html.shp-strip.shp-strip #pfoot button { height: calc(var(--st-h) + 2px); border-radius: 28px; padding: 0; gap: 3px; letter-spacing: -.03em; } html.shp-strip.shp-strip #pfoot button :is(svg, .ic) { width: var(--st-i); height: var(--st-i); } html.shp-strip.shp-strip.shp-strip #pfoot button span { max-width: none; overflow: visible; font-size: var(--st-n); }
+  html.shp-strip.shp-strip #pfoot button:not(.cur) span { color: var(--dgn); }
+  html.shp-strip.shp-strip.shp-noname #pfoot button { gap: 0; } html.shp-strip.shp-strip.shp-noname #pfoot button span { font-size: 0; }
+  /* frosted glass, as every pill on the Duo (--dg, nav/shpnav.css) */
+  html.shp-duo:not(#_):not(#_b) #pfoot { background: var(--dg) !important; -webkit-backdrop-filter: var(--dgf); backdrop-filter: var(--dgf); box-shadow: var(--dgs) !important; } html.shp-duo:not(#_):not(#_b) #pfoot button { color: var(--dgi); } html.shp-duo:not(#_):not(#_b) #pfoot button.cur { color: var(--dgc); background: var(--dgcb); }
+  html:is(.shp-duo-up, .shp-duo-side):not(#_):not(#_b) .layer:not([data-fn="Main.dc.html"]) .board .pgflow { background: var(--dg) !important; -webkit-backdrop-filter: var(--dgf); backdrop-filter: var(--dgf); box-shadow: var(--dgs) !important; }
+  html:is(.shp-duo-up, .shp-duo-side):not(#_):not(#_b) .layer:not([data-fn="Main.dc.html"]) .board .pgflow svg path { stroke: var(--dgi) !important; }
+  html.shp-duo-in.shpn-recruit #pfoot { left: 18px !important; right: 18px !important; }
+  /* open: the page buttons are in the pill, so the header's own words go (Guide stays); the Vivint logo stands beside the menu button */
+  html.shp-duo-in .board [data-name="Header"] .hot[data-name^="("] { visibility: hidden !important; }
+  /* closed: the page stops before the strip, its photo runs on to the edge of the screen */
+  html.shp-strip.pph #frame { --stx: calc(84px / var(--fsc, 1)); }
+  html.shp-strip.pph :is(#stage, #viewport) { overflow: visible; } html.shp-strip.pph .layer { overflow: visible; clip-path: inset(0 calc(-1 * var(--stx)) 0 0); }
+  html.shp-strip.pph .pinbg { width: calc(var(--FW, 1466px) + var(--stx)); }
+  html.shp-strip.pph .pinbg .pbsec > [data-name^="Background (stays"], html.shp-strip.pph .pinbg .pbsec > [data-name^="Background (stays"] > .fx-full, html.shp-strip.pph .pinbg .pbsec > [data-name^="Background (stays"] :is(.pbgw, .bgv, .lbg-ov, .lbg-fade) { width: 100% !important; }
+  html.shp-strip.pph .pinbg [data-name="NRG stadium photo"] { width: calc(766px + var(--stx)) !important; right: auto !important; } html.shp-strip.pph .pinbg [data-name="NRG stadium photo"] ~ [data-name="Blend to black"] { width: 100% !important; }
+  html.shp-strip.pph .secdn { left: calc((100% - 84px) / 2); }
+  html.shp-strip.pph .layer :is(.board, .board > .fx-full) { overflow: visible !important; }
+  html.shp-strip.pph .layer[data-fn="Main.dc.html"] .board > .fx-full > :is([data-name^="Photo"], [data-name="Background shade"]) { width: calc(100% + var(--stx)) !important; right: auto !important; }
+  /* open and upright: Custom Flow is a round + at the right end of the pill's row (as Bird's-eye view is in Fast Pitch), the arrow just above the pill */
+  html:is(.shp-duo-up, .shp-duo-side).shpn-recruit #pfoot { right: 88px !important; }
+  html:is(.shp-duo-up, .shp-duo-side) .layer:not([data-fn="Main.dc.html"]) .board .pgflow { --k: var(--isc, 1); margin-top: calc(-11px * var(--k)) !important; width: calc(60px * var(--k)) !important; height: calc(60px * var(--k)) !important; left: calc((100vw - 78px) * var(--k)) !important; translate: none; scale: 1; border-radius: 50%; background: rgba(28,28,30,.94); justify-content: center; }
+  html.shp-duo-side .layer:not([data-fn="Main.dc.html"]) .board .pgflow { margin-top: calc(-11px * var(--k) + var(--sabd, 0px) * .5) !important; }   /* (level with the section menu, which stands lower than the footer line there) */
+  html:is(.shp-duo-up, .shp-duo-side) .layer:not([data-fn="Main.dc.html"]) .board .pgflow > :not(svg) { display: none; }
+  html:is(.shp-duo-up, .shp-duo-side) .layer.lt:not([data-fn="Main.dc.html"]) .board .pgflow { background: rgba(255,255,255,.94); box-shadow: none; }
+  html:is(.shp-duo-up, .shp-duo-side) .layer:not([data-fn="Main.dc.html"]) .board .pgflow svg { scale: var(--k); margin: 0 !important; filter: none; }
+  #pfoot { max-width: 560px; margin: 0 auto; }
   #pfoot[data-n="1"] { max-width: 112px; margin: 0 auto; } #pfoot[data-n="2"] { max-width: 204px; margin: 0 auto; } #pfoot[data-n="3"] { max-width: 302px; margin: 0 auto; }
   #pfoot.sm { transform: scale(.94); opacity: .92; }
   #pfoot.idle { opacity: 0; transform: translateY(14px) scale(.94); pointer-events: none; }
@@ -1162,7 +1256,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pph .board .tlw { -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%) !important; mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%) !important; }
   html.pph .board .tlw { touch-action: none !important; }   /* (it decides the direction itself: sideways turns the years, up/down moves the page by hand. With pan-y iOS took a thumb's slightly slanted swipe as a page scroll and the section snap sprang it back) */
   html.pph .board .tlw > p[data-name$="description"] { left: 80px !important; width: 480px !important; }   /* (inside the faded ends) */
-  #phdr .ph-sec { position: absolute; left: 12px; top: calc(var(--phs, var(--sat, 0px)) + 20px + var(--shpn-hit, 44px)); width: 38px; height: 38px; border-radius: 19px; border: 1px solid transparent; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; transition: background .25s ease; }
+  #phdr .ph-sec { position: absolute; left: 12px; top: calc(var(--phs, var(--sat, 0px)) + 64px); width: 38px; height: 38px; border-radius: 19px; border: 1px solid transparent; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; transition: background .25s ease; }
   #phdr.navopen .ph-sec { background: rgba(5,229,175,.25); }
   /* iPhone upright: the section's Sales rules / star buttons sit in the header's dots row as real-size buttons (sharp text and
      icons; drawn inside the scaled page they came out soft). Each one presses the section's own button. */
@@ -1997,7 +2091,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 </style>
 <script>
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
-try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : /iPhone/.test(navigator.userAgent) ? Math.min(innerWidth, innerHeight) < 500 : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
+try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : Math.min(innerWidth, innerHeight) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
 <style id="frpCss">
   /* Products (Why Vivint): Fast Pitch's All products tiles, in the same three layouts as Fast Pitch (iPad sideways, iPad upright,
@@ -2027,9 +2121,360 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   @container (max-aspect-ratio: 1/1) { .frpt[data-pk="ocspot"]{left:50.71%;top:69.61%;width:49.29%;height:30.39%}.frpt[data-pk="ocp"]{left:0%;top:0%;width:49.29%;height:28.47%}.frpt[data-pk="dbcp"]{left:50.71%;top:0%;width:23.94%;height:28.47%}.frpt[data-pk="icp"]{left:76.06%;top:0%;width:23.94%;height:28.47%}.frpt[data-pk="shp2"]{left:50.71%;top:29.43%;width:49.29%;height:20.6%}.frpt[data-pk="motion"]{left:0%;top:29.43%;width:15.49%;height:12.44%}.frpt[data-pk="glass"]{left:16.91%;top:29.43%;width:15.49%;height:12.44%}.frpt[data-pk="window"]{left:33.8%;top:29.43%;width:15.49%;height:12.44%}.frpt[data-pk="lock"]{left:0%;top:69.61%;width:23.94%;height:14.72%}.frpt[data-pk="garage"]{left:25.35%;top:69.61%;width:23.94%;height:14.72%}.frpt[data-pk="water"]{left:0%;top:42.83%;width:15.49%;height:12.44%}.frpt[data-pk="smokeco"]{left:16.91%;top:42.83%;width:15.49%;height:12.44%}.frpt[data-pk="fire"]{left:33.8%;top:42.83%;width:15.49%;height:12.44%}.frpt[data-pk="keypad"]{left:50.71%;top:50.99%;width:23.94%;height:17.66%}.frpt[data-pk="app"]{left:76.06%;top:50.99%;width:23.94%;height:17.66%}.frpt[data-pk="therm"]{left:0%;top:85.28%;width:23.94%;height:14.72%}.frpt[data-pk="plug"]{left:25.35%;top:85.28%;width:23.94%;height:14.72%}.frpt[data-pk="pendant"]{left:0%;top:56.21%;width:15.49%;height:12.44%}.frpt[data-pk="fob"]{left:16.91%;top:56.21%;width:15.49%;height:12.44%}.frpt[data-pk="chime"]{left:33.8%;top:56.21%;width:15.49%;height:12.44%} }
   @container (max-aspect-ratio: 3/4) { .frpt[data-pk="ocspot"]{left:51.06%;top:0%;width:48.94%;height:28.97%}.frpt[data-pk="ocp"]{left:0%;top:0%;width:48.94%;height:28.97%}.frpt[data-pk="dbcp"]{left:0%;top:30.04%;width:23.42%;height:28.97%}.frpt[data-pk="icp"]{left:25.53%;top:30.04%;width:23.42%;height:28.97%}.frpt[data-pk="shp2"]{left:51.06%;top:30.04%;width:48.94%;height:28.97%}.frpt[data-pk="motion"]{left:20.42%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="glass"]{left:40.85%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="window"]{left:61.27%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="lock"]{left:40.85%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="garage"]{left:61.27%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="water"]{left:81.69%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="smokeco"]{left:0%;top:87.41%;width:18.31%;height:12.59%}.frpt[data-pk="fire"]{left:20.42%;top:87.41%;width:18.31%;height:12.59%}.frpt[data-pk="keypad"]{left:0%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="app"]{left:20.42%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="therm"]{left:81.69%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="plug"]{left:0%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="pendant"]{left:40.85%;top:87.41%;width:18.31%;height:12.59%}.frpt[data-pk="fob"]{left:61.27%;top:87.41%;width:18.31%;height:12.59%}.frpt[data-pk="chime"]{left:81.69%;top:87.41%;width:18.31%;height:12.59%} .frpt[data-pk="keypad"] img.pk, .frpt[data-pk="app"] img.pk { display: none; } .frpt .ph { display: block; } .frpt { border-radius: 16px; } }
 </style>
+<style id="frSize">
+  /* ================ Screen sizes (pilot, Dec 29 2026): Small, Medium and Wide, by the room there is ================
+     fit() sets html.med (600+ both ways, under 1000 wide) and html.wide (1600+, canvas wider than the design). iPad sideways and laptops get
+     neither class: nothing in this block may reach them. 1px * var(--isc) = one px on the glass, so the floors below hold at every shrink. */
+  html:is(.med, .pland, .pph) .board { --t44: calc(44px * var(--isc, 1)); }
+  /* the header's page names at 11px or more; Guide, the star and Sales rules at 30 drawn, 44 to the finger */
+  html.med.tport #frame { --TL: max(1.25, calc(.789 * var(--isc, 1))); --TLL: calc(24px * var(--isc, 1)); }
+  html.med:not(.tport) .board [data-name="Header"] p.hot[data-pc] { scale: max(1, calc(.74 * var(--isc, 1))); }
+  html.med .board section[id^="sec-"] > .favpin > .favw { --fvk: max(1, calc(.8333 * var(--isc, 1))); scale: var(--fvk) !important; }
+  html.med .fav::after { --fvi: min(-4px, calc((36px - var(--t44) / max(1, .8333 * var(--isc, 1))) / 2)); inset: var(--fvi) -4px; }
+  html.med .fav.fstar::after { left: -4px; right: min(-12px, calc(40px - var(--t44) / max(1, .8333 * var(--isc, 1)))); }
+  html.med .favw > .fstar:only-child::after { left: var(--fvi); right: var(--fvi); }
+  html.med .board .fav.ffp { font-size: 13.5px; padding: 0 11px 0 9px; gap: 5px; }
+  html.med:not(.tport) .board .pgflow .pgf-t { font-size: max(14px, calc(11px * var(--isc, 1))); }
+  html.shp-duo-in.med:not(.tport) .board .pgflow .pgf-t { font-size: max(14px, calc(8.9px * var(--isc, 1))); }
+  html.shp-duo-in.med.tport .board .pgflow .pgf-t { font-size: 16.9px; }
+  html.med.tport .layer[data-fn="Main.dc.html"] .board .pgflow .pgf-t { font-size: 15.9px; }
+  html.shp-duo-in.med.tport .layer[data-fn="Main.dc.html"] .board .pgflow .pgf-t { font-size: 23.6px; overflow: visible; }
+  html.shp-duo-in.med.tport .layer[data-fn="Main.dc.html"] .board .pgflow { justify-content: flex-end; }
+  html.med .board .pgflow::after { inset: min(-6px, calc((100% - var(--t44)) / 2)) -4px; }
+  html:is(.med, .pland, .pph) .board button[aria-label="Reveal"]::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, var(--t44)); translate: 0 -50%; }
+  /* section dots and the Home names: a finger-tall target around each, drawn sizes unchanged. Neighbours' targets overlap where the dots sit
+     closer than 44: the nearest one to the finger is the one that answers (nearTap in the script) */
+  html:is(.med, .pland) .board nav a[href^="#sec-"]::after { content: ''; position: absolute; left: calc(-18px); width: max(100%, calc(var(--t44) / var(--nvk, 1))); top: 50%; height: calc(var(--t44) / var(--nvk, 1)); translate: 0 -50%; }
+  html.med.tport .board nav { --nvk: .72; }
+  html.med.tport .layer:not(.pnav-open) .board nav a[href^="#sec-"]::after { width: calc(28px * var(--isc, 1) / .72); }
+  html:is(.med, .pland, .pph) .board [data-name="Landing menu"] .hot::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, var(--t44)); translate: 0 -50%; }
+  #phdr .ph-prog b::after { top: -19px; bottom: -19px; }
+  /* the closed Duo: its clock and camera stand in a column down the top right (reported as a right margin). The guide's Close and its row of
+     steps, and the sheets' Close, stay left of it */
+  @media (max-width: 599px) and (orientation: portrait) {
+    .pguide .nm-top, .pguide .pg-rail { margin-right: max(0px, calc(env(safe-area-inset-right, 0px) - 22px)) !important; }
+    .pguide .pg-rail { padding-right: 8px; }
+    .fsheet:not(.vl) .fs-card { right: env(safe-area-inset-right, 0px); width: min(380px, calc(100vw - 32px - max(0px, env(safe-area-inset-right, 0px) - 16px))); }
+    .fsheet:not(.vl):not(.fc) .fs-card { right: max(16px, env(safe-area-inset-right, 0px)); }
+  }
+  /* sideways Medium: section names at 11px */
+  html.med:not(.tport) .board nav a[href^="#sec-"] > span:last-child { font-size: max(16px, calc(11px * var(--isc, 1))) !important; letter-spacing: -.01em !important; }
+
+  /* ---- Products ---- */
+  .frpt img.pk { transition: none; }
+  html.med .frpt .pl { text-wrap: balance; font-size: calc(11px * var(--isc, 1)); line-height: 1.1; left: 1px; right: 1px; bottom: calc(5px * var(--isc, 1)); letter-spacing: -.015em; color: rgba(255,255,255,.8); }
+  html.med .frpt img.cp { top: calc(50% - 13px * var(--isc, 1)); height: calc(100% - 42px * var(--isc, 1)); }
+  html.med .frpt img.cp.big { top: calc(50% - 13px * var(--isc, 1)); height: calc(100% - 44px * var(--isc, 1)); }
+  html.med:not(.tport) .frpt[data-pk="dbcp"] .pl { left: 6px; right: 6px; }
+  html.med:not(.tport) .frpt[data-pk="window"] .pl { letter-spacing: -.045em; }
+  html.med .frpt[data-pk="ocspot"] img.pk { inset: 0 0 auto; height: calc(100% - 26px * var(--isc, 1)); object-position: 50% 0; }
+  html.med:not(.tport) .board #sec-products > .pcont > [data-name="Section heading"], html.med:not(.tport) .board #sec-products > .pcont > .frpg { left: 262px !important; }
+  html.med:not(.tport) .board #sec-products > .pcont > .frpg { width: calc(1174px - var(--duoR, 0px)) !important; height: min(780px, calc(var(--H, 1024px) / 2 + 290px - 46px * var(--isc, 1))) !important; }   /* (ends above the arrow and Create Custom Flow however short the window) */
+  html.shp-strip.shp-duo-in.med:not(.tport) .board { --duoR: calc(84px * var(--isc, 1)); }   /* (the opened Duo sideways: its clock column down the right edge stays clear, right edges on Guide's) */
+  html.med:not(.tport) .board #sec-products > .pcont > [data-name="Section heading"] > div:first-child, html.med:not(.tport) .board #sec-us-annual-salaries > .pcont > [data-name="Section eyebrow"] { font-size: calc(11.5px * var(--isc, 1)) !important; letter-spacing: .2em !important; }
+  html.med .frpt:is([data-pk="keypad"], [data-pk="app"]) img.pk { display: block !important; } html.med .frpt:is([data-pk="keypad"], [data-pk="app"]) img.ph { display: none !important; }   /* (a narrow tile took the iPhone's small picture as well) */
+  /* (there the small sensors' names need a wider first column) */
+  html.shp-duo-in.med:not(.tport) .frpt[data-pk="ocp"] { width: 40.5%; }
+  html.shp-duo-in.med:not(.tport) .frpt:is([data-pk="motion"], [data-pk="water"], [data-pk="pendant"]) { left: 0.00%; width: 12.63%; }
+  html.shp-duo-in.med:not(.tport) .frpt:is([data-pk="glass"], [data-pk="smokeco"], [data-pk="fob"]) { left: 13.94%; width: 12.63%; }
+  html.shp-duo-in.med:not(.tport) .frpt:is([data-pk="window"], [data-pk="fire"], [data-pk="chime"]) { left: 27.87%; width: 12.63%; }
+  html.shp-duo-in.med:not(.tport) .frpt:is([data-pk="dbcp"], [data-pk="keypad"]) { left: 41.8%; width: 13.58%; }
+  html.shp-duo-in.med:not(.tport) .frpt:is([data-pk="icp"], [data-pk="app"]) { left: 56.67%; width: 13.58%; }
+  html.shp-duo-in.med:not(.tport) .frpt[data-pk="shp2"] { left: 41.8%; width: 28.45%; }
+  html.shp-duo-in.med:not(.tport) .frpt[data-pk="ocspot"] { left: 71.55%; width: 28.45%; }
+  html.shp-duo-in.med:not(.tport) .frpt:is([data-pk="lock"], [data-pk="therm"]) { left: 71.55%; width: 13.58%; }
+  html.shp-duo-in.med:not(.tport) .frpt:is([data-pk="garage"], [data-pk="plug"]) { left: 86.42%; width: 13.58%; }
+  html.shp-duo-in.med:not(.tport) .frpt:is([data-pk="keypad"], [data-pk="app"]) img.pk { object-fit: cover; }
+  html.shp-duo-in.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Headline line"] > div { font-size: 64px !important; }
+  /* upright: the same mosaic, as tall as the room under the title */
+  .pcont.mf > [data-name="Section heading"] > div:first-child:not(:last-child), .pcont.mf > [data-name="Section eyebrow"] { font-size: 12px !important; line-height: 16px !important; }
+  .pcont.mf > [data-name="Section heading"] > div:nth-child(2) { font-size: clamp(25px, 4.4vw, 36px) !important; line-height: 1.12 !important; }
+  .pcont.mf > .frpg { flex: 1 1 560px !important; min-height: 560px; height: auto !important; margin-top: 16px !important; }
+  /* (always the upright mosaic: a taller box would pick the iPhone's layout) */
+  .pcont.mf .frpt[data-pk="ocspot"]{left:50.71%;top:69.61%;width:49.29%;height:30.39%}
+  .pcont.mf .frpt[data-pk="ocp"]{left:0%;top:0%;width:49.29%;height:28.47%}
+  .pcont.mf .frpt[data-pk="dbcp"]{left:50.71%;top:0%;width:23.94%;height:28.47%}
+  .pcont.mf .frpt[data-pk="icp"]{left:76.06%;top:0%;width:23.94%;height:28.47%}
+  .pcont.mf .frpt[data-pk="shp2"]{left:50.71%;top:29.43%;width:49.29%;height:20.6%}
+  .pcont.mf .frpt[data-pk="motion"]{left:0%;top:29.43%;width:15.49%;height:12.44%}
+  .pcont.mf .frpt[data-pk="glass"]{left:16.91%;top:29.43%;width:15.49%;height:12.44%}
+  .pcont.mf .frpt[data-pk="window"]{left:33.8%;top:29.43%;width:15.49%;height:12.44%}
+  .pcont.mf .frpt[data-pk="lock"]{left:0%;top:69.61%;width:23.94%;height:14.72%}
+  .pcont.mf .frpt[data-pk="garage"]{left:25.35%;top:69.61%;width:23.94%;height:14.72%}
+  .pcont.mf .frpt[data-pk="water"]{left:0%;top:42.83%;width:15.49%;height:12.44%}
+  .pcont.mf .frpt[data-pk="smokeco"]{left:16.91%;top:42.83%;width:15.49%;height:12.44%}
+  .pcont.mf .frpt[data-pk="fire"]{left:33.8%;top:42.83%;width:15.49%;height:12.44%}
+  .pcont.mf .frpt[data-pk="keypad"]{left:50.71%;top:50.99%;width:23.94%;height:17.66%}
+  .pcont.mf .frpt[data-pk="app"]{left:76.06%;top:50.99%;width:23.94%;height:17.66%}
+  .pcont.mf .frpt[data-pk="therm"]{left:0%;top:85.28%;width:23.94%;height:14.72%}
+  .pcont.mf .frpt[data-pk="plug"]{left:25.35%;top:85.28%;width:23.94%;height:14.72%}
+  .pcont.mf .frpt[data-pk="pendant"]{left:0%;top:56.21%;width:15.49%;height:12.44%}
+  .pcont.mf .frpt[data-pk="fob"]{left:16.91%;top:56.21%;width:15.49%;height:12.44%}
+  .pcont.mf .frpt[data-pk="chime"]{left:33.8%;top:56.21%;width:15.49%;height:12.44%}
+  .pcont.mf .frpt { border-radius: 14px; }
+  .pcont.mf .frpt .pl { text-wrap: balance !important; font-size: clamp(11.5px, 1.6vw, 13px); bottom: 5px; line-height: 13px; }
+  .pcont.mf .frpt img.cp { top: calc(50% - 15px); height: calc(100% - 40px); max-width: 70%; }
+  .pcont.mf .frpt img.cp.big { top: calc(50% - 11px); height: calc(100% - 46px); }
+  .pcont.mf .frpt[data-pk="ocspot"] img.pk { height: calc(100% - 28px); }
+  /* the Keypad's and the app's names are part of their pictures, 5px tall here: that strip is cut off and the tile's own name takes its place */
+  html.med .frpt:is([data-pk="keypad"], [data-pk="app"]) .pl { display: block; bottom: auto; top: calc(4px * var(--isc, 1)); }
+  .pcont.mf .frpt:is([data-pk="keypad"], [data-pk="app"]) .pl { top: 4px !important; }
+  html.med .frpt:is([data-pk="keypad"], [data-pk="app"]) img.pk { height: calc(100% - 8px * var(--isc, 1)); top: calc(8px * var(--isc, 1)); clip-path: inset(9.2% 0 0 0); }
+
+  /* ---- US salaries ---- */
+  .icxh { display: none !important; } .icxr { position: absolute; left: 0; top: 0; width: 0; height: 430px; visibility: hidden; }
+  .icx { --cx: 96px; --cr: 410px; --cy: 40px; --cb: 114px; --fa: 14px; }
+  .icx [data-name="Income list"] > div:first-child > span, .icx .icxh > span { letter-spacing: .04em !important; }
+  .icx > div[style*="font-size: 12.5px"] { left: auto !important; right: var(--cr); top: calc(var(--cy) - 1.9em) !important; width: auto !important; }
+  .icx > div[style*="font-size: 15px"] { left: var(--cx) !important; width: auto !important; top: calc(100% - var(--cb) + 2.6em) !important; }
+  /* several columns of ages, top to bottom, each under its own header */
+  .icx:not([data-cols="1"]) .icxh { display: flex !important; position: absolute; top: 0; }
+  .icx:not([data-cols="1"]) [data-name="Income rows"] { display: grid; grid-auto-flow: column; column-gap: var(--lg); align-content: start; }
+  .icx[data-cols="2"] { --lg: 18px; --lw: calc((100% - var(--lg)) / 2); } .icx[data-cols="3"] { --lg: 34px; --lw: calc((100% - 2 * var(--lg)) / 3); } .icx[data-cols="4"] { --lg: 34px; --lw: calc((100% - 3 * var(--lg)) / 4); }
+  .icx:not([data-cols="1"]) [data-name="Income list"] > div:first-child { width: var(--lw); box-sizing: border-box; }
+  .icx:not([data-cols="1"]) .icxh { width: var(--lw); box-sizing: border-box; left: calc(var(--k) * (var(--lw) + var(--lg))); }
+  .icx[data-cols="2"] .icxh:not([style*="--k: 1"]):not([style*="--k:1"]) { display: none !important; }
+  .icx[data-cols="3"] .icxh:is([style*="--k: 3"], [style*="--k:3"]) { display: none !important; }
+  .icx[data-cols="3"] [data-name="Income rows"] { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(20, 27px); overflow: hidden !important; }
+  .icx[data-cols="3"] [data-name="Income rows"] button { height: 27px !important; }
+  .icx[data-cols="2"] [data-name="Income rows"] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(29, 36px); }
+  .icx[data-cols="4"] [data-name="Income rows"] { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(15, 36px); overflow: hidden !important; }
+  html.wide .icx > button > span:nth-child(1) { left: 5.7% !important; width: 29% !important; } html.wide .icx > button > span:nth-child(2) { left: 35.9% !important; width: 29% !important; } html.wide .icx > button > span:nth-child(3) { left: 66.1% !important; width: 29% !important; }
+  /* Medium: the three bars of an age share its whole width (median in front of average in front of top 1%), so they are 3 times as wide */
+  html:is(.med, .phone) .icx > button > span { left: 6% !important; width: 88% !important; }
+  html:is(.med, .phone) .icx > button > span:nth-child(1) { z-index: 3; } html:is(.med, .phone) .icx > button > span:nth-child(2) { z-index: 2; }
+  html:is(.med, .phone) .icx > button > span:nth-child(1)[style*="rgba(223,255,26,0.45)"] { background: #98ad1f !important; }
+  html:is(.med, .phone) .icx > button > span:nth-child(2)[style*="rgba(255,255,255,0.42)"] { background: #a9adab !important; }
+  html:is(.med, .phone) .icx > button > span:nth-child(3)[style*="rgba(5,229,175,0.32)"] { background: rgba(5,229,175,.42) !important; }
+  html.med .icx { --fa: calc(11.5px * var(--isc, 1)); }
+  html:is(.med, .phone) .icx > div:not([data-name]) { color: rgba(255,255,255,.78); }
+  html.med:not(.tport) #sec-us-annual-salaries > .pcont > .icx { left: 352px !important; width: calc(1084px - var(--duoR, 0px)) !important; height: min(660px, calc(var(--H, 1024px) / 2 + 186px - 62px * var(--isc, 1))) !important; --cx: 96px; --cr: 434px; --cy: 62px; --cb: 122px; }
+  html.med:not(.tport) #sec-us-annual-salaries > .pcont > :is([data-name="Section eyebrow"], [data-name="Headline line"], [data-name="Income source"]) { left: 352px !important; }
+  html.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Chart legend"] { left: calc(976px - var(--duoR, 0px)) !important; width: 440px !important; font-size: calc(12px * var(--isc, 1)) !important; }
+  html.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Income source"] { top: min(988px, calc(var(--H, 1024px) / 2 + 512px - 62px * var(--isc, 1))) !important; font-size: calc(11.7px * var(--isc, 1)) !important; white-space: nowrap; letter-spacing: -.01em; }
+  /* the opened Duo sideways without iOS's clock column: its section menu is along the bottom, so both sections end above it */
+  html.shp-duo-side.med:not(.tport) .board #sec-products > .pcont > .frpg { height: min(780px, calc(var(--H, 1024px) / 2 + 290px - 88px * var(--isc, 1))) !important; }
+  html.shp-duo-side.med:not(.tport) #sec-us-annual-salaries > .pcont > .icx { height: min(660px, calc(var(--H, 1024px) / 2 + 186px - 97px * var(--isc, 1))) !important; }
+  html.shp-duo-side.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Income source"] { top: min(988px, calc(var(--H, 1024px) / 2 + 512px - 97px * var(--isc, 1))) !important; }
+  html.shp-duo-in.med:not(.tport) #sec-us-annual-salaries > .pcont > [data-name="Income source"] { font-size: calc(11.7px * var(--isc, 1)) !important; letter-spacing: -.02em; }
+  html.med:not(.tport) .icx > div[style*="font-size: 12.5px"], html.med:not(.tport) .icx > div[style*="font-size: 15px"] { font-size: calc(12px * var(--isc, 1)) !important; letter-spacing: 0 !important; line-height: 1.2 !important; }
+  html.med:not(.tport) .icx > div[style*="width: 1px; height: 532px"] { left: calc(100% - 416px) !important; height: calc(100% - 52px) !important; }
+  html.med:not(.tport) .icx [data-name="Income list"] { left: auto !important; right: 14px; width: 390px !important; height: calc(100% - 36px) !important; }
+  html.med:not(.tport) .icx [data-name="Income list"] :is(button, div) { padding-left: 8px !important; padding-right: 8px !important; }
+  html.med:not(.tport) .icx [data-name="Income list"] [data-name="Income rows"] { padding: 0 !important; }
+  html.med:not(.tport) .icx [data-name="Income list"] button { font-size: calc(12px * var(--isc, 1)) !important; height: calc(28px * var(--isc, 1)) !important; letter-spacing: -.03em; }
+  html.med:not(.tport) .icx [data-name="Income list"] > div > span { font-size: calc(11px * var(--isc, 1)) !important; letter-spacing: -.02em !important; text-transform: none !important; }
+  html.med:not(.tport) .icx [data-name="Income list"] button > span:first-child { width: 34px !important; }
+  /* upright: bars across the whole width, the ages under them */
+  .pcont.mf > [data-name="Headline line"] > div { font-size: clamp(31px, 5.4vw, 44px) !important; line-height: 1.08 !important; }
+  .pcont.mf > [data-name="Chart legend"] { justify-content: flex-start !important; gap: 18px !important; font-size: 14px !important; margin-top: 12px !important; }
+  .pcont.mf > .icx { flex: 1 1 auto !important; min-height: 520px; margin-top: 12px !important; --cx: 52px; --cr: 18px; --cy: 40px; --cb: calc(48% + 62px); --fa: 11.5px; }
+  .pcont.mf > .icx > div[style*="font-size: 12.5px"] { font-size: 11.5px !important; letter-spacing: .14em !important; }
+  .pcont.mf > .icx > div[style*="font-size: 15px"] { font-size: 14px !important; line-height: 18px !important; top: calc(100% - var(--cb) + 28px) !important; }
+  .pcont.mf > .icx > div[style*="width: 1px; height: 532px"] { display: none !important; }
+  .pcont.mf .icx [data-name="Income list"] { left: 12px !important; right: 12px; top: auto !important; bottom: 8px; width: auto !important; height: 48% !important; -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent); mask-image: linear-gradient(#000 calc(100% - 22px), transparent); }   /* (its last row fades instead of being cut in half) */
+  .pcont.mf .icx [data-name="Income list"] > div > span { font-size: 11.5px !important; }
+  .pcont.mf .icx [data-name="Income list"] button { font-size: 15px !important; }
+  .pcont.mf > [data-name="Income source"] { font-size: 11px !important; line-height: 14px !important; margin-top: 8px !important; margin-right: -14px !important; white-space: nowrap !important; }
+  @media (max-width: 699px) { html.shpn-railon .pcont.mf > [data-name="Income source"] { letter-spacing: -.035em !important; } }   /* (one line: a second one ran into the arrow) */
+
+  /* ================ Small ================
+     Upright and sideways phones, and any window whose shortest side is under 600. 11px is the smallest text */
+  html.sm5 { --shpn-k: .78 !important; --shpn-x0: 0px !important; --shpn-y0: env(safe-area-inset-top, 0px) !important; }
+  html.pland .board [data-name="Header"] p.hot[data-pc] { scale: calc(var(--CS, 1) * 1.19); }
+  html.pland .board [data-x="Guide button"] { scale: calc(var(--CS, 1) * 1.18) !important; font-size: 16px !important; letter-spacing: .16em !important; } html.pland .board [data-x="Guide button"] * { font-size: 16px !important; letter-spacing: .16em !important; }
+  html.pland .layer:not([data-fn="Main.dc.html"]) .board .pgflow { max-width: calc(210px * var(--isc, 1) / 1.3) !important; font-size: calc(11.5px * var(--isc, 1) / 1.3); line-height: 1.5; letter-spacing: 0; }
+  html.pland .layer[data-fn="Main.dc.html"] .board .pgflow { font-size: calc(11.5px * var(--isc, 1) / 1.3); line-height: 1.5; letter-spacing: 0; } html.pland .layer[data-fn="Main.dc.html"] .board .pgflow .pgf-t { overflow: visible; min-width: max-content; }
+  /* US salaries: the chart takes the card's width, its bars as wide as on an iPad */
+  html.phone .pf:not(.mf) > .icx[data-name="Income chart"] > * { zoom: 1 !important; }
+  html.phone .pf:not(.mf) > .icx[data-name="Income chart"] > div:is([style*="font-size: 12.5px"], [style*="font-size: 13px"], [style*="font-size: 14px"]) { font-size: 11px !important; letter-spacing: 0 !important; }
+  html.phone .pf:not(.mf) > .icx[data-name="Income chart"] > div[style*="font-size: 12.5px"] { letter-spacing: .1em !important; }
+  html.phone .pf:not(.mf) > .icx[data-name="Income chart"] > div[style*="font-size: 15px"] { left: var(--cx) !important; width: auto !important; font-size: 13.5px !important; line-height: 18px !important; letter-spacing: 0 !important; top: calc(100% - var(--cb) + 25px) !important; }
+  html.pph .pf:not(.mf) > .icx { --cx: 48px; --cr: 14px; --cy: 34px; --cb: 366px; }
+  /* sideways: the whole section on one screen, everything above the menu button and the flow button */
+  html.pland #sec-us-annual-salaries > .pcont.pf { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; padding-top: 56px; padding-bottom: 54px; }
+  html.pland #sec-us-annual-salaries > .pcont.pf > [data-name="Section eyebrow"] { grid-area: 1 / 1 / 2 / 3; }
+  html.pland #sec-us-annual-salaries > .pcont.pf > [data-name="Chart legend"] { grid-area: 1 / 3 / 2 / 4; justify-self: end; margin: 0 !important; gap: 14px !important; font-size: 12px !important; line-height: 16px !important; }
+  html.pland #sec-us-annual-salaries > .pcont.pf > [data-name="Headline line"] { grid-row: 2; grid-column: 1; margin-top: 3px !important; }
+  html.pland #sec-us-annual-salaries > .pcont.pf > [data-name="Headline line"] + [data-name="Headline line"] { grid-column: 2 / 4; margin-left: .3em !important; font-size: min(24px, 3.4vw); }
+  html.pland #sec-us-annual-salaries > .pcont.pf > [data-name="Headline line"] > div { font-size: min(24px, 3.4vw) !important; line-height: 28px !important; white-space: nowrap !important; }
+  html.pland #sec-us-annual-salaries > .pcont.pf > .icx { grid-area: 3 / 1 / 4 / 4; margin-top: 8px !important; padding: 0 !important; min-height: 178px !important; height: auto !important; --cx: 46px; --cr: 53%; --cy: 26px; --cb: 50px; }
+  html.pland #sec-us-annual-salaries > .pcont.pf .icx [data-name="Income list"] { position: absolute !important; left: 49% !important; right: 10px !important; top: 6px !important; bottom: 6px; height: auto !important; -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent); mask-image: linear-gradient(#000 calc(100% - 22px), transparent); }
+  html.pland #sec-us-annual-salaries > .pcont.pf > [data-name="Income source"] { grid-area: 4 / 1 / 5 / 4; margin-top: 5px !important; font-size: 11px !important; line-height: 14px !important; }
+  @media (max-width: 740px) { html.pland .pf:not(.mf) > .icx[data-name="Income chart"] > div[style*="font-size: 15px"] { font-size: 12px !important; } }
+  html.pland #sec-products > .pcont.pf { padding-top: 56px; }
+  html.pland #sec-products > .pcont.pf > [data-name="Section heading"] > div:nth-child(2) { font-size: 24px !important; line-height: 28px !important; margin-top: 3px !important; }
+  html.pland #sec-products .pf:not(.mf) .frpg { margin-top: 8px !important; grid-template-rows: max(150px, calc(var(--pfH) - 167px)) 208px; }
+
+  /* ================ Wide: the section takes the whole width ================
+     310 = clear of the section names, 60 from the right edge */
+  html.wide .board :is(#sec-products, #sec-us-annual-salaries) > .pcont { left: 0 !important; width: var(--FW) !important; }
+  html.wide .board #sec-products > .pcont > :is([data-name="Section heading"], .frpg), html.wide .board #sec-us-annual-salaries > .pcont > :is([data-name="Section eyebrow"], [data-name="Headline line"], .icx, [data-name="Income source"]) { left: 310px !important; }
+  html.wide .board #sec-products > .pcont > .frpg { width: calc(var(--FW) - 370px) !important; }
+  html.wide .board #sec-us-annual-salaries > .pcont > .icx { width: calc(var(--FW) - 370px) !important; }
+  html.wide .board #sec-us-annual-salaries > .pcont > [data-name="Chart legend"] { left: auto !important; right: 60px; }
+  html.wide .icx > div[style*="width: 1px; height: 532px"] { left: calc(100% - var(--cr) + 26px) !important; }
+  html.wide .icx [data-name="Income list"] { left: auto !important; right: 24px; width: calc(var(--cr) - 70px) !important; }
+  html.wide .icx[data-cols="2"] { --cr: 808px; } html.wide .icx[data-cols="3"] { --cr: 1194px; } html.wide .icx[data-cols="4"] { --cr: 1580px; }
+  html.wide .icx:is([data-cols="3"], [data-cols="4"]) { height: 604px !important; }
+  html.wide .icx:is([data-cols="3"], [data-cols="4"]) [data-name="Income list"] { top: 14px !important; height: 580px !important; }
+  html.wide .icx:not([data-cols="1"]) [data-name="Income list"] :is(button, div) > span:first-child { width: 34px !important; }
+  html.wide #sec-us-annual-salaries > .pcont > .icx:is([data-cols="3"], [data-cols="4"]) + [data-name="Income source"] { top: 932px !important; }
+  html.wide .board #sec-products > .pcont > .frpg { height: 704px !important; }
+  html.wide .frpt[data-pk="ocspot"] img.pk { inset: 0 0 auto; height: calc(100% - 46px); object-position: 50% 0; }
+  /* the glow reaches the right edge and fades out well inside the screen */
+  html.wide .board :is(#sec-products, .pbsec[data-sid="sec-products"]) [data-name="Mint glow"], html.wide .board :is(#sec-products, .pbsec[data-sid="sec-products"]) [data-name="Mint glow"] ~ *, html.wide .board :is(#sec-products, .pbsec[data-sid="sec-products"]) [data-name^="Background"] > div { width: 100% !important; }
+  html.wide .board :is(#sec-products, .pbsec[data-sid="sec-products"]) [data-name="Mint glow"] > div { left: 38% !important; width: 78% !important; }
+  /* Products: two rows, the big products over the small ones, once there is room for thirteen across */
+  html.wide2 .board #sec-products > .pcont > .frpg { width: calc(var(--FW) - 356px) !important; }
+  html.wide2 .frpt[data-pk="ocp"] { left: 0.000%; width: calc(17.949% - 14px); top: 0; height: 57%; }
+  html.wide2 .frpt[data-pk="ocspot"] { left: 17.949%; width: calc(17.949% - 14px); top: 0; height: 57%; }
+  html.wide2 .frpt[data-pk="dbcp"] { left: 35.897%; width: calc(11.538% - 14px); top: 0; height: 57%; }
+  html.wide2 .frpt[data-pk="icp"] { left: 47.436%; width: calc(11.538% - 14px); top: 0; height: 57%; }
+  html.wide2 .frpt[data-pk="shp2"] { left: 58.974%; width: calc(20.513% - 14px); top: 0; height: 57%; }
+  html.wide2 .frpt[data-pk="keypad"] { left: 79.487%; width: calc(10.256% - 14px); top: 0; height: 57%; }
+  html.wide2 .frpt[data-pk="app"] { left: 89.744%; width: calc(10.256% - 14px); top: 0; height: 57%; }
+  html.wide2 .frpt[data-pk="motion"] { left: 0.000%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="glass"] { left: 7.692%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="window"] { left: 15.385%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="water"] { left: 23.077%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="smokeco"] { left: 30.769%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="fire"] { left: 38.462%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="pendant"] { left: 46.154%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="fob"] { left: 53.846%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="chime"] { left: 61.538%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="lock"] { left: 69.231%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="garage"] { left: 76.923%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="therm"] { left: 84.615%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+  html.wide2 .frpt[data-pk="plug"] { left: 92.308%; width: calc(7.692% - 14px); top: calc(57% + 14px); height: calc(43% - 14px); }
+</style>
+<style id="frLight">
+  /* ================ Light look (pilot, Dec 29 2026) ================
+     Only when Settings asks for it (shpc_theme, script frLight in the head). html.ltw = light is wanted; .layer.lt = this page shows a light section
+     now (ltSet, called with the background crossfade in setupPin); html.lt = the page on screen is one of those (the pieces outside the pages follow it).
+     Full photo sections (PHOTO in frLight), Home, the guide and the pop-ups keep their look; the menus are white there too.
+     Products and US salaries have their own rules below; in every other section ltPaint (setupPin's neighbour) reads each element's dark colours once and
+     gives it light ones: .lc words, .lb fills, .lr outlines, .lk icons, used only under .layer.lt. */
+  .layer section.ltm, .layer section.ltm * { transition: none !important; }
+  html.ltw .layer section:not(.ltr) .lc.lc.lc.lc { color: var(--lc) !important; } html.ltw .layer section:not(.ltr):not(#_):not(#_b) :is(.lc, .lsh) { text-shadow: none !important; }
+  html.ltw .layer section:not(.ltr) .lwl { filter: brightness(0) !important; clip-path: polygon(0 0, 62% 0, 62% 44%, 100% 44%, 100% 100%, 0 100%); } .ltst { display: none; } html.ltw .layer section:not(.ltr) .ltst { display: block; filter: none !important; clip-path: inset(0 0 56% 62%); position: absolute !important; } html.ltw .layer section:not(.ltr) .lwb { filter: brightness(0) !important; }   /* white logos (NRG, Security.org): the white turns dark, their colours stay */
+  html.lt .shpn-rlg:not(#_) { filter: none; }
+  html.ltw .layer section:not(.ltr) .lb.lb { background-color: var(--lb) !important; background-image: var(--lg, none) !important; } html.ltw .layer section:not(.ltr):not(#_):not(#_b) .lb:is([data-name$="sheet"], [data-name="Skill detail"]) { background-color: var(--lb) !important; background-image: none !important; }
+  /* (frosted glass in dark is frosted glass in light: the blur is the dark look's own, only its tint turns white, Ethan 2026-12-30) */
+  html.ltw .layer section:not(.ltr) .lr { border-color: var(--lr) !important; } html.ltw .layer section:not(.ltr):not(#_):not(#_b) .ls { box-shadow: var(--ls) !important; }
+  html.ltw .layer #sec-faqs:not(.ltr) { background: radial-gradient(70% 45% at 80% 0%, rgba(5,229,175,.16), rgba(5,229,175,0) 100%), linear-gradient(180deg, #F7F7F9, #F0F0F4) !important; }
+  html.ltw .layer section:not(.ltr) .lks { stroke: var(--lks) !important; } html.ltw .layer section:not(.ltr) .lkf { fill: var(--lkf) !important; } 
+  html.lt { --bg: #F1F1F4; color-scheme: light only; }
+  html.ltw #viewport, html.ltw .layer .board > .fx-full, html.ltw .pinbg { transition: background-color .24s linear; }
+  html.lt #loading { background: linear-gradient(180deg, #F6F6F8, #EBEBEF); } html.lt #loading img { filter: brightness(0); opacity: .85; }
+  .layer.lt, .layer.lt .board > .fx-full, .layer.lt .pinbg { background-color: #F1F1F4 !important; }
+  html.ltw .layer { --lt-ink: #121214; --lt-q: #45454C; --lt-g: #00704F; }
+
+  /* the backgrounds: the products glow turns into the light page, the footage gets a pale veil so dark words read on it */
+  html.ltw .pbsec::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .24s linear; pointer-events: none; }
+  /* (a new page arrives already light: its veil never fades in over the dark footage) */
+  html.ltw .layer:is(.fr-prep, .rv-now) .pbsec::after, html.ltw .layer:is(.fr-prep, .rv-now) :is(.pinbg, .board > .fx-full) { transition: none !important; }
+  html.ltw .pbsec[data-sid="sec-products"]::after { background: radial-gradient(46% 62% at 86% 2%, rgba(5,229,175,.27), rgba(5,229,175,.1) 48%, rgba(5,229,175,0) 100%), radial-gradient(60% 60% at 6% 104%, rgba(5,229,175,.1), rgba(5,229,175,0) 100%), linear-gradient(165deg, #FBFCFC 0%, #EEF2F2 52%, #DFE6E6 100%); }   /* (Ethan 2026-12-29: the dark look's gradient and green light, here too) */
+  /* (Ethan 2026-12-30: "a lot of the background images were removed in light mode": every photo is there again, the same one in the same place, washed out: its black shades
+     (.lts, ltShade) are gone, the photo (.ltp) is see-through over the light page, and one veil, stronger on the left where the words are, is the same for all) */
+  html.ltw .pbsec[data-sid="sec-nrg"] .ltp[data-name="NRG plant photo"] { -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 97%), linear-gradient(90deg, #000 62%, transparent 100%) !important; mask-image: linear-gradient(180deg, #000 55%, transparent 97%), linear-gradient(90deg, #000 62%, transparent 100%) !important; -webkit-mask-composite: source-in; mask-composite: intersect; }
+  html.ltw .pbsec[data-sid="sec-nrg"] .ltp[data-name="NRG stadium photo"] { -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 97%), linear-gradient(90deg, transparent 0%, #000 34%) !important; mask-image: linear-gradient(180deg, #000 55%, transparent 97%), linear-gradient(90deg, transparent 0%, #000 34%) !important; -webkit-mask-composite: source-in; mask-composite: intersect; }   /* (their dark shade hid the pictures' edges) */
+  html.ltw.pph .pbsec:not([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"]) .ltp { -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 96%) !important; mask-image: linear-gradient(180deg, #000 45%, transparent 96%) !important; }   /* (upright phone: the photo is the top part of the screen and fades out, never a hard line) */
+  html.ltw:not(#_):not(#_):not(#_) .layer section[id^="sec-"]:not(#sec-why, #sec-experience, #sec-opportunity, #sec-history, #sec-environment, #sec-incentive-trips) > [data-name^="Background"]::after { background: none !important; }
+  html.ltw:not(#_):not(#_):not(#_) .layer[data-fn="Opportunity.dc.html"] :is(section[id^="sec-"], .pbsec):not(#sec-why, #sec-experience, #sec-opportunity, #sec-history, #sec-environment, #sec-incentive-trips, [data-sid="sec-opportunity"]) [data-name^="Background (stays"] > :has(> img[data-ppl])::before { background: none !important; }
+  html.ltw:not(#_):not(#_):not(#_) .pbsec:not([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"]) :is(.lts, .lbg-ov) { background: none !important; }   /* (the dark look's black shades lay on under the veil and turned the photos grey) */
+  html.ltw .pbsec::after { opacity: 1; background: linear-gradient(90deg, rgba(243,243,246,.64) 0%, rgba(243,243,246,.56) 45%, rgba(243,243,246,.3) 100%); }
+  html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])):not(:has(.ltp))::after { background: none; }
+  html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])), html.ltw .layer:not(.pinon) section[id^="sec-"]:not(#sec-why, #sec-experience, #sec-opportunity, #sec-history, #sec-environment, #sec-incentive-trips) > [data-name^="Background"] { background: #F1F1F4 !important; }
+  html.ltw .layer section[id^="sec-"]:not(#sec-why, #sec-experience, #sec-opportunity, #sec-history, #sec-environment, #sec-incentive-trips) > [data-name^="Background"] .lts, html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])) :is(.lts, .lts::before, .lts::after, .ltp::before, .ltp::after, [data-pb]::before, [data-pb]::after, [data-pf], [data-pf]::before, [data-pf]::after) { background: none !important; }
+  html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])) .ltp { opacity: .84 !important; } html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])) .ltp :is(img, video) { filter: contrast(.62) brightness(1.5) saturate(1.9) !important; } html.ltw .pbsec:not(:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])) .ltp img[style*="grayscale"] { filter: grayscale(1) contrast(.8) brightness(1.4) !important; }
+  html.ltw .pbsec:is([data-sid="sec-why"], [data-sid="sec-experience"], [data-sid="sec-opportunity"], [data-sid="sec-history"], [data-sid="sec-environment"], [data-sid="sec-incentive-trips"])::after { display: none; }
+  /* a photo section never shows its white words on the light page: they come in with their own photo */
+  html.ltw .layer.pinon section[id^="sec-"] > :is(.pcont, .favpin) { transition: opacity .3s ease; }
+  .layer.lt section:is(#sec-why, #sec-experience, #sec-opportunity, #sec-history, #sec-environment, #sec-incentive-trips) > :not([data-name^="Background"]) { opacity: 0 !important; transition-duration: .12s !important; }
+  /* ... and a light section never shows its dark words on a photo page: they come in with their own background */
+  html.ltw .layer.pinon:not(.lt) section[id^="sec-"]:not(#sec-why, #sec-experience, #sec-opportunity, #sec-history, #sec-environment, #sec-incentive-trips) > :not([data-name^="Background"]) { opacity: 0 !important; transition-duration: .12s !important; }
+
+  /* words and icons of the frame */
+  /* (the background takes .24s; the words flip in its middle, so none stands on its own colour for more than a moment) */
+  html.ltw .board :is([data-name="Header"] .hot, .pgflow, .pgflow svg path, nav a > span, nav > div, .fav, .fav svg path, .frpt .pl, [data-name="Income chart"]:not(#_) div, [data-name="Income chart"]:not(#_) span, [data-name="Income chart"]:not(#_) button) { transition: color .08s linear .08s, background-color .16s linear .04s, border-color .08s linear .08s, stroke .08s linear .08s, box-shadow .16s linear .04s, opacity .3s ease, transform .2s ease; }
+  html.ltw .board .pcont > div:not(.rv) { transition: color .08s linear .08s, background-color .16s linear .04s; }   /* (never transform: contentSpan measures with the entrance slide off, and a slide that eased away was measured 40 px low: Products came out smaller in light than in dark) */
+  html.ltw .board [data-name="Header"] .hot { transition: color .08s linear .08s, border-color .08s linear .08s, transform .2s ease !important; }   /* (over the row's own transition: none, which made the names jump to white first) */
+  /* (a page that is opening has its light colours before it shows: the header's names stood white for up to 0.7 s, then faded to ink, Ethan 2026-12-30) */
+  html.ltw .layer:is(.fr-prep, .rv-now) .board :is([data-name="Header"] .hot, .pgflow, .pgflow svg path, nav a > span, nav a > span *, nav > div, .fav, .fav svg path, .pcont > div:not(.rv), .frpt .pl, [data-name="Income chart"]:not(#_) *) { transition: none !important; }
+  html.ltw.frin :is(#viewport, .shpn-corner svg, .shpn-corner svg path, .shpn-rlg, #phdr .ph-p, #phdr button, #phdr svg path) { transition: none !important; }
+  .layer.lt .board [data-name="Header bar"], .layer.lt .board .frband { background: none !important; }
+  .layer.lt .board [data-name="Header"] .hot { color: var(--lt-ink) !important; text-shadow: none !important; }
+  .layer.lt .board [data-name="Header"] p.hot:is([style*="5, 229, 175"], [style*="5,229,175"], [style*="05E5AF"], [style*="--acr"]) { color: var(--lt-g) !important; }
+  .layer.lt .board [data-name="Header"] [aria-label*="guide"] { border-color: var(--lt-ink) !important; background: transparent !important; }
+  .layer.lt .board .pgflow { color: var(--lt-ink) !important; text-shadow: none !important; } .layer.lt .board .pgflow svg path { stroke: var(--lt-ink) !important; } .layer.lt .board .pgflow svg { filter: none !important; }
+  html.pland .layer.lt .board .pgflow { background: #E4E4E9 !important; box-shadow: none !important; }
+  .layer.lt .board .fav { background: rgba(18,18,20,.075) !important; color: var(--lt-ink) !important; } .layer.lt .board .fav svg path { stroke: var(--lt-ink); }
+  .layer.lt .board .fav.on { background: #C6EFE3 !important; color: var(--lt-g) !important; } .layer.lt .board .fav.on svg path { fill: var(--lt-g); stroke: var(--lt-g); }
+  .layer.lt .board nav a > span:last-child { color: var(--lt-ink) !important; text-shadow: none !important; }
+  .layer.lt .board nav > div[style*="rgba(255, 255, 255, 0.18)"] { background: rgba(18,18,20,.2) !important; }
+  .layer.lt .board nav > div[style*="5,229,175"], .layer.lt .board nav > div[style*="5, 229, 175"] { background: var(--lt-g) !important; box-shadow: none !important; }
+  .layer.lt .board nav a > span:first-child > span { background: #85888F !important; box-shadow: none !important; }
+  .layer.lt .board nav a > span:first-child > span:is([style*="05E5AF"], [style*="5, 229, 175"]) { background: var(--lt-g) !important; }
+  .layer.lt .board .pnavw button { color: var(--lt-g) !important; } .layer.lt .board .pnavw button > span { background: rgba(18,18,20,.075) !important; } .layer.lt .board .pnavw button > span span { background: var(--lt-g) !important; } .layer.lt .board .pnavw button svg :is(path, line) { stroke: var(--lt-g) !important; }
+  .layer.lt .board nav.frscrub::before { background: rgba(255,255,255,.96) !important; box-shadow: none !important; }
+  html.pph .layer.lt.pnav-open .board nav::before { background: rgba(255,255,255,.98) !important; box-shadow: none !important; }
+
+  /* outside the pages: they follow the page on screen */
+  html.ltw :is(.shpn-corner svg, .shpn-corner svg path, .shpn-rlg, #phdr .ph-p, #phdr button, #phdr svg path) { transition: color .08s linear .08s, fill .08s linear .08s, stroke .08s linear .08s, background-color .16s linear .04s, border-color .08s linear .08s; }
+  html.lt:not(.shpn-open):not(:has(body.menu)) .shpn-corner { color: #121214 !important; } html.lt:not(.shpn-open):not(:has(body.menu)) .shpn-corner .shpn-burger svg path { stroke: #121214 !important; } html.lt:not(.shpn-open):not(:has(body.menu)) .shpn-corner .shpn-logo svg path { fill: #121214 !important; }
+  html.lt .shpn-corner:not(#_) svg { filter: none; } html.lt .shpn-corner:not(#_)::before { background-image: none; } html.pland.lt .shpn-corner:not(#_)::before { background-color: #E4E4E9; box-shadow: none; }
+  html.lt.shpn-hasrail:not(.shpn-railon) :is(.shpn-rlg, .shpn-rmn) { color: #121214 !important; }
+  html.lt.shpn-hasrail:not(.shpn-railon) body > .shpn-rtg { background: rgba(18,18,20,.075) !important; color: #121214 !important; box-shadow: none !important; }
+  html.lt .secdn svg { filter: none; } html.lt .secdn svg path { stroke: #00704F !important; }
+  html.lt #phdr .ph-p:not(.g) { border-color: #121214 !important; color: #121214 !important; }
+  html.lt #phdr .ph-prog i { background: rgba(18,18,20,.2); } html.lt #phdr .ph-prog b { background: #85888F; }
+  html.lt #phdr .ph-prog :is(i.f, b.f, b.c) { background: #00704F; box-shadow: none; }
+  html.lt #phdr :is(.ph-sec, .ph-fav button) { background: rgba(18,18,20,.075); color: #121214; box-shadow: none; }
+  html.lt #phdr .ph-sec svg circle { fill: #00704F; } html.lt #phdr .ph-sec svg path { stroke: #00704F; } html.lt #phdr .ph-fav button svg path { stroke: #121214; }
+  html.lt #phdr .ph-fav button.on { background: #C6EFE3; } html.lt #phdr .ph-fav button.on svg path { fill: #00704F; stroke: #00704F; }
+  html.lt.pph :is(#phdr.on, #pfoot)::before { background: none !important; }
+  html.ltw #pfoot { transition: background-color .16s linear .04s, box-shadow .16s linear .04s, transform .3s ease, opacity .3s ease; }
+  html:is(.lt, .ltw):is(.pph, .shp-duo-in) #pfoot { background: rgba(255,255,255,.94) !important; box-shadow: 0 2px 12px rgba(16,24,32,.1) !important; }   /* (white in Light, dark in Dark: Ethan 2026-12-29) */
+  html.ltw:is(.pph, .shp-duo-in) #pfoot button { color: #5B5B63; } html.ltw:is(.pph, .shp-duo-in) #pfoot button.cur { background: rgba(0,150,108,.13); color: #00704F; }
+
+  /* section titles */
+  html.ltw .layer section:not(.ltr):is(#sec-products, #sec-us-annual-salaries) .pcont * { text-shadow: none !important; }
+  html.ltw .layer #sec-products:not(.ltr) > .pcont > [data-name="Section heading"] > div:first-child:not(:last-child), html.ltw .layer #sec-us-annual-salaries:not(.ltr) > .pcont > [data-name="Section eyebrow"] { color: var(--lt-g) !important; }
+  html.ltw .layer #sec-products:not(.ltr) > .pcont > [data-name="Section heading"] > div:last-child, html.ltw .layer #sec-us-annual-salaries:not(.ltr) > .pcont > [data-name="Headline line"] > div { color: var(--lt-ink) !important; text-shadow: none !important; }
+  html.ltw .layer #sec-products:not(.ltr) > .pcont > [data-name="Section heading"] span, html.ltw .layer #sec-us-annual-salaries:not(.ltr) > .pcont > [data-name="Headline line"] + [data-name="Headline line"] > div { color: var(--lt-q) !important; text-shadow: none !important; }
+
+  /* Products: frosted glass tiles over the green light, no outline; the shadow lies on the floor under the product (.shp-fl, nav/shpnav.js), not behind it */
+  html.ltw .layer section:not(.ltr) .frpt { background: linear-gradient(145deg, rgba(150,166,172,.2) 0%, rgba(140,154,162,.3) 45%, rgba(132,146,156,.36) 100%); box-shadow: none; }
+  html.ltw .layer #sec-products:not(.ltr) .frpt .pl { color: #2C2C32 !important; } html.ltw .layer #sec-products:not(.ltr) .frpt[data-pk="shp2"]::after { color: #2C2C32 !important; }
+  html.ltw .layer section:not(.ltr) .frpt img.cp { filter: none; }
+  /* cleaned cutouts, Light only: the Smart Hub without its white ring, the Smart Plug and MyQ Garage without their dark edge line */
+  html.ltw .frpt[data-pk="shp2"] img.pk { content: url(a_lt_smarthub.webp); } html.ltw .frpt[data-pk="plug"] img.cp { content: url(data:image/webp;base64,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); } html.ltw .frpt[data-pk="garage"] img.cp { content: url(data:image/webp;base64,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); }
+  /* (Keypad and Vivint App have their names drawn white into the picture: real words instead) */
+  html.ltw:not(.med):not(.phone) .layer section:not(.ltr) .frpt:is([data-pk="keypad"], [data-pk="app"]) .pl { display: block; bottom: auto; top: 4.4%; }
+  html.ltw:not(.med):not(.phone) .layer section:not(.ltr) .frpt:is([data-pk="keypad"], [data-pk="app"]) img.pk { clip-path: inset(12% 0 0 0); }
+
+  /* US salaries: a white card; the chart's three colours one step darker, so each reads on white */
+  html.ltw .layer section:not(.ltr) [data-name="Income chart"]:not(#_) { background: linear-gradient(160deg, rgba(255,255,255,.34), rgba(255,255,255,.06)), rgba(255,255,255,.5) !important; box-shadow: none !important; }
+  html.ltw .layer #sec-us-annual-salaries:not(.ltr) [data-name="Chart legend"] > span { color: var(--lt-ink) !important; }
+  html.ltw .layer #sec-us-annual-salaries:not(.ltr) [data-name="Chart legend"] > span > span { box-shadow: none !important; background: #869D00 !important; }
+  html.ltw .layer #sec-us-annual-salaries:not(.ltr) [data-name="Chart legend"] > span:nth-child(2) > span { background: #85888F !important; } html.ltw .layer #sec-us-annual-salaries:not(.ltr) [data-name="Chart legend"] > span:nth-child(3) > span { background: #009B73 !important; }
+  html.ltw .layer #sec-us-annual-salaries:not(.ltr) > .pcont > [data-name="Income source"] { color: var(--lt-q) !important; text-shadow: none !important; }
+  html.ltw .layer section:not(.ltr) [data-name="Income chart"]:not(#_) > div:not([data-name]) { color: var(--lt-q) !important; }
+  html.ltw .layer section:not(.ltr) [data-name="Income chart"]:not(#_) > div[style*="background"] { background: rgba(18,18,20,.1) !important; }
+  html.ltw .layer section:not(.ltr) [data-name="Income chart"]:not(#_) > div:is([style*="color: #05E5AF"], [style*="color: rgb(5, 229, 175)"]) { color: var(--lt-g) !important; }
+  html.ltw .layer section:not(.ltr) [data-name="Income chart"]:not(#_) > button > span { box-shadow: none !important; }
+  html.ltw .layer section:not(.ltr) [data-name="Income chart"]:not(#_) > button > span:nth-child(1) { background: #A5B93E !important; } html.ltw .layer section:not(.ltr) [data-name="Income chart"]:not(#_) > button > span:nth-child(2) { background: #A6A9B1 !important; } html.ltw .layer section:not(.ltr) [data-name="Income chart"]:not(#_) > button > span:nth-child(3) { background: #7CCDB6 !important; }
+  html.ltw .layer section:not(.ltr) [data-name="Income chart"]:not(#_) > button > span:nth-child(1):is([style*="DFFF1A"], [style*="rgb(223, 255, 26)"]) { background: #869D00 !important; } html.ltw .layer section:not(.ltr) [data-name="Income chart"]:not(#_) > button > span:nth-child(2):is([style*="#ffffff"], [style*="rgb(255, 255, 255)"]) { background: #6E717A !important; } html.ltw .layer section:not(.ltr) [data-name="Income chart"]:not(#_) > button > span:nth-child(3)[style*="gradient"] { background: #007F5E !important; }
+  html.ltw .layer section:not(.ltr) [data-name="Income chart"]:not(#_) :is(.icxh, [data-name="Income list"] > div) > span { color: var(--lt-q) !important; } html.ltw .layer section:not(.ltr) [data-name="Income chart"]:not(#_) :is(.icxh, [data-name="Income list"] > div) > span:first-child { color: var(--lt-g) !important; }
+  html.ltw .layer section:not(.ltr) [data-name="Income chart"]:not(#_) [data-name="Income list"] > div[style*="background"] { background: rgba(18,18,20,.14) !important; }
+  html.ltw .layer section:not(.ltr) [data-name="Income chart"]:not(#_) [data-name="Income rows"] button, html.ltw .layer section:not(.ltr) [data-name="Income chart"]:not(#_) [data-name="Income rows"] button > span { color: var(--lt-ink) !important; } html.ltw .layer section:not(.ltr) [data-name="Income chart"]:not(#_) [data-name="Income rows"] button > span:first-child { color: var(--lt-q) !important; }
+  html.ltw .layer section:not(.ltr) [data-name="Income chart"]:not(#_) [data-name="Income rows"] button:is([style*="5,229,175"], [style*="5, 229, 175"]) { background: #D3F3E9 !important; } html.ltw .layer section:not(.ltr) [data-name="Income chart"]:not(#_) [data-name="Income rows"] button > span:is([style*="05E5AF"], [style*="5, 229, 175"]) { color: var(--lt-g) !important; }
+  @media (prefers-reduced-motion: reduce) { html.ltw .pbsec::after, html.ltw .layer.pinon section[id^="sec-"] > :is(.pcont, .favpin) { transition-duration: .2s; } }
+</style>
 <script src="../nav/ver.js" defer></script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=84be7116">
-<script src="../nav/shpnav.js?v=84be7116" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=83f417b9">
+<script src="../nav/shpnav.js?v=83f417b9" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -2037,7 +2482,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
 <script>
 (() => {
   'use strict';
-  const W = 1466; let H = 1024, FW = 1466, upright = false, stk = false, CS = 1, EDT = 0;
+  const W = 1466; let MED = false, WIDE = false, H = 1024, FW = 1466, upright = false, stk = false, CS = 1, EDT = 0;
   // ── crash recovery ── if Safari runs out of memory it reloads the page: come back to the same spot, and run lighter
   // from then on so it doesn't happen again. A page that errors, hangs while loading or comes back blank refreshes itself.
   const ssGet = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
@@ -2120,7 +2565,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   })();
   alive('1');
   let booted = false;
-  function savePos() { try { if (!P || !current || !current.layer.isConnected) return; const sc = scrollerOf(current.layer); let pg = '', sec = ''; try { const a = currentAid(), B = P.boards[current.board], sx = B.sections.find(x => x.aid === a); pg = pageName(current.board) || B.sections[0].name; sec = sx && sx !== B.sections[0] ? sx.name : ''; } catch (e) {} const j = JSON.stringify({ b: current.board, v: sc ? vScroll(sc) : 0, t: Date.now(), pg, sec, o: innerWidth > innerHeight ? 'Landscape (sideways)' : 'Portrait (upright)', st: FR.snapshot(), tr: FR.trail(8) }); ssSet('fr_pos', j); lsSet('fr_lastpos', j); } catch (e) {} }
+  const VIABACK = !!ssGet('shpn_viaback');   // (Back brought you here from another app: nav/shpnav.js clears its note as it starts)
+  function savePos() { try { if (!P || !current || !current.layer.isConnected) return; const sc = scrollerOf(current.layer); let pg = '', sec = ''; try { const a = currentAid(), B = P.boards[current.board], sx = B.sections.find(x => x.aid === a); pg = pageName(current.board) || B.sections[0].name; sec = sx && sx !== B.sections[0] ? sx.name : ''; } catch (e) {} const j = JSON.stringify({ b: current.board, v: sc ? vHere(sc) : 0, a: currentAid(), t: Date.now(), pg, sec, o: innerWidth > innerHeight ? 'Landscape (sideways)' : 'Portrait (upright)', st: FR.snapshot(), tr: FR.trail(8) }); ssSet('fr_pos', j); lsSet('fr_lastpos', j); } catch (e) {} }
   function hardReload() {
     const now = Date.now(), log = (ssGet('fr_reloads') || '').split(',').map(Number).filter(t => now - t < 60000);
     if (log.length >= 3) return;   // never loop: at most three automatic refreshes a minute
@@ -2147,8 +2593,14 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // iPhones, incl. the iPhone Duo (its screen.* doesn't follow the fold): closed = the phone layout, open = the iPad layout; folding or
   // unfolding reloads into the other one at the same place
   const DUO = /iPhone/.test(navigator.userAgent);   // (any iPhone: decided by the window, since a real Duo's screen.* may not match the simulator's 466x678)
-  const PHONE = SIM ? SIM.phone : DUO ? Math.min(innerWidth, innerHeight) < 500 : (() => { try { const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height); return a < 600 && b / a > 1.6; } catch (e) { return false; } })();
-  if (DUO && !SIM) { let dt = 0; addEventListener('resize', () => { clearTimeout(dt); dt = setTimeout(() => { if ((Math.min(innerWidth, innerHeight) < 500) !== PHONE) { savePos(); location.reload(); } }, 400); }); }
+  const SMALL = () => Math.min(innerWidth, innerHeight) < 600;   // Small (screen-size rules): the shortest side of the window under 600, on any device: iPhones, the closed Duo, a narrow window or Split View
+  const PHONE = SIM ? SIM.phone : SMALL();
+  // The menu button and logo (nav/shpnav.js) take their phone places under 500 wide; from 500 to 599 they take them here (upright: top left, at
+  // the closed Duo's size; sideways: the row's own size)
+  if (PHONE && !SIM) { const R = document.documentElement, set = () => { const iw = innerWidth, ih = innerHeight, m = Math.min(iw, ih), on = m >= 500 && m < 600, up = on && ih > iw, sd = on && iw >= ih;
+      if (R.classList.contains('sm5') !== up) R.classList.toggle('sm5', up); if (up && !R.classList.contains('shpn-top')) R.classList.add('shpn-top'); if (sd && R.classList.contains('shpn-pk')) R.classList.remove('shpn-pk'); };
+    new MutationObserver(set).observe(R, { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', set); set(); }
+  if (!SIM) { let dt = 0; addEventListener('resize', () => { clearTimeout(dt); dt = setTimeout(() => { const a = document.activeElement; if (SMALL() !== PHONE && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) { savePos(); location.reload(); } }, 400); }); }   // (never while typing: some keyboards make the window shorter)
   // Portrait layout v2: sections reflow into one column — boxes that sat side by side are stacked and each block is sized
   // to the screen width, sections grow taller when their content needs it. On for everyone (approved by Ethan 2026-11-21);
   // ?portrait=0 turns it off on a device (remembered), ?portrait=1 turns it back on.
@@ -2189,13 +2641,16 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     let safeTop = 0, full = 0, safeL = 0, safeR = 0; try { if (!fit.probe) { fit.probe = document.createElement('div'); fit.probe.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:100vh;height:100lvh;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);box-sizing:content-box;visibility:hidden;pointer-events:none'; document.body.appendChild(fit.probe); }
       const pcs = getComputedStyle(fit.probe); safeTop = Math.round(parseFloat(pcs.paddingTop)) || 0; safeL = Math.round(parseFloat(pcs.paddingLeft)) || 0; safeR = Math.round(parseFloat(pcs.paddingRight)) || 0; full = Math.round(fit.probe.getBoundingClientRect().height - safeTop) || 0; } catch (e) {}
     if (SIM) { safeTop = SIM.t; safeL = SIM.l; safeR = SIM.r; }
+    if (DUO && document.documentElement.classList.contains('shp-duo-up') && safeTop) safeTop = Math.max(0, (window.SHP_DUOHT || 70) - 8);   // (the open Duo held upright: the header stands just below iOS's band, so the page starts there too)
     // the page runs right down to the bottom edge, under the home indicator (no black band there); the bottom controls are
     // lifted clear of the indicator instead (--sab on screen, --sabd in design pixels)
     const safeBot = botInset(); fit.sat = safeTop; fit.sab = safeBot;
     // upright iPhones and every iPad (Dec 2 2026): the page runs up under the clock / Dynamic Island too (no black band there): the photos fill the screen edge
     // to edge and the header, which already sits below the clock (--sat), floats over them
     const edge = (PHONE && innerHeight > innerWidth) || (!PHONE && Math.min(innerWidth, innerHeight) >= 500), top0 = edge ? 0 : safeTop;
-    const vv = window.visualViewport, vw = Math.round((vv && vv.width) || innerWidth || st.clientWidth) - ((window.SHPNav && SHPNav.railW && SHPNav.railW()) || 0), vh = Math.round(innerHeight || (vv && vv.height) || st.clientHeight) - top0;
+    const strip = PHONE && innerHeight > innerWidth && document.documentElement.classList.contains('shp-strip') ? 84 : 0;   // (the closed Duo: iOS's own column down the right edge holds the page buttons)
+    st.style.width = strip ? 'calc(100% - ' + strip + 'px)' : ''; fit.strip = strip;
+    const vv = window.visualViewport, vw = Math.round((vv && vv.width) || innerWidth || st.clientWidth) - strip - ((window.SHPNav && SHPNav.railW && SHPNav.railW()) || 0), vh = Math.round(innerHeight || (vv && vv.height) || st.clientHeight) - top0;
     st.style.top = top0 + 'px'; st.style.height = vh + 'px';
     // upright: same landscape content, on a canvas with iPad-portrait proportions (fills an iPad; letterboxed on a phone)
     const portrait = vh > vw * 1.02, oldH = H, ar = vw / vh;
@@ -2210,11 +2665,14 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const wasStk = stk; stk = STACK && PHONE && portrait;
     const nh = stk ? Math.max(1024, Math.round(W / ar)) : PORTRAIT && portrait ? Math.max(1024, Math.round(W / ar)) : (!portrait && ar < W / 1024 ? Math.round(W / ar) : 1024);
     FW = !portrait && ar > W / 1024 ? Math.round(1024 * ar) : W; upright = portrait;
-    const saved = [...frame.querySelectorAll('.layer')].map(l => { const sc = scrollerOf(l); return [l, sc, sc ? vScroll(sc) : 0, sc && sc.__springTgt != null ? vScroll(sc, sc.__springTgt) : null]; });   // (and where a gliding jump is headed, in the same page units)
+    const saved = [...frame.querySelectorAll('.layer')].map(l => { const sc = scrollerOf(l); return [l, sc, sc ? vScroll(sc) : 0, sc && sc.__springTgt != null ? vScroll(sc, sc.__springTgt) : null, sc && (sc.__springTgt == null || l.__anc) ? ancOf(l, sc) : null]; });   // (and where a gliding jump is headed, in the same page units)
     H = nh;
     scale = Math.min(vw / FW, vh / H);
     EDT = edge && safeTop ? Math.round(safeTop / scale) : 0; frame.style.setProperty('--edgeT', EDT + 'px');   // (upright iPhone: each section's content starts below the clock, its photo runs to the top)
     st2pre(frame.style);
+    // how much room there is (screen-size rules): Medium = 600 or more both ways and under 1000 wide; Wide = 1600 or more, with a canvas wider than the design
+    { const iw = innerWidth, ih = innerHeight, R = document.documentElement; MED = !PHONE && Math.min(iw, ih) >= 600 && iw < 1000; WIDE = !PHONE && iw >= 1600 && FW > W + 20;
+      R.classList.toggle('med', MED); R.classList.toggle('wide', WIDE); R.classList.toggle('wide2', WIDE && FW >= 2250); }
     document.documentElement.classList.toggle('port', H !== 1024 && !stk);
     document.documentElement.classList.toggle('fill', (H !== 1024 && !stk) || FW !== W);
     document.documentElement.classList.toggle('stack', stk); document.documentElement.classList.toggle('phone', PHONE);
@@ -2235,9 +2693,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const relayout = oldH !== H && !(stk && wasStk);
     let hrCh = false; frame.querySelectorAll('section[id^="sec-"]').forEach(x => { const a = x.__hr || 0; applyHr(x); if (a !== (x.__hr || 0)) hrCh = true; });   // (a sideways iPhone keeps H at 1024 when Safari's bars come and go, but its phone-size sections still change height)
     if (relayout) frame.querySelectorAll('section[id^="sec-"]').forEach(x => { if (!x.__vout) fitSection(x); });
+    frame.querySelectorAll('#sec-us-annual-salaries').forEach(icxSet);
     if (relayout) frame.querySelectorAll('.layer').forEach(l => { navFor(l); if (l._sdim) l._sdim(); });
     if (relayout) setTimeout(() => frame.querySelectorAll('.layer').forEach(l => { if (l._pinReset) l._pinReset(); }), 0);   // (a new layout mode: the pinned photos are copied again with its crop)
-    if (relayout || hrCh) saved.forEach(([l, sc, v, vt]) => { if (sc) { sc.__map = null; sc.style.scrollBehavior = 'auto'; sc.scrollTop = rScroll(sc, v); sc.style.scrollBehavior = ''; if (vt != null && sc.__retarget) sc.__retarget(Math.max(0, Math.min(rScroll(sc, vt), sc.scrollHeight - sc.clientHeight))); sc.dispatchEvent(new Event('scroll')); } if (l._vupdate) l._vupdate(true); });   // (a jump still gliding keeps its section: the side bar coming out with the menu and going away again re-sizes the page mid-glide, and the old pixel target then landed part-way into the next section)
+    if (relayout || hrCh) saved.forEach(([l, sc, v, vt, A]) => { if (sc) { sc.__map = null; sc.style.scrollBehavior = 'auto'; sc.scrollTop = rScroll(sc, v); sc.style.scrollBehavior = ''; if (vt != null && sc.__retarget) sc.__retarget(Math.max(0, Math.min(rScroll(sc, vt), sc.scrollHeight - sc.clientHeight))); sc.dispatchEvent(new Event('scroll')); if (A) ancHold(l, sc, A); } if (l._vupdate) l._vupdate(true); });   // (a jump still gliding keeps its section: the side bar coming out with the menu and going away again re-sizes the page mid-glide, and the old pixel target then landed part-way into the next section)
+    else if (fit.s0 && Math.abs(fit.s0 - scale) > 1e-4) saved.forEach(([l, sc, v, vt, A]) => { if (A) ancHold(l, sc, A); });   // (a window made bigger or smaller at the same layout: the section slid back into place over three seconds, its name in the section menu unmarked meanwhile)
+    fit.s0 = scale;
     viewport.style.width = Math.round(FW * scale) + 'px';
     viewport.style.height = Math.round(H * scale) + 'px';
     // The page is designed 1466 wide and shrunk to the screen. Shrunk with zoom it is drawn at its size on screen; shrunk with
@@ -2460,6 +2921,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (STD) { phSt.textContent = nv.replace(/ > span:last-child/g, '') + ', ' + nm + ' { display: none !important; }'; return; }
     phSt.textContent = nv + ', ' + nm + ' { opacity: .45 !important; }\n'
       + [...PHS].map(x => '.board nav a[href="#sec-' + x + '"] > span:last-child::before').join(', ') + " { content: 'Coming soon'; display: block; font-size: 9px; line-height: 11px; font-weight: 600; letter-spacing: .2em; color: #05E5AF; }\n"
+      + 'html.lt .board nav a[href^="#sec-"] > span:last-child::before { color: #00704F !important; }\n'
       // (iPhones: beside the name instead of over it, so both are big enough to read)
       + 'html.pph .board nav a > span:last-child { flex-direction: row-reverse !important; align-items: center; gap: 14px !important; }\n'
       + [...PHS].map(x => 'html.pph .board nav a[href="#sec-' + x + '"] > span:last-child::before').join(', ') + ' { font-size: 20.5px; line-height: 30px; letter-spacing: .06em; }\n'
@@ -2610,7 +3072,23 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (v <= s.T + 0.5) return s.R;                            // a section's start = that section at the top
     return Math.max(s.R, Pinv(m, v + 1024) - H);
   }
-  window.__vs = vScroll; window.__rs = rScroll;
+  // Which section is open: a page parked on a section can rest a screen pixel or two short of its edge (scrolling lands on whole pixels, which
+  // are several design pixels when the page is shrunk or drawn larger), and it is in that section, not at the end of the one before
+  function vHere(sc) { let v = vScroll(sc); const tol = Math.max(1, 4.2 / (scale || 1)), m = sc.__fperm ? sc.__fperm.filter(x => x.h).map(x => x.nt) : secMap(sc).map(x => x.T); for (const t of m) if (v < t && t - v <= tol) return t; return v; }
+  window.__vs = vHere; window.__rs = rScroll;
+  // Turning the device, folding, or the side bar coming out changes every section's height, some of them a moment later: the section you were
+  // in stays the one on screen, at the same share of its length, until things have settled or you touch the page
+  function ancOf(l, sc) { const A = l.__anc; if (A && performance.now() < A.end && A.sec.isConnected) return A;
+    const sec = l.__pin && l.__pin.curSec; if (!sec || !sec.isConnected || !sc) return null;
+    const off = sc.scrollTop - (sec.offsetTop - SP()), room = sec.offsetHeight - sc.clientHeight; return { sec, f: off < 8 / (scale || 1) || room < 2 ? 0 : Math.min(1, off / room) }; }
+  function ancHold(l, sc, A) { if (!A) return; const T0 = performance.now(); A.end = T0 + 1700; l.__anc = A; clearInterval(l.__ancT);
+    const put = () => { if (!l.isConnected || l.__gone || l.__anc !== A) { clearInterval(l.__ancT); return; }
+      const y = Math.min(sc.scrollHeight - sc.clientHeight, A.sec.offsetTop - SP() + A.f * Math.max(0, A.sec.offsetHeight - sc.clientHeight));
+      if (Math.abs(sc.scrollTop - y) > 4 / (scale || 1)) { if (sc.__stopSpring) sc.__stopSpring(); sc.style.scrollBehavior = 'auto'; sc.scrollTop = y; sc.style.scrollBehavior = ''; if (sc.__shift) sc.__shift(0); sc.dispatchEvent(new Event('scroll')); A.end = Math.max(A.end, Math.min(T0 + 7000, performance.now() + 1700)); }   // (4: a page can rest a few screen pixels off its section, see vHere. Something still moved: hold on until nothing has for 1.7 s, a slow iPad settles late)
+      else if (performance.now() > A.end) { clearInterval(l.__ancT); l.__anc = null; return; }
+      if (performance.now() > T0 + 7000) { clearInterval(l.__ancT); l.__anc = null; } };
+    put(); l.__ancT = setInterval(put, 90); }
+  { const drop = () => { document.querySelectorAll('.layer').forEach(l => { if (l.__anc) { l.__anc = null; clearInterval(l.__ancT); } }); }; ['pointerdown', 'touchstart', 'wheel', 'keydown', 'click', 'hashchange'].forEach(t => addEventListener(t, drop, { capture: true, passive: true })); }
   // portrait: the section menu starts collapsed to its dots so the bigger content has room (the + still opens it)
   function navFor(l) { const i = l && l._inst; if (i && i.renderVals && i.sections && i.setState) withOwner(null, () => i.setState({ navOpen: (!(upright && H !== 1024) && !plandOn()) || (pstackOn() && !pphOn() && !!l._atTitle) })); }   // (phones, upright or sideways: just the dots)
   // section menu collapsed (landscape): slide each section's content over to the middle of the screen; back when it opens
@@ -2785,7 +3263,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     (sc.__in || sc).querySelectorAll(':scope > section[id^="sec-"]').forEach(sec => navSec(layer, sec));
   }
   function navSec(layer, sec) {
-    const w = sec.querySelector(':scope > .pcont'); if (!w || w.classList.contains('pf')) return;   // parked sections catch up when they load (iPhones: phone-size sections are already in place)
+    const w = sec.querySelector(':scope > .pcont'); if (!w || w.classList.contains('pf')) return;
+    if ((MED || WIDE) && MFLOW.has(sec.id)) { if (w.dataset.nx != null || w.style.scale) { w.style.translate = w.style.scale = w.style.transformOrigin = ''; delete w.dataset.nx; } return; }   // (sized for the room they have already: never drawn smaller or moved)
+      // parked sections catch up when they load (iPhones: phone-size sections are already in place)
     const on = !!layer._navc;
     {
       let pk = plandOn() ? plandBox(layer) : null; const key = pk ? pk.key : 'l';
@@ -3112,9 +3592,13 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // The section's content is one column as wide as the phone, measured once per width; the section is as tall as it needs, one
   // screen at least. Upright and sideways use the same rules. Everything here is in screen px; only __hr is in design px.
   const PFLOW = new Set('awards nrg marketing products package-costs sales-tools job-description matts-big-3 growth environment travel housing schedule freedom amenities us-annual-salaries career-comparison summer-jobs hourly-comparison rookie-scenarios preseason-projections averages six-streams pay-scales override-calculator wealth-multiplier three-year-plan positions'.split(' ').map(x => 'sec-' + x));
-  const flowOn = sec => PHONE && PFLOW.has(sec.id) && (pphOn() || plandOn());
+  // Medium screens (iPad upright, the opened Duo) lay out the sections in MFLOW the same way when upright (.pcont.pf.mf): decided by the
+  // room there is, not by the device. Sideways they keep the board, with its sizes set by the "Screen sizes" CSS block.
+  const MFLOW = new Set(['sec-products', 'sec-us-annual-salaries']);
+  const flowOn = sec => PHONE ? PFLOW.has(sec.id) && (pphOn() || plandOn()) : MED && MFLOW.has(sec.id) && pstackOn();
   function flowBox() {
     const sab = fit.sab || 0, vw = FW * scale, vh = H * scale;
+    if (!PHONE) { const k = Math.max(1, Math.min(1.25, vw / 600)); const L = document.documentElement.matches('.shpn-hasrail:not(.shpn-railon)') ? 36 : 14; return { L, W: Math.round(vw) - L - 14, H: Math.round(vh), T: Math.round(EDT * scale) + Math.round(60 + 18 * k), B: Math.round(vh * .058 + sab) + 18 }; }   // (Medium: right of the section dots, which stand further in with the side bar hidden, under the header, above the bottom row)
     if (plandOn()) { const l = (fit.sal || 0) + 56; return { L: l, W: Math.round(vw - l - (fit.sar || 0) - 8), H: Math.round(vh), T: 74, B: 58 }; }   // (right of the section dots, under the header, above the bottom row)
     return { L: 0, W: Math.round(vw), H: Math.round(vh), T: Math.round(EDT * scale) + 120, B: Math.round(Math.max(8, 4 + 0.42 * sab)) + 76 };
   }
@@ -3128,7 +3612,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     return h;
   }
   function flowDress(w, b) {
-    w.classList.add('pf'); w.style.setProperty('--pfu', b.W - 32); const V = { '--pfL': b.L, '--pfW': b.W, '--pfH': b.H, '--pfT': b.T, '--pfB': b.B };
+    w.classList.add('pf'); w.classList.toggle('mf', !PHONE); w.style.setProperty('--pfu', b.W - 32); const V = { '--pfL': b.L, '--pfW': b.W, '--pfH': b.H, '--pfT': b.T, '--pfB': b.B };
     Object.keys(V).forEach(k => { if (w.style.getPropertyValue(k) !== V[k] + 'px') w.style.setProperty(k, V[k] + 'px'); });
   }
   function flowSize(sec, again) {
@@ -3145,7 +3629,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   }
   function flowOff(sec) {
     if (!sec.__pfb) return; sec.__pfb = null; const w = (sec.__vout && sec.__frag ? sec.__frag : sec).querySelector('.pcont'); if (!w) return;
-    if (flowRO) flowRO.unobserve(w); w.classList.remove('pf'); ['--pfu', '--pfL', '--pfW', '--pfH', '--pfT', '--pfB'].forEach(k => w.style.removeProperty(k));
+    if (flowRO) flowRO.unobserve(w); w.classList.remove('pf', 'mf'); ['--pfu', '--pfL', '--pfW', '--pfH', '--pfT', '--pfB'].forEach(k => w.style.removeProperty(k));
   }
   function applyHr(sec) {
     if (flowOn(sec)) { flowSize(sec); return; }
@@ -3157,7 +3641,35 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     sec.__pty = res.ty;
     if (sec.__hr !== res.hr) { sec.__hr = res.hr; sec.style.height = res.hr + 'px'; if (sc) sc.__map = null; }
   }
+  // ---- US salaries on Medium and Wide: the chart is laid out by the room it has (.icx) ----
+  // The board gives every bar, line and label a place on a 460 x 430 plot. Here each one's place is turned into a share of the plot, once, as
+  // CSS; --cx / --cr / --cy / --cb (the room left around the plot) then size the whole chart. Bar heights stay the board's own numbers (of 430),
+  // stretched to the plot's real height by --ky (measured against a hidden 430px ruler, so no zoom or scale around it matters). The age list runs in data-cols columns, each under its own copy of the header.
+  let icxCss = null;
+  function icxRules(c) {
+    if (icxCss) return; const S = '[data-name="Income chart"].icx > ', pw = '(100% - var(--cx) - var(--cr))', ph = '(100% - var(--cy) - var(--cb))'; let o = '';
+    [...c.children].forEach((e, i) => { const l = parseFloat(e.style.left), t = parseFloat(e.style.top), w = parseFloat(e.style.width), sel = S + ':nth-child(' + (i + 1) + ')'; if (e.dataset.name) return;
+      if (e.tagName === 'BUTTON') o += sel + `{left:calc(var(--cx) + ${((l - 96) / 460).toFixed(5)} * ${pw}) !important}`;
+      else if (w === 460 && e.style.height === '1px') o += sel + `{left:var(--cx) !important;width:calc(${pw}) !important;top:calc(var(--cy) + ${((t - 40) / 430).toFixed(5)} * ${ph}) !important}`;
+      else if (w === 80) o += sel + `{left:0 !important;width:calc(var(--cx) - .6em) !important;top:calc(var(--cy) + ${((t - 32) / 430).toFixed(5)} * ${ph} - .62em) !important;font-size:var(--fa) !important;line-height:1.25 !important}`;
+      else if (w === 40) o += sel + `{left:calc(var(--cx) + ${((l + 20 - 96) / 460).toFixed(5)} * ${pw} - 20px) !important;top:calc(100% - var(--cb) + .5em) !important;font-size:var(--fa) !important;line-height:1.25 !important}`; });
+    o += S + `button{top:var(--cy) !important;width:calc(.01726 * ${pw}) !important;height:calc(${ph}) !important}` + S + 'button > span{transform:scaleY(var(--ky,1));transform-origin:50% 100%}';
+    icxCss = document.createElement('style'); icxCss.id = 'icxCss'; icxCss.textContent = o; document.head.appendChild(icxCss);
+  }
+  function icxSet(sec) {
+    const c = sec.querySelector(':scope > .pcont > [data-name="Income chart"]'); if (!c) return; const on = MED || WIDE || PHONE;
+    if (on) { icxRules(c); const L = c.querySelector('[data-name="Income list"]');
+      if (!L.querySelector('.icxh')) { const h = L.firstElementChild; for (let k = 3; k >= 1; k--) { const d = h.cloneNode(true); d.classList.add('icxh'); d.setAttribute('aria-hidden', 'true'); d.style.setProperty('--k', k); h.after(d); } } }
+    if (c.classList.contains('icx') !== on) c.classList.toggle('icx', on);
+    const cols = String(!on ? 1 : WIDE ? (FW >= 2640 ? 4 : FW >= 2240 ? 3 : FW >= 1860 ? 2 : 1) : pstackOn() && FW * scale > 640 ? 2 : 1); if (c.dataset.cols !== cols) c.dataset.cols = cols;
+    if (!on) return;
+    const b = c.querySelector(':scope > button'); let ru = c.querySelector(':scope > .icxr'); if (!ru) { ru = document.createElement('i'); ru.className = 'icxr'; c.appendChild(ru); }
+    const ky = () => { const h = b.getBoundingClientRect().height, r = ru.getBoundingClientRect().height, v = h && r ? (h / r).toFixed(4) : ''; if (v && sec.style.getPropertyValue('--ky') !== v) sec.style.setProperty('--ky', v); };   // (on the section: a tap on an age redraws the card's own style, which dropped it)
+    ky(); requestAnimationFrame(ky); setTimeout(ky, 500);
+    if (!c.__icx && typeof ResizeObserver === 'function') { const ro = c.__icx = new ResizeObserver(ky); ro.observe(b); const l = sec.closest('.layer'); if (l) (l._off = l._off || []).push(() => ro.disconnect()); }
+  }
   function fitSection(sec) {
+    if (sec && sec.id === 'sec-us-annual-salaries') icxSet(sec);
     const wrap = sec && sec.querySelector(':scope > .pcont'); if (!wrap) return;
     if (pstackOn() && sec.querySelector('[data-cfst]')) { requestAnimationFrame(() => alignCarousel(sec)); setTimeout(() => alignCarousel(sec), 400); }
     if ((pstackOn() || PHONE) && !sec.__pf && sec.querySelector('[data-name^="Background"]')) { sec.__pf = 1; sec.querySelectorAll('[data-name^="Background"]').forEach(bg => { [...bg.children].forEach(c => { if (c.querySelector(':scope > img.pbgw, :scope > img.pbgimg')) c.dataset.pb = '1'; else if (!c.querySelector('img, video') && /^linear-gradient/.test(getComputedStyle(c).backgroundImage)) c.dataset.pf = 'g'; }); bg.querySelectorAll('*').forEach(el => {
@@ -3379,7 +3891,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (!current) return null;
     const secs = P.boards[current.board].sections, sc = scrollerOf(current.layer);
     const keep = (FLOW || STD) && current.layer && current.layer._keep, ft = keep && (FLOW ? flowTops : phTops)[current.board];
-    const y = sc ? vScroll(sc) + (PHONE ? Math.max(1, 3 / scale) : 1) : 0; let a = ft ? (secs.find(s => keep.has(s.sid)) || secs[0]) : secs[0];
+    const y = sc ? vHere(sc) + (PHONE ? Math.max(1, 3 / scale) : 1) : 0; let a = ft ? (secs.find(s => keep.has(s.sid)) || secs[0]) : secs[0];
     secs.forEach((s, k) => { if (ft ? (keep.has(s.sid) && y >= ft[k] && ft[k] >= (ft[secs.indexOf(a)] || 0)) : y >= s.top) a = s; });
     return a.aid;
   }
@@ -3468,7 +3980,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (off) await off;
       if (clear) { ghost = destroyLayer(old, true) || null; old = null; if (tr !== 'none') tr = 'dissolve'; }
       // the new page is built, scrolled and laid out unseen; it is shown once it has settled (see settle)
-      layer.classList.add('fr-prep', 'rv-now');
+      layer.classList.add('fr-prep', 'rv-now'); document.documentElement.classList.add('frin');   // (.frin: the pieces outside the pages change colour with the page, at once)
+     
       frame.appendChild(layer);
       if (pstackOn()) layer.querySelectorAll('section[id^="sec-"]').forEach(x => { if (!flowOn(x)) stackParked(x); applyHr(x); });
       else if (plandOn()) layer.querySelectorAll('section[id^="sec-"]').forEach(x => applyHr(x));
@@ -3486,17 +3999,20 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       { const AC = { 'Main.dc.html': '5,229,175' };   /* every page green */ document.documentElement.style.setProperty('--acr', AC[t.board] || '5,229,175'); }
       try { evenHeader(layer); } catch (e) {}
       await settle(layer, booted ? 450 : 1500);
+      // (sections above can still change height just after it lands, e.g. pictures arriving on an upright phone: it rested some 24px into
+      // Products, its name behind the section list button. It stays on its section until things have settled or you touch the page)
+      if (sc && !restore && !FLOW && t.section) { const el = layer.querySelector('#sec-' + CSS.escape(String((P.boards[t.board].sections[t.section] || {}).sid))); if (el) ancHold(layer, sc, { sec: el, f: 0 }); }
       // laid out again now that it has settled (the side list centres once it can be measured), then everything the page sets up on
       // arrival (backgrounds, copy reveal, pinned header band, side-rail scrubber, down arrow), all before it is seen
       try { hdrRoom(layer); } catch (e) {} try { homeRight(layer); } catch (e) {} try { fitNavTrack(layer); } catch (e) {}
-      prepScreen(layer, true);
+      prepScreen(layer, true); ltPage();
       await pinPics(layer);   // (the pinned photo copy gets its picture in prepScreen: decoded before the page shows, never black then popping in)
       setHash(restore ? (currentAid() || aid) : aid);
       try { if (window.__hdrRow) window.__hdrRow(); } catch (e) {}   // header links on their line before the page shows (not on the next 1.5 s check)
       layer.classList.remove('fr-prep');
       if (ghost) { const g = ghost; ghost = null; requestAnimationFrame(() => requestAnimationFrame(() => destroyLayer(g))); }   // (the new page's header is on screen now)
       await animate(layer, old, tr, (dur || 0.3) * 1000, EASE[ease] || EASE['ease-out'], dir);
-      layer.classList.remove('rv-now');
+      layer.classList.remove('rv-now'); document.documentElement.classList.remove('frin');
       if (old) destroyLayer(old);
       startScreen(layer);
       savePos(); drawFlowBar(); markFlowNav(layer);
@@ -3602,12 +4118,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       frame.appendChild(layer);
       overlay = { board: t.board, layer };
       if (aid === GUIDE_AID && openPGuide(layer)) { layer.classList.remove('fr-prep'); layer.style.visibility = 'hidden'; layer.style.pointerEvents = 'none'; return; }
-      layer.classList.add('rv-now');
+      layer.classList.add('rv-now'); document.documentElement.classList.add('frin');
       await settle(layer);
       if (overlay && overlay.layer === layer) { prepScreen(layer, true); layer.classList.remove('fr-prep'); }   // (set up before it shows, not after it lands)
       else { layer.classList.remove('fr-prep'); return; }
       await animate(layer, null, tr, (dur || 0.3) * 1000, EASE[ease] || EASE['ease-out']);
-      layer.classList.remove('rv-now');
+      layer.classList.remove('rv-now'); document.documentElement.classList.remove('frin');
       startScreen(layer);
     } finally { busy = false; FR.set('nav', 'idle'); uiSync(); }
   }
@@ -4645,6 +5161,31 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (!layer || layer.__hup === up) return; if (up && (!PHONE || FR.get('ui') !== 'none' || layer.classList.contains('pnav-open'))) return;
     layer.__hup = up; layer.classList.toggle('hup', up); if (current && current.layer === layer) hdrShow(up);
   }
+  // the page buttons (Why Vivint, Experience, Opportunity, FAQs): along the bottom on phones and the open Duo held upright, down the right edge on the
+  // closed Duo and the open one held sideways (html.shp-strip, nav/shpnav.js)
+  function footFill(L) {
+    pfoot.classList.toggle('idle', L.classList.contains('fav-idle') && !DUO);
+    if (pfoot.__for === L) return; pfoot.__for = L; const row = pfoot; row.innerHTML = '';
+    { const sc = scrollerOf(L); if (sc && !sc.__pf) { sc.__pf = 1; let t = 0; sc.addEventListener('scroll', () => { pfoot.classList.add('sm'); clearTimeout(t); t = setTimeout(() => pfoot.classList.remove('sm'), 260); }, { passive: true }); } }
+    let PAGES = [['Why Vivint', 'Why-Vivint.dc.html'], ['Experience', 'Experience.dc.html'], ['Opportunity', 'Opportunity.dc.html'], ['FAQs', 'FAQs.dc.html']];
+    const inFlow = FLOW && L.dataset.flow, FS = inFlow ? segs() : [];
+    if (inFlow) { const ord = []; FS.forEach(g => { if (ord.indexOf(g.fn) < 0) ord.push(g.fn); }); PAGES = ord.map(fn => PAGES.find(x => x[1] === fn)).filter(Boolean); }
+    row.dataset.n = PAGES.length;
+    PAGES.forEach(([t, fn]) => {
+      const hot = [...L.querySelectorAll('.board .hot[data-name^="("]')].find(e => e.id && ((L._ia || {})[e.id] || []).some(x => x.t === 'tap' && P.artboards[x.dest] && P.artboards[x.dest].board === fn));
+      const top = Object.keys(P.artboards).find(k => P.artboards[k].board === fn && P.artboards[k].section == null) || ((P.boards[fn] && P.boards[fn].sections || [])[0] || {}).aid;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ph-l' + (current && current.board === fn ? ' cur' : ''); b.setAttribute('aria-label', t);
+      b.innerHTML = (FOOTIC[fn] || '') + '<span>' + t + '</span>';
+      let lp = 0, held = false;
+      b.addEventListener('pointerdown', () => { held = false; clearTimeout(lp); if (!hot) return; lp = setTimeout(() => { held = true; try { haptic('select'); } catch (e) {} openQnav(L, hot, b); }, 450); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => b.addEventListener(k, () => clearTimeout(lp)));
+      b.addEventListener('contextmenu', e => e.preventDefault());
+      b.addEventListener('click', () => { if (held) { held = false; return; }
+        if (inFlow) { const si = FS.findIndex(g => g.fn === fn); if (si < 0) return; if (si === SEG) { const i = L._inst; if (i && i.goTo) i.goTo(0); return; } jumpTo(si, FS[si].ids[0]); return; }
+        if (current && current.board === fn) { const i = L._inst; if (i && i.goTo) i.goTo(0); return; }
+        const list = hot && L._ia ? (L._ia[hot.id] || []).filter(x => x.t === 'tap') : []; if (list.length) run(list[0], L, hot); else if (top) go(top, 'dissolve', 0.3, 'ease-out'); });
+      row.appendChild(b); });
+  }
   function phdrSync() {
     const L = current && current.layer, on = pphOn() && L && L.isConnected && !!L.querySelector('.board [data-name="Header"]');
     if (!phdr) {
@@ -4660,7 +5201,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     }
     if (!pfoot) { pfoot = document.createElement('div'); pfoot.id = 'pfoot'; pfoot.setAttribute('role', 'navigation'); document.body.appendChild(pfoot); }
     let pband = document.getElementById('pband'); if (!pband) { pband = document.createElement('div'); pband.id = 'pband'; pband.setAttribute('aria-hidden', 'true'); document.body.insertBefore(pband, pfoot); }
-    phdr.classList.toggle('on', !!on); if (L && L.__hup && L.classList.contains('pnav-open')) hdrUp(L, false); hdrShow(!!(L && L.__hup && (on || plandOn()))); pfoot.classList.toggle('on', !!on); pband.classList.toggle('on', !!on); if (!on) return;
+    phdr.classList.toggle('on', !!on); if (L && L.__hup && L.classList.contains('pnav-open')) hdrUp(L, false); hdrShow(!!(L && L.__hup && (on || plandOn()))); const foot = on || (DUO && !PHONE && !SIM && L && L.isConnected && !!L.querySelector('.board [data-name="Header"]')); pfoot.classList.toggle('on', !!foot); pband.classList.toggle('on', !!on); if (foot && !on) { phdr.__for = null; footFill(L); } if (!on) return;
     // the header sits below the status bar / Dynamic Island, the footer above the home indicator (the real safe areas)
     { const k = (fit.sab || 0) + '|' + (fit.sat || 0); if (phdr.__sa !== k) { phdr.__sa = k;   // (only when they change: rewriting them on the page root every scroll frame restyled the whole page)
       document.documentElement.style.setProperty('--sab', (fit.sab || 0) + 'px');
@@ -4668,7 +5209,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     phdr.classList.toggle('idle', L.classList.contains('fav-idle')); { const o = L.classList.contains('pnav-open'); phdr.classList.toggle('navopen', o); if (document.documentElement.classList.contains('pnavon') !== o) document.documentElement.classList.toggle('pnavon', o); } phdr.querySelector('.ph-sec').hidden = !L.querySelector('.board nav');
     const logo = L.querySelector('.board img[data-name="Vivint Logo"]'); if (logo) { const im = phdr.querySelector('.ph-logo'), src = logo.getAttribute('src') || logo.dataset.vsrc;   // (an unloaded page keeps its picture's address in data-vsrc)
       if (src && im.getAttribute('src') !== src) im.setAttribute('src', src); }
-    pfoot.classList.toggle('idle', L.classList.contains('fav-idle'));
+    footFill(L);
     // sideways progress line beside the section button: centred on the screen; dots and the green fill follow the page's own menu
     // (in the Custom flow only its sections show: read from the flow's own list, not from styles: this runs on every scroll frame)
     const keepA = a => !L._keep || L._keep.has((a.getAttribute('href') || '').slice(5));
@@ -4696,26 +5237,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
         pg.querySelector('i.f').style.width = Math.max(0, Math.min(w, fx)).toFixed(1) + 'px';
         let cur = -1; pg.querySelectorAll('b').forEach((b, i) => { const on = st[i].y <= fy + 1; b.classList.toggle('f', on); if (on) cur = i; }); pg.querySelectorAll('b').forEach((b, i) => b.classList.toggle('c', i === cur)); } }
     if (phdr.__for === L) return; phdr.__for = L;
-    const hrow = phdr.querySelector('.ph-scroll'); hrow.innerHTML = ''; const row = pfoot; row.innerHTML = '';
-    { const sc = scrollerOf(L); if (sc && !sc.__pf) { sc.__pf = 1; let t = 0; sc.addEventListener('scroll', () => { pfoot.classList.add('sm'); clearTimeout(t); t = setTimeout(() => pfoot.classList.remove('sm'), 260); }, { passive: true }); } }
-    let PAGES = [['Why Vivint', 'Why-Vivint.dc.html'], ['Experience', 'Experience.dc.html'], ['Opportunity', 'Opportunity.dc.html'], ['FAQs', 'FAQs.dc.html']];
-    const inFlow = FLOW && L.dataset.flow, FS = inFlow ? segs() : [];
-    if (inFlow) { const ord = []; FS.forEach(g => { if (ord.indexOf(g.fn) < 0) ord.push(g.fn); }); PAGES = ord.map(fn => PAGES.find(x => x[1] === fn)).filter(Boolean); }
-    row.dataset.n = PAGES.length;
-    PAGES.forEach(([t, fn]) => {
-      const hot = [...L.querySelectorAll('.board .hot[data-name^="("]')].find(e => e.id && ((L._ia || {})[e.id] || []).some(x => x.t === 'tap' && P.artboards[x.dest] && P.artboards[x.dest].board === fn));
-      const top = Object.keys(P.artboards).find(k => P.artboards[k].board === fn && P.artboards[k].section == null) || ((P.boards[fn] && P.boards[fn].sections || [])[0] || {}).aid;
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'ph-l' + (current && current.board === fn ? ' cur' : ''); b.setAttribute('aria-label', t);
-      b.innerHTML = (FOOTIC[fn] || '') + '<span>' + t + '</span>';
-      let lp = 0, held = false;
-      b.addEventListener('pointerdown', () => { held = false; clearTimeout(lp); if (!hot) return; lp = setTimeout(() => { held = true; try { haptic('select'); } catch (e) {} openQnav(L, hot, b); }, 450); });
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => b.addEventListener(k, () => clearTimeout(lp)));
-      b.addEventListener('contextmenu', e => e.preventDefault());
-      b.addEventListener('click', () => { if (held) { held = false; return; }
-        if (inFlow) { const si = FS.findIndex(g => g.fn === fn); if (si < 0) return; if (si === SEG) { const i = L._inst; if (i && i.goTo) i.goTo(0); return; } jumpTo(si, FS[si].ids[0]); return; }
-        if (current && current.board === fn) { const i = L._inst; if (i && i.goTo) i.goTo(0); return; }
-        const list = hot && L._ia ? (L._ia[hot.id] || []).filter(x => x.t === 'tap') : []; if (list.length) run(list[0], L, hot); else if (top) go(top, 'dissolve', 0.3, 'ease-out'); });
-      row.appendChild(b); });
+    const hrow = phdr.querySelector('.ph-scroll'); hrow.innerHTML = '';
     [['Open FAQs', 'FAQs', ''], ['Open the recruiting guide', 'Guide', '']].forEach(([lab, t, c, ic]) => { const o = L.querySelector('.board [aria-label="' + lab + '"]'); if (!o) return;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'ph-p' + c; if (ic) { b.innerHTML = ic; b.setAttribute('aria-label', t); } else b.textContent = t; b.addEventListener('click', () => o.click()); hrow.appendChild(b); });
   }
@@ -5161,7 +5683,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if ((only || (current && current.layer === L)) && frame.style.getPropertyValue('--cfy') !== d + 'px') frame.style.setProperty('--cfy', d + 'px');
       // its right edge on ONBOARD NOW's (already so sideways; upright iPads scale the header and the row differently)
       const ob = L.querySelector('.board [data-x="Onboard button"]'), pf = ref.classList.contains('pgflow') ? ref : null;
-      if (pf && ob && ob.offsetWidth) nudgeVar(L, '--cfx', pf, r => r.right, ob.getBoundingClientRect().right);
+      if (pf && ob && ob.offsetWidth) { const duo = R.classList.contains('shp-strip') && !R.classList.contains('tport') && !PHONE && innerWidth > innerHeight ? 84 : 0; nudgeVar(L, '--cfx', pf, r => r.right, ob.getBoundingClientRect().right - duo, 260); }   // (the opened Duo sideways: left of its clock column, like Guide)
       // phone sideways: the section's star (and Sales rules) sit in the same row, just left of it
       if (pf && R.classList.contains('pland')) { const r = pf.getBoundingClientRect(), lr = L.getBoundingClientRect(), k = lr.height / H, fw = L.querySelector('section.frcur > .favpin > .favw') || L.querySelector('section > .favpin > .favw'), fh = fw ? fw.offsetHeight : 36;
         const sr = fw && fw.parentElement ? fw.parentElement.getBoundingClientRect().right : lr.right;   // (from the section's own right edge: FAQs is narrower than the screen)
@@ -5461,7 +5983,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // kept on screen: right of the iPad side bar (nav/shpnav.js) and left of the opened iPhone Duo's sideways status column (84pt);
     // where the whole menu can't fit beside the bar, its preview pictures get narrower, or step aside (Dec 11 2026: it ran under the bar / off the edge)
     const RR = document.documentElement, lo = 10 + ((window.SHPNav && SHPNav.railW && SHPNav.railW()) || 0),
-      ro = 10 + (RR.classList.contains('shp-duo-in') && !RR.classList.contains('tport') && !RR.classList.contains('pph') && innerWidth > innerHeight ? 84 : 0);
+      ro = 10 + (RR.classList.contains('shp-strip') && !RR.classList.contains('tport') && !RR.classList.contains('pph') && innerWidth > innerHeight ? 84 : 0);
     const over = m.offsetWidth - (innerWidth - lo - ro), pvw = m.querySelector('.pm-pv').offsetWidth;
     if (over > 0) { if (pvw - over >= 180) m.querySelector('.pm-pv').style.cssText = 'box-sizing:border-box;width:' + (pvw - over) + 'px'; else m.classList.add('pm-nopv'); }   // (narrower pictures first)
     const cx = tr.left + tr.width / 2, w = m.offsetWidth, vw = innerWidth, vh = innerHeight, top = Math.min(r.bottom, tr.bottom + 16) + 4;
@@ -5758,7 +6280,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (el.__vout === false) return;
       if (el.__frag) { el.appendChild(el.__frag); el.__frag = null; el.querySelectorAll('.hsc').forEach(h => { if (h.__sl) { h.scrollLeft = h.__sl; h.dispatchEvent(new Event('scroll')); } }); }
       el.__vout = false; restoreImgs(el); try { landSec(el); } catch (e) {}
-      vStart(el);
+      ltAhead(layer, el); vStart(el);
       if (layer.isConnected) { fitSection(el); navSec(layer, el); el.querySelectorAll('img[data-ppl]').forEach(im => { try { fitPpl(im); } catch (e) {} }); }   // (Opportunity photos cropped as the section comes back, not when each one loads)
       if (layer._rv) layer._rv(el);
       if (layer.isConnected) startVideos(el);
@@ -5858,7 +6380,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const bg = [...sec.children].find(c => ((c.dataset && c.dataset.name) || '').startsWith('Background (stays'));
     if (!bg) { P.slots.set(sec, null); return null; }
     try { landSec(sec); } catch (e) {}
-    const cl = bg.cloneNode(true); cl.removeAttribute('id'); cl.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+    const cl = bg.cloneNode(true); cl.removeAttribute('id'); cl.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); ltShade(cl);
     // a silent background reel (Marketing) plays in the copy: the section's own one stays hidden and hands its play/pause to it
     const reels = [...bg.querySelectorAll('video[data-name="Hero reel"]')], creels = [...cl.querySelectorAll('video[data-name="Hero reel"]')];
     cl.querySelectorAll('video, script').forEach(v => { if (!creels.includes(v)) v.remove(); });
@@ -5875,10 +6397,73 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     cl.querySelectorAll('img[data-ppl]').forEach(im => { try { fitPpl(im); } catch (e) {} });   // (Opportunity's people-centred crop set now, not when the photo loads: it jumped into place on screen)
     return slot;
   }
+  // Light look (frLight in the head): a page turns light while the section on screen is on the ready list, together with its background's
+  // crossfade; the menu, wordmark and iPhone header follow the page that is on screen
+  function ltSet(layer, sec) { const T = window.__frLt; if (!T) return; layer.__ltSec = sec; const on = !!(sec && T.want() && T.ready(sec.id)); ltAhead(layer); if (layer.classList.contains('lt') !== on) layer.classList.toggle('lt', on); if (on && sec.id === 'sec-products' && window.SHPFloor) { const F = () => SHPFloor(layer.querySelectorAll('#sec-products .frpt')); F(); requestAnimationFrame(F); } ltPage(); }
+  // Light colours for one section, worked out from its dark ones: white words turn ink or grey, green words dark green, dark and see-through tiles white,
+  // thin light fills light grey, light outlines grey. Solid green and lime fills, photos and anything on them stay. Runs once per section, again for
+  // whatever a tap or a slider restyles.
+  const LTC = /rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)/;
+  // (what an element's own colours hang on: movement, sizes and our own classes don't count, or a carousel would be read again on every frame)
+  function ltKey(e) { const t = e.style || {}; return [t.color, t.backgroundColor, t.backgroundImage, t.borderColor, t.boxShadow, t.fill, t.stroke, [...e.classList].filter(c => !/^l[cbfrs]$|^lsh$|^lk[sf]$|^lw[lb]$/.test(c)).join(' '), e.getAttribute('fill'), e.getAttribute('stroke')].join('|'); }
+  function ltEl(e, sec) { e.__ltK = ltKey(e);
+    if (e.__lt) { e.classList.remove(...e.__lt); e.__lt = null; }
+    const c = getComputedStyle(e), svg = e instanceof SVGElement && e.tagName !== 'svg', k = [], set = (cl, v, x) => { k.push(cl); if (v) e.style.setProperty(v, x); };
+    const rgb = t => { const m = LTC.exec(t || ''); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null; };
+    const grn = q => q[1] > 150 && q[1] - q[0] > 60, lime = q => q[0] > 180 && q[1] > 200 && q[2] < 120, pale = q => Math.min(q[0], q[1], q[2]) > 140 && !lime(q), dark = q => Math.max(q[0], q[1], q[2]) < 62;
+    const glass = (c.backdropFilter || c.webkitBackdropFilter || 'none') !== 'none', W = glass ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.74)', S = 'linear-gradient(160deg, rgba(255,255,255,.34), rgba(255,255,255,.06))';   // (glass: a thin white with the dark glass's light from the top left)
+    const word = q => q[3] < .16 && pale(q) ? 'rgba(18,18,20,' + (q[3] * .9).toFixed(3) + ')' : lime(q) ? '#5F6E00' : q[0] > 230 && q[1] < 190 && q[1] > 90 && q[2] < 150 && q[0] - q[1] > 60 ? '#B3401A' : grn(q) ? '#00704F' : pale(q) ? (q[3] < .3 ? '#85888F' : q[3] < .9 || q[0] < 215 ? '#45454C' : '#121214') : null;
+    if (!svg) {
+      const t = word(rgb(c.color) || [0, 0, 0, 1]); if (t && !e.__ltKeep) set('lc', '--lc', t);
+      const b = rgb(c.backgroundColor), g = c.backgroundImage;
+      if (b && b[3] > 0) { const t = dark(b) ? (b[3] < .12 ? null : W) : (pale(b) && b[3] < .6) ? 'rgba(18,18,20,.08)' : (grn(b) && b[3] < .6) ? 'rgba(0,150,108,.14)' : null; if (t) set('lb', '--lb', t); }
+      if (g !== 'none' && !/url\(/.test(g)) { const q = [...g.matchAll(new RegExp(LTC, 'g'))].map(m => [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]]), m = Math.max(...q.map(x => x[3]));
+        const grey = x => Math.max(x[0], x[1], x[2]) - Math.min(x[0], x[1], x[2]) < 14;
+        if (q.length && q.every(x => grey(x) && x[3] > .7) && !q.every(dark) && !q.every(pale)) set('lb', '--lb', '#D3D4DA');
+        else if (q.length && q.every(x => pale(x) || dark(x) || x[3] < .05)) { if (!k.includes('lb')) set('lb', '--lb', m < .06 && !glass ? 'transparent' : W); if (q.length && (glass || m >= .06)) e.style.setProperty('--lg', S); }
+        else if (q.length && q.some(grn) && m < .6) { if (!k.includes('lb')) set('lb', '--lb', W); e.style.setProperty('--lg', 'linear-gradient(160deg, rgba(5,229,175,.24), rgba(5,229,175,.08))'); } }
+      if (glass) k.push('lf');
+      if (c.borderTopWidth !== '0px' || c.borderBottomWidth !== '0px' || c.borderLeftWidth !== '0px') { const r = rgb(c.borderTopWidth !== '0px' ? c.borderTopColor : c.borderBottomWidth !== '0px' ? c.borderBottomColor : c.borderLeftColor); if (r && r[3] > 0) { const t = grn(r) ? 'rgba(0,112,79,' + Math.min(1, r[3] + .2) + ')' : pale(r) ? 'rgba(18,18,20,' + Math.min(.8, r[3] < .5 ? .12 : .6) + ')' : null; if (t) set('lr', '--lr', t); } }
+      if (c.boxShadow !== 'none') { const g = c.boxShadow.split(/,(?![^(]*\))/).map(x => x.trim()).filter(x => { const q = rgb(x); return q && q[3] > .02 && (/inset/.test(x) ? pale(q) : grn(q)); }); set("ls", "--ls", g.join(', ') || "none"); }   // (a green glow and the glass's lit edge stay; dark drop shadows go)
+      if (c.textShadow !== 'none' && !k.includes('lc')) k.push('lsh');
+    } else { const a = rgb(c.stroke), b = rgb(c.fill), t = a && c.stroke !== 'none' && word(a), f = b && c.fill !== 'none' && word(b); if (t) set('lks', '--lks', t); if (f) set('lkf', '--lkf', f); }
+    if (!svg && e.matches('[data-name$="sheet"], [data-name="Skill detail"]')) set('lb', '--lb', '#FBFBFD');   // (a pop-up over tiles is never see-through)
+    if (k.length) { e.classList.add(...k); e.__lt = k; e.__ltV = LTV.map(v => [v, e.style.getPropertyValue(v)]).filter(x => x[1]); }
+  }
+  // (a page that redraws writes the whole style again and drops our colours: the same colours go straight back)
+  const LTV = ['--lc', '--lb', '--lg', '--lr', '--ls', '--lks', '--lkf'];
+  function ltBack(e) { if (!e.__lt) return; e.__ltV.forEach(x => { if (!e.style.getPropertyValue(x[0])) e.style.setProperty(x[0], x[1]); }); if (!e.__lt.every(c => e.classList.contains(c))) e.classList.add(...e.__lt); }
+  const LTSKIP = 'img, video, canvas, iframe, [data-name^="Background"], script, style';
+  function ltOver(sec) {   // photos with words on them: a picture that fills its tile keeps the tile as it is
+    const out = []; sec.querySelectorAll('img, video').forEach(im => { if (im.closest('[data-name^="Background"]')) return; const r = im.getBoundingClientRect(); if (r.width < 90 || r.height < 90 || im.closest('[data-name$="logo"]')) return; let t = im.parentElement;
+      for (let i = 0; i < 4 && t && t !== sec && !t.classList.contains('pcont'); i++, t = t.parentElement) { const q = t.getBoundingClientRect(); if (q.width * q.height > r.width * r.height * 2.4 || !q.width) break; out.push(t); } });
+    sec.querySelectorAll('div, a').forEach(e => { const m = LTC.exec(getComputedStyle(e).backgroundColor); if (m && m[4] === undefined && +m[1] > 215 && +m[2] > 215 && +m[3] > 190 && e.offsetWidth > 150 && e.offsetHeight > 60) out.push(e); });   // (light in both looks: the boarding pass)
+    return out; }
+  // read the dark colours: light off and no transitions while reading (a colour still sliding reads wrong), then back without a flicker
+  // (reads a section's own colours: .ltr takes the light rules off that one section, .ltm keeps every transition still while they come back)
+  function ltRead(sec, fn) { if (!sec) return; sec.classList.add('ltm', 'ltr'); try { fn(); } finally { sec.classList.remove('ltr'); void sec.offsetWidth; getComputedStyle(sec.querySelector('.lc') || sec).color; sec.classList.remove('ltm'); } }
+  // every section gets its light words the moment its content is there, before it is on screen (Ethan 2026-12-30: they turned from white to black a second after arriving)
+  function ltAhead(layer, only) { const T = window.__frLt; if (!T || !T.want()) return; (only ? [only] : layer.querySelectorAll('section[id^="sec-"]')).forEach(x => { if (x.__vout !== true && x.firstChild && T.ready(x.id)) { ltPaint(x); if (x.id === 'sec-products') SHPFloor(x.querySelectorAll('.frpt')); } }); }   /* (the floor shadows with it, before the page shows) */
+  // which parts of a background are its black shades and which hold the photo (light look: the shades go, the photo is washed out)
+  function ltShade(bg) { [bg, ...bg.querySelectorAll('div')].forEach(e => { const b = e.style.background + e.style.backgroundImage + e.style.backgroundColor; if (/rgba?\((\d), ?(\d), ?(\d)[,)]|#000/.test(b)) e.classList.add('lts'); });
+    [...bg.querySelectorAll('img, video')].forEach(im => { let t = im; while (t.parentElement && t.parentElement !== bg && !/^Backdrop$/.test(t.parentElement.dataset.name || '')) t = t.parentElement; if (t !== im) t.classList.add('ltp'); else im.classList.add('ltp'); }); }
+  function ltPaint(sec) {
+    [...sec.children].forEach(c => { if (((c.dataset && c.dataset.name) || '').startsWith('Background')) ltShade(c); });
+    if (!sec || sec.id === 'sec-products' || sec.id === 'sec-us-annual-salaries') return;
+    sec.querySelectorAll('[data-name="NRG logo"] img').forEach(e => { if (e.classList.contains('lwl') || e.classList.contains('ltst')) return; e.classList.add('lwl'); const k = e.cloneNode(); k.classList.replace('lwl', 'ltst'); k.setAttribute('aria-hidden', 'true'); k.style.left = e.offsetLeft + 'px'; k.style.top = e.offsetTop + 'px'; e.after(k); }); sec.querySelectorAll('img[style*="invert(1)"], svg[style*="invert(1)"]').forEach(e => e.classList.add('lwb'));
+    const all = () => { const keep = new Set(ltOver(sec));
+      sec.querySelectorAll('*').forEach(e => { if (e.matches(LTSKIP) || e.closest(LTSKIP)) return; for (let p = e; p && p !== sec; p = p.parentElement) if (keep.has(p)) { e.__ltKeep = 1; return; } ltEl(e, sec); }); };
+    if (sec.__ltDone) return; sec.__ltDone = true; ltRead(sec, all);
+    let q = new Set(), raf = 0; const run = () => { raf = 0; const L = q; q = new Set(); ltRead(sec, () => L.forEach(e => { if (e.isConnected && !e.__ltKeep && !e.matches(LTSKIP) && !e.closest(LTSKIP)) ltEl(e, sec); })); ob.takeRecords(); };
+    const ob = new MutationObserver(M => { M.forEach(m => { if (m.type === 'childList') m.addedNodes.forEach(n => { if (n.nodeType === 1) { q.add(n); n.querySelectorAll('*').forEach(x => q.add(x)); } }); else if (ltKey(m.target) !== m.target.__ltK) q.add(m.target); else ltBack(m.target); }); if (q.size && !raf) raf = requestAnimationFrame(run); });
+    ob.observe(sec, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class', 'fill', 'stroke'] });
+  }
+  function ltPage() { if (current && current.layer && window.__frLt) window.__frLt.page(current.layer.classList.contains('lt')); }
+  if (window.__frLt) window.__frLt.on = () => { document.querySelectorAll('.layer').forEach(l => { if (l.__ltSec) ltSet(l, l.__ltSec); }); ltPage(); };
   function setupPin(layer) {
     if (layer.__pin || SAFE) return; const sc = scrollerOf(layer); if (!sc || !sc.parentElement) return;
     const secs = () => [...sc.querySelectorAll('section[id^="sec-"]')].filter(x => x.parentElement === (sc.__in || sc) && x.offsetHeight > 0);
-    if (secs().length < 2) return;
+    if (secs().length < 2) { ltSet(layer, secs()[0]); return; }
     pinCss();
     const root = sc.parentElement, box = document.createElement('div'); box.className = 'pinbg'; box.setAttribute('aria-hidden', 'true'); root.insertBefore(box, root.firstChild);
     // content scrolling under the header or the bottom row fades into a dark band instead of running into the buttons
@@ -5898,10 +6483,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (sec && !sc.__scrub) { try { navSec(layer, sec); } catch (e) {} }
       const L = secs(), i = L.indexOf(sec), nx = i >= 0 ? L[i + 1] : null; const nslot = nx ? pinSlot(P, nx) : null; P.next = nslot || null;
       if (nx && nslot === undefined && nx.__frag) [...nx.__frag.querySelectorAll('[data-name^="Background (stays"] img')].slice(0, 3).forEach(im => { const u = im.dataset.vsrc || im.getAttribute('src'); if (u && u !== BLANK) { const q = new Image(); q.decoding = 'async'; q.src = u; } });   // (next section still parked: warm its photo)
-      if (x === P.cur) { imgs(P.next, true); return true; }
+      if (x === P.cur) { imgs(P.next, true); ltSet(layer, sec); return true; }
       const prev = P.cur; P.cur = x; const tok = ++P.seq;
       if (x) imgs(x, true);
-      const go = () => { if (tok !== P.seq || !layer.isConnected) return;
+      const go = () => { if (tok !== P.seq || !layer.isConnected) return; ltSet(layer, sec);
         if (x) { x.style.zIndex = String(tok); x.classList.toggle('now', !!instant); x.classList.remove('was'); x.classList.add('on'); bgvPlay(x); }
         if (prev) { prev.classList.remove('on', 'now'); if (x && !instant) prev.classList.add('was'); bgvStop(prev, !x || instant); }
         clearTimeout(P.ft); P.ft = setTimeout(() => { P.box.querySelectorAll('.pbsec.was').forEach(w => { if (w !== P.cur) w.classList.remove('was'); }); imgs(P.next, true); trim(); }, instant ? 0 : 1250);
@@ -6014,6 +6599,13 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     addEventListener('pointermove', pm, { capture: true, passive: true }); addEventListener('pointerup', pu, true); addEventListener('pointercancel', pc, true); addEventListener('click', ck, true);
     return () => { removeEventListener('pointermove', pm, { capture: true }); removeEventListener('pointerup', pu, true); removeEventListener('pointercancel', pc, true); removeEventListener('click', ck, true); css.remove(); if (sc) sc.__scrub = false; };
   }
+  // Small and Medium: every section dot and Home name has a 44px tall target (::after), taller than the gap between them, so targets overlap:
+  // a tap belongs to the one whose middle is nearest the finger
+  document.addEventListener('click', e => { if (!e.isTrusted || !(MED || PHONE) || !e.target.closest) return;
+    const a = e.target.closest('.board nav a[href^="#sec-"], .board [data-name="Landing menu"] .hot'); if (!a) return;
+    const box = a.closest('nav, [data-name="Landing menu"]'); let best = a, bd = 1e9;
+    box.querySelectorAll(a.tagName === 'A' ? 'a[href^="#sec-"]' : '.hot').forEach(x => { const r = x.getBoundingClientRect(); if (!r.height) return; const d = Math.abs(r.top + r.height / 2 - e.clientY); if (d < bd - .5) { bd = d; best = x; } });
+    if (best !== a) { e.stopPropagation(); e.preventDefault(); best.click(); } }, true);
   // the page's own side rail (its section links)
   function frDock(layer) {
     const rail = layer.querySelector('.board nav'); if (!rail || rail.__dock) return;
@@ -6266,6 +6858,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // pinned to the screen (not the page), bottom centre, level with the page arrows
     document.body.appendChild(b); layer.__dn = b;
     const pills = [...host.querySelectorAll('[data-name="Glass arrow pill"]')];
+    // the opened Duo with its section menu along the bottom: the arrow stands above that menu, like an iPhone's (it blinked behind the menu)
+    const duoPf = () => { const c = document.documentElement.classList; if (!c.contains('shp-duo-up') && !c.contains('shp-duo-side')) return null; const f = document.getElementById('pfoot'); return f && f.classList.contains('on') && f.offsetHeight ? f : null; };
+    const onPage = () => pphOn() || !!duoPf();
     const place = () => {
       const r = pills.map(p => p.getBoundingClientRect()).find(x => x.width > 0 && x.bottom > 0 && x.top < innerHeight);
       const size = r ? Math.max(34, Math.min(54, Math.round(r.height * 0.96))) : 44;
@@ -6274,6 +6869,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       // (iPad upright: the full-size page pills leave no room between them, so the arrow sits level with Create Custom Flow)
       // (iPads either way: level with Custom Flow, which alignFlowRow puts on the footer line; the hidden page pills sit a little higher)
       const cf = !pphOn() && host.querySelector('.pgflow'), cr = cf && cf.getBoundingClientRect();
+      const pf = duoPf(); if (pf) { b.style.top = (pf.offsetTop - 6 - size) + 'px'; b.style.bottom = ''; return; }
       if (cr && cr.width > 0) { b.style.top = (cr.top + cr.height / 2 - size / 2) + 'px'; b.style.bottom = ''; }
       else if (r) { b.style.top = (r.top + r.height / 2 - size / 2) + 'px'; b.style.bottom = ''; }
       else { b.style.top = 'auto'; b.style.bottom = pphOn() ? 'calc(max(8px, calc(4px + var(--sab, 0px) * .42)) + 66px)' : 'calc(env(safe-area-inset-bottom) + 22px)'; }
@@ -6283,11 +6879,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     let ov = false, ovT = 0;
     const words = () => { const n = b.offsetWidth; if (!n) return ov; const l = b.offsetLeft + 6, t = b.offsetTop + 8, r = l + n - 12, d = t + n - 16, on = q => q.right > l && q.left < r && q.bottom > t && q.top < d, rg = document.createRange();
       for (const s of secs) { if (!s.isConnected || !on(s.getBoundingClientRect())) continue;
+        if (!pphOn() && [].some.call(s.querySelectorAll('.frpt, [data-name="Income chart"]'), e => on(e.getBoundingClientRect()))) return true;   // (the opened Duo: nor on a tile)
         const w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT); let x;
         while ((x = w.nextNode())) { if (!x.data.trim() || !on(x.parentElement.getBoundingClientRect())) continue; rg.selectNodeContents(x); if ([].some.call(rg.getClientRects(), on)) return true; } }
       return false; };
     const inStrip = (x, y) => {
-      if (pphOn()) { const q = b.getBoundingClientRect(); return q.width > 0 && x > q.left - 36 && x < q.right + 36 && y > q.top - 26 && y < q.bottom + 18; }   // phone portrait: the page arrows are hidden, the arrow sits above the footer pill
+      if (onPage()) { const q = b.getBoundingClientRect(); return q.width > 0 && x > q.left - 36 && x < q.right + 36 && y > q.top - 26 && y < q.bottom + 18; }   // phone portrait: the page arrows are hidden, the arrow sits above the footer pill
       // (pages list their two arrows in either order, so sort them left to right)
       const rs = pills.map(p => p.getBoundingClientRect()).sort((x, y) => x.left - y.left), r1 = rs[0], r2 = rs[rs.length - 1], lr = layer.getBoundingClientRect();
       const left = pills.length > 1 ? r1.right + 10 : lr.left, right = pills.length > 1 ? r2.left - 10 : lr.right;
@@ -6306,7 +6903,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (!layer.isConnected) { b.remove(); DN.delete(upd); return; }
       const mine = current && current.layer === layer && !layer.__gone;
       b.classList.toggle('gone', !mine); if (!mine) return;
-      place(); if (pphOn()) { clearTimeout(ovT); ovT = setTimeout(() => { const v = words(); if (v !== ov) { ov = v; upd(); } }, 140); } else ov = false;
+      place(); if (onPage()) { clearTimeout(ovT); ovT = setTimeout(() => { const v = words(); if (v !== ov) { ov = v; upd(); } }, 140); } else ov = false;
       b.classList.toggle('off', ov || target() == null || layer.classList.contains('fav-idle') || uiTop() !== 'none'); };
     DN.add(upd);
     sc.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
@@ -6764,7 +7361,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (!SIM && !h) { try { const lp = JSON.parse(lsGet('fr_lastpos') || 'null'); if (lp && lp.b && P.boards[lp.b] && Date.now() - lp.t < 30 * 60e3 && (!pos || lp.t > pos.t)) pos = lp; } catch (e) {} }
     if (pos && !h && P.boards[pos.b] && P.boards[pos.b].sections && P.boards[pos.b].sections[0] && Date.now() - pos.t < 6 * 3600e3) start = P.boards[pos.b].sections[0].aid;
     if (crashLoop) { start = home; pos = null; ssSet('fr_pos', null); ssSet('fr_crashes', null); }
-    const back = pos && P.boards[pos.b] && P.artboards[start].board === pos.b && Date.now() - pos.t < 6 * 3600e3 ? { v: pos.v } : null;
+    // an address that names a section opens that section. The exact place you left is for a refresh, Back, or an address without one (a
+    // link opened again used to land wherever you had scrolled to on that page)
+    let again = !h || VIABACK || (pos && pos.a === start); try { again = again || performance.getEntriesByType('navigation')[0].type !== 'navigate'; } catch (e) {}
+    const back = again && pos && P.boards[pos.b] && P.artboards[start].board === pos.b && Date.now() - pos.t < 6 * 3600e3 ? { v: pos.v } : null;
     await go(start, 'none', 0, undefined, back);
     document.getElementById('loading').classList.add('done');
     try { homeLogo(); } catch (e) {}   // the header logo in place before the first screen shows (its timer is every 500ms)
@@ -7457,7 +8057,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
      right edge (Onboard now's old right edge: Onboard is gone) */
   /* opened iPhone Duo held sideways: iOS draws its clock, battery and wifi over the page in a column down the top of the right
      edge (84pt), so Guide keeps left of it (Dec 11 2026: they sat on top of it) */
-  function duoC() { return R.classList.contains('shp-duo-in') && !R.classList.contains('tport') && !R.classList.contains('pph') && innerWidth > innerHeight ? 84 : 0; }
+  function duoC() { return R.classList.contains('shp-strip') && !R.classList.contains('tport') && !R.classList.contains('pph') && innerWidth > innerHeight ? 84 : 0; }
   function gTall() { if (!R.classList.contains('shpn-hasrail')) return 0; return 44 * (parseFloat(getComputedStyle(R).getPropertyValue('--shpn-dz')) || 1); }
   function gSize(e, org) { var T = gTall(); if (!T || !e) return; var h = e.getBoundingClientRect().height, s0 = parseFloat(getComputedStyle(e).scale) || 1; if (!h) return; T = Math.min(T, (h + T) / 2);   /* (Dec 4: halfway between its own size and the round buttons': full height read too big) */
     e.style.setProperty('transform-origin', org, 'important'); e.style.scale = (s0 * T / h).toFixed(3); e.__hr = 1; }   /* (important: the page CSS pins its origin for its own scale) */
@@ -7493,7 +8093,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   }
   /* ...and the section's star / Sales rules sit just under Guide there, above the section's own top-right controls (--duoFY, design px) */
   function duoFav() {
-    if (!duoC()) { if (R.style.getPropertyValue('--duoFY')) R.style.removeProperty('--duoFY'); return; }
+    if (!duoC() || R.classList.contains('shp-duo-up')) { if (R.style.getPropertyValue('--duoFY')) R.style.removeProperty('--duoFY'); return; }
     var g = [].filter.call(document.querySelectorAll('.board [aria-label="Open the recruiting guide"]'), function (e) { var k = e.closest('.layer'); return !(k && k.__ghost) && e.getBoundingClientRect().width > 0; })[0];
     var gl = g && g.closest('.layer') || document, fs = gl.querySelectorAll('.board section[id^="sec-"] > .favpin > .favw');   /* (the star on Guide's own page: the current section's first) */
     var f = gl.querySelector('.board section.frcur > .favpin > .favw') || [].filter.call(fs, function (e) { var q = e.getBoundingClientRect(); return q.width > 0 && q.top > -40 && q.top < innerHeight / 3; })[0];
@@ -7508,7 +8108,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   }
   function run() { run0(); try { duoFav(); } catch (e) {} }
   function run0() {
-    var els = [].slice.call(document.querySelectorAll(SEL)), on = R.classList.contains('tport') && R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon');
+    var els = [].slice.call(document.querySelectorAll(SEL)), on = R.classList.contains('tport') && R.classList.contains('shpn-hasrail') && (!R.classList.contains('shpn-railon') || R.classList.contains('med'));   /* (Medium: with the bar shown too, so the 11px names spread evenly between it and Guide) */
     /* the row's anchor: the show button plus the round Back button's place right of it (kept clear even while Back is hidden) */
     var tg0 = document.querySelector('body > .shpn-rtg:not(.shpn-rbk)');
     var lg = tg0 && tg0.getBoundingClientRect().height ? { getBoundingClientRect: function () { var q = tg0.getBoundingClientRect(); return { left: q.left, top: q.top, bottom: q.bottom, height: q.height, width: q.width + 54, right: q.right + 54 }; } } : null;
@@ -7518,7 +8118,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     if (!on || !lg) { var tg = document.querySelector('body > .shpn-rtg'), tq = tg && tg.getBoundingClientRect();
       vert(els, R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon') && lg ? (function (q) { return q.top + q.height / 2; })(lg.getBoundingClientRect()) : R.classList.contains('shpn-railon') && tq && tq.height ? tq.top + tq.height / 2 : null); return; }   /* (side bar shown: on the glass show / hide button's line, clear of the clock) */
     var layers = new Map(); els.forEach(function (e) { var L = e.closest('.layer') || document.body; if (!layers.has(L)) layers.set(L, []); layers.get(L).push(e); });
-    var lq = lg.getBoundingClientRect(), lx = lq.right, cy = lq.top + lq.height / 2, end = innerWidth - 14 - duoC();
+    var lq = lg.getBoundingClientRect(), lx = R.classList.contains('shpn-railon') ? (parseFloat(getComputedStyle(R).getPropertyValue('--shpn-rx')) || lq.right) + 12 : lq.right, cy = lq.top + lq.height / 2, end = innerWidth - 14 - duoC();
     layers.forEach(function (list, k) {
       if (busy(k, list)) return;
       list.forEach(function (e) { e.style.transition = 'none'; e.style.translate = '0px 0px'; e.style.scale = ''; e.style.transformOrigin = ''; });   /* (from no translate at all: the board's own one is replaced) */
@@ -7531,7 +8131,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
       var sc = 1, g = (avail - tw - bw - 8 - G2) / nG; if (g < 12) { sc = Math.max(.6, (avail - nG * 12 - 8 - G2 - bw) / tw); g = 12; } g = Math.min(g, 44);
       /* scale the links first (about each box's left edge; Guide keeps its size), then measure where the words are and slide them into place */
       M.forEach(function (m) { if (m === gd) return; m.e.style.transformOrigin = '0px 50%'; m.e.style.scale = (m.bs * sc).toFixed(3); });
-      M.forEach(function (m) { var b = m.e.getBoundingClientRect(); m.r = box(m.e); m.kt = m.e.offsetWidth ? b.width / m.e.offsetWidth / (m.bs * sc) : 1; });   /* (kt: screen px per translate px) */
+      M.forEach(function (m) { var b = m.e.getBoundingClientRect(); m.r = box(m.e); m.kt = m.e.offsetWidth ? b.width / m.e.offsetWidth / (m.bs * (m === gd ? 1 : sc)) : 1; });   /* (kt: screen px per translate px) */
       var put = function (m, left) { m.e.style.translate = ((left - m.r.left) / m.kt).toFixed(2) + 'px ' + ((cy - (m.r.top + m.r.height / 2)) / m.kt).toFixed(2) + 'px'; m.e.__hr = 1; };
       var x = end; if (ob) { x -= ob.r.width; put(ob, x); x -= 8; } if (gd) { x -= gd.r.width; put(gd, x); }
       tabs.sort(function (a, b) { return a.r.left - b.r.left; }); var tl = start; tabs.forEach(function (m) { put(m, tl); tl += m.r.width + g; });

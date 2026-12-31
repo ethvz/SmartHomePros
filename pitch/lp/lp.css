@@ -11,7 +11,7 @@
 #stage.phl #barlogo{height:36px!important;margin-left:18px!important}
 /* menu + logo share one dark pill like All Products, so they float over content without a fade */
 #stage.phl #bar::before{content:'';position:absolute;left:calc(var(--lpb) - 28px);bottom:6px;width:236px;height:62px;border-radius:31px;background:#1c1c1c;box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:-1;pointer-events:none}
-/* a soft black floor under the whole footer row (menu + logo, Tiles | 3D Home | PreView, the section menu, Bird's-eye view): page text
+/* a soft black floor under the whole footer row (menu + logo, Tiles | 3D Home, the section menu, Bird's-eye view): page text
    fades out before it reaches the footer's labels instead of running through them (sweep 2026-12-14). Not on the home page. */
 #stage.phl #bar:not(.home)::after{content:'';position:absolute;left:0;right:0;bottom:0;height:160px;z-index:-2;pointer-events:none;
   background:linear-gradient(0deg,#000 0,#000 52px,rgba(0,0,0,.9) 76px,rgba(0,0,0,.6) 104px,rgba(0,0,0,.25) 132px,rgba(0,0,0,0) 160px)}
@@ -266,10 +266,6 @@
 #stage.lps #p-reviews .rv2-hero{top:64px;height:496px}   /* under the page's name, not behind it */
 /* Map: the whole country fits the short screen */
 #stage.lps #p-map .usm{top:calc(50% - 20px);transform:translate(-50%,-50%) scale(.68)}
-/* Patents: two lines of title above a slimmer seal and abstract */
-#stage.lps #p-patents .pc h4{max-height:2.5em}
-#stage.lps #p-patents .pc .seal{width:34px;height:34px}
-#stage.lps #p-patents .pc .ab{height:34px;left:66px}
 /* Videos and Packages: tighter tracking / one line so the labels keep clear of the play buttons and the next row */
 #stage.lps #p-videos .mt em{letter-spacing:.4px}
 #stage.lps #p-videos .vl2-c:not(.big) .pl{top:34%}

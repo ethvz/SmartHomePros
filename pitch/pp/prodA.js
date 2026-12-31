@@ -144,15 +144,13 @@
       b.querySelectorAll('.strip.fsx>.fsp-pane').forEach((pn,pi)=>{ const ims=[...pn.querySelectorAll(':scope>img.fsp-im')]; if(!ims.length) return;
         if(!pp){ ims.forEach(im=>{ if(!im.dataset.ppo) return; const o=JSON.parse(im.dataset.ppo); im.style.removeProperty('z-index'); ['left','top','width','height'].forEach(p=>{ im.style.removeProperty(p); im.style[p]=o[p]; });
             if(o.src&&im.getAttribute('src')!==o.src) im.src=o.src; delete im.dataset.ppo; }); pn.classList.remove('ppA-bl','ppA-br'); return; }
-        ims.forEach(im=>{ if(!im.dataset.ppo) im.dataset.ppo=JSON.stringify({left:im.style.left,top:im.style.top,width:im.style.width,height:im.style.height,src:im.getAttribute('src')});
-          /* the Firefighter side view is a photo on a grey wall: use the clean render instead */
-          if(/fs\/fire_s\./.test(im.getAttribute('src'))) im.src=im.getAttribute('src').replace('fire_s.','fire_f.'); });
+        ims.forEach(im=>{ if(!im.dataset.ppo) im.dataset.ppo=JSON.stringify({left:im.style.left,top:im.style.top,width:im.style.width,height:im.style.height,src:im.getAttribute('src')}); });
         const O=ims.map(im=>JSON.parse(im.dataset.ppo)), R=O.map(o=>[parseFloat(o.left),parseFloat(o.top),parseFloat(o.width),parseFloat(o.height)]);
         if(R.some(r=>r.some(isNaN))) return;
         /* the product is the hero: size and place it alone; an app phone shown with it tucks in behind it on the inner side */
         const isPh=i=>/_phone\./.test(O[i].src||''), P=R.map((r,i)=>i).filter(i=>!isPh(i)), Q=R.map((r,i)=>i).filter(isPh); if(!P.length) return;
         const gx=Math.min(...P.map(i=>R[i][0])), gy=Math.min(...P.map(i=>R[i][1])), gw=Math.max(...P.map(i=>R[i][0]+R[i][2]))-gx, gh=Math.max(...P.map(i=>R[i][1]+R[i][3]))-gy;
-        const H=pn.offsetHeight, txt=[...pn.children].filter(c=>!c.matches('img,svg')&&c.offsetHeight), tTop=txt.length?Math.min(...txt.map(c=>c.offsetTop)):H-200;
+        const H=pn.offsetHeight, txt=[...pn.children].filter(c=>!c.matches('img,svg,.sp3')&&c.offsetHeight), tTop=txt.length?Math.min(...txt.map(c=>c.offsetTop)):H-200;
         const T=100, free=Math.max(160,tTop-30-T);
         /* a render may not be blown up past ~1.15x its own pixels */
         let cap=9; P.forEach(i=>{ const im=ims[i]; if(im.naturalWidth) cap=Math.min(cap,im.naturalWidth*1.15/R[i][2]); else if(!im.__ppl){ im.__ppl=1; im.addEventListener('load',later,{once:true}); } });

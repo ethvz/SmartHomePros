@@ -39,9 +39,8 @@ html.pp #p-about .nrgt .nl{left:22px;top:20px;width:76px}
 html.pp #p-about .nrgt h3{font-size:21px;letter-spacing:-.4px;line-height:1.12}
 /* yard-sign tile: the sign oversized, peeking in from the top-right corner (its post clears the caption) */
 html.pp #p-about .ab:nth-child(8){overflow:hidden}
-/* sized from the tile height (--r4) so the disc is half off the right edge at every screen height; the caption keeps the left */
-html.pp #p-about .ab:nth-child(8)>img:not(.bg){width:auto!important;height:calc(var(--r4)*1.6)!important;top:calc(var(--r4)*.06)!important;left:auto!important;right:calc(var(--r4)*-.445)!important;transform:none!important}
-html.pp #p-about .ab:nth-child(8) .arr{display:none}
+/* sized from the tile height (--r4) so the disc is half off the right edge at every screen height; the caption keeps the left; the disc starts under the arrow */
+html.pp #p-about .ab:nth-child(8)>img:not(.bg){width:auto!important;height:calc(var(--r4)*1.6)!important;top:calc(var(--r4)*.06 + 32px)!important;left:auto!important;right:calc(var(--r4)*-.445)!important;transform:none!important}
 html.pp #p-about .ab:nth-child(8) .bx{right:calc(var(--r4)*.44 + 6px)}
 html.pp #p-about .ab:nth-child(8) h3{font-size:21px;letter-spacing:-.4px}
 /* truck tile: the whole Vivint logo and the installer in frame */

@@ -5,11 +5,16 @@
      'pitch:<page>[/<tab>]'  Fast Pitch page (and its tab), e.g. 'pitch:dbcp/cmp'; 'pitch:3d' = the 3D Home
      'recruit:<section>'     Fast Recruit section (its #hash), e.g. 'recruit:recruiting-home'
      'shp:<place>'           SHP page: social, custvids (Shareable content > Customer videos), ann (Notifications), wn (Notifications > What's new), newann, account, admin, insights (Admin > Insights), cal, doors (Door counter), calls, settings
-   f (optional): the Admin > Permissions switch the entry is about (e.g. 'fppv'); someone with it off doesn't see the entry, nor one whose go leads somewhere off.
+   f (optional): the Admin > Permissions switch the entry is about (e.g. 'fpbe'); someone with it off doesn't see the entry, nor one whose go leads somewhere off.
    The 7 AM push (supabase/functions/shp-push) reads this file from the live site: keep it plain data (no code), with lv / div right,
    since they decide who gets each entry on the lock screen.
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). div (optional): only that division sees it (e.g. 'evolution'; admins and up see all). */
 window.SHP_WN = [
+  { d: '2026-12-31', t: 'Light look', s: 'Prefer a bright screen? Choose Light in Settings, or Match system to follow your device. Dark is still the default.', go: 'shp:settings' },
+  { d: '2026-12-31', t: 'The 3D Home, rebuilt', s: 'A new house and neighborhood you can walk through freely, by day or by night. Tap the sun at the bottom right to watch it set.', go: 'pitch:3d' },
+  { d: '2026-12-31', t: 'Products in 3D', s: 'On iPad and computer, open Hardware or Specs on a product and drag to turn it around.', go: 'pitch:ocp/specs' },
+  { d: '2026-12-31', t: 'Your apps, your size', s: 'Hold the Dashboard to move and resize your apps, right next to your widgets.' },
+  { d: '2026-12-31', t: 'Made for the iPhone Duo', s: 'Menus sit along the bottom or down the right side, within reach of your thumb.', go: 'pitch:home' },
   { d: '2026-12-30', lv: 2, f: 'ann', t: 'Edit any announcement', s: 'Change the picture, files, date and who sees it after it is posted, and edit any calendar event in place. Owners can let other people do this in Admin > People.', go: 'shp:ann' },
   { d: '2026-12-29', f: 'fpsoc', t: 'Send videos to customers', s: 'Shareable content has a new Customer videos tab with the Fast Pitch video library. Pick one, tap Share and text or email the video itself. No sign-in needed to watch it.', go: 'shp:custvids' },
   { d: '2026-12-28', t: 'Made for your computer', s: 'Open Smart Home Pros on a computer: a side bar with every page, pictures as you point, Command K (Ctrl K) to search everything, right-click menus and Contacts as a list.', go: 'shp:calls' },
@@ -43,7 +48,6 @@ window.SHP_WN = [
   { d: '2026-12-11', t: 'Your own contacts', s: 'Contacts now has Customers, Prospects and Recruits next to Corporate. Add people with notes, fill the address from where you stand, and set a text for each list: tap Text and it’s already typed, with @name swapped for their name.', go: 'shp:calls' },
   { d: '2026-12-11', t: 'Tools pop up over any app', s: 'Calendar, Contacts and the Door counter are now Tools: they open as a card right over the app you are in. Tap the X or anywhere outside the card to close it.', go: 'shp:cal' },
   { d: '2026-12-11', f: 'frsoc', t: 'New recruiting stories', s: 'All 12 Fast Recruit stories in Shareable content are rebuilt in the new Opportunity look, with the latest numbers. Save one and post it to your Instagram story.', go: 'shp:social' },
-  { d: '2026-12-11', f: 'fppv', t: 'PreView: see it on the house', s: 'In the 3D Home, PreView puts any product on the customer’s wall or floor through the iPad camera, at real size. Tap the camera on the name pill to freeze a snapshot and share it.', go: 'pitch:3d' },
   { d: '2026-12-11', t: 'Bird’s-eye camera plan', s: 'Find the customer’s home on the map, drop Outdoor and Doorbell cameras, aim them and see the blind spots. On the camera pages, under the section menu.', go: 'pitch:birdseye' },
   { d: '2026-12-11', t: 'Door counter', s: 'Tap Knock for every door, set your door and install counts and goals, add your own counters, and look back with Past days. It sits first on the Dashboard, and the side bar’s Counter opens it over any app.', go: 'shp:doors' },
   { d: '2026-12-11', t: 'Pinch back to Home', s: 'In Fast Recruit, pinch in on any page to jump back to the Fast Recruit home screen. Pinch in again there for the Dashboard.', go: 'recruit:opportunity' },
