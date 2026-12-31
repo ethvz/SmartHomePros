@@ -1,0 +1,641 @@
+{
+ "about": "What changed in the hub itself, newest first: d, p = the page it is on, t, s. The build stops if the hub's page changed and nothing was added here. What changed in the app is added by the build (news.json).",
+ "log": [
+  {"p": "demo", "d": "2026-12-30", "t": "Push to main on every change", "s": "In What’s new, Dev Branch. It first shows what goes live and what has to go along. Then the change shows where it stands: Requested, In checks, Held or Live. Push several sends more than one at once.", "at": "lists=new;el=.wn .ps"},
+  {"p": "demo", "d": "2026-12-30", "t": "Large pictures in What’s new", "s": "A click opens a picture large. The arrows below it stay in one place and go through every picture, then on to the next change. The arrow keys and a swipe work too. X, Escape or a click beside it closes it.", "at": "lists=new;el=.wn .th2"},
+  {"p": "demo", "d": "2026-12-30", "t": "A comment on each change", "s": "The speech bubble opens a box right there. In a large picture, a click pins the comment to that spot. It shows Sent, Being built or Done, and it is in the Comments list too.", "at": "lists=new;el=.wn [data-co]"},
+  {"p": "demo", "d": "2026-12-30", "t": "What’s new for this page or all pages", "s": "Sort by date or by page, or show only what is unread. Every description and picture shows right away, with nothing to open.", "at": "lists=new;el=.bd.on .sg2"},
+  {"p": "demo", "d": "2026-12-30", "t": "Show in the demo keeps your view", "s": "Side by side stays on, and every open screen goes to the change. A size changes only when none of the open ones fits.", "at": "lists=new;el=.wn [data-gn]"},
+  {"p": "demo", "d": "2026-12-30", "t": "An update keeps your place", "s": "A new version of the hub opens on the same page, screens, panel and scroll position. A comment you are typing is kept."},
+  {"p": "demo", "d": "2026-12-30", "t": "A slimmer side panel", "s": "It reaches the top, and a click on the top of an open part closes it. Comments stands right above the box to write one.", "at": "el=#lists"},
+  {"p": "tasks", "d": "2026-12-30", "t": "Dots in the menu", "s": "The menu on top shows a small dot when a place has something new. Buttons inside keep their numbers.", "at": "el=#nav"},
+  {"p": "demo", "d": "2026-12-30", "t": "How to use each page", "s": "Page description now has short steps and a key for the terms and colors.", "at": "lists=pg;el=#lists .how"},
+  {"p": "demo", "d": "2026-12-30", "t": "View as a role", "s": "Pick one of the app’s nine roles. A page shows green for all, yellow for some and red for none, from the app’s own rules. About has the whole list. Changing who sees what stays in the app.", "at": "lists=ab;el=#lists [data-va]"},
+  {"p": "demo", "d": "2026-12-30", "t": "Claude suggestions", "s": "Under About, for this page or all pages. Copy the prompt, or remove one, with Undo.", "at": "lists=ab;el=#lists .sug"},
+  {"p": "demo", "d": "2026-12-30", "t": "Go through the ready pages", "s": "Once a page is marked Ready, two arrows in Page description step through only those pages.", "at": "lists=pg;el=#lists"},
+  {
+   "p": "tasks",
+   "d": "2026-12-30",
+   "t": "A shorter menu",
+   "s": "Six places on top: Demo, Task list, Brand & Design, Build guide, Ideas & Plan, and For Claude set apart. The other pages stand in a row inside their place. Nothing was removed.",
+   "at": "el=#nav"
+  },
+  {
+   "p": "guide",
+   "d": "2026-12-30",
+   "t": "A build guide",
+   "s": "Every part of the app: what it does, why, what it needs behind it and its files, with a button to it in the demo.",
+   "at": "el=#guide"
+  },
+  {
+   "p": "tasks",
+   "d": "2026-12-30",
+   "t": "A simpler task list",
+   "s": "The rules stand on top as plain text. Under them are three lists: To do, All pages and Done. Each task shows who added it, and it checks itself off when there is proof.",
+   "at": "el=#tasks"
+  },
+  {
+   "p": "tasks",
+   "d": "2026-12-30",
+   "t": "Every page in one list",
+   "s": "The same Ready check as in the demo, with filters, sorting and the match with the company version.",
+   "at": "part=pages;el=#tasks [data-rk]"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-30",
+   "t": "Each device keeps its own side bar",
+   "s": "With two devices open, hiding the side bar on one leaves the other as it is. Before, the button could undo itself. Two versions of the same device still move together.",
+   "at": "el=#cb"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-30",
+   "t": "One panel on the right",
+   "s": "This page, Comments, What’s new, Tracker and About share one panel. Closed it is a slim bar; tap anywhere on it and it gets wider. The part you open fills it, the others stay slim.",
+   "at": "el=#lists"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-30",
+   "t": "Comments where you are looking",
+   "s": "The box at the bottom of the panel comments on the page in front of you. Tap the target first to pick a spot, and a numbered pin marks it. Your flags moved here, with their pictures. A badge counts comments you have not seen.",
+   "at": "lists=cm;el=#lists form"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-30",
+   "t": "What each page does, and why",
+   "s": "This page lists the main points of a page. Tap one and it lights up on the screen. The 11 main pages have theirs so far.",
+   "at": "lists=pg;el=#lists [data-b1=pg]"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-30",
+   "t": "A Ready check on every page",
+   "s": "Tap Ready when a page is right. The match with the company version stands under it.",
+   "at": "lists=pg;el=#lists [data-rd]"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-30",
+   "t": "A tracker for every request",
+   "s": "Asked, Being built, Ready to try, Live. What needs you is always on top.",
+   "at": "lists=tr;el=#lists [data-b1=tr]"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-30",
+   "t": "What’s new has every change since December 28",
+   "s": "Each one has its own line, pictures and a button to the spot. Opening one no longer moves the list.",
+   "at": "lists=new;el=#lists [data-b1=new]"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-30",
+   "t": "The iPhone Duo unfolds",
+   "s": "Open the Duo and it unfolds to landscape while the outer screen dissolves into the inner one, as on the real one. Close it and it folds back upright. Rotate still turns it.",
+   "at": "el=#fr"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-30",
+   "t": "Rotate sits beside the X",
+   "s": "While comparing, each device’s Rotate button is in its title, left of the X.",
+   "at": "el=#cb"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-30",
+   "t": "The Light switch works on every page",
+   "s": "On the Dev Branch, every page of Fast Pitch and Fast Recruit has a light look. Specs stays dark, and sections that are one full photo keep it with white words.",
+   "at": "el=#lt"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-29",
+   "t": "The open iPhone Duo at its real screen size",
+   "s": "951 by 669, with the clock where iOS draws it.",
+   "at": "el=#fr"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-29",
+   "t": "Lists can open a change on the iPhone Duo",
+   "s": "The button in What’s new opens the demo on the Duo, closed or open, when that is where the change is.",
+   "at": "el=#lists"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-29",
+   "t": "The Light switch works in more of the app",
+   "s": "On the Dev Branch, some pages of Fast Pitch and Fast Recruit have a light look too. The switch says which.",
+   "at": "el=#lt"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-29",
+   "t": "Red dots stay until you open an item",
+   "s": "In What’s new in the app and the Dev Branch list, a new item keeps its red dot through every update until you open it. The filter icon shows only unread ones.",
+   "at": "el=#lists"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-29",
+   "t": "Align keeps your order",
+   "s": "It lines the devices up in the order you put them. The new Default button beside it goes back to the usual order and size.",
+   "at": "el=#df|#al"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-29",
+   "t": "GitHub link is now called Main Branch",
+   "s": "It pairs with Dev Branch and matches the two branches on GitHub. It is still what reps get today.",
+   "at": "el=#ver"
+  },
+  {
+   "p": "ideas",
+   "d": "2026-12-29",
+   "t": "Ideas has its own page",
+   "s": "A simple list of ideas for the app, each with a short description and a status. It replaces the wish list under Tasks.",
+   "at": "el=#ideas .rows|#ideas"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-29",
+   "t": "What’s new is now two lists",
+   "s": "This one is only about the Design Hub. What’s new in the app is in the demo under Lists, for GitHub and for the Dev Branch, with pictures and a button to the screen.",
+   "at": "el=#lists"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-29",
+   "t": "Badges mean one thing each",
+   "s": "A badge on a page is news about the app. News about this hub only shows on What’s new, up here.",
+   "at": "el=#hn"
+  },
+  {
+   "p": "changes",
+   "d": "2026-12-29",
+   "t": "Not published is now called Dev Branch",
+   "s": "The same version under a new name, here and in the demo. GitHub has a branch with the same files, called dev-branch."
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-29",
+   "t": "A calmer top row, with a Light and Dark switch",
+   "s": "Everything is on one row, smaller, with the five pills centered. What’s new, Lists, About and Full screen are plain text, and the rest is frosted glass. Two versions next to each other share one highlight.",
+   "at": "el=#lt"
+  },
+  {
+   "p": "changes",
+   "d": "2026-12-29",
+   "t": "See it before you push it",
+   "s": "Each change that is ready shows the same screen on GitHub now and ready to push. Tap a picture to see it larger. Try it opens the change in the demo, with a way back."
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-29",
+   "t": "The two lists are now one",
+   "s": "Not on GitHub yet shows the same changes, in the same order, as the Not published page. Open one to see its pictures, try it or push it.",
+   "at": "el=#lists"
+  },
+  {
+   "p": "changes",
+   "d": "2026-12-29",
+   "t": "Push to GitHub, one change at a time",
+   "s": "Every change that is ready has a button. Press it when you want that change live, and press again to take it back. Each one shows whether it is waiting for you, in line or not ready yet."
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-29",
+   "t": "The 3D Home keeps its full quality",
+   "s": "The new Doorbell no longer falls back to the old one with the red ring, and comparing versions side by side no longer takes away the gloss."
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-29",
+   "t": "Some product pages now match the app on upright screens",
+   "s": "Smart Lock, Chime Extender and Key Fob had their words and shade in the wrong place, in the demo only."
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-28",
+   "t": "The lists start hidden",
+   "s": "The demo opens with the full space. The Lists button shows them.",
+   "at": "el=#lists"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-28",
+   "t": "The hub always opens on Demo",
+   "s": "For everyone, on every device. A link to another page still goes there."
+  },
+  {
+   "p": "about",
+   "d": "2026-12-28",
+   "t": "A video test",
+   "s": "One video plays from the hub’s own file store. It says whether that works for the person looking.",
+   "at": "el=#vtest"
+  },
+  {
+   "p": "demo",
+   "d": "2026-12-28",
+   "t": "A tap on a What’s new item takes you there",
+   "s": "It opens the exact spot and puts a green outline around it for 3 seconds. On every page.",
+   "at": "el=#hn"
+  },
+  {
+   "p": "about",
+   "d": "2026-12-28",
+   "t": "What’s new closes when you click outside it",
+   "s": "On every page. It still starts closed.",
+   "at": "el=[data-news]"
+  },
+  {
+   "p": "about",
+   "d": "2026-12-28",
+   "t": "The menu’s items sit closer together",
+   "s": "The hub’s name stays in the left corner, also when the menu gets smaller.",
+   "at": "el=#nav .row"
+  },
+  {
+   "p": "design",
+   "d": "2026-12-28",
+   "t": "The cover, logos and photos moved in too",
+   "s": "The last pieces of the old design system page.",
+   "at": "el=#pics"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Devices can stand close on every side",
+   "s": "The same small gap above, below and beside, and Align uses one equal gap. A name or buttons another device covers fade out and come back when you point at that device, or tap it on a touch screen.",
+   "at": "cmp;el=#tools #al"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "The ultra-wide screen is now the Odyssey G9",
+   "s": "5120 × 1440 at its real 49-inch size, in place of 3440 × 1440.",
+   "at": "dev=wide;el=.dev"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "A screen that doesn't open says so",
+   "s": "It gets a Try again button, and the other screens carry on without it. On an iPad the demo always starts with the device drawn around the screen.",
+   "at": "el=.dev"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Flag and Rotate stay in reach",
+   "s": "Beside a big device they sat behind the two lists. They now sit just below them.",
+   "at": "lists=cm;el=[data-tb=flag0]"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "iPad mini and iPad Pro 13-inch",
+   "s": "These are now the two iPads in the demo, at their real size, borders and corners. The 11-inch iPad is gone.",
+   "at": "zs=mini,pro;el=.dev"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Ultra-wide monitor",
+   "s": "A new screen size in the list: 3440 × 1440, drawn at the real size of a 34-inch monitor.",
+   "at": "dev=wide;el=.dev"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "The desktop version shows on the laptop and desktop",
+   "s": "Its wide side bar stayed off inside the demo. It is now on in GitHub link and Not published, and in full screen on a computer.",
+   "at": "v=next;dev=mac2;el=.dev"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Fast Recruit runs fully in the handed-over version",
+   "s": "A script in that copy had been cut short here in the hub. The files that were handed over were never affected.",
+   "at": "v=given;app=recruit;el=.dev"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "The demo opens with all versions side by side",
+   "s": "Every visit starts that way. On a phone it opens with one.",
+   "at": "cmp=v;el=.dev"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Screens stand closer together, and versions can be moved too",
+   "s": "Grab the six dots, the name or the edge of a device. A faint tile shows what you would pick up. The buttons sit under each screen while you compare.",
+   "at": "cmp;el=.tt"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "One switch for the light look",
+   "s": "It changes every device at once. Only the Dashboard has a light look. Fast Pitch and Fast Recruit are always dark.",
+   "at": "el=#lt"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "about",
+   "t": "The menu goes edge to edge",
+   "s": "No sideways scrolling, and on a long page it gets a little smaller instead of hiding.",
+   "at": "el=#nav .row"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "about",
+   "t": "Buttons change color softly when you point at them",
+   "s": "Everywhere in the hub. Nothing moves or grows.",
+   "at": "el=#nav .its"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "team",
+   "t": "A page for working together",
+   "s": "Requests, questions, a checklist to compare the company version piece by piece, and what waits for you.",
+   "at": "el=.tabs"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "tasks",
+   "t": "Comments on every task and idea",
+   "s": "Open one to write or read. The newest ones also show on the Together page.",
+   "at": "part=rec;row;el=.say"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "What’s new lists start closed",
+   "s": "The badge on a page clears when you open the page, and the one on a list clears when you open the list. Each person has their own.",
+   "at": "el=#hn"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "tasks",
+   "t": "Recommended is filled in",
+   "s": "What good apps usually have that this one lacks, most important first, plus new things found in the app.",
+   "at": "part=rec;el=[data-part=rec]"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "Unreleased pages stay in Not published",
+   "s": "Seven Fast Recruit sections, three Dashboard widgets, the Activity tab and the Privacy Policy link came off the GitHub link. They are kept here and listed as unreleased.",
+   "at": "txt=Unreleased pages"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Clock, signal and battery sit where iOS puts them",
+   "s": "Measured in Apple's simulator on the iPhone, the Duo open and closed, and both iPads, each way up.",
+   "at": "dev=ip;el=.dev"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Devices look like the real ones",
+   "s": "Each border, corner, side button and hinge follows Xcode's simulator. The laptop and desktop show a Mac window with its three buttons.",
+   "at": "zs=ip,duo,pro,mac;el=.dev"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Frosted glass over the whole page",
+   "s": "The demo fills the window. Zoom in and the screens pass behind the menus. The lists open on top and move nothing.",
+   "at": "el=#bar"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "The demo is a canvas",
+   "s": "Scroll the mouse wheel to zoom, drag empty space to move around. Over a device both belong to the app.",
+   "at": "el=#zoom"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Put the devices where you like",
+   "s": "Side by side with different screens, drag one by its title or frame. Drop it on another to swap them. Align puts them back in a row.",
+   "at": "cmp=s;el=.tt"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "A word on every button",
+   "s": "Flag, Rotate, Open, Lists, Full screen and the others say what they do.",
+   "at": "el=.rt"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Full screen",
+   "s": "The button at the top right shows the app alone, as big as your window. Move the mouse to the top right corner for the X and the version menu.",
+   "at": "el=#full"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Change a comparison from its title",
+   "s": "Side by side, tap a title for another version or device, the X to take it out, or + to add one.",
+   "at": "cmp;el=.tt"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Devices at their real size",
+   "s": "Side by side, an iPhone looks as small beside an iPad as it is. Switch to Same height under them. The buttons beside each device flag, turn and open it.",
+   "at": "cmp=s;el=#same"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Clock, signal, battery and camera",
+   "s": "Each device shows what iOS draws over the app, in the place it leaves for it.",
+   "at": "dev=ip;el=.dev"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Flag a screen",
+   "s": "Tap the flag beside a device, add a comment or point at a spot, then Submit.",
+   "at": "el=[data-tb=flag0]"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "tasks",
+   "t": "Flagged list",
+   "s": "Every screen you flagged, with a picture. Open one to go back to that exact screen.",
+   "at": "part=flag;el=[data-part=flag]"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "tasks",
+   "t": "Copy prompt",
+   "s": "Paste it in the project chat to have Claude do that task.",
+   "at": "part=rec;row;el=[data-cp]"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "design",
+   "t": "New rule: buttons stay still",
+   "s": "Picking something in a menu never moves or resizes its buttons. The hub follows it now too, and the turn and fold buttons have their own fixed spot.",
+   "at": "txt=buttons stay still"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "package",
+   "t": "Handoff history",
+   "s": "Every handoff so far: what was in it, what was left out on purpose, its files and how we know it was sent.",
+   "at": "txt=Handoff history"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "package",
+   "t": "A prompt for Snowflake’s AI",
+   "s": "Copy it together with the next files. It says what to add, replace and leave alone, and how to check the result.",
+   "at": "el=#cp"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "about",
+   "t": "What’s new opens and closes",
+   "s": "On every page. Closed, it still shows how many are new.",
+   "at": "el=[data-news]"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Two lists beside the demo",
+   "s": "What is not on GitHub yet, and what has not been handed over yet. Tap a line to open that page, or the icon beside it for before and after.",
+   "at": "lists=new;el=#lists"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "The last package, exactly as sent",
+   "s": "The version that was handed over no longer shows what was left out of its files: offline downloads, the app’s own sign-in, and Add to my calendar.",
+   "at": "v=given;el=.dev"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "tasks",
+   "t": "Three lists",
+   "s": "Needs your attention is what Claude finds. Recommended is what good apps have and this one does not. Wish list is yours to fill in. Finished work sits under Done.",
+   "at": "el=.tabs"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "tasks",
+   "t": "Each task explains the gap",
+   "s": "Where the app is, where it should be, what it takes, why it matters and who asked. Tasks check themselves off when there is proof.",
+   "at": "part=rec;row;el=.gap2"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "tasks",
+   "t": "Colors that mean something",
+   "s": "Green is done, yellow is waiting or almost done, red is a problem or missing, gray is not started.",
+   "at": "part=rec;el=.key"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Side by side has its own button",
+   "s": "Compare two or three versions, or one version on up to four screens.",
+   "at": "el=#cb"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Side by side moves together",
+   "s": "Menus, pop-ups and scrolling follow in every copy, matched by section. Something a version does not have stays where it is.",
+   "at": "cmp;el=.dev"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "New names for the versions",
+   "s": "The last package, the GitHub link and Not published, from oldest to newest.",
+   "at": "el=#ver"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Pick a device, then turn it",
+   "s": "The list shows devices only. Buttons beside the screen rotate it and open or close the Duo. Laptop and desktop sizes are new.",
+   "at": "el=[data-tb=turn0]|#szl"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "decide",
+   "t": "A page for your decisions",
+   "s": "Pick an answer here or in the project chat.",
+   "at": "el=.q"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "Not published",
+   "s": "What is done and not on the GitHub link yet.",
+   "at": "el=.sec"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "about",
+   "t": "Badges and what’s new",
+   "s": "A badge shows on each page with something you have not read. It clears when you open the page, on every device.",
+   "at": "el=[data-news]"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "demo",
+   "t": "Every screen size",
+   "s": "iPhone, iPhone Duo closed and open, iPad and computer, or fill the window.",
+   "at": "el=#szl"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "tasks",
+   "t": "The task list",
+   "s": "Everything that has to get done, so nothing is missed.",
+   "at": "el=.tabs"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "changes",
+   "t": "What is published and what is not",
+   "s": "Built from GitHub each time the hub is updated, so it cannot fall behind by hand.",
+   "at": "txt=Published since"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "package",
+   "t": "What to send next",
+   "s": "Everything that changed since the last package, with the list of files.",
+   "at": "el=.facts"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "design",
+   "t": "The design system moved in",
+   "s": "Rules, colors, pieces and clean-ups in one page.",
+   "at": "el=.bt"
+  },
+  {
+   "d": "2026-12-28",
+   "p": "plans",
+   "t": "The role tiers plan moved in",
+   "s": "Same text as the original.",
+   "at": "el=.sec"
+  }
+ ]
+}

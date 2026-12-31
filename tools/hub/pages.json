@@ -1,0 +1,580 @@
+{
+ "about": "k = app:page as the demo names it. say = what is on a page and why it is better (3 to 5 points; f = what lights up: a selector, or ~ and the words it starts with). Nothing about figures or earnings.",
+ "tools": {
+  "cal": "Calendar",
+  "calls": "Contacts",
+  "doors": "Door counter",
+  "ann": "Notifications",
+  "settings": "Settings"
+ },
+ "match": {
+  "home:": "m-home",
+  "home:cal": "m-cal",
+  "home:calls": "m-contacts",
+  "home:doors": "m-doors",
+  "home:ann": "m-ann",
+  "home:settings": "m-settings",
+  "pitch:": "m-fphome",
+  "pitch:3d": "m-fp3d",
+  "pitch:birdseye": "m-fpview",
+  "pitch:packages": "m-fpmoney",
+  "pitch:pricing": "m-fpmoney",
+  "pitch:protection": "m-fpmoney",
+  "pitch:*": "m-fpmore",
+  "recruit:": "m-frhome",
+  "recruit:commission-calculator": "m-frcalc",
+  "recruit:override-calculator": "m-frcalc",
+  "recruit:retirement-calculator": "m-frcalc",
+  "recruit:*": "m-frpages",
+  "pitch:hub": "m-fpprod",
+  "pitch:dbcp": "m-fpprod",
+  "pitch:ocp": "m-fpprod",
+  "pitch:icp": "m-fpprod",
+  "pitch:therm": "m-fpprod",
+  "pitch:playback": "m-fpprod",
+  "pitch:comparisons": "m-fpprod"
+ },
+ "say": {
+  "home:": {
+   "s": "The first screen after signing in. Everything a rep needs is one tap away.",
+   "pts": [
+    {
+     "t": "Two big app tiles",
+     "s": "Fast Pitch and Fast Recruit come first, because those are the two a rep opens most.",
+     "f": ".card.pitch"
+    },
+    {
+     "t": "Announcements at the top",
+     "s": "They turn by themselves, and a tap opens the full graphic, so nobody has to look for news.",
+     "f": "button.fs"
+    },
+    {
+     "t": "Door counter",
+     "s": "Doors and installs are tapped in right here, without opening another app.",
+     "f": "#secDoors"
+    },
+    {
+     "t": "Calendar",
+     "s": "This month is always on the page. A tap on a day opens it.",
+     "f": "#secCal"
+    },
+    {
+     "t": "Search or ask",
+     "s": "Finds a page, a contact or an answer from one box.",
+     "f": "button.srp"
+    }
+   ],
+   "how": [
+    "Tap an app tile to open it.",
+    "Tap the announcement at the top to see it large, or its dots for the next one.",
+    "Hold a widget until they wiggle, then drag it or take it off."
+   ],
+   "key": [
+    [
+     "Widget",
+     "A tile that shows something right on the Dashboard."
+    ],
+    [
+     "Tools",
+     "Calendar, Contacts and Door counter. They open over whatever you are in."
+    ],
+    [
+     "Bright circle",
+     "An announcement you have not opened yet.",
+     "#05e5af"
+    ]
+   ]
+  },
+  "pitch:": {
+   "s": "The home screen of the sales presentation.",
+   "pts": [
+    {
+     "t": "Products as large tiles",
+     "s": "A tap on the product opens its page, so there is no list to read through.",
+     "f": ".ht[data-go=ocp]"
+    },
+    {
+     "t": "Tiles, 3D Home or PreView",
+     "s": "Three ways to show the same products: as tiles, inside a house, or on the customer’s own wall.",
+     "f": "#hmode"
+    },
+    {
+     "t": "Filters at the bottom",
+     "s": "Sensors, smart home or cameras only, where the thumb already is.",
+     "f": "#barRight"
+    },
+    {
+     "t": "Same side bar everywhere",
+     "s": "The other apps and tools stay in the same place on every page.",
+     "f": ".shpn-rhome"
+    }
+   ],
+   "how": [
+    "Tap a product to open its page.",
+    "Switch to 3D Home or PreView at the top.",
+    "Use the filters at the bottom to show fewer products."
+   ],
+   "key": [
+    [
+     "3D Home",
+     "A house with every product in its place."
+    ],
+    [
+     "PreView",
+     "The product at its real size through the iPad’s camera."
+    ]
+   ]
+  },
+  "pitch:3d": {
+   "s": "The products inside a home, instead of on a list.",
+   "pts": [
+    {
+     "t": "A house to walk through",
+     "s": "The customer sees where each product goes, room by room.",
+     "f": "#hmode"
+    },
+    {
+     "t": "Filters stay",
+     "s": "The same product filters work here as on the tiles.",
+     "f": "#barRight"
+    }
+   ],
+   "how": [
+    "Tap a product to fly to it.",
+    "Drag to look around, and pinch to move closer.",
+    "Tap Done to go back to the whole home."
+   ],
+   "key": [
+    [
+     "Green",
+     "The system is off and ready to turn on.",
+     "#05e5af"
+    ],
+    [
+     "Orange",
+     "The system is armed.",
+     "#ff8a1f"
+    ],
+    [
+     "Gray",
+     "Not ready yet: a door or window is open.",
+     "#9aa0a6"
+    ]
+   ]
+  },
+  "pitch:ocp": {
+   "s": "Outdoor Camera Pro, from first look to comparison.",
+   "pts": [
+    {
+     "t": "Section menu",
+     "s": "Overview, highlights, specs, compare and more are one tap apart, on every product in the same place.",
+     "f": "#barRight"
+    },
+    {
+     "t": "Deter on and off",
+     "s": "Shows what Deter does on the camera itself, instead of explaining it.",
+     "f": "~Deter On"
+    },
+    {
+     "t": "With or without Spotlight",
+     "s": "The light is added to the same camera, so the difference is clear.",
+     "f": "~w/ Spotlight"
+    },
+    {
+     "t": "Bird’s-eye view",
+     "s": "Plan the cameras on the customer’s own home from above.",
+     "f": "#fpTools"
+    },
+    {
+     "t": "Tiles, 3D Home, PreView",
+     "s": "Goes straight to this product in the house or on the wall.",
+     "f": "#tourBack"
+    }
+   ],
+   "how": [
+    "Swipe up to go to the next section, or tap one in the menu.",
+    "Turn Deter on to show what it does.",
+    "Open Compare to put another brand beside it."
+   ],
+   "key": [
+    [
+     "Deter",
+     "The camera notices a person who lingers, and warns them with light and sound."
+    ],
+    [
+     "Spotlight Pro",
+     "A light that is added to the camera. It is not a camera itself."
+    ],
+    [
+     "Red ring",
+     "Deter is on and warning someone.",
+     "#ff3b30"
+    ]
+   ]
+  },
+  "pitch:dbcp": {
+   "s": "Doorbell Camera Pro, from first look to comparison.",
+   "pts": [
+    {
+     "t": "Section menu",
+     "s": "The same sections in the same place as on every other product.",
+     "f": "#barRight"
+    },
+    {
+     "t": "Bird’s-eye view",
+     "s": "Shows what the doorbell sees at the customer’s own home.",
+     "f": "#fpTools"
+    },
+    {
+     "t": "Tiles, 3D Home, PreView",
+     "s": "Goes straight to this product in the house or on the wall.",
+     "f": "#tourBack"
+    },
+    {
+     "t": "All Products",
+     "s": "Back to the full list from anywhere on the page.",
+     "f": "#prodBtn"
+    }
+   ],
+   "how": [
+    "Swipe up to go to the next section, or tap one in the menu.",
+    "Open Compare to put another brand beside it.",
+    "Tap Bird’s-eye view to plan it on the customer’s own home."
+   ],
+   "key": [
+    [
+     "Bird’s-eye view",
+     "A map of the home from above, to place cameras on."
+    ]
+   ]
+  },
+  "pitch:hub": {
+   "s": "Smart Hub Pro 2, the center of the system.",
+   "pts": [
+    {
+     "t": "Section menu",
+     "s": "Modes has its own section here, because it is what the hub is used for every day.",
+     "f": "#barRight"
+    },
+    {
+     "t": "Monitoring",
+     "s": "One tap from the hub to the monitoring page, which is usually the next question.",
+     "f": "#xBtn"
+    },
+    {
+     "t": "Tiles, 3D Home, PreView",
+     "s": "Goes straight to the hub in the house or on the wall.",
+     "f": "#tourBack"
+    }
+   ],
+   "how": [
+    "Swipe up to go to the next section, or tap one in the menu.",
+    "Open Modes to show what the screen looks like when armed."
+   ],
+   "key": [
+    [
+     "Green",
+     "The system is off and ready to turn on.",
+     "#05e5af"
+    ],
+    [
+     "Orange",
+     "The system is armed.",
+     "#ff8a1f"
+    ],
+    [
+     "Gray",
+     "Not ready yet: a door or window is open.",
+     "#9aa0a6"
+    ]
+   ]
+  },
+  "pitch:compat": {
+   "s": "What the customer already has, and what can stay.",
+   "pts": [
+    {
+     "t": "By panel or by sensor",
+     "s": "Start from whatever the rep can see on the wall.",
+     "f": "~By sensor"
+    },
+    {
+     "t": "Panels grouped by brand",
+     "s": "Look for the name on the panel, then tap the picture that matches.",
+     "f": ".cmp-c"
+    },
+    {
+     "t": "Other devices",
+     "s": "Google, Hue, Z-Wave, Nest and more have their own tab instead of one long page.",
+     "f": "#barRight"
+    }
+   ],
+   "how": [
+    "Pick By panel or By sensor.",
+    "Tap the picture that matches what is on the wall.",
+    "Read which sensors can stay."
+   ],
+   "key": [
+    [
+     "Compatible",
+     "It works with the Smart Hub. The page still says to test each one first.",
+     "#05e5af"
+    ],
+    [
+     "Not compatible",
+     "It has to be replaced.",
+     "#ff3b30"
+    ]
+   ]
+  },
+  "pitch:packages": {
+   "s": "The packages side by side.",
+   "pts": [
+    {
+     "t": "All of them on one screen",
+     "s": "They can be compared without going back and forth.",
+     "f": "~Smart Security"
+    },
+    {
+     "t": "All Products",
+     "s": "Shows any product in a package without losing the way back.",
+     "f": "#prodBtn"
+    }
+   ],
+   "how": [
+    "Compare the packages side by side.",
+    "Tap All Products to show one of them, then go back."
+   ],
+   "key": []
+  },
+  "pitch:about": {
+   "s": "Why the customer can trust Vivint.",
+   "pts": [
+    {
+     "t": "Tiles that open",
+     "s": "Each tile is one reason, and a tap opens the full story.",
+     "f": ".ab.d3[data-go=monitoring]"
+    },
+    {
+     "t": "Awards",
+     "s": "Recognition is on the page, with the awards one tap further.",
+     "f": ".ab[data-go=awards]"
+    },
+    {
+     "t": "Installed by our own pros",
+     "s": "Answers who comes to the home before the customer asks.",
+     "f": ".ab[data-go=install]"
+    }
+   ],
+   "how": [
+    "Tap a tile with an arrow to open its story."
+   ],
+   "key": [
+    [
+     "Arrow",
+     "The tile opens something."
+    ]
+   ]
+  },
+  "recruit:": {
+   "s": "The home screen of the recruiting presentation.",
+   "pts": [
+    {
+     "t": "Four parts",
+     "s": "Why Vivint, Experience, Opportunity and FAQs, in the order the talk usually goes.",
+     "f": "~Why Vivint"
+    },
+    {
+     "t": "Guide",
+     "s": "Walks a new recruiter through the talk.",
+     "f": "~Guide"
+    },
+    {
+     "t": "Same side bar",
+     "s": "The other apps and tools stay in the same place as in Fast Pitch.",
+     "f": ".shpn-rhome"
+    }
+   ],
+   "how": [
+    "Start with Why Vivint and go on from there.",
+    "Tap Guide if it is your first time."
+   ],
+   "key": [
+    [
+     "Custom flow",
+     "Your own order of sections, saved under a name."
+    ]
+   ]
+  },
+  "recruit:why-vivint": {
+   "s": "The first part of the recruiting talk.",
+   "pts": [
+    {
+     "t": "Full screen photos",
+     "s": "Each section fills the screen, so it feels like a presentation and not a website.",
+     "f": "~Why Vivint"
+    },
+    {
+     "t": "Section menu that folds away",
+     "s": "It is there to jump around, and out of the way while talking.",
+     "f": "[aria-label=\"Collapse section menu\"]"
+    },
+    {
+     "t": "The other parts on top",
+     "s": "Experience, Opportunity and FAQs are one tap away.",
+     "f": "~Opportunity"
+    }
+   ],
+   "how": [
+    "Swipe up for the next section.",
+    "Fold the section menu away while you talk.",
+    "Tap a video to play it in the app."
+   ],
+   "key": [
+    [
+     "Star",
+     "Adds the section to your Custom flow."
+    ]
+   ]
+  }
+ },
+ "start": [
+  "Take the app's files as they are. Do not redraw a page: the look and the code go over unchanged.",
+  "Write one file, shp-backend.js, from the template in port/pulse/dashboard. When it is there, every page uses it instead of the beta's own server.",
+  "Follow DATA_CONTRACT.md for each call: its name, what goes in and what comes back.",
+  "Start with who is signed in and the saved settings per person. Most parts need only those two.",
+  "Enforce every rule on the server. Hiding something on the page is not enough.",
+  "Check each part against the demo, then mark it under Together."
+ ],
+ "guide": {
+  "m-home": {
+   "s": "The first screen after signing in, and the way into everything else.",
+   "w": "A rep opens it between doors, so the apps come first and nothing needs training.",
+   "b": "section 1"
+  },
+  "m-bar": {
+   "s": "The black bar on the left that is the same in every app.",
+   "w": "It never moves between apps, so a thumb always finds the same button.",
+   "b": "section 5, settings"
+  },
+  "m-ann": {
+   "s": "News from leaders, new features and forum activity in one place.",
+   "w": "Leaders post in the app themselves, without a developer.",
+   "b": "section 2"
+  },
+  "m-contacts": {
+   "s": "Who to call at corporate, and each rep’s own customers, prospects and recruits.",
+   "w": "Corporate staff change the list in the app, so it never goes out of date.",
+   "b": "sections 7 and 13"
+  },
+  "m-cal": {
+   "s": "Company dates, with events for everyone, a division or one organization.",
+   "w": "Staff add and change events in the app, and phones can subscribe to it.",
+   "b": "section 3"
+  },
+  "m-forum": {
+   "s": "Where reps ask, answer and vote. It is in the Dev Branch only.",
+   "w": "Kept off the Main Branch for now, so build it last.",
+   "b": "section 6"
+  },
+  "m-doors": {
+   "s": "Counts doors, sets and installs by hand.",
+   "w": "One tap adds a door and a hold takes one away, so it works while walking.",
+   "b": "section 5, settings"
+  },
+  "m-settings": {
+   "s": "Photo, look, opening page and the other choices of one person.",
+   "w": "Choices follow the person to every device.",
+   "b": "sections 1 and 5"
+  },
+  "m-admin": {
+   "s": "Who is on the app, what they may see and which features are on.",
+   "w": "Something switched off is gone completely, with no lock or hint.",
+   "b": "sections 1 and 9"
+  },
+  "m-insights": {
+   "s": "Which pages are used, by how many people and for how long.",
+   "w": "It shows what helps reps and what nobody opens.",
+   "b": "section 5"
+  },
+  "m-fphome": {
+   "s": "The start of the presentation a rep shows a customer.",
+   "w": "Tiles stand in the order a sale usually goes.",
+   "b": "section 9"
+  },
+  "m-fpprod": {
+   "s": "One page per product, each with the same tabs in the same order.",
+   "w": "A rep who knows one product page knows them all."
+  },
+  "m-fp3d": {
+   "s": "A house the customer walks through, with every product in its place.",
+   "w": "People understand a product faster where it would hang in their own home."
+  },
+  "m-fpview": {
+   "s": "A product at real size through the camera, and cameras planned on a map of the home.",
+   "w": "It answers “where would it go?” at the door.",
+   "b": "section 5, settings"
+  },
+  "m-fpmoney": {
+   "s": "Packages, plans and what the customer pays.",
+   "w": "The rep and the customer choose together on one screen."
+  },
+  "m-fpmore": {
+   "s": "The other pages in the menu, from About to AI Technologies."
+  },
+  "m-frhome": {
+   "s": "The start of the presentation a manager shows a recruit.",
+   "w": "The same layout as Fast Pitch, so managers do not learn a second app.",
+   "b": "section 9"
+  },
+  "m-frpages": {
+   "s": "Why Vivint, products, training and the other recruiting sections, with videos.",
+   "w": "Videos play inside the app, so the recruit never leaves the presentation."
+  },
+  "m-frcalc": {
+   "s": "Calculators a recruit can change together with the manager.",
+   "w": "Seeing their own numbers makes the offer clear."
+  },
+  "m-frflow": {
+   "s": "A manager’s own order of pages, saved under a name.",
+   "w": "Each manager recruits in their own way.",
+   "b": "section 5, settings"
+  }
+ },
+ "sug": [
+  {
+   "id": "flyer-words",
+   "k": "home:",
+   "t": "Keep a flyer’s own words clear of the header",
+   "s": "In the new banner, the first words of some flyers run behind the round pictures and the search field.",
+   "p": "On the Dev Branch’s Dashboard, look at the banner with Upgrade Discount, The Drop and Drug Screening on a computer, an iPad and an iPhone. The first words of these flyers run behind the round announcement pictures and the search field. Move the graphic down or make it a little smaller so its own words start below the header. Keep the graphic as large as possible, with no black and no blur, and keep one rule for every announcement."
+  },
+  {
+   "id": "contact-date",
+   "k": "home:calls",
+   "t": "Show when a contact was last checked",
+   "s": "Reps can see that a number is still right, and corporate staff see which team is due.",
+   "p": "In Contacts, Corporate, show a small “Checked” date on each team’s page. Saving a team updates it. People who can edit contacts also get a button that says it is still right, without changing anything."
+  },
+  {
+   "id": "captions",
+   "k": "pitch:videos",
+   "t": "Captions on the videos",
+   "s": "A customer can follow a video on a loud street, or with the sound off.",
+   "p": "Add captions to the videos in Fast Pitch, with a button in the player to turn them on and off. Start with the videos on the Videos page. Show me the text of each one before it is added."
+  },
+  {
+   "id": "offline-3d",
+   "k": "pitch:3d",
+   "t": "Try the new 3D Home without signal",
+   "s": "The new house has more pictures to load, so it is worth a test in airplane mode before it goes live.",
+   "p": "Before the new 3D Home goes live, check that a saved copy of Fast Pitch opens it without signal on an iPad: day, night, a product close-up and PreView. Tell me what is missing, and how much larger the download is than today."
+  },
+  {
+   "id": "real-ipad",
+   "k": "",
+   "t": "One round on a real iPad before the light look goes live",
+   "s": "The light look touches every page, and glare outside cannot be tested on a computer.",
+   "p": "Make a short list of ten pages to check on a real iPad in the light look, outside and inside. Put them in the task list in the order I should open them, with a button to each page in the Dev Branch."
+  }
+ ]
+}

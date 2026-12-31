@@ -1,0 +1,78 @@
+{
+ "about": "Questions only Ethan can answer, newest first. opts = answers (rec = recommended); none = something he has to send. When one is settled add done: {d: date, a: the answer}. Before each update read the hub collection of the artifact's database: his picks are saved there under the same id.",
+ "decisions": [
+  {
+   "id": "hub-old",
+   "d": "2026-12-28",
+   "t": "Delete the two old artifacts?",
+   "s": "The design system and the role tiers plan. Both are in this hub now, word for word.",
+   "opts": [
+    {
+     "t": "Delete both",
+     "s": "This can’t be undone.",
+     "rec": 1
+    },
+    {
+     "t": "Keep them"
+    }
+   ],
+   "done": {
+    "d": "2026-12-28",
+    "a": "Delete both",
+    "n": "Nothing. Both were deleted on December 28, after every piece was checked to be in this hub."
+   }
+  },
+  {
+   "id": "ds-light",
+   "d": "2026-12-28",
+   "t": "A light look for Fast Pitch and Fast Recruit?",
+   "s": "Only the Dashboard has one. Your rule today is that the two apps stay dark.",
+   "opts": [
+    {
+     "t": "Keep both dark",
+     "s": "Photos and video look best on black, and nothing has to be redone.",
+     "rec": 1
+    },
+    {
+     "t": "Add a light look",
+     "s": "Every page of both apps gets a second version to design and check."
+    }
+   ],
+   "done": {
+    "d": "2026-12-28",
+    "a": "Add a light look",
+    "n": "It is planned as its own piece of work for Fast Pitch and Fast Recruit. You see it in the Dev Branch first."
+   }
+  },
+  {
+   "id": "you-stories",
+   "d": "2026-12-28",
+   "t": "Confirm the story wording",
+   "s": "Promo amounts, Fast Start tiers, drug-screen steps, Constructors Race.",
+   "hold": "data"
+  },
+  {
+   "id": "you-season",
+   "d": "2026-12-28",
+   "t": "Send the 2027 season calendar",
+   "hold": "data"
+  },
+  {
+   "id": "you-photo",
+   "d": "2026-12-28",
+   "t": "Send a sharp photo of a rep knocking on a door",
+   "s": "For the Dashboard background.",
+   "done": {
+    "d": "2026-12-28",
+    "a": "Use one you already have",
+    "n": "Claude picks a sharp one from your files and shows it to you before it goes on the Dashboard."
+   }
+  },
+  {
+   "id": "you-hr",
+   "d": "2026-12-28",
+   "t": "Send the HR contact details for Resources",
+   "hold": "data"
+  }
+ ]
+}

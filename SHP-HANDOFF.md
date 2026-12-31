@@ -159,8 +159,8 @@ iPad 1180x820 and 820x1180, iPhone 390x844, Duo 604x859 / 859x604.
 ## 4. Hosting, shipping and the artifact mirror
 
 - **GitHub Pages** serves `main`. A merge is live for reps within minutes.
-- **Branch rules:** `main` = live. `dev` = concept work that never ships until Ethan says so (a GitHub Action merges
-  main into dev after every push). Cloud Claude sessions work on `claude/...` branches and ship by pull request.
+- **Branch rules:** `main` = live. `dev` = the Dev Branch: main plus everything that is not live yet, written only by the
+  SHP Design Hub's session and never merged into main. Cloud Claude sessions work on `claude/...` branches and ship by pull request.
 - **Ruleset "Protect main":** PR + 1 approval required, repo admin (Ethan) bypasses. Outside collaborators' PRs need a
   Claude review and a railcheck run before Ethan approves. GitHub runs **no** automatic checks; the checks are local.
 - **On Ethan's Mac:** `bash tools/ship.sh --expect <screens>` is the only way to push to main from there (lock, merge

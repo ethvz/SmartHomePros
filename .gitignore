@@ -6,6 +6,7 @@ __pycache__/
 _bisect/
 _artifact/
 _artifact.manifest
+_artifact.owner/
 .claude/artifact-stamp
 
 # iCloud conflict copies (Documents is iCloud-synced): never ship "name 2.ext" duplicates

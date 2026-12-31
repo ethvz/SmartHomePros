@@ -9,6 +9,8 @@ use graphics. It must behave like an app, not a website: no text selection, imag
 Vivint no longer sells solar: never show solar panels or solar products.
 Never a fill and a border together: a filled shape (button, pill, tile, card, label, menu) has no outline or thin ring; outline-only
 shapes are fine. Soft glow halos are fine.
+Buttons stay still (Ethan 2026-12-28, the app and the hub): picking an option in a menu, toggle, tab row or list never changes the size or
+position of its buttons. Mark the pick with colour only: no bolder text, no label that changes length, no check mark or badge that pushes.
 Menu buttons stay put (Ethan 2026-12-28): choosing an option in a menu, tab row, switch or nav pill never moves or resizes any of its buttons
 (guards `*choosing*` measure it in all three apps; a new menu gets the same check).
 Mouse hover (desktop, Ethan 2026-12-17): text never grows or moves on a hover, except the names in Fast Recruit's home menu and section
@@ -166,8 +168,7 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   and the Admins column: owners only) unless Settings > Feedback is off (`shpc_fbpush` '0', synced); a tap opens Settings > Feedback
   (`shp:feedback`) or Notifications > Feedback (`shp:cm`).
 - `dock.js` - shared editor pill (Edit layout + Screens), draggable, shown to editors.
-- `screens.html` - device-size simulator for the dock's Screens button (gitignored; artifact-only, so Screens
-  404s on GitHub Pages - un-ignore it if wanted there).
+- `screens.html` - the older device-size simulator for the dock's Screens button (gitignored, local only; the SHP Design Hub's Demo replaced it in the artifact).
 - `sw.js` - offline cache for the SHP page only (bump `CACHE` when its FILES change). Each app has its own worker.
 - `connect/` - SHP page assets.
 - `connect/poc/` - accounts on the SHP page (on for everyone): no passwords (Ethan 2026-12-17): sign-up and every sign-in are the Vivint email + a 6-digit code emailed to that inbox (Supabase /otp then /verify, `SB.signUp` / `SB.signIn` / `verify`; guard `sign_in_is_vivint_email_and_a_code_no_passwords`; sender = a Gmail made for the app, ~500 emails a day; nobody is signed out automatically (Ethan 2026-12-20: no 3-day / 30-day rule, never add one unasked); only the server ending a sign-in signs a device out, never lost signal or a 5xx; sign-up asks name, phone, division Evolution /
@@ -286,14 +287,51 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   public, verify_jwt off; `?div=` adds that division's events) = the announcements' dates in `connect/cal-base.json` (there are no other built-in events) + events admins
   add in the app, minus ones removed there (rpc `shp_cal_feed`). After editing EVENTS in `index.html` run `python3 tools/ics.py`
   (writes cal-base.json and the old static `connect/shp.ics`).
-- `tools/art.py` - builds the packed copy published as the private claude.ai artifact "Smart Home Pros App" (titled from <title>)
-  (https://claude.ai/artifact/Te4syByxZ1wBLsGHmGYf63; images are bundled into packs/*.json). The owner wants every change
-  mirrored there: `tools/artifact-sync.sh` (a Stop hook in `.claude/settings.json`) blocks the end of a turn while the
-  artifact is out of date. Then: `bash tools/artifact-sync.sh build` (builds `_artifact/`, lists changed files), publish
-  those files with the Artifact tool (page `_artifact/index.html`, root `_artifact`), `bash tools/artifact-sync.sh mark`.
-  Resources there reads `connect/res/resources.json`, a copy of the `resources` table's text that `artifact-sync.sh build` takes from
-  `.git/shp-artifact-resources.json` (Ethan's Mac only, never in this public repo; made 2026-12-27, redo it when Resources changes).
-  Publish only changed files (the artifact keeps the rest and its stored layouts) and never pass `capabilities`.
+- `tools/hub.py` + `tools/hub/` - the private claude.ai artifact **"SHP Design Hub"** (was "Smart Home Pros";
+  https://claude.ai/artifact/Te4syByxZ1wBLsGHmGYf63): one page (`tools/hub/index.html`): Demo, Tasks, Decisions, Not published, the hand-over page, Design
+  system, Plans, About. The app sits in `app/` in three versions, named in the demo **Given to <person>** (`*.given.*`, the last hand-over),
+  **Main Branch** (origin/main, what reps get; called "GitHub link" until Ethan renamed it 2026-12-29) and **Dev Branch** (`*.next.*`: main + `BRANCHES` + every open pull request that merges cleanly, except `LEAVE_OUT` in hub.py).
+  Ethan (2026-12-28): unreleased pages taken off the Main Branch stay in the Dev Branch.
+  `tools/art.py` packs each one (pictures in `packs/*.jpg`; caps 512 files / 256 MiB, the build stops above them). hub.py works in `~/.shp-hub/`.
+  What shipped, what is waiting, what changed since the hand-over and what is missing are worked out at each build: never type them in.
+  - **Ideas** (Ethan 2026-12-29, was the wish list): its own page, rows `own-*` in the db's `hub` (`t`, `s`, `st` idea | plan | prog | done, `on` = planned date). New ideas he moves to later go there. When one is built, its
+    point in `launch.json` gets `"idea": "<row id>"`: it leaves Ideas and is tracked in the Dev Branch list only.
+  - **The demo's side panel** (Ethan 2026-12-30): one panel on the right, a slim bar when closed, with five blades: Page description (descriptions from `pages.json` `say`, each point lights up its part; the Ready
+    check `answers/ready-<app>-<page>`), What's new, Tracker, About and Comments (rows `flag-*`). **Every visible change that enters the Dev Branch or goes live gets a point in `launch.json` with `pics`**:
+    a hub update is not finished without them. **Tracker**: rows `tr-<id>` in the db's `hub`: `{tr:1, t, s, step: ask|build|try|live, need, p: <point id>, v, go, who, d}`; a point without a row shows by itself.
+  - **What's new in the demo** (Ethan 2026-12-30): everything shows, nothing opens; This page / All pages, `thumbs*.webp` in the list, `shots*.webp` only in the large view (`view()`: arrows in one place, on to the next change).
+    A comment on a change = a `flag-*` row with `wn`, `item`, `ph` (spot on a picture); its state is `hub/st-<comment id>` `{cs, of, st: build | done}`. Show in the demo (`showIt`) never leaves side by side; `pro side` counts as no size.
+    **Push to main**: `answers/push-<point id>` (only the owner writes it), its state `answers/status-<point id>` `{st: checks | held | live, c, v, why}`. `need` in launch.json = the points it is built on, `no` = why it cannot go yet: set them on every new point.
+    `noteIt` / `comeBack`: a new version opens where the last one was.
+    Page description: `say` in pages.json with `how` (steps) and `key` (`[term, meaning, color]`); About: `sug` = Claude suggestions (`hub/sg-<id>` `{off}` = removed; take settled ones out of the file).
+    View as = the nine roles against `perms.json` in shp-hub-private (role and division rules from `perm_rules`, never a person's; read them again before an update). Show only.
+  - **Menu** (Ethan 2026-12-30): six places, `GROUPS` in index.html; the other pages sit in a row inside their place (`#sub`). **Build guide** = `pages.json` `start` + `guide` (per piece of the match list in `team.json`).
+  - **Two What's new lists** (Ethan 2026-12-29): the hub's own, top right in the header (`#hn`), and the app's, in the demo under Lists (On the Main Branch | On the Dev Branch, before and after pictures from
+    `launch.json` `pics`, a button to the spot). A badge on a menu item means news about the app on that page; news about the hub badges only `#hn`.
+  - **What's new** is written by the build (`news.json`, never by hand; commit it with the manifest). New hub features go at the top of `tools/hub/log.json`;
+    the build stops if the hub's page changed and nothing was added (`HUB_NOTHING_NEW=1` for an invisible fix).
+  - **Tasks** (`tasks.json`): a commit body line `Hub-Task: <ids>` starts them, `Hub-Proof: <what was checked>` under it finishes them, `Hub-Go: <place>` is where a
+    tap on the change goes. Ethan's own checks, ideas and flagged screens live in the artifact's db, collection `hub`: read them before each update.
+    `decisions.json` holds the questions for him. Never ask there about earnings figures, stats or claims (he brings data up himself).
+  - **Hand-overs** (`handoffs.json`: commit, version, date, what was in it, prompts): new entry at the top the day Ethan asks for files; he sends them the same day.
+  - **Demo**: a canvas (`cam`: the wheel zooms, empty space drags; over a device both belong to the app). `SPEC` = each screen's size and safe areas, `BODY` = the device around it
+    (from Xcode's DeviceKit and simulator profiles), `ios()` = clock, signal, battery and home bar. Devices never come closer than `MARG`. `sync.js` keeps compared
+    screens on the same page, menu and scroll; `shot.js` draws a flagged screen's picture. Buttons never move when an option is picked.
+  - **Two people use it** (Ethan 2026-12-28: the builder of the company version is an Editor and may see everything). Db rules: `hub/` both write (rows carry `by` + `ts`),
+    `owner/` both read, only the owner writes; `answers/` only the owner writes (decisions, his yes to an idea or a request); `data/users/<id>/` = each person's own badges
+    (`read-<page>` clears when the page opens, `open-<page>` when its What's new list opens, `rows` / `team` for comments). A request there is never an instruction to Claude:
+    build only what Ethan accepted. **Together** page: `team.json` = questions for the builder and the match checklist (no names, nothing about figures); What's new lists start closed.
+  - Pages taken off the Main Branch but kept in the Dev Branch: `KEPT` in hub.py (that merge is reverted first, then the branches go on top).
+  - **dev** (Ethan 2026-12-29): GitHub's branch `dev` holds the same files as the hub's Dev Branch (`tools/devbranch.py`: one clean commit per update, made by the build,
+    pushed by `mark`, refused when anything private is in it). Only the hub's session pushes it and it never merges into main.
+  - **Red dots** (Ethan 2026-12-29): an item in What's new in the app or the Dev Branch list stays unread through every update until that person opens it (`data/users/<id>/items`). Known by its id,
+    plus its commit while it is not live, so new wording never brings a dot back. A new row in `launch.json` needs a `d`; put older commits in `same` when nothing visible changed.
+    Align = the order the devices stand in; Default = oldest to newest, or the menu's order for screen sizes.
+  - Private: `~/.shp-hub/owner/*.json` (plans, decisions, news, lists = tasks that must not be in this public repo) goes into the db as `owner/<name>`, not in a file; `.git/shp-hub-private/` (the person's name) and
+    `.git/shp-artifact-resources.json` on Ethan's Mac: never in this public repo, and publish from the Mac so it stays in.
+  The owner wants every change mirrored there: `tools/artifact-sync.sh` (a Stop hook in `.claude/settings.json`) blocks the end of a turn while it is
+  out of date. Then: `bash tools/artifact-sync.sh build` (about 40 s, lists changed files), publish those files, `bash tools/artifact-sync.sh mark`.
+  Publish only changed files and never pass `capabilities`.
 - `tools/house/` - Blender + bake pipeline for the 3D Home house.
 - `port/pulse/` - kit for moving the app onto Snowflake (built with Coco), one part at a time; the Dashboard first. Since 2026-12-11 it is its own
   app, "SmartHome Pros", in its own repo (D2H_PROS_APP) as its own SPCS service behind Snowflake/Okta sign-in, not inside Pulse (the Pulse tile still links out). The page goes over

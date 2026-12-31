@@ -1,0 +1,6 @@
+{
+ "about": "Videos kept in the artifact's own file store: the file in app/ and its id there (/_blob/<id>). A test with one video for now: Not published's Dashboard and About > Video test. The hub's own copy stays as the backup.",
+ "files": {
+  "connect/pulse_reps.mp4": "9f83db5b319c2263525089e6019c7727"
+ }
+}

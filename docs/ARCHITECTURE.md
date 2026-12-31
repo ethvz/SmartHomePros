@@ -112,7 +112,7 @@ docs/                   This file, plus design notes from past features (docs/su
 
 - `main` is live: GitHub Pages republishes it within a minute or two of a push.
 - `tools/ship.sh` is the safe way to push: it runs the guards, the side bar check and the screenshot check first.
-- Branch `dev` is concept work and never ships until the owner says so.
+- Branch `dev` is the Dev Branch: `main` plus everything that is not live yet. Only the SHP Design Hub's session writes it, and nothing is merged from it into `main`.
 - New features get a What's New entry at the top of `SHP_WN` in `connect/whatsnew.js`; small fixes do not.
 
 ## Rules that must not break

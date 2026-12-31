@@ -48,9 +48,13 @@
     R.querySelectorAll('[style]').forEach(el => { const s = el.getAttribute('style'); if(!PRE.test(s)) return; const f = fixCSS(s); if(f!==s) D.setAttr.call(el,'style',f); });
     for(const st of document.querySelectorAll('style')){ const t = st.textContent; if(PRE.test(t)){ const f = fixCSS(t); if(f!==t) st.textContent = f; } } }
   function load(p){ if(LOADING[p]) return LOADING[p];
-    return LOADING[p] = f0.call(window, 'packs/'+p+'.json?v='+(window.PK_V||1)).then(r=>r.json()).then(async j => {
-      await Promise.all(Object.entries(j.files).map(([k,[t,b64]]) => Promise.resolve().then(()=>{ const bin=atob(b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); URLS[k] = URL.createObjectURL(new Blob([u],{type:t})); })));
+    return LOADING[p] = open('packs/'+p+'.jpg?v='+(window.PK_V||1)).then(fs => {
+      for(const k in fs) URLS[k] = URL.createObjectURL(fs[k]);
       sweep(); }).catch(()=>{ delete LOADING[p]; }); }
+  /* a bundle: 4 bytes = length of its list, the list {path:[start,length,mime]}, then the files (tools/pack.py) */
+  function open(u){ return f0.call(window,u).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { const n = new DataView(b).getUint32(0,true), out = {};
+    const L = JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))); for(const k in L) out[k] = new Blob([new Uint8Array(b,4+n+L[k][0],L[k][1])],{type:L[k][2]}); return out; }); }
+  window.PK_OPEN = open;
   new MutationObserver(ms => { for(const m of ms) for(const n of m.addedNodes) if(n.nodeType===1 && (n.hasAttribute('data-pk-src')||n.hasAttribute('data-pk-poster')||n.querySelector && n.querySelector('[data-pk-src],[data-pk-poster]'))) sweep(n.parentNode||document); })
     .observe(document.documentElement,{childList:true,subtree:true});
   /* everything the first screen needs comes first, the rest streams in behind it */
