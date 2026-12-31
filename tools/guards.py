@@ -6636,6 +6636,22 @@ def recruit_pilot_sections_read_on_medium_screens(page):
       return s < 80 ? 'the tallest salary bar is only ' + Math.round(s) + ' px high' : w < 3 ? 'the salary bars are only ' + w.toFixed(1) + ' px wide' : null; }""")
 
 
+@guard('iphone ipad-portrait duo')
+def recruit_salary_bars_keep_their_scale_after_a_tap(page):
+    """2026-12-31: a tap on an age in US salaries by age redrew the chart's card, which dropped the bars' stretch: on iPhones and upright
+    iPads the bars grew past the $1M line and over the page's heading. The tallest bar ($930k) stays at its place under $1M."""
+    js = """() => { const c = [...document.querySelectorAll('#sec-us-annual-salaries [data-name="Income chart"]')].pop(), b = c.querySelector(':scope > button');
+      return Math.max(...[...c.querySelectorAll(':scope > button > span')].map(e => frs.R(e).height)) / frs.R(b).height; }"""
+    frs_open(page, '#us-salaries-by-age'); a = page.evaluate(js)
+    lit = """() => [...document.querySelectorAll('#sec-us-annual-salaries [data-name="Income chart"] > button')].map(b => b.innerHTML).join()"""; was = page.evaluate(lit)
+    x, y = page.evaluate("""() => { const r = frs.R(document.querySelectorAll('#sec-us-annual-salaries [data-name="Income chart"] > button')[30]); return [r.x + r.width / 2, r.bottom - 12]; }""")
+    page.touchscreen.tap(x, y); page.wait_for_timeout(900)
+    if page.evaluate(lit) == was: return 'a tap on an age in the salaries chart did nothing'
+    b = page.evaluate(js)
+    for when, v in (('on opening', a), ('after a tap on an age', b)):
+        if not .9 < v < .97: return f'the tallest salary bar is {v * 100:.0f}% of the chart {when} (94% is right)'
+
+
 @guard('ipad-portrait duo-up duo iphone-landscape')
 def recruit_frame_buttons_take_a_finger_on_small_and_medium(page):
     """2026-12-29: the section dots took 16x14 taps, Home's page names 18 px tall ones, and on the upright opened Duo the star was 28x22. A
@@ -7176,14 +7192,30 @@ def recruit_pilot_sections_clear_of_the_controls(page):
             m = page.evaluate("""([sid, duo, up, phone]) => { const S = document.getElementById(sid), words = [...S.querySelectorAll('.pcont *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && frs.see(e)).map(e => { const r = document.createRange(); r.selectNodeContents(e); let q = r.getBoundingClientRect(); const L = e.closest('[data-name="Income rows"]');
                   if (L) { const l = frs.R(L); if (q.top > l.bottom - 8) return null; } return { t: e.textContent.trim().slice(0, 24), l: q.left, r: q.right, a: q.top, b: q.bottom }; }).filter(Boolean);
               const over = (r, pad, what) => { const x = words.find(t => t.r > r.left + pad && t.l < r.right - pad && t.b > r.top + pad && t.a < r.bottom - pad); return x ? '"' + x.t + '" stands under ' + what : null; };
-              if (!(phone && up)) for (const [q, what] of [['.board .pgflow', 'Create Custom Flow'], ['.secdn svg', 'the arrow'], ['.shpn-corner', 'the menu button'], ['.favw .fstar', 'the star']]) for (const e of document.querySelectorAll(q)) { if (!e.getBoundingClientRect().width || (q === '.shpn-corner' && !phone)) continue; const m = over(frs.R(e), 3, what); if (m) return m; }
+              if (!(phone && up)) for (const [q, what] of [['.board .pgflow', 'Create Custom Flow'], ['.secdn:not(.off) svg', 'the arrow'], ['.shpn-corner', 'the menu button'], ['.favw .fstar', 'the star']]) for (const e of document.querySelectorAll(q)) { if (!e.getBoundingClientRect().width || (q === '.shpn-corner' && !phone)) continue; const m = over(frs.R(e), 3, what); if (m) return m; }
               const box = [...S.querySelectorAll('.frpt, [data-name="Income chart"]')].map(frs.R), bot = Math.max(...box.map(r => r.bottom)), right = Math.max(...box.map(r => r.right)), left = Math.min(...box.map(r => r.left));
-              if (!phone) { const a = frs.R(document.querySelector('.secdn svg')); if (bot > a.top) return 'the content runs ' + Math.round(bot - a.top) + ' px into the arrow';
+              if (!phone) { const n = document.querySelector('.secdn'), a = frs.R(n.querySelector('svg')); if (bot > a.top && !n.classList.contains('off')) return 'the content runs ' + Math.round(bot - a.top) + ' px into the arrow';
                 if (up) { const d = [...document.querySelectorAll('.board nav a > span:first-child')].filter(e => frs.see(e)).map(e => frs.R(e).right); if (d.length && Math.max(...d) > left + 1) return 'the section dots stand on the content'; } }
               if (duo && right > innerWidth - 84) return "the content runs into the clock column (right edge at " + Math.round(right) + ')';
               const src = S.querySelector('[data-name="Income source"]'); if (src && !(phone && up)) { const r = document.createRange(); r.selectNodeContents(src); if (r.getBoundingClientRect().height > 22) return 'the source line takes two lines'; }
               const bar = S.querySelector('[data-name="Income chart"] > button > span'); if (bar && frs.R(bar).width < 2.5) return 'a salary bar is ' + frs.R(bar).width.toFixed(1) + ' px wide'; return null; }""", [sid, w == 859, h > w, phone])
             if m: return f'{m} ({sec}, side bar {rail})'
+
+
+@guard('duo duo-up')
+def recruit_duo_bottom_menu_covers_nothing(page):
+    """2026-12-31: on the opened Duo with its section menu along the bottom, that menu covered the last row of Products and the source line of US
+    salaries by age, and the next-section arrow blinked behind it. Both sections end above the menu and the arrow never meets it."""
+    up = page.viewport_size['height'] > page.viewport_size['width']
+    page.set_viewport_size({'width': 669, 'height': 951} if up else {'width': 867, 'height': 669})
+    for bottom in (34, 0):
+        for sec, q in (('products', '#sec-products .frpg'), ('us-salaries-by-age', '#sec-us-annual-salaries :is([data-name="Income chart"], [data-name="Income source"])')):
+            duo_env(page, 'recruit/index.html?art', 300, top=82 if up else 0, bottom=bottom); page.evaluate("() => sessionStorage.clear()")
+            duo_env(page, 'recruit/index.html?art#' + sec, 300, top=82 if up else 0, bottom=bottom); page.evaluate("async () => { await FR.whenIdle(); }"); page.wait_for_timeout(2500)
+            m = page.evaluate("""q => { const R = e => e.getBoundingClientRect(), f = document.querySelector('#pfoot.on'); if (!f) return 'no section menu along the bottom'; const p = R(f), t = Math.min(p.top, f.offsetTop), e = [...document.querySelectorAll(q)].filter(x => R(x).height);
+              if (!e.length) return 'the section did not open'; const b = Math.max(...e.map(x => R(x).bottom)); if (b > t) return 'the section menu covers ' + Math.round(b - t) + ' px of it';
+              const a = [...document.querySelectorAll('.secdn:not(.gone):not(.off)')].map(x => R(x)).find(r => r.bottom > t); return a ? 'the arrow stands on the section menu' : null; }""", q)
+            if m: return f'{sec}, bottom margin {bottom}: {m}'
 
 
 @guard('desktop')
