@@ -10,6 +10,11 @@
    since they decide who gets each entry on the lock screen.
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). div (optional): only that division sees it (e.g. 'evolution'; admins and up see all). */
 window.SHP_WN = [
+  { d: '2026-12-30', t: 'Light look', s: 'Prefer a bright screen? Choose Light in Settings, or Match system to follow your device. Dark is still the default.', go: 'shp:settings' },
+  { d: '2026-12-30', t: 'The 3D Home, rebuilt', s: 'A new house and neighborhood you can walk through freely, by day or by night. Tap the sun at the bottom right to watch it set.', go: 'pitch:3d' },
+  { d: '2026-12-30', t: 'Products in 3D', s: 'On iPad and computer, open Hardware or Specs on a product and drag to turn it around.', go: 'pitch:ocp/specs' },
+  { d: '2026-12-30', t: 'Your apps, your size', s: 'Hold the Dashboard to move and resize your apps, right next to your widgets.' },
+  { d: '2026-12-30', t: 'Made for the iPhone Duo', s: 'Menus sit along the bottom or down the right side, within reach of your thumb.', go: 'pitch:home' },
   { d: '2026-12-30', lv: 2, f: 'ann', t: 'Edit any announcement', s: 'Change the picture, files, date and who sees it after it is posted, and edit any calendar event in place. Owners can let other people do this in Admin > People.', go: 'shp:ann' },
   { d: '2026-12-29', f: 'fpsoc', t: 'Send videos to customers', s: 'Shareable content has a new Customer videos tab with the Fast Pitch video library. Pick one, tap Share and text or email the video itself. No sign-in needed to watch it.', go: 'shp:custvids' },
   { d: '2026-12-28', t: 'Made for your computer', s: 'Open Smart Home Pros on a computer: a side bar with every page, pictures as you point, Command K (Ctrl K) to search everything, right-click menus and Contacts as a list.', go: 'shp:calls' },
