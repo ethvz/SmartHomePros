@@ -7623,6 +7623,34 @@ def the_clear_button_never_sits_over_a_form_title(page):
     return 'the clear button stays over the form after its box scrolled away' if page.evaluate(on) else None
 
 
+@guard('duo-out duo')
+def duo_swipe_to_a_lower_section_stays_there(page):
+    """2026-12-31 (Ethan, on his Duo, closed and open, after v12.31.1): a swipe down to a lower section of Doorbell Camera Pro or Outdoor Camera Pro
+    "bugged out": the page fell back to Overview. With iOS's clock column at the right, the code that runs pictures on behind it (#duoEdgeJs) looked at
+    the page while it glided to the section (locked for the glide: overflow-y hidden), took it for a box that only clips and switched its scrolling
+    off. The page that scrolls must stay the page that scrolls while it is locked, and a turn down must land on a lower section and stay there."""
+    for go in ('ocp', 'dbcp', 'prod'):
+        duo_out(page, 'pitch/index.html?art#go=' + go); page.wait_for_timeout(1500)
+        if not page.evaluate("() => document.documentElement.classList.contains('shp-strip')"): return go + ': the clock column was not there to test'
+        msg = page.evaluate("""async () => { const b = [...document.querySelectorAll('.page.on .lpage')].find(e => e.scrollHeight > e.clientHeight + 50 && e.getBoundingClientRect().width > 0);
+          if (!b) return 'no page of sections showed'; const bad = () => getComputedStyle(b).overflowY === 'visible' || b.classList.contains('dxc');
+          if (bad()) return 'the page cannot scroll at rest';
+          b.style.overflowY = 'hidden'; dispatchEvent(new Event('resize')); let m = '';
+          for (let i = 0; i < 32 && !m; i++) { await new Promise(r => setTimeout(r, 50)); if (bad()) m = 'locked for its glide, the page was switched to a box that cannot scroll (' + (i + 1) * 50 + ' ms)'; }
+          b.style.overflowY = ''; return m; }""")
+        if msg: return go + ': ' + msg
+        rest = """async () => { const b = [...document.querySelectorAll('.page.on .lpage')].find(e => e.scrollHeight > e.clientHeight + 50 && e.getBoundingClientRect().width > 0); let y = -1, n = 0, lo = 1e9;
+          for (let i = 0; i < 160 && n < 12; i++) { await new Promise(r => setTimeout(r, 50)); const t = Math.round(b.scrollTop); lo = Math.min(lo, t); n = t === y && !b.style.overflowY ? n + 1 : 0; y = t; } return [y, lo, getComputedStyle(b).overflowY]; }"""
+        y0 = page.evaluate(rest)[0]; vp = page.viewport_size; page.mouse.move(vp['width'] * .4, vp['height'] * .5)
+        for i in range(3):
+            page.mouse.wheel(0, 260); y, lo, ov = page.evaluate(rest)
+            if ov == 'visible': return f'{go}: after turn {i + 1} down the page cannot scroll any more'
+            if lo < y0 - 4: return f'{go}: turn {i + 1} down fell back up to {lo}px (it stood at {y0}px)'
+            if y < y0 + 200: return f'{go}: turn {i + 1} down did not land on a lower section ({y0}px -> {y}px)'
+            y0 = y
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
