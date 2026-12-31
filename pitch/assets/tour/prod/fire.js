@@ -8,12 +8,12 @@ export default H => {
   const { THREE, G, add, ext } = H;
   const outer = G(), g = G(); g.scale.setScalar(.001); outer.add(g);
   const W = 43.4, Ht = 76.2, X = W / 2, Y = Ht / 2, C = 3.0, NW = 4.5, ND = .5;
-  const white = new THREE.MeshPhysicalMaterial({ color: 0xe9e9eb, roughness: .16, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.7 });
+  const white = new THREE.MeshPhysicalMaterial({ color: 0xe9e9eb, roughness: .24, clearcoat: .85, clearcoatRoughness: .1, envMapIntensity: 1.45 });
 
   // outline polygon (CCW), with the top notch
   const CH = [[-X + C, -Y], [X - C, -Y], [X, -Y + C], [X, Y - C], [X - C, Y], [NW, Y], [NW, Y - ND], [-NW, Y - ND], [-NW, Y], [-X + C, Y], [-X, Y - C], [-X, -Y + C]];
-  // the corner legs' own corners are eased (1.3 mm either way), so the sides run round into each other
-  const OP = CH.flatMap((p, i) => { if (Math.abs(p[0]) <= NW) return [p]; const a = CH[(i + 11) % 12], b = CH[(i + 1) % 12], at = (q, t) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [p[0] + (q[0] - p[0]) * t / l, p[1] + (q[1] - p[1]) * t / l]; }, A = at(a, 1.3), B = at(b, 1.3);
+  // the corner legs' own corners are eased (.7 mm either way), so the sides run round into each other
+  const OP = CH.flatMap((p, i) => { if (Math.abs(p[0]) <= NW) return [p]; const a = CH[(i + 11) % 12], b = CH[(i + 1) % 12], at = (q, t) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [p[0] + (q[0] - p[0]) * t / l, p[1] + (q[1] - p[1]) * t / l]; }, A = at(a, .7), B = at(b, .7);
     return [0, .25, .5, .75, 1].map(t => [0, 1].map(k => (1 - t) * (1 - t) * A[k] + 2 * t * (1 - t) * p[k] + t * t * B[k])); });
   const shape = () => new THREE.Shape(OP.map(p => new THREE.Vector2(p[0], p[1])));
   // nearest point on the outline and signed distance (+ inside)
@@ -25,7 +25,7 @@ export default H => {
     return { d: inside ? best : -best, bx, by }; };
 
   const PH = Y - 27.8, ZF = 24.6;                         // pinhole 27.8 mm below the top; face plane
-  const RW = 4.6, RD = 4;                                   // the front rolls into the sides on a full quarter round (4.6 mm wide, 4 mm deep): no hard edge
+  const RW = 3.4, RD = 3.4;                                 // the front rolls into the sides on a quarter round that ends 3.4 mm in from each side (the straight light line down both long edges in the photos)
   const LEAN = 56, BACK = 4.4;                              // a subtle slope: the top edge is about 4 mm shallower than the bottom (Ethan, 2026-12-29: 8.6 was too steep)
     const hf = (x, y) => {                                  // height of the front surface (inside the outline)
     let z = ZF; const q = 1 - Math.min(1, Math.max(0, near(x, y).d) / RW), drop = RD * (1 - Math.sqrt(1 - q * q));
@@ -71,13 +71,17 @@ export default H => {
         sp.push(x, y, hf(x - nx2 * 1e-3, y - ny2 * 1e-3), x, y, ZB - .3);
         if (k2) { const a = n - 2, b = n; si.push(a, a + 1, b, b, a + 1, b + 1); } n += 2; } }
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setIndex(si); sg.computeVertexNormals();
-    add(g, new THREE.Mesh(sg, new THREE.MeshPhysicalMaterial({ color: 0xe9e9eb, roughness: .16, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.7, side: THREE.DoubleSide }))); }
+    add(g, new THREE.Mesh(sg, new THREE.MeshPhysicalMaterial({ color: 0xe9e9eb, roughness: .24, clearcoat: .85, clearcoatRoughness: .1, envMapIntensity: 1.45, side: THREE.DoubleSide }))); }
 
   // pinhole: shallow countersink (dia 2.6) into a dark brown 2.0 mm bore (photo), 27.8 mm below the top, square to the curve there
   { const V2 = (r, z) => new THREE.Vector2(r, z), h = add(g, G(), 0, PH, hf(0, PH)); h.rotation.x = -Math.atan((hf(0, PH - 1) - hf(0, PH + 1)) / 2);
     const cs = add(h, new THREE.Mesh(new THREE.LatheGeometry([V2(1.36, .02), V2(1.15, -.06), V2(1.03, -.11), V2(1, -.15)], 40), white)); cs.rotation.x = Math.PI / 2;
     const bore = add(h, new THREE.Mesh(new THREE.LatheGeometry([V2(1, -.15), V2(1, -3), V2(0, -3)], 32),
       new THREE.MeshStandardMaterial({ color: 0x2a1e16, roughness: .9, envMapIntensity: .1, side: THREE.DoubleSide }))); bore.rotation.x = Math.PI / 2; }
+
+  // the two snap openings in the top end, down by the wall (Vivint's ceiling photo)
+  { const m = new THREE.MeshStandardMaterial({ color: 0x55565a, roughness: .9, envMapIntensity: .15 });
+    for (const x of [-11, 11]) { const o = add(g, new THREE.Mesh(new THREE.PlaneGeometry(5, 1.5), m), x, Y + .42, SEAM - 1.6); o.rotation.x = -Math.PI / 2; } }
 
   // seven sounder holes on the right side (side photo): one in the middle, six round it, 5 mm apart
   { const c = new THREE.CircleGeometry(.95, 20), m = new THREE.MeshStandardMaterial({ color: 0x3a3634, roughness: .9, envMapIntensity: .1 });

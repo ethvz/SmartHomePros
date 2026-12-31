@@ -1,10 +1,10 @@
 // Vivint Motion Sensor (VS-PIR300): 70 W x 78.5 H x 50 D mm, wall mounted (back at z=0, face +z).
-// The white front rolls over softly to a thin seam; behind it the grey body carries on flush, its flat sides leaning in gently to a slightly
-// smaller back (Ethan's picture, 2026-12-29). R15 squircle corners,
-// top/bottom bowed 1 mm, a deep front roll into a 2.5 mm crowned face, Fresnel lens recessed 1 mm behind a thin inner lip, tone-on-tone wordmark,
-// recessed TEST pill on the right side. Built in millimetres inside a 0.001-scaled group.
+// The white cover is a pillow-shaped face that ends on a clean edge, then a flat white band straight back to a thin seam; behind it the grey body
+// carries on flush, its flat sides leaning in gently to a slightly smaller back (official three-quarter render; Ethan, 2026-12-29 and 30).
+// R15 squircle corners, top/bottom bowed 1 mm, a wide soft lip into the recessed Fresnel lens, tone-on-tone wordmark,
+// domed TEST button on the right side, almost level with it. Built in millimetres inside a 0.001-scaled group.
 export default H => {
-  const { THREE, G, add, DEC, decal, printPlane, rslab } = H;
+  const { THREE, G, add, DEC, decal, printPlane } = H;
   const K = kit(THREE);
   const g = G(), u = add(g, G()); u.scale.setScalar(.001);
   const grain = K.noiseTex();                                          // fine bead-blast texture on every moulded surface
@@ -12,58 +12,59 @@ export default H => {
   const W = 70, HT = 76.5, RC = 17, P = 2.5, BOW = 1;                     // squircle corners read as R15; bow brings H to 78.5
   const ring = (d, z) => K.rr(W - 2 * d, HT - 2 * d, RC - d * .45, { p: P, bow: BOW * (1 - d / 20) }).map(([x, y]) => [x, y, z]);
 
-  /* crown of the front face: the whole front is one pillow, 4 mm proud in the middle and still falling away where the roll takes over (front-most z = 50) */
-  const RR = 7, FX = W / 2 - RR, FY = HT / 2 - RR, FZ = 46, EA = 74 * Math.PI / 180;
-  const crown = (x, y) => { const r = Math.pow(Math.pow(Math.abs(x) / FX, 4) + Math.pow(Math.abs(y) / FY, 4), .25); return 4 * Math.max(0, 1 - r * r); };
+  /* the front face bends round from side to side like part of a drum (the three-quarter render: the far side of the frame turns out of sight), with only a
+     slight rise from top to bottom; front-most z = 50 */
+  const CX = 7, CY = 1.2, RR = 5, FX = W / 2 - RR, FY = HT / 2 - RR, FZ = 50 - CX - CY, SEAM = 33, BAND = 4.5;
+  const crown = (x, y) => CX * (1 - (x / FX) ** 2) + CY * (1 - (y / FY) ** 2);
 
-  /* side profile [inset, z], back to front: rounded back edge, flat sides leaning out to the seam, the cover's short flat band, then its roll */
-  const SLOPE = 4.2, TAP = z => SLOPE * Math.max(0, 35.2 - z) / 35.2, TILT = Math.atan(SLOPE / 35.2), BR = 3, CZ = 36.4;
+  /* side profile [inset, z], back to front: rounded back edge, flat sides leaning out to the seam, the cover's flat band, a clean edge, then its roll */
+  const SLOPE = 2, TAP = z => SLOPE * Math.max(0, SEAM - z) / SEAM, TILT = Math.atan(SLOPE / SEAM), BR = 1.6, CZ = SEAM + BAND;
   const prof = [];
   for (let i = 0; i <= 8; i++){ const a = i / 8 * Math.PI / 2, z = BR * (1 - Math.cos(a)); prof.push([TAP(z) + BR * (1 - Math.sin(a)), z]); }
-  for (const z of [5, 12, 20, 28, 34.8]) prof.push([TAP(z), z]);
-  prof.push([.32, 35.05], [.32, 35.35], [0, 35.6], [0, CZ]);
-  for (let i = 1; i <= 16; i++){ const a = i / 16 * EA; prof.push([RR * (1 - Math.cos(a)) / (1 - Math.cos(EA)), CZ + (FZ - CZ) * Math.sin(a) / Math.sin(EA)]); }
+  for (const f of [.07, .14, .35, .6, .85, .988]) prof.push([TAP(SEAM * f), SEAM * f]);
+  prof.push([.32, SEAM - .15], [.32, SEAM + .15], [0, SEAM + .4], [0, CZ - .5], [0, CZ - .06]);
   const rings = prof.map(([d, z]) => ring(d, z));
+  /* the roll: from the clean edge round onto the drum. How far it turns is worked out at each point, so it always meets the face without a crease */
+  { const o = ring(.03, CZ), q = ring(RR, 0), A0 = 24 * Math.PI / 180, E = o.map(([x, y], i) => { const [X, Y] = q[i], dx = X - x, dy = Y - y, l = Math.hypot(dx, dy) || 1, s = (-2 * CX * X / FX ** 2 * dx - 2 * CY * Y / FY ** 2 * dy) / l; return Math.PI / 2 - Math.atan(Math.max(0, s)); });
+    for (let k = 0; k <= 18; k++) rings.push(o.map(([x, y], i) => { const [X, Y] = q[i], a = A0 + k / 18 * (E[i] - A0), u = (Math.cos(A0) - Math.cos(a)) / (Math.cos(A0) - Math.cos(E[i])), v = (Math.sin(a) - Math.sin(A0)) / (Math.sin(E[i]) - Math.sin(A0)); return [x + (X - x) * u, y + (Y - y) * u, CZ + (FZ + crown(X, Y) - CZ) * v]; })); }
 
   /* face: from the edge of the flat to the lens opening (top R4, bottom R6), then the 1.5 mm recess wall */
   const outer = rings[rings.length - 1];
-  const LX = 53, LY0 = -10.5, LY1 = 27.7, LCY = (LY0 + LY1) / 2;
-  const lensO = K.rr(LX, LY1 - LY0, [5, 5, 6.5, 6.5], { cy: LCY });
-  const LR = 1.1, lensG = K.rr(LX + 2 * LR, LY1 - LY0 + 2 * LR, [5 + LR, 5 + LR, 6.5 + LR, 6.5 + LR], { cy: LCY });   // opening lip rolls into the recess (55.2 wide: inside the 56 flat, or the face folds under itself)
+  const LX = 52.4, LY0 = -9.8, LY1 = 26.3, LCY = (LY0 + LY1) / 2;
+  const lensO = K.rr(LX, LY1 - LY0, [5, 5, 6, 6], { cy: LCY });
+  const LR = 2.6, LD = 1.7, lensG = K.rr(LX + 2 * LR, LY1 - LY0 + 2 * LR, [5 + LR, 5 + LR, 6 + LR, 6 + LR], { cy: LCY });   // the opening's lip: a wide soft roll, 3 mm across and 1.7 mm deep
   for (let k = 1; k <= 8; k++){ const t = k / 8;
     rings.push(outer.map(([x, y], i) => { const X = x + (lensG[i][0] - x) * t, Y = y + (lensG[i][1] - y) * t; return [X, Y, FZ + crown(X, Y)]; })); }
-  for (let i = 1; i <= 6; i++){ const a = i / 6 * Math.PI / 2, f = Math.sin(a);
-    rings.push(lensG.map(([x, y], j) => { const X = x + (lensO[j][0] - x) * f, Y = y + (lensO[j][1] - y) * f, gx = lensG[j][0], gy = lensG[j][1]; return [X, Y, FZ + crown(gx, gy) - LR * (1 - Math.cos(a))]; })); }
+  for (let i = 1; i <= 10; i++){ const a = i / 10 * Math.PI / 2, f = Math.sin(a);
+    rings.push(lensG.map(([x, y], j) => { const X = x + (lensO[j][0] - x) * f, Y = y + (lensO[j][1] - y) * f, gx = lensG[j][0], gy = lensG[j][1]; return [X, Y, FZ + crown(gx, gy) - LD * (1 - Math.cos(a))]; })); }
   const lip = rings[rings.length - 1];
-  rings.push(lip.map(([x, y, z]) => [x, y, z - .2]), lip.map(([x, y, z]) => [x, y, z - .5]));   // inner lip wall, then the lens
+  rings.push(lip.map(([x, y, z]) => [x, y, z - .2]), lip.map(([x, y, z]) => [x, y, z - 1.6]));   // inner lip wall, then the lens
 
-  const grey = 0xc4c4c3, white = 0xf2f2f0;
-  const PILL = { y: 8, z: 14.5, len: 21, wid: 7.5, gap: .32 };
-  const pa = (PILL.len + 2 * PILL.gap) / 2 - (PILL.wid + 2 * PILL.gap) / 2, pr = (PILL.wid + 2 * PILL.gap) / 2;
+  const grey = 0xbdbdbc, white = 0xf2f2f0;
+  const PILL = { y: 8, z: 13, len: 21, wid: 6.2, gap: .22, bev: .7, drop: .4, top: .02, dome: .5 };
+  const pa = (PILL.len - PILL.wid) / 2, pr = PILL.wid / 2 + PILL.gap + PILL.bev - .02;
   const cut = `vOP.x > 25.0 && length(vec2(vOP.z - ${PILL.z.toFixed(3)}, max(abs(vOP.y - ${PILL.y.toFixed(3)}) - ${pa.toFixed(3)}, 0.0))) < ${pr.toFixed(3)}`;
   const bodyM = K.bandMat({ color: grey, roughness: .6, bumpMap: grain, bumpScale: .15 }, 'z',
-    [[35.2, white, .5]], [['z', 4.6, .25, 0x4a4c4f, .7], ['z', 35.2, .3, 0x4b4e51, .85]], cut);
+    [[SEAM, white, .5]], [['z', 2.4, .22, 0x4a4c4f, .75], ['z', SEAM, .3, 0x4b4e51, .85]], cut);
   const body = add(u, new THREE.Mesh(K.skin(rings, { start: true }), bodyM));
   body.castShadow = body.receiveShadow = true;
 
   /* Fresnel lens: frosted neutral grey (a hint of lavender), broad soft vertical facet bands (about +/-6 %), shade under the top lip; follows the crown 1 mm down */
   const lensRings = [];
-  for (const s of [1, .92, .8, .65, .5, .35, .2, .08]) lensRings.push(lensO.map(([x, y]) => { const X = x * s, Y = LCY + (y - LCY) * s; return [X, Y, FZ + crown(X, Y) - 2.0 + .2 * (1 - (X / 27) ** 2)]; }));
+  for (const s of [1, .95, .9, .84, .77, .7, .62, .54, .46, .38, .3, .22, .14, .07]) lensRings.push(lensO.map(([x, y]) => { const X = x * s, Y = LCY + (y - LCY) * s; return [X, Y, FZ + crown(X, Y) - 2.6 + .2 * (1 - (X / 27) ** 2)]; }));
   const lensM = new THREE.MeshPhysicalMaterial({ color: 0xc6c8cc, roughness: .2, map: K.bandsTex(true), specularIntensity: 1, clearcoat: .7, clearcoatRoughness: .06, envMapIntensity: .9 });
-  const lensX = add(u, new THREE.Mesh(K.skin(lensRings, { end: [0, LCY, FZ + crown(0, LCY) - 1.8], uv: (x, y) => [(x + LX / 2) / LX, (y - LY0) / (LY1 - LY0)] }), lensM));
+  const lensX = add(u, new THREE.Mesh(K.skin(lensRings, { end: [0, LCY, FZ + crown(0, LCY) - 2.4], uv: (x, y) => [(x + LX / 2) / LX, (y - LY0) / (LY1 - LY0)] }), lensM));
   { const z = (X, Y) => crown(X, Y) - .2 * (X / 27) ** 2, a = lensX.geometry.attributes.position, n = lensX.geometry.attributes.normal, e = .05;   // glossy: its direction comes from the curve itself, so the reflection has no creases
     for (let i = 0; i < a.count; i++) { const X = a.getX(i), Y = a.getY(i), gx = (z(X + e, Y) - z(X - e, Y)) / (2 * e), gy = (z(X, Y + e) - z(X, Y - e)) / (2 * e), l = Math.hypot(gx, gy, 1); n.setXYZ(i, -gx / l, -gy / l, 1 / l); } }
 
   /* wordmark, tone-on-tone, flush on the crowned face */
-  add(u, decal(DEC.logo, 36, 9, { color: 0xd9dadb, r: .5 }), 0, -25.4, FZ + crown(0, -25.4) + .6).rotation.x = -Math.atan((crown(0, -24.4) - crown(0, -26.4)) / 2);   // leans with the curve
+  { const d = decal(DEC.logo, 36, 9, { color: 0xd9dadb, r: .5 }), q = new THREE.PlaneGeometry(36, 9, 36, 4), p = q.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, FZ + crown(p.getX(i), p.getY(i) - 23.1) + .06); q.computeVertexNormals(); d.geometry = q; add(u, d, 0, -23.1, 0); }   // bent to the drum
 
-  /* TEST pill: dark gap ring pocket (1.5 mm deep), grey cap with a soft 0.35 edge whose top is 0.25 mm below the side surface,
-     printed TEST reading downward */
+  /* TEST button, printed reading downward */
   const sd = add(u, G(), 35 - TAP(PILL.z), PILL.y, PILL.z); sd.rotation.y = TILT;      // everything on the side leans with the taper
-  K.pocket(sd, K.pill(PILL.len + 2 * PILL.gap, PILL.wid + 2 * PILL.gap), 1.5, 'x', 0, 0, 0, 0x5c5e61);
-  const cap = add(sd, rslab(PILL.wid, PILL.len, 2, PILL.wid / 2, .35, new THREE.MeshPhysicalMaterial({ color: grey, roughness: .45, bumpMap: grain, bumpScale: .15 })), -.25 - 1, 0, 0);
-  cap.rotation.y = Math.PI / 2;
-  const tg = add(sd, G(), -.25 + .04, 0, 0); tg.rotation.y = Math.PI / 2;
+  const plain = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .55, bumpMap: grain, bumpScale: .15 });
+  K.button(sd, PILL, plain(grey), plain(grey));
+  const tg = add(sd, G(), PILL.top + .03, 0, 0); tg.rotation.y = Math.PI / 2;
   const tx = add(tg, printPlane(.014, .006, (x, Pp) => { x.fillStyle = '#6e6f72'; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.font = '400 24px "Vivint Sans", "Helvetica Neue", Helvetica, Arial, sans-serif'; x.letterSpacing = '3px'; x.fillText('TEST', ...Pp(0, 0)); }));
   tx.scale.setScalar(1000); tx.rotation.z = -Math.PI / 2;
@@ -132,6 +133,17 @@ function kit(THREE){
   /* vertical stadium outline (length along Y) */
   function pill(len, wid){ const r = wid / 2, a = Math.max(1e-4, len / 2 - r), s = new THREE.Shape();
     s.absarc(0, a, r, 0, Math.PI, false); s.absarc(0, -a, r, Math.PI, 2 * Math.PI, false); return s; }
+  /* side button: the opening has a soft rolled edge, a thin dark gap, and the cap is gently domed, its middle almost level with the side (three-quarter render) */
+  function button(parent, o, bodyMat, capMat){
+    const pil = (d, z) => rr(o.wid + 2 * d, o.len + 2 * d, o.wid / 2 + d - .001, { nc: 10, ns: 4 }).map(([x, y]) => [z, y, -x]);
+    const mesh = (r, m, e) => { const q = new THREE.Mesh(skin(r, e), m); parent.add(q); return q; }, H2 = Math.PI / 2, rim = [];
+    for (let i = 0; i <= 6; i++){ const a = i / 6 * H2; rim.push(pil(o.gap + o.bev * (1 - Math.sin(a)), .012 - o.drop * (1 - Math.cos(a)))); }
+    mesh(rim, bodyMat);
+    mesh([pil(o.gap, .012 - o.drop), pil(o.gap, -1.5), pil(.2 - o.wid / 2, -1.5)], new THREE.MeshStandardMaterial({ color: 0x4c4e51, roughness: .9 }));
+    const cap = [pil(0, -1.4), pil(0, o.top - o.dome - .3)];
+    for (let i = 1; i <= 10; i++){ const t = i / 10 * .96, u = 1 - t; cap.push(pil(-t * o.wid / 2, o.top - o.dome * u ** 2.6 - .3 * Math.max(0, 1 - t / .12) ** 2)); }
+    mesh(cap, capMat, { end: true });
+  }
   /* pocket cup behind a cut opening: the shape extruded `depth` into the body, drawn inside-out so its walls and floor show.
      face: 'x' (side wall at x = at, shape in (z, y)), '-y' (underside at y = at, shape in (x, z)), 'z' (front at z = at, shape in (x, y)) */
   function pocket(parent, shape, depth, face, at, a, b, color){
@@ -163,5 +175,5 @@ function kit(THREE){
       const k = (j * N + i) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = Math.round(60 + v * 140); im.data[k + 3] = 255; }
     x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); return t;
   }
-  return { rr, skin, bandMat, pill, pocket, bandsTex, noiseTex };
+  return { rr, skin, bandMat, pill, pocket, button, bandsTex, noiseTex };
 }

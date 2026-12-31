@@ -54,7 +54,9 @@ kitchen, laundry and dining on the left behind the garage, entry and great room 
    Cloth and leaves (`sheet()` in ranch.py) keep their lightmap in one piece, so no seam shows across a pillow.
    Then `$B -b -P hidden.py` marks the texels that lie under a board or a cabinet (3 min). post.py refills those from the lit side;
    without it the walls and doors get dark smudges along every trim.
-4. `cd $HOUSE_WORK/bake; $B -b -P post.py -- --in int.exr --out int.webp --sigma .6 --pct 99.2 --wb .55` (and `ext`, `gnd` with the
+   (`--calm` evens out the smoky mottling the denoiser leaves on plain walls and doors. After packing, make the light maps' KTX2 from the
+   uncompressed `int.png`, not the webp: `RDO=1.4 node tools/house/ktx/lm.mjs int.png int.webp.ktx2`, then packset.py `k/bake/int.webp.ktx2`, `k/day/...`.)
+4. `cd $HOUSE_WORK/bake; $B -b -P post.py -- --in int.exr --out int.webp --sigma .6 --pct 99.2 --wb .55 --calm` (and `ext`, `gnd` with the
    default `--pct`), which also writes the .json. It runs Blender's OIDN denoiser on the bake first (`--nodn` skips it),
    which keeps the walls clean instead of blotchy.
 5. `$B -b -P coplanar.py -- $HOUSE_WORK/ranch.glb $HOUSE_WORK/ranch_fix.glb $HOUSE_WORK/bake` - always run this before

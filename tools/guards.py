@@ -797,6 +797,27 @@ def the_3d_home_never_shows_an_old_product(page):
 
 
 @guard('ipad')
+def bathroom_mirrors_reflect_the_room_and_let_go(page):
+    """2026-12-30 (Ethan: "I want it to be consistent"): bathroom mirrors were flat gray panels, plain walls had smudges. A mirror in view must show the
+    room (many different colours), the picture behind it must be given back after leaving, and walls must read their light smoothly."""
+    pitch(page, '3d', 9000)
+    fr = next((x for x in page.frames if 'assets/tour/index.html' in x.url), None)
+    if not fr: return 'the 3D Home did not open'
+    fr.wait_for_function('() => window.__tour && window.__warm', timeout=60000)
+    page.wait_for_timeout(6000)      # (its opening view settles first)
+    see = """([x, y, z, a, b, c]) => { const T = __tour; T.controls.minDistance = 0; T.state.idleAt = 1e12; T.controls.target.set(a, b, c); T.camera.position.set(x, y, z); T.camera.near = .01; T.camera.updateProjectionMatrix(); }"""
+    fr.evaluate(see, [8.4, 1.6, -3.2, 6.87, 1.4, -3.2]); page.wait_for_timeout(2500)
+    r = fr.evaluate("""() => { const T = __tour, M = T.MIR, rt = M && M.rt; let n = 0; if (rt) { const w = rt.width, h = rt.height, b = new Uint16Array(4*w*h), s = new Set();
+        T.renderer.readRenderTargetPixels(rt, 0, 0, w, h, b); for (let i = 0; i < b.length; i += 4*37) s.add((b[i] >> 6) + ',' + (b[i+1] >> 6) + ',' + (b[i+2] >> 6)); n = s.size; }
+        let sm = false; T.scene.traverse(o => { if (o.isMesh && o.material && o.material.defines && 'SMOOTHLM' in o.material.defines) sm = true; }); return { rt: !!rt, n, sm, slim: !!T.SLIM }; }""")
+    if not r['rt'] or r['n'] < 40: return f'the bathroom mirror shows no room ({r})'
+    if not r['slim'] and not r['sm']: return 'walls no longer read their light smoothly (smudges come back)'
+    fr.evaluate(see, [0, 1.6, 0, 1, 1.5, 0]); page.wait_for_timeout(4000)
+    if fr.evaluate('() => !!__tour.MIR.rt'): return 'the mirror picture stays in memory after leaving the bathroom'
+    return None
+
+
+@guard('ipad')
 def two_open_3d_homes_are_not_a_crash(page):
     """2026-12-29 (Ethan: the Indoor Camera lost its reflections): a second 3D Home in another tab took the first one for a crash and showed the
     plainer house for 30 days. A second open home must leave the full look on; a home that really died (its mark is left, its page is gone) must not."""
@@ -2749,6 +2770,27 @@ def specs_copies_are_made_from_todays_models(page):
 
 
 @guard('ipad iphone')
+def doorbell_close_up_finishes_like_a_studio_picture(page):
+    """2026-12-30: standing still, the Doorbell's close-up in the 3D Home builds a finer picture and then draws nothing more. A finger must bring
+    the live one back within moments, Deter must never be frozen in it, and leaving the product must give its memory back."""
+    pitch(page, '3d', 3000); W = "document.querySelector('#tour3d iframe').contentWindow"
+    page.wait_for_function(f"() => {{ const f = document.querySelector('#tour3d iframe'), w = f && f.contentWindow; return !!(w && w.__tour && w.__demo && w.document.querySelector('#loading.done')); }}", timeout=120000)
+    HELD = f"() => {W}.__tour.SHOT.held"
+    page.evaluate(f"() => {{ {W}.__tour.state.idleAt = 1e12; {W}.__tour.focus('dbcp'); }}")
+    try: page.wait_for_function(HELD, timeout=60000)
+    except Exception: return 'the close-up never finished: ' + str(page.evaluate(f"() => {{ const s = {W}.__tour.SHOT; return [s.on, s.n, s.mix]; }}"))
+    n = page.evaluate(f"() => new Promise(r => {{ const i = {W}.__tour.renderer.info.render, a = i.frame; setTimeout(() => r(i.frame - a), 800); }})")
+    if n: return f'the finished picture keeps drawing ({n} passes in 0.8 s)'
+    page.evaluate(f"() => {{ const w = {W}; w.dispatchEvent(new w.PointerEvent('pointerdown')); }}"); page.wait_for_timeout(300)
+    if page.evaluate(f"() => {W}.__tour.SHOT.mix") > 0: return 'a touch does not bring the live picture back'
+    page.wait_for_function(HELD, timeout=60000)
+    page.evaluate(f"() => {{ {W}.__demo.setDeter(['dbcp'], true); }}"); page.wait_for_timeout(1500)
+    if page.evaluate(HELD) and page.evaluate(f"() => {W}.__demo.stats().perFrame + {W}.__demo.stats().anims"): return 'Deter is frozen in the finished picture'
+    page.evaluate(f"() => {{ {W}.__demo.setDeter(['dbcp'], false); {W}.__tour.overview(); }}"); page.wait_for_timeout(2500)
+    return 'the finished picture stays in memory after leaving the product' if page.evaluate(f"() => !!{W}.__tour.SHOT.acc") else None
+
+
+@guard('ipad iphone')
 def specs_show_the_light_bars_and_myq(page):
     """2026-12-30: the Thermostat and the Keypad had no light in Specs (their see-through values were dropped when copied), and MyQ had no 3D."""
     for k in ('therm', 'keypad', 'garage'):
@@ -2758,8 +2800,43 @@ def specs_show_the_light_bars_and_myq(page):
         if k == 'garage':
             if not page.evaluate("() => /t_garage_f/.test([...document.querySelectorAll('.page.on [data-t=specs] .fsp-im')].map(i => i.src).join())"): return 'MyQ has no 3D picture in Specs'
             continue
-        try: page.wait_for_function("() => { const e = document.querySelector('.page.on [data-t=specs] .sp3l'); return e && +getComputedStyle(e).opacity > .6; }", timeout=15000)
+        try: page.wait_for_function("() => { const e = document.querySelector('.page.on .sp3bg>.sp3l'); return e && +getComputedStyle(e).opacity > .6; }", timeout=15000)
         except Exception: return f'{k}: no light on the wall under its bar'
+    return None
+
+
+@guard('ipad ipad-portrait')
+def specs_light_follows_the_turn_and_swipes_beside_it_scroll(page):
+    """2026-12-30: the Thermostat's and Keypad's light stayed a flat patch while the product turned, and a swipe beside a product turned it instead of
+    scrolling the page. The light is worked out from the bar as it stands, on the booth's own foam; only the product's outline takes the finger."""
+    for k in ('therm', 'keypad'):
+        page.goto('about:blank'); pitch(page, k + '/specs', 500)
+        try: page.wait_for_function("() => window.SP3 && SP3.state() && SP3.glow()", timeout=30000)
+        except Exception: return f'{k}: no light on the booth wall'
+        page.wait_for_timeout(1500); g0 = page.evaluate("() => SP3.glow()"); b = "() => { const r = document.querySelector('.sp3l').getBoundingClientRect(); return [r.left, r.top]; }"; p0 = page.evaluate(b)
+        if g0['sum'] < 4: return f'{k}: the light on the wall is too weak to see'
+        if g0['y'] > (-57 if k == 'therm' else -75): return f'{k}: the light does not fall below the product'
+        x, y = page.evaluate("() => { const r = document.querySelector('.sp3-t').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }")
+        page.mouse.move(x, y); page.mouse.down()
+        for i in range(1, 9): page.mouse.move(x + i * 14, y + i * 12); page.wait_for_timeout(16)
+        page.wait_for_timeout(150); page.mouse.up(); page.wait_for_timeout(600); g1 = page.evaluate("() => SP3.glow()"); p1 = page.evaluate(b)
+        if abs(g1['sum'] - g0['sum']) < .5 or abs(p1[1] - p0[1]) < 3: return f'{k}: the light stays put while the product turns'
+    R = """() => { const S = document.querySelector('.page.on [data-t=specs]').getBoundingClientRect(), q = [...document.querySelectorAll('.sp3-t>i')].map(e => e.getBoundingClientRect()).filter(r => r.width), T = document.querySelector('.sp3-t').getBoundingClientRect();
+      const L = Math.min(...q.map(r => r.left)), X = Math.max(...q.map(r => r.right)), my = T.top + T.height / 2, on = (x, y) => !!(document.elementFromPoint(x, y) || document.body).closest('.sp3-t'), c = [[T.left + 6, T.top + 6], [T.right - 6, T.top + 6], [T.left + 6, T.bottom - 6], [T.right - 6, T.bottom - 6]];
+      return { n: q.length, area: q.reduce((a, r) => a + r.width * r.height, 0) / T.width / T.height, off: Math.max(Math.abs(L - T.left), Math.abs(X - T.right)), mid: on(T.left + T.width / 2, my), free: L - S.left + S.right - X, corner: c.filter(p => !on(...p)).length, beside: [L - 8, X + 8].some(x => x > S.left && x < S.right && on(x, my)), touch: getComputedStyle(document.querySelector('.sp3-t')).pointerEvents }; }"""
+    for k, corners in (('ocp', 2), ('lock', 1), ('motion', 0), ('plug', 0)):
+        page.goto('about:blank'); pitch(page, k + '/specs', 500)
+        try: page.wait_for_function("() => window.SP3 && SP3.state() && document.querySelector('.sp3-t>i')", timeout=30000)
+        except Exception: return f'{k}: nothing to turn in Specs'
+        page.wait_for_timeout(1500)
+        for tab in 'fs':
+            if tab == 's': page.evaluate("() => [...document.querySelectorAll('.page.on .fsp [data-fs=s]')].find(e => e.offsetWidth).click()"); page.wait_for_timeout(3000)
+            r = page.evaluate(R)
+            if not r['mid']: return f'{k}: a finger on the product does not turn it'
+            if r['off'] > 24: return f'{k}: the turning area is not where the product is ({r["off"]:.0f} px off)'
+            if r['beside'] or r['touch'] != 'none': return f'{k}: a swipe beside the product still turns it'
+            if r['corner'] < corners: return f'{k}: the empty corners beside its shape still take the swipe'
+            if r['free'] < 40: return f'{k}: no room beside the product to scroll the page'
     return None
 
 

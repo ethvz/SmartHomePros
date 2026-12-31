@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three';
 /* ?k product, d how many screen dots per page dot (the parent already counted its own zoom and the cap), ly / lp how far it may turn from the
    front (0 = all the way round). Where it stands and which way it faces comes from the page, every frame it moves: SP3I.put. */
-const SP3V = 8, Q = new URLSearchParams(location.search), num = (k, d) => { const v = parseFloat(Q.get(k)); return isFinite(v) ? v : d; }, RAD = Math.PI / 180;
+const SP3V = 11, Q = new URLSearchParams(location.search), num = (k, d) => { const v = parseFloat(Q.get(k)); return isFinite(v) ? v : d; }, RAD = Math.PI / 180;
 const K = Q.get('k'), STUDIO = K === 'ocp' || K === 'ocspot', LY = num('ly', 0) * RAD, LP = num('lp', 60) * RAD;
 const tell = (ph, o) => { try { parent.postMessage(Object.assign({ fpSp3: ph, k: K }, o), '*'); } catch (e) {} };
 let R = null, freed = false, raf = 0;
@@ -75,7 +75,7 @@ function part(m, y, p, r) { if (!ENDS || m === 1) return [0, 0, 1]; const [a, b]
 const clampY = v => LY && B ? Math.max(-LY - B.y, Math.min(LY - B.y, v)) : v, clampP = v => B ? Math.max(-LP - B.p, Math.min(LP - B.p, v)) : v;
 function look() { const d = far(); cam.aspect = 1; cam.position.set(0, 0, d); cam.near = d / 20; cam.far = d * 4; }
 function fit() { if (!R || !size) return; W = innerWidth; H = innerHeight; if (!W || !H) return; R.setPixelRatio(num('d', 1)); R.setSize(W, H, false); if (B) draw(); }
-function draw() { if (!B || !R) return; look(); const [u, v, k] = part(M, B.y + S.y, B.p + S.p, B.r), q = B.s / k; cam.setViewOffset(q, q, q * (.5 + u) - B.x, q * (.5 + v) - B.cy, W, H); cam.updateProjectionMatrix(); rig.rotation.set(B.p + S.p, B.y + S.y, B.r); show(); }
+function draw() { if (!B || !R) return; look(); const [u, v, k] = part(M, B.y + S.y, B.p + S.p, B.r), q = B.s / k; cam.setViewOffset(q, q, q * (.5 + u) - B.x, q * (.5 + v) - B.cy, W, H); cam.updateProjectionMatrix(); rig.rotation.set(B.p + S.p, B.y + S.y, B.r); show(); if (SP3I.onturn) SP3I.onturn(); }
 /* the Spotlight fades as one solid thing: everything is drawn, then all that is not the camera is taken down to FADE, with one sheet behind the camera's own shape */
 function show() { R.render(scene, cam); if (!ENDS || FADE <= .001 || FADE >= .999) return;
   if (!veil) { veil = { s: new THREE.Scene(), c: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), d: new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }), m: new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.SrcAlphaFactor }) }; const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), veil.m); q.position.z = -.99999; q.frustumCulled = false; veil.s.add(q); }
@@ -84,7 +84,7 @@ let last = 0;
 function step(now) { raf = 0; if (freed || !R || document.hidden) return; const dt = Math.min(.04, (now - last) / 1000 || .016); last = now; let go = !!drag;
   if (S.to) { const a = 1 - Math.pow(.8, dt * 60); S.y -= S.y * a; S.p -= S.p * a; if (Math.abs(S.y) + Math.abs(S.p) < .002) { S.y = S.p = 0; S.to = null; } else go = true; }
   else if (!drag && (Math.abs(S.vy) > .02 || Math.abs(S.vp) > .02)) { S.y = clampY(S.y + S.vy * dt); S.p = clampP(S.p + S.vp * dt); const f = Math.exp(-dt * 4.2); S.vy *= f; S.vp *= f; go = true; }
-  draw(); if (go) raf = requestAnimationFrame(step); }
+  draw(); if (go) raf = requestAnimationFrame(step); else if (SP3I.onrest) SP3I.onrest(); }
 function kick() { if (!raf && !freed && R && size && B) { last = performance.now(); raf = requestAnimationFrame(step); } }
 let isMoved = false; function moved(v) { if (v !== isMoved) { isMoved = v; tell('moved', { on: v }); } }
 function reset() { S.vy = S.vp = 0; drag = null; const turn = Math.PI * 2; S.y = ((S.y + Math.PI) % turn + turn) % turn - Math.PI; S.to = 1; moved(false); kick(); }
@@ -103,6 +103,13 @@ window.SP3I = { reset, fit,
     const e = scene.environment; if (e && e.image) t += e.image.width * e.image.height * 8; const c = R.domElement, f = c.width * c.height * (4 * 2 + 4 + 32); return { shape: g / 1e6, pictures: t / 1e6, frame: f / 1e6, total: (g + t + f) / 1e6 }; },
   /* one picture at one angle, the square filling the frame (tools/spec3d/turn.py) */
   pose: (y, p, r = 0) => { if (!size || freed) return null; look(); const [u, v, k] = part(M, y * RAD, p * RAD, r * RAD), n = 1000; cam.setViewOffset(n, n, n * (.5 + u - k / 2), n * (.5 + v - k / 2), n * k, n * k); cam.updateProjectionMatrix(); rig.rotation.set(p * RAD, y * RAD, r * RAD); show(); return R.domElement; },
+  /* the outline as it stands now: n bands from top to bottom, each [top, bottom, left, right] in this frame's px (sp3.js: only the product takes a finger) */
+  bands(n) { if (!B || !size || freed) return []; look(); scene.updateMatrixWorld(true); cam.updateMatrixWorld(); const mv = new THREE.Matrix4(), v = new THREE.Vector3(), L = []; let lo = 1e9, hi = -1e9;
+    scene.traverseVisible(o => { if (!o.isMesh) return; const p = o.geometry.attributes.position, ix = o.geometry.index, q = new Float32Array(p.count * 2); mv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(o.matrixWorld); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(mv); q[2 * i] = (v.x + 1) / 2 * W; const y = q[2 * i + 1] = (1 - v.y) / 2 * H; if (y < lo) lo = y; if (y > hi) hi = y; } L.push([q, ix ? ix.array : null, p.count]); });
+    const h = (hi - lo) / n, R = Array.from({ length: n }, (_, i) => [lo + i * h, lo + (i + 1) * h, 1e9, -1e9]); if (!(h > 0)) return [];
+    for (const [q, ix, c] of L) { const m = ix ? ix.length : c; for (let i = 0; i < m; i += 3) for (let k = 0; k < 3; k++) { const a = ix ? ix[i + k] : i + k, b = ix ? ix[i + (k + 1) % 3] : i + (k + 1) % 3; let x0 = q[2 * a], y0 = q[2 * a + 1], x1 = q[2 * b], y1 = q[2 * b + 1]; if (y0 > y1) [x0, y0, x1, y1] = [x1, y1, x0, y0];
+      for (let j = Math.max(0, Math.floor((y0 - lo) / h)); j < n && R[j][0] <= y1; j++) { const r = R[j], f = y => y1 === y0 ? x0 : x0 + (x1 - x0) * (Math.min(y1, Math.max(y0, y)) - y0) / (y1 - y0), u = f(r[0]), w = f(r[1]); r[2] = Math.min(r[2], u, w); r[3] = Math.max(r[3], u, w); } } }
+    return R.filter(r => r[3] > r[2]); },
   /* where the camera alone stands in the picture with the Spotlight, at one angle: across, down, how big (tools/spec3d/turn.py) */
   where: (y, p) => part(0, y * RAD, p * RAD, 0),
   state: () => ({ m: M, y: ((B ? B.y : 0) + S.y) / RAD, p: ((B ? B.p : 0) + S.p) / RAD, turned: isMoved, tris: R ? R.info.render.triangles : 0, geo: R ? R.info.memory.geometries : 0, tex: R ? R.info.memory.textures : 0, w: R ? R.domElement.width : 0, h: R ? R.domElement.height : 0, freed }) };

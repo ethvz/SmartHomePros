@@ -1,7 +1,7 @@
 // Garage Door Controller: Chamberlain myQ Smart Garage Control hub (MYQ-G0401), 98.4 x 98.4 x 31 mm (depth measured from the angled photos; listings say 38 mm incl. the bracket).
 // Superellipse outline. A light-grey shell, widest at the front and easing in toward the wall, ends in a thin rim level with the edge of the white,
-// gently domed faceplate sits inside that rim behind a fine dark gap (photos 2082, 2084, 0021, 0031 and the isolated render). A real 6 mm deep soft-walled light well holds a raised
-// frosted lens over a 3 x 4 LED array; printed CHAMBERLAIN, zig-zag vent slots, myQ connected, three near-flush pill buttons
+// gently domed faceplate sits inside that rim behind a fine dark gap (photos 2082, 2084, 0021, 0031 and the isolated render). A smooth dish leads down to a clear glass
+// window (mirror streak across it, as in the render) over a 3 x 4 LED board in a deep well; CHAMBERLAIN in its own squared letters, zig-zag vent slots, myQ connected, three near-flush pill buttons
 // with hairline grooves, and the ribbed power-cord boot on the right side with the white cord running down the wall.
 export default H => {
   const { THREE, G, add, printPlane } = H;
@@ -37,7 +37,6 @@ export default H => {
   const grey = new THREE.MeshPhysicalMaterial({ color: 0xb2b4b4, roughness: .5, clearcoat: .1, clearcoatRoughness: .5 });
   const white = new THREE.MeshPhysicalMaterial({ color: 0xf1f1ef, roughness: .4, clearcoat: .15, clearcoatRoughness: .45 });
   const gapM = new THREE.MeshStandardMaterial({ color: 0x26282a, roughness: .9 });
-  const lensM = new THREE.MeshPhysicalMaterial({ color: 0xdedbd0, roughness: .05, clearcoat: .3, clearcoatRoughness: .1, specularIntensity: .25, envMapIntensity: .25, transparent: true, opacity: .1, depthWrite: false });   // keeps its sheen low so the well behind it reads
   const boardM = new THREE.MeshStandardMaterial({ color: 0x3e443c, roughness: .7 });
   const ledM = new THREE.MeshPhysicalMaterial({ color: 0xd8ab30, roughness: .35, emissive: 0xffb820, emissiveIntensity: .12, clearcoat: .6 });
   const ledFrameM = new THREE.MeshStandardMaterial({ color: 0xf2f0e8, roughness: .5 });
@@ -60,22 +59,21 @@ export default H => {
   // the white faceplate: its edge comes up out of the gap and rolls onto the dome
   rings.push(ringA(AF + ER, ZE - 1.3), ringA(AF + ER, ZE - ER));
   for (let i = 1; i <= 6; i++) { const q = i / 6 * Math.PI / 2; rings.push(ringA(AF + ER * Math.cos(q), ZE - ER + ER * Math.sin(q))); }
-  // pocket opening: rounded rect 34 x 32, r 10, centred (0, 1); each face ray runs from the pocket centre to the outer ring point
-  const PC = [0, -.5], PW = 36.5, PH = 35.5, PR = 12.5;
-  const inRR = (x, y) => { const qx = Math.abs(x - PC[0]) - (PW / 2 - PR), qy = Math.abs(y - PC[1]) - (PH / 2 - PR); return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - PR; };
+  // dish and window are the body's own rounded-square shape (measured on the isolated render: 34.6 and 26.4 mm across)
+  const PC = [0, 0], PA = 17.3, HA = 13.2, HW = HA * 2, inSq = (x, y, a) => Math.cbrt(Math.abs(x - PC[0]) ** 3 + Math.abs(y - PC[1]) ** 3) - a;
+  const inRR = (x, y) => inSq(x, y, PA);
   const outer = T.map(t => sq(AF, t));
   const inner = outer.map(([ox, oy]) => { const dx = ox - PC[0], dy = oy - PC[1]; let lo = 0, hi = 1; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; inRR(PC[0] + dx * m, PC[1] + dy * m) < 0 ? lo = m : hi = m; } return [PC[0] + dx * lo, PC[1] + dy * lo]; });
   const FK = 16;
   for (let k = 1; k <= FK; k++) { const s = k / FK, e = s; rings.push(outer.map(([ox, oy], i) => { const x = ox + (inner[i][0] - ox) * e, y = oy + (inner[i][1] - oy) * e; return [mm(x), mm(y), mm(dome(x, y))]; })); }
-  // light well: a shallow soft dish (1.5 mm), then a sharp rounded-square hole 27 x 27 (r 8.6) with near-vertical walls down to the floor
-  const HW = 27, HR = 8.6, ZF = ZE - 8, DD = 1.2;
-  const inHole = (x, y) => { const qx = Math.abs(x - PC[0]) - (HW / 2 - HR), qy = Math.abs(y - PC[1]) - (HW / 2 - HR); return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - HR; };
+  // light well: the dish (2.6 mm deep), then the window's crisp edge with near-vertical walls down to the floor
+  const ZF = ZE - 8, DD = 2.6, inHole = (x, y) => inSq(x, y, HA);
   const hole = inner.map(([ix, iy]) => { const dx = ix - PC[0], dy = iy - PC[1]; let lo = 0, hi = 1; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; inHole(PC[0] + dx * m, PC[1] + dy * m) < 0 ? lo = m : hi = m; } return [PC[0] + dx * lo, PC[1] + dy * lo]; });
   const top = inner.map(([x, y]) => dome(x, y));
-  for (let k = 1; k <= 8; k++) { const t = k / 8, dep = DD * (1 - Math.cos(t * Math.PI / 2)) ** .9;   // dish: tangent to the face, steepening toward the hole
+  for (let k = 1; k <= 8; k++) { const t = k / 8, dep = DD * (t * t * (3 - 2 * t) * .8 + t * .2);   // dish: tangent to the face, steepening toward the hole
     rings.push(inner.map(([x, y], i) => [mm(x + (hole[i][0] - x) * t), mm(y + (hole[i][1] - y) * t), mm(top[i] - dep)])); }
   const nBody = rings.length;                                                                // rings so far: shell, face and dish (up to the hole edge)
-  for (const [s2, dz] of [[.999, .05], [.996, .22], [.99, 3], [.99, 6.6], [.985, 7.0], [.97, 7.4]])   // crisp edge, vertical wall, small floor round
+  for (const [s2, dz] of [[.999, .05], [.996, .22], [.985, 2.4], [.98, 5.4], [.96, 6.0], [.93, 6.4]])   // crisp edge, vertical wall, small floor round
     rings.push(hole.map(([x, y], i) => [mm(PC[0] + (x - PC[0]) * s2), mm(PC[1] + (y - PC[1]) * s2), mm(Math.max(ZF, top[i] - DD - dz))]));
   for (const s2 of [.7, .4, .12]) rings.push(hole.map(([x, y]) => [mm(PC[0] + (x - PC[0]) * s2), mm(PC[1] + (y - PC[1]) * s2), mm(ZF)]));
   add(g, ringMesh(rings.slice(0, nBody), white, false, false));
@@ -93,35 +91,41 @@ export default H => {
   /* ---------- LED board, 12 separate SMD packages, clear lens ---------- */
   const parts = { leds: [], buttons: [] };                              // interactive hooks for the 3D Home demo (group.userData.parts)
   const lc = [0, mm(PC[1])], faceC = dome(0, PC[1]);
-  add(g, H.rslab(mm(15.4), mm(13.6), mm(.6), mm(.8), mm(.15), boardM), lc[0], lc[1], mm(ZF + .3));
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { const x = mm((c - 1.5) * 3.9), y = lc[1] + mm((1 - r) * 4.6);
-    add(g, H.rslab(mm(3.0), mm(3.4), mm(.5), mm(.25), mm(.1), ledFrameM), x, y, mm(ZF + .85));
-    parts.leds.push(add(g, H.rslab(mm(2.4), mm(2.8), mm(.2), mm(.2), mm(.05), ledM.clone()), x, y, mm(ZF + 1.06))); }   // own material per LED (light on = emissive up)
-  { const lens = H.rslab(mm(26), mm(26), mm(2.5), mm(8.1), mm(.4), lensM); lens.castShadow = false; lens.renderOrder = 2; lens.material = [lensM, new THREE.MeshPhysicalMaterial({ color: 0x8c9090, roughness: .2, clearcoat: .5 })];   // caps clear, sides show the block's thickness
-    add(g, lens, lc[0], lc[1], mm(faceC - 4 - 1.25));
-    const bev = new THREE.Mesh(new THREE.ShapeGeometry((() => { const o = new THREE.Shape(rrPts(mm(26), mm(26), mm(8.1)).map(([a, b]) => new THREE.Vector2(a, b))); o.holes.push(new THREE.Path(rrPts(mm(25.6), mm(25.6), mm(7.9)).map(([a, b]) => new THREE.Vector2(a, b)))); return o; })()),
-      new THREE.MeshStandardMaterial({ color: 0xcfcbc2, roughness: .3, transparent: true, opacity: .6 }));
-    add(g, bev, lc[0], lc[1], mm(faceC - 4 + .01)); }   // the lens's 0.15 mm bevel edge
+  add(g, H.rslab(mm(14.6), mm(14.8), mm(.6), mm(.8), mm(.15), boardM), lc[0], lc[1], mm(ZF + .3));
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { const x = mm((c - 1.5) * 3.38), y = lc[1] + mm((1 - r) * 4.62);
+    add(g, H.rslab(mm(2.85), mm(3.7), mm(.5), mm(.25), mm(.1), ledFrameM), x, y, mm(ZF + .85));
+    parts.leds.push(add(g, H.rslab(mm(2.4), mm(3.0), mm(.2), mm(.2), mm(.05), ledM.clone()), x, y, mm(ZF + 1.06))); }   // own material per LED (light on = emissive up)
+  /* the glass over the light: a clear, slightly smoked window set just inside the dish's edge, with the slanted mirror streak of the official render */
+  { const GZ = faceC - DD - .35, shape = a => new THREE.Shape(T.map(t => { const [x, y] = sq(a, t); return new THREE.Vector2(mm(x), mm(y)); }));
+    const glass = new THREE.Mesh(new THREE.ShapeGeometry(shape(HA + .05)), new THREE.MeshPhysicalMaterial({ color: 0x8b8f90, roughness: .04, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 2, transparent: true, opacity: .2, depthWrite: false }));
+    glass.renderOrder = 2; add(g, glass, lc[0], lc[1], mm(GZ));
+    const streak = printPlane(mm(27), mm(27), (c, P) => { c.save(); c.beginPath(); T.forEach((t, i) => { const [x, y] = sq(HA - .25, t), [u, v] = P(mm(x), mm(y)); i ? c.lineTo(u, v) : c.moveTo(u, v); }); c.closePath(); c.clip();
+      const [x0, y0] = P(mm(-3.2), mm(HA)), [x1, y1] = P(mm(9.6), mm(-HA)), R = P(mm(HA), 0)[0], gr = c.createLinearGradient(x0, 0, R, 0); gr.addColorStop(0, 'rgba(255,255,255,.34)'); gr.addColorStop(1, 'rgba(255,255,255,.12)');
+      c.fillStyle = gr; c.beginPath(); c.moveTo(x0, y0); c.lineTo(R, y0); c.lineTo(R, y1); c.lineTo(x1, y1); c.closePath(); c.fill(); c.restore(); });
+    streak.material.roughness = .1; streak.renderOrder = 3; add(g, streak, lc[0], lc[1], mm(GZ + .05));
+    const rim = shape(HA + .05); rim.holes.push(new THREE.Path(shape(HA - .34).getPoints()));
+    add(g, new THREE.Mesh(new THREE.ShapeGeometry(rim), new THREE.MeshPhysicalMaterial({ color: 0x9fa2a2, roughness: .2, clearcoat: .6 })), lc[0], lc[1], mm(GZ + .08)); }   // the glass's polished edge
 
   /* ---------- printing (conformed to the dome) ---------- */
   const printAt = (cx, cy, w, h, draw) => add(g, conform(printPlane(mm(w), mm(h), draw), (px, py) => mm(dome(cx + px * 1000, cy + py * 1000))), mm(cx), mm(cy), 0);
-  printAt(0, 35.0, 50, 6, (c, P) => {                                                         // CHAMBERLAIN, its E drawn as three detached bars
-    c.fillStyle = '#6a6a6a'; c.textBaseline = 'alphabetic'; c.font = '500 34px ' + FONT;
-    const parts = ['C', 'H', 'A', 'M', 'B', 'E', 'R', 'L', 'A', 'I', 'N'], sp = 7, wE = 22;
-    const ws = parts.map(ch => ch === 'E' ? wE : c.measureText(ch).width * 1.18); const tot = ws.reduce((a, b) => a + b, 0) + sp * (parts.length - 1);
-    const k = 435 / tot; let [x, y] = P(mm(-21.75), mm(-1.2)); c.save(); c.translate(x, y); c.scale(k, 1);
-    let cx = 0; parts.forEach((ch, i) => { if (ch === 'E') { for (const b of [0, 1, 2]) c.fillRect(cx + 1, -33 + b * 13.2, wE - 3, 5.5); }
-      else { c.save(); c.translate(cx, 0); c.scale(1.18, 1); c.fillText(ch, 0, 0); c.restore(); } cx += ws[i] + sp; });
-    c.restore(); c.font = '400 9px ' + FONT; c.beginPath(); const [rx, ry] = P(mm(22.4), mm(-.6)); c.arc(rx, ry, 4.6, 0, Math.PI * 2); c.lineWidth = .9; c.strokeStyle = '#6e6e6e'; c.stroke();
-    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('R', rx, ry + .5); });
-  printAt(0, 25, 34, 10, (c, P) => {                                                          // vent slots: light dimples + dark through-holes, zig-zag
-    const slot = (x, y, dark) => { const [px, py] = P(mm(x), mm(y)); const w = 11, h = 30;
+  printAt(0, 37.8, 50, 6, (c, P) => {                                                         // CHAMBERLAIN in its own letters: squared, soft corners, one even stroke, the E three bars
+    const H0 = 27.5, L = { C: [27, p => p('M27 0H7Q0 0 0 7V20.5Q0 27.5 7 27.5H27')], H: [27, p => p('M0 0V27.5M27 0V27.5M0 13.7H27')], A: [27, p => p('M0 27.5V7Q0 0 7 0H20Q27 0 27 7V27.5M0 17.5H27')],
+      M: [33, p => p('M0 27.5V7Q0 0 7 0H26Q33 0 33 7V27.5M16.5 0V27.5')], B: [26, p => p('M0 0H18.5Q24.5 0 24.5 6.8Q24.5 13.7 18.5 13.7H0M18.5 13.7Q26 13.7 26 20.6Q26 27.5 19 27.5H0V0')],
+      E: [25, p => p('M-2.7 0H25M-2.7 13.7H25M-2.7 27.5H25')], R: [26, p => p('M0 27.5V0H19Q26 0 26 8.2Q26 16.4 19 16.4H0M15.5 16.4L26 27.5')], L: [23, p => p('M0 0V27.5H23')], I: [0, p => p('M0 0V27.5')], N: [27, p => p('M0 27.5V0L27 27.5V0')] };
+    const word = [...'CHAMBERLAIN'], gap = 15, tot = word.reduce((a, k) => a + L[k][0] + gap, -gap), k = (436 - 5.5) / tot, [x0, y0] = P(0, 0);
+    c.strokeStyle = '#7c7f80'; c.lineWidth = 6.2; c.lineJoin = 'round'; c.lineCap = 'butt'; let cx = x0 - (436 - 5.5) / 2;
+    for (const ch of word) { c.save(); c.translate(cx, y0 - H0 / 2); const m = new Path2D(); L[ch][1](d => m.addPath(new Path2D(d), new DOMMatrix([k, 0, 0, 1, 0, 0]))); c.stroke(m);
+      if ('HAMIRBLN'.includes(ch)) { c.fillStyle = '#7c7f80'; const ends = { H: [[0, 0], [0, 1], [27, 0], [27, 1]], A: [[0, 1], [27, 1]], M: [[0, 1], [16.5, 1], [33, 1]], I: [[0, 0], [0, 1]], R: [[0, 1]], B: [], L: [[0, 0]], N: [[0, 1], [27, 0]] }[ch]; for (const [ex, bot] of ends) c.fillRect(ex * k - 2.8, bot ? H0 - .1 : -2.8, 5.6, 2.9); }   // stems run the full letter height
+      c.restore(); cx += (L[ch][0] + gap) * k; }
+    c.fillStyle = '#7c7f80'; c.font = '400 6px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; const [rx, ry] = P(mm(22.7), mm(-1.35)); c.beginPath(); c.arc(rx, ry, 3.2, 0, Math.PI * 2); c.lineWidth = .7; c.stroke(); c.fillText('R', rx, ry + .3); });
+  printAt(0, 25, 34, 14, (c, P) => {                                                          // vent slots: light dimples + dark through-holes, zig-zag
+    const slot = (x, y, dark, h = 33) => { const [px, py] = P(mm(x), mm(y - 25)); const w = dark ? 11 : 13.4;
       if (dark) { c.fillStyle = '#1a1a1a'; c.beginPath(); c.roundRect(px - w / 2, py - h / 2, w, h, w / 2); c.fill(); c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.roundRect(px - w / 2 + 1, py + h / 2 - 5, w - 2, 4, 2); c.fill(); return; }
       const gr = c.createLinearGradient(px, py - h / 2, px, py + h / 2); gr.addColorStop(0, 'rgba(95,95,93,.9)'); gr.addColorStop(.45, 'rgba(165,165,163,.7)'); gr.addColorStop(1, 'rgba(225,225,223,.35)');
       c.fillStyle = gr; c.beginPath(); c.roundRect(px - w / 2, py - h / 2, w, h, w / 2); c.fill();
       c.strokeStyle = 'rgba(150,150,148,.55)'; c.lineWidth = 1.2; c.stroke(); };
-    for (const x of [-12.6, -4.2, 4.2, 12.6]) { slot(x, 2.8, false); slot(x, -2.7, false); }
-    for (const x of [-8.4, 0, 8.4]) slot(x, .6, true); });
+    for (const [x, y] of [[12.1, 27.8], [3.95, 29.4]]) for (const s of [-1, 1]) { slot(s * x, y, false, 27.5); slot(s * x, y - 5.4, false, 35); }
+    for (const x of [-8, 0, 8]) slot(x, x ? 26.2 : 26.8, true); });
   printAt(31.0, -.6, 24, 14, (c, P) => {                                                      // myQ connected
     c.fillStyle = '#858585'; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
     let [x, y] = P(mm(-7.3), mm(.5)); c.font = '200 56px ' + FONT; c.fillText('my', x, y); const wmy = c.measureText('my').width;
@@ -131,16 +135,16 @@ export default H => {
 
   /* ---------- three near-flush pill buttons ---------- */
   const icon = [
-    (c, x, y) => { c.strokeRect(x - 5, y - 5, 10, 10); },
-    (c, x, y) => { c.beginPath(); c.arc(x, y, 4, 0, Math.PI * 2); c.stroke(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; c.beginPath(); c.moveTo(x + 6 * Math.cos(a), y + 6 * Math.sin(a)); c.lineTo(x + 8.5 * Math.cos(a), y + 8.5 * Math.sin(a)); c.stroke(); } },
-    (c, x, y) => { c.beginPath(); c.roundRect(x - 5, y - 11, 10, 9, 2.5); c.roundRect(x - 5, y + 2, 10, 9, 2.5); c.stroke(); }];
-  [-18.6, 0, 18.6].forEach((bx, i) => { const by = -32.6, bz = dome(bx, by);
+    (c, x, y) => { c.strokeRect(x - 9, y - 9, 18, 18); },
+    (c, x, y) => { c.beginPath(); for (let i = 0; i <= 48; i++) { const a = i / 48 * Math.PI * 2, r = Math.cos(a * 8) > 0 ? 10.5 : 7.6; c.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); } c.closePath(); c.stroke(); },
+    (c, x, y) => { c.strokeRect(x - 8, y - 24, 16, 16); c.strokeRect(x - 8, y + 8, 16, 16); }];   // raised in the white plastic, not printed: a soft shade with a light edge
+  [-18.4, 0, 18.4].forEach((bx, i) => { const by = -31.4, bz = dome(bx, by);
     const bg = add(g, G(), mm(bx), mm(by), mm(bz));                      // follows the domed face: tilted to its local slope
     bg.rotation.x = Math.atan((dome(bx, by + .5) - dome(bx, by - .5)) / 1); bg.rotation.y = -Math.atan((dome(bx + .5, by) - dome(bx - .5, by)) / 1);
-    { const sh = new THREE.Shape(rrPts(mm(6.6), mm(10.6), mm(3.3)).map(([a, b]) => new THREE.Vector2(a, b))), hp = new THREE.Path(rrPts(mm(6.0), mm(10.0), mm(3.0)).map(([a, b]) => new THREE.Vector2(a, b)));
+    { const sh = new THREE.Shape(rrPts(mm(5.3), mm(9.4), mm(2.3)).map(([a, b]) => new THREE.Vector2(a, b))), hp = new THREE.Path(rrPts(mm(4.94), mm(9.04), mm(2.12)).map(([a, b]) => new THREE.Vector2(a, b)));
       sh.holes.push(hp); add(bg, new THREE.Mesh(new THREE.ShapeGeometry(sh), outlineM), 0, 0, mm(.03)); }   // single crisp groove line
-    const bm = add(bg, pillow(mm(6), mm(10), mm(3), mm(.22), mm(.2), mm(.1), btnM.clone()), 0, 0, mm(-.02)); bm.name = ['btnClose', 'btnLight', 'btnOpen'][i]; parts.buttons.push(bm);
-    add(bg, conform(printPlane(mm(5), mm(8), (c, P) => { c.strokeStyle = '#777'; c.lineWidth = 2.4; const [x, y] = P(0, mm(-1.2)); icon[i](c, x, y); }), () => mm(.32)), 0, 0, mm(-.02)); });
+    const bm = add(bg, pillow(mm(4.94), mm(9.04), mm(2.12), mm(.24), mm(.22), mm(.12), btnM.clone()), 0, 0, mm(-.02)); bm.name = ['btnClose', 'btnLight', 'btnOpen'][i]; parts.buttons.push(bm);
+    add(bg, conform(printPlane(mm(9.4), mm(18), (c, P) => { const [x, y] = P(0, 0); c.lineWidth = 2; c.strokeStyle = '#ffffff'; icon[i](c, x + .9, y + .9); c.strokeStyle = '#a2a2a0'; icon[i](c, x, y); }), () => mm(.36)), 0, 0, mm(-.02)).scale.set(.5, .5, 1); });
 
   /* ---------- power cord: ribbed boot out of the right side, white cord down the wall ---------- */
   { const prof = [[3.05, -1.0], [3.05, 1.0]]; for (let k = 0; k < 5; k++) { const y0 = 1.8 + k * 2.6; prof.push([2.95 - k * .1, y0], [3.3 - k * .1, y0 + .6], [3.3 - k * .1, y0 + 1.3], [2.95 - k * .1, y0 + 1.9]); }

@@ -6035,7 +6035,7 @@ function fsSpec(d){ const im=d.im.map(([u,b,v])=>{ const [a,t,c,e]=b||[150,180,6
   const y0=(d.rows[0]?d.rows[0][2]:300)-14, kw=d.vx-d.kx;
   return `<div class="fsp-pane">${im}<div class="fst" style="left:${d.kx}px;top:${y0}px"><div class="fst-h">Specifications</div>${d.rows.map(([k,v])=>`<div class="r"><b style="width:${kw}px">${k}</b><span>${String(v).replace(/\n/g,'<br>')}</span></div>`).join('')}</div></div>`; }
 /* the product itself: pictures made from its 3D model, which stands in the same spot once it is ready (tools/spec3d/turn.py, assets/spec3d/sp3.js). No model: the photo */
-const FST={ocp0:'ocp',ocp1:'ocspot',ic:'icp'}, FSTV='?v=4'; ['dbcp','chime','water','lock','therm','plug','keypad','motion','glass','window','smokeco','fire','pendant','fob','garage'].forEach(k=>FST[k]=k);
+const FST={ocp0:'ocp',ocp1:'ocspot',ic:'icp'}, FSTV='?v=7'; ['dbcp','chime','water','lock','therm','plug','keypad','motion','glass','window','smokeco','fire','pendant','fob','garage'].forEach(k=>FST[k]=k);
 function fsHTML(k){ const d=FSD[k], m=FST[k]; if(!d) return ''; if(!m) return fsFeat(d.f)+fsSpec(d.s);
   const t=(p,n)=>({...p,im:p.im.map((x,i)=>i===p.im.length-1?[`t_${m}_${n}`,x[1],FSTV]:x)}); return fsFeat(t(d.f,'f'))+fsSpec(t(d.s,'s')); }
 function fsFill(strip,k){ if(!strip||(strip.__want||strip.dataset.fs)===k) return; const put=()=>{ strip.__want=null; strip.dataset.fs=k; strip.classList.add('fsx'); strip.innerHTML=fsHTML(k); const t=strip.closest('[data-t=specs]'); if(t&&window.__specFit) __specFit(t.parentElement,t); };
@@ -7176,7 +7176,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   let pvOn=false, pvUsed=false; window.__pvK=null;
   const pvSend=on=>{ pvOn=on; if(!on&&!pvUsed) return; pvUsed=true; const f=box.firstChild; if(f&&f.contentWindow) f.contentWindow.postMessage({fpTourCtl:'pv',on,k:window.__pvK},'*'); };
   addEventListener('message',e=>{ if(e.data&&e.data.fpTour==='ready'&&pvOn) pvSend(true); });
-  const mk=pv=>{ if(box.firstChild) return; if(window.SP3) SP3.drop(); if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=134&fb=76'+(pv?'&pv=1':'');   /* (pv: opened for PreView, its own loading screen) */   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); tourRdy=false; box.appendChild(f); fpHeavy(); };
+  const mk=pv=>{ if(box.firstChild) return; if(window.SP3) SP3.drop(); if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=138&fb=76'+(pv?'&pv=1':'');   /* (pv: opened for PreView, its own loading screen) */   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); tourRdy=false; box.appendChild(f); fpHeavy(); };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); if(b.dataset.hm==='pv') fpMotionAsk(); set(b.dataset.hm); } });
   /* PreView's AR follows the iPad's motion sensors; iOS asks for them only during a tap, so the taps that open PreView ask */
   window.fpMotionAsk=()=>{ try{ const D=window.DeviceOrientationEvent; if(D&&typeof D.requestPermission==='function'&&!fpMotionAsk.done){ fpMotionAsk.done=1; D.requestPermission().catch(()=>{ fpMotionAsk.done=0; }); } }catch(_){} };
@@ -9124,7 +9124,7 @@ addEventListener('keydown',function(k){ if(k.key==='Tab'){ tag(); return; }
 })();
 </script>
 <style>[data-kb]:focus-visible{outline:2px solid #fff!important;outline-offset:2px}:is(.ht,.vl2-c,.xv-card,.ab)[data-kb]:focus-visible{outline-offset:-3px}</style>
-<script src="assets/spec3d/sp3.js?v=6"></script>
+<script src="assets/spec3d/sp3.js?v=9"></script>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
 <link rel="stylesheet" href="lp/lp.css?v=22">
 <link rel="stylesheet" href="rb/rb.css?v=9">

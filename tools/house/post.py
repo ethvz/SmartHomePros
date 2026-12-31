@@ -79,6 +79,31 @@ if SIG > 0:   # light denoise: blur inside covered texels only (normalised), so 
     m = cov.astype(np.float32); den = gblur(m, SIG) + 1e-6
     b = np.stack([gblur(a[:,:,c]*m, SIG)/den for c in range(3)], 2)
     a = np.where(cov[:,:,None], b, a)
+def calm(x):   # walls, doors, floors, ceilings: the denoiser leaves faint smoky mottling on them. Average each texel with the ones around it that are nearly as bright (real shadows
+    # differ by far more, so their edges stay), and let the light's colour change only slowly. Each surface by itself.
+    ids = src[:-4] + '_id.npy'
+    if not os.path.exists(ids): return x
+    M = np.load(ids); n = M.max() + 1; yy, xx = np.nonzero(M); v = M[yy, xx]; y0 = np.full(n, 10**6); x0 = y0.copy(); y1 = np.full(n, -1); x1 = y1.copy(); c = 0
+    np.minimum.at(y0, v, yy); np.maximum.at(y1, v, yy); np.minimum.at(x0, v, xx); np.maximum.at(x1, v, xx)
+    for i in range(1, n):
+        h, w = y1[i] - y0[i] - 3, x1[i] - x0[i] - 3          # (2 texels free all round)
+        if min(h, w) < 18 or h*w < 900: continue
+        sl = (slice(y0[i] + 2, y1[i] - 1), slice(x0[i] + 2, x1[i] - 1)); q = x[sl].copy(); lum = q @ np.array([.3, .59, .11], np.float32)
+        if np.median(lum) < 1e-5: continue
+        floor = .02*np.percentile(lum, 90) + 1e-6; R = min(11, min(h, w)//3); S2 = 2*(R/2.2)**2
+        for sg in (.075, .05):
+            L = np.log(lum + floor); num = np.zeros_like(lum); den = np.zeros_like(lum); P = np.pad(L, R, mode='reflect'); Q = np.pad(lum, R, mode='reflect')
+            for dy in range(-R, R + 1):
+                for dx in range(-R, R + 1):
+                    if dy*dy + dx*dx > R*R: continue
+                    wn = (slice(R + dy, R + dy + h), slice(R + dx, R + dx + w)); g = np.exp(-(P[wn] - L)**2/(2*sg*sg))*np.exp(-(dy*dy + dx*dx)/S2); num += g*Q[wn]; den += g
+            lum = num/den
+        s = min(8., min(h, w)/6); l0 = gblur(q @ np.array([.3, .59, .11], np.float32), s) + 1e-9; ch = np.stack([gblur(q[:, :, k], s)/l0 for k in range(3)], 2); x[sl] = (ch*lum[:, :, None]).astype(np.float32); c += 1
+        for t in (1, 2):      # the clean edge goes out over the gap
+            x[y0[i] + 2 - t, sl[1]] = x[y0[i] + 2, sl[1]]; x[y1[i] - 2 + t, sl[1]] = x[y1[i] - 2, sl[1]]
+        x[y0[i]:y1[i] + 1, x0[i]:x0[i] + 2] = x[y0[i]:y1[i] + 1, x0[i] + 2:x0[i] + 3]; x[y0[i]:y1[i] + 1, x1[i] - 1:x1[i] + 1] = x[y0[i]:y1[i] + 1, x1[i] - 2:x1[i] - 1]
+    print('CALM', c); return x
+if '--calm' in sys.argv: a = calm(a)
 if '--wb' in sys.argv:   # the eye adapts to lamp light: take part of the orange cast out, evenly over the whole atlas (0 = none, 1 = neutral)
     wb = float(sys.argv[sys.argv.index('--wb')+1]); lit = cov0 & (a.max(axis=2) > np.median(a.max(axis=2)[cov0])); c = a[lit].mean(axis=0); a = a*((c.mean()/c)**wb).astype(np.float32); print('WB', c, (c.mean()/c)**wb)
 a = strips(a)

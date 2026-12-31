@@ -10,9 +10,9 @@
   "turn": "5aac6e62f81ff508"
  },
  "fire": {
-  "copy": "9858db84d952629e",
-  "model": "78bf0524220ebb91",
-  "turn": "9858db84d952629e"
+  "copy": "eb771a743a71bcb6",
+  "model": "676caed88dba266b",
+  "turn": "eb771a743a71bcb6"
  },
  "fob": {
   "copy": "ad0be4d2fc7100dd",
@@ -20,14 +20,14 @@
   "turn": "ad0be4d2fc7100dd"
  },
  "garage": {
-  "copy": "5944eaeb58db65af",
-  "model": "76e7cc43a8c3bfc7",
-  "turn": "5944eaeb58db65af"
+  "copy": "ab1c935c04d8818c",
+  "model": "1c8beeabda2022a6",
+  "turn": "ab1c935c04d8818c"
  },
  "glass": {
-  "copy": "4b046eab71ce341c",
-  "model": "bc2286073217153d",
-  "turn": "4b046eab71ce341c"
+  "copy": "136bffc6befeeb0a",
+  "model": "e50265a679999849",
+  "turn": "136bffc6befeeb0a"
  },
  "icp": {
   "copy": "234f0748c768babf",
@@ -45,9 +45,9 @@
   "turn": "568842dc0cfebcd8"
  },
  "motion": {
-  "copy": "58cb7be75a5321a1",
-  "model": "cf4d408e7ce996d3",
-  "turn": "58cb7be75a5321a1"
+  "copy": "586e2b2cd0769fd3",
+  "model": "151991603251031a",
+  "turn": "586e2b2cd0769fd3"
  },
  "ocp": {
   "copy": "8e70357d043cb315",
@@ -70,9 +70,9 @@
   "turn": "f647f1b711b0049d"
  },
  "smokeco": {
-  "copy": "06c1d7f03b8e940e",
-  "model": "d5b36e813d378380",
-  "turn": "06c1d7f03b8e940e"
+  "copy": "d5a088b8a049e3fa",
+  "model": "9866b88e627c4643",
+  "turn": "d5a088b8a049e3fa"
  },
  "therm": {
   "copy": "c7c5e469f8bb6ab8",

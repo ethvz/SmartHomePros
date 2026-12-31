@@ -1,10 +1,10 @@
 // Vivint Glass Break Detector: 66 W x 99.1 H x 22.9 D mm, portrait, wall mounted (back at z=0, face +z).
-// Grey back plate inset 0.5 mm behind a dark shadow gap, light-grey side shell and white front cap on ONE continuous wall
+// Grey back plate inset 0.5 mm behind a dark shadow gap, white side shell and front cap on ONE continuous wall, only the back plate is grey (official render; Ethan, 2026-12-30)
 // (flush hairline at z=19.6), R16.5 squircle corners, R3.5 front roll, 1.8 mm dome, concave 26.5 mm mic dish (1.7 mm deep,
-// matched to the render) with a 5.6 mm white bore and dark acoustic felt 1.3 mm down, recessed 21 x 6.5 TEST pill on the right side,
+// matched to the render) with a 5.6 mm white bore and dark acoustic felt 1.3 mm down, domed TEST button on the right side, almost level with it,
 // fine bead-blast grain. Built in millimetres inside a 0.001-scaled group.
 export default H => {
-  const { THREE, G, add, printPlane, rslab } = H;
+  const { THREE, G, add, printPlane } = H;
   const K = kit(THREE);
   const g = G(), u = add(g, G()); u.scale.setScalar(.001);
   const grain = K.noiseTex();
@@ -29,12 +29,12 @@ export default H => {
   for (let k = 1; k <= 10; k++){ const t = k / 10, e = t;
     rings.push(outer.map(([x, y], i) => { const X = x + (rim[i][0] - x) * e, Y = y + (rim[i][1] - y) * e; return [X, Y, FZ + dome(X, Y)]; })); }
 
-  const plate = 0xb9babd, shell = 0xc4c5c8, white = 0xe2e2e0;
-  const PILL = { y: 0, z: 10, len: 21, wid: 5.3, gap: .28 };
-  const pa = (PILL.len + 2 * PILL.gap) / 2 - (PILL.wid + 2 * PILL.gap) / 2, pr = (PILL.wid + 2 * PILL.gap) / 2;
+  const plate = 0xa4a6a9, white = 0xe2e2e0;
+  const PILL = { y: 0, z: 8.9, len: 20.4, wid: 5.2, gap: .24, bev: .3, drop: .2, top: .02, dome: .45 };
+  const pa = (PILL.len - PILL.wid) / 2, pr = PILL.wid / 2 + PILL.gap + PILL.bev - .02;
   const cut = `vOP.x > 32.0 && length(vec2(vOP.z - ${PILL.z.toFixed(3)}, max(abs(vOP.y - ${PILL.y.toFixed(3)}) - ${pa.toFixed(3)}, 0.0))) < ${pr.toFixed(3)}`;
   const bodyM = K.bandMat({ color: plate, roughness: .6, bumpMap: grain, bumpScale: .12 }, 'z',
-    [[3.6, shell, .55], [19.6, white, .48]], [['z', 3.6, .5, 0x8f9194, .6], ['z', 19.6, .2, 0x9a9c9f, .5]], cut);
+    [[3.6, white, .5]], [['z', 3.55, .5, 0x1d1e20, .92], ['z', 19.6, .2, 0x9a9c9f, .5]], cut);
   const body = add(u, new THREE.Mesh(K.skin(rings, { start: true }), bodyM));
   body.castShadow = body.receiveShadow = true;
 
@@ -59,11 +59,10 @@ export default H => {
   add(u, new THREE.Mesh(new THREE.CircleGeometry(2.25, 40), new THREE.MeshStandardMaterial({ color: 0x151515, roughness: .95,
     bumpMap: K.noiseTex(3), bumpScale: 1.2 })), 0, 0, zf - 1.27);
 
-  /* TEST pill */
-  K.pocket(u, K.pill(PILL.len + 2 * PILL.gap, PILL.wid + 2 * PILL.gap), .5, 'x', 33, PILL.y, PILL.z, 0x4a4d50);
-  const cap = add(u, rslab(PILL.wid, PILL.len, 2, PILL.wid / 2, .35, new THREE.MeshPhysicalMaterial({ color: shell, roughness: .45, bumpMap: grain, bumpScale: .12 })), 33 - .25 - 1, PILL.y, PILL.z);
-  cap.rotation.y = Math.PI / 2;
-  const tg = add(u, G(), 33 - .25 + .04, PILL.y, PILL.z); tg.rotation.y = Math.PI / 2;
+  /* TEST button */
+  const plain = () => new THREE.MeshPhysicalMaterial({ color: white, roughness: .5, bumpMap: grain, bumpScale: .12 });
+  K.button(add(u, G(), 33, PILL.y, PILL.z), PILL, plain(), plain());
+  const tg = add(u, G(), 33 + PILL.top + .03, PILL.y, PILL.z); tg.rotation.y = Math.PI / 2;
   const tx = add(tg, printPlane(.014, .006, (x, Pp) => { x.fillStyle = '#6e6f72'; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.font = '400 25px "Vivint Sans", "Helvetica Neue", Helvetica, Arial, sans-serif'; x.letterSpacing = '3px'; x.fillText('TEST', ...Pp(0, 0)); }));
   tx.scale.setScalar(1000); tx.rotation.z = -Math.PI / 2;
@@ -132,6 +131,17 @@ function kit(THREE){
   /* vertical stadium outline (length along Y) */
   function pill(len, wid){ const r = wid / 2, a = Math.max(1e-4, len / 2 - r), s = new THREE.Shape();
     s.absarc(0, a, r, 0, Math.PI, false); s.absarc(0, -a, r, Math.PI, 2 * Math.PI, false); return s; }
+  /* side button: the opening has a soft rolled edge, a thin dark gap, and the cap is gently domed, its middle almost level with the side (three-quarter render) */
+  function button(parent, o, bodyMat, capMat){
+    const pil = (d, z) => rr(o.wid + 2 * d, o.len + 2 * d, o.wid / 2 + d - .001, { nc: 10, ns: 4 }).map(([x, y]) => [z, y, -x]);
+    const mesh = (r, m, e) => { const q = new THREE.Mesh(skin(r, e), m); parent.add(q); return q; }, H2 = Math.PI / 2, rim = [];
+    for (let i = 0; i <= 6; i++){ const a = i / 6 * H2; rim.push(pil(o.gap + o.bev * (1 - Math.sin(a)), .012 - o.drop * (1 - Math.cos(a)))); }
+    mesh(rim, bodyMat);
+    mesh([pil(o.gap, .012 - o.drop), pil(o.gap, -1.5), pil(.2 - o.wid / 2, -1.5)], new THREE.MeshStandardMaterial({ color: 0x4c4e51, roughness: .9 }));
+    const cap = [pil(0, -1.4), pil(0, o.top - o.dome - .3)];
+    for (let i = 1; i <= 10; i++){ const t = i / 10 * .96, u = 1 - t; cap.push(pil(-t * o.wid / 2, o.top - o.dome * u ** 2.6 - .3 * Math.max(0, 1 - t / .12) ** 2)); }
+    mesh(cap, capMat, { end: true });
+  }
   /* pocket cup behind a cut opening: the shape extruded `depth` into the body, drawn inside-out so its walls and floor show.
      face: 'x' (side wall at x = at, shape in (z, y)), '-y' (underside at y = at, shape in (x, z)), 'z' (front at z = at, shape in (x, y)) */
   function pocket(parent, shape, depth, face, at, a, b, color){
@@ -163,5 +173,5 @@ function kit(THREE){
       const k = (j * N + i) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = Math.round(60 + v * 140); im.data[k + 3] = 255; }
     x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); return t;
   }
-  return { rr, skin, bandMat, pill, pocket, bandsTex, noiseTex };
+  return { rr, skin, bandMat, pill, pocket, button, bandsTex, noiseTex };
 }
