@@ -8,7 +8,7 @@
    Memory: made only while Specs is open and taken away, with everything it held, when it closes. Never next to another 3D scene: the 3D Home
    and the Smart Hub are let go of first, and starting either lets go of this one. To try live 3D on one device: ?sp3=1 / ?sp3=0. */
 (function () {
-  const ON = { phone: false, tablet: true, computer: true }, TV = 7;
+  const ON = { phone: false, tablet: true, computer: true }, TV = 8;
   const PAIR = ['ocp0', 'ocp1'];   /* the Outdoor Camera without and with + Spotlight Pro: one 3D product, the Spotlight joins it */
   const SHADE = ['ocp', 'ocspot'];   /* lit like the photo studio in spec3d.js: these also throw a soft shadow on the wall (one plain gradient) */
   /* the model, and how far a finger may turn it from the front: around (0 = all the way; the rest have plain backs) and up or down */
@@ -38,7 +38,7 @@
   if (!window.DecompressionStream || !window.createImageBitmap) on = false;
   const RM = matchMedia('(prefers-reduced-motion: reduce)'), W1 = ':is(.fsp-co,.fsp-lst>div,.fst-h,.fst>.r)', LN = '.fsp-ln';
   document.head.insertAdjacentHTML('beforeend', `<style>
-.sp3bg{position:absolute;left:-80px;right:-80px;top:0;bottom:0;z-index:0;pointer-events:none;opacity:0;visibility:hidden;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42)),url(assets/spec3d/booth_w.webp?v=1) center/cover no-repeat}
+.sp3bg{position:absolute;left:calc(-1*max(80px,var(--gx,0px)));right:calc(-1*max(80px,var(--gx,0px)));top:0;bottom:0;z-index:0;pointer-events:none;opacity:0;visibility:hidden;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42)),url(assets/spec3d/booth_w.webp?v=1) center/cover no-repeat}
 html.pp .sp3bg,html.ipp .sp3bg{background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42)),url(assets/spec3d/booth_t.webp?v=1) center/cover no-repeat}
 .sp3bg~.lpage{background:transparent!important}.sp3bg~.lpage>[data-t=specs]{background:transparent!important}
 .fsp-im.sp3h{opacity:0!important;transition:none!important}

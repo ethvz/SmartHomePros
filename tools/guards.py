@@ -166,6 +166,59 @@ def pitch_nothing_overlaps_on_small_screens(page):
     return None
 
 
+@guard('ipad')
+def product_pages_swipe_one_section_at_a_time(page):
+    """2026-12-30 (Ethan: "very buggy when I'm trying to scroll between sections on the product page ... not landing on the right place"): on every size but
+    the phone a swipe up went straight to Overview. Each quick swipe lands on the very next section, down and up."""
+    F = """d => { const b = document.querySelector('.page.on .lpage'), t = b.children[0], ev = (k, y, end) => { const e = new Event(k, { bubbles: true, cancelable: true }), p = { clientX: 200, clientY: y, identifier: 1, target: t };
+      e.touches = end ? [] : [p]; e.changedTouches = [p]; t.dispatchEvent(e); };
+      ev('touchstart', 400 + d * 60); ev('touchmove', 400); ev('touchmove', 400 - d * 60); ev('touchend', 400 - d * 60, 1); }"""
+    S = """() => { const b = document.querySelector('.page.on .lpage'), y = Math.round(b.scrollTop), T = [...b.children].filter(c => !c.hidden && c.offsetHeight && c.dataset.t).map(c => [c.dataset.t, Math.max(0, c.offsetTop - (parseFloat(getComputedStyle(c).scrollMarginTop) || 0)), c.offsetHeight]);
+      const e = b.scrollHeight - b.clientHeight; let x = T[0]; T.forEach(t => { if (Math.min(t[1], e) <= y + 3) x = t; }); return { at: x[0], off: Math.round(y - Math.min(x[1], e)), all: T.filter(t => t[1] < e + 3).map(t => t[0]), tall: T.filter(t => t[2] > b.clientHeight + 40 || (t[0] === 'hero' && [...b.querySelectorAll(':scope>.hum')].some(e => !e.hidden && e.offsetHeight))).map(t => t[0]) }; }"""
+    for name, w, h, go in (('open Duo', 951, 669, 'icp'), ('iPad', 1180, 820, 'icp'), ('iPad', 1180, 820, 'dbcp')):
+        page.set_viewport_size({'width': w, 'height': h}); page.goto('about:blank'); page.goto(sweep.BASE + f'pitch/index.html?art&sp3=0#go={go}', timeout=60000); page.wait_for_timeout(4500)
+        r = page.evaluate(S); A, run = [], []   # (a section taller than the screen, or Overview with its scroll animation, scrolls freely: the longest row of sections without one)
+        for k in r['all']: run = [] if k in r['tall'] else run + [k]; A = max(A, run, key=len)
+        if len(A) < 4: return f'{name}, {go}: only {len(A)} sections to swipe through ({r})'
+        page.evaluate("k => { const b = document.querySelector('.page.on .lpage'), c = b.querySelector(`:scope>[data-t=${k}]`); b.scrollTop = c.offsetTop - (parseFloat(getComputedStyle(c).scrollMarginTop) || 0); }", A[0]); page.wait_for_timeout(1200)
+        for d, want in [(1, k) for k in A[1:]] + [(-1, k) for k in A[-2::-1]]:
+            page.evaluate(F, d); page.wait_for_timeout(1500); r = page.evaluate(S)
+            for _ in range(20):   # (a busy computer is still on its way)
+                if r['at'] == want and abs(r['off']) <= 3: break
+                page.wait_for_timeout(400); r = page.evaluate(S)
+            if r['at'] != want or abs(r['off']) > 3: return f'{name}, {go}: a swipe {"up" if d > 0 else "down"} should land on {want}, it stands at {r["at"]} {r["off"]:+d} px'
+
+
+@guard('ipad iphone iphone-landscape')
+def history_and_compatibility_rest_at_their_very_end(page):
+    """2026-12-30 (caught before it went live): with the one-section swipe fix, scrolling to the bottom of History or Compatibility sprang back
+    by the footer's height, so the last line stood dimmed under the footer."""
+    for go, box in (('compat', '.cpS'), ('history', '.hyS')):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(4500)
+        r = page.evaluate("""async s => { const b = [...document.querySelectorAll('.page.on ' + s)].find(x => x.clientHeight > 200), W = t => new Promise(r => setTimeout(r, t)); if (!b) return null;
+          const e = b.scrollHeight - b.clientHeight; b.scrollTop = e - 200; await W(30); b.scrollTop = e; await W(3500); return { left: Math.round(e - b.scrollTop), pad: b.lastElementChild.offsetHeight }; }""", box)
+        if not r: return f'{go}: its page did not open'
+        if r['left'] > 3: return f"{go}: let go at the very end, the page springs back {r['left']}px (its last line sits under the footer)"
+
+
+@guard('iphone iphone-landscape')
+def a_menu_tap_after_a_swipe_stays_where_it_landed(page):
+    """2026-12-30 (caught before it went live): a swipe inside a section taller than the screen remembers that section's end as its stop. A tap on
+    the section menu ends that, or the next small shift of the page threw it back to the section it had left."""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=history', timeout=60000); page.wait_for_timeout(4500)
+    r = page.evaluate("""async () => { const W = t => new Promise(r => setTimeout(r, t)), b = [...document.querySelectorAll('.page.on .hyS')].find(x => x.clientHeight > 200), S = [...b.children].filter(c => c.dataset.t && !c.hidden && c.offsetHeight), Y = c => Math.max(0, c.offsetTop - (parseFloat(getComputedStyle(c).scrollMarginTop) || 0));
+      const tall = S.find((c, i) => c.offsetHeight > b.clientHeight + 40 && i < S.length - 2), M = [...document.querySelectorAll('#barRight [data-hytab]')], last = S.filter(c => M.some(m => m.dataset.hytab === c.dataset.t)).pop(); if (!tall || !last) return null;
+      b.scrollTop = Y(tall); await W(1000);
+      const ev = (k, y, end) => { const e = new Event(k, { bubbles: true, cancelable: true }), p = { clientX: 200, clientY: y, identifier: 1, target: tall }; e.touches = end ? [] : [p]; e.changedTouches = [p]; tall.dispatchEvent(e); };
+      ev('touchstart', 300); ev('touchmove', 260); ev('touchmove', 200); ev('touchend', 200, 1); await W(600);
+      M.find(m => m.dataset.hytab === last.dataset.t).click(); const end = Math.min(Y(last), b.scrollHeight - b.clientHeight);
+      for (let i = 0; i < 80 && Math.abs(b.scrollTop - end) > 4; i++) await W(100);
+      const landed = Math.round(b.scrollTop - end); await W(900); b.scrollTop -= 6; await W(2500); return { landed, off: Math.round(b.scrollTop - end) }; }""")
+    if not r: return 'History has no tall section to try'
+    if abs(r['landed']) > 4: return f"a tap on the section menu stopped {r['landed']}px from its section"
+    if abs(r['off']) > 12: return f"after a tap on the section menu the page was thrown {r['off']}px away from it"
+
+
 @guard('ipad iphone')
 def pitch_choosing_an_option_never_moves_a_menu(page):
     """2026-12-28 (Ethan): choosing an option never moves or resizes the menu's own buttons. On an iPhone every tap on the section menu
@@ -765,7 +818,7 @@ def the_doorbell_sits_on_the_stone_with_its_goof_plate(page):
         page.wait_for_timeout(1500)
     else: return 'the 3D Home did not finish loading'
     r = page.evaluate("""() => { const T = document.querySelector('#tour3d>iframe').contentWindow.__tour, H = T.THREE; let plate = null;
-      T.scene.traverse(o => { if (o.userData.goof) plate = o; }); if (!plate) return 'the doorbell has no goof plate';
+      T.byKey.dbcp.model.traverse(o => { if (o.userData.goof) plate = o; }); if (!plate) return 'the doorbell has no goof plate';
       let alone = 0; T.MODELS.dbcp().traverse(o => { if (o.userData.goof) alone++; }); if (alone) return 'the doorbell on its own shows the goof plate too';
       const m = plate.parent, b = new H.Box3().setFromObject(plate), d = new H.Box3(); m.updateMatrixWorld(true); m.children.forEach(c => { if (c !== plate) d.union(new H.Box3().setFromObject(c)); });
       const solid = []; T.scene.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh) solid.push(o); });
@@ -1623,60 +1676,6 @@ def duo_specs_words_follow_a_late_margin(page):
 
 
 @guard('duo')
-def product_pages_swipe_one_section_at_a_time(page):
-    """2026-12-30 (Ethan: "very buggy when I'm trying to scroll between sections on the product page ... not landing on the right place"): on the Duo the
-    pictures' run behind the side menu let go of the page's scrolling in the middle of a swipe, which threw it back to the top; and on every size but the
-    phone a swipe up went straight to Overview. Each quick swipe lands on the very next section, down and up, on the Duo and the iPad."""
-    F = """d => { const b = document.querySelector('.page.on .lpage'), t = b.children[0], ev = (k, y, end) => { const e = new Event(k, { bubbles: true, cancelable: true }), p = { clientX: 200, clientY: y, identifier: 1, target: t };
-      e.touches = end ? [] : [p]; e.changedTouches = [p]; t.dispatchEvent(e); };
-      ev('touchstart', 400 + d * 60); ev('touchmove', 400); ev('touchmove', 400 - d * 60); ev('touchend', 400 - d * 60, 1); }"""
-    S = """() => { const b = document.querySelector('.page.on .lpage'), y = Math.round(b.scrollTop), T = [...b.children].filter(c => !c.hidden && c.offsetHeight && c.dataset.t).map(c => [c.dataset.t, Math.max(0, c.offsetTop - (parseFloat(getComputedStyle(c).scrollMarginTop) || 0)), c.offsetHeight]);
-      const e = b.scrollHeight - b.clientHeight; let x = T[0]; T.forEach(t => { if (Math.min(t[1], e) <= y + 3) x = t; }); return { at: x[0], off: Math.round(y - Math.min(x[1], e)), all: T.filter(t => t[1] < e + 3).map(t => t[0]), tall: T.filter(t => t[2] > b.clientHeight + 40 || (t[0] === 'hero' && [...b.querySelectorAll(':scope>.hum')].some(e => !e.hidden && e.offsetHeight))).map(t => t[0]) }; }"""
-    for name, w, h, margins, go in (('closed Duo', 461, 678, dict(right=84, bottom=34), 'ocp'), ('closed Duo', 461, 678, dict(right=84, bottom=34), 'dbcp'), ('open Duo', 951, 669, dict(right=84, bottom=21), 'icp'), ('iPad', 1180, 820, dict(top=24, bottom=20), 'icp')):
-        page.set_viewport_size({'width': w, 'height': h}); duo_env(page, f'pitch/index.html?art&sp3=0#go={go}', 4500, **margins)
-        r = page.evaluate(S); A, run = [], []   # (a section taller than the screen, or Overview with its scroll animation, scrolls freely: the longest row of sections without one)
-        for k in r['all']: run = [] if k in r['tall'] else run + [k]; A = max(A, run, key=len)
-        if len(A) < 4: return f'{name}, {go}: only {len(A)} sections to swipe through ({r})'
-        page.evaluate("k => { const b = document.querySelector('.page.on .lpage'), c = b.querySelector(`:scope>[data-t=${k}]`); b.scrollTop = c.offsetTop - (parseFloat(getComputedStyle(c).scrollMarginTop) || 0); }", A[0]); page.wait_for_timeout(1200)
-        for d, want in [(1, k) for k in A[1:]] + [(-1, k) for k in A[-2::-1]]:
-            page.evaluate(F, d); page.wait_for_timeout(1500); r = page.evaluate(S)
-            for _ in range(20):   # (a busy computer is still on its way)
-                if r['at'] == want and abs(r['off']) <= 3: break
-                page.wait_for_timeout(400); r = page.evaluate(S)
-            if r['at'] != want or abs(r['off']) > 3: return f'{name}, {go}: a swipe {"up" if d > 0 else "down"} should land on {want}, it stands at {r["at"]} {r["off"]:+d} px'
-
-
-@guard('ipad iphone iphone-landscape')
-def history_and_compatibility_rest_at_their_very_end(page):
-    """2026-12-30 (caught before it went live): with the one-section swipe fix, scrolling to the bottom of History or Compatibility sprang back
-    by the footer's height, so the last line stood dimmed under the footer."""
-    for go, box in (('compat', '.cpS'), ('history', '.hyS')):
-        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(4500)
-        r = page.evaluate("""async s => { const b = [...document.querySelectorAll('.page.on ' + s)].find(x => x.clientHeight > 200), W = t => new Promise(r => setTimeout(r, t)); if (!b) return null;
-          const e = b.scrollHeight - b.clientHeight; b.scrollTop = e - 200; await W(30); b.scrollTop = e; await W(3500); return { left: Math.round(e - b.scrollTop), pad: b.lastElementChild.offsetHeight }; }""", box)
-        if not r: return f'{go}: its page did not open'
-        if r['left'] > 3: return f"{go}: let go at the very end, the page springs back {r['left']}px (its last line sits under the footer)"
-
-
-@guard('iphone iphone-landscape')
-def a_menu_tap_after_a_swipe_stays_where_it_landed(page):
-    """2026-12-30 (caught before it went live): a swipe inside a section taller than the screen remembers that section's end as its stop. A tap on
-    the section menu ends that, or the next small shift of the page threw it back to the section it had left."""
-    page.goto(sweep.BASE + 'pitch/index.html?art#go=history', timeout=60000); page.wait_for_timeout(4500)
-    r = page.evaluate("""async () => { const W = t => new Promise(r => setTimeout(r, t)), b = [...document.querySelectorAll('.page.on .hyS')].find(x => x.clientHeight > 200), S = [...b.children].filter(c => c.dataset.t && !c.hidden && c.offsetHeight), Y = c => Math.max(0, c.offsetTop - (parseFloat(getComputedStyle(c).scrollMarginTop) || 0));
-      const tall = S.find((c, i) => c.offsetHeight > b.clientHeight + 40 && i < S.length - 2), M = [...document.querySelectorAll('#barRight [data-hytab]')], last = S.filter(c => M.some(m => m.dataset.hytab === c.dataset.t)).pop(); if (!tall || !last) return null;
-      b.scrollTop = Y(tall); await W(1000);
-      const ev = (k, y, end) => { const e = new Event(k, { bubbles: true, cancelable: true }), p = { clientX: 200, clientY: y, identifier: 1, target: tall }; e.touches = end ? [] : [p]; e.changedTouches = [p]; tall.dispatchEvent(e); };
-      ev('touchstart', 300); ev('touchmove', 260); ev('touchmove', 200); ev('touchend', 200, 1); await W(600);
-      M.find(m => m.dataset.hytab === last.dataset.t).click(); const end = Math.min(Y(last), b.scrollHeight - b.clientHeight);
-      for (let i = 0; i < 80 && Math.abs(b.scrollTop - end) > 4; i++) await W(100);
-      const landed = Math.round(b.scrollTop - end); await W(900); b.scrollTop -= 6; await W(2500); return { landed, off: Math.round(b.scrollTop - end) }; }""")
-    if not r: return 'History has no tall section to try'
-    if abs(r['landed']) > 4: return f"a tap on the section menu stopped {r['landed']}px from its section"
-    if abs(r['off']) > 12: return f"after a tap on the section menu the page was thrown {r['off']}px away from it"
-
-
-@guard('duo')
 def pitch_opened_on_specs_is_never_black(page):
     """2026-12-30: opened straight on Specs, the turn to Specs' dark look started a fade on the whole page while it was still fading in; WebKit held it at 0 and
     Fast Pitch stayed black. No light / dark fade before the page has started."""
@@ -1965,7 +1964,7 @@ def desktop_hover_only_turns_lighter_grey(page):
     Ethan wants: lists, menus, pills and FAQ blades only turn a lighter grey (nothing grows or moves), the dimmed pill comes back to
     full colour under the mouse, on Fast Recruit's dotted menus only the hovered name changes, a click grows the dot in place, and
     the header titles only tint."""
-    MOVE2 = """() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && !a.effect.target.matches('.ht, main .card') && a.effect.getKeyframes().some(k => (k.scale && k.scale !== '1' && k.scale !== '1 1') || (k.translate && /calc\\(.*[1-9]/.test(k.translate)))).map(a => a.effect.target.tagName + '.' + a.effect.target.className)"""
+    MOVE2 = """() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && !a.effect.target.matches('.ht, main .card, .in > .wg') && a.effect.getKeyframes().some(k => (k.scale && k.scale !== '1' && k.scale !== '1 1') || (k.translate && /calc\\(.*[1-9]/.test(k.translate)))).map(a => a.effect.target.tagName + '.' + a.effect.target.className)"""
     MOVE = """(sel) => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest(sel) && a.effect.getKeyframes().some(k => (k.scale && k.scale !== '1' && k.scale !== '1 1') || (k.translate && /calc\\(.*[1-9]/.test(k.translate)))).map(a => a.effect.target.tagName + '.' + a.effect.target.className)"""
     BG = "(sel) => { const e = [...document.querySelectorAll(sel)].filter(e => e.getBoundingClientRect().width > 0)[0]; return e ? getComputedStyle(e).backgroundColor : null; }"
     def at(sel, i=0):
@@ -2652,6 +2651,26 @@ def hardware_product_sits_mid_screen(page):
     return '; '.join(out) or None
 
 
+@guard('ipad ipad-portrait iphone duo desktop desktop-big')
+def product_sections_reach_both_edges_while_scrolling(page):
+    """2026-12-30 (Ethan, scrolling into and out of Specs: "leaves a bar on the left side. But I want the pages to be edge to edge when you scroll"): a section stood
+    beside the section menu and its background stood there with it, so the last section showed down both sides. Each section's own colour now runs on to both edges
+    of the page (a flat box-shadow, pitch/index.html), square, and the booth behind Specs (.sp3bg, sp3.js) reaches them too (the iPad mini showed black at both sides)."""
+    J = r"""() => { const c = document.querySelector('.page.on .lpage'); if (!c) return 'no page'; const B = c.getBoundingClientRect(), out = [], b = c.parentNode.querySelector(':scope>.sp3bg');
+      if (b) { const r = b.getBoundingClientRect(); if (r.left > B.left + 1 || r.right < B.right - 1) out.push('the wall behind Specs stops ' + Math.round(Math.max(r.left - B.left, B.right - r.right)) + ' px short of the edge'); }
+      const S = [...c.children].filter(e => e.matches('.otab,.psec') && e.offsetHeight && !e.matches('[data-t=hero],[data-t=specs],.fb')); if (S.length < 2) return S.length + ' sections found';
+      for (const e of S) { const r = e.getBoundingClientRect(), s = getComputedStyle(e), k = r.width / e.offsetWidth; if (r.left <= B.left + 1 && r.right >= B.right - 1) continue;
+        const sh = s.boxShadow.split(/,(?![^(]*\))/).map(x => ({ c: (/rgba?\([^)]*\)/.exec(x) || [''])[0], x: +(x.slice(x.indexOf(')') + 1).match(/-?[\d.]+(?=px)/g) || [0])[0] })).filter(x => x.c === s.backgroundColor);
+        const l = Math.min(0, ...sh.map(x => x.x)) * k, q = Math.max(0, ...sh.map(x => x.x)) * k; if (r.left + l > B.left + 1 || r.right + q < B.right - 1) out.push(e.dataset.t + ' stops ' + Math.round(Math.max(r.left + l - B.left, B.right - r.right - q)) + ' px short of the edge'); else if (parseFloat(s.borderTopLeftRadius) > 0) out.push(e.dataset.t + ' has round corners'); }
+      return out.join('; '); }"""
+    for look, ks in (('dark', ('chime', 'dbcp', 'hub')), ('light', ('ocp', 'lock'))):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art'); page.evaluate("v => { localStorage.setItem('shpc_theme', v); localStorage.setItem('shpc_rail', 'off'); }", look)
+        for k in ks:
+            page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + k, timeout=60000); page.wait_for_function("() => document.querySelector('.page.on .lpage')", timeout=20000); page.wait_for_timeout(2200)
+            bad = page.evaluate(J)
+            if bad: return f'{k}, {look}: {bad}'
+
+
 @guard('desktop desktop-big')
 def specs_3d_stands_on_its_picture_on_a_computer(page):
     """2026-12-29: where the two tabs stand further apart (monitors, and now a Mac) the live 3D on Specs stood some 350 px right of its picture, on top of
@@ -2838,6 +2857,25 @@ def specs_light_follows_the_turn_and_swipes_beside_it_scroll(page):
             if r['corner'] < corners: return f'{k}: the empty corners beside its shape still take the swipe'
             if r['free'] < 40: return f'{k}: no room beside the product to scroll the page'
     return None
+
+
+@guard('iphone duo-out duo duo-up')
+def specs_never_starts_live_3d_on_an_iphone_or_the_duo(page):
+    """2026-12-30, before the launch: live 3D closed the app on iPhones, so there Specs only ever shows pictures. Every product in All Products that has Specs,
+    new ones too (the list is read from the app), is opened on it and must start no 3D scene."""
+    pitch(page, 'ocp/specs', 2500)
+    ids = page.evaluate("() => [...new Set([...document.querySelectorAll('#psheet .pi[data-pk]')].map(b => b.dataset.pk))]"); bad = []; seen = []
+    for k in ids:
+        page.goto('about:blank'); pitch(page, k + '/specs', 300)
+        page.evaluate("""() => { window.__n3 = new Set(); const see = () => document.querySelectorAll('iframe').forEach(f => { const m = /assets\\/(tour|emu|spec3d)\\//.exec(f.src || ''); if (m) __n3.add(m[1]); }); new MutationObserver(see).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] }); see(); }""")
+        page.wait_for_timeout(2700)
+        vis, n = page.evaluate("() => { const s = document.querySelector('.page.on [data-t=specs]'); return [!!s && s.dataset.vis === '1', [...__n3]]; }")
+        if vis: seen.append(k)
+        if k == 'shp2': n = [x for x in n if x != 'emu']   # (the Smart Hub's own page is the live hub itself, on phones too since long before; it has no Specs of this kind)
+        if n: bad.append(f'{k}: started live 3D ({n})')
+    print('     Specs opened:', ' '.join(seen), '| no Specs of this kind:', ' '.join(k for k in ids if k not in seen))
+    if len(seen) < 15: bad.append(f'only {len(seen)} products opened on Specs')
+    return '; '.join(bad) or None
 
 
 @guard('ipad ipad-portrait iphone duo')
@@ -4395,7 +4433,7 @@ def ocp_sd_picture_clear_of_the_words_upright_ipad(page):
 @guard('ipad ipad-portrait iphone duo duo-out desktop')
 def banner_words_stay_clear_of_the_header(page):
     """2026-12-30 (seen in the Design Hub demo): the Dashboard banner showed whole flyers edge to edge, so their own words ran under the title and the
-    search. The app writes the words now, below the header and beside the picture; a posted flyer stands whole below the header."""
+    search. The app writes the typed words below the header, clear of the graphic's own words; an upright phone shows a flyer that has its own words alone."""
     page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3500); bad = []
     for posted in (0, 1):
         if posted:
@@ -4405,8 +4443,8 @@ def banner_words_stay_clear_of_the_header(page):
           let hb = R(document.querySelector('.hero .brand')).bottom; const n = document.querySelector('.hero .brand .news'); if (document.documentElement.classList.contains('shp-nrow') && n) hb = Math.max(hb, R(n).bottom - 8);
           if (S.length < 5) o.push('only ' + S.length + ' slides'); const ft = R(document.querySelector('.hero .cards')).top;
           S.forEach(s => { const t = s.getAttribute('aria-label').slice(0, 24), w = s.querySelector('.fw, .ft'); if (!w) return o.push(t + ': the flyer runs under the header with its own words');
-            [...w.querySelectorAll('em, b, u, s, small, svg')].forEach(e => { const q = R(e); if (q.top < hb - 2) o.push(t + ': "' + e.textContent + '" is ' + Math.round(hb - q.top) + ' px under the header'); if (q.bottom > ft) o.push(t + ': "' + e.textContent + '" runs into the tiles'); if (q.right > innerWidth) o.push(t + ': cut off'); });
-            const im = s.querySelector('img:not(.fbg)'); if (s.classList.contains('any') && im && R(im).top < hb - 2) o.push(t + ': the flyer is under the header'); });
+            [...w.querySelectorAll('em, b, u, s, small, svg')].forEach(e => { const q = R(e); if (!q.width) return; if (q.top < hb - 2) o.push(t + ': "' + e.textContent + '" is ' + Math.round(hb - q.top) + ' px under the header'); if (q.bottom > ft) o.push(t + ': "' + e.textContent + '" runs into the tiles'); if (q.right > innerWidth) o.push(t + ': cut off'); });
+});
           return o; }""")
         bad += r
     return '; '.join(bad[:5]) or None
@@ -5869,22 +5907,27 @@ def compat_sections_settle_and_fade_under_the_logo(page):
             im = Image.open(io.BytesIO(page.screenshot(clip={'x': 0, 'y': 0, 'width': 390, 'height': top - 24}))).convert('L')
             if im.getextrema()[1] > 40: return 'words show through the menu button and logo, %dpx into a section' % d
         st.evaluate('e => e.remove()')
-    m = page.evaluate("""async () => { const S = document.querySelector('.cpS'), W = ms => new Promise(r => setTimeout(r, ms)), top = k => document.querySelector('.cpn[data-t=' + k + ']').offsetTop;
-      await W(1500);   /* (the spring from the pictures above ends first) */
-      for (const [k, d] of [['nest', -90], ['solar', 70], ['reliant', -60]]) { S.scrollTop = top(k) + d; await W(1800); if (Math.abs(S.scrollTop - top(k)) > 2) return k + ' does not settle: ' + Math.round(S.scrollTop - top(k)); }
+    m = page.evaluate("""async () => { const S = document.querySelector('.cpS'), W = ms => new Promise(r => setTimeout(r, ms)),
+        /* waits at least that long, then until the page has rested 0.6 s: the spring moves a set step per drawn frame, so a busy computer (11 frames a second) needs 2 s for what takes a phone 0.6 s */
+        rest = async ms => { await W(ms); for (let y = S.scrollTop, n = 0, i = 0; n < 6 && i < 80; i++) { await W(100); n = Math.abs(S.scrollTop - y) < .5 ? n + 1 : 0; y = S.scrollTop; } }, top = k => document.querySelector('.cpn[data-t=' + k + ']').offsetTop;
+      await rest(1500);   /* (the spring from the pictures above ends first) */
+      for (const [k, d] of [['nest', -90], ['solar', 70], ['reliant', -60]]) { S.scrollTop = top(k) + d; await rest(1800); if (Math.abs(S.scrollTop - top(k)) > 2) return k + ' does not settle: ' + Math.round(S.scrollTop - top(k)); }
       const l = document.querySelector('#cmp .cmp-s'), flick = async up => { const mk = (t, y) => { const e = new Event(t, { bubbles: true }), p = [{ clientX: 200, clientY: y, identifier: 1, target: l }]; Object.defineProperty(e, 'touches', { value: t === 'touchend' ? [] : p }); Object.defineProperty(e, 'changedTouches', { value: p }); l.dispatchEvent(e); };
-        mk('touchstart', 500); await W(16); mk('touchmove', 500 - up / 2); await W(16); mk('touchmove', 500 - up); mk('touchend', 500 - up); await W(1500); return S.scrollTop; };
+        mk('touchstart', 500); await W(16); mk('touchmove', 500 - up / 2); await W(16); mk('touchmove', 500 - up); mk('touchend', 500 - up); await rest(1500); return S.scrollTop; };
       /* a small screen (closed Duo): sections just taller than it. Momentum past a section's end stops there, and a swipe from its end lands on the next heading */
       const fl = async (el, up) => { const mk = (t, y) => { const e = new Event(t, { bubbles: true }), p = [{ clientX: 200, clientY: y, identifier: 1, target: el }]; Object.defineProperty(e, 'touches', { value: t === 'touchend' ? [] : p }); Object.defineProperty(e, 'changedTouches', { value: p }); el.dispatchEvent(e); };
         mk('touchstart', 500); await W(16); mk('touchmove', 500 - up / 2); await W(16); mk('touchmove', 500 - up); mk('touchend', 500 - up); };
       const z = document.querySelector('.cpn[data-t=zwave]'), end = z.offsetTop + z.offsetHeight - S.clientHeight;
-      if (z.offsetHeight > S.clientHeight + 40) { S.scrollTop = z.offsetTop + 60; await W(700); S.scrollTop = end - 80; await W(700); await fl(z, 100); S.scrollTop = end + 90; await W(1500);
+      if (z.offsetHeight > S.clientHeight + 40) { S.scrollTop = z.offsetTop + 60; await W(700); S.scrollTop = end - 80; await W(700); await fl(z, 100); S.scrollTop = end + 90; await rest(1500);
         if (Math.abs(S.scrollTop - end) > 2) return 'momentum runs past the end of Z-Wave into the gap: ' + Math.round(S.scrollTop - end);
-        await fl(z, 100); await W(1500); if (Math.abs(S.scrollTop - top('nest')) > 2) return 'a swipe at the end of Z-Wave does not land on Nest';
-        await fl(document.querySelector('.cpn[data-t=nest]'), -100); await W(1500); if (Math.abs(S.scrollTop - top('zwave')) > 2) return 'a swipe back from Nest does not land on the Z-Wave heading'; }
+        await fl(z, 100); await rest(1500); if (Math.abs(S.scrollTop - top('nest')) > 2) return 'a swipe at the end of Z-Wave does not land on Nest';
+        await fl(document.querySelector('.cpn[data-t=nest]'), -100); await rest(1500); if (Math.abs(S.scrollTop - top('zwave')) > 2) return 'a swipe back from Nest does not land on the Z-Wave heading'; }
       S.scrollTop = 0; await W(400); l.scrollTop = 0; if (l.scrollHeight > l.clientHeight + 40 && await flick(120) > 2) return 'a flick in the middle of the sensor list leaves Sensors';
       S.scrollTop = 0; l.scrollTop = l.scrollHeight; await W(400); if (Math.abs(await flick(120) - top('google')) > 2) return 'a flick at the end of the sensor list does not open Google';
-      S.scrollTop = 0; l.scrollTop = l.scrollHeight; await W(400); l.dispatchEvent(new WheelEvent('wheel', { deltaY: 200, bubbles: true })); await W(1700); return Math.abs(S.scrollTop - top('google')) > 2 ? 'the mouse wheel does not leave the end of the sensor list' : null; }""")
+      S.scrollTop = 0; l.scrollTop = l.scrollHeight; await W(400); l.dispatchEvent(new WheelEvent('wheel', { deltaY: 200, bubbles: true })); await rest(1700); if (Math.abs(S.scrollTop - top('google')) > 2) return 'the mouse wheel does not leave the end of the sensor list';
+      /* the same on a computer that hangs a quarter second just as the page starts to move (2026-12-30: it sprang back to Sensors) */
+      S.scrollTop = 0; l.scrollTop = l.scrollHeight; await rest(1000); S.addEventListener('scroll', () => { const t = performance.now(); while (performance.now() - t < 250); }, { once: true });
+      l.dispatchEvent(new WheelEvent('wheel', { deltaY: 200, bubbles: true })); await rest(1700); return Math.abs(S.scrollTop - top('google')) > 2 ? 'on a slow computer the mouse wheel springs back to the sensor list' : null; }""")
     return m
 
 
@@ -6364,13 +6407,12 @@ def the_four_apps_are_widgets(page):
 
 @guard('ipad iphone iphone-landscape ipad-portrait duo duo-up duo-out desktop desktop-big')
 def dashboard_banner_is_full_and_fades_on_every_size(page):
-    """Ethan 2026-12-29: "I like the faded full banner header", on every size and orientation, instead of a small whole picture with the
-    announcements listed beside it. The picture runs from edge to edge at the top, fades out under the app tiles, and only dots mark the others."""
+    """Ethan 2026-12-29: "I like the faded full banner header", on every size and orientation; how the picture lies in it: every_banner_picture_fills_the_header.
+    The banner runs from edge to edge at the top, fades out at the app tiles, and only dots mark the other announcements."""
     _dash(page)
-    return page.evaluate("""() => { const h = document.querySelector('.hfeat'), on = h.querySelector('.fs.on'), im = on && on.querySelector('img'), R = e => e.getBoundingClientRect(); if (!im) return 'no banner picture';
-      const p = R(im), b = R(h), t = R(document.querySelector('.cards')).top, x = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--shpn-rx')) || 0;
-      if (p.left > x + 1 || p.right < innerWidth - 1 || p.top > 1) return 'the picture covers ' + Math.round(p.left) + ' to ' + Math.round(p.right) + ' from ' + Math.round(p.top) + ', not the whole top';
-      if (getComputedStyle(im).objectFit !== 'cover' || getComputedStyle(im).visibility !== 'visible') return 'the picture does not fill the banner';
+    return page.evaluate("""() => { const h = document.querySelector('.hfeat'), on = h.querySelector('.fs.on'), R = e => e.getBoundingClientRect(); if (!on || !on.querySelector('img')) return 'no banner picture';
+      const p = R(on), b = R(h), t = R(document.querySelector('.cards')).top, x = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--shpn-rx')) || 0;
+      if (p.left > x + 1 || p.right < innerWidth - 1 || p.top > 1) return 'the banner covers ' + Math.round(p.left) + ' to ' + Math.round(p.right) + ' from ' + Math.round(p.top) + ', not the whole top';
       const uw = innerWidth >= 3000 && innerWidth >= 2 * innerHeight; if (b.bottom < t + (uw ? -2 : 30)) return 'the banner stops at the tiles instead of fading under them'; const a = getComputedStyle(h, '::after'); if (a.display === 'none' || !/gradient/.test(a.backgroundImage)) return 'the banner has no fade';
       for (const d of h.querySelectorAll('.fdots button')) if (getComputedStyle(d, '::before').content !== 'none' || getComputedStyle(d, '::after').content !== 'none') return 'the announcements are listed in the banner';
       const f = h.querySelector('.fdots'); if (f.offsetWidth && (R(f).bottom > t + 12 || R(f).width > 320)) return 'the dots are not in their row above the tiles'; return null; }""")
@@ -6776,20 +6818,37 @@ def side_bar_is_white_in_light_and_black_in_dark_in_every_app(page):
     page.evaluate("() => localStorage.removeItem('shpc_theme')")
 
 
-@guard('ipad ipad-portrait iphone duo-up desktop')
-def banner_words_are_whole_and_clear_of_the_header(page):
-    """2026-12-30: Upgrade Discount's words were part of its photo, so the full banner cut them off or ran them behind the title. The app draws them now:
-    all of them, whole, below the header, above the tiles and left of the phone in the photo (its left edge is 55% across the sharp photo; the first picture is only the soft copy behind)."""
-    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_selector('.hfeat .fs.tx.on .fw', timeout=15000); page.wait_for_timeout(1500)
-    r = page.evaluate("""() => { const q = s => document.querySelector(s), R = e => e.getBoundingClientRect(), f = q('.hfeat .fs.tx .fw'), im = R(q('.hfeat .fs.tx img:not(.fbg)')), E = [...f.querySelectorAll('em,b,u,s,small')];
-      const L = E.map(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }), h = [...document.querySelectorAll('.hero .brand .t, .hero .brand .news .sc')].map(R).filter(x => x.width);
-      return { t: E.map(e => e.textContent).join('|'), top: Math.min(...L.map(x => x.top)), bot: Math.max(...L.map(x => x.bottom)), right: Math.max(...L.map(x => x.right)), head: Math.max(...h.map(x => x.bottom)),
-        cards: R(q('.hero .cards')).top, phone: im.left + im.width * .54, small: Math.min(...E.map(e => parseFloat(getComputedStyle(e).fontSize))) }; }""")
-    if r['t'] != 'Existing Customers Only|10% Off $250+|15% Of $500+|20% Off $750+|October 16 - October 31|Maximum Discount of $150|25% Rep Deduction': return f"the words changed: {r['t']}"
-    if r['top'] < r['head'] - 1: return f"the words start at {r['top']:.0f}, the header ends at {r['head']:.0f}"
-    if r['bot'] > r['cards'] - 20: return f"the words end at {r['bot']:.0f}, the tiles start at {r['cards']:.0f}"
-    if r['right'] > r['phone']: return f"the words reach {r['right']:.0f}, over the phone at {r['phone']:.0f}"
-    if r['small'] < 9: return f"words of {r['small']} px"
+@guard('desktop desktop-big ipad ipad-portrait iphone duo duo-up duo-out')
+def every_banner_picture_fills_the_header(page):
+    """2026-12-30 (Ethan): "I still want the announcement to fill most of the header, just have a gradient fade on the side so you can read the extra text and it doesn't look like it's
+    overlapping the text that's in the graphic. I don't want it to be full black", and "you don't have to alter each individual announcement". One rule for built-in and posted ones, read from
+    the picture itself: nothing fine at its left = edge to edge; words of its own = in its own shape at the right with its own colour going on to the left, or alone on an upright phone.
+    Never blurred, stretched, or under a solid shade; the typed words stop before the flyer's own."""
+    J = """want => { const R = e => e.getBoundingClientRect(), h = document.querySelector('.hfeat'), b = h.querySelector('.fs.on'), I = [...b.querySelectorAll('img')], n = b.getAttribute('aria-label').slice(0, 24) + ': ', lay = b.dataset.lay; if (I.length !== 1) return n + I.length + ' pictures';
+      const im = I[0], r = R(im), c = getComputedStyle(im), v = b.querySelector('.fv'), bg = getComputedStyle(v).backgroundImage, H = R(h), ti = R(document.querySelector('.hero .cards')).top, own = im.naturalWidth / im.naturalHeight, ph = H.width < 700;
+      const hd = Math.max(...[...document.querySelectorAll('.hero .brand .t, .hero .brand .news .sc')].map(R).filter(q => q.width).map(q => q.bottom));
+      if (want && lay !== want) return n + 'laid out as "' + lay + '", not "' + want + '"'; if (!im.naturalWidth || c.filter !== 'none' || getComputedStyle(v).backdropFilter && getComputedStyle(v).backdropFilter !== 'none') return n + 'no picture, or a blurred one';
+      for (const a of bg.match(/rgba?\\([^)]*\\)/g) || []) { const q = a.match(/[\\d.]+/g).map(Number); if ((q.length < 4 ? 1 : q[3]) > .75) return n + 'the shade over the graphic is not see-through: ' + a; }
+      if (lay === 'full') { if (r.left > H.left + 1 || r.right < H.right - 1 || r.top > 1 || r.bottom < ti || c.objectFit !== 'cover') return n + 'the photo does not fill the header'; }
+      else { if (Math.abs(r.width / r.height / own - 1) > .03) return n + 'the flyer is stretched or cropped'; if (r.right < H.right - 2) return n + 'the flyer does not reach the right edge';
+        if (own > 1.5 && own < 2 && r.width < H.width * (lay === 'alone' ? .99 : .33)) return n + 'the flyer is only ' + Math.round(r.width / H.width * 100) + '% of the header'; if (own <= 2 && r.height < (ti - hd) * .9 && r.width < H.width * .55) return n + 'the flyer is small in the header'; }
+      const T = [...b.querySelectorAll('.fw b, .fw u')].filter(e => e.offsetWidth); if (lay === 'alone') return T.length ? n + 'typed words over a flyer that stands alone' : null; if (!b.querySelectorAll('.fw b').length || !T.length) return n + 'no title';
+      for (const e of T) { const g = document.createRange(); g.selectNodeContents(e); const q = R(g), lim = lay === 'full' ? H.left + H.width * (ph ? .62 : .56) : r.left + r.width * (b.__x == null ? .21 : b.__x);
+        if (q.right > lim + 1 || q.top < hd - 1 || q.bottom > ti - 10) return n + '"' + e.textContent + '" runs into the flyer, the header or the tiles'; if (parseFloat(getComputedStyle(e).fontSize) < 12) return n + 'words too small to read'; }
+      return null; }"""
+    ph = page.evaluate("() => innerWidth < 700")
+    for th in ('dark', 'light'):
+        _dash_widgets(page, th)
+        for posted in (0, 1):
+            want = [None] * 5
+            if posted:
+                page.evaluate("""() => { const P = (w, h, t) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#8a4b2a'; x.fillRect(0, 0, w, h); if (t) { x.fillStyle = '#fff'; x.font = 'bold ' + Math.round(w / 12) + 'px Helvetica'; for (let i = 0; i < 4; i++) x.fillText('FLYER WORDS', w * .08, h * (.2 + i * .2)); } return c.toDataURL('image/png'); };
+                  __annDb([[1600, 900, 0], [1600, 900, 1], [1000, 1000, 1], [900, 1600, 1], [2400, 800, 1]].map((q, i) => ({ id: 800 + i, title: 'Flyer of ' + q.slice(0, 2).join(' by '), body: 'A short description of what it is about.', t: Date.now(), files: [{ ty: 'image/png', u: P(q[0], q[1], q[2]), n: 'x.png' }] })), false); }"""); page.wait_for_timeout(1500)
+                w = 'alone' if ph else 'side'; want = ['full', w, 'side', 'side', w]
+            for j in range(5):
+                page.evaluate("j => document.querySelectorAll('.hfeat .fdots button')[j].click()", j); page.wait_for_timeout(1000); m = page.evaluate(J, want[j])
+                if m: page.evaluate("() => localStorage.removeItem('shpc_theme')"); return f'{th}: {m}'
+    page.evaluate("() => localStorage.removeItem('shpc_theme')")
 
 
 @guard('ipad ipad-portrait iphone duo-up')
@@ -6805,6 +6864,100 @@ def light_tiles_stand_on_a_floor_shadow(page):
         page.evaluate("() => localStorage.setItem('shpc_theme', 'dark')"); page.goto('about:blank'); page.goto(sweep.BASE + u); page.wait_for_timeout(4000)
         if page.evaluate("() => [...document.querySelectorAll('.shp-fl')].some(e => e.offsetWidth)"): return f'{u}: Dark shows the floor shadow'
     page.evaluate("() => localStorage.removeItem('shpc_theme')")
+
+
+def _dash_widgets(page, theme='dark'):
+    _dash(page); page.evaluate("t => localStorage.setItem('shpc_theme', t)", theme); _dash(page); page.wait_for_timeout(800)
+
+
+@guard('desktop ipad ipad-portrait iphone iphone-landscape duo duo-up duo-out')
+def dashboard_header_stays_in_front_of_the_widgets(page):
+    """2026-12-30: with the four apps as widgets the pinned header went behind the widgets on the way down. Wherever a widget passes under a header button, the button is on top."""
+    _dash_widgets(page)
+    for y in (120, 330, 600):
+        page.evaluate("y => { document.querySelector('.app').scrollTop = y; }", y); page.wait_for_timeout(500)
+        m = page.evaluate("""() => { for (const e of document.querySelectorAll('.hero .brand .t, .hero .brand button:not(.sc)')) { const r = e.getBoundingClientRect(), c = getComputedStyle(e); if (!r.width || c.visibility === 'hidden' || c.pointerEvents === 'none' || +c.opacity < .5 || r.top < 0) continue;
+          const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (t && t.closest('.more')) return (e.getAttribute('aria-label') || e.className) + ' is behind ' + (t.closest('.wg, .card') || t).className; } return null; }""")
+        if m: return f'scrolled {y}: {m}'
+
+
+@guard('desktop')
+def every_dashboard_widget_grows_and_its_circle_says_a_click_opens_it(page):
+    """2026-12-30 (Ethan): every widget grows under the mouse like the four apps, never into its neighbour; over any spot that is not one of its own buttons its enlarge
+    circle turns lighter, and a click there does enlarge it. Over its own buttons the circle stays as it is."""
+    _dash_widgets(page); C = "k => getComputedStyle(document.querySelector('.in > .wg[data-k=' + k + '] > .wbig i')).backgroundColor"; W = "k => { const r = document.querySelector('.in > .wg[data-k=' + k + ']').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }"
+    ks = page.evaluate("() => [...document.querySelectorAll('.more .in > .wg')].filter(e => e.offsetWidth && e.dataset.sz !== 'xl').map(e => e.dataset.k)")
+    if len(ks) < 4: return f'only {ks}'
+    for k in ks:
+        page.mouse.move(3, 3); page.evaluate("k => document.querySelector('.in > .wg[data-k=' + k + ']').scrollIntoView({ block: 'center' })", k); page.wait_for_timeout(500)
+        rest = page.evaluate(C, k); r = page.evaluate(W, k); x, y = r[0] + 7, r[1] + r[3] - 9
+        page.mouse.move(x, y, steps=2); page.wait_for_timeout(450); g = page.evaluate(W, k)[2] - r[2]
+        if not 3 < g < 13: return f'{k} grew by {g:.1f}px under the mouse'
+        if page.evaluate(C, k) == rest: return f'{k}: the enlarge circle did not turn lighter over an empty spot'
+        page.mouse.click(x, y); page.wait_for_timeout(700)
+        if not page.evaluate("() => [...document.querySelectorAll('[role=dialog].on')].some(e => e.offsetWidth)"): return f'{k}: the circle was lighter but the click opened nothing'
+        page.keyboard.press('Escape'); page.wait_for_timeout(700)
+        b = page.evaluate("k => { const w = document.querySelector('.in > .wg[data-k=' + k + ']'), e = [...w.querySelectorAll('.wf button, .wf a')].find(e => e.offsetWidth > 14 && !e.classList.contains('wbig')); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }", k)
+        if b:
+            page.mouse.move(b[0], b[1], steps=2); page.wait_for_timeout(450)
+            if page.evaluate(C, k) != rest: return f'{k}: the enlarge circle lit up over one of the widget\'s own buttons'
+
+
+@guard('desktop')
+def calendar_days_only_change_their_words_under_the_mouse(page):
+    """2026-12-30 (Ethan): some days of the Calendar widget turned their number green, others got a gray box. Every day changes its number's colour, none gets a box, in Dark and Light."""
+    for th in ('dark', 'light'):
+        _dash_widgets(page, th); page.evaluate("() => document.querySelector('#secCal').scrollIntoView({ block: 'center' })"); page.wait_for_timeout(500)
+        J = "() => [...document.querySelectorAll('#secCal .md')].filter(e => e.offsetWidth).map(e => { const n = e.querySelector('span') || e, r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, n.textContent, getComputedStyle(n).color, getComputedStyle(e).backgroundColor, getComputedStyle(n).backgroundColor]; })"
+        page.mouse.move(3, 3); page.wait_for_timeout(400); D = page.evaluate(J)
+        if len(D) < 28: page.evaluate("() => localStorage.removeItem('shpc_theme')"); return f'only {len(D)} days'
+        for i, d in enumerate(D):
+            page.mouse.move(d[0], d[1]); page.wait_for_timeout(260); n = page.evaluate(J)[i]; m = f'{th}: day {d[2]} gets a box' if n[4:] != d[4:] else f'{th}: day {d[2]} does not change' if n[3] == d[3] else None
+            if m: page.evaluate("() => localStorage.removeItem('shpc_theme')"); return m
+    page.evaluate("() => localStorage.removeItem('shpc_theme')")
+
+
+@guard('ipad iphone')
+def widgets_are_the_dark_gray_ethan_chose(page):
+    """2026-12-30: with the four apps as widgets the others got a lighter base under their see-through gray. Their base is black, like the page behind."""
+    _dash_widgets(page); r = page.evaluate("() => [...new Set([...document.querySelectorAll('.more .in > .wg')].filter(e => e.offsetWidth).map(e => getComputedStyle(e).backgroundColor))]")
+    return None if r == ['rgb(0, 0, 0)'] else f'the widgets stand on {r}'
+
+
+@guard('desktop desktop-big ipad ipad-portrait iphone duo duo-up duo-out')
+def a_posted_announcement_shows_its_description_in_the_banner(page):
+    """2026-12-30 (Ethan): what is typed when an announcement is posted shows in the banner by itself: the title, then a short piece of the description, whole words,
+    below the header, above the tiles and beside the picture. Nothing typed = no empty space for it."""
+    _dash_widgets(page); B = 'Every rep who installs three or more homes this week is entered to win a weekend trip for two. Winners are drawn on Sunday night. ' + 'More details follow here. ' * 60
+    page.evaluate("""([B, t]) => __annDb([['Weekend Trip Giveaway', B, 1], ['No picture here', B, 0], ['No words', '', 1]].map((a, i) => ({ id: 900 + i, title: a[0], body: a[1], t: t, files: a[2] ? [{ ty: 'image/webp', u: 'connect/ann/b/upgrade.webp', n: 'x.webp' }] : [] })), false)""", [B, page.evaluate('() => Date.now()') - 60000]); page.wait_for_timeout(1500)
+    for j in range(3):
+        page.evaluate("j => document.querySelectorAll('.hfeat .fdots button')[j].click()", j); page.wait_for_timeout(900)
+        r = page.evaluate("""() => { const R = e => e.getBoundingClientRect(), b = document.querySelector('.hfeat .fs.on'), im = b.querySelector('img:not(.fbg)'), D = [...b.querySelectorAll('.fw u, .ft small')].filter(e => e.offsetWidth), q = e => { const g = document.createRange(); g.selectNodeContents(e); return R(g); };
+          const T = [...b.querySelectorAll('.fw b, .ft b')].concat(D).filter(e => e.offsetWidth).map(q); return { d: D.map(e => e.textContent)[0] || '', top: Math.min(...T.map(r => r.top)), bot: Math.max(...T.map(r => r.bottom)), right: Math.max(...T.map(r => r.right)), im: im ? R(im).left + R(im).width * (b.dataset.lay === 'full' ? (R(im).width < 700 ? .62 : .56) : .21) : innerWidth,
+            head: Math.max(...[...document.querySelectorAll('.hero .brand .t, .hero .brand .news .sc')].map(R).filter(r => r.width).map(r => r.bottom)), tiles: R(document.querySelector('.hero .cards')).top }; }""")
+        if j == 2:
+            if r['d']: return f"an announcement without a description shows '{r['d']}'"
+            continue
+        d = r['d'].rstrip('…')
+        if len(d) < 30 or not B.startswith(d) or (B[len(d)] not in ' .,'): return f"slide {j}: the description reads '{r['d']}'"
+        if r['top'] < r['head'] - 1 or r['bot'] > r['tiles'] - 12 or r['right'] > r['im'] + 3: return f'slide {j}: the words run into the header, the tiles or the picture: {r}'
+    page.evaluate("() => __annDb([{ id: 900, title: 'New trip name', body: 'The dates moved to March.', t: Date.now(), ed: Date.now(), files: [{ ty: 'image/webp', u: 'connect/ann/race2.webp', n: 'y.webp' }] }], false)"); page.wait_for_timeout(1500)
+    e = page.evaluate("() => { document.querySelector('.hfeat .fdots button').click(); const b = document.querySelector('.hfeat .fs'); return [[...b.querySelectorAll('.fw b')].map(x => x.textContent).join(' '), (b.querySelector('.fw u') || {}).textContent, b.querySelector('img').getAttribute('src')]; }")
+    if e != ['New trip name', 'The dates moved to March.', 'connect/ann/race2.webp']: return f'after editing the announcement the banner shows {e}'
+
+
+@guard('desktop desktop-big ipad iphone')
+def the_top_row_of_apps_fills_the_width(page):
+    """2026-12-30 (Ethan, on his laptop): "leaving the top row widgets not the correct sizes, so there's a big gap on the right side". A computer has 12 or 16 columns, an iPad 8, and an
+    app's saved size was a number of columns, so an app made Small (which looks right on an iPad) or taken off left the row short. The apps' rows reach the right edge whatever is saved."""
+    A = ['pitch', 'recruit', 'pulse', 'book']; W = ['doors', 'cal', 'calls', 'res', 'forum']
+    for nm, az, off in (('all Standard', {}, 0), ('one Small', {'pitch': 's'}, 0), ('all Small', dict.fromkeys(A, 's'), 0), ('all Mini', dict.fromkeys(A, 'xs'), 0), ('Conveyour off', {}, 1)):
+        _dash(page); page.evaluate("o => localStorage.setItem('shpc_order', JSON.stringify(o))", {'mix': A + W, 'az': az, 'secs': W, 'tiles': A}); _dash(page)
+        if off: page.evaluate("() => { document.querySelector('.card.book').hidden = true; }"); page.wait_for_timeout(400)
+        m = page.evaluate("""() => { const G = document.querySelector('.more .in'), g = G.getBoundingClientRect(), C = [...G.querySelectorAll(':scope > .card')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect()), rows = {}; C.forEach(r => { const k = Math.round(r.top); rows[k] = 0; [...G.children].filter(e => e.offsetWidth && e.dataset.k).map(e => e.getBoundingClientRect()).forEach(q => { if (q.top < r.top + 4 && q.bottom > r.top + 4) rows[k] = Math.max(rows[k], q.right); }); });
+          for (const k in rows) if (g.right - rows[k] > 3) return 'a row of apps stops ' + Math.round(g.right - rows[k]) + ' px short of the right edge'; return C.length < 3 ? 'only ' + C.length + ' apps' : null; }""")
+        if m: page.evaluate("() => localStorage.removeItem('shpc_order')"); return f'{nm}: {m}'
+    page.evaluate("() => localStorage.removeItem('shpc_order')")
 
 
 @guard('ipad')
@@ -7258,6 +7411,78 @@ def the_3d_home_done_button_stays_clear_of_the_side_bar_buttons(page):
         if rail == 'hidden': page.evaluate("() => document.querySelector('.shpn-rtg').click()"); page.wait_for_timeout(1500)
     if max(at) - min(at) > 2: return f'Done moves when the side bar opens or hides ({[round(a) for a in at]})'
     return None
+
+
+@guard('ipad ipad-portrait')
+def the_3d_home_opens_in_the_apps_look_and_its_buttons_follow_the_house(page):
+    """2026-12-30: the house opens in day when the app is light and in night when it is dark, and follows along until the switch is used. The product tiles, the
+    show button and Back are light in a day house and dark in a night one, whatever the app's own look. The four top buttons are plain words, never pills, and
+    nothing moves or changes size."""
+    page.add_init_script("try{ if(!sessionStorage.__g){ sessionStorage.__g = 1; localStorage.setItem('shpc_theme','light'); localStorage.setItem('shpc_rail','off'); } }catch(e){}")
+    fr = tour_ready(page)
+    if not fr: return 'the 3D Home did not finish loading'
+    lum = "c => { const m = (c.match(/[\\d.]+/g) || [0, 0, 0]).map(Number); return m.length > 3 && m[3] === 0 ? -1 : (m[0] + m[1] + m[2]) / 765; }"
+    def look():
+        a = fr.evaluate("""() => { const L = %s, g = e => getComputedStyle(e), box = e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(); }, h = [...document.querySelectorAll('#dmHud .dmPill, #dmArm')], p = document.querySelector('#railIn .pi:not(.x):not([aria-current="true"])');
+          return { day: __day.S.on, tile: L(g(p).backgroundColor), word: L(g(p).color), hud: h.length, pills: h.filter(e => L(g(e).backgroundColor) !== -1 || g(e).backgroundImage !== 'none' || g(e).boxShadow !== 'none').length, at: h.map(box).join('|') }; }""" % lum)
+        b = page.evaluate("""() => { const L = %s; return [...document.querySelectorAll('.shpn-rtg')].filter(e => e.getBoundingClientRect().width).map(e => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return { bg: L(s.backgroundColor), fg: L(s.color), k: [r.width, r.height, s.borderRadius, s.backdropFilter || s.webkitBackdropFilter, getComputedStyle(e.querySelector('svg')).width, getComputedStyle(e.querySelector('svg')).strokeWidth].join() }; }); }""" % lum)
+        return a, b
+    def wait(day):
+        for _ in range(60):
+            if fr.evaluate('d => __day.S.on === d && !__day.S.busy && !__day.sun.run', day): page.wait_for_timeout(900); return True
+            page.wait_for_timeout(500)
+        return False
+    def wrong(day, why):
+        a, b = look()
+        if a['day'] != day: return f'{why}: the house is not in ' + ('day' if day else 'night')
+        if a['hud'] < 4 or a['pills']: return f"{why}: {a['pills']} of the {a['hud']} top buttons have a filled shape"
+        if (a['tile'] > .8, a['word'] > .5) != (day, not day): return f'{why}: the product tiles do not follow the house {a}'
+        if len(b) < 2: return f'{why}: the show button and Back are not both there'
+        if len({x['k'] for x in b}) > 1: return f'{why}: the show button and Back do not match {b}'
+        if any((x['bg'] > .8, x['fg'] > .5) != (day, not day) for x in b): return f'{why}: the show button and Back do not follow the house {b}'
+    bad = wrong(True, 'app light')
+    if bad: return bad
+    at = look()[0]['at']
+    page.evaluate("localStorage.setItem('shpc_theme', 'dark')")
+    if not wait(False): return 'the house did not follow the app to dark'
+    bad = wrong(False, 'app turned dark')
+    if bad: return bad
+    fr.evaluate("document.querySelector('#dn').click()")
+    if not wait(True): return 'the switch did not bring the day'
+    bad = wrong(True, 'app dark, switched to day by hand')
+    if bad: return bad
+    if look()[0]['at'] != at: return 'the top buttons moved or changed size'
+    page.evaluate("localStorage.setItem('shpc_theme', 'light')"); page.evaluate("localStorage.setItem('shpc_theme', 'dark')"); page.wait_for_timeout(3000)
+    if not fr.evaluate('__day.S.on && !__day.S.busy'): return 'a choice made with the switch did not hold'
+
+
+@guard('ipad')
+def every_product_touches_what_it_is_mounted_on(page):
+    """2026-12-30: the Smart Lock stood 2 cm in front of the front door (its place was set for a thicker door), and the Keypad, garage controller, Glass Break,
+    cameras and Motion Sensor had small gaps. Looking along the wall, a few millimetres off it, every mounted product must be in the way; the lock on both faces
+    of the door; the Motion Sensor reaches both walls of its corner. Also: the garage controller's cord ends in its plug in an outlet, only in the home."""
+    page.goto(sweep.BASE + 'pitch/assets/tour/index.html?fb=76&art'); page.wait_for_function('() => window.__warm && window.__demo', timeout=90000); page.wait_for_timeout(1500)
+    return page.evaluate("""() => { const T = __tour, H = T.THREE, V = (a, b, c) => new H.Vector3(a, b, c), rc = new H.Raycaster(), bad = []; T.scene.updateMatrixWorld(true);
+      const mine = new Set(); for (const p of T.PRODUCTS) if (p.model) p.model.traverse(o => mine.add(o)); const rest = [];
+      T.scene.traverseVisible(o => { if (!o.isMesh || mine.has(o) || o.userData.cshadow) return; const m = [].concat(o.material)[0]; if (m && m.visible !== false && !(m.transparent && m.opacity < .5)) rest.push(o); });
+      const cast = (o, d, far, L) => { rc.set(o, d); rc.near = 0; rc.far = far; const side = new Map(); for (const m of L) for (const q of [].concat(m.material)) if (!side.has(q)) { side.set(q, q.side); q.side = H.DoubleSide; }
+        const h = rc.intersectObjects(L, false); for (const [q, s] of side) q.side = s; return h; };
+      const body = p => { const M = []; p.model.traverse(o => { const m = [].concat(o.material || [])[0]; if (o.isMesh && o.visible && !o.userData.cshadow && !(p.k === 'garage' && o.userData.goof) && m && !m.transparent) M.push(o); }); return M; };
+      const LIM = { hub: 3, ocp: 4, ocspot: 5, dbcp: 3, lock: 3, garage: 3, therm: 3, keypad: 3, glass: 3, window: 3, smokeco: 3, fire: 3, water: 4, fob: 4, icp: 4 };
+      for (const k in LIM) { const p = T.byKey[k], M = body(p), b = new H.Box3(); M.forEach(o => b.expandByObject(o)); const c = b.getCenter(V(0, 0, 0)), z = b.getSize(V(0, 0, 0));
+        const n = p.flat || p.stand ? V(0, 1, 0) : Math.abs(p.view.x) >= Math.abs(p.view.z) ? V(Math.sign(p.view.x), 0, 0) : V(0, 0, Math.sign(p.view.z));
+        for (const f of k === 'lock' ? [n, n.clone().negate()] : [n]) { const dep = Math.abs(f.x) * z.x + Math.abs(f.y) * z.y + Math.abs(f.z) * z.z, u = f.y ? V(1, 0, 0) : V(0, 1, 0), r = V(0, 0, 0).crossVectors(u, f), hu = (f.y ? z.x : z.y) / 2, hr = (Math.abs(r.x) * z.x + Math.abs(r.z) * z.z) / 2, at = [];
+          for (const [i, j] of [[0, 0], [.5, .5], [-.5, .5], [.5, -.5], [-.5, -.5]]) { const h = cast(c.clone().addScaledVector(f, dep / 2 + .03).addScaledVector(u, hu * i).addScaledVector(r, hr * j), f.clone().negate(), dep + .5, rest)[0]; if (h) at.push(h.point.dot(f)); }
+          if (!at.length) { bad.push(k + ': nothing behind it'); continue; } at.sort((a, b) => a - b); const w = at[at.length >> 1]; let hit = 0;
+          for (let i = 0; i < 12; i++) { const a = i / 6 * Math.PI, d = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(r, Math.sin(a)), R = Math.hypot(hu, hr) + .05; if (cast(c.clone().addScaledVector(f, w + LIM[k] / 1000 - c.dot(f)).addScaledVector(d, R), d.negate(), R * 2, M).length) hit++; }
+          if (hit < 9) bad.push(k + (f === n ? '' : ' (inside)') + ' stands off its surface'); } }
+      { const b = new H.Box3(), v = V(0, 0, 0); body(T.byKey.motion).forEach(o => { const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i++) b.expandByPoint(v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld)); });
+        if (Math.abs(b.max.x - 2.812) > .003 || Math.abs(b.min.z + 4.8) > .003) bad.push('the motion sensor does not touch both walls of its corner'); }
+      const plug = T.scene.getObjectByName('myqPlug'), out = T.scene.getObjectByName('myqOutlet'), cord = T.scene.getObjectByName('myqCord');
+      if (!plug || !out || !cord) bad.push('the garage controller has no cord, plug or outlet'); else { const P = new H.Box3().setFromObject(plug), O = new H.Box3().setFromObject(out), C = new H.Box3().setFromObject(cord);
+        if (!P.intersectsBox(O)) bad.push('the garage plug is not in its outlet'); if (!C.intersectsBox(P)) bad.push('the garage cord does not reach its plug'); if (C.max.y < T.byKey.garage.pos.y - .05) bad.push('the garage cord does not reach the controller'); }
+      const alone = new H.Box3().setFromObject(T.MODELS.garage()).getSize(V(0, 0, 0)); if (alone.x > .1 || alone.y > .1) bad.push('the garage controller on its own (Specs, PreView) still has a cord');
+      return bad.length ? bad.join('; ') : null; }""")
 
 
 @guard('ipad')

@@ -21,7 +21,7 @@
  },
  "garage": {
   "copy": "ab1c935c04d8818c",
-  "model": "1c8beeabda2022a6",
+  "model": "f1d8cac1f910d9c7",
   "turn": "ab1c935c04d8818c"
  },
  "glass": {
@@ -40,9 +40,9 @@
   "turn": "94aa6080912a5877"
  },
  "lock": {
-  "copy": "568842dc0cfebcd8",
-  "model": "d4584ccb9b1ed5e3",
-  "turn": "568842dc0cfebcd8"
+  "copy": "1a860197baeb14c4",
+  "model": "8087c3ef740a7923",
+  "turn": "1a860197baeb14c4"
  },
  "motion": {
   "copy": "586e2b2cd0769fd3",

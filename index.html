@@ -247,7 +247,15 @@ html.shpn-turn .cards { height: clamp(250px, calc(var(--shpn-vh) * .44), 400px);
 .card .kb { position: absolute; z-index: 2; top: clamp(14px, 2.2vmin, 22px); left: clamp(14px, 2.2vmin, 22px); height: 26px; padding: 0 9px; border-radius: 8px; display: none; align-items: center; font-size: 12.5px; font-weight: 700; letter-spacing: .04em; color: rgba(255,255,255,.92); background: rgba(0,0,0,.45); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: none; pointer-events: none; }
 @media (hover: hover) and (pointer: fine) { .card .kb { display: inline-flex; } }
 /* with a mouse the whole tile grows a little as one piece (nav/shpnav.js hover, Ethan 2026-12-16), with a soft shadow; nothing inside moves on its own */
-@media (hover: hover) and (pointer: fine) { .card { --shp-hover: piece; } .card:hover { box-shadow: 0 40px 70px -30px rgba(0,0,0,.95); } }
+@media (hover: hover) and (pointer: fine) { .card { --shp-hover: piece; } .card:hover { box-shadow: 0 40px 70px -30px rgba(0,0,0,.95); }
+  /* every widget grows as one piece like the four apps (Ethan 2026-12-30). A click anywhere on it but its own buttons enlarges it: there, its enlarge circle turns lighter */
+  .in > .wg { --shp-hover: piece; } .in > .wg > * { --shp-hover: initial; } .in > .wg:hover { box-shadow: 0 40px 70px -30px rgba(0,0,0,.95); }
+  body:not(.wedit) .in > .wg:is(:not([data-sz="xl"]), [data-k="cal"]) { cursor: pointer; } body:not(.wedit) .in > .wg[data-sz="xl"] > .wx > .calv { cursor: default; }
+  body:not(.wedit) .in > .wg.wlit > .wbig i { background: rgba(255,255,255,.32); }
+  html.lt body:not(.wedit) .in > .wg.wlit > .wbig i { background: rgba(14,18,22,.2); }
+  /* a calendar day: only its number turns green, the same on every day (today's darker, on its green), no box (Ethan 2026-12-30) */
+  .md, .dc, .wd, .dstrip button { --shp-hover: tint; } html body :is(.md.shp-tn span, .dc.shp-tn .n, .wd.shp-tn .h b, .dstrip button.shp-tn b) { color: rgb(var(--g)); } html.lt body :is(.md.shp-tn span, .dc.shp-tn .n, .wd.shp-tn .h b, .dstrip button.shp-tn b) { color: rgb(var(--gd)); }
+  html body :is(.md.td.shp-tn span, .dc.today.shp-tn .n, .wd.today.shp-tn .h b, .dstrip button.on.shp-tn b) { color: rgb(0,92,66); } }
 .card:active { transform: scale(.975); transition-duration: .12s; }
 .card:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 /* Pulse + Conveyour: drawn art instead of photos */
@@ -1077,13 +1085,13 @@ html.shpn-home.shpn-float.shpn-scrolled body .hero .brand { background-color: tr
   .wov .wx:has(> .calv) > .ongo { order: 3; flex: 1 1 60px; min-width: 0; margin: 0; padding: 0; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); }
   .wov .wx:has(> .calv) > .ongo:empty { display: block; }
   .wov .wx:has(> .calv) .og { height: 40px; }
-  .wov .wx:has(> .calv) .cadd { order: 4; width: 40px; height: 40px; } .wov .wx:has(> .calv) .tdy { order: 5; height: 40px; padding: 0 12px; }
-  .wov .wx:has(> .calv) .cnav { order: 6; width: 40px; height: 40px; } .wov .wx:has(> .calv) .cnav.nx { margin-right: 46px; }
+  .wov .wx:has(> .calv) .cadd { order: 4; width: 44px; height: 44px; } .wov .wx:has(> .calv) .tdy { order: 5; height: 44px; padding: 0 12px; }   /* (44 px: a finger) */
+  .wov .wx:has(> .calv) .cnav { order: 6; width: 44px; height: 44px; } .wov .wx:has(> .calv) .cnav.nx { margin-right: 50px; }
   .wov .wx:has(> .calv) > .calv { order: 7; flex: 1 1 100%; }
   .wov .wx:has(> .calv) > .lg { display: none; }
   .wov .wx:has(> .calv) > .pz-sub-b { order: 8; margin-top: 4px; }   /* Add to my calendar: under the month */
-  .wov .wp:has(.wb > .wx > .calv) .x { top: 10px; right: 12px; width: 40px; height: 40px; }
-  .wov .wp:has(.wb > .wx > .calhd:first-child ~ .calv) .x { top: 11px; }   /* the X level with + Today ‹ ›, not hanging over the month */
+  .wov .wp:has(.wb > .wx > .calv) .x { top: 9px; right: 12px; width: 44px; height: 44px; }
+  .wov .wp:has(.wb > .wx > .calhd:first-child ~ .calv) .x { top: 9px; }   /* the X level with + Today ‹ ›, not hanging over the month */
   .wov .mh { padding: 4px 0 3px; }
   .wov .pg:has(> .wk) { grid-auto-rows: auto; }   /* each week only as tall as its own bars: all five fit */
   .wov .dc { min-height: 0; padding: calc(24px + var(--ln) * 14px) 2px 3px; }
@@ -1149,17 +1157,17 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
 @keyframes fin { from { translate: var(--fx, 0) 0; } to { translate: 0 0; } }
 .hfeat.paused .fs.on img { animation-play-state: paused; }
 .hfeat .fb { display: none; }
-.hfeat .fsl .fs.tx { background: rgb(21,17,13); text-align: left; } .hfeat .fs.tx img:not(.fbg) { inset: auto; object-fit: fill; max-width: none; transform-origin: 62% 45%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%); mask-image: linear-gradient(90deg, transparent, #000 34%); }
-.hfeat .fs.tx .fbg { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 45%; filter: blur(26px) brightness(.5); transform: scale(1.14); } .hfeat .fs.wd .fbg { object-position: 50% 0; filter: blur(26px) brightness(.5) saturate(2); }   /* the same picture, soft and dim, from edge to edge under the words (Ethan 2026-12-29: the full faded picture on every size) */
-   /* (a photo without words, placed by fLay; the words are the app's own) */
+/* the whole picture, sharp, its left side fading out a little toward the words (Ethan 2026-12-30: no blur, nothing cropped) */
+.hfeat .fsl .fs.tx { text-align: left; } .hfeat .fs.tx img { inset: auto; max-width: none; transform: none; object-position: 50% 45%; } .hfeat .fv { position: absolute; inset: 0; pointer-events: none; }   /* (fLay places the picture; .fv: the see-through fade the words stand on) */
+.hfeat .fs.tx.on img { animation: fin .8s var(--ease); } .hfeat.pic::after { top: calc(var(--ft, 60%) - 34px); } .hfeat .fs[data-lay="alone"] .fw { display: none; }
+.hfeat.alone .fdots { background: rgba(0,0,0,.5); border-radius: 14px; padding: 0 6px; }
 .hfeat .fw { position: absolute; left: var(--pad, 16px); display: flex; flex-direction: column; justify-content: center; gap: .32em; color: #fff; line-height: 1.12; letter-spacing: -.015em; white-space: nowrap; text-shadow: 0 1px .3em rgba(0,0,0,.4); }
 .hfeat .fw:not([style]) { opacity: 0; }   /* (not measured yet, fLay: the words stood tiny in the wrong place for a moment) */
 .hfeat .fw > span { display: block; } .hfeat .fw :is(em, b, u, s, small) { display: block; text-decoration: none; }
 .hfeat .fw em { font-size: .52em; font-weight: 500; margin-bottom: .2em; } .hfeat .fw b { font-size: 1em; font-weight: 700; }
 .hfeat .fw u { font-size: .5em; font-weight: 500; } .hfeat .fw :is(s, small) { font-size: max(.32em, 11px); margin-top: .3em; } .hfeat .fw s { color: #ff66cc; }
 .hfeat .two .fw { flex-direction: row; justify-content: flex-start; align-items: center; gap: 1.4em; } .hfeat .two .fw2 { padding-left: 1.4em; box-shadow: -1px 0 0 rgba(255,255,255,.22); }
-.hfeat .fs.any img:not(.fbg) { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%); mask-image: linear-gradient(90deg, transparent, #000 12%); }
-.hfeat.tight :is(.fw, .fs.any img:not(.fbg)) { display: none; }
+.hfeat.tight :is(.fw, .ft > *, .fs.tx img) { display: none; }
 .hfeat .fs.pt img { object-position: 50% 22% !important; }   /* over the inline focus point: a flyer's headline is near its top */
 .hfeat .fs.ct .fb { display: block; position: absolute; inset: -8%; background: #121212 center / cover no-repeat; filter: blur(36px) saturate(1.4) brightness(.55); }
 .hfeat .fs.ct img { inset: auto; left: 50%; top: calc((var(--hb, 80px) + var(--ft, 60%) - 40px) / 2); translate: -50% -50%; width: auto; height: auto; max-width: calc(100% - 2 * var(--pad, 16px));
@@ -1168,13 +1176,14 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
 @keyframes fin2 { from { opacity: 0; translate: calc(-50% + var(--fx, 0)) -50%; } to { opacity: 1; translate: -50% -50%; } }
 .hfeat .ft { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: var(--fwt, 0px) 12% 110px; background: linear-gradient(140deg, #0d3b36, #12584f 50%, #0b2522); color: #fff; }
 .hfeat .ft svg { width: clamp(40px, 7vmin, 64px); height: auto; fill: none; stroke: rgb(var(--g)); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hfeat .ft small { max-width: min(100%, 34em); font-size: clamp(13px, 1.9vmin, 17px); line-height: 1.35; color: rgba(255,255,255,.8); text-align: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .hfeat .ft b { font-size: min(clamp(1.5rem, 4.4vmin, 2.75rem), 55px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; text-align: center; }
 /* header readable on any picture; the bottom melts into black under the tiles */
 .hfeat::before, .hfeat::after { content: ''; position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none; }
 .hfeat::before { top: 0; height: calc(var(--sat) + 110px); background: linear-gradient(180deg, rgba(0,0,0,.6), rgba(0,0,0,.25) 55%, rgba(0,0,0,0)); }
 .hfeat::after { top: calc(var(--ft, 60%) - 90px); bottom: 0; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.55) 45%, #000 85%); }
 /* five dots, bottom centre just above the tiles; the one showing is a long bar that fills */
-.hfeat .fdots { position: absolute; z-index: 3; left: 50%; top: calc(var(--ft, 60%) - 34px); translate: -50% 0; display: flex; align-items: center; }
+.hfeat .fdots { position: absolute; z-index: 3; left: calc(var(--pad, 16px) - 4px); top: calc(var(--ft, 60%) - 34px); display: flex; align-items: center; }
 .hfeat .fdots button { padding: 10px 4px; border: 0; margin: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hfeat .fdots i { position: relative; display: block; width: 7px; height: 7px; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,.42); box-shadow: 0 1px 4px rgba(0,0,0,.35); transition: width .4s var(--ease), background .3s; }
 .hfeat .fdots .on i { width: 30px; background: rgba(255,255,255,.35); }
@@ -2192,6 +2201,7 @@ html.lt body .hfeat::after { background: linear-gradient(180deg, rgba(242,244,24
 html.lt body .hfeat .fdots i { background: rgba(14,18,22,.22); box-shadow: none; }
 html.lt body .hfeat .fdots .on i { background: rgba(14,18,22,.18); }
 html.lt body .hfeat .fdots b { background: #0e1216; }
+html.lt body .hfeat.pic .fdots i { background: rgba(255,255,255,.42); } html.lt body .hfeat.pic .fdots .on i { background: rgba(255,255,255,.35); } html.lt body .hfeat.pic .fdots b { background: #fff; }   /* (over a picture they stay white in Light too) */
 .calv .pl .pt { font-weight: 700; opacity: .75; }   /* an event's time before its title in Month */
 @media (max-width: 600px) { .wov .wx > .calhd { flex-wrap: wrap; row-gap: 10px; } .wov .wx > .calhd .seg { margin-left: 0; } }   /* phones: Day / Week / Month go under the title instead of off the screen */
 /* light: the footer street fades into the light page at its top, not into black */
@@ -2259,7 +2269,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 @media (min-width: 1840px) and (max-width: 2999px) and (min-height: 600px), (min-width: 3000px) and (max-aspect-ratio: 1999/1000) {
   html.shpn-desk .app:has(.wg[data-k="forum"]) { --dN: 16; --dK: 210px; }
   html.shpn-desk .more .in > .wg[data-k="forum"][data-sz="l"] { grid-column: span 4; grid-row: span 4; }
-  html.shpn-desk .more .in:has(> .wg[data-k="res"][data-sz="m"] + .wg[data-k="forum"]:nth-last-child(-n+2)) > .wg[data-k="res"] { order: 1; }
+  html.shpn-desk .more .in.rfl > .wg[data-k="res"] { order: 1; }
 }
 @media (min-width: 3000px) and (max-aspect-ratio: 1999/1000) {   /* a very big ordinary monitor: the same layout, taller rows */
   html.shpn-desk:not(.shp-embed) .app { --dV: min(var(--dU), clamp(80px, calc((100vh - var(--shpn-hh, 76px) - 900px) / 4), 200px)); --dT: clamp(156px, calc((100vh - var(--shpn-hh, 76px) - var(--dR) - 66px) * .5), 560px); --dB: clamp(176px, calc(100vh - var(--shpn-hh, 76px) - var(--dR) - var(--dT) - 50px), 760px); }
@@ -2281,7 +2291,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 @media (min-width: 3000px) and (min-height: 600px) and (min-aspect-ratio: 2/1) {   /* with the Forum: a fourth column, every widget in one row */
   .app:has(.wg[data-k="forum"]) { --aN: 16; --aK: 210px; }
   .more .in > .wg[data-k="forum"][data-sz="l"] { grid-column: span 4; grid-row: span 4; }
-  .more .in:has(> .wg[data-k="res"][data-sz="m"] + .wg[data-k="forum"]:nth-last-child(-n+2)) > .wg[data-k="res"] { order: 1; }   /* (the usual order: Resources fills the spot under the Door counter, the Forum takes the last column) */
+  .more .in.rfl > .wg[data-k="res"] { order: 1; }   /* (the usual order: Resources fills the spot under the Door counter, the Forum takes the last column) */
 }
 /* monitors: Settings keeps a switch near its name (two columns of rows up to 630 wide) */
 @media (min-width: 1600px) and (min-height: 600px) {
@@ -2346,7 +2356,7 @@ html.shp-duo-up.shp-nrow.shpn-hasrail .hero .brand .srp.srp { margin-left: auto;
 }
 /* ---- touch sizes: 44 px to tap, 11 px the smallest text, 4.5 : 1 for quiet words. Small and Medium screens only (under 1000 wide, or a short phone) ---- */
 @media (max-width: 999px), (max-height: 599px) {
-  .hfeat .fdots { top: calc(var(--ft, 60%) - 46px); } .hfeat .fdots button { display: grid; place-items: center; min-width: 27px; height: 44px; padding: 0 10px; }
+  .hfeat .fdots { top: calc(var(--ft, 60%) - 46px); left: calc(var(--pad, 16px) - 10px); } .hfeat .fdots button { display: grid; place-items: center; min-width: 27px; height: 44px; padding: 0 10px; }
   /* the month: a day's number and the bar under it each their own 44 px */
   .dc.out .n { color: rgba(255,255,255,.5); } .tdy.on { opacity: .6; } .wd .none { color: rgba(255,255,255,.5); }
   .bar::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 44px; }
@@ -2396,19 +2406,20 @@ html.lt .dc.out .n { color: rgba(18,18,20,.62); font-weight: 400; } html.lt .bar
 .app:not([style*="--mixh"]) .in > .card { visibility: hidden; } .wph { grid-column: span 4; grid-row: span 2; visibility: hidden; } .wph[data-sz="s"] { grid-column: span 2; } .wph[data-sz="l"] { grid-row: span 4; }
 .card.pitch { --ac: var(--g); } .card.recruit { --ac: var(--y); } .card.pulse { --ac: var(--pk); } .card.book { --ac: var(--or); }
 .card[hidden], .more .in > .card.pz-lock { display: none !important; }
-html.shp-mix:not(.lt) .in > .wg { background-color: #0d0e0f; }   /* (one that stands over the banner stays solid) */
+html.shp-mix:not(.lt) .in > .wg:not(.drag) { background-color: #000; }   /* (one that stands over the banner stays solid; black, as the page behind the widgets, so their gray is the live app's: Ethan 2026-12-30) */
 html.shp-mix .cards { visibility: hidden; pointer-events: none; }
+html.shp-mix .hero { z-index: auto; isolation: auto; }   /* (the pinned header (z 25) and the widgets (z 2) share .app's layers: the header stays in front as the widgets scroll under it, the banner behind them) */
 html.shp-mix .hero { pointer-events: none; } html.shp-mix .hero > :not(.spacer):not(.cards) { pointer-events: auto; }
 html.shp-mix body .app > .more { margin-top: calc(-1 * var(--mixh, 0px)); padding-top: 0; background: none; z-index: 2; }
-html.shp-mix body .app > .more > .in { padding-top: 0; --aw: 2; }
+html.shp-mix body .app > .more > .in { padding-top: 0; --aw: 2; --sw: 2; }   /* (--aw columns of a Standard app, --sw of a Small one: a quarter of the row, on a computer's 12 or 16 columns too, so a size chosen on an iPad fills the same part of the row there) */
 @media (min-width: 700px) and (max-width: 999px) and (max-aspect-ratio: 999/1000) { html.shp-mix:not(.shpn-turn) body .app > .more > .in { --aw: 4; } }
-@media (min-width: 1600px) and (min-height: 600px) { html.shp-mix body .app > .more > .in { --aw: 3; } }
-@media (min-width: 1280px) and (min-height: 600px) { html.shpn-desk.shp-mix body .app > .more > .in { --aw: 3; } }
-@media (min-width: 1840px) and (min-height: 600px) { html.shpn-desk.shp-mix body .app:has(.wg[data-k="forum"]) > .more > .in { --aw: 4; } }
-@media (min-width: 3000px) and (min-height: 600px) and (min-aspect-ratio: 2/1) { html.shp-mix body .app:has(.wg) > .more > .in { --cols: 24; --aw: 3; width: auto; margin: 0; } }
+@media (min-width: 1600px) and (min-height: 600px) { html.shp-mix body .app > .more > .in { --aw: 3; --sw: 3; } }
+@media (min-width: 1280px) and (min-height: 600px) { html.shpn-desk.shp-mix body .app > .more > .in { --aw: 3; --sw: 3; } }
+@media (min-width: 1840px) and (min-height: 600px) { html.shpn-desk.shp-mix body .app:has(.wg[data-k="forum"]) > .more > .in { --aw: 4; --sw: 4; } }
+@media (min-width: 3000px) and (min-height: 600px) and (min-aspect-ratio: 2/1) { html.shp-mix body .app:has(.wg) > .more > .in { --cols: 24; --aw: 3; --sw: 3; width: auto; margin: 0; } }
 html.shp-mix .in > .card { container-type: size; min-width: 0; width: 100%; height: 100%; grid-column: span var(--aw, 2); grid-row: span 2; border-radius: clamp(22px, 2.6vmin, 30px); }
-html.shp-mix .in > .card[data-sz="xs"] { grid-column: span 2; grid-row: span 1; border-radius: clamp(18px, 2.2vmin, 24px); }
-html.shp-mix .in > .card[data-sz="s"] { grid-column: span 2; } html.shp-mix .in > .card[data-sz="m"] { grid-column: span 4; } html.shp-mix .in > .card[data-sz="l"] { grid-column: span 4; grid-row: span 4; }
+html.shp-mix .in > .card[data-sz="xs"] { grid-column: span var(--sw, 2); grid-row: span 1; border-radius: clamp(18px, 2.2vmin, 24px); }
+html.shp-mix .in > .card[data-sz="s"] { grid-column: span var(--sw, 2); } html.shp-mix .in > .card[data-sz="m"] { grid-column: span calc(2 * var(--sw, 2)); } html.shp-mix .in > .card[data-sz="l"] { grid-column: span calc(2 * var(--sw, 2)); grid-row: span 4; }
 html.shp-mix .in > .card .ln { height: auto; -webkit-line-clamp: 2; }
 @container (max-width: 250px) or (max-height: 150px) { html.shp-mix .in > .card :is(.ln, .go, .tag, .kb) { display: none; } }
 /* Mini and Small */
@@ -2434,7 +2445,7 @@ html.shp-mix body.wedit .in > .card[data-sz="s"] .bd { padding-right: 34px; } ht
 html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: #06120e; filter: none; }
 .card[data-sz="m"], .card[data-sz="a"] { --ja: .55deg; } .card[data-sz="l"] { --ja: .38deg; }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=13219868">
+<link rel="stylesheet" href="nav/shpnav.css?v=1867d17f">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=46">
 </head>
 <body>
@@ -2550,6 +2561,25 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     window.shpcSizes = function (o) { var z = ls('shpc_wsz') || {}, az = o && Array.isArray(o.mix) ? o.az || {} : z, ch = [];
       its().forEach(function (w) { var a = app(w), v = (a ? az : z)[w.dataset.k], ok = (a ? /^(a|xs|s|m|l)$/ : /^(s|m|l|xl)$/).test(v); if (a && !ok) v = ''; else if (!ok) return;
         if ((w.dataset.sz || '') !== v) { if (v) w.dataset.sz = v; else w.removeAttribute('data-sz'); ch.push(w); } }); return ch; };
+    /* no gap at the right end of a row (Ethan 2026-12-30): tiles that stand side by side share the columns left empty beside them. The apps on every screen, the widgets
+       only on a computer's 12 or more columns. A tile only grows into cells that are empty, so nothing else moves */
+    var fsig = ''; window.shpcFill = function (force) {
+      var cs = getComputedStyle(I), n = cs.gridTemplateColumns.split(' ').length, gp = parseFloat(cs.columnGap) || 0, cw = (I.clientWidth + gp) / n, rh = parseFloat(cs.gridAutoRows) + (parseFloat(cs.rowGap) || 0), pt = parseFloat(cs.paddingTop) || 0;
+      var R = I.querySelector(':scope > .wg[data-k="res"][data-sz="m"]'), F = R && R.nextElementSibling, fl = !!F && F.dataset.k === 'forum'; for (var fx = F; fl && (fx = fx.nextElementSibling);) if (fx.classList.contains('wg') && !fx.hidden) fl = false;
+      if (I.classList.contains('rfl') !== fl) I.classList.toggle('rfl', fl);   /* (Resources right before a Forum that ends the grid; a class, as WebKit can crash on nested :has) */
+      if (!(rh > 0) || cw < 20 || n < 4) return;
+      var L = [].slice.call(I.children).filter(function (x) { return x.offsetWidth && !x.classList.contains('pz-plus'); }), sg = n + ' ' + Math.round(cw) + ' ' + Math.round(rh) + ' ' + L.map(function (x) { return (x.dataset.k || x.className) + (x.dataset.sz || '') + x.style.getPropertyValue('--rows'); }).join();
+      if (!force && sg === fsig) return; fsig = sg;
+      L.forEach(function (x) { if (x.__sp) { x.__sp = 0; x.style.gridColumn = ''; } });
+      var P = L.map(function (x) { return { x: x, c: Math.round(x.offsetLeft / cw), r: Math.round((x.offsetTop - pt) / rh), w: Math.round((x.offsetWidth + gp) / cw), h: Math.max(1, Math.round((x.offsetHeight + (parseFloat(cs.rowGap) || 0)) / rh)) }; }), oc = {};
+      P.forEach(function (q) { for (var i = 0; i < q.w; i++) for (var j = 0; j < q.h; j++) oc[(q.c + i) + ',' + (q.r + j)] = 1; });
+      var free = function (c, q) { if (c >= n) return false; for (var j = 0; j < q.h; j++) if (oc[c + ',' + (q.r + j)]) return false; return true; }, may = function (q) { return q.x.dataset.k && q.x.dataset.sz !== 'xl' && (n >= 12 || app(q.x)); };
+      for (var i = P.length - 1; i >= 0; i--) { var q = P[i], e = q.c + q.w, sl = 0; if (!may(q)) continue; while (free(e + sl, q)) sl++; if (!sl || e + sl < n) continue;   /* (only a gap that runs to the right edge) */
+        var g = [q]; for (var j = i - 1; j >= 0 && may(P[j]) && P[j].r === q.r && P[j].h === q.h && P[j].c + P[j].w === g[0].c; j--) g.unshift(P[j]);
+        var tot = g.reduce(function (a, b) { return a + b.w; }, 0); if (sl > tot) continue;   /* (one small tile alone in the last row keeps its size) */
+        for (var k = 0; k < sl; k++) { oc[(e + k) + ',' + q.r] = 1; for (var h = 1; h < q.h; h++) oc[(e + k) + ',' + (q.r + h)] = 1; g.reduce(function (a, b) { return b.w < a.w ? b : a; }).w++; }
+        g.forEach(function (b) { b.x.__sp = b.w; b.x.style.gridColumn = 'span ' + b.w; }); }
+    };
     /* the grid starts where the apps' room starts in the banner; its rows are as high as a column is wide */
     window.shpcMixFit = function () { var v = Math.round(document.querySelector('.hero').getBoundingClientRect().bottom - C.getBoundingClientRect().top) + 'px'; if (A.style.getPropertyValue('--mixh') !== v) A.style.setProperty('--mixh', v); };
     var o = ls('shpc_order') || {}; shpcOrder(o); shpcSizes(o);
@@ -2559,7 +2589,8 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     ks.forEach(function (k, i) { var d = { forum: 'l', ann: 'm' }[k]; if (!d || i > last || (off ? off.indexOf(k) >= 0 : k === 'ann') || (g.apps && g.apps[k] === false) || (k === 'ann' && !/^(admin|owner)$/.test(g.role || ''))) return;
       var nx = null; for (var j = i + 1; j < ks.length && !nx; j++) nx = I.querySelector(':scope > [data-k="' + ks[j] + '"]'); var p = document.createElement('div'); p.className = 'wph'; p.dataset.sz = /^(s|m|l)$/.test(z[k]) ? z[k] : d; I.insertBefore(p, nx); });
     (function () { var cs = getComputedStyle(I), n = cs.gridTemplateColumns.split(' ').length || 8, gp = parseFloat(cs.columnGap) || 12; I.style.setProperty('--u', Math.max(40, (I.clientWidth - gp * (n - 1)) / n).toFixed(2) + 'px'); })();
-    shpcMixFit();
+    shpcMixFit(); shpcFill();
+    if (window.MutationObserver) new MutationObserver(function () { shpcFill(); }).observe(I, { childList: true, subtree: false }), its().forEach(function (x) { new MutationObserver(function () { shpcFill(); }).observe(x, { attributes: true, attributeFilter: ['data-sz', 'hidden', 'class'] }); });
     /* changed somewhere else (another device through the account, another tab): follow it, unless it is being edited here right now */
     var re = function () { if (document.body.classList.contains('wedit')) return; var o = ls('shpc_order') || {}; shpcOrder(o); var ch = shpcSizes(o); if (window.SHPW) ch.forEach(function (w) { if (!app(w)) SHPW.render(w); }); if (window.shpcFit) shpcFit(); };
     addEventListener('storage', function (e) { if (e.key === 'shpc_order' || e.key === 'shpc_wsz') re(); });
@@ -2853,18 +2884,17 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
      Each one is a picture: connect/ann/<id>.webp full size and connect/ann/c/<id>.webp small.
      t title, l short name under the circle, f [x, y, zoom]: the part of the picture the circle shows (x, y from 0 to 1).
      cal: what it puts on the calendar: d one day, or s + e a range (YYYY-MM-DD); t title; k kind (see KINDS below).
-     tx: the banner at the top shows connect/ann/b/<id>.webp (the photo without its words, dark at the left; w, h its size, x, y its subject) and draws the
-     same words itself, so they are whole on every screen; the opened announcement is still the flyer.
+     d: a short description. The banner at the top shows every announcement the same way, built-in or posted in the app: its title and description at the left, the whole picture at the right.
      part: 1 when only part of the post was captured (shown letterboxed with a Partial tag). STORIES = how many circles. */
   var STORIES = 10;
   var G = '5, 229, 175', Y = '223, 255, 26', PK = '255, 102, 204', OR = '255, 135, 54';
   function race(n, wk) { return wk.map(function (w, j) { return { s: w[0], e: w[1], t: 'Race ' + n + ' · Q' + (j + 1), k: 'race' }; }); }
   var POSTS = [
-    { id: 'upgrade', t: 'Upgrade Discount', l: 'Upgrade', f: [.64, .46, 1.25], tx: { b: 1, w: 1600, h: 892, x: .62, y: .45, e: 'Existing Customers Only', m: ['10% Off $250+', '15% Of $500+', '20% Off $750+'], d: 'October 16 - October 31', p: 'Maximum Discount of $150', s: '25% Rep Deduction' }, cal: [{ s: '2026-10-16', e: '2026-10-31', t: 'Upgrade discount', k: 'post' }] },
-    { id: 'drug', t: 'Drug Screening Process', l: 'Drug test', ic: 'shield', tx: { bg: 1, e: '2027 Pre-Season', m: ['Drug Screening', 'Process'], d: 'Right after the background check', s: '30 days to complete it' } },
-    { id: 'pulse', t: 'Pulse Release', l: 'Pulse', f: [.68, .45, 1.3], tx: { w: 1600, h: 907, x: .5, y: .45, k: [.395, .425], e: 'Pulse', m: ['Real-time', 'sales tracking'], d: 'Releasing to all reps Oct 16', s: 'Competitions, prizes, calendar' }, cal: [{ d: '2026-10-16', t: 'Pulse release', k: 'post' }] },
-    { id: 'training', t: 'Quarterly Required Training', l: 'Training', f: [.77, .45, 1.45], tx: { w: 1600, h: 907, x: .72, y: .45, k: [.56, .61], e: 'Quarterly', m: ['Required', 'Training'], d: 'Complete by October 18', s: 'Launches October 16' }, cal: [{ d: '2026-10-16', t: 'Quarterly training opens', k: 'post' }, { d: '2026-10-18', t: 'Quarterly training due', k: 'due' }] },
-    { id: 'drop', t: 'The Drop', l: 'The Drop', f: [.78, .21, 2.2], tx: { w: 1600, h: 907, x: .24, y: .45, k: [0, .07, .43, .5], e: 'November 5, 2026', m: ['The Drop'], d: 'Opens at 8 AM MST', s: 'Your summer prizes' }, cal: [{ d: '2026-11-05', t: 'The Drop · 8am MST', k: 'post' }] },
+    { id: 'upgrade', t: 'Upgrade Discount', l: 'Upgrade', f: [.64, .46, 1.25], d: 'Existing customers save 10% on $250+, 15% on $500+ and 20% on $750+. October 16 to 31.', cal: [{ s: '2026-10-16', e: '2026-10-31', t: 'Upgrade discount', k: 'post' }] },
+    { id: 'drug', t: 'Drug Screening Process', l: 'Drug test', ic: 'shield', d: 'Right after the background check. You have 30 days to complete it.' },
+    { id: 'pulse', t: 'Pulse Release', l: 'Pulse', f: [.68, .45, 1.3], d: 'Real-time sales tracking, competitions and prizes. Releasing to all reps October 16.', cal: [{ d: '2026-10-16', t: 'Pulse release', k: 'post' }] },
+    { id: 'training', t: 'Quarterly Required Training', l: 'Training', f: [.77, .45, 1.45], d: 'Complete by October 18. Training launches October 16.', cal: [{ d: '2026-10-16', t: 'Quarterly training opens', k: 'post' }, { d: '2026-10-18', t: 'Quarterly training due', k: 'due' }] },
+    { id: 'drop', t: 'The Drop', l: 'The Drop', f: [.78, .21, 2.2], d: 'Your summer prizes, all in one place. Opens November 5 at 8 AM MST.', cal: [{ d: '2026-11-05', t: 'The Drop · 8am MST', k: 'post' }] },
     { id: 'fs-dth', t: 'Fast Start: DTH', l: 'Start: DTH', f: [.22, .55, 2.2], cal: [{ s: '2026-09-28', e: '2026-12-31', t: 'Fast Start: DTH', k: 'post' }] },
     { id: 'fs-gm', t: 'Fast Start: GM', l: 'Start: GM', f: [.12, .86, 2.6], cal: [{ s: '2026-09-28', e: '2026-12-31', t: 'Fast Start: GM', k: 'post' }] },
     { id: 'race1', t: 'Constructors: Race 1', l: 'Race 1', f: [.74, .15, 3], cal: race(1, [['2026-11-03', '2026-11-08'], ['2026-11-10', '2026-11-15'], ['2026-11-17', '2026-11-22'], ['2026-11-24', '2026-11-29']]) },
@@ -3091,25 +3121,30 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
   feat.innerHTML = '<div class="fsl"></div><div class="fdots" role="tablist" aria-label="Choose an announcement"></div>';
   heroEl.insertBefore(feat, heroEl.firstChild);
   var fsl = $('.fsl', feat), fdots = $('.fdots', feat), fRM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
-  /* the words beside a picture: a built-in flyer's own (POSTS' tx; k = the part of the flyer without words: it fades in from k0 to k1 and out from
-     k2 to k3; bg = nothing but words, so only its colours show), any other one its title, the whole picture beside it below the header */
-  function fTx(p) { if (p.tx) return p.tx; if (p.__tx) return p.__tx; var m = [''];
+  /* one rule for every announcement, built-in or posted (Ethan 2026-12-30): the whole picture, never cropped or blurred, its left side fading out a little, and
+     the title and description at the left. A new one needs nothing set by hand */
+  function fTx(p) { if (p.__tx) return p.__tx; var m = [''];
     String(p.t || '').split(/\s+/).forEach(function (w) { var i = m.length - 1; if (m[i] && (m[i] + ' ' + w).length > 14 && i < 2) m.push(w); else m[i] += (m[i] ? ' ' : '') + w; });
-    return (p.__tx = { any: 1, m: m.map(function (l) { return l.length > 22 ? l.slice(0, 21) + '…' : l; }) }); }
+    return (p.__tx = { d: fDesc(p), m: m.map(function (l) { return l.length > 22 ? l.slice(0, 21) + '…' : l; }) }); }
+  /* its description, short: all of it, else up to the end of a sentence, else whole words (fLay cuts it further where the banner is small) */
+  function fDesc(p) { var s = String(p.db ? p.db.body || '' : p.d || '').replace(/\s+/g, ' ').trim(); if (!s || s.toLowerCase() === String(p.t || '').trim().toLowerCase()) return '';
+    if (s.length <= 130) return s; var c = s.slice(0, 131), m = c.match(/^.{39,}[.!?](?=\s)/); return m ? m[0] : fCut(c.slice(0, c.lastIndexOf(' ') > 60 ? c.lastIndexOf(' ') : 128)); }
+  function fCut(s) { return s.replace(/[\s.,;:!?\-–—]+$/, '') + '…'; }
   function buildFeat() {
     var was = FE.length && POSTS0[FE[fcur]] ? POSTS0[FE[fcur]].id : null;
     FE = POSTS.map(function (_, i) { return i; }).slice(0, 5); fcur = 0; POSTS0 = POSTS;
     fsl.innerHTML = FE.map(function (k, j) {
       var p = POSTS[k], u = p.db ? p.img : big(p);
-      if (u) { var x = fTx(p), sr = esc(x.b ? 'connect/ann/b/' + p.id + '.webp' : u), tg = function (n, v) { return v ? '<' + n + '>' + esc(v) + '</' + n + '>' : ''; };   /* (a flyer's own words would run under the header: the app writes them, clear of it) */
-        return '<button type="button" class="fs tx' + (x.any ? ' any' : x.bg ? ' wd' : '') + '" data-j="' + j + '" aria-label="' + esc(p.t + (x.any ? '' : ': ' + [x.e].concat(x.m, x.d, x.p, x.s).filter(Boolean).join(', '))) + '"><img class="fbg" src="' + sr + '" alt="" draggable="false" decoding="async">' + (x.bg ? '' : '<img src="' + sr + '" alt="" draggable="false" decoding="async">') + '<span class="fw"><span>' + tg('em', x.e) +
-        x.m.map(function (l) { return '<b>' + esc(l) + '</b>'; }).join('') + '</span>' + (x.d || x.p || x.s ? '<span class="fw2">' + tg('u', x.d) + tg('s', x.p) + tg('small', x.s) + '</span>' : '') + '</span></button>'; }
-      return '<button type="button" class="fs" data-j="' + j + '" aria-label="' + esc(p.t) + '"><span class="ft"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.mega + '</svg><b>' + esc(p.t) + '</b></span></button>';
+      if (u) { var x = fTx(p);
+        return '<button type="button" class="fs tx" data-j="' + j + '" aria-label="' + esc(p.t + (x.d ? ': ' + x.d : '')) + '"><img src="' + esc(u) + '"' + (/^https?:/.test(u) ? ' crossorigin="anonymous"' : '') + ' alt="" draggable="false" decoding="async"><span class="fv"></span><span class="fw"><span>' +
+        x.m.map(function (l) { return '<b>' + esc(l) + '</b>'; }).join('') + '</span>' + (x.d ? '<span class="fw2"><u>' + esc(x.d) + '</u></span>' : '') + '</span></button>'; }
+      return '<button type="button" class="fs" data-j="' + j + '" aria-label="' + esc(p.t) + '"><span class="ft"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.mega + '</svg><b>' + esc(p.t) + '</b>' + (fDesc(p) ? '<small>' + esc(fDesc(p)) + '</small>' : '') + '</span></button>';
     }).join('');
     fdots.innerHTML = FE.length > 1 ? FE.map(function (k, j) { return '<button type="button" role="tab" data-j="' + j + '" aria-label="' + esc(POSTS[k].t) + '"><i><b></b></i></button>'; }).join('') : '';
     /* a picture shows once it has loaded and decoded (no black box, then a pop); a cached one shows at once */
-    $$('.fs img', fsl).forEach(function (im) { var ok = function () { im.classList.add('ok'); };
-      if (im.complete && im.naturalWidth) ok(); else { im.addEventListener('load', function () { (im.decode ? im.decode() : Promise.resolve()).then(ok, ok); }); im.addEventListener('error', ok); } });
+    $$('.fs img', fsl).forEach(function (im) { var ok = function () { im.classList.add('ok'); fLater(); };
+      if (im.crossOrigin) im.addEventListener('error', function () { if (im.crossOrigin) { im.removeAttribute('crossorigin'); im.src = im.getAttribute('src'); } });   /* (shown even when it cannot be read: fRead) */
+      if (im.complete && im.naturalWidth) im.classList.add('ok'); else { im.addEventListener('load', function () { (im.decode ? im.decode() : Promise.resolve()).then(ok, ok); }); im.addEventListener('error', ok); } });
     var keep = 0; if (was) FE.forEach(function (k, j) { if (POSTS[k].id === was) keep = j; });   /* (a rebuild keeps the slide that was showing) */
     fShow(keep, 0);
   }
@@ -3119,7 +3154,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     $$('.fs', fsl).forEach(function (b, i) {
       var on = i === fcur; b.style.transform = ''; b.tabIndex = on ? 0 : -1; b.setAttribute('aria-hidden', String(!on));
       if (on && !b.classList.contains('on')) b.style.setProperty('--fx', (dir || 0) * 6 + '%');
-      b.classList.toggle('on', on);
+      b.classList.toggle('on', on); if (on) { feat.classList.toggle('pic', b.classList.contains('tx')); feat.classList.toggle('alone', b.dataset.lay === 'alone'); }
     });
     $$('button', fdots).forEach(function (d, i) { var on = i === fcur, bb = $('b', d); d.classList.toggle('on', on); d.setAttribute('aria-selected', String(on)); if (on) { bb.style.animation = 'none'; void bb.offsetWidth; bb.style.animation = ''; } });
     fPause();
@@ -3149,6 +3184,21 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { fSeen = es[es.length - 1].isIntersecting; fPause(); }).observe(feat);
   new MutationObserver(fPause).observe($('.story'), { attributes: true, attributeFilter: ['class'] });
   /* the pictures fill the top down to the app tiles (--ft) and fade into black under them; the dots sit just above the tiles */
+  /* what a picture looks like, read from a small copy of it, once per picture: b = how much fine detail (words) stands where the typed words would go, x = how
+     far from its left side the first detail begins (0 to 1), l / t = the colours of its left side and its top. null = it cannot be read */
+  var FR = {};
+  function fRead(im) {
+    var k = im.currentSrc || im.src; if (k in FR) return FR[k]; if (!im.naturalWidth) return null;
+    try {
+      var w = 160, h = Math.max(20, Math.min(400, Math.round(w * im.naturalHeight / im.naturalWidth))), c = document.createElement('canvas'); c.width = w; c.height = h; var g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h);
+      var d = g.getImageData(0, 0, w, h).data, Y = function (i, j) { var q = (j * w + i) * 4; return .3 * d[q] + .59 * d[q + 1] + .11 * d[q + 2]; }, n = 0, al = w * .45 * h * .56, x = 1, i, j;
+      /* (iOS can hand over an empty copy until it has decoded the picture: wait for that and read it again, the picture stays hidden until then) */
+      if (!d[(((h >> 1) * w + (w >> 1)) * 4) + 3] && !im.__rd) { im.__rd = 1; im.classList.remove('ok'); var go = function () { im.classList.add('ok'); fLater(); }; (im.decode ? im.decode() : Promise.resolve()).then(go, go); return null; }
+      for (i = 2; i < w; i++) { var m = 0; for (j = 0; j < h; j++) { if (Math.abs(Y(i, j) - Y(i - 1, j)) > 38) { m++; if (i < w * .45 && j > h * .16 && j < h * .72) n++; } } if (x === 1 && m > h * .03) x = i / w; }
+      var av = function (x0, x1, y0, y1) { var e = [0, 0, 0], n = 0; for (var a = x0; a < x1; a++) for (var b = y0; b < y1; b++) { var q = (b * w + a) * 4; e[0] += d[q]; e[1] += d[q + 1]; e[2] += d[q + 2]; n++; } return e.map(function (v) { return Math.round(v / n); }); };
+      return (FR[k] = { b: n / al, x: x, l: av(0, 3, 0, h), t: av(0, w, 0, 3) });
+    } catch (e) { return (FR[k] = null); }
+  }
   function fLay() {
     if (document.documentElement.classList.contains('shpn-turn')) return;   /* (held as it was through the snapshot turn) */
     var hr = heroEl.getBoundingClientRect(), c = $('.cards', heroEl), br = $('.brand', heroEl);
@@ -3162,17 +3212,29 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     if (up && c) { ft = c.getBoundingClientRect().top - hr.top; feat.style.setProperty('--ft', Math.round(ft) + 'px'); }
     var bw = feat.offsetWidth, bh = feat.offsetHeight;
     $$('.fs.tx', fsl).forEach(function (b) { var p = POSTS[FE[+b.dataset.j]], x = p && fTx(p); if (!x) return;
-      var im = $('img:not(.fbg)', b), w = $('.fw', b), top = bb + (row ? 58 : 0) + 6, rm = Math.max(40, ft - (bw < 700 ? 44 : 58) - top), two = bw >= 700 && rm < 250, pad = w.offsetLeft, edge = bw * .94, k = x.k, l, iw, ih, t, mk = '';
-      if (im && x.any) {   /* the whole picture, below the header, its left side melting into the soft copy behind it */
-        if (!im.naturalWidth && !im.__fl) { im.__fl = 1; im.addEventListener('load', fLater); }
-        var r = im.naturalWidth / (im.naturalHeight || 1) || 1.6; iw = Math.min(bw * (bw < 700 ? .56 : .5), (ft - 12 - top) * r); ih = iw / r; l = bw - iw - (bw < 700 ? 0 : (bw * .5 - iw) / 2); t = top + (ft - 12 - top - ih) / 2; edge = l; }
-      /* the photo covers the right side and melts into the dark left, its subject in the open part; the words stand at the left, one block (or two side by side when it is low), as big as fits */
-      else if (im) { var cx = bw * (bw < 700 ? .8 : .74); iw = Math.max(bh * 1.06 * x.w / x.h, bw * (bw > 1000 ? .62 : .9) * (k ? .8 : 1)); ih = iw * x.h / x.w; l = Math.max(bw - iw * (k && k[3] || 1), cx - x.x * iw); t = Math.min(0, Math.max(bh - ih, (top + ft - 20) / 2 - x.y * ih)); edge = l + (k ? k[0] : x.x - .13) * iw;
-        if (k) mk = 'linear-gradient(90deg, transparent ' + k[0] * 100 + '%, #000 ' + k[1] * 100 + '%' + (k[3] ? ', #000 ' + k[2] * 100 + '%, transparent ' + k[3] * 100 + '%' : '') + ')'; }
-      if (im) im.style.cssText = 'left:' + Math.round(l) + 'px;top:' + Math.round(t) + 'px;width:' + Math.ceil(iw) + 'px;height:' + Math.ceil(ih) + 'px' + (mk ? ';-webkit-mask-image:' + mk + ';mask-image:' + mk : '');
+      var im = $('img', b), w = $('.fw', b), top = bb + (row ? 58 : 0) + 6, rm = Math.max(40, ft - (bw < 700 ? 44 : 58) - top), two = bw >= 700 && rm < (x.d ? 165 : 110), pad = w.offsetLeft, edge = bw * .94, l, iw, ih, t;
+      if (im && im.naturalWidth) {   /* one rule for every announcement (Ethan 2026-12-30): the graphic fills most of the header, never blurred, and the only thing over it is a see-through fade
+           under the typed words. full = nothing fine at its left: edge to edge. side = it has words of its own: whole and large at the right, its own colour goes on to the left, the typed
+           words stand there. alone = the same on an upright phone, where there is no room for both: only the graphic. */
+        var r = im.naturalWidth / im.naturalHeight, rd = fRead(im), ph = bw < 700, wide = r >= 1.25, lay = rd && rd.b < .02 && wide ? 'full' : ph && wide ? 'alone' : 'side', col = rd ? (lay === 'alone' ? rd.t : rd.l) : [18, 18, 18], lum = .3 * col[0] + .59 * col[1] + .11 * col[2], v = $('.fv', b), m = '';
+        if (lay === 'full') { l = 0; t = 0; iw = bw; ih = bh; edge = bw * (ph ? .58 : .52); }
+        else if (lay === 'alone') { iw = bw; ih = bw / r; l = 0; t = Math.max(top - 20, (top + ft - ih) / 2); edge = bw; }
+        else { iw = Math.min(bh * r, bw * (ph ? .56 : .72)); ih = iw / r; l = bw - iw; t = ih >= bh - 2 ? 0 : Math.max(0, Math.min(top - 14 + Math.max(0, ft - top - ih) / 2, bh - ih)); edge = l + iw * Math.min(rd ? rd.x : 0, .2) - 6; m = 'linear-gradient(90deg, transparent, #000 22%)'; }
+        if (lay !== 'full' && t > 1) m = (m ? m + ', ' : '') + 'linear-gradient(180deg, transparent, #000 12%' + (t + ih < ft ? ', #000 88%, transparent' : '') + ')';
+        b.dataset.lay = lay; if (b.classList.contains('on')) feat.classList.toggle('alone', lay === 'alone');
+        b.style.background = lay === 'full' ? '' : 'rgb(' + col.join(',') + ')';
+        im.style.cssText = 'left:' + Math.round(l) + 'px;top:' + Math.round(t) + 'px;width:' + Math.ceil(iw) + 'px;height:' + Math.ceil(ih) + 'px;-webkit-mask-image:' + (m || 'none') + ';mask-image:' + (m || 'none') + ';-webkit-mask-composite:source-in;mask-composite:intersect';
+        var a = lay === 'full' || lum > 110 ? .7 : .45, e0 = edge / bw * 100, hd = lay === 'full' || lum > 110 ? 'linear-gradient(180deg, rgba(0,0,0,' + (lay === 'alone' ? .6 : .4) + '), rgba(0,0,0,0) ' + Math.round(lay === 'alone' ? top + 6 : top + 30) + 'px)' : '';
+        v.style.background = [lay === 'alone' ? '' : 'linear-gradient(90deg, rgba(0,0,0,' + a + '), rgba(0,0,0,' + (a * .86).toFixed(2) + ') ' + (e0 * .7).toFixed(1) + '%, rgba(0,0,0,' + (a * .6).toFixed(2) + ') ' + e0.toFixed(1) + '%, rgba(0,0,0,0) ' + Math.min(96, e0 + 20).toFixed(1) + '%)', hd].filter(Boolean).join(', ') || 'none'; if (lay === 'alone') return; }
+      if (two && edge - pad < 480) two = false;   /* (no room for the description beside the title: under it) */
       var fs = Math.min(rm / (two ? 4.1 : 6.3), (bw * (two ? .72 : bw < 700 ? .66 : .5) - pad) / (two ? 14.5 : 7.2), 72);
+      var fd = $('.fw2', b); if (fd) fd.style.display = 'none';
       b.classList.toggle('two', two); w.style.cssText = 'top:' + Math.round(top) + 'px;height:' + Math.round(rm) + 'px;font-size:' + fs.toFixed(1) + 'px';
-      var over = w.offsetWidth / Math.max(60, edge - pad - (x.any || k ? 10 : 0)); if (over > 1) w.style.fontSize = (fs / over).toFixed(1) + 'px'; });   /* (never over the picture's subject) */
+      var over = w.offsetWidth / Math.max(60, (edge - pad) * (fd && two ? .52 : 1) - 10); if (over > 1) w.style.fontSize = (fs / over).toFixed(1) + 'px';   /* (never over the picture) */
+      if (fd) {   /* the description: under its title (beside it when the banner is low), as many whole words as fit in three lines */
+        var u = $('u', fd), h1 = w.firstChild.offsetHeight, w1 = w.firstChild.offsetWidth, em = parseFloat(w.style.fontSize), fz = Math.max(bw < 700 ? 13 : 14, Math.min(em * .42, 20)), room = two ? edge - pad - w1 - 2.8 * em - 14 : Math.min(edge - pad - 14, 460), n = Math.min(3, Math.floor((rm - (two ? 0 : h1 + em * .32)) / (fz * 1.3)));
+        if (n > 0 && room > 110) { fd.style.cssText = 'width:' + Math.floor(room + (two ? 1.4 * em : 0)) + 'px;box-sizing:border-box;white-space:normal'; u.style.cssText = 'font-size:' + fz.toFixed(1) + 'px;line-height:1.3;letter-spacing:0'; u.textContent = x.d;
+          var ws = x.d.replace(/…$/, '').split(' '), mx = fz * 1.3 * n + 2; while (u.offsetHeight > mx && ws.length > 3) { ws.pop(); u.textContent = fCut(ws.join(' ')); } if (u.offsetHeight > mx) fd.style.display = 'none'; } } });
   }
   var fRq = 0, fLater = function () { if (!fRq) fRq = requestAnimationFrame(function () { fRq = 0; fLay(); }); };
   if ('ResizeObserver' in window) { var fro = new ResizeObserver(fLater); fro.observe(heroEl); if ($('.brand', heroEl)) fro.observe($('.brand', heroEl)); } else addEventListener('resize', fLater);
@@ -3332,7 +3394,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
   });
   edB.addEventListener('click', function () { var p = POSTS[seq[cur]]; if (!p) return; closeStory(); closeGrid();
     /* a built-in one is edited into a posted copy (same picture) that takes its place */
-    if (window.shpcAnnEdit) shpcAnnEdit(p.db ? p.db : { title: p.t, body: '', stat: p.id, files: [{ n: p.t, u: new URL(big(p), location.href).href, ty: 'image/webp', sz: 0 }],
+    if (window.shpcAnnEdit) shpcAnnEdit(p.db ? p.db : { title: p.t, body: p.d || '', stat: p.id, files: [{ n: p.t, u: new URL(big(p), location.href).href, ty: 'image/webp', sz: 0 }],
       cal: (p.cal || []).map(function (c) { return { t: c.t, k: c.k, s: c.s || c.d, e: c.e || c.d }; }).filter(function (c) { return !CALHIDE['b:' + c.s + ':' + c.t]; }) }); });
   rmB.addEventListener('click', function () { var p = POSTS[seq[cur]]; if (!p) return; held = true; hold(); if (window.shpcAnnDel) shpcAnnDel(p.db ? p.db : { title: p.t, key: 'annr:' + p.id, id: p.id }, function (gone) { held = false; hold(); if (gone) closeStory(); }); });
   $('.stxt', st).addEventListener('pointerdown', function (e) { e.stopPropagation(); reading = true; hold(); });
@@ -3714,7 +3776,9 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
   window.shpcCal = function () { calRender(0); };
   wgrid.addEventListener('click', function (e) {
     if (document.body.classList.contains('wedit')) return;
-    var f = e.target.closest('.wf'); if (!f || !wgrid.contains(f)) return;
+    var f = e.target.closest('.wf'), cx = !f && e.target.closest('#secCal[data-sz="xl"] > .wx');
+    if (cx && !e.target.closest('button, a, input, .calv') && window.shpcWidget) { shpcWidget.open('cal'); return; }   /* (the full-size Calendar's empty spots enlarge it too) */
+    if (!f || !wgrid.contains(f)) return;
     var a = e.target.closest('[data-wa]'), w = f.parentNode, W = window.shpcWidget;
     if (!a) { if (e.target.closest('a')) return; if (W) W.open(w.dataset.k); return; }
     var v = a.dataset.wa.split(':'), n = +v[1];
@@ -3764,6 +3828,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
      the widgets' sizes in shpc_wsz (the script under the grid reads them). ---- */
   var cards = $('.cards'), grid = $('.more .in'), rbar = $('.rbar');
   var SZ = { a: [2, 2], xs: [2, 1], s: [2, 2], m: [4, 2], l: [4, 4], xl: [8, 4] }, SZN = { a: 'Standard', xs: 'Mini', s: 'Small', m: 'Medium', l: 'Large', xl: 'Full' }, cols = 8, gap = 14, u = 128, edit = false, eat = 0;
+  function span(el, k) { if (!isApp(el)) return SZ[k]; var cs = getComputedStyle(grid), a = +cs.getPropertyValue('--aw') || 2, w = +cs.getPropertyValue('--sw') || 2; return k === 'a' ? [a, 2] : [SZ[k][0] / 2 * w, SZ[k][1]]; }   /* (an app's sizes are parts of the row: more columns on a computer) */
   function items(box) { return $$(':scope > [data-k]', box); }
   function keys(box) { return items(box).map(function (x) { return x.dataset.k; }); }
   function sizes(ap) { var o = {}; items(grid).forEach(function (w) { if (isApp(w) === !!ap && w.dataset.sz) o[w.dataset.k] = w.dataset.sz; }); return o; }
@@ -3789,6 +3854,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
       if (cal) w.classList.add('meas'); h = x.offsetHeight; if (cal) w.classList.remove('meas');
       var n = String(Math.max(cal ? 3 : 1, Math.ceil((h + gap) / (u + gap)))); if (w.style.getPropertyValue('--rows') !== n) w.style.setProperty('--rows', n);
     });
+    window.shpcFill();
   }
   window.shpcFit = fit;
   mixFit(); measure(); fit();
@@ -3799,7 +3865,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
   function flip(boxes, change, skip) {
     var els = [], r0 = [];
     boxes.forEach(function (bx) { items(bx).forEach(function (el) { if (el !== skip) { els.push(el); r0.push(el.getBoundingClientRect()); } }); });
-    var keep = change(); if (keep === false) return false;
+    var keep = change(); if (keep === false) return false; if (boxes.indexOf(grid) >= 0) window.shpcFill(true);
     els.forEach(function (el) { if (el._fa) { el._fa.cancel(); el._fa = null; } });
     els.forEach(function (el, i) {
       var r = el.getBoundingClientRect(), a = r0[i]; if (!r.width || !r.height) return;
@@ -3861,8 +3927,8 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
   function closeSize() { if (!M) return; var m = M.box; M = null; m.classList.add('out'); setTimeout(function () { m.remove(); }, 200); }
   function sizeMenu(el) {
     closeSize(); var box = document.createElement('div'); box.className = 'wsm'; box.setAttribute('role', 'menu'); box.setAttribute('aria-label', 'Size');
-    var now = el.dataset.sz || 'a', sq = SZ, aw = +getComputedStyle(grid).getPropertyValue('--aw') || Math.max(2, Math.round(cols / 4)); if (isApp(el)) { sq = Object.assign({}, SZ, { a: [aw, 2] }); }
-    box.innerHTML = fits(el).map(function (k) { return '<button type="button" role="menuitemradio" aria-checked="' + (k === now) + '" data-z="' + k + '" class="' + (k === now ? 'on' : '') + '"><i><b style="--w:' + sq[k][0] + ';--h:' + sq[k][1] + '"></b></i>' + SZN[k] + '</button>'; }).join('');
+    var now = el.dataset.sz || 'a';
+    box.innerHTML = fits(el).map(function (k) { return '<button type="button" role="menuitemradio" aria-checked="' + (k === now) + '" data-z="' + k + '" class="' + (k === now ? 'on' : '') + '"><i><b style="--w:' + span(el, k)[0] + ';--h:' + span(el, k)[1] + '"></b></i>' + SZN[k] + '</button>'; }).join('');
     body.appendChild(box); M = { box: box, el: el };
     var c = $('.wrz', el).getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
     var top = c.bottom + 6 + h < innerHeight - 10 ? c.bottom + 6 : Math.max(10, c.top - h - 6);
@@ -3877,7 +3943,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     if (!R.moved && Math.hypot(x - R.x, y - R.y) < 8) return; R.moved = true;
     var now = performance.now(); if (now < R.cool) return;
     var r = lay(R.el), pr = R.el.offsetParent.getBoundingClientRect(), c = (x - pr.left - r.l + gap / 2) / ((grid.clientWidth + gap) / cols), rw = (y - pr.top - r.t + gap / 2) / (u + gap), best = null, bd = 1e9;
-    closeSize(); fits(R.el).forEach(function (k) { if (k === 'a') return; var d = Math.pow(SZ[k][0] - c, 2) + Math.pow(SZ[k][1] - rw, 2); if (d < bd) { bd = d; best = k; } });
+    closeSize(); fits(R.el).forEach(function (k) { if (k === 'a') return; var z = span(R.el, k), d = Math.pow(z[0] - c, 2) + Math.pow(z[1] - rw, 2); if (d < bd) { bd = d; best = k; } });
     if (best !== R.el.dataset.sz && (R.el.dataset.sz !== undefined && R.el.dataset.sz !== 'a' || Math.hypot(x - R.x, y - R.y) > 36)) { setSize(R.el, best); R.cool = now + 260; }
   }
   function rzEnd(tap) {
@@ -3981,6 +4047,11 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
   $('.x', wov).addEventListener('click', function () { closeOv(); });
   $('.scrim', wov).addEventListener('click', function () { closeOv(); });
   addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if (M) { closeSize(); return; } if (cur && !document.querySelector('.drawer.on, .evp.on, .story.on, .mc.on, .pz-sh.on')) closeOv(); else if (edit) done(); });
+  /* the widget whose circle is lit: the mouse is over it, and not over one of its own buttons */
+  var lit = null, OWN = 'button:not(.wbig), a, input, select, textarea, label, [role="button"], [data-hold], [data-wa], [data-dt], [data-e], .calv';
+  function setLit(w) { if (w === lit) return; if (lit) lit.classList.remove('wlit'); lit = w; if (w) w.classList.add('wlit'); }
+  grid.addEventListener('mouseover', function (e) { var w = e.target.closest('.wg'), o = w && e.target.closest(OWN); setLit(w && w.parentNode.classList.contains('in') && !(o && w.contains(o)) ? w : null); });
+  grid.addEventListener('mouseleave', function () { setLit(null); });
   grid.addEventListener('click', function (e) { var b = e.target.closest('.wbig'); if (b && !edit) { e.stopPropagation(); openOv(b.parentNode.dataset.k); } });
   window.shpcWidget = { open: openOv, close: closeOv, edit: enter, done: done };
   /* full pages: from the menu, the search and What's New (shp:cal / calls / doors / videos) */
@@ -4058,7 +4129,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
 <script src="connect/resources.js?v=8" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=13219868" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=1867d17f" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

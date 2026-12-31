@@ -2,7 +2,7 @@
 // Superellipse outline. A light-grey shell, widest at the front and easing in toward the wall, ends in a thin rim level with the edge of the white,
 // gently domed faceplate sits inside that rim behind a fine dark gap (photos 2082, 2084, 0021, 0031 and the isolated render). A smooth dish leads down to a clear glass
 // window (mirror streak across it, as in the render) over a 3 x 4 LED board in a deep well; CHAMBERLAIN in its own squared letters, zig-zag vent slots, myQ connected, three near-flush pill buttons
-// with hairline grooves, and the ribbed power-cord boot on the right side with the white cord running down the wall.
+// with hairline grooves. The controller alone: its power cord, plug and outlet belong to the 3D Home's garage (index.html, MYQ_CORD), never to Specs (Ethan 2026-12-30).
 export default H => {
   const { THREE, G, add, printPlane } = H;
   const g = G(), mm = v => v / 1000;
@@ -41,7 +41,6 @@ export default H => {
   const ledM = new THREE.MeshPhysicalMaterial({ color: 0xd8ab30, roughness: .35, emissive: 0xffb820, emissiveIntensity: .12, clearcoat: .6 });
   const ledFrameM = new THREE.MeshStandardMaterial({ color: 0xf2f0e8, roughness: .5 });
   const btnM = white.clone(), outlineM = new THREE.MeshStandardMaterial({ color: 0x626466, roughness: .7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  const cordM = new THREE.MeshPhysicalMaterial({ color: 0xf4f4f2, roughness: .45, clearcoat: .2 });
 
   /* ---------- body + face + light well: one watertight shell ---------- */
   const N = 160, A1 = 49.2, ZE = 29.5, RIM = 1.6, GAP = .32, ER = .22, AF = A1 - RIM - GAP - ER, RB = 4.5;   // rim width, dark gap, the faceplate's own small edge round
@@ -146,16 +145,6 @@ export default H => {
     const bm = add(bg, pillow(mm(4.94), mm(9.04), mm(2.12), mm(.24), mm(.22), mm(.12), btnM.clone()), 0, 0, mm(-.02)); bm.name = ['btnClose', 'btnLight', 'btnOpen'][i]; parts.buttons.push(bm);
     add(bg, conform(printPlane(mm(9.4), mm(18), (c, P) => { const [x, y] = P(0, 0); c.lineWidth = 2; c.strokeStyle = '#ffffff'; icon[i](c, x + .9, y + .9); c.strokeStyle = '#a2a2a0'; icon[i](c, x, y); }), () => mm(.36)), 0, 0, mm(-.02)).scale.set(.5, .5, 1); });
 
-  /* ---------- power cord: ribbed boot out of the right side, white cord down the wall ---------- */
-  { const prof = [[3.05, -1.0], [3.05, 1.0]]; for (let k = 0; k < 5; k++) { const y0 = 1.8 + k * 2.6; prof.push([2.95 - k * .1, y0], [3.3 - k * .1, y0 + .6], [3.3 - k * .1, y0 + 1.3], [2.95 - k * .1, y0 + 1.9]); }
-    prof.push([2.3, 15.0], [1.9, 15.7], [1.6, 16.0], [0, 16.1]);
-    const boot = new THREE.Mesh(new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(mm(r), mm(y))), 48), cordM); boot.rotation.z = -Math.PI / 2; boot.castShadow = true;
-    add(g, boot, mm(side(12)), mm(-1.5), mm(12));
-    const sock = new THREE.Mesh(new THREE.RingGeometry(mm(3.05), mm(3.8), 48), new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: .8, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-    sock.rotation.y = Math.PI / 2 + Math.atan((side(12.5) - side(11.5)) / 1); add(g, sock, mm(side(12) + .06), mm(-1.5), mm(12));   // dark socket round the boot
-    const curve = new THREE.CatmullRomCurve3([[64.8, -1.5, 21.8], [68.2, -3.5, 19], [70.7, -11, 12], [71.7, -25, 6], [71.8, -50, 3.6], [71.6, -80, 3.4]].map(([x, y, z]) => new THREE.Vector3(mm(x), mm(y), mm(z))));
-    const cord = new THREE.Mesh(new THREE.TubeGeometry(curve, 80, mm(1.5), 16, false), cordM); cord.castShadow = true; cord.scale.z = .55; add(g, cord);   // flat twin-lead
-    if (new URLSearchParams(location.search).get('part') === 'nocord') { g.remove(cord); g.remove(boot); g.remove(sock); } }   // DEBUG
   g.userData.parts = parts;
   return g;
 };

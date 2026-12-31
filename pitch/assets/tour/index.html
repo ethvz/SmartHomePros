@@ -565,6 +565,7 @@ body.focus #dn{opacity:0;pointer-events:none}
 #dn .s{color:var(--frT)}#dn[aria-checked=true] .m{color:var(--frT)}
 </style>
 <div id="fScrim"></div>
+<div id="topHaze" aria-hidden="true"></div>
 <h2 id="cTitle" aria-hidden="true"></h2>
 <div id="spots"></div>
 
@@ -2502,7 +2503,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 136;
+const TOURV = 139;
 /* the light a downcast status bar throws on the wall under it: it leaves the whole length of the bar and widens as it falls, a soft-edged cone.
    Measured per device off the official photos (all in mm): bar = lit length, w x h = the picture's size on the wall, spread = how much each side
    widens per mm of fall, soft = edge softness at the bar (it grows as the light falls), and the fade: a share `a` that dies within `near`, the rest by `far` */
@@ -2598,6 +2599,9 @@ const SLIDER = { x0:-1, x1:1.4, seam:-.942, z:-4.85, dep:.03, panel:new THREE.Gr
   b(P, Z.seam + .07, xe - .07, y0 + .004, y0 + .075, z + .002, z + d); b(P, Z.seam + .07, xe - .07, y1 - .094, y1 - .024, z + .002, z + d);
   add(P, rslab(.016, .26, .02, .008, .004, hd), Z.seam + .035, FL + 1.02, z + d + .024); for(const e of [-1, 1]) add(P, cyl(.005, .02, hd, 12), Z.seam + .035, FL + 1.02 + e*.1, z + d + .008).rotation.x = Math.PI/2;
   scene.add(P); PLACE.window.pos.set(Z.seam - .001, FL + 1.85, z + d); }
+/* flat on what they hang on or lie on, half a millimetre in, so no light shows behind them from the side (Ethan 2026-12-30: the lock floated 2 cm off the door).
+   Guard every_product_touches_what_it_is_mounted_on. The motion sensor stands in the corner, touching both walls. */
+PLACE.lock.pos.z = DZ + .022 + .01034*1.45 - .0005; PLACE.garage.pos.z = 5.1995; PLACE.keypad.pos.z = -4.8005; PLACE.glass.pos.x = -2.4405; PLACE.ocp.pos.z += .0066; PLACE.ocspot.pos.z -= .0161; PLACE.fob.pos.y -= .0036; PLACE.water.pos.y -= .002; PLACE.motion.pos.x += .0093; PLACE.motion.pos.z -= .0373;
 PLACE.dbcp.pos.z = GOOF.wall + GOOF.t*1.45;   // the doorbell sits on its goof plate, the plate on the stone
 /* the house's own drawn pictures go down to the size this screen shows them at (capTextures' limits) before the products are built: the
    full-size drawings stayed in memory for the whole visit */
@@ -2614,7 +2618,7 @@ for(const p of PRODUCTS){ if(!document.hidden && !/[?&]studio=/.test(location.se
   const g = MODELS[p.k](); g.scale.setScalar(p.s ?? S);
   g.position.copy(p.pos);
   if(p.k === 'window' && g.userData.sensor){ SLIDER.sensor = g.userData.sensor; SLIDER.sensor.userData.s = p.s ?? S; }
-  if(p.flat || p.stand) g.rotation.y = Math.atan2(p.view.x, p.view.z);
+  if(p.flat || p.stand || p.k === 'motion') g.rotation.y = Math.atan2(p.view.x, p.view.z);   // (the motion sensor hangs upright, however the camera comes in)
   else if(OUTLETS[p.k]) g.rotation.y = wallRY([p.view.x, 0, p.view.z]);   // plugged into an outlet: square to the wall (the view may come in at an angle)
   else g.lookAt(p.pos.clone().add(p.view));
   g.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.receiveShadow=!o.userData.noRS; } });
@@ -2638,6 +2642,20 @@ if(!/[?&]studio=/.test(location.search)) for(const p of PRODUCTS) SBOX.prep(p);
       .replace('#include <map_fragment>', `float gd = gBox(vGp, vec2(.0213, .0658), .0153); diffuseColor.rgb *= 1. - .5*(1. - smoothstep(-.005, .0015, gd)) - .22*exp(-max(gd, 0.)/.004);`); };
   m.customProgramCacheKey = () => 'goof'; const o = new THREE.Mesh(g, m); o.castShadow = false; o.receiveShadow = true; o.userData.goof = true; p.model.add(o); o.updateMatrixWorld(true);
   GP_U.gP.value.set(p.pos.x, p.pos.y, G.w*s/2, G.h*s/2); GP_U.gZ.value.set(G.wall, G.r*s); SHEET.dbcp = G.wall + .001; }
+/* MYQ_CORD: the garage controller's power cord, only in the home (Ethan 2026-12-30: "go all the way down and plug into an outlet"; Specs and PreView show the
+   controller alone): the ribbed boot out of its right side, the flat white cord straight down the wall under two clips, and a small adapter in an outlet at
+   the height of the house's others. In mm of the product's own space */
+{ const p = byKey.garage, s = p.s ?? S, mm = v => v/1000, X = 71.6, YO = (.47 - p.pos.y)/s*1000, m = phys(0xf4f4f2, {r:.45, x:{clearcoat:.2}}), dark = mat(0x3a3a3a, {r:.8}), g = new THREE.Group();
+  const put = (o, x = 0, y = 0, z = 0) => { o.position.set(mm(x), mm(y), mm(z)); g.add(o); return o; }, box = (w, h, d, r, mt = m) => new THREE.Mesh(new RoundedBoxGeometry(mm(w), mm(h), mm(d), 3, mm(r)), mt);
+  const prof = [[3.05, -1], [3.05, 1]]; for(let k = 0; k < 5; k++){ const y0 = 1.8 + k*2.6; prof.push([2.95 - k*.1, y0], [3.3 - k*.1, y0 + .6], [3.3 - k*.1, y0 + 1.3], [2.95 - k*.1, y0 + 1.9]); } prof.push([2.3, 15], [1.9, 15.7], [1.6, 16], [0, 16.1]);
+  put(new THREE.Mesh(new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(mm(r), mm(y))), 32), m), 47.84, -1.5, 12).rotation.z = -Math.PI/2;
+  const sk = put(new THREE.Mesh(new THREE.RingGeometry(mm(3.05), mm(3.8), 32), dark), 47.9, -1.5, 12); sk.rotation.y = Math.PI/2 + .18;
+  const pts = [[63, -1.5, 12], [67, -2.6, 11.4], [70.4, -10, 8.6], [71.6, -25, 4.4], [X, -60, 1.6], [X + .5, YO*.33, 1.4], [X - .4, YO*.66, 1.4], [X, YO + 90, 1.6], [X, YO + 62, 7], [X, YO + 44, 20], [X, YO + 20, 23.5]];
+  const c = put(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q => new THREE.Vector3(...q.map(mm))), false, 'centripetal'), 150, mm(1.5), 10, false), m)); c.name = 'myqCord';
+  for(const f of [.3, .62]){ put(box(10, 7, 3.4, .7), X + (f < .5 ? .5 : -.4), YO*f, 1.7); }
+  put(box(31, 42, 25, 4), X, YO + 1, 12 + 12.5).name = 'myqPlug'; put(new THREE.Mesh(new THREE.CylinderGeometry(mm(2.1), mm(3), mm(8), 20), m), X, YO + 25, 23.5);
+  g.traverse(o => { if(o.isMesh){ o.castShadow = false; o.receiveShadow = true; o.userData.goof = true; } }); p.model.add(g); g.updateMatrixWorld(true);
+  const o = plate(p.pos.x + mm(X)*s, .47, 5.2, 0); o.scale.setScalar(s); o.position.y = .47 - .019*s; o.name = 'myqOutlet'; }
 /* glossy product surfaces (lenses, gloss black faces, metal, clear-coated plastic) reflect where they are: the dusk sky outside,
    the great-room probe inside (after roomProbes). A material shared by an indoor and an outdoor product is left on the studio
    environment; one with its own envMapIntensity keeps it. Light-giving parts are left alone. */
@@ -2735,7 +2753,7 @@ function freeRect(){ const W = innerWidth, H = innerHeight, q = s => document.qu
 function fitDist(p){
   if(!p.R){   // the product's solid body only: glows, wall washes and light cards would inflate it
     const b = new THREE.Box3(), t = new THREE.Box3(); p.model.updateWorldMatrix(true, true);
-    p.model.traverse(o => { const m = o.material; if(!o.isMesh || !o.visible || !o.geometry || (Array.isArray(m) ? m.every(x=>x.transparent) : m && (m.transparent || m.blending !== THREE.NormalBlending)) || o.geometry.type==='TubeGeometry' || /cord|cable/i.test(o.name)) return;   // a lamp cord isn't the product
+    p.model.traverse(o => { const m = o.material; if(!o.isMesh || !o.visible || !o.geometry || (Array.isArray(m) ? m.every(x=>x.transparent) : m && (m.transparent || m.blending !== THREE.NormalBlending)) || o.geometry.type==='TubeGeometry' || (p.k === 'garage' && o.userData.goof) || /cord|cable/i.test(o.name)) return;   // a cord, its clips and its plug aren't the product
       o.geometry.computeBoundingBox && !o.geometry.boundingBox && o.geometry.computeBoundingBox(); t.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); b.union(t); });
     if(b.isEmpty()){ p.R = p.d*.25; p.bc = p.center.clone(); } else { const sp = b.getBoundingSphere(new THREE.Sphere()); p.R = sp.radius; p.bc = sp.center; } }
   const W = innerWidth, H = innerHeight, phone = W <= 520, sheet = sheetMQ.matches;
@@ -3722,8 +3740,8 @@ const warmSliced = async (f0 = 0, f1 = 1, RT = null, CAM = camera) => {   /* (RT
     const d = performance.now() - t; if(d > 8){ if(d > st.max) st.max = Math.round(d); st.steps++; await new Promise(r => setTimeout(r, 0)); t = performance.now(); } }
   st.ms += Math.round(performance.now() - T0); st.done = true; };
 Promise.all([assetsReady, ...MODEL_P]).then(() => { try { window.__slim = slimGeo(); } catch(e){ console.warn('slim', e); } if(PHONE || LITE) capTextures(512, 1024); else if(TOUCH) capTextures(1024, 2048);
-  if(!STUDIO){ for(const p of PRODUCTS) if(p.model) p.model.userData.tierK = p.k; if(state.focus) TIER.near.add(state.focus.k); try { tierTextures(SLIM ? 128 : 256); } catch(e){ console.warn('tier', e); } } }).then(async () => { window.__ld && __ld.p(2, 0); await warmSliced(0, .55);   /* (first, so the room captures below find every shader and picture ready) */
-    if(!SLIM && !STUDIO && !window.__freed){ try { await roomProbes(); } catch(e){ console.warn('probe', e); } await warmSliced(.9, 1);   /* (the glossy surfaces changed kind once they got the room to reflect) */ } }).catch(() => {}).then(() => { envTidy(); window.__warm = true; }).then(() => setTimeout(() => (window.__ld ? __ld.finish : f => f())(() => { $('#loading').classList.add('done'); if(!STUDIO && !state.focus) overview(true);   /* (a product asked for while it loaded stays open) */ setTimeout(()=>setHint('Drag to look around · Pinch to zoom · Tap a ring or the floor'), 1400); }), 120));
+  if(!STUDIO){ for(const p of PRODUCTS) if(p.model) p.model.userData.tierK = p.k; if(state.focus) TIER.near.add(state.focus.k); try { tierTextures(SLIM ? 128 : 256); } catch(e){ console.warn('tier', e); } } }).then(async () => { window.__ld && __ld.p(2, 0); await openDay(); await warmSliced(0, .55);   /* (first, so the room captures below find every shader and picture ready) */
+    if(!SLIM && !STUDIO && !window.__freed){ try { await roomProbes(); } catch(e){ console.warn('probe', e); } await warmSliced(.9, 1);   /* (the glossy surfaces changed kind once they got the room to reflect) */ } }).catch(() => {}).then(() => { envTidy(); window.__warm = true; }).then(() => setTimeout(() => (window.__ld ? __ld.finish : f => f())(() => { dayMenus(DAY.on); $('#loading').classList.add('done'); if(!STUDIO && !state.focus) overview(true);   /* (a product asked for while it loaded stays open) */ setTimeout(()=>setHint('Drag to look around · Pinch to zoom · Tap a ring or the floor'), 1400); }), 120));
 
 /* reflections of the real room: once the house is built, the lit great room and the night street are each captured into a small
    cube map, and the glossy surfaces (floors, counters, cabinet fronts, tile, the TV; outside: doors and trim) reflect those
@@ -3762,7 +3780,16 @@ async function roomProbes(){   /* (one side of a capture at a time, with a pause
 /* day and night. Only one set of baked light is ever loaded: the switch fades out, lets the old set go, reads the other one (day.jpg, fetched
    the first time it is asked for) and fades back in, so daylight costs no more memory than night. */
 document.documentElement.classList.toggle('frost', !SLIM); document.documentElement.classList.toggle('frostT', !SLIM && (!TOUCH || Math.min(screen.width, screen.height) >= 1000));
-const DAY = { on:false, busy:false, pk:null, keep:null };
+const DAY = { on:false, busy:false, pk:null, keep:null, hand:false };
+/* The house opens in day when the app is light and in night when it is dark (Match system: the device's own look), and changes along with it until the switch
+   is used; that choice holds until the 3D Home is closed (Ethan 2026-12-30). ?day=1|0 sets it for a check. */
+const LOOKQ = (() => { let w = window; try { if(parent !== window && parent.matchMedia) w = parent; } catch(e){} return w.matchMedia ? w.matchMedia('(prefers-color-scheme: light)') : null; })();   // (asked of the page around it: a frame answers with the look of its host)
+const dayWant = () => { const q = new URLSearchParams(location.search).get('day'); if(q === '1' || q === '0') return q === '1'; let v = 'dark'; try { v = localStorage.getItem('shpc_theme') || 'dark'; } catch(e){} return v === 'light' || (v === 'auto' && !!(LOOKQ && LOOKQ.matches)); };
+let dayT = 0; const dayFollow = () => { clearTimeout(dayT); if(DAY.hand || window.__freed || !window.__warm || DAY.on === dayWant()) return; if(DAY.busy || (window.__demo && __demo.MODE.run) || document.body.classList.contains('focus')){ dayT = setTimeout(dayFollow, 1500); return; }   /* (never in the middle of a scene or over an open product) */ setDay(dayWant()); };
+addEventListener('storage', e => { if(e.key === 'shpc_theme') dayFollow(); }); if(LOOKQ && LOOKQ.addEventListener) LOOKQ.addEventListener('change', () => dayFollow());
+addEventListener('message', e => { const c = e.data && e.data.fpTourCtl; if(c === 'pause' && !document.hidden) DAY.left = true; else if(c === 'resume' && DAY.left){ DAY.left = false; DAY.hand = false; dayFollow(); } });   // (left for another page and back: as good as closed)
+/* daylight from the first picture: set while the house loads, before its shaders and reflections are made, so nothing is made twice. Without the file (offline, never opened by day) it opens at night */
+async function openDay(){ if(STUDIO || !dayWant()) return; try { const S = await lightSet(true); DN.find(); const bg = daySky(); settle(true, S, bg, skyEnv(bg)); if(SLIM) productEnv(false, ENV.dusk); $('#dn').setAttribute('aria-checked', true); } catch(e){ console.warn('day', e); } }
 async function dayPack(){ if(DAY.pk) return; const r = await fetch('day.jpg?v=4'); if(!r.ok) throw new Error('day ' + r.status); const buf = await r.arrayBuffer(), n = new DataView(buf).getUint32(0, true), idx = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
   for(const k in idx){ const [o, l, t] = idx[k]; __PK[k] = URL.createObjectURL(new Blob([new Uint8Array(buf, 4 + n + o, l)], {type:t})); } texLoader.keys && texLoader.keys(); DAY.pk = true; }
 const DAYC = {0x0c120b:0x4f6b34, 0x16181b:0x6b6e70, 0x55585a:0xd4d3cf, 0x17191b:0x5d6064, 0x1c1a18:0x6a6056, 0x15181b:0x565b61, 0x9a9c9c:0xf2f1ee, 0x2a2b2b:0x97948d, 0x131c12:0x3e5a2c, 0x17120d:0x5b4737, 0x1b2c1c:0x5f8743, 0x223522:0x6f964c, 0x3a2a1c:0x9c754c, 0x1b1d1f:0x3b3e41};
@@ -3807,7 +3834,7 @@ function settle(on, S, bg, dusk){ const q = DAY.keep; useLight(on, S); for(const
   const old = scene.background; scene.background = on ? bg : q.bg; if(old && old !== scene.background) old.dispose();   /* (night's sky too: its cube copy is made again when night comes back) */ scene.fog = on ? new THREE.Fog(0xcfe0ee, 70, 260) : q.fog; DN.mix(on ? 1 : 0); DN.walls(on);
   sunL.color.set(on ? 0xfff0d8 : q.sun[0]); sunL.intensity = on ? 2.4 : q.sun[1]; sunL.position.copy(on ? SSET.day.clone().multiplyScalar(40) : q.sun[2]); XU.xS.value.copy(SSET.day); RL_U.uDay.value = on ? 1 : 0;
   const was = ENV.dusk; DN.env(on ? dusk : q.dusk); if(was !== ENV.dusk && was !== q.dusk) envDrop(was);
-  dayMenus(on); DAY.on = on; }
+  if(window.__warm) dayMenus(on); DAY.on = on; }   /* (while it loads the menus stay light on the dark loading screen) */
 function dayMenus(on){ const h = document.documentElement; if(h.classList.contains('tday') === on) return; h.classList.toggle('tday', on); try { parent !== window && parent.__ftSync && parent.__ftSync(); } catch(e){} }      // (Fast Pitch's own menus over the house follow)
 
 /* the sunset and the sunrise: one timeline, p = 0 day .. 1 night, run forwards or backwards (a tap while it runs turns it round). The sun swings
@@ -3851,7 +3878,7 @@ const SSET = { run:null, day:V(.5199, .7199, .4599).normalize(), len:4,
     for(const [m, v] of R.shiny) m.envMapIntensity = v; const drop = on ? R.N : R.D; for(const a in drop.N) drop.N[a].dispose(); for(const a of ['int','ext','gnd']) LMT[a].t = null; scene.background = on ? R.bg : DAY.keep.bg; if(!on) R.bg.dispose(); settle(on, on ? R.D : R.N, R.bg, R.dusk); if(!on) envDrop(R.dusk); R.done(R.gk); } };
 const frames = n => new Promise(r => { const f = () => n-- > 0 ? requestAnimationFrame(f) : r(); f(); });
 
-/* quiet: no fade (scenes); tmp: not remembered. A tap on the switch gets the sunset or sunrise; Reduce Motion gets the plain fade,
+/* quiet: no fade (scenes); tmp: a scene's own dusk. A tap on the switch gets the sunset or sunrise; Reduce Motion gets the plain fade,
    and so do iPhones (Ethan 2026-12-29: the moving sun costs about 12 MB more at its peak there). */
 async function setDay(on, quiet, tmp){ if(SSET.run && quiet) SSET.skip(); if(quiet) for(let i = 0; DAY.busy && i < 600; i++) await frames(1);   /* (a scene waits for a sunset that was still settling) */ if(DAY.busy || DAY.on === on) return; DAY.busy = true; const veil = $('#dnV'), b = $('#dn'), move = !quiet && !reduceMotion && !PHONE && window.__warm && !window.__paused;
   b.setAttribute('aria-checked', on); if(move) b.classList.add('wait'); else if(!quiet){ veil.classList.add('on'); await new Promise(r => setTimeout(r, 300)); }
@@ -3861,11 +3888,10 @@ async function setDay(on, quiet, tmp){ if(SSET.run && quiet) SSET.skip(); if(qui
       if(!SLIM && !window.__freed){ const lo = [GK.int.value, GK.ext.value, GK.gnd.value]; const put = v => ['int','ext','gnd'].forEach((k, j) => { GK[k].value = v[j]; }); try { await roomProbes(); put(lo); await warmSliced(); } catch(e){ console.warn('probe', e); } for(let i = 1; i <= 24; i++){ ['int','ext','gnd'].forEach((k, j) => { GK[k].value = lo[j] + (gk[j] - lo[j])*i/24; }); await frames(1); } }
       else { ['int','ext','gnd'].forEach((k, j) => { GK[k].value = gk[j]; }); productEnv(false, ENV.dusk); } }
     else { settle(on, S, bg, dusk); if(!SLIM) try { await roomProbes(); await warmSliced(); } catch(e){ console.warn('probe', e); } else productEnv(false, ENV.dusk); }
-    if(!tmp) try { localStorage.setItem('fpTourDay', on ? '1' : '0'); } catch(e){}
   } catch(e){ console.warn('day', e); b.setAttribute('aria-checked', DAY.on); if(!quiet && on && !DAY.pk) setHint('Connect to the internet once to load daylight'); }
   b.classList.remove('wait'); DAY.busy = false; requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.remove('on'))); }
 const isIn = (o, g) => { while(o){ if(o === g) return true; o = o.parent; } return false; }, DAY_GRADE = {int:1, ext:.8, gnd:.8};
-$('#dn').addEventListener('click', () => { if(SSET.run) SSET.turn(); else setDay(!DAY.on); });
+$('#dn').addEventListener('click', () => { DAY.hand = true; if(SSET.run) SSET.turn(); else setDay(!DAY.on); });
 /* the switch sits just above the product row where that runs along the bottom (upright screens), measured, so it never covers a tile */
 const dnPlace = () => { const b = $('#dn'), r = $('#railIn'); if(!b || !r) return; const t = r.getBoundingClientRect(); b.style.bottom = !document.documentElement.classList.contains('rl') && t.height ? Math.round(innerHeight - t.top + 10) + 'px' : '';
   const h = $('#hint'); if(h){ h.style.marginBottom = ''; const a = h.getBoundingClientRect(), d = b.getBoundingClientRect(); if(a.width && a.right > d.left - 8 && a.left < d.right && a.bottom > d.top - 8 && a.top < d.bottom) h.style.marginBottom = Math.round(a.bottom - d.top + 10) + 'px'; } };      // (the tip sits above the switch where a narrow screen would put one on the other)
@@ -3881,7 +3907,7 @@ Promise.all(MODEL_P).then(() => {
   gr.addColorStop(0, 'rgba(0,0,0,.62)'); gr.addColorStop(.45, 'rgba(0,0,0,.3)'); gr.addColorStop(.78, 'rgba(0,0,0,.08)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
   const tex = new THREE.CanvasTexture(c), geo = new THREE.PlaneGeometry(1, 1), box = new THREE.Box3(), sz = new THREE.Vector3(), ce = new THREE.Vector3();
   for(const p of PRODUCTS){ if(!p.model || ['lock', 'motion', 'window', 'ysign'].includes(p.k)) continue;
-    p.model.updateMatrixWorld(true); box.setFromObject(p.model); if(box.isEmpty()) continue; box.getSize(sz); box.getCenter(ce);
+    p.model.updateMatrixWorld(true); box.makeEmpty(); p.model.traverse(o => { if(o.isMesh && !(p.k === 'garage' && o.userData.goof)) box.expandByObject(o); }); if(box.isEmpty()) continue; box.getSize(sz); box.getCenter(ce);
     const up = !!(p.flat || p.stand), m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({map:tex, transparent:true, depthWrite:false, opacity:up ? .5 : .5, toneMapped:false, polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-3}));
     if(up){ m.position.set(ce.x, box.min.y + .0025, ce.z); m.rotation.x = -Math.PI/2; m.scale.set(sz.x*1.5 + .02, sz.z*1.5 + .02, 1); }
     else { if(['ocp','ocspot','dbcp'].includes(p.k)) continue;   // on their own mounts: a flat shadow panel showed as a square behind the base
@@ -4002,11 +4028,18 @@ if(/[?&]studio=/.test(location.search)) Promise.all([assetsReady, ...MODEL_P]).t
 </script>
 <!-- model credits: see CREDITS.txt beside this page (CC BY attribution) -->
 <style id="hudText">
-/* 3D Home top buttons (arm state, Smart Hub, App, Scenes): the same frosted glass as the tiles; what is on turns green */
-html body #dmHud :is(.dmPill,#dmArm){background:var(--fr)!important;color:var(--frT)!important;border:0!important;box-shadow:var(--frS)!important;text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;height:42px;padding:0 14px!important}
-html.frost body #dmHud :is(.dmPill,#dmArm){-webkit-backdrop-filter:blur(7px)!important;backdrop-filter:blur(7px)!important}
+/* 3D Home top buttons (arm state, Smart Hub, App, Scenes): plain words, never a pill (Ethan 2026-12-30; the frosted glass of 2026-12-29 is only for the product tiles).
+   White on a soft shade at night and over an open product, dark on a soft white glow by day, like Tiles | 3D Home beside them; what is on turns green */
+:root{--hudT:#fff;--hudG:0 0 2px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9),0 0 5px rgba(0,0,0,.8),0 0 9px rgba(0,0,0,.65),0 0 16px rgba(0,0,0,.5);--hudF:drop-shadow(0 0 2px rgba(0,0,0,.9)) drop-shadow(0 0 5px rgba(0,0,0,.65))}
+html.tday body:not(.focus){--hudT:#12181b;--hudG:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff,0 0 5px rgba(255,255,255,.95),0 0 8px rgba(255,255,255,.95),0 0 14px rgba(255,255,255,.85);--hudF:drop-shadow(0 0 2px rgba(255,255,255,.95)) drop-shadow(0 0 4px rgba(255,255,255,.8))}
+html body #dmHud :is(.dmPill,#dmArm){background:none!important;color:var(--hudT)!important;border:0!important;box-shadow:none!important;text-shadow:var(--hudG)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;height:42px;padding:0 14px!important;transition:color .4s,transform .2s var(--ease)}
+html body #dmHud :is(.dmPill,#dmArm)::before,html body #dmHud :is(.dmPill,#dmArm)::after{display:none!important}
+html body #dmHud .dmPill svg{filter:var(--hudF)}
 html body #dmHud{gap:6px}
-html body #dmHud .dmPill.on{color:#05E5AF!important}html.tday body #dmHud .dmPill.on{color:#00795c!important}
+/* by day a bright haze along the whole top edge keeps the dark words clear of dark trees */
+#topHaze{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 128px);z-index:1;pointer-events:none;opacity:0;transition:opacity .4s;background:linear-gradient(180deg,rgba(240,247,252,.72) 0,rgba(240,247,252,.6) 38%,rgba(240,247,252,.24) 72%,rgba(240,247,252,0) 100%)}
+html.tday body:not(.focus) #topHaze{opacity:1}
+html body #dmHud .dmPill.on{color:#05E5AF!important}html.tday body:not(.focus) #dmHud .dmPill.on{color:#005c46!important}
 /* by day everything over a product or an open device is dark on the same light frost (white words on white glass could not be read) */
 html.tday body :is(#dmDone,#dmAlarmB,#dmPad,#dmTry,#dmTryApp){background:var(--fr)!important;color:#12181b!important;border:0!important;box-shadow:var(--frS)!important;text-shadow:none!important}
 html.tday body :is(#dmDone,#dmAlarmB,#dmPad) *{text-shadow:none!important}

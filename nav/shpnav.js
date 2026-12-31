@@ -3157,6 +3157,7 @@
     st.textContent = 'html .shp-sht:not(#_):not(#_){transition:background-color .2s ease,color .2s ease!important}html .shp-sh:not(#_):not(#_){background-color:var(--shp-shc,rgba(255,255,255,.08))!important}html .shp-tn:not(#_):not(#_){color:var(--shp-tc)!important}';
     function tintOf(el) {   // words with no tile behind them: dim text turns white, white text takes a light mint (the header titles' tint)
       var c = rgba(getComputedStyle(el).color), a = c[3], l = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255 * a;
+      if (l < 0.3 && Math.max(c[0], c[1], c[2]) < 90 && document.documentElement.classList.contains('lt')) return 'rgb(0,112,79)';   // (dark words on the Light look: the green for words, never white on white)
       return l < 0.8 ? '#ffffff' : mix([5, 229, 175], 255, 0.55); }
     (document.head || document.documentElement).appendChild(st);
     function shadeOn(el, tint) { var t = el.__shps; if (t) { clearTimeout(t.__to); t.classList.add('shp-sht', t.__cls); return; }
@@ -3188,11 +3189,12 @@
       if (Math.min(r.width, r.height) >= 110 && surface(el, r)) return 'lift';   // (a picture card: it catches a little more light, nothing moves)
       return 'tint';   // (words or an icon with nothing behind them: their colour changes)
     }
+    function piece(el) { return getComputedStyle(el).getPropertyValue('--shp-hover').trim() === 'piece'; }
     function ok(el) {
       if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true' || el.closest('[data-nohover]')) return false;
       if (el.__shph || el.__shps) return true;
       var r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false;
-      if (r.width > innerWidth * 0.7 || r.width * r.height > innerWidth * innerHeight * 0.35) return false;   // (a whole-page tap area or a backdrop)
+      if (!piece(el) && (r.width > innerWidth * 0.7 || r.width * r.height > innerWidth * innerHeight * 0.35)) return false;   // (a whole-page tap area or a backdrop; a Dashboard widget may be that big)
       var cs = getComputedStyle(el);
       if (cs.visibility === 'hidden' || +cs.opacity === 0) return false;
       try { if (el.getAnimations().some(function (a) { return a.playState === 'running'; })) return false; } catch (e) {}   // (already moving on its own: a pulse, a slide)
@@ -3235,6 +3237,7 @@
         var dx = S[0] * (1 - sd) * (ox - cx), dy = S[1] * (1 - sd) * (oy - cy);
         return { d: 180, f: [{ scale: S[0] + ' ' + S[1], translate: tr(0, 0) }, { scale: (S[0] * sd).toFixed(4) + ' ' + (S[1] * sd).toFixed(4), translate: tr(dx.toFixed(2), dy.toFixed(2)) }] }; }
       var s = Math.min(1.08, Math.max(1.025, 1 + 7 / Math.max(r.width, r.height)));
+      if (k === 'piece') s = Math.min(s, 1 + 12 / Math.max(r.width, r.height));   // (a wide widget grows by the same few pixels: it never reaches its neighbours)
       return { d: 180, f: [{ scale: S[0] + ' ' + S[1] }, { scale: (S[0] * s).toFixed(4) + ' ' + (S[1] * s).toFixed(4) }] };
     }
     function grow(el) {

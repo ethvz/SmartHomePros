@@ -118,7 +118,7 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch(channel='chromium', args=['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist']); pg = b.new_page(viewport={'width': 1180, 'height': 820})
         pg.route('**/__sp/*', lambda r: r.fulfill(path=str(LIB / r.request.url.rsplit('/', 1)[1]), headers={'content-type': 'text/javascript'}))
-        pg.add_init_script("localStorage.setItem('shp_gate', JSON.stringify({u: 'bake'}))"); pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/pitch/assets/tour/index.html?studio=hub&part=nocord&ocppitch={HEAD}')
+        pg.add_init_script("localStorage.setItem('shp_gate', JSON.stringify({u: 'bake'}))"); pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/pitch/assets/tour/index.html?studio=hub&ocppitch={HEAD}')
         pg.wait_for_function('window.__tour && window.__tour.MODELS', timeout=180000); pg.wait_for_timeout(2500)
         for k in a.keys or KEYS:
             for t, (err, tx) in TIERS.items():

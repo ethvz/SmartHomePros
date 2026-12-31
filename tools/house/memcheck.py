@@ -6,7 +6,7 @@ the scene itself, so it does not jump about like a browser's own numbers; the si
 import argparse, functools, http.server, json, os, threading
 from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-A = argparse.ArgumentParser(); A.add_argument('--only'); A.add_argument('--base'); A = A.parse_args()
+A = argparse.ArgumentParser(); A.add_argument('--day', action='store_true', help='the house opened in daylight'); A.add_argument('--only'); A.add_argument('--base'); A = A.parse_args()
 # name: (css width, css height, pixel ratio, touch, budget in MB: at or below what the version before the Dec 2026 redesign used, so it only ever goes down)
 DEV = {'phone': (390, 844, 3, True, 150), 'ipad-older': (810, 1080, 2, True, 245), 'ipad': (1180, 820, 2, True, 265), 'ipad-13': (1366, 1024, 2, True, 300), 'desktop': (1512, 900, 2, False, 345)}
 JS = """() => { const T = __tour, H = T.THREE, seen = new Set(), by = {}, big = []; let geo = 0; const G = new Set();
@@ -35,7 +35,7 @@ with sync_playwright() as pw:
     if A.only and A.only not in n: continue
     cx = b.new_context(storage_state=st, viewport={'width': w, 'height': h}, screen={'width': w, 'height': h}, device_scale_factor=d, has_touch=touch, is_mobile=False); cx.add_init_script("if(%s) Object.defineProperty(navigator, 'maxTouchPoints', {get:() => 5});" % ('true' if touch else 'false'))
     pg = cx.new_page()
-    pg.goto(A.base + '/pitch/assets/tour/index.html', timeout=45000); pg.wait_for_function('window.__warm && window.__tour', polling=300, timeout=60000); pg.wait_for_timeout(1500)
+    pg.goto(A.base + '/pitch/assets/tour/index.html' + ('?day=1' if A.day else ''), timeout=45000); pg.wait_for_function('window.__warm && window.__tour', polling=300, timeout=60000); pg.wait_for_timeout(1500)
     r = pg.evaluate(JS); ok = r['total'] <= lim; bad += not ok; print(f"{n:11s} {r['total']:6.1f} MB of {lim}  {'ok ' if ok else 'OVER'}  {json.dumps(r['by'])}  canvas {r['canvas']}  programs {r['programs']}"); print('            ', r['big']); cx.close()
   b.close()
 raise SystemExit(bad)

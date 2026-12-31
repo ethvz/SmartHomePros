@@ -3,12 +3,12 @@
 // deadbolt rose with a SmartKey plug and three hidden status LEDs. Interior (other side of the door, facing -z): 66.5 x 147 mm
 // housing with a gloss battery cover, matte lower panel, status LED and a sloped thumb-turn on a ringed rose.
 // Plus one matte-black lever on each face of the door below the deadbolt (these replace the door group's plain levers).
-// Scene: group origin sits 15 mm (world) in front of the door; the model is scaled x1.45, so in these local units the exterior
-// door face is z = -0.01034 and the interior door face z = -0.05172.
+// Scene: the model is drawn x1.45; its two halves stand on the faces of the house's 44 mm door (index.html, PLACE.lock): in these local units the
+// outside face is z = -0.01034 and the inside face z = -0.04000. Guard every_product_touches_what_it_is_mounted_on.
 export default H => {
   const { THREE, G, add, rslab, rbox, printPlane, splitMat } = H;
   const g = G(), mm = v => v / 1000;
-  const ZO = -0.01034, ZI = -0.05172, ROSE_Y = mm(-24.1);
+  const ZO = -0.01034, ZI = -0.04000, ROSE_Y = mm(-24.1);
 
   /* ---------- helpers ---------- */
   const noiseTex = (() => { const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), d = x.createImageData(N, N);

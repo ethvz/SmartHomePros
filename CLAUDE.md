@@ -15,7 +15,8 @@ Mouse hover (desktop, Ethan 2026-12-17): text never grows or moves on a hover, e
 menu (`--shp-hover: title`; the section you are on gets none). Everywhere else a hover recolours: the tile behind the words turns lighter
 (lists, menus, pills, FAQ blades: `shade`), or the words / icon change colour when nothing is behind them (`tint`); outline-only buttons
 only tint. Two big tiles Ethan kept growing as one piece (whole tile, nothing inside alone): Fast Pitch's product tiles (`tile`) and the
-Dashboard's app tiles (`piece`). Shared block at the end of nav/shpnav.js; guard `desktop_hover_only_turns_lighter_grey`. Deliberate keeps: story rings, drawn phone bezels, table divider lines, rail dots whose dark fill only masks the line behind them.
+Dashboard's app tiles (`piece`). Since 2026-12-30 (Ethan) every Dashboard widget grows the same way (`.in > .wg`, `piece`, 12 px at most so neighbours never touch):
+a click anywhere on it but its own buttons enlarges it, and over those spots its enlarge circle turns lighter (never over its own buttons). Calendar days only change their number's colour, no box. Shared block at the end of nav/shpnav.js; guard `desktop_hover_only_turns_lighter_grey`. Deliberate keeps: story rings, drawn phone bezels, table divider lines, rail dots whose dark fill only masks the line behind them.
 
 ## The two branches on GitHub (Ethan 2026-12-29)
 
@@ -165,7 +166,10 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   **Light = the same app as dark, only lighter** (Ethan 2026-12-30): frosted glass stays glass (`.lf` keeps dark's blur, a thin white tint and sheen), menus step back when idle (as far as names
   still read 4.5:1), photo colours show through the veil. **Everything is right on the first visible frame**: floor shadows (`SHPFloor`, script `#shpfloor` in both apps' heads, same text)
   come with the product, colours change without a fade when a page opens (`html.ltnow` Pitch, `html.frin` / `.rv-now` Recruit). Guard `light_is_right_from_the_first_moment`. New rules use a class, not `:has()`.
-  Dashboard banner: the app writes each flyer's words (`tx` in POSTS, below the header); a posted picture stands whole beside its title.
+  Dashboard banner: one rule for every announcement, built-in or posted (Ethan 2026-12-30): the graphic fills most of the header, never blurred, no solid black; only a see-through fade under
+  the typed title and description (`d` in POSTS, the typed text of a posted one). `fRead` looks at the picture once: nothing fine at its left = edge to edge (`data-lay` full); words of its own =
+  whole and large at the right, its own colour going on to the left (side); on an upright phone such a flyer shows alone. Its headline may stand behind the header buttons (Ethan's yes).
+  Nothing is set by hand per flyer (guard `every_banner_picture_fills_the_header`).
 - `connect/desk/` - the app on a computer (Ethan, 2026-12-28): a mouse, no touch, 1000+ px wide (`deskOn` in nav/shpnav.js, `html.shpn-desk`); phones, iPads
   and the Duo never load it. `desk.js` draws the side bar with words (`.shpd`, 232 px, 264 from 1680 px, 72 as icons: `shpc_deskmin`; the icon bar stays the
   fallback when the file is missing): main pages 1-5 (the arrow opens an app's page list beside the bar), pinned Tools (`shpc_deskpin`), All tools, recents (`shpc_deskrec`, four fixed places), Settings; page
@@ -240,7 +244,7 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   **The four apps are widgets too** (Ethan 2026-12-29), from the first frame and for everyone, on top until moved: they are tiles of the widget grid (`.more .in > .card`);
   `.cards` in the banner is only their empty room (`--mixh`). The script under the grid lays everything out before the first paint. Saved in `shpc_order`: `mix` (every key in
   order), `az` (the apps' sizes), `secs` (the widgets alone) and `tiles` (the apps alone); apps stay out of `secs` and `shpc_wsz` because an older version on another device
-  rewrites those. Always save through `shpcSave()`. The grid fills its gaps, so a drag that would fall back into its own gap swaps the two tiles instead (`moveTo`). Mini and Small are the app's own color fading over its video with only a big bold name, so they stand out. Reset layout (edit mode only) gives back the
+  rewrites those. Always save through `shpcSave()`. The grid fills its gaps, so a drag that would fall back into its own gap swaps the two tiles instead (`moveTo`). An app's size is a part of the row (`--sw`, a quarter), not a number of columns: 8 on an iPad, 12 or 16 on a computer; `shpcFill` gives columns left empty at a row's right end to the tiles beside them (guard `the_top_row_of_apps_fills_the_width`). Mini and Small are the app's own color fading over its video with only a big bold name, so they stand out. Reset layout (edit mode only) gives back the
   first layout, with Undo. Guards `the_four_apps_are_widgets`, `the_apps_are_widgets_from_the_first_picture`.
   Edit mode: a + tile at the end of the grid adds back removed widgets. Everyone sees only Calendar and Who to call; the other
   widgets are for admins and up (off until added with +). Admins and up add calendar events (everyone or chosen divisions) and
