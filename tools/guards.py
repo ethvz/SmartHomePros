@@ -7675,6 +7675,26 @@ def duo_swipe_to_a_lower_section_stays_there(page):
     return None
 
 
+@guard('iphone duo-out')
+def a_section_taller_than_the_screen_scrolls_under_a_finger(page):
+    """2026-12-31 (Ethan: "did you check that the scrolling isn't messed up on other screen sizes too?"): since v12.31.1 Outdoor Camera's History is taller than
+    an iPhone's screen. A section clips (overflow hidden) and the app-wide overscroll-behavior none made it keep a finger's scroll to itself, so the page did not
+    move at all inside it. Every section taller than the page must hand the scroll on (overscroll-behavior-y auto), without becoming a scroller itself, and
+    the page must still stop dead at its own ends."""
+    for go in ('ocp/hist', 'hub/hist', 'dbcp/hist'):
+        if page.viewport_size['width'] > 420: duo_out(page, 'pitch/index.html?art&sp3=0#go=' + go)
+        else: pitch(page, go)
+        page.wait_for_timeout(1500)
+        msg = page.evaluate("""() => { const b = [...document.querySelectorAll('.page.on .lpage')].find(e => e.scrollHeight > e.clientHeight + 50 && e.getBoundingClientRect().width > 0); if (!b) return 'no page of sections showed';
+          if (getComputedStyle(b).overscrollBehaviorY !== 'none') return 'the page itself would rubber band at its ends';
+          for (const c of b.children) { if (!c.offsetHeight || c.id === 'emuLayer') continue; const s = getComputedStyle(c), tall = c.offsetHeight > b.clientHeight + 40, name = c.dataset.t || c.className;
+            if (tall && s.overflowY !== 'visible' && s.overflowY !== 'clip' && s.overscrollBehaviorY === 'none') return name + ' is taller than the screen (' + c.offsetHeight + ' of ' + b.clientHeight + ') and keeps the scroll of a finger to itself';
+            if (/auto|scroll/.test(s.overflowY)) return name + ' became a scroller of its own'; }
+          return ''; }""")
+        if msg: return go + ': ' + msg
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()

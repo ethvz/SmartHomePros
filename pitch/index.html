@@ -6107,7 +6107,7 @@ document.body.insertAdjacentHTML('afterbegin','<div id="vrBg"><img src="assets/p
 /* Section paging for every product page: free native scrolling, then a spring settles onto a section.
    A quick flick pages to the next/previous section (even a short one); a slow drag settles to the nearest.
    Inside sections taller than the screen (e.g. the 360° scroll animation) there is no settling, so they scroll freely. */
-document.head.insertAdjacentHTML('beforeend','<style>.lpage{scroll-snap-type:none!important;scroll-behavior:auto!important}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>.lpage{scroll-snap-type:none!important;scroll-behavior:auto!important}.lpage>.sctall{overscroll-behavior-y:auto!important}</style>');   /* a section taller than the screen scrolls under the finger: it clips (overflow hidden) and, with the app-wide overscroll-behavior none, kept the finger's scroll to itself instead of passing it to the page (Ethan 2026-12-31: Outdoor Camera History on iPhone). It cannot scroll itself, and the page still stops dead at its own ends */
 /* own (Compatibility): many of its sections are just taller than a small screen (closed Duo), where free scrolling drifted into the empty gap
    between two of them and sprang back. There a swipe scrolls inside a tall section only, stops at its end, and a swipe from its end (or any
    other section) always lands on the next / previous section's heading */
@@ -6125,7 +6125,7 @@ function secSpring(box,own){ let goal=null, lim=null; let t=0, touching=false, l
     [...box.children].forEach(c=>{ if(c.hidden||!c.offsetHeight||c.id==='emuLayer') return; const mt=parseFloat(getComputedStyle(c).scrollMarginTop)||0, top=Math.max(0,c.offsetTop-mt), h=c.offsetHeight+mt;
       if(c.classList.contains('hum')&&prevTop!=null){ /* scroll animation is part of Overview: one free region from the top of Overview to the end of the animation */
         pts.push(top+h-H); free.push([prevTop,top+h-H]); prevTop=null; return; }
-      pts.push(top); tops.push(top); prevTop=top; if(h>H+40){ pts.push(top+h-H); free.push([top,top+h-H,1]); } });
+      pts.push(top); tops.push(top); prevTop=top; c.classList.toggle('sctall',h>H+40); if(h>H+40){ pts.push(top+h-H); free.push([top,top+h-H,1]); } });
     const bot=Math.max(0,box.scrollHeight-H); if(bot-Math.max(0,...tops.filter(v=>v<=bot+40))>40||!bot) pts.push(bot);   /* (the last section's own stop is a few px above the page's end: one stop, not two. A spacer below the end is no section: History and Compatibility rest at their very end, their last line clear of the footer) */ const P=[...new Set(pts.map(Math.round))].sort((a,b)=>a-b); return {H,P,free,tops:[...new Set(tops)].sort((a,b)=>a-b)}; };
   const inFree=(L,y)=>L.free.some(([a,b])=>y>a+2&&y<b-2);
   let wY0=null, wT=0;   /* a mouse wheel / trackpad scroll (desktop): where it started, so a few notches page like a flick instead of springing back */
@@ -6164,8 +6164,9 @@ function secSpring(box,own){ let goal=null, lim=null; let t=0, touching=false, l
   box.addEventListener('scroll',()=>{ still=false; clearTimeout(nt); nt=setTimeout(note,160); },{passive:true});
   ['touchstart','wheel'].forEach(k=>box.addEventListener(k,()=>{ still=false; letGo(); },{passive:true}));
   /* a section above that grows late (its pictures arrive) pushed the open one down: a link to Firefighter's Works With stood 79 px off its spot */
-  if(window.ResizeObserver){ const ro=new ResizeObserver(()=>{ if(still&&at&&!at.f&&box.clientHeight===H0) keep(); }), all=()=>[...box.children].forEach(c=>ro.observe(c)); all(); new MutationObserver(all).observe(box,{childList:true}); }
-  if(window.ResizeObserver) new ResizeObserver(()=>{ const H=box.clientHeight; if(H===H0) return; const was=H0; H0=H; if(!was||!H){ letGo(); at=null; if(H){ clearTimeout(nt); nt=setTimeout(note,160); } return; }   /* (the page just opened or closed: its own scroll applies) */
+  const tall=()=>{ const H=box.clientHeight; if(H) [...box.children].forEach(c=>{ if(c.id!=='emuLayer') c.classList.toggle('sctall',c.offsetHeight>H+40); }); };   /* (marked as soon as a section's size is known, before the first swipe) */
+  if(window.ResizeObserver){ const ro=new ResizeObserver(()=>{ tall(); if(still&&at&&!at.f&&box.clientHeight===H0) keep(); }), all=()=>[...box.children].forEach(c=>ro.observe(c)); all(); new MutationObserver(all).observe(box,{childList:true}); }
+  if(window.ResizeObserver) new ResizeObserver(()=>{ const H=box.clientHeight; tall(); if(H===H0) return; const was=H0; H0=H; if(!was||!H){ letGo(); at=null; if(H){ clearTimeout(nt); nt=setTimeout(note,160); } return; }   /* (the page just opened or closed: its own scroll applies) */
     if(box.__jx) at={x:box.__jx,f:0}; letGo(); keep(); hold=[120,350,800].map((ms,i)=>setTimeout(()=>{ keep(); if(i===2){ hold=null; note(); } },ms)); }).observe(box);   /* (again as the new layout's parts settle) */
 }
 $$('.lpage').forEach(b=>secSpring(b));   /* (never the loop's number as `own`: a swipe up on a product page then sprang to its Overview, Ethan 2026-12-30) */   /* (History's .hyS too, once it is built below) */
