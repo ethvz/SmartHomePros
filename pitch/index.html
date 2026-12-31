@@ -5735,7 +5735,7 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
   { const next=()=>jump(S0,SEC[0][0]), end=()=>{ const l=$('#cmp .cmp-s'); return l&&S0.scrollTop<4&&l.scrollTop+l.clientHeight>=l.scrollHeight-3; }; let y=null, wT=0, t0=0;
     const box=$('#cmp'); box.addEventListener('touchstart',e=>{ y=e.touches.length===1&&end()?e.touches[0].clientY:null; },{passive:true});
     box.addEventListener('touchend',e=>{ if(y!=null&&!e.touches.length&&y-e.changedTouches[0].clientY>50&&S0.scrollTop<4) next(); y=null; },{passive:true});
-    box.addEventListener('wheel',e=>{ const n=performance.now(), fresh=n-t0>250; t0=n; if(e.deltaY>8&&fresh&&end()&&n-wT>900){ wT=n; next(); } },{passive:true}); }
+    box.addEventListener('wheel',e=>{ const n=performance.now(), fresh=n-t0>250; t0=n; if(e.deltaY>8&&fresh&&end()&&n-wT>900){ wT=n; setTimeout(next,0); } },{passive:true}); }   /* (after this same wheel turn has reached the page: it clears a jump's hold, and a slow computer then sprang back to Sensors) */
   /* which section is open, or open one (a link to it, Back) */
   window.cpGo=k=>{ const x=k&&$(`.cpn[data-t="${k}"]`,S0); if(x){ tab=k; S0.scrollTop=x.offsetTop; lit(); } return tab; };
   const _s=show; show=function(q){ _s(q); if(q==='compat'){ $$('img[loading]',S0).forEach(i=>i.loading='eager'); requestAnimationFrame(()=>S0.__spy()); } }; }

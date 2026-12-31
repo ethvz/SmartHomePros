@@ -5242,22 +5242,27 @@ def compat_sections_settle_and_fade_under_the_logo(page):
             im = Image.open(io.BytesIO(page.screenshot(clip={'x': 0, 'y': 0, 'width': 390, 'height': top - 24}))).convert('L')
             if im.getextrema()[1] > 40: return 'words show through the menu button and logo, %dpx into a section' % d
         st.evaluate('e => e.remove()')
-    m = page.evaluate("""async () => { const S = document.querySelector('.cpS'), W = ms => new Promise(r => setTimeout(r, ms)), top = k => document.querySelector('.cpn[data-t=' + k + ']').offsetTop;
-      await W(1500);   /* (the spring from the pictures above ends first) */
-      for (const [k, d] of [['nest', -90], ['solar', 70], ['reliant', -60]]) { S.scrollTop = top(k) + d; await W(1800); if (Math.abs(S.scrollTop - top(k)) > 2) return k + ' does not settle: ' + Math.round(S.scrollTop - top(k)); }
+    m = page.evaluate("""async () => { const S = document.querySelector('.cpS'), W = ms => new Promise(r => setTimeout(r, ms)),
+        /* waits at least that long, then until the page has rested 0.6 s: the spring moves a set step per drawn frame, so a busy computer (11 frames a second) needs 2 s for what takes a phone 0.6 s */
+        rest = async ms => { await W(ms); for (let y = S.scrollTop, n = 0, i = 0; n < 6 && i < 80; i++) { await W(100); n = Math.abs(S.scrollTop - y) < .5 ? n + 1 : 0; y = S.scrollTop; } }, top = k => document.querySelector('.cpn[data-t=' + k + ']').offsetTop;
+      await rest(1500);   /* (the spring from the pictures above ends first) */
+      for (const [k, d] of [['nest', -90], ['solar', 70], ['reliant', -60]]) { S.scrollTop = top(k) + d; await rest(1800); if (Math.abs(S.scrollTop - top(k)) > 2) return k + ' does not settle: ' + Math.round(S.scrollTop - top(k)); }
       const l = document.querySelector('#cmp .cmp-s'), flick = async up => { const mk = (t, y) => { const e = new Event(t, { bubbles: true }), p = [{ clientX: 200, clientY: y, identifier: 1, target: l }]; Object.defineProperty(e, 'touches', { value: t === 'touchend' ? [] : p }); Object.defineProperty(e, 'changedTouches', { value: p }); l.dispatchEvent(e); };
-        mk('touchstart', 500); await W(16); mk('touchmove', 500 - up / 2); await W(16); mk('touchmove', 500 - up); mk('touchend', 500 - up); await W(1500); return S.scrollTop; };
+        mk('touchstart', 500); await W(16); mk('touchmove', 500 - up / 2); await W(16); mk('touchmove', 500 - up); mk('touchend', 500 - up); await rest(1500); return S.scrollTop; };
       /* a small screen (closed Duo): sections just taller than it. Momentum past a section's end stops there, and a swipe from its end lands on the next heading */
       const fl = async (el, up) => { const mk = (t, y) => { const e = new Event(t, { bubbles: true }), p = [{ clientX: 200, clientY: y, identifier: 1, target: el }]; Object.defineProperty(e, 'touches', { value: t === 'touchend' ? [] : p }); Object.defineProperty(e, 'changedTouches', { value: p }); el.dispatchEvent(e); };
         mk('touchstart', 500); await W(16); mk('touchmove', 500 - up / 2); await W(16); mk('touchmove', 500 - up); mk('touchend', 500 - up); };
       const z = document.querySelector('.cpn[data-t=zwave]'), end = z.offsetTop + z.offsetHeight - S.clientHeight;
-      if (z.offsetHeight > S.clientHeight + 40) { S.scrollTop = z.offsetTop + 60; await W(700); S.scrollTop = end - 80; await W(700); await fl(z, 100); S.scrollTop = end + 90; await W(1500);
+      if (z.offsetHeight > S.clientHeight + 40) { S.scrollTop = z.offsetTop + 60; await W(700); S.scrollTop = end - 80; await W(700); await fl(z, 100); S.scrollTop = end + 90; await rest(1500);
         if (Math.abs(S.scrollTop - end) > 2) return 'momentum runs past the end of Z-Wave into the gap: ' + Math.round(S.scrollTop - end);
-        await fl(z, 100); await W(1500); if (Math.abs(S.scrollTop - top('nest')) > 2) return 'a swipe at the end of Z-Wave does not land on Nest';
-        await fl(document.querySelector('.cpn[data-t=nest]'), -100); await W(1500); if (Math.abs(S.scrollTop - top('zwave')) > 2) return 'a swipe back from Nest does not land on the Z-Wave heading'; }
+        await fl(z, 100); await rest(1500); if (Math.abs(S.scrollTop - top('nest')) > 2) return 'a swipe at the end of Z-Wave does not land on Nest';
+        await fl(document.querySelector('.cpn[data-t=nest]'), -100); await rest(1500); if (Math.abs(S.scrollTop - top('zwave')) > 2) return 'a swipe back from Nest does not land on the Z-Wave heading'; }
       S.scrollTop = 0; await W(400); l.scrollTop = 0; if (l.scrollHeight > l.clientHeight + 40 && await flick(120) > 2) return 'a flick in the middle of the sensor list leaves Sensors';
       S.scrollTop = 0; l.scrollTop = l.scrollHeight; await W(400); if (Math.abs(await flick(120) - top('google')) > 2) return 'a flick at the end of the sensor list does not open Google';
-      S.scrollTop = 0; l.scrollTop = l.scrollHeight; await W(400); l.dispatchEvent(new WheelEvent('wheel', { deltaY: 200, bubbles: true })); await W(1700); return Math.abs(S.scrollTop - top('google')) > 2 ? 'the mouse wheel does not leave the end of the sensor list' : null; }""")
+      S.scrollTop = 0; l.scrollTop = l.scrollHeight; await W(400); l.dispatchEvent(new WheelEvent('wheel', { deltaY: 200, bubbles: true })); await rest(1700); if (Math.abs(S.scrollTop - top('google')) > 2) return 'the mouse wheel does not leave the end of the sensor list';
+      /* the same on a computer that hangs a quarter second just as the page starts to move (2026-12-30: it sprang back to Sensors) */
+      S.scrollTop = 0; l.scrollTop = l.scrollHeight; await rest(1000); S.addEventListener('scroll', () => { const t = performance.now(); while (performance.now() - t < 250); }, { once: true });
+      l.dispatchEvent(new WheelEvent('wheel', { deltaY: 200, bubbles: true })); await rest(1700); return Math.abs(S.scrollTop - top('google')) > 2 ? 'on a slow computer the mouse wheel springs back to the sensor list' : null; }""")
     return m
 
 
