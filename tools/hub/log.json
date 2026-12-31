@@ -1,6 +1,7 @@
 {
  "about": "What changed in the hub itself, newest first: d, p = the page it is on, t, s. The build stops if the hub's page changed and nothing was added here. What changed in the app is added by the build (news.json).",
  "log": [
+  {"p": "demo", "d": "2026-12-31", "t": "The light look works on the Main Branch too", "s": "Choose Light at the top of the demo: the Main Branch and the Dev Branch both follow it on every page."},
   {"p": "demo", "d": "2026-12-30", "t": "Push to main on every change", "s": "In What’s new, Dev Branch. It first shows what goes live and what has to go along. Then the change shows where it stands: Requested, In checks, Held or Live. Push several sends more than one at once.", "at": "lists=new;el=.wn .ps"},
   {"p": "demo", "d": "2026-12-30", "t": "Large pictures in What’s new", "s": "A click opens a picture large. The arrows below it stay in one place and go through every picture, then on to the next change. The arrow keys and a swipe work too. X, Escape or a click beside it closes it.", "at": "lists=new;el=.wn .th2"},
   {"p": "demo", "d": "2026-12-30", "t": "A comment on each change", "s": "The speech bubble opens a box right there. In a large picture, a click pins the comment to that spot. It shows Sent, Being built or Done, and it is in the Comments list too.", "at": "lists=new;el=.wn [data-co]"},
