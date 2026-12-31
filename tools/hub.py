@@ -40,7 +40,7 @@ OWNER = WORK / 'owner'   # plans, decisions and their news: never a file of the 
 OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
 BRANCHES = ()   # shown in the demo before they are live: (branch, name)
-SAY = {'25ced4be': 'Opened without signal and not saved on the device, the 3D Home says so, with Try again and Back to tiles. Before, the page stayed blank. Once it is saved, it opens as always.'}
+SAY = {'973bec08': 'The switch stands on the same line as the names along the bottom, on every screen size.', '25ced4be': 'Opened without signal and not saved on the device, the 3D Home says so, with Try again and Back to tiles. Before, the page stayed blank. Once it is saved, it opens as always.'}
 PIN = {}
 # a branch that is only on this Mac so far, and the commit of another shown branch it stands on (its own work is what comes after that)
 LOCAL = {}
@@ -51,10 +51,10 @@ BOTH = {}
 # single commits taken from further up a pinned branch, without what lies between
 PICK = {}
 # work that stands on an earlier copy of the Dev Branch or on other work shown here: only what it adds to that goes on top of everything else, last and in this order. (branch, its commit, the commit it stands on, name)
-ONTOP = [('home-offline-fit', '25ced4be', '819f0395', '3D Home')]   # (branch, commit, the commit it stands on, name)
+ONTOP = [('home-offline-fit', '25ced4be', '819f0395', '3D Home'), ('home-toggle-fit', '973bec08', '25ced4be', '3D Home')]   # (branch, commit, the commit it stands on, name)
 # clearer words for a change whose own title is out of date ('' = not listed: another entry says it)
-TITLE = {'25ced4be': '3D Home: a message when there is no signal'}
-GOES = {'25ced4be': 'pitch:3d'}
+TITLE = {'973bec08': '3D Home: the day and night switch in the bottom right corner', '25ced4be': '3D Home: a message when there is no signal'}
+GOES = {'973bec08': 'pitch:3d', '25ced4be': 'pitch:3d'}
 # open pull requests the demo leaves out, and why
 LEAVE_OUT = {}
 # open pull requests that are in the demo already, as a commit in ONTOP or inside a launch: the pull request's commit it stands for (509 = 8fa7c3c7)

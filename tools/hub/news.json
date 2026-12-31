@@ -2,6 +2,41 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "a1f92be6e090",
+   "d": "2026-12-31",
+   "p": "package",
+   "t": "1 more change to send",
+   "s": "Duo: a swipe to a lower section of a Fast Pitch product stays there."
+  },
+  {
+   "k": "2f67a2c5a8e3",
+   "d": "2026-12-31",
+   "p": "changes",
+   "t": "1 change published, now v12.31.2",
+   "s": "Duo: a swipe to a lower section of a Fast Pitch product stays there."
+  },
+  {
+   "k": "df729232eb42",
+   "d": "2026-12-31",
+   "p": "changes",
+   "t": "1 change done, not on the Main Branch yet",
+   "s": "3D Home: the day and night switch in the bottom right corner."
+  },
+  {
+   "k": "c529d1a7260f",
+   "d": "2026-12-31",
+   "p": "demo",
+   "t": "1 change added to the Dev Branch",
+   "s": "3D Home: the day and night switch in the bottom right corner."
+  },
+  {
+   "k": "deb3029e1e4d",
+   "d": "2026-12-31",
+   "p": "demo",
+   "t": "The Main Branch is now v12.31.2",
+   "s": "The version here moved with it."
+  },
+  {
    "k": "65c6e87bc84b",
    "d": "2026-12-31",
    "p": "about",
@@ -353,21 +388,6 @@
    "s": "Product pages: scrolling stops at every section; About: no Patents page, and arrows only where a tile opens; Announcements and events can be fully edited in the app."
   },
   {
-   "k": "4a1a7b77c489",
-   "d": "2026-12-30",
-   "p": "demo",
-   "t": "3 changes added to the Dev Branch",
-   "s": "Product pages: scrolling stops at every section; About: no Patents page, and arrows only where a tile opens; Announcements and events can be fully edited in the app."
-  },
-  {
-   "k": "8f061c26abf6",
-   "d": "2026-12-30",
-   "p": "demo",
-   "t": "The iPhone Duo unfolds",
-   "s": "Open the Duo and it unfolds to landscape while the outer screen dissolves into the inner one, as on the real one. Close it and it folds back upright. Rotate still turns it.",
-   "at": "el=#fr"
-  },
-  {
    "k": "c92c03e4097a",
    "d": "2026-12-30",
    "p": "changes",
@@ -535,20 +555,6 @@
    "p": "package",
    "t": "1 more change to send",
    "s": "Design sweep fixes, new menu icons and crash recorder in one launch."
-  },
-  {
-   "k": "52dc449469ff",
-   "d": "2026-12-29",
-   "p": "changes",
-   "t": "1 change published, now v12.29.3",
-   "s": "Design sweep fixes, new menu icons and crash recorder in one launch."
-  },
-  {
-   "k": "aa05a17d59c3",
-   "d": "2026-12-29",
-   "p": "changes",
-   "t": "5 changes done, not published",
-   "s": "3D Home: six products shaped like the real ones; 3D Home: day and night, and a new outside; Overview icon is the product itself; Works With: the tiles stay still when you pick another product; and 1 more."
   },
   {
    "k": "502ef9eda457",
@@ -829,11 +835,12 @@
  ],
  "state": {
   "sent": 6,
-  "live": "12.31.1",
+  "live": "12.31.2",
   "given": "95299c31",
   "shown": {
    "24fbceb7": "PreView: products open upright and turn freely",
-   "25ced4be": "3D Home: a message when there is no signal"
+   "25ced4be": "3D Home: a message when there is no signal",
+   "973bec08": "3D Home: the day and night switch in the bottom right corner"
   },
   "waiting": {
    "24fbceb7": "PreView: products open upright and turn freely",
@@ -842,9 +849,11 @@
    "296": "Side bar: half of the next button peeks out when the app list scrolls",
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
    "480": "SHP Design Hub: build tools and artifact sync",
-   "25ced4be": "3D Home: a message when there is no signal"
+   "25ced4be": "3D Home: a message when there is no signal",
+   "973bec08": "3D Home: the day and night switch in the bottom right corner"
   },
   "since": [
+   "26227dae",
    "dbaae825",
    "8da85294",
    "42d903be",
