@@ -13,9 +13,9 @@ for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 for m in list(bpy.data.meshes): bpy.data.meshes.remove(m)
 
 # ---------------------------------------------------------------- materials (bake albedo; the page swaps in its own textured ones by name)
-COL = dict(walnut=(.16, .09, .05), felt=(.03, .03, .03), leaf=(.05, .16, .05), pot=(.85, .84, .8), led=(1, .9, .75), paint=(.86, .85, .82), ceil=(.9, .9, .89), siding=(.74, .74, .72), batten=(.12, .13, .14), trim=(.9, .9, .88), black=(.03, .03, .035),
+COL = dict(fascia=(.0123, .0137, .0152), timber=(.42, .245, .115), walnut=(.16, .09, .05), felt=(.03, .03, .03), leaf=(.05, .16, .05), stem=(.12, .24, .08), pot=(.85, .84, .8), led=(1, .9, .75), paint=(.86, .85, .82), ceil=(.9, .9, .89), siding=(.74, .74, .72), batten=(.12, .13, .14), trim=(.9, .9, .88), black=(.03, .03, .035),
   wood=(.45, .32, .21), tile=(.72, .71, .69), tilew=(.85, .85, .84), conc=(.55, .54, .52), drive=(.6, .59, .57), asphalt=(.12, .12, .13),
-  grass=(.16, .26, .08), mulch=(.12, .08, .06), roof=(.12, .12, .13), soffit=(.85, .85, .83), cab=(.86, .85, .8), cab2=(.2, .27, .25),
+  grass=(.13, .16, .085), mulch=(.12, .08, .06), roof=(.12, .12, .13), soffit=(.85, .85, .83), cab=(.86, .85, .8), cab2=(.2, .27, .25),
   quartz=(.88, .87, .85), steel=(.55, .55, .55), oak=(.5, .36, .22), linen=(.88, .87, .84), fabric=(.42, .41, .4), rug=(.6, .57, .52),
   porcelain=(.92, .92, .91), door=(.9, .9, .88), extdoor=(.03, .03, .035), stone=(.42, .4, .37), glass=(.1, .12, .13), mirror=(.8, .8, .8),
   emit=(1, .9, .75), tv=(.01, .01, .012), garage=(.25, .26, .27), plant=(.1, .2, .06), shade=(.92, .9, .85), copper=(.6, .4, .25), pvc=(.9, .9, .88))
@@ -69,6 +69,10 @@ def cyl(g, x, y0, y1, z, r, m, seg=24, r2=None, axis='y', smooth=True):
   for f in {f for v in r_['verts'] for f in v.link_faces}:
     f.material_index = g.mi(m); f.smooth = smooth and len(f.verts) == 4
 
+def orb(g, x, y, z, r, m):
+  g = GR[g]; r_ = bmesh.ops.create_uvsphere(g.bm, u_segments=16, v_segments=10, radius=r, matrix=Matrix.Translation(T(x, y, z)))
+  for f in {f for v in r_['verts'] for f in v.link_faces}: f.material_index = g.mi(m); f.smooth = True
+
 def tube(g, p0, p1, r, m, seg=16):
   """cylinder between two three-space points"""
   a, b = T(*p0), T(*p1); d = b - a; L = d.length
@@ -76,9 +80,80 @@ def tube(g, p0, p1, r, m, seg=16):
   gg = GR[g]; r_ = bmesh.ops.create_cone(gg.bm, cap_ends=True, cap_tris=False, segments=seg, radius1=r, radius2=r, depth=L, matrix=Matrix.Translation((a + b) / 2) @ q)
   for f in {f for v in r_['verts'] for f in v.link_faces}: f.material_index = gg.mi(m); f.smooth = len(f.verts) == 4
 
+def face_(g, pts, m, n3, uv=None, smooth=False):
+  """one flat face through three-space points, turned so it looks toward n3; uv: its own picture position (metres), else worked out in finish()"""
+  gg = GR[g]; bm = gg.bm; q = [T(*p) for p in pts]; nr = Vector((0, 0, 0))
+  for a, b in zip(q, q[1:] + q[:1]): nr += Vector(((a.y - b.y) * (a.z + b.z), (a.z - b.z) * (a.x + b.x), (a.x - b.x) * (a.y + b.y)))
+  if nr.dot(T(*n3)) < 0: pts = pts[::-1]; q = q[::-1]; uv = uv and uv[::-1]
+  f = bm.faces.new([bm.verts.new(p) for p in q]); f.material_index = gg.mi(m); f.smooth = smooth
+  if uv:
+    ly = bm.loops.layers.uv.get('OWN') or bm.loops.layers.uv.new('OWN')
+    for l, t in zip(f.loops, uv): l[ly].uv = (t[0] + 100, t[1])      # + 100 marks a face that brings its own
+  return f
+
 def quad(g, pts, m):
   g = GR[g]; bm = g.bm; vs = [bm.verts.new(T(*p)) for p in pts]
   f = bm.faces.new(vs); f.material_index = g.mi(m); return f
+
+def sheet(g, rows, m):
+  """a smooth surface over a grid of three-space points (rows of equal length); wind it so its normal faces the room. Its lightmap piece is
+  the grid itself, kept whole (layer 'SH', used by ranch_bake.py): cut up by angle, a pillow showed a jagged seam where the pieces met"""
+  g = GR[g]; bm = g.bm; sh = bm.loops.layers.uv.get('SH') or bm.loops.layers.uv.new('SH'); g.ns = getattr(g, 'ns', 0) + 1; ox = 8. * (1 + g.ns % 60)
+  run = lambda L: [sum(math.dist(q[k], q[k + 1]) for k in range(n)) for q in [L] for n in range(len(L))]
+  mean = lambda Q: [sum(c) / len(c) for c in zip(*[run(q) for q in Q])]
+  U, W = mean([list(c) for c in zip(*rows)]), mean([list(q) for q in rows]); V = [[bm.verts.new(T(*p)) for p in row] for row in rows]; i = g.mi(m)
+  for n_, (a, b) in enumerate(zip(V, V[1:])):
+    for j in range(len(a) - 1):
+      f = bm.faces.new((a[j], a[j + 1], b[j + 1], b[j])); f.material_index = i; f.smooth = True
+      for l, (r_, c_) in zip(f.loops, ((n_, j), (n_, j + 1), (n_ + 1, j + 1), (n_ + 1, j))): l[sh].uv = (ox + U[r_], 1 + W[c_])
+
+def crease(x, z, k):
+  """soft cloth wrinkles, about -1..1: a few long ridges running different ways, bent by each other"""
+  a = x * 7.1 + 1.7 * math.sin(z * 3.3 + k) + k * 1.9; b = z * 8.3 + 1.4 * math.sin(x * 4.1 + k * 2.3); c = (x + z) * 12.7 + 1.1 * math.sin(z * 6.1 - k)
+  return .5 * (1 - 2 * abs(math.sin(a * .5)) ** .7) * math.sin(z * 2.3 + k * 1.3) + .35 * math.sin(b) * math.sin(x * 2.9 + k) + .15 * math.sin(c)
+
+def cloth(x0, x1, z0, z1, y, drop, m, k=1., amp=.009, step=.05, r=.045, wave=.014, out=0):
+  """bedding laid over a box top at height y: wrinkled on top, rolling over the edges and hanging in soft folds. drop = how far it hangs at (x0, x1, z0, z1);
+  a second layer takes the same k (so the same folds) and sits `out` further off"""
+  def ax(a, b, da, db):
+    n = max(2, round((b - a) / step)); A = [a + (b - a) * i / n for i in range(n + 1)]
+    def hang_(d): c = max(2, math.ceil(d / step)); return [d * (i + 1) / c for i in range(c)]
+    return [(a, -d) for d in reversed(hang_(da))] + [(v, 0) for v in A] + [(b, d) for d in hang_(db)]
+  XS, ZS = ax(x0, x1, drop[0], drop[1]), ax(z0, z1, drop[2], drop[3]); rows = []
+  for (x, dx) in XS:
+    row = []
+    for (z, dz) in ZS:
+      l = max(abs(dx), abs(dz)); h = math.hypot(dx, dz)
+      edge = min(1, min(x - x0 + .02, x1 - x + .02, z - z0 + .02, z1 - z + .02) / .12)
+      if l < 1e-6: row.append((x, y + amp * crease(x, z, k) * (.35 + .65 * edge), z)); continue
+      ux, uz = dx / h, dz / h; q = min(l / r, math.pi / 2); o = r * math.sin(q) * .55; dn = r * (1 - math.cos(q)) + max(0, l - r * math.pi / 2)
+      s_ = (z if abs(dx) > abs(dz) else x) * 1.0 + (math.atan2(uz, ux) * .12 if dx and dz else 0)
+      f = min(1, dn / .22); o += wave * f * (1 + math.sin(s_ * 21 + 1.6 * math.sin(s_ * 5.3 + k) + k * 2)) + .006 * f + out * min(1, l / .06)
+      row.append((x + ux * o, y + amp * crease(x, z, k) * .35 * (1 - f) - dn + .006 * f * math.sin(s_ * 9 + k), z + uz * o))
+    rows.append(row)
+  sheet('house', rows, m)
+
+def pillow(cx, y, cz, w, d, h, m='linen', tilt=.0, k=1.):
+  """a stuffed pillow, w along z, d along x, lying at height y; tilt lifts its -x (headboard) edge"""
+  n1, n2 = 12, 16
+  for up in (1, -1):
+    rows = []
+    for i in range(n1 + 1):
+      u = -math.cos(math.pi * i / n1); row = []
+      for j in range(n2 + 1):
+        v = -math.cos(math.pi * j / n2); px = d / 2 * u * (1 - .10 * (1 - v * v) * abs(u) ** 3); pz = w / 2 * v * (1 - .055 * (1 - u * u) * abs(v) ** 3)
+        t = max(0, (1 - abs(u) ** 2.6) * (1 - abs(v) ** 3.2)) ** .55; e = max(abs(u), abs(v))
+        py = up * h / 2 * t * (1 if up > 0 else .8) + (.006 * crease(px * 1.7, pz * 1.7, k) + .005 * math.sin(math.atan2(v, u) * 14 + k) * e ** 3) * t * up
+        c, s_ = math.cos(tilt), math.sin(tilt); row.append((cx + px * c + py * s_, y + h * .4 + (d / 2) * s_ - px * s_ + py * c, cz + pz))
+      rows.append(row)
+    sheet('house', rows if up > 0 else [list(reversed(q)) for q in rows], m)
+
+def leaf(p, d, L, w, m='leaf', bend=.35, fold=.18):
+  """one plain leaf: from p along d, pointed oval, folded along its middle and bending down toward the tip"""
+  d = Vector(d).normalized(); sd = d.cross(Vector((0, 1, 0))); sd = sd.normalized() if sd.length > 1e-3 else Vector((1, 0, 0)); up = sd.cross(d); rows = []
+  for t, k in ((0, .12), (.22, .8), (.5, 1), (.78, .62), (1, .04)):
+    c = Vector(p) + d * (L * t) - Vector((0, 1, 0)) * (bend * L * t * t); rows.append([tuple(c + sd * (w / 2 * k * v) + up * (fold * w * k * abs(v))) for v in (1, 0, -1)])
+  sheet('house', rows, m)
 
 def prism(g, pts, y0, y1, m):
   """vertical prism over a polygon (three x,z points, counter-clockwise seen from above)"""
@@ -97,24 +172,28 @@ def wall(axis, c0, c1, a, b, ops, inner, outer, y0=FL, y1=FL + CH, ext=False, ba
   across the wall (for exterior walls one of them is the siding). ops: openings (plan along units)."""
   conv = (lambda v: X(v)) if axis == 'x' else (lambda v: v)
   A, B = conv(a), conv(b)
-  def face(n3):
-    k = n3[2] if axis == 'x' else n3[0]
-    if k < 0: return inner
-    if k > 0: return outer
-    return None
-  rev = lambda n3: face(n3) or ('trim' if ext else inner)     # reveals in outside walls are trimmed, inside walls are painted
-  def B_(s0, s1, h0, h1, mm=None):
-    if axis == 'x': box('house', s0, s1, h0, h1, c0, c1, mm or inner, side=None if mm else rev)
-    else: box('house', c0, c1, h0, h1, s0, s1, mm or inner, side=None if mm else rev)
-  ops = sorted(ops, key=lambda o: o['a']); s = A
-  for o in ops:
-    oa, ob = conv(o['a']), conv(o['b'])
-    B_(s, oa, y0, y1); s = ob
-    lo, hi = FL + o['lo'], FL + o['hi']
-    if hi < y1: B_(oa, ob, hi, y1)                      # header
-    if o['lo'] > 0: B_(oa, ob, y0, lo)                  # sill wall
-    opening(axis, c0, c1, oa, ob, lo, hi, o, inner, outer, ext)
-  B_(s, B, y0, y1)
+  ops = sorted(ops, key=lambda o: o['a'])
+  # the wall is one unbroken sheet per side, cut into a grid that shares its corners, plus the reveals round each opening. (It used to be boxes
+  # standing side by side: a hairline showed down the wall wherever two of them met.)
+  hole = [(conv(o['a']), conv(o['b']), y0 if o['lo'] == 0 else FL + o['lo'], min(FL + o['hi'], y1), o) for o in ops]
+  ss = sorted({A, B, *(v for h in hole for v in h[:2])}); yy = sorted({y0, y1, *(v for h in hole for v in h[2:4])})
+  void = lambda s, y: next((h for h in hole if h[0] < s < h[1] and h[2] < y < h[3]), None)
+  P = (lambda s, y, c: (s, y, c)) if axis == 'x' else (lambda s, y, c: (c, y, s))
+  N = (lambda s, y, c: (s, y, c)) if axis == 'x' else (lambda s, y, c: (c, y, s))
+  rv = lambda h: 'fascia' if h and h[4]['kind'] == 'garage' and ext else 'trim' if ext else inner
+  for i in range(len(ss) - 1):
+    for j in range(len(yy) - 1):
+      s0, s1, h0, h1 = ss[i], ss[i + 1], yy[j], yy[j + 1]; sm, ym = (s0 + s1) / 2, (h0 + h1) / 2
+      if void(sm, ym): continue
+      face_('house', [P(s0, h0, c0), P(s1, h0, c0), P(s1, h1, c0), P(s0, h1, c0)], inner, N(0, 0, -1))
+      face_('house', [P(s0, h0, c1), P(s1, h0, c1), P(s1, h1, c1), P(s0, h1, c1)], outer, N(0, 0, 1))
+      for s, d, out in ((s0, -1, i == 0), (s1, 1, i == len(ss) - 2)):
+        h = None if out else void(s + d * .001, ym)
+        if h or (out and not ext and not (axis == 'z' and (abs(s - ZF) < .3 or abs(s - ZB) < .3) or axis == 'x' and (abs(s - X(0)) < .3 or abs(s - X(W_)) < .3))): face_('house', [P(s, h0, c0), P(s, h0, c1), P(s, h1, c1), P(s, h1, c0)], rv(h), N(d, 0, 0))
+      for y, d in ((h0, -1), (h1, 1)):
+        h = y0 < y < y1 and void(sm, y + d * .001)
+        if h: face_('house', [P(s0, y, c0), P(s1, y, c0), P(s1, y, c1), P(s0, y, c1)], rv(h), (0, d, 0))
+  for o in ops: opening(axis, c0, c1, conv(o['a']), conv(o['b']), FL + o['lo'], FL + o['hi'], o, inner, outer, ext)
   # baseboards on painted faces along the solid spans
   if base:
     spans, s = [], A
@@ -129,12 +208,14 @@ def wall(axis, c0, c1, a, b, ops, inner, outer, y0=FL, y1=FL + CH, ext=False, ba
         if axis == 'x': box('house', s0, s1, FL, FL + .1, d0, d1, 'trim', bevel=.004, seg=1)
         else: box('house', d0, d1, FL, FL + .1, s0, s1, 'trim', bevel=.004, seg=1)
 
+PANES = []
 def opening(axis, c0, c1, oa, ob, lo, hi, o, inner, outer, ext):
   k = o['kind']; mid = (c0 + c1) / 2
   def bx(s0, s1, h0, h1, d0, d1, m, **kw):
     if axis == 'x': box('house', s0, s1, h0, h1, d0, d1, m, **kw)
     else: box('house', d0, d1, h0, h1, s0, s1, m, **kw)
   def gl(s0, s1, h0, h1, d):
+    PANES.append(((s0 + s1) / 2, (h0 + h1) / 2, d, s1 - s0, h1 - h0) if axis == 'x' else (d, (h0 + h1) / 2, (s0 + s1) / 2, h1 - h0, -(s1 - s0)))      # where daylight comes in: the light bake aims at it
     if axis == 'x': box('glass', s0, s1, h0, h1, d - .003, d + .003, 'glass')
     else: box('glass', d - .003, d + .003, h0, h1, s0, s1, 'glass')
   # casing trim on painted faces
@@ -152,10 +233,11 @@ def opening(axis, c0, c1, oa, ob, lo, hi, o, inner, outer, ext):
   for side, mm, cc in ((-1, inner, c0), (1, outer, c1)):
     if mm != 'siding' or k in ('none',): continue
     d0, d1 = (cc - .025, cc) if side < 0 else (cc, cc + .025)
-    w = .11
-    bx(oa - w, oa, lo if k == 'window' else FL - .02, hi + w, d0, d1, 'trim')
-    bx(ob, ob + w, lo if k == 'window' else FL - .02, hi + w, d0, d1, 'trim')
-    bx(oa - w - .02, ob + w + .02, hi + w, hi + w + .035, d0 - (.01 if side < 0 else 0), d1 + (.01 if side > 0 else 0), 'trim')
+    w = .11; tm = 'fascia' if k == 'garage' else 'trim'; kw = dict(bevel=.004, seg=1)
+    bx(oa - w, oa, lo if k == 'window' else FL - .02, hi, d0, d1, tm, **kw)
+    bx(ob, ob + w, lo if k == 'window' else FL - .02, hi, d0, d1, tm, **kw)
+    bx(oa - w, ob + w, hi, hi + w, d0, d1, tm, **kw)                                   # head board, from side board to side board
+    bx(oa - w - .02, ob + w + .02, hi + w, hi + w + .035, d0 - (.01 if side < 0 else 0), d1 + (.01 if side > 0 else 0), tm, **kw)
     if k == 'window': bx(oa - w - .02, ob + w + .02, lo - .05, lo, d0 - (.03 if side < 0 else 0), d1 + (.03 if side > 0 else 0), 'trim')
   if k == 'window':   # black frame, a mullion on wide windows, glass
     fw, fd = .055, .07; d0, d1 = mid - fd / 2, mid + fd / 2
@@ -190,7 +272,8 @@ def opening(axis, c0, c1, oa, ob, lo, hi, o, inner, outer, ext):
     bx(oa, ob, FL, hi, mid - .022, mid + .022, 'extdoor', bevel=.005, seg=1)
     bx(ob - .12, ob - .08, FL + .98, FL + 1.0, mid - .07, mid + .07, 'steel')
   # threshold
-  if k in ('front', 'ext', 'slider'): bx(oa, ob, FL - .005, FL + .006, c0, c1, 'stone')   # inside, the oak floor runs through every doorway with no strip
+  if k == 'front': bx(oa - .02, ob + .02, FL, FL + .02, c0 + .02, c1 + .05, 'black', bevel=.006, seg=1)
+  elif k in ('ext', 'slider'): bx(oa, ob, FL - .005, FL + .006, c0, c1, 'stone')   # inside, the oak floor runs through every doorway with no strip
 
 # exterior walls (thickness inward)
 for axis, at, a, b, sgn, ops, *ov in EXT:
@@ -204,6 +287,7 @@ for axis, at, a, b, sgn, ops in GARAGE_WALLS:
   inner, outer = ('gpaint', 'siding') if sgn > 0 else ('siding', 'gpaint')
   wall(axis, c0, c1, a, b, ops, inner, outer, y0=.05, y1=EAVE, ext=True, base=False)
 for axis, at, a, b, ops in INT:
+  lo_, hi_ = (0, W_) if axis == 'x' else (ZB, ZF); a, b = max(a, lo_ + TE / 2), min(b, hi_ - TE / 2)      # stops inside the outside wall (run to its face, the edge showed through the siding as a dashed line)
   at = X(at) if axis == 'z' else at
   wall(axis, at - TI / 2, at + TI / 2, a, b, ops, 'paint', 'paint')
 # the house's left wall above the garage ceiling stays siding-free (inside the garage it is painted): handled by 'gpaint' = same look
@@ -212,38 +296,129 @@ COL['gpaint'] = (.82, .82, .8)
 COL.update(checker=(.74, .66, .54), cab=(.3, .34, .17), cab2=(.3, .18, .1), bsplash=(.32, .37, .19), paint=(.88, .86, .81), wood=(.56, .41, .26), stone=(.45, .42, .38))
 for i in range(len(ART)): COL['art%d' % i] = (.72, .6, .42)
 
-# ---------------------------------------------------------------- ledgestone: a wainscot round the house and garage, full height at the entry
-ST, SH_ = .045, FL + .8
-def stone_run(axis, at, a, b, sgn, ops, y0, y1, cap=True, cut=None):
-  segs = [(a, b)]
+# ---------------------------------------------------------------- fieldstone: a skin with real thickness round the house and garage, full height
+# at the entry. It is one sheet that goes round the building: the picture runs on along the wall, so a stone that reaches a corner carries on
+# round it, and where the stone stops against siding it stops at the edge of a stone (stone_cells.npy: which stone each spot of the page's
+# picture belongs to, 256 x 256 over 1.5 m; made from TXC.stone in the page, so make it again if that picture changes).
+import numpy as np
+ST, SH_, SR, SW = .045, FL + .8, .035, 1.5
+SOFF = EAVE + .02 - .14                                       # underside of the eaves
+CELL = np.load(os.path.join(HERE, 'stone_cells.npy')); CN = CELL.shape[0]
+def _centres():
+  ang = 2 * np.pi * (np.arange(CN) + .5) / CN; out = {}
+  for i in np.unique(CELL):
+    c = np.nonzero(CELL == i)[1]; out[int(i)] = (np.angle(np.exp(1j * ang[c]).sum()) / (2 * np.pi)) % 1 * CN
+  return out
+CC = _centres()
+def tooth(u, y0, y1):
+  """the edge of a run of stone at picture position u, from y0 up to y1: follows the joints round whole stones -> [(offset, y)]"""
+  c0 = u / SW * CN; pts = []; n = max(2, round((y1 - y0) / SW * CN)); ofs = []
+  for k in range(n + 1):
+    y = y0 + (y1 - y0) * k / n; r = int(((1 - y) / SW * CN) % CN); c = int(math.floor(c0)); i = int(CELL[r, c % CN])
+    ctr = CC[i] + CN * round((c0 - CC[i]) / CN)
+    st = 1 if ctr < c0 else -1
+    while int(CELL[r, c % CN]) == i: c += st
+    ofs.append(((c if st > 0 else c + 1) - c0) * SW / CN); pts.append(y)
+  o = np.array(ofs); o = np.median(np.pad(o, 6, mode='edge')[np.arange(len(o))[:, None] + np.arange(13)], axis=1) * .8; o = np.convolve(np.pad(o, 2, mode='edge'), [.1, .2, .4, .2, .1], 'valid')
+  def rdp(a, b):
+    if b - a < 2: return []
+    d = np.abs(o[a+1:b] - (o[a] + (o[b] - o[a]) * (np.arange(a + 1, b) - a) / (b - a))); k = int(d.argmax())
+    return rdp(a, a + 1 + k) + [a + 1 + k] + rdp(a + 1 + k, b) if d[k] > .004 else []
+  return [(float(o[k]), pts[k]) for k in [0] + rdp(0, n) + [n]]
+
+LOOP = [(X(6.5), ZF), (X(W_), ZF), (X(W_), ZB), (X(0), ZB), (X(0), GZ), (X(6.5), GZ)]      # round the outside, starting at the inside corner by the entry
+SEG = []; _u = 0.
+for k, p in enumerate(LOOP):
+  q = LOOP[(k + 1) % len(LOOP)]; L = math.dist(p, q); d = ((q[0] - p[0]) / L, (q[1] - p[1]) / L); SEG.append(dict(p=p, d=d, n=(-d[1], d[0]), L=L, u=_u, ops=[])); _u += L + 2 * (ST - SR) + math.pi * SR / 2
+def onw(sg, t, y, o): return (sg['p'][0] + sg['d'][0] * t + sg['n'][0] * o, y, sg['p'][1] + sg['d'][1] * t + sg['n'][1] * o)
+for axis, w, a, b, sgn, ops, *ov in EXT + GARAGE_WALLS:
+  if ov: continue
   for o in ops:
-    if cut is None and o['lo'] + FL >= y1 - .02: continue      # a window that starts above the band
-    na = []
-    for s0, s1 in segs:
-      c0, c1 = o['a'] - .13, o['b'] + .13
-      if c1 <= s0 or c0 >= s1: na.append((s0, s1)); continue
-      if c0 > s0: na.append((s0, c0))
-      if c1 < s1: na.append((c1, s1))
-    segs = na
-  for s0, s1 in segs:
-    if s1 - s0 < .06: continue
-    e0 = s0 - (ST if abs(s0 - a) < 1e-6 else 0); e1 = s1 + (ST if abs(s1 - b) < 1e-6 else 0)
-    d0, d1 = (at, at + ST) if sgn > 0 else (at - ST, at); k0, k1 = (at, at + ST + .02) if sgn > 0 else (at - ST - .02, at)
-    if axis == 'x':
-      box('house', X(e0), X(e1), y0, y1, d0, d1, 'stone')
-      if cap: box('house', X(e0), X(e1), y1, y1 + .035, k0, k1, 'conc', bevel=.006, seg=1)
-    else:
-      box('house', d0, d1, y0, y1, e0, e1, 'stone')
-      if cap: box('house', k0, k1, y1, y1 + .035, e0, e1, 'conc', bevel=.006, seg=1)
-for axis, at, a, b, sgn, ops, *ov in EXT:
-  if ov: continue                                              # the wall the garage shares is inside the garage
-  stone_run(axis, X(at) if axis == 'z' else at, a, b, sgn, ops, -.02, SH_)
-for axis, at, a, b, sgn, ops in GARAGE_WALLS:
-  stone_run(axis, X(at) if axis == 'z' else at, a, b, sgn, ops, -.02, SH_)
-# the entry bay: stone to the eave on both sides of the front door and over it
-_fd = [o for o in EXT[2][5] if o['kind'] == 'front']
-stone_run('x', ZF, 6.5, 9.05, 1, _fd, SH_ + .035, EAVE - .02, cap=False, cut=True)
-box('house', X(FRONT[0] - .13), X(FRONT[1] + .13), FL + 2.15 + .15, EAVE - .02, ZF, ZF + ST, 'stone')
+    P0, P1 = [(X(v), w) if axis == 'x' else (X(w), v) for v in (o['a'], o['b'])]
+    for sg in SEG:
+      t0, t1 = [(P[0] - sg['p'][0]) * sg['d'][0] + (P[1] - sg['p'][1]) * sg['d'][1] for P in (P0, P1)]; off = abs((P0[0] - sg['p'][0]) * sg['n'][0] + (P0[1] - sg['p'][1]) * sg['n'][1])
+      if off < 1e-3 and -1e-3 < min(t0, t1) and max(t0, t1) < sg['L'] + 1e-3: sg['ops'].append((min(t0, t1), max(t0, t1), o)); break
+    else: raise SystemExit('opening not on the outline')
+def sface(sg, pts, n, m='stone', smooth=False):
+  """pts: (t, y, offset from the wall)"""
+  n3 = (sg['d'][0] * n[0] + sg['n'][0] * n[2], n[1], sg['d'][1] * n[0] + sg['n'][1] * n[2])
+  face_('house', [onw(sg, *p) for p in pts], m, n3, uv=[(sg['u'] + p[0] + (ST - p[2]) * (1 if n[0] >= 0 else -1) * abs(n[0]), p[1] - (ST - p[2]) * n[1]) for p in pts], smooth=smooth)
+def arc(sg, sg2, y0, y1, c, m='stone', N=5):
+  """the rounded corner between two walls: c = centre of the round (x, z)"""
+  for i in range(N):
+    P = []
+    for a in (i, i + 1):
+      w = a / N * math.pi / 2; nx, nz = [sg['n'][j] * math.cos(w) + sg2['n'][j] * math.sin(w) for j in (0, 1)]; P.append((c[0] + nx * SR, c[1] + nz * SR, sg['ue'] + SR * w))
+    mid = ((P[0][0] + P[1][0]) / 2 - c[0], 0, (P[0][1] + P[1][1]) / 2 - c[1])
+    face_('house', [(P[0][0], y0, P[0][1]), (P[1][0], y0, P[1][1]), (P[1][0], y1, P[1][1]), (P[0][0], y1, P[0][1])], m, mid, uv=[(P[0][2], y0), (P[1][2], y0), (P[1][2], y1), (P[0][2], y1)], smooth=True)
+def ledge(sg, t0, t1, c0, c1, y=SH_):
+  """the cut stone ledge on top of the band, sloped to shed water; c0 / c1: that end turns a corner"""
+  pr = [(0, y - .006), (ST + .02, y - .006), (ST + .028, y + .002), (ST + .028, y + .026), (ST + .02, y + .035), (0, y + .044)]
+  E0 = lambda o: t0 - (o if c0 else 0); E1 = lambda o: t1 + (o if c1 else 0)
+  for (a, ya), (b, yb) in zip(pr, pr[1:]):
+    n = (0, a - b, yb - ya)      # the way this strip looks: (along, up, out)
+    face_('house', [onw(sg, E0(a), ya, a), onw(sg, E1(a), ya, a), onw(sg, E1(b), yb, b), onw(sg, E0(b), yb, b)], 'conc', (sg['n'][0] * n[2], n[1], sg['n'][1] * n[2]))
+  for t, c, s in ((t0, c0, -1), (t1, c1, 1)):
+    if not c: face_('house', [onw(sg, t, yy, o) for o, yy in pr], 'conc', (sg['d'][0] * s, 0, sg['d'][1] * s))
+TB = 2.53                                                     # the entry bay ends here (metres from the inside corner), short of the great room window
+for k, sg in enumerate(SEG):
+  outer1, outer0 = k < len(SEG) - 1, k > 0                    # every corner turns outward except the one by the entry
+  a = -(ST - SR) if outer0 else 0; b = sg['L'] + (ST - SR if outer1 else 0); sg['ue'] = sg['u'] + b; lo = -.02
+  cols, cap, t = [], [], a                                    # cols: (t0, t1, y1); cap: (t0, t1)
+  for oa, ob, o in sorted(sg['ops'], key=lambda q: q[0]):
+    if o['lo'] + FL - .05 >= SH_: continue                    # a window that starts above the band
+    cols.append((t, oa - .11, SH_)); cols.append((oa - .11, ob + .11, FL + o['lo'] - .05 if o['lo'] else None)); t = ob + .11
+  cols.append((t, b, SH_))
+  if k == 0:      # the entry: up to the eaves from the corner to TB, over the door too
+    top, door = 3.08, cols[1]; hd = FL + 2.15 + .145; e = tooth(sg['u'] + TB, SH_, top); tb0 = TB + e[0][0]
+    cols = [(cols[0][0], cols[0][1], 'bay'), (door[0], door[1], 'head'), (tb0, cols[2][1], SH_)] + cols[3:]
+    for t0, t1, w in cols[:2]:
+      for y0, y1 in ((lo, hd), (hd, top)):
+        if w == 'head' and y0 == lo: continue
+        sface(sg, [(t0, y0, ST), (t1, y0, ST), (t1, y1, ST), (t0, y1, ST)], (0, 0, 1))
+    sface(sg, [(door[0], lo, ST), (door[0], hd, ST), (door[0], hd, 0), (door[0], lo, 0)], (1, 0, 0)); sface(sg, [(door[1], lo, ST), (door[1], hd, ST), (door[1], hd, 0), (door[1], lo, 0)], (-1, 0, 0))
+    sface(sg, [(door[0], hd, ST), (door[1], hd, ST), (door[1], hd, 0), (door[0], hd, 0)], (0, -1, 0))
+    E = [(TB + o, y) for o, y in e]; t0 = door[1]
+    sface(sg, [(t0, lo, ST), (tb0, lo, ST)] + [(t - (.016 if i else 0), y, ST) for i, (t, y) in enumerate(E)] + [(t0, top, ST), (t0, hd, ST)], (0, 0, 1))
+    for i in range(len(E) - 1):      # the stones' rounded shoulder, then their side back to the siding
+      (ta, ya), (tb, yb) = E[i], E[i + 1]; ia, ib = (.016 if i else 0), .016; nn = (yb - ya, ta - tb, 0)
+      for (oa, da), (ob, db) in (((1, ST), (.3, ST - .005)), ((.3, ST - .005), (0, ST - .017)), ((0, ST - .017), (0, 0))):
+        face_('house', [onw(sg, ta - ia * oa, ya, da), onw(sg, tb - ib * oa, yb, da), onw(sg, tb - ib * ob, yb, db), onw(sg, ta - ia * ob, ya, db)], 'stone', (sg['d'][0] * nn[0] + sg['n'][0] * .004, nn[1], sg['d'][1] * nn[0] + sg['n'][1] * .004),
+              uv=[(sg['u'] + ta - ia * oa + ST - da, ya), (sg['u'] + tb - ib * oa + ST - da, yb), (sg['u'] + tb - ib * ob + ST - db, yb), (sg['u'] + ta - ia * ob + ST - db, ya)])
+    rest = cols[2:]
+  else: rest = cols
+  for i, (t0, t1, y1) in enumerate(rest):
+    if y1 is None or t1 - t0 < .01: continue
+    sface(sg, [(t0, lo, ST), (t1, lo, ST), (t1, y1, ST), (t0, y1, ST)], (0, 0, 1))
+    if y1 < SH_: sface(sg, [(t0, y1, ST), (t1, y1, ST), (t1, y1, 0), (t0, y1, 0)], (0, 1, 0)); continue
+    first, last = i == 0, i == len(rest) - 1
+    if not first: h = rest[i-1][2] or lo; sface(sg, [(t0, h, ST), (t0, y1, ST), (t0, y1, 0), (t0, h, 0)], (-1, 0, 0))
+    if not last: h = rest[i+1][2] or lo; sface(sg, [(t1, h, ST), (t1, y1, ST), (t1, y1, 0), (t1, h, 0)], (1, 0, 0))
+    ledge(sg, 0 if first and outer0 else t0 - (.03 if first and k == 0 else 0), sg['L'] if last and outer1 else t1, first and outer0, last and outer1)
+  if outer1:
+    n2 = SEG[k + 1]; c = [sg['p'][j] + sg['d'][j] * sg['L'] + (sg['n'][j] + n2['n'][j]) * (ST - SR) for j in (0, 1)]; arc(sg, n2, lo, SH_, c)
+def stone_foot(cx, cz, h, y0, y1):
+  """a stone foot for a porch post, stones carried round all four corners, with a cut stone cap"""
+  D = [((1, 0), (0, 1)), ((0, -1), (1, 0)), ((-1, 0), (0, -1)), ((0, 1), (-1, 0))]; f = h - SR; u = .21 * (cx > 0) + .4
+  sgs = [dict(p=(cx, cz), d=d, n=n, u=0, ue=0) for d, n in D]
+  for i, sg in enumerate(sgs):
+    q = lambda t, y: onw(sg, t, y, h)
+    face_('house', [q(-f, y0), q(f, y0), q(f, y1), q(-f, y1)], 'stone', (sg['n'][0], 0, sg['n'][1]), uv=[(u, y0), (u + 2 * f, y0), (u + 2 * f, y1), (u, y1)]); u += 2 * f; sg['ue'] = u
+    n2 = sgs[(i + 1) % 4]; arc(sg, n2, y0, y1, [(cx, cz)[j] + (sg['n'][j] + n2['n'][j]) * f for j in (0, 1)]); u += math.pi * SR / 2
+  box('house', cx - h - .025, cx + h + .025, y1 - .004, y1 + .04, cz - h - .025, cz + h + .025, 'conc', bevel=.008, seg=2)
+
+# ---------------------------------------------------------------- where the boards end: corner boards, a frieze under the eaves, edging on the walnut
+CB, CT_ = .09, .022
+def board(sg, t0, t1, y0, y1, o, m):
+  p, q = onw(sg, t0, y0, 0), onw(sg, t1, y1, o); box('house', p[0], q[0], y0, y1, p[2], q[2], m, bevel=.004, seg=1)
+for k in range(len(SEG) - 1):
+  sg, n2 = SEG[k], SEG[k + 1]; m = 'fascia' if k in (3, 4) else 'trim'      # the garage's two front corners go with its black trim
+  board(sg, sg['L'] - CB, sg['L'] + CT_, SH_ + .03, SOFF, CT_, m); board(n2, 0, CB, SH_ + .03, SOFF, CT_, m)
+for k, sg in enumerate(SEG):
+  if k == 4: continue                                          # the garage front is walnut to the top
+  t0, t1 = (2.95 + 2.5 + .03 if k == 0 else CB), (sg['L'] - CB if k < 5 else sg['L'] - 1.9)
+  board(sg, t0, t1, SOFF - .09, SOFF, .018, 'trim')
+for t in (1.68 + 2.5, 2.95 + 2.5): board(SEG[0], t - .018, t + .018, SH_ + .03, SOFF, .03, 'fascia')      # black edging each side of the walnut bay
 
 # ---------------------------------------------------------------- wall art
 for i, a in enumerate(ART):
@@ -283,8 +458,8 @@ def hip(x0, x1, z0, z1, y, along='x', m='roof', th=.14):
     return vmap[p]
   for f in faces:
     ff = bm.faces.new([v(p) for p in f]); ff.material_index = i
-  box('roof', x0, x1, y - th, y, z1 - .03, z1, 'trim'); box('roof', x0, x1, y - th, y, z0, z0 + .03, 'trim')
-  box('roof', x0, x0 + .03, y - th, y, z0, z1, 'trim'); box('roof', x1 - .03, x1, y - th, y, z0, z1, 'trim')
+  box('roof', x0, x1, y - th, y, z1 - .03, z1, 'fascia'); box('roof', x0, x1, y - th, y, z0, z0 + .03, 'fascia')
+  box('roof', x0, x0 + .03, y - th, y, z0, z1, 'fascia'); box('roof', x1 - .03, x1, y - th, y, z0, z1, 'fascia')
   quad('roof', [(x0, y - th, z0), (x1, y - th, z0), (x1, y - th, z1), (x0, y - th, z1)], 'soffit')
   return h
 hip(X(0) - OH, X(W_) + OH, ZB - OH, ZF + OH, EAVE + .02)
@@ -298,30 +473,36 @@ tri_roof((px0, py, pz1), (pxc, py + ph, pz1), (pxc, py + ph, pz0 - 1.2), (px0, p
 tri_roof((pxc, py + ph, pz1), (px1, py, pz1), (px1, py, pz0 - 1.2), (pxc, py + ph, pz0 - 1.2))
 f = bm.faces.new([bm.verts.new(T(*p)) for p in ((px0 + .12, py - .02, pz1 - .12), (px1 - .12, py - .02, pz1 - .12), (pxc, py + ph - .08, pz1 - .12))]); f.material_index = g.mi('batten')
 f = bm.faces.new([bm.verts.new(T(*p)) for p in ((px1 - .12, py - .02, pz1 - .12), (px0 + .12, py - .02, pz1 - .12), (pxc, py + ph - .08, pz1 - .12))]); f.material_index = g.mi('batten')
-box('roof', px0 + .1, px1 - .1, py - .3, py - .02, pz1 - .2, pz1 - .1, 'trim')           # beam
+box('roof', px0 + .1, px1 - .1, py - .3, py - .02, pz1 - .2, pz1 - .1, 'fascia', bevel=.004, seg=1)           # beam
+for _x, _s in ((px0, 1), (px1, -1)):      # rake boards up both slopes of the gable
+  for _z0, _z1, _n in ((pz1 - .03, pz1, 1),):
+    _a, _b = (_x, py), (pxc, py + ph); _q = [(_a[0], _a[1] - .13), _a, _b, (_b[0], _b[1] - .16)]
+    face_('roof', [(p[0], p[1] - .002, _z1) for p in _q], 'fascia', (0, 0, 1)); face_('roof', [(p[0], p[1] - .002, _z0) for p in _q], 'fascia', (0, 0, -1))
+    face_('roof', [(_q[0][0], _q[0][1], _z0), (_q[3][0], _q[3][1], _z0), (_q[3][0], _q[3][1], _z1), (_q[0][0], _q[0][1], _z1)], 'fascia', (0, -1, 0))
 quad('roof', [(px0, py - .02, ZF), (px1, py - .02, ZF), (px1, py - .02, pz1), (px0, py - .02, pz1)], 'oak')   # tongue and groove ceiling
 PZ1 = PORCH['z'][1]
 for x_ in (X(PORCH['x'][0]) + .25, X(PORCH['x'][1]) - .05):
-  box('house', x_ - .11, x_ + .11, FL, py - .3, PZ1 - .22, PZ1, 'trim', bevel=.01, seg=1)
-  box('house', x_ - .15, x_ + .15, FL, FL + .55, PZ1 - .26, PZ1 + .04, 'stone', bevel=.01, seg=1)
+  box('house', x_ - .11, x_ + .11, FL + .55, py - .3, PZ1 - .22, PZ1, 'timber', bevel=.012, seg=2)      # raw timber on a stone foot
+  stone_foot(x_, PZ1 - .11, .15, FL, FL + .55)
 box('house', X(PORCH['x'][0]), X(PORCH['x'][1]), 0, FL, ZF, PZ1, 'conc')                         # porch slab
 box('house', X(FRONT[0]), X(FRONT[1]), 0, FL - .075, PZ1, PZ1 + .3, 'conc')                       # step
+# the porch light: a flat drum on the porch ceiling; the bake's light sits just under it
+PLX, PLZ = (px0 + px1) / 2, (ZF + PZ1) / 2
+cyl('roof', PLX, py - .075, py - .02, PLZ, .16, 'fascia', seg=36); cyl('roof', PLX, py - .085, py - .0751, PLZ, .145, 'led', seg=36)
 # back patio: flat-roofed cover on two posts
 qx0, qx1 = X(PATIO['x'][0]), X(PATIO['x'][1]); qz0 = PATIO['z'][0]
 box('house', qx0, qx1, -.02, .1, qz0, ZB, 'conc')
 box('roof', qx0 - .2, qx1 + .2, EAVE - .1, EAVE + .1, qz0 - .25, ZB, 'roof')
-box('roof', qx0 - .2, qx1 + .2, EAVE - .25, EAVE - .1, qz0 - .25, qz0 - .1, 'trim')
+box('roof', qx0 - .2, qx1 + .2, EAVE - .25, EAVE - .1, qz0 - .25, qz0 - .1, 'fascia')
 quad('roof', [(qx0 - .2, EAVE - .101, qz0 - .25), (qx1 + .2, EAVE - .101, qz0 - .25), (qx1 + .2, EAVE - .101, ZB), (qx0 - .2, EAVE - .101, ZB)], 'oak')
 for x_ in (qx0 + .1, qx1 - .1): box('house', x_ - .1, x_ + .1, .1, EAVE - .25, qz0 + .02, qz0 + .22, 'trim', bevel=.01, seg=1)
 
 # ---------------------------------------------------------------- ground: lawn, drive, walk, sidewalk, street, beds
 sx0, sx1 = X(SITE['x'][0]), X(SITE['x'][1]); sz0, sz1 = SITE['z']; st0, st1 = SITE['street']
 box('ground', sx0, sx1, -.1, 0, sz0, st0 - 1.8, 'grass')
-box('ground', sx0, sx1, -.1, .02, st0 - 1.8, st0 - .3, 'drive')          # sidewalk
-box('ground', sx0, sx1, -.12, -.06, st0, st1, 'asphalt')                  # street
-box('ground', sx0, sx1, -.12, .02, st0 - .3, st0, 'conc')                 # curb
-box('ground', X(DRIVE['x'][0]), X(DRIVE['x'][1]), 0, .045, GZ, st0 - 1.8, 'drive')     # driveway
-box('ground', X(WALK['x'][0]), X(WALK['x'][1]), 0, .03, PZ1 + .3, st0 - 1.8, 'drive')  # front walk
+# (the pavement, kerb and street are the cul-de-sac's: the page draws them)
+box('ground', X(DRIVE['x'][0]), X(DRIVE['x'][1]), 0, .026, GZ, st0 - 1.8, 'drive')     # driveway
+box('ground', X(WALK['x'][0]), X(WALK['x'][1]), 0, .024, PZ1 + .3, st0 - 1.8, 'drive')  # front walk
 box('ground', X(PORCH['x'][1]), X(W_), 0, .055, ZF, ZF + 1.1, 'mulch')                 # bed along the bedroom front
 box('ground', X(6.5), X(WALK['x'][0]) - .05, 0, .055, PZ1 + .3, GZ - .3, 'mulch')       # bed beside the garage
 
@@ -461,16 +642,16 @@ def bed(x0, x1, z0, z1, head):   # head: '-x' / '-z' (headboard side)
   if head == '-x': box('house', x0, x0 + .08, FL, FL + 1.25, z0 - .05, z1 + .05, 'fabric', bevel=.03, seg=3, smooth=True)
   else: box('house', x0 - .05, x1 + .05, FL, FL + 1.25, z0, z0 + .08, 'fabric', bevel=.03, seg=3, smooth=True)
   box('house', x0, x1, FL + .08, FL + .32, z0, z1, 'fabric', bevel=.02, seg=2, smooth=True)                        # frame
-  box('house', x0 + .02, x1 - .02, FL + .32, FL + .55, z0 + .02, z1 - .02, 'linen', bevel=.06, seg=3, smooth=True)   # mattress + duvet
-  if head == '-x':
-    box('house', x0 + .55, x1 + .02, FL + .4, FL + .58, z0 - .01, z1 + .01, 'linen', bevel=.07, seg=3, smooth=True)  # duvet fold
-    box('house', x0 + .95, x0 + 1.35, FL + .55, FL + .6, z0 - .015, z1 + .015, 'fabric', bevel=.02, seg=2, smooth=True)   # throw
-    for zz in ((z0 + .12, (z0 + z1) / 2 - .03), ((z0 + z1) / 2 + .03, z1 - .12)):
-      box('house', x0 + .12, x0 + .48, FL + .55, FL + .7, zz[0], zz[1], 'linen', bevel=.06, seg=3, smooth=True)
-  else:
-    box('house', x0 - .01, x1 + .01, FL + .4, FL + .58, z0 + .55, z1 + .02, 'linen', bevel=.07, seg=3, smooth=True)
-    for xx in ((x0 + .12, (x0 + x1) / 2 - .03), ((x0 + x1) / 2 + .03, x1 - .12)):
-      box('house', xx[0], xx[1], FL + .55, FL + .7, z0 + .12, z0 + .48, 'linen', bevel=.06, seg=3, smooth=True)
+  assert head == '-x'
+  box('house', x0 + .08, x1 - .02, FL + .32, FL + .555, z0 + .02, z1 - .02, 'linen', bevel=.05, seg=3, smooth=True)          # mattress in its sheet
+  k = x0 * 3 + z0; y = FL + .575
+  cloth(x0 + .62, x1 - .01, z0, z1, y, (.03, .3, .3, .3), 'linen', k, amp=.018)                                             # duvet, hanging at the foot and both sides
+  cloth(x0 + .6, x0 + .86, z0, z1, y + .02, (.03, .035, .27, .27), 'linen', k, amp=.018, out=.012)           # its top edge turned back
+  cloth(x0 + 1.12, x0 + 1.52, z0, z1, y + .012, (.014, .014, .33, .33), 'fabric', k, amp=.018, out=.012)   # throw
+  W = z1 - z0; n = 2 if W > 1.2 else 1; pw = min(.72, (W - .12) / n)
+  for i in range(n):
+    c = (z0 + z1) / 2 + (i - (n - 1) / 2) * (pw + .03)
+    pillow(x0 + .27, FL + .57, c, pw, .44, .17, tilt=.62, k=k + i); pillow(x0 + .43, FL + .575, c + .015 * (1 - 2 * i), pw * .95, .42, .15, tilt=.3, k=k + i + 5)
 def nstand(x0, x1, z0, z1, lamp=True):
   box('house', x0, x1, FL + .1, FL + .58, z0, z1, 'oak', bevel=.008, seg=1)
   for xx in (x0 + .03, x1 - .05):
@@ -563,7 +744,10 @@ def strip(c, ax, nrm, L, W=.02, watts=10, vis=True):
 d = slats('x', TVX, ZB + TE + .05, -.4 - .05, -1)
 box('house', TVX + d - .05, TVX + d, FL + 1.25, FL + 1.95, -3.05, -1.75, 'tv', bevel=.006, seg=1)
 strip((TVX + d - .03, FL + .03, (ZB + TE - .45) / 2), (0, 0, 1), (0, 1, 0), 4.2, watts=14)
-strip((TVX + d - .055, FL + 1.6, -2.4), (0, 0, 1), (1, 0, 0), 1.1, W=.5, watts=10, vis=False)    # glow on the slats behind the TV
+# the light strip round the back of the TV: a thin even rim along its edges, it washes the slats
+for y0_, y1_, z0_, z1_, n_ in ((1.95, 1.954, -3.054, -1.746, (0, 1, 0)), (1.246, 1.25, -3.054, -1.746, (0, -1, 0)), (1.25, 1.95, -1.75, -1.746, (0, 0, 1)), (1.25, 1.95, -3.054, -3.05, (0, 0, -1))):
+  box('emit', TVX + d - .02, TVX + d, FL + y0_, FL + y1_, z0_, z1_, 'led'); up = n_[1] != 0
+  AREAS.append(((TVX + d - .012, FL + (y0_ + y1_) / 2 + n_[1] * .006, (z0_ + z1_) / 2 + n_[2] * .006), (0, 0, 1) if up else (0, 1, 0), n_, 1.24 if up else .64, .02, 4 if up else 2.5))
 # primary bedroom: slat headboard wall with a cove light over it
 WX0 = X(11.9) + TI / 2
 d2 = slats('x', WX0, -4.75, -1.25, 1)
@@ -574,8 +758,10 @@ for x0, x1 in ((X(1.8), RX0 - .05), (RX1 + .05, FX0)):
   strip(((x0 + x1) / 2, FL + 1.443, KB + .3), (1, 0, 0), (0, -1, 0), x1 - x0 - .06, watts=8)
 strip(((IX0 + IX1) / 2, FL + .05, IZ0 + .1), (1, 0, 0), (0, -1, 0), IX1 - IX0 - .1, vis=False, watts=5)
 box('emit', IX0 + .06, IX1 - .06, FL + .085, FL + .095, IZ0 + .06, IZ0 + .075, 'led')
-# primary bath: backlit mirrors
-for c in (-3.55, -2.85): strip((PB['x0'] + .03, FL + 1.6, c), (0, 0, 1), (1, 0, 0), .7, W=.8, watts=4, vis=False)
+# primary bath
+for c in (-3.55, -2.85):      # a light bar over each mirror
+  box('house', PB['x0'], PB['x0'] + .07, FL + 2.075, FL + 2.105, c - .27, c + .27, 'black', bevel=.004, seg=1)
+  strip((PB['x0'] + .045, FL + 2.067, c), (0, 0, 1), (.35, -.94, 0), .5, W=.03, watts=7)
 
 def monstera(px, pz, s=1.0, seed=1, face=0.0):
   """a potted monstera: ribbed ceramic pot, stems, split leaves (lobes separated by the classic cuts)"""
@@ -587,23 +773,28 @@ def monstera(px, pz, s=1.0, seed=1, face=0.0):
     a = face + (i / 8 - .5) * 2.6 + R.uniform(-.2, .2); h = top + R.uniform(.35, 1.0) * s; rr = R.uniform(.18, .42) * s
     d = Vector((math.cos(a), 0, math.sin(a))); B = (x + d.x * rr, h, z + d.z * rr)
     base = (x + d.x * .03, top, z + d.z * .03); mid = (x + d.x * rr * .5, (top + h) / 2 + .08 * s, z + d.z * rr * .5)
-    tube('house', base, mid, .009 * s, 'leaf', seg=6); tube('house', mid, B, .008 * s, 'leaf', seg=6)
+    tube('house', base, mid, .009 * s, 'stem', seg=6); tube('house', mid, B, .008 * s, 'stem', seg=6)
     L = R.uniform(.36, .5) * s; Wd = L * .9; p = R.uniform(.15, .55); droop = R.uniform(.5, .9) / L
     side = Vector((-d.z, 0, d.x))
     def P(u, v):   # u along the midrib (0..L), v across (-1..1 of the half width)
       cu = u * math.cos(p); up = u * math.sin(p) - droop * u * u + .05 * abs(v) * Wd
       return (B[0] + d.x * cu + side.x * v * Wd / 2, B[1] + up, B[2] + d.z * cu + side.z * v * Wd / 2)
     def hw(t): return max(.06, math.sin(math.pi * min(1, t * .92 + .08)) ** .6)
-    N = 8
+    # a split leaf: a solid band down the middle, and fingers that sweep toward the tip and round off at their ends
+    N = 7; tb = [j / N for j in range(N + 1)]; V_ = [P(t * L, 0) for t in (0, .2, .4, .6, .8, .98)]
+    for q, (a_, b_) in enumerate(zip(V_, V_[1:])): tube('house', a_, b_, (.0055 - .0009 * q) * s, 'stem', seg=5)
     for sg in (-1, 1):
-      for j in range(N):
-        t0, t1 = j / N, (j + 1) / N
-        quad('house', [P(t0 * L, 0), P(t1 * L, 0), P(t1 * L, sg * .32 * hw(t1)), P(t0 * L, sg * .32 * hw(t0))][::sg], 'leaf')
-        if j < N - 1 and j > 0:
-          g0, g1 = t0 + .012, t1 - .012
-          quad('house', [P(g0 * L, sg * .32 * hw(g0)), P(g1 * L, sg * .32 * hw(g1)), P(g1 * L, sg * hw(g1)), P(g0 * L, sg * hw(g0))][::sg], 'leaf')
-        else:
-          quad('house', [P(t0 * L, sg * .32 * hw(t0)), P(t1 * L, sg * .32 * hw(t1)), P(t1 * L, sg * hw(t1) * (.6 if j else 1)), P(t0 * L, sg * hw(t0) * (.9 if j else .5))][::sg], 'leaf')
+      I = lambda t: .34 * hw(t)
+      band = [[P(t * L, 0), P((t + .012) * L, sg * I(t) * .5), P((t + .03) * L, sg * I(t))] for t in tb[:-1]]
+      sheet('house', band if sg > 0 else [q[::-1] for q in band], 'leaf')
+      tip = [[P((tb[-2] + (1.12 - tb[-2]) * a) * L, sg * I(tb[-2]) * e * (1 - a ** 1.5)) for e in (0, .5, 1)] for a in (0, .25, .5, .75, 1)]      # the leaf's own point
+      sheet('house', tip if sg > 0 else [q[::-1] for q in tip], 'leaf')
+      for j in range(N - 1):
+        t0, t1 = tb[j], tb[j + 1]; tm = (t0 + t1) / 2; H = hw(tm); rows = []
+        for v, w, sw in ((0, 1, 0), (.3, .92, .03), (.6, .86, .075), (.85, .66, .125), (1, .22, .16)):
+          c = tm + .03 + sw * (1.15 - .5 * tm); hwid = (t1 - t0) / 2 * w; o = I(tm) + (H - I(tm)) * v
+          rows.append([P(min(1.04, c + e * hwid) * L, sg * (I(t0 if e < 0 else t1) if v == 0 and e else o)) for e in (-1, 0, 1)])
+        sheet('house', [q[::-1] for q in rows] if sg > 0 else rows, 'leaf')
 monstera(11.1, -4.1, 1.1, 3, 3 * math.pi / 4)    # great room, by the slat wall
 monstera(3.5, 4.15, .95, 7, -math.pi / 4)       # dining corner (clear of the wall: no leaves through into the garage)
 monstera(18.0, 4.3, .85, 11, -3 * math.pi / 4)       # bedroom 3 corner
@@ -723,7 +914,7 @@ LAMPS.append((lx, FL + 1.16, sz1 - .22, 12))
 for i, (m_, w_) in enumerate((('felt', .24), ('copper', .21), ('linen', .19))): box('house', X(4.42), X(4.42) + w_, FL + .78 + i * .035, FL + .812 + i * .035, sz1 - .33, sz1 - .16, m_)
 # kitchen island: a bowl of oranges at the far end from the phone and the key fob
 bx_, bz_ = X(2.38), -2.36; cyl('house', bx_, CT, CT + .07, bz_, .1, 'pot', r2=.16)
-for dx, dz in ((0, 0), (.07, .03), (-.06, .04), (.01, -.07)): cyl('house', bx_ + dx, CT + .05, CT + .12, bz_ + dz, .04, 'copper', seg=10)
+for dx, dz in ((0, 0), (.07, .03), (-.06, .04), (.01, -.07)): orb('house', bx_ + dx, CT + .085, bz_ + dz, .041, 'copper')
 # primary bedroom: a bench at the foot of the bed; hall: a runner
 bx0 = WX + 2.27
 box('house', bx0, bx0 + .42, FL + .36, FL + .45, -3.7, -2.4, 'linen', bevel=.02, seg=2)
@@ -780,7 +971,7 @@ def potted(x, y, z, kind, R, s=1.0, pot='pot', out=(0, 0)):
       a = R.uniform(0, math.tau); el = R.uniform(.25, 1.35); L = R.uniform(.07, .13) * s
       d = (math.cos(a) * math.cos(el), math.sin(el), math.sin(a) * math.cos(el)); e = (x + d[0] * L, ty + d[1] * L, z + d[2] * L)
       tube('house', (x, ty, z), e, .0025, 'leaf', seg=4)
-      w = .028 * s; box('house', e[0] - w, e[0] + w, e[1] - .004, e[1] + .004, e[2] - w, e[2] + w, 'leaf', bevel=.012, seg=1)
+      leaf(e, (d[0], d[1] * .6, d[2]), .06 * s, .042 * s)
   else:
     for i in range(6):
       a = math.atan2(out[1], out[0]) + R.uniform(-1.1, 1.1); L = R.uniform(.2, .48) * s; rr = r + R.uniform(.02, .06)
@@ -788,11 +979,9 @@ def potted(x, y, z, kind, R, s=1.0, pot='pot', out=(0, 0)):
       n = max(3, int(L / .06)); prev = p
       for j in range(1, n + 1):
         q = (p[0] + math.cos(a) * .012 * j, p[1] - L * j / n, p[2] + math.sin(a) * .012 * j); tube('house', prev, q, .0025, 'leaf', seg=4); prev = q
-        w = .02 * s; ox = R.uniform(-.02, .02); oz = R.uniform(-.02, .02)
-        box('house', q[0] + ox - w, q[0] + ox + w, q[1] - w, q[1] + w, q[2] + oz - .004, q[2] + oz + .004, 'leaf', bevel=.008, seg=1)
+        b = a + (1.1 if j % 2 else -1.1) + R.uniform(-.4, .4); leaf(q, (math.cos(b), -.35, math.sin(b)), .05 * s, .038 * s, bend=.5)
     for i in range(8):
-      a = R.uniform(0, math.tau); e = (x + math.cos(a) * r * .9, ty + R.uniform(.02, .06), z + math.sin(a) * r * .9); w = .022 * s
-      box('house', e[0] - w, e[0] + w, e[1] - .004, e[1] + .004, e[2] - w, e[2] + w, 'leaf', bevel=.01, seg=1)
+      a = R.uniform(0, math.tau); e = (x + math.cos(a) * r * .9, ty + R.uniform(.02, .06), z + math.sin(a) * r * .9); leaf(e, (math.cos(a), .35, math.sin(a)), .055 * s, .042 * s)
 BOOKS = ('felt', 'copper', 'linen', 'p_olive', 'p_plum', 'p_clay', 'walnut', 'p_sage')
 def shelf(rk, side, a, b, y, items, seed=1, m='oak', dep=.2):
   """a floating shelf on the wall of a room from a to b (plan coordinate along the wall) at height y above the floor, dressed
@@ -927,6 +1116,8 @@ for px in (8.3, 10.1):                       # under the patio cover
 
 # ---------------------------------------------------------------- recessed cans + their light (emit discs in the ceilings)
 CANS = []
+for _x in (X(2.0), X(4.5)):      # the garage: two shop lights just under its ceiling (the roof's soffit board, 2.98 m up, runs right across it: a lamp above that lights nothing)
+  box('ceil', _x - .07, _x + .07, EAVE - .17, EAVE - .12, 7.75, 9.15, 'black', bevel=.006, seg=1); strip((_x, EAVE - .173, 8.45), (0, 0, 1), (0, -1, 0), 1.34, W=.1, watts=34)
 for k, r in ROOMS.items():
   if r.get('garage'): continue
   x0, x1 = X(r['x'][0]), X(r['x'][1]); z0, z1 = r['z']
@@ -941,20 +1132,22 @@ def finish(g):
   bm = g.bm
   if not bm.faces: return None
   bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
-  uv = bm.loops.layers.uv.new('UVMap')
+  uv = bm.loops.layers.uv.new('UVMap'); own = bm.loops.layers.uv.get('OWN')
   for f in bm.faces:
     f.normal_update(); n = f.normal; ax, ay, az = abs(n.x), abs(n.y), abs(n.z)   # blender axes: z up
     for l in f.loops:
       p = l.vert.co; x, y, z = p.x, p.z, -p.y          # three coords
+      if own and l[own].uv.x > 50: l[uv].uv = (l[own].uv.x - 100, l[own].uv.y); continue
       if az >= ax and az >= ay: l[uv].uv = (x, -z)
       elif ax >= ay: l[uv].uv = ((-z if n.x > 0 else z), y)
       else: l[uv].uv = ((x if -n.y > 0 else -x), y)
+  if own: bm.loops.layers.uv.remove(own)
   me = bpy.data.meshes.new(g.name); bm.to_mesh(me); bm.free()
   for n in g.ml: me.materials.append(mat(n))
   o = bpy.data.objects.new(g.name, me); bpy.context.scene.collection.objects.link(o); return o
 OBJS = {k: finish(g) for k, g in GR.items()}
 import json
-FX = [(X((PORCH['x'][0] + PORCH['x'][1]) / 2), EAVE - .4, (ZF + PORCH['z'][1]) / 2, 30), (X(3.25), 2.4, (ZF + GZ) / 2, 60), (X((PATIO['x'][0] + PATIO['x'][1]) / 2), EAVE - .3, PATIO['z'][0] + 1.3, 20)]
-json.dump(dict(cans=CANS, lamps=LAMPS, fx=FX, areas=AREAS, spots=SPOTS), open(os.path.join(WORK, 'ranch_cans.json'), 'w'))
+FX = [(PLX, py - .12, PLZ, 30)]      # every light in the bake has a fixture you can see
+json.dump(dict(cans=CANS, lamps=LAMPS, fx=FX, areas=AREAS, spots=SPOTS, panes=PANES), open(os.path.join(WORK, 'ranch_cans.json'), 'w'))
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, 'ranch.blend'))
 print('RANCH_OK', {k: (len(o.data.polygons) if o else 0) for k, o in OBJS.items()})

@@ -84,7 +84,7 @@
   var WDEF = [
     { k: 'ann', n: 'Announcements', sz: 'm', i: 'mega', d: 'From your leadership' }
   ];
-  var OLD = { doors: ['door', 'Knocks, goals and past days'], cal: ['cal', 'Season dates'], calls: ['users', 'Support numbers'], res: ['doc', 'Apps, documents and HR'] };
+  var OLD = { pitch: ['bolt', 'Win the door'], recruit: ['users', 'Show them the opportunity'], pulse: ['chart', 'Your numbers'], book: ['play', 'Training videos'], doors: ['door', 'Knocks, goals and past days'], cal: ['cal', 'Season dates'], calls: ['users', 'Support numbers'], res: ['doc', 'Apps, documents and HR'] };
   var HIDE_K = function () { return 'shpc_whide2' + (ME ? '_' + ME.id : ''); };
   /* everyone gets Calendar and Who to call; the other widgets are for admins and up, off the screen until they add them (+) */
   var EVERY = ['doors', 'cal', 'calls', 'res'];   /* (res: the Resources widget, connect/resources.js, for everyone who has Resources) */
@@ -102,18 +102,21 @@
   }
   function setHidden(a) { var own = hiddenOwn(); ls(HIDE_K(), JSON.stringify(a.filter(function (k) { return !toolOff(k) || own.indexOf(k) >= 0; }))); }   /* (a Tool that is off is not saved as hidden by the person: it comes back when turned on) */
   /* ---------- edit home screen: remove (−) and add (+) widgets ---------- */
-  function addRm() { $$(':scope > .wg', grid).forEach(function (el) { if ($(':scope > .pz-rm', el)) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'pz-rm'; b.setAttribute('aria-label', 'Remove ' + (el.dataset.n || '')); b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg>'; el.appendChild(b); }); }
+  /* every tile that can be taken off: the widgets and the four apps (in their block or among the widgets) */
+  function tiles() { return $$(':scope > .wg', grid).concat($$('main .card[data-k]')); }
+  function isApp(el) { return el.classList.contains('card'); }
+  function addRm() { tiles().forEach(function (el) { if ($(':scope > .pz-rm', el)) return; var b = document.createElement(isApp(el) ? 'span' : 'button'); if (isApp(el)) b.setAttribute('role', 'button'); else b.type = 'button'; b.className = 'pz-rm'; b.setAttribute('aria-label', 'Remove ' + (el.dataset.n || '')); b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg>'; el.appendChild(b); }); }
   function remove(el) {
     var k = el.dataset.k, h = hidden(); if (h.indexOf(k) < 0) h.push(k); setHidden(h);
-    el.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.6)', opacity: 0 }], { duration: 260, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = function () { el.hidden = true; if (window.shpcFit) window.shpcFit(); };
+    el.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.6)', opacity: 0 }], { duration: 260, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = function () { el.hidden = true; if (isApp(el) && ME) locks(); if (window.shpcFit) window.shpcFit(); };
     toast((el.dataset.n || 'Widget') + ' removed', 'Undo', function () { show(k, true); });
   }
   /* an added widget goes to the bottom of the screen (Undo puts a removed one back where it was) */
   function show(k, keep) {
-    var el = $(':scope > [data-k="' + k + '"]', grid); if (!el) return; setHidden(hidden().filter(function (x) { return x !== k; }));
-    el.hidden = false; if (!keep) grid.insertBefore(el, plus.parentNode === grid ? plus : null); window.SHPW.render(el); if (window.shpcFit) window.shpcFit();
+    var el = tiles().filter(function (x) { return x.dataset.k === k; })[0]; if (!el) return; setHidden(hidden().filter(function (x) { return x !== k; }));
+    el.hidden = false; if (isApp(el)) { if (ME) locks(); if (window.shpcPlay) shpcPlay(); } if (!keep && el.parentNode === grid) grid.insertBefore(el, plus.parentNode === grid ? plus : null); window.SHPW.render(el); if (window.shpcFit) window.shpcFit();
     el.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    try { var o = JSON.parse(ls('shpc_order') || '{}'); o.secs = $$(':scope > [data-k]', grid).map(function (x) { return x.dataset.k; }); if (!o.apps) o.apps = $$('.cards > [data-k]').map(function (x) { return x.dataset.k; }); ls('shpc_order', JSON.stringify(o)); } catch (e) {}
+    if (window.shpcSave) shpcSave();
     el.scrollIntoView({ behavior: 'smooth', block: keep ? 'center' : 'end' });
   }
   /* window capture runs before the home screen's own hold-and-drag handlers, so the − button is never a drag */
@@ -121,7 +124,8 @@
   addEventListener('click', function (e) { var b = body.classList.contains('wedit') && e.target.closest && e.target.closest('.pz-rm'); if (!b) return; e.preventDefault(); e.stopPropagation(); remove(b.parentNode); }, true);
   (function () {
     var rs = $('.rbar .rreset'); if (!rs) return;
-    rs.addEventListener('click', function () { var h = hidden(); if (!h.length) return; setHidden([]); $$(':scope > .wg', grid).forEach(function (el) { el.hidden = toolOff(el.dataset.k); }); if (window.shpcFit) window.shpcFit(); });
+    rs.addEventListener('click', function () { var was = ls(HIDE_K()); window.shpcUnhide = function () { ls(HIDE_K(), was); var h = hidden(); tiles().forEach(function (el) { el.hidden = h.indexOf(el.dataset.k) >= 0; }); if (ME) locks(); };   /* (Undo takes off again what was off) */
+      ls(HIDE_K(), null); var h = hidden(); tiles().forEach(function (el) { el.hidden = h.indexOf(el.dataset.k) >= 0; });   /* (back to what a new person starts with) */ if (ME) locks(); if (window.shpcFit) window.shpcFit(); });
   })();
   /* the + tile: always the last tile on the grid, only in edit mode; opens the list of widgets that are not on the screen */
   var plus = document.createElement('button'); plus.type = 'button'; plus.className = 'pz-plus'; plus.setAttribute('aria-label', 'Add widget');
@@ -131,9 +135,9 @@
   addEventListener('pointerdown', function (e) { if (body.classList.contains('wedit') && e.target.closest && e.target.closest('.pz-plus')) e.stopPropagation(); }, true);
   addEventListener('click', function (e) { if (!(body.classList.contains('wedit') && e.target.closest && e.target.closest('.pz-plus'))) return; e.preventDefault(); e.stopPropagation(); gallery(); }, true);
   /* widgets taken off the screen stay off, and every tile gets its − (signed-in people get their own list once they sign in) */
-  (function () { var h = hidden(); $$(':scope > .wg', grid).forEach(function (el) { el.hidden = h.indexOf(el.dataset.k) >= 0; }); addRm(); })();
+  (function () { var h = hidden(); tiles().forEach(function (el) { el.hidden = h.indexOf(el.dataset.k) >= 0; }); addRm(); })();
   function gallery() {
-    var h = hidden(), list = $$(':scope > .wg', grid).filter(function (el) { return h.indexOf(el.dataset.k) >= 0 && !toolOff(el.dataset.k) && (EVERY.indexOf(el.dataset.k) >= 0 || (ME && lv() >= 2)); });
+    var h = hidden(), list = tiles().filter(function (el) { return h.indexOf(el.dataset.k) >= 0 && !toolOff(el.dataset.k) && !el.classList.contains('pz-lock') && (isApp(el) || EVERY.indexOf(el.dataset.k) >= 0 || (ME && lv() >= 2)); });
     var info = function (k) { var w = WDEF.filter(function (x) { return x.k === k; })[0]; return w ? [w.i, w.d] : OLD[k] || ['plus', '']; };
     var s = sheet('Add widget', list.length ? '<div class="pz-gal">' + list.map(function (el) { var i = info(el.dataset.k);
       return '<button type="button" data-k="' + el.dataset.k + '"><span class="gi">' + ic(i[0]) + '</span><span class="gt"><b>' + esc(el.dataset.n) + '</b><small>' + esc(i[1]) + '</small></span><span class="ga">' + ic('plus') + '</span></button>'; }).join('') + '</div>'
@@ -528,8 +532,9 @@
     Object.keys(FACE).forEach(function (k) { faces[k] = FACE[k]; });
     var first = grid.firstElementChild;
     WDEF.forEach(function (w) { if (!allowed(w)) return; grid.insertBefore(mk(w), first); });
-    try { var o = JSON.parse(ls('shpc_order') || 'null'); if (o && window.shpcOrder) window.shpcOrder(o); } catch (e) {}
-    var h = hidden(); $$(':scope > .wg', grid).forEach(function (el) { el.hidden = h.indexOf(el.dataset.k) >= 0; });
+    if (window.SHPC_DEF) { var d0 = SHPC_DEF.secs, wk = WDEF.map(function (w) { return w.k; }); SHPC_DEF.secs = wk.filter(function (k) { return d0.indexOf(k) < 0; }).concat(d0); }   /* (Reset layout puts these back where they start too) */
+    var o = null; try { o = JSON.parse(ls('shpc_order') || 'null'); } catch (e) {} if (window.shpcOrder) shpcOrder(o || {});   /* (nothing saved: the apps on top, then these) */
+    var h = hidden(); $$(':scope > .wg', grid).forEach(function (el) { el.hidden = h.indexOf(el.dataset.k) >= 0; }); $$(':scope > .wph', grid).forEach(function (x) { x.remove(); });   /* (the room index.html kept for them) */
     refresh(); if (window.shpcFit) window.shpcFit();
     /* the enlarged panel: note which widget is open (its .wx has moved into the panel); announcements count as read once shown */
     var wov = $('.wov'); if (wov && !wov._pz) { wov._pz = 1; new MutationObserver(function () {
@@ -618,7 +623,7 @@
      recruit/proto.json (the same way recruit's FR.snapshot and favName name them), or this copy if that can't load */
   var FP_PAGES = ['Home', '3D Home', 'Outdoor Camera Pro', 'Doorbell Camera Pro', 'Smart Hub', 'Smart Thermostat', 'Indoor Camera Pro', 'Motion Sensor', 'Glass Break Detector', 'Door & Window Sensor', 'Water Sensor',
     'Smoke & CO Detector', 'Firefighter', 'Emergency Pendant', 'Key Fob', 'Chime Extender', 'Keypad', 'App', 'Smart Lock', 'Smart Plug', 'Smart Garage Door Controller', 'About Vivint', 'AI detection', 'Awards',
-    'Bird’s-eye view', 'Buyouts', 'Comparisons', 'Compatibility', 'Vivint Gives', 'History', 'Install', 'Map', 'Military', 'Monitoring', 'Moves', 'NRG', 'Packages', 'Patents', 'Playback', 'PreView',
+    'Bird’s-eye view', 'Buyouts', 'Comparisons', 'Compatibility', 'Vivint Gives', 'History', 'Install', 'Map', 'Military', 'Monitoring', 'Moves', 'NRG', 'Packages', 'Playback',
     'Protection', 'PSA', 'Reviews', 'Yard sign', 'Social', 'Verify', 'Videos', 'What’s New'];
   var FR_MENU = { 'Main.dc.html': 'Home', 'Why-Vivint.dc.html': 'Why Vivint', 'Experience.dc.html': 'Experience', 'Opportunity.dc.html': 'Opportunity', 'FAQs.dc.html': 'FAQs' };
   var FR_COPY = [['Main.dc.html', 'Recruiting Home'], ['Recruiting-Guide.dc.html', 'Recruiting Guide'], ['Snoop-Dogg-Video.dc.html', 'Snoop Dogg Video'], ['GotG-Video.dc.html', 'GotG Video'], ['Welcome-Video.dc.html', 'Welcome Video'],
@@ -1762,17 +1767,15 @@
   /* ---------- app tiles: locked when an app is turned off for this person; every open is counted ---------- */
   /* an app turned off for this person is not there at all (Ethan 2026-12-12: as if it didn't exist), and the tiles left close up */
   function locks() {
-    var cs = $('.cards'), on = [];
-    $$('.cards > .card[data-k]').forEach(function (c) { var k = c.dataset.k, off = k in ME.access.apps && !ME.access.apps[k]; c.classList.toggle('pz-lock', off); c.classList.remove('pz-wide');
-      var b = $(':scope > .pz-lk', c); if (b) b.remove(); if (!off) on.push(c); });
-    if (!cs) return; var n = on.length < 4 ? on.length : 0; ['pz-n1', 'pz-n2', 'pz-n3'].forEach(function (x) { cs.classList.toggle(x, x === 'pz-n' + n); });
-    if (n === 3) on[2].classList.add('pz-wide');
+    $$('main .card[data-k]').forEach(function (c) { var k = c.dataset.k, off = k in ME.access.apps && !ME.access.apps[k]; c.classList.toggle('pz-lock', off);
+      var b = $(':scope > .pz-lk', c); if (b) b.remove(); });
+    if (window.shpcFoot) shpcFoot();   /* (the phones' footer pill: the same switches) */
     /* the rest of the Dashboard's switches (Admin > Permissions): announcements, posting them, Add to calendar */
     var H = document.documentElement; H.classList.toggle('shp-noann', !D.can('ann')); H.classList.toggle('shp-noannpost', !D.can('annpost')); H.classList.toggle('shp-nocaladd', !D.can('caladd'));
     window.__annOff = !D.can('ann'); if (!!window.shpcNewAnn !== D.canPost()) annPlus(); else if (window.__annRe) window.__annRe();
   }
   addEventListener('click', function (e) {
-    var c = e.target.closest && e.target.closest('.cards > .card[data-k]'); if (!c || !ME || body.classList.contains('wedit')) return;
+    var c = e.target.closest && e.target.closest('main .card[data-k]'); if (!c || !ME || body.classList.contains('wedit')) return;
     if (c.classList.contains('pz-lock')) { e.preventDefault(); e.stopPropagation(); toast((D.APPS[c.dataset.k] || 'This app') + ' is off for you. Ask your manager.'); return; }
     D.track(c.dataset.k);
   }, true);
@@ -2355,7 +2358,7 @@
   function boot(me) {
     ME = me; body.classList.add('pz-in-ok');
     /* the widgets this person has turned off leave before the grid first shows (index.html keeps it hidden until pz-wset) */
-    try { var h0 = hidden(); $$(':scope > .wg', grid).forEach(function (el) { if (h0.indexOf(el.dataset.k) >= 0) el.hidden = true; }); if (window.shpcFit) window.shpcFit(); } catch (e) {}
+    try { var h0 = hidden(); tiles().forEach(function (el) { if (h0.indexOf(el.dataset.k) >= 0) el.hidden = true; }); if (window.shpcFit) window.shpcFit(); } catch (e) {}
     document.documentElement.classList.add('pz-wset');
     locks(); menu(); cacheMe();
     /* Admin > Permissions: fetch the latest rules; if they changed, tiles, menus and the side bar follow (shp-data.js applyPerms) */

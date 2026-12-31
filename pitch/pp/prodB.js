@@ -64,6 +64,7 @@
   function histFit1(sel) {
     const hx = Q(sel); if (!hx) return;
     if (!isPP()) { hx.style.removeProperty('transform'); return; }
+    if (sel === '#ocHist') return;   /* (its section grows with the table and scrolls: rb/rb.css) */
     hx.style.transform = ''; const H = avail() - 10;
     /* Features and Footage are two panes side by side (.hxs): each pane shrinks on its own under a headline and switch that never move
        or change size (the whole box used to shrink by a different amount for each, so tapping the switch resized the switch itself).

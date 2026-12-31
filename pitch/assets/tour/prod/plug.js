@@ -53,7 +53,7 @@ export default H => { const { THREE, G, add, rslab, rrShape, rr4 } = H;
   const offs = (P, dx, dy) => P.map(q => new THREE.Vector2(q.x + dx, q.y + dy));
   const circ = (cx, cy, r, n = 64) => { const a = []; for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; a.push(new THREE.Vector2(cx + r * Math.cos(t), cy + r * Math.sin(t))); } return a; };
   /* flush colour splits and hairlines on one mesh: L = [{ax, at, B?:colour above, rB?:roughness above, w?:line width, col?, k?}] (geometry units) */
-  function lineMat(base, L) {
+  function lineMat(base, L, cut) {
     const m = base.clone(), f = v => (+v).toFixed(6);
     m.onBeforeCompile = sh => {
       let c = '', r = '';
@@ -68,10 +68,11 @@ export default H => { const { THREE, G, add, rslab, rrShape, rr4 } = H;
       });
       sh.vertexShader = 'varying vec3 vOP; varying vec3 vON;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vOP = position;').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n vON = objectNormal;');
       sh.fragmentShader = 'varying vec3 vOP; varying vec3 vON;\n' + L.map((l, i) => `uniform vec3 uL${i};` + (l.B != null ? ` uniform vec3 uB${i};` : '')).join('\n') + '\n' + sh.fragmentShader
+        .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + (cut || ''))
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + c)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + r);
     };
-    m.customProgramCacheKey = () => 'lm' + JSON.stringify(L);
+    m.customProgramCacheKey = () => 'lm' + JSON.stringify(L) + (cut || '');
     return m;
   }
   /* a transparent plane (w x h model units) you draw on with canvas 2D at ppu px per unit; P(x,y) maps units (centre, +y up) to px */
@@ -103,27 +104,30 @@ export default H => { const { THREE, G, add, rslab, rrShape, rr4 } = H;
   const g = G(), Q = new URLSearchParams(location.search), bare = (/[?&](bare|studio)=/.test(location.search) && !/[?&]full/.test(location.search)), nocord = bare || Q.has('nocord');
   const P = G(); P.scale.setScalar(.001); P.position.y = .006; g.add(P);                  // body sits a little above the plate centre (upper receptacle)
   const W = 96, HH = 53, D = 38, R = 6, crown = 0;   // flat plateau (a ring-indexed crown made an X crease along the diagonals)
-  const white = new THREE.MeshPhysicalMaterial({ color: 0xb6b4b2, roughness: .55, clearcoat: .04, clearcoatRoughness: .5, envMapIntensity: .6 });
+  const white = new THREE.MeshPhysicalMaterial({ color: 0xe6e5e7, roughness: .5, clearcoat: .08, clearcoatRoughness: .45, envMapIntensity: .8 });
 
   /* 1-2. housing + collar: one shell, hairline at x = +36 */
   const hx = W / 2 - R, hy = HH / 2 - R;
-  const wOf = (x, y, nx, ny) => {                           // plan width of the front roll-off: wide mid-edge, narrow at the corners, a tight 4 mm on the collar
-    const tl = Math.min(1, Math.max(0, (x + 42) / 72)), wl0 = 4.5 + 6 * Math.sin(Math.PI * tl), wl = wl0 + (4 - wl0) * sm(26, 36, x);
-    const ty = Math.sin(Math.PI * Math.min(1, Math.max(0, (y + 20.5) / 41))), ws = x > 0 ? 4 + 6 * Math.min(1, 1.5 * ty) : 5 + 8 * ty;   // outlet end: a ~10 mm front-to-end round over most of its height
+  const wOf = (x, y, nx, ny) => {                           // how far the cut round the flat face reaches in: about 6 mm mid-edge (4.7 at the ends), almost nothing at the corners (measured on the front photo)
+    const arc = t => { t = Math.min(1, Math.max(0, t)); return 4 * t * (1 - t); }, wl = 1.5 + 4.5 * arc((x + 43) / 86);
+    const ws = 1.5 + 3.2 * arc((y + 21.5) / 43);
     return ny * ny * wl + nx * nx * ws; };
   const VX = []; for (let i = 0; i < 15; i++) VX.push(-37.5 + i * 67 / 14);       // vent grooves across the top wall (they notch the silhouette)
   const groove = (x, y) => { if (y < hy || Math.abs(x) > hx) return 0; let gmax = 0; for (const v of VX) gmax = Math.max(gmax, 1 - sm(.6, .85, Math.abs(x - v))); return gmax; };
-  const shellProf = (x, y, nx, ny) => { const w = wOf(x, y, nx, ny), h = .8 * w + .8, out = [], g0 = 2.2 * groove(x, y);
+  const shellProf = (x, y, nx, ny) => { const w = wOf(x, y, nx, ny), h = 1.5 + .36 * (w - 1.5), out = [], g0 = 2.2 * groove(x, y);
     for (let i = 0; i <= 4; i++) { const t = i / 4 * Math.PI / 2, d = 1.5 * (1 - Math.sin(t)) + g0; out.push([x + nx * d, y + ny * d, 1.5 * (1 - Math.cos(t))]); }
-    const gv = 2.2 * groove(x, y), zs = D - h, dr = z => 1.6 * sm(1.5, zs, z);        // 1-2 deg draft: the back is the widest part
-    for (const [z, d] of [[1.8, gv], [2.3, gv], [16.4, gv], [17, 0]]) out.push([x + nx * (d + dr(z)), y + ny * (d + dr(z)), z]);
-    for (let i = 0; i <= 12; i++) { const t = i / 12 * Math.PI / 2, d = 1.6 + (w - 1.6) * (1 - Math.pow(Math.cos(t), .6)); out.push([x + nx * d, y + ny * d, D - h + h * Math.pow(Math.sin(t), .6)]); }
-    const bx = x + nx * w, by = y + ny * w;
+    const gv = 2.2 * groove(x, y), zs = D - h, dr = z => 1 * sm(1.5, zs, z);        // 1-2 deg draft: the back is the widest part
+    for (const [z, d] of [[1.8, gv], [2.3, gv], [16.4, gv], [17, 0], [zs - 1.6, 0]]) out.push([x + nx * (d + dr(z)), y + ny * (d + dr(z)), z]);
+    { const s0 = h / (w - .2), bz = (a, c, b, t) => [0, 1].map(k => (1 - t) * (1 - t) * a[k] + 2 * t * (1 - t) * c[k] + t * t * b[k]), A = [1, zs - 1.3], C = [1, zs], B = [1 + .9, zs + .9 * s0 * .8], E = [w + .7, D], F = [w + .25, D - .12];   // thin rounded lip, a flat slope, then the crisp edge of the face
+      for (let i = 0; i <= 7; i++) { const q = bz(A, C, B, i / 7); out.push([x + nx * q[0], y + ny * q[0], q[1]]); }
+      for (const t of [.25, .5, .75]) out.push([x + nx * (B[0] + (F[0] - B[0]) * t), y + ny * (B[0] + (F[0] - B[0]) * t), B[1] + (F[1] - B[1]) * t]);
+      for (const [d, z] of [F, [w + .45, D - .04], E]) out.push([x + nx * d, y + ny * d, z]); }
+    const bx = x + nx * (w + .7), by = y + ny * (w + .7);
     for (let j = 1; j <= 16; j++) { const f = 1 - .97 * Math.pow(j / 16, .8); out.push([bx * f, by * f, D + crown * (1 - f * f)]); }
     return out; };
-  const shellMat = lineMat(white, [{ ax: 'x', at: 41.5, w: .45, col: 0x7d7d7b, k: 1, mask: 'abs(normalize(vON).z) < .95' }, { ax: 'x', at: 41.9, w: .4, col: 0xffffff, k: .5, mask: 'abs(normalize(vON).z) < .95' },
-    { ax: 'z', at: 25.5, w: .35, col: 0x8a8a88, k: 1, mask: 'vOP.x > 45.0 && abs(normalize(vON).x) > .7' }, { ax: 'z', at: 25.85, w: .3, col: 0xffffff, k: .5, mask: 'vOP.x > 45.0 && abs(normalize(vON).x) > .7' },   // parting line on the outlet end face
-    { ax: 'y', at: -13.4, w: .3, col: 0x8a8a88, k: 1, mask: 'vOP.x > 45.0 && abs(normalize(vON).x) > .7' }]);   // line under the faceplate (sets off the "Max. 330W" strip)   // collar joint, drawn on the walls and the front-to-end round, not on the flat face
+  const shellMat = lineMat(white, [// one faint moulding seam: round the outlet end and along the top and bottom
+    { ax: 'z', at: 25.5, w: .4, col: 0xb4b3b2, k: 1, mask: '(vOP.x > 45.0 || abs(normalize(vON).y) > .7)' }, { ax: 'z', at: 25.85, w: .3, col: 0xffffff, k: .5, mask: '(vOP.x > 45.0 || abs(normalize(vON).y) > .7)' },   // parting line on the outlet end face
+    { ax: 'y', at: -13.4, w: .35, col: 0x9a9997, k: 1, mask: 'vOP.x > 45.0 && abs(normalize(vON).x) > .7 && vOP.z > 3.5 && vOP.z < 31.5' }], 'if (vOP.x > 44.0 && abs(vOP.y - .5) < 12.0 && abs(vOP.z - 17.5) < 12.5) discard;');   // line under the faceplate (sets off the "Max. 330W" strip)   // collar joint, drawn on the walls and the front-to-end round, not on the flat face
   { const sh = solid([{ type: 'outer', pts: pts(rr4(W, HH, [4.5, 6, 6, 4.5]), 520), prof: shellProf, fan: [0, 0, D + crown] }], shellMat);
     add(P, sh); }
   const zTop = D + crown;
@@ -150,20 +154,20 @@ export default H => { const { THREE, G, add, rslab, rrShape, rr4 } = H;
   
 
   /* 3. receptacle faceplate on the +x end: raised 3 mm, chamfered rim, NEMA 5-15R rotated (slots horizontal, ground toward the wall) */
-  { const pp = [[0, 0], [0, 9.7], [.1, 9.85], [1.1, 10.85], [1.2, 11]];   // 1.2 mm 45-degree chamfer                // embedded 8 mm, proud 3 mm
-    const slotProf = [[0, 8.6], [0, 10.6], [.15, 10.85], [.3, 11]];   // floor just outside the body's end wall (deeper would be hidden by it)
-    const U = []; { const r = 3.25, u0 = 1.4, u1 = 4.65;   // ground hole 6.5 x 6.5 mm
-    U.push(new THREE.Vector2(u0, -r));
-      for (let i = 0; i <= 24; i++) { const t = -Math.PI / 2 + i / 24 * Math.PI; U.push(new THREE.Vector2(u1 + r * Math.cos(t), r * Math.sin(t))); }
-      U.push(new THREE.Vector2(u0, r)); }
+  { const pp = [[0, 0], [0, 9.9], [.15, 10.15], [.85, 10.85], [1.1, 11]];   // embedded 8 mm, proud 3 mm, a small even chamfer
+    const slotProf = [[0, 2], [0, 6], [0, 9], [0, 10.6], [.1, 10.85], [.3, 11]];   // 9 mm deep: the body's end wall is open behind the plate
+    const U = []; { const r = 3, u1 = 9.2;   // ground hole 6 x 6 mm, 11.9 mm from the slots like every US outlet
+    U.push(new THREE.Vector2(u1 + r, -r), new THREE.Vector2(u1 + r, r));   // photo: the round side faces the slots
+      for (let i = 0; i <= 24; i++) { const t = Math.PI / 2 + i / 24 * Math.PI; U.push(new THREE.Vector2(u1 + r * Math.cos(t), r * Math.sin(t))); }
+    }
     const dense = a => { const s = new THREE.Shape(a); return pts(s, 90); };
-    const deep = (k, K, v) => v[2] > 10.95 ? 1 : .22 + .4 * sm(8.7, 10.6, v[2]);   // dark slot walls; the rim ring stays white so the plate face is not tinted
+    const deep = (k, K, v) => v[2] > 10.8 ? 1 : .015 + .6 * Math.pow(sm(3, 10.8, v[2]), 2.2);   // the holes fall into the dark
     const loops = [{ type: 'outer', pts: pts(rrShape(28, 27, .8), 160), prof: uni(pp) },
-      { type: 'pocket', pts: offs(pts(rrShape(10, 3.0, .45), 80), -3.4, 6.35), prof: uni(slotProf), col: deep },
-      { type: 'pocket', pts: offs(pts(rrShape(10, 3.0, .45), 80), -3.4, -6.35), prof: uni(slotProf), col: deep },
+      { type: 'pocket', pts: offs(pts(rrShape(8.6, 2.4, .3), 80), -2.6, 6.35), prof: uni(slotProf), col: deep },
+      { type: 'pocket', pts: offs(pts(rrShape(8.6, 2.4, .3), 80), -2.6, -6.35), prof: uni(slotProf), col: deep },
       { type: 'pocket', pts: dense(U), prof: uni(slotProf), col: deep }];
-    const bm = white.clone(); bm.vertexColors = true; bm.envMapIntensity = .5; const boss = solid(loops, bm, true);
-    boss.rotation.y = Math.PI / 2; add(P, boss, 39.5, .5, 17.5); }   // plate spans z 3.5-31.5
+    const bm = white.clone(); bm.vertexColors = true; bm.envMapIntensity = .7; const boss = solid(loops, bm, true);
+    boss.rotation.y = Math.PI / 2; add(P, boss, 38.4, .5, 17.5); }   // plate spans z 3.5-31.5
 
   /* 7. printed text: "Max. 330W / Incandescent" upside down under the faceplate; FCC block on the far end */
   const txt = plane(20, 7, 40, (x, Pp) => { x.save(); x.translate(...Pp(0, 0)); x.rotate(Math.PI); x.fillStyle = '#3a3a3a'; x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -184,13 +188,12 @@ export default H => { const { THREE, G, add, rslab, rrShape, rr4 } = H;
 
   /* lamp cord plugged into the pass-through receptacle (dark brown/black, ribbed strain relief), running down to the floor */
   const cordM = new THREE.MeshPhysicalMaterial({ color: 0x2b2826, roughness: .5, clearcoat: .25, clearcoatRoughness: .4 });
-  { const head = rslab(16, 21, 15, 3.5, 2.2, cordM); add(P, head, 51 + 8.4, .5, 25.8);
-    for (const y of [-6.35, 6.35]) add(P, new THREE.Mesh(new THREE.BoxGeometry(2, 1.6, 6.5), steel), 50.5, y + .5, 25.8).rotation.y = Math.PI / 2;
-    const grip = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 4, 14, 28), cordM); grip.rotation.z = -Math.PI / 2; add(P, grip, 67.4 + 7, .5, 25.8);
-    for (let i = 0; i < 5; i++) { const r = 6.0 - i * .45, t = new THREE.Mesh(new THREE.TorusGeometry(r, .75, 10, 32), cordM); t.rotation.y = Math.PI / 2; add(P, t, 69.4 + i * 2.6, .5, 25.8); }
-    const C = [[81, .5, 25.8], [88, .4, 25.2], [95, -3, 23.5], [100, -14, 20.5]];
+  { const lofted = (w, h, r, S) => solid([{ type: 'outer', pts: pts(rrShape(w, h, r), 96), prof: (x, y) => S.map(([z, sx, sy]) => [x * sx, y * sy, z]) }], cordM), put = (m, x) => { m.rotation.y = Math.PI / 2; add(P, m, x, .5, 20.1); };
+    put(lofted(12, 23, 4, [[0, .9, .94], [.5, .97, .98], [1.2, 1, 1], [7, 1, 1], [8, .97, .97], [8.6, .9, .92], [9.2, .84, .86], [13, .78, .7], [16.5, .74, .52], [17.4, .7, .48]]), 49.6);
+    { const S = []; for (let i = 0; i < 6; i++) { const z = i * 2.5, k = 1 - i * .07; S.push([z, .72 * k, .72 * k], [z + .25, k, k], [z + 1.45, k * .985, k * .985], [z + 1.7, .72 * k, .72 * k]); } S.push([15.5, .5, .55]); put(lofted(8.4, 10.6, 3, S), 66.6); }
+    const C = [[80.5, .5, 20.1], [87, .3, 20.1], [95, -3.4, 20], [100.5, -14, 19]];
     if (!nocord) C.push([103, -45, 16], [105, -120, 13], [106, -200, 12], [109, -219, 13], [118, -224.4, 20], [150, -224.4, 44]);
-    const curve = new THREE.CatmullRomCurve3(C.map(a => new THREE.Vector3(...a)), false, 'centripetal');
-    add(P, new THREE.Mesh(new THREE.TubeGeometry(curve, nocord ? 30 : 160, 2.3, 12, false), cordM)); }
+    /* flat lamp cord: two round wires side by side (across the wall's plane, like the photo) */
+    for (const s of [-1.35, 1.35]) { const c2 = new THREE.CatmullRomCurve3(C.map(a => new THREE.Vector3(a[0], a[1], a[2] + s)), false, 'centripetal'); add(P, new THREE.Mesh(new THREE.TubeGeometry(c2, nocord ? 30 : 160, 1.5, 10, false), cordM)); } }
   return g;
 };

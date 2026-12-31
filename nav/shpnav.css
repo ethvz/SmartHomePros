@@ -68,7 +68,7 @@ html.shpn-open .shpn-corner { z-index: 99999; }
   --m-on: rgba(5, 229, 175, .13); --m-onl: rgba(5, 229, 175, .36); --m-onc: rgba(5, 229, 175, .2); --m-ont: rgb(5, 229, 175);
   --m-sh: 0 28px 70px rgba(0, 0, 0, .55); --m-scrim: rgba(0, 0, 0, .5); --m-ease: cubic-bezier(.2, .8, .2, 1);
   --m-f: 'Vivint Sans', Helvetica, Arial, sans-serif; }
-html.lt .shpn-dw { --m-bg: #fff; --m-line: rgba(16, 24, 32, .08); --m-tile: rgba(14, 18, 22, .045); --m-tilep: rgba(14, 18, 22, .09);
+html.shpn-day :is(.shpn-dw, #drawer, .dw.shpn-dwc) { --m-bg: #fff; --m-line: rgba(16, 24, 32, .08); --m-tile: rgba(14, 18, 22, .045); --m-tilep: rgba(14, 18, 22, .09);
   --m-chip: rgba(14, 18, 22, .06); --m-tx: rgb(14, 18, 22); --m-tx2: rgba(14, 18, 22, .74); --m-tx3: rgba(14, 18, 22, .6);
   --m-on: rgba(5, 229, 175, .15); --m-onl: rgba(0, 150, 118, .34); --m-onc: rgba(5, 229, 175, .26); --m-ont: rgb(0, 118, 92);
   --m-sh: 0 28px 70px rgba(16, 24, 32, .16); --m-scrim: rgba(10, 14, 18, .32); }
@@ -404,6 +404,7 @@ html.shpn-vuph .shpn-vu { height: calc(env(safe-area-inset-top, 0px) + 20px); pa
 
 /* leaving for another app: a quick fade to black so the switch reads as one app */
 .shpn-leave { position: fixed; inset: 0; z-index: 2147483000; background: #000; opacity: 0; pointer-events: none; transition: opacity .18s ease; }
+.shpn-leave.lt, html.lt .shpn-asmc { background: #f1f1f4; } html.lt.shpn-asm0::before { background: #f1f1f4 !important; }   /* (the look of the page that comes: nav/shpnav.js goLt) */
 .shpn-leave.on { opacity: 1; pointer-events: auto; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -781,7 +782,7 @@ html.shpn-hasrail:not(.shpn-railon) .shpn-rtg, html.shpn-hasrail:not(.shpn-railo
    unrolls from the left edge of the screen. Upright iPhone: the whole screen. Motion: a clip-path reveal left to right (360ms
    open / 220ms close) with the contents easing in behind it; reduced motion = a fade. */
 .shpn-dw, #drawer, .dw.shpn-dwc { --m-bg: #000; --m-pw: 420px; }
-html.lt .shpn-dw { --m-bg: #fff; }
+html.shpn-day :is(.shpn-dw, #drawer, .dw.shpn-dwc) { --m-bg: #fff; }
 .shpn-card, html.shpn-pitch body #stage #drawer, html.shpn-recruit body .dw.shpn-dwc .dw-panel {
   border-radius: 0 !important; box-shadow: 18px 0 48px rgba(0, 0, 0, .45) !important; transform: none !important; opacity: 1 !important;
   clip-path: inset(0 100% 0 0) !important; visibility: hidden;
@@ -789,7 +790,7 @@ html.lt .shpn-dw { --m-bg: #fff; }
 .shpn-dw.on .shpn-card, html.shpn-pitch body.menu #stage #drawer, html.shpn-recruit body .dw.shpn-dwc.on .dw-panel {
   clip-path: inset(0 -80px 0 0) !important; visibility: visible; transition: clip-path .36s var(--m-ease), visibility 0s !important; }
 html.shpn-recruit body .dw.shpn-dwc.drag .dw-panel { clip-path: inset(0 -80px 0 0) !important; visibility: visible; transform: translateX(var(--tx, 0px)) !important; transition: none !important; }
-html.lt .shpn-dw .shpn-card { box-shadow: 18px 0 48px rgba(16, 24, 32, .16) !important; }
+html.shpn-day .shpn-dw .shpn-card, html.shpn-day.shpn-pitch body #stage #drawer, html.shpn-day.shpn-recruit body .dw.shpn-dwc .dw-panel { box-shadow: none !important; }
 /* the contents follow the edge in */
 .shpn-card > *, html.shpn-pitch body #drawer > *, html.shpn-recruit body .dw.shpn-dwc :is(.dw-in, .dw-head) {
   opacity: 0 !important; transform: translateX(-18px) !important; transition: opacity .12s ease, transform .2s ease-in !important; }
@@ -999,6 +1000,7 @@ html.shpn-hasrail .shpn-rmn { display: grid; place-items: center; position: fixe
   bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) + 6px)); width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #fff;
   cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; clip-path: inset(-40px); transition: opacity .15s ease; }
 html.shpn-hasrail .shpn-rmn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .6)); }
+html.lt.shpn-home.shpn-hasrail:not(.shpn-railon) .shpn-rmn { color: #16191a; } html.lt.shpn-home.shpn-hasrail:not(.shpn-railon) .shpn-rmn svg { filter: none; }   /* (Light, bar hidden: white lines on the white page could not be seen) */
 html.shpn-hasrail .shpn-rmn:active, html.shpn-hasrail .shpn-rmn.pressed { opacity: .6; }
 html.shpn-hasrail .shpn-rmn:focus-visible { outline: 2px solid rgb(var(--shpn-g)); outline-offset: 2px; }
 html.shpn-rpre body > .shpn-rmn { visibility: hidden; }
@@ -1105,6 +1107,7 @@ html.shpn-asm0 .shpn-dpill, body:has(> .shpn-asmc) > .shpn-dpill { z-index: 9999
 .shpn-dpill.dk { box-shadow: 0 8px 22px rgba(0, 0, 0, .5); }
 /* along the bottom edge: a short strip with a sideways tab (the rest of it waits off screen) */
 .shpn-dpill.dkb { width: 96px; overflow: hidden; }
+html.shp-ft:not(.shpn-hasrail) .shpn-dpill.dkb { clip-path: inset(0 0 calc(100% - 26px) 0 round 12px); }   /* (its tab stands on the Dashboard's footer pill, not over it) */
 .shpn-dpill.dkb .shpn-dpt { left: 0; right: 0; top: 0; bottom: auto; width: auto; height: 26px; }
 .shpn-dpill.dkb .shpn-dpt::after { top: 11px; left: 50%; width: 40px; height: 4px; margin-top: 0; margin-left: -20px; }
 @media (prefers-reduced-motion: reduce) { .shpn-dpill, .shpn-dpill em.go, .shpn-dpill.grab { transition: none; animation: none; } }
@@ -1287,3 +1290,87 @@ html.shpn-desk.lt body .gmenu { background: rgba(255, 255, 255, .8) !important; 
 .shpd-kg .shpd-l { padding-left: 0; }
 .shpd-kg p { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; min-height: 34px; }
 @media (prefers-reduced-motion: reduce) { .shpd-ov, .shpd-ov > div { animation: none; } .shpd-pv, .shpd-ch svg { transition: none; } }
+
+/* the floor shadow under a product (Light look; SHPFloor in shpnav.js) */
+.shp-fl{position:absolute;display:none;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(18,24,34,.5) 0,rgba(18,24,34,.3) 38%,rgba(18,24,34,.1) 72%,rgba(18,24,34,0) 100%)}
+html.lt .ht>.shp-fl,html.ltw .layer .frpt>.shp-fl{display:block}
+
+/* ===== the side bar in the Light look (Ethan 2026-12-29: "white in light mode and dark in dark mode", the bar too). html.shpn-day = Light is chosen (or
+   Match system on a light device), set before the first frame by each page's theme script (shpTheme, fpTheme, frLight): the bar follows the setting, not
+   the page, so it is the same white bar beside a page that is still dark. Colours only: every box stays the dark bar's own. The corner buttons with the
+   bar hidden keep the page's colours. ===== */
+html.shpn-day { --lb-t: rgba(18, 18, 22, .74); --lb-i: #121216; --lb-g: #00704F; --lb-on: rgba(0, 150, 108, .13); --lb-h: rgba(18, 18, 22, .055); --lb-p: rgba(18, 18, 22, .1); --lb-e: rgba(16, 24, 32, .1); }
+html.shpn-day .shpn-rail.shpn-rail { background: #fff; box-shadow: inset -1px 0 0 var(--lb-e); }
+html.shpn-day.shpn-railon:not(.shpn-rbuilt):not(.shpn-rpre)::after { background: #fff; box-shadow: inset -1px 0 0 var(--lb-e); }
+html.shpn-day .shpn-rail :is(.shpn-rb, .shpn-ra) { color: var(--lb-t); }
+html.shpn-day .shpn-rail .shpn-rback, html.shpn-day.shpn-railon.shpn-hasrail :is(body, html) > :is(.shpn-rtg:not(.shpn-rbk), .shpn-rmn), html.shpn-day.shpn-railon.shpn-hasrail > :is(.shpn-rtg:not(.shpn-rbk), .shpn-rmn) { color: var(--lb-i) !important; }
+html.shpn-day.shpn-railon .shpn-rmn svg { filter: none; }
+html.shpn-day .shpn-rail .shpn-ra:is(.shpn-ron, .shpn-rmlit, .shpn-rlit), html.shpn-day.shpn-embon[data-shpn-emb="cal"] .shpn-rail .shpn-rcal, html.shpn-day.shpn-embon[data-shpn-emb="calls"] .shpn-rail .shpn-rcon, html.shpn-day.shpn-embon[data-shpn-emb="forum"] .shpn-rail .shpn-rfm { color: var(--lb-g); background-color: var(--lb-on); }
+html.shpn-day .shpn-rail :is(.shpn-rb, .shpn-ra):is(:active, .pressed), html.shpn-day .shpn-rail .shpn-rback:active { background-color: var(--lb-p) !important; }
+@media (hover: hover) { html.shpn-day .shpn-rail :is(.shpn-rb, .shpn-ra:not(.shpn-ron, .shpn-rmlit, .shpn-rlit)):hover { background-color: var(--lb-h); color: var(--lb-i); } }
+@media (hover: hover) and (pointer: fine) { html.shpn-day.shpn-railon body > :is(.shpn-rtg:not(.shpn-rbk), .shpn-rmn):hover { background-color: var(--lb-h); } }
+html.shpn-day.shpn-railon .shpn-rtg:not(.shpn-rbk):active { background: var(--lb-p) !important; }
+html.shpn-day .shpn-rail .shpn-rme { background: rgba(0, 150, 108, .14); color: var(--lb-g); }
+html.shpn-day .shpn-rail .shpn-rme.shpn-rph { background: #E4E4E9; }
+html.shpn-day .shpn-rapps::after { background: rgba(18, 18, 22, .16); }
+html.shpn-day .shpn-rdl .shpn-rdt { stroke: rgba(18, 18, 22, .13); } html.shpn-day .shpn-rdl .shpn-rdp { stroke: #00A67C; } html.shpn-day .shpn-rail .shpn-rdl.shpn-rdlbusy { color: var(--lb-g); }
+html.shpn-day .shpn-rail .shpn-ra.shpn-rlift { background-color: #EDEDF1; box-shadow: 0 10px 24px rgba(16, 24, 32, .22); }
+html.shpn-day.shpe-editing .shpn-rail .shpn-rcm { color: var(--lb-g); background-color: var(--lb-on); }
+/* More's panel */
+html.shpn-day .shpn-rmp { background: #fff; color: var(--lb-i); box-shadow: 0 6px 20px rgba(16, 24, 32, .1); }
+html.shpn-day .shpn-rmp :is(.shpn-mlb, .shpn-mnone) { color: rgba(18, 18, 22, .62); } html.shpn-day .shpn-mi .shpn-ri { color: var(--lb-t); }
+html.shpn-day .shpn-mi:is(.pressed, :active) { background: var(--lb-p); } html.shpn-day .shpn-mi.shpn-mion { color: var(--lb-g); background: var(--lb-on); } html.shpn-day .shpn-mi.shpn-mion .shpn-ri { color: inherit; }
+html.shpn-day .shpn-rmp .shpn-medit { background: rgba(18, 18, 22, .07) !important; }
+/* the computer's bar with words, and its page list */
+html.shpn-day.shpn-desk .shpd { --d-t: rgba(18, 18, 22, .78); --d-q: rgba(18, 18, 22, .6); background: #fff; box-shadow: inset -1px 0 0 var(--lb-e); }
+html.shpn-day :is(.shpd, .shpd-pop) kbd { color: rgba(18, 18, 22, .6); background: rgba(18, 18, 22, .07); }
+html.shpn-day .shpd .shpd-sr { background: rgba(18, 18, 22, .065); color: rgba(18, 18, 22, .66); }
+html.shpn-day .shpd :is(.shpd-l, .shpd-v) { color: rgba(18, 18, 22, .6); }
+html.shpn-day .shpd .shpd-p { color: var(--lb-t); }
+html.shpn-day :is(.shpd, .shpd-pop) .shpd-on { color: var(--lb-g); background-color: var(--lb-on); }
+html.shpn-day .shpd .shpd-me > i { background: rgba(0, 150, 108, .14); color: var(--lb-g); }
+html.shpn-day.shpn-deskmin .shpd .shpd-l { background-image: linear-gradient(rgba(18, 18, 22, .14), rgba(18, 18, 22, .14)); }
+@media (hover: hover) { html.shpn-day .shpd :is(.shpd-i, .shpd-b, .shpd-ch, .shpd-p):not(.shpd-on):hover { background-color: var(--lb-h); color: var(--lb-i); } html.shpn-day .shpd .shpd-sr:hover { background-color: rgba(18, 18, 22, .1); } }
+html.shpn-day.shpn-desk body :is(.shpn-dw .shpn-card, #stage #drawer, .dw.shpn-dwc .dw-panel) { background: rgba(255, 255, 255, .84) !important; }
+
+/* ---------- iPhone Duo, open (Ethan 2026-12-30): no side bar until the menu opens; the menu button stands top left, where the show / hide
+   button was, and turns into the X in the same spot; the one in the bottom corner is gone. Upright, the row stands just below iOS's
+   band at the top, where taps start to arrive (--duo-ht, nav/shpnav.js) ---------- */
+html.shp-duo-up { --shpn-rt: var(--duo-ht, 21px); }
+html.shp-duo-in :is(body, html) > .shpn-rmn, html.shp-duo-in > .shpn-rmn, html.shp-duo-in .shpn-rmsp { display: none !important; }
+html.shp-duo-in.shpn-hasrail body > .shpn-rtg.shpn-rtg:not(.shpn-rbk), html.shp-duo-in.shpn-hasrail > .shpn-rtg.shpn-rtg:not(.shpn-rbk) { zoom: 1; scale: 1; left: 20px; top: var(--shpn-rt); transition: background-color .25s ease, box-shadow .25s ease, transform .3s var(--shpn-e); }
+html.shp-duo-in.shpn-hasrail body > .shpn-rtg.shpn-rtg:not(.shpn-rbk) svg, html.shp-duo-in.shpn-hasrail > .shpn-rtg.shpn-rtg:not(.shpn-rbk) svg { rotate: none; width: 23px !important; height: 23px !important; }
+html.shp-duo-in.shpn-hasrail .shpn-rtg.shpn-rbk { zoom: 1; left: 74px; }
+html.shp-duo-in.shpn-hasrail:is(.shpn-open, :has(body.menu)) body > .shpn-rtg.shpn-rtg:not(.shpn-rbk) { pointer-events: auto !important; clip-path: none !important; }   /* (it is the X while the menu is open) */
+.shpn-rmp.shpn-ftm { transform: translateY(8px) scale(.96); transform-origin: 90% 100%; } .shpn-rmp.shpn-ftm.on { transform: none; } .shpn-ftm .shpn-mi { width: 100%; text-align: left; }
+/* the strip down the right edge (html.shp-strip): iOS's column there is 84 wide; the pills are 64 and stand in its middle, under the clock */
+/* Ethan 2026-12-30: the upright pill is slim, as wide as the round buttons (48), not 64; the names are the largest that fit on one line: --st-n 9 px, a little less where a longer name
+   stands in it (Smart Home, Opportunity) */
+html.shp-strip { --st-in: max(84px, env(safe-area-inset-right, 0px)); --st-w: 54px; --st-n: 9px; --st-i: 24px; --st-h: 47px; --st-g: 12px; --st-c: 48px; --st-r: calc(var(--st-c) - var(--st-w) / 2); --st-t: 182px; --st-b: 24px; }
+/* Ethan 2026-12-30: as wide as iOS's own pill above it with the clock, battery and network: 54, measured on his Duo's screenshot (closed; its middle 48 from the edge).
+   Apple publishes no sizes for the side column; the rest is its own bar as developers measured it in the iOS 27.1 simulator: 48 from the
+   screen's edge to its middle, 12 between two controls, ends 24 above the bottom, icons about 26. Closed: icons only, like Apple's; open and sideways: 24 with very small names.
+   Every page menu still fits without scrolling under the clock (eight and Bird's-eye view on the closed Duo). */
+/* the Vivint wordmark stands beside the menu button on the open Duo, as on an iPhone */
+html.shp-duo-in.shpn-recruit.shpn-hasrail:not(.shpn-railon) body > .shpn-rlg { zoom: 1; display: grid !important; place-items: center; top: var(--shpn-rt); bottom: auto; left: 74px; height: 44px; translate: none; } html.shp-duo-in.shpn-recruit.shpn-hasrail:not(.shpn-railon):not(.shpn-noback) body > .shpn-rlg { left: 126px; }
+/* one center line with iOS's camera, clock and battery (Ethan 2026-12-30): 48 from the right edge, measured on the closed Duo in his own recordings
+   (x 418 of 466; the battery ends at y 202 while the location arrow shows). The open one held sideways has not been measured on a real Duo yet: same line. */
+html.shp-strip.shp-duo-out { --st-t: 210px; }
+/* the Duo's pills are frosted glass (Ethan 2026-12-30), every one, dark and light: no outline, the picture shows through blurred. The backdrop is
+   dimmed (dark) or lifted (light) as well as blurred, so the small names stay readable over a bright sky or a night photo. */
+html.shp-duo { --dg: rgba(52,52,56,.54); --dgf: blur(22px) saturate(1.7) brightness(.46); --dgs: 0 6px 20px rgba(0,0,0,.28); --dgi: #EDEDF0; --dgc: rgb(5,229,175); --dgcb: rgba(5,229,175,.2); }
+html.shp-duo.shpn-day { --dg: rgba(255,255,255,.64); --dgf: blur(22px) saturate(1.7) contrast(.6) brightness(1.35); --dgs: 0 2px 12px rgba(16,24,32,.1); --dgi: #35353B; --dgc: #005F43; --dgcb: rgba(0,150,108,.17); }
+@media (prefers-reduced-transparency: reduce) { html.shp-duo { --dg: #1c1c1e; --dgf: none; } html.shp-duo.shpn-day { --dg: #fff; } }
+/* the names are a light grey, so the icons lead (Ethan 2026-12-30, only this menu on the Duo; the lit one keeps its green) */
+html.shp-duo { --dgn: rgba(235,235,240,.6); } html.shp-duo.shpn-day { --dgn: #6C6C75; }
+/* left alone for 2 s the side menu fades and shrinks as one group into its bottom right corner, Bird's-eye view with it; a scroll or a touch brings it back (Ethan 2026-12-30;
+   .shp-midle: shpnav.js). --st-o: the group's corner, seen from the pill that stands above the round button */
+html.shp-strip :is(#duoStrip, #duoBack, #duoTool, #duoMore, #pfoot, .hfoot) { transform-origin: 100% 100% !important; }
+html.shp-strip :is(#duoStrip, #duoBack).tool { transform-origin: 100% calc(100% + var(--st-w) + var(--st-g)) !important; }
+html.shp-strip :is(#duoStrip, #duoBack).two { transform-origin: 100% calc(100% + var(--dm) + var(--st-g)) !important; }
+html.shp-strip :is(#duoStrip, #duoBack, #duoTool, #duoMore) { transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1) !important; }
+html.shp-strip:not(#_):not(#_b) :is(#pfoot, .hfoot) { transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1); transform: none; opacity: 1; }
+html.shp-strip.shp-midle:not(#_):not(#_b) :is(#duoStrip:not(.scrub), #duoBack, #duoTool, #duoMore, #pfoot, .hfoot) { opacity: .5; transform: scale(.82); }
+html.shp-strip:not(.shp-midle):not(#_) :is(#duoStrip, #duoBack, #duoTool, #duoMore, #pfoot, .hfoot) { transition-duration: .22s !important; }
+@media (hover: hover) and (pointer: fine) { html.shp-strip.shp-midle:not(#_):not(#_b):has(:is(#duoStrip, #duoTool, #duoMore, #pfoot, .hfoot):hover) :is(#duoStrip, #duoBack, #duoTool, #duoMore, #pfoot, .hfoot) { opacity: 1; transform: none; } }
+html.shp-strip.shp-noname { --st-i: 26px; --st-h: 46px; }   /* closed: icons only (shpnav.js); the names stay in the page for VoiceOver */
