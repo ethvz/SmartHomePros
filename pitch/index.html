@@ -7174,7 +7174,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   const set=m=>{ const HC=document.documentElement.classList; if(m==='3d'&&!HC.contains('fp3d')) m='grid';   /* (switched off: Tiles) */ const d3=m==='3d'; pg.classList.toggle('d3',d3); pill.classList.toggle('d3',d3); document.body.classList.toggle('hd3',d3);
     pill.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.hm===m)); uline();
     if(d3) mk(); };
-  const mk=()=>{ if(box.firstChild) return; if(window.SP3) SP3.drop(); if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=142&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); tourRdy=false; box.appendChild(f); fpHeavy(); };
+  const mk=()=>{ if(box.firstChild) return; if(window.SP3) SP3.drop(); if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=143&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); tourRdy=false; box.appendChild(f); fpHeavy(); };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); set(b.dataset.hm); } });
   /* a house that could not load offers Back to tiles; and one still loading is let go the moment you leave it (below), so leaving stops the load */
   let tourRdy=false; addEventListener('message',e=>{ const d=e.data; if(!d) return; if(d.fpTour==='tiles') set('grid'); else if(d.fpTour==='ready'&&box.firstChild&&e.source===box.firstChild.contentWindow) tourRdy=true; });
@@ -7227,6 +7227,11 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   /* upright phone: Fast Pitch's Tiles | 3D Home menu sits in the house's top-right corner, so the house's own top buttons (arm state,
      Smart Hub, App, Scenes) and its Scenes list start just below it (the tour reads --ft: the menu's bottom, in the frame's pixels) */
   const ftSync=()=>{ const f=box.firstChild, H=$('#hmode'); let d; try{ d=f&&f.contentDocument&&f.contentDocument.documentElement; }catch(_){ d=null; } { const t=!!d&&d.classList.contains('tday'), o=!!d&&f.contentDocument.body.classList.contains('focus'); document.body.classList.toggle('hday',t&&!o); document.body.classList.toggle('hlit',t); document.body.classList.toggle('hdim',o); } if(!d) return;   /* (daylight behind the menus: they turn dark on white) */
+    /* the day / night switch stands in the bottom right corner, on the line of the category names (Ethan 2026-12-31); with the Duo's column, where those stand in the side
+       menu, on the wordmark's line (open) or on the line the names have on every upright phone (closed). --dny: that line, in the frame's pixels */
+    { const C=document.documentElement.classList, L=$(C.contains('shp-strip')&&!C.contains('pp')?'#barlogo':'#barRight'), q=L&&L.getBoundingClientRect(), fr=f.getBoundingClientRect(), k=fr.width/(f.offsetWidth||1)||1;
+      d.classList.toggle('dnl',C.contains('shp-strip')&&C.contains('pp')); d.classList.toggle('dns',C.contains('shp-strip'));   /* (the house ends before the column: no second margin for it) */
+      if(q&&q.height&&q.top>innerHeight/2){ const v=((q.top+q.bottom)/2-fr.top)/k; if(Math.abs((parseFloat(d.style.getPropertyValue('--dny'))||0)-v)>.4){ d.style.setProperty('--dny',v.toFixed(1)+'px'); try{ f.contentWindow.__dnPlace(); }catch(_){} } } }
     const pp=document.documentElement.classList.contains('pp'), tab=!pp&&!$('#stage.phl'), r=H&&pp?H.getBoundingClientRect():null;
     if(r&&r.height){ const fr=f.getBoundingClientRect(), k=fr.width/(f.offsetWidth||fr.width||1), v=Math.round((r.bottom-fr.top)/k+6)+'px';   /* (the stage is scaled to fit: back to the frame's own pixels) */ if(d.style.getPropertyValue('--ft')!==v) d.style.setProperty('--ft',v); }
     else if(d.style.getPropertyValue('--ft')) d.style.removeProperty('--ft'); if(!tab) d.style.removeProperty('--dl');
@@ -8576,6 +8581,7 @@ html.pp #bar #hmode button{height:58px!important;padding:0 12px!important;border
 html.pp #bar #hmode button svg{width:18px!important;height:18px!important}
 html.pp #bar #hmode button span{font-size:13px!important}
 html.pp #bar.home #barRight.pnav{left:auto!important;right:16px!important;width:calc(100% - 32px - 10px - var(--hmw,214px))!important}
+html.pp:root:root body.hd3 #bar.home #barRight.pnav{right:114px!important;width:calc(100% - 130px)!important}   /* upright phones: the 3D Home's day / night switch (88) stands right of the names */
 html.pp #bar.home #barRight.pnav .bbtn span{font-size:13px!important}
 /* Category pages: every tile is the whole product, as big as the tile allows (same margin on every side), with its name
    centred on one line along the bottom, clear of the product. .hcp / .hcl are only on category tiles (and their copies in the

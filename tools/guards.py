@@ -7409,6 +7409,30 @@ def the_3d_home_done_button_stays_clear_of_the_side_bar_buttons(page):
     return None
 
 
+@guard('ipad ipad-portrait iphone iphone-landscape duo duo-up duo-out')
+def the_3d_home_day_night_switch_stands_in_the_bottom_right_corner(page):
+    """2026-12-31 (Ethan): the 3D Home's day / night switch stands in the bottom right corner, on the line of the names along the bottom (the wordmark's, with the open Duo's
+    side menu), over nothing, with a finger's room to tap, and a tap works. It used to float above the product row."""
+    w, u = page.viewport_size['width'], 'pitch/index.html?art'
+    if w == 461: duo_env(page, u, right=84, bottom=34)
+    elif w == 669: duo_up(page, u)
+    else: page.goto(sweep.BASE + u, timeout=60000); page.wait_for_timeout(3500)
+    page.wait_for_function('() => window.HOMEVIEW', timeout=30000); page.evaluate("HOMEVIEW('3d')")
+    try: page.wait_for_function("() => { const f = document.querySelector('#tour3d iframe'); return f && f.contentWindow.__warm; }", timeout=90000)
+    except Exception: return 'the 3D Home did not finish loading'
+    page.wait_for_timeout(1500)
+    r = page.evaluate("""() => { const f = document.querySelector('#tour3d iframe'), F = f.getBoundingClientRect(), k = F.width / f.offsetWidth, d = f.contentDocument, R = q => { const r = d.querySelector(q).getBoundingClientRect(); return {l: F.left + r.left * k, t: F.top + r.top * k, r: F.left + r.right * k, b: F.top + r.bottom * k}; }, s = R('#dn'), H = document.documentElement.classList, out = [];
+      const strip = H.contains('shp-strip'), P = q => { const e = document.querySelector(q); if (!e || getComputedStyle(e).visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return r.width ? {l: r.left, t: r.top, r: r.right, b: r.bottom} : null; }, line = P('#barRight') || (strip && !H.contains('pp') ? P('#barlogo') : null), y = (s.t + s.b) / 2;
+      if (line && Math.abs((line.t + line.b) / 2 - y) > 2) out.push(`it is ${Math.round((line.t + line.b) / 2 - y)} px off the line of the bottom items`);
+      if (F.right - s.r > 22 && innerWidth > innerHeight * .4) out.push(`it is ${Math.round(F.right - s.r)} px from the right edge`); if (F.bottom - s.b > 40) out.push(`it is ${Math.round(F.bottom - s.b)} px from the bottom`);
+      const hit = (n, o) => { if (o && o.l < s.r - 1 && o.r > s.l + 1 && o.t < s.b - 1 && o.b > s.t + 1) out.push('it covers ' + n); }; hit('the product row', R('#railIn')); hit('the tip', R('#hint')); for (const q of ['#barRight', '#barlogo', '#duoStrip', '#duoMore', '.shpn-rmn']) hit(q, P(q));
+      for (const dy of [-15, 0, 20]) { const x = (s.l + s.r) / 2, e = document.elementFromPoint(x, y + dy); if (e !== f) { out.push('something of the page lies over it'); break; } const i = d.elementFromPoint((x - F.left) / k, (y + dy - F.top) / k); if (!i || !i.closest('#dn')) { out.push('a tap just above or below it misses it'); break; } }
+      return {out, x: (s.l + s.r) / 2, y}; }""")
+    if r['out']: return '; '.join(r['out'])
+    was = page.evaluate("() => document.querySelector('#tour3d iframe').contentDocument.querySelector('#dn').getAttribute('aria-checked')"); page.mouse.click(r['x'], r['y']); page.wait_for_timeout(9000)
+    if page.evaluate("() => document.querySelector('#tour3d iframe').contentDocument.querySelector('#dn').getAttribute('aria-checked')") == was: return 'a tap on it does nothing'
+
+
 @guard('ipad ipad-portrait')
 def the_3d_home_opens_in_the_apps_look_and_its_buttons_follow_the_house(page):
     """2026-12-30: the house opens in day when the app is light and in night when it is dark, and follows along until the switch is used. The product tiles, the
