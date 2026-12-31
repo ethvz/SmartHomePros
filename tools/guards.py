@@ -5749,7 +5749,7 @@ def section_pill_never_changes_size_while_scrolling(page):
 def section_pill_names_keep_the_same_room_and_size(page):
     """Ethan 2026-12-28: "a lot of the spacing looks off" in the iPhone section pill. Names stood 9 to 19 px apart from page to page, the pages with few
     sections had 7 px names, and icons came in two sizes. Every page: one name size, one icon size, at least 11 px between two names, nothing
-    spilling out of its button, and each icon from the menu's own set (NVI) or a partner's mark."""
+    spilling out of its button, and each icon from the menu's own set (NVI) or a partner's mark. Compatibility's nine names may be up to an eighth smaller, so all stay in view."""
     seen = {}
     for go in ('ocp', 'icp', 'hub', 'app', 'keypad', 'sign', 'compat', 'monitoring', 'history'):
         page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(3500)
@@ -5762,8 +5762,11 @@ def section_pill_names_keep_the_same_room_and_size(page):
             last = { n, r: q.right }; S.add(getComputedStyle(s).fontSize + ' / ' + getComputedStyle(i).width); }
           return S.size > 1 ? 'names or icons of ' + S.size + ' sizes: ' + [...S].join(' | ') : { z: [...S][0] }; }""")
         if isinstance(r, str): return go + ': ' + r
+        if go == 'compat': own = [float(x.split('px')[0]) for x in r['z'].split(' / ')]; continue   # (nine names, all in view: Ethan's other rule for this page, section_pill_never_changes_size_while_scrolling)
         seen.setdefault(r['z'], go)
-    return None if len(seen) == 1 else 'the pill changes size between pages: ' + str(seen)
+    if len(seen) != 1: return 'the pill changes size between pages: ' + str(seen)
+    all_ = [float(x.split('px')[0]) for x in [*seen][0].split(' / ')]
+    if own[1] != all_[1] or not all_[0] * .87 < own[0] <= all_[0]: return f"Compatibility's names / icons are {own}, the other pages' {all_}"
 
 
 @guard('iphone-landscape ipad duo')
