@@ -1001,3 +1001,13 @@ html:is(.ltph,.ltdk) #stage #tourBack#tourBack.fm button:not(.on) span{color:inh
 html.sz.ipp.shp-duo-in #p-hub #hbScroll #hbHist .hbt{row-gap:4px!important;top:calc(var(--ipTop) + 98px)!important}
 html.sz.ipp.shp-duo-in #p-hub #hbScroll #hbHist .hbt .c{min-height:26px!important;padding:1px 6px!important;line-height:1.18!important}
 html.sz.ipp.shp-duo-in #p-hub #hbScroll #hbHist .hbt .rl{line-height:1.12!important}
+/* Works With, the camera pages, the open Duo upright: the cards start nearer the product pills and stand a little lower, so the reasons and the line under them end above the wordmark and All Products */
+html.sz.ipp.shp-duo-in #stage :is(#ocScroll,#dbScroll) .xw-stage{top:calc(var(--bT) + 352px)!important;height:410px!important}
+html.sz.ipp.shp-duo-in #stage :is(#ocScroll,#dbScroll) .xw-p{height:410px!important}
+html.sz.ipp.shp-duo-in #stage :is(#ocScroll,#dbScroll) .xw-why{top:calc(var(--bT) + 788px)!important}
+html.sz.ipp.shp-duo-in #stage :is(#ocScroll,#dbScroll) .xw-foot{top:calc(var(--bT) + 904px)!important}
+@media (max-height:900px){html.sz.ipp.shp-duo-in #p-hub #hbScroll #hbHist .hbt{row-gap:1px!important}html.sz.ipp.shp-duo-in #p-hub #hbScroll #hbHist .hbt .c{min-height:23px!important;padding:0 6px!important}}
+/* Compatibility, light: each brand's answer (Compatible, Voice control only, No longer compatible) in a shade that reads on the pale page */
+html.lt #stage#stage #p-compat :is(em,small)[data-c=ok]:not(.ltkd,.ltkd *){color:var(--lg)!important}
+html.lt #stage#stage #p-compat :is(em,small)[data-c=lim]:not(.ltkd,.ltkd *){color:#5E6E00!important}
+html.lt #stage#stage #p-compat :is(.cpb-no,em[data-c=no],small[data-c=no]):not(.ltkd,.ltkd *){color:#C4262E!important}

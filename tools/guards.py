@@ -5685,6 +5685,17 @@ def works_with_buttons_and_light_card_hold(page):
       const i = s.querySelector('.hla-r i'), c = getComputedStyle(i).backgroundColor.match(/\\d+/g); if (document.documentElement.classList.contains('lt') && +c[1] < +c[0] + 40) return 'a Smart Action that is on is not green in light'; return null; }""")
 
 
+@guard('duo-up')
+def duo_upright_works_with_and_history_end_above_the_footer(page):
+    """2026-12-31 (launch check): with the section menu along the bottom of the open Duo held upright, the line under the Works With cards ran through
+    the wordmark, All Products lay on the last reason, and Smart Hub History's table ran under its own pill. As iOS shows it, clock on top."""
+    for go, sel, foot in (('ocp/with', '.xw-why.on div,.xw-foot', '#barlogo,#prodBtn'), ('dbcp/with', '.xw-why.on div,.xw-foot', '#barlogo,#prodBtn'), ('ocp/act', '.hla-r,.xw-foot', '#barlogo,#prodBtn'), ('hub/hist', '#hbHist .hbt', '#hb3')):
+        duo_up(page, 'pitch/index.html?art#go=' + go)
+        r = page.evaluate("""([sel, foot]) => { const R = e => e.getBoundingClientRect(), T = [...document.querySelectorAll('.page.on :is(' + sel + ')')].filter(e => R(e).width && getComputedStyle(e).visibility === 'visible' && +getComputedStyle(e).opacity > .1 && R(e).top < innerHeight), F = [...document.querySelectorAll(foot)].filter(e => R(e).width);
+          if (!T.length || !F.length) return 'nothing to measure'; for (const t of T) for (const f of F) { const a = R(t), b = R(f); if (a.left < b.right && a.right > b.left && a.bottom > b.top && a.top < b.bottom) return (t.innerText || t.className).slice(0, 40) + ' runs ' + Math.round(a.bottom - b.top) + ' px under ' + f.id; } return null; }""", [sel, foot])
+        if r: return go + ': ' + r
+
+
 @guard('ipad ipad-portrait iphone iphone-landscape duo')
 def works_with_boxes_stay_still_when_switching(page):
     """Ethan 2026-12-29: choosing another product in Works With slid the pairing card in from the side, floated the reasons up and resized the
