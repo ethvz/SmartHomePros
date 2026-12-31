@@ -9337,21 +9337,23 @@ html.shp-strip.shp-duo-in #stage:not(#_a):not(#_b):not(#_c) .mz-split .mz-v{widt
 html.shp-strip.shp-duo-in #stage:not(#_a):not(#_b):not(#_c) .ocm-phone:not(.port){scale:.9;transform-origin:0 50%}   /* the phone demo ends before the strip */
 </style>
 <script id="duoEdgeJs">
-(function(){ const D=document.documentElement, st=document.getElementById('stage'), sr=document.getElementById('screen'), ON=()=>D.classList.contains('shp-strip'); if(!st||!sr) return; const CL=['dxc','dxs','dxe','dxb']; let had=false;
+(function(){ const D=document.documentElement, st=document.getElementById('stage'), sr=document.getElementById('screen'), ON=()=>D.classList.contains('shp-strip'); if(!st||!sr) return; const CL=['dxc','dxs','dxe','dxb'], was=new WeakSet(); let had=false;
   const clear=()=>{ st.querySelectorAll('.dxc,.dxs,.dxe,.dxb').forEach(e=>{ e.classList.remove(...CL,'dxl'); e.style.removeProperty('--dxW'); e.style.removeProperty('--dxL'); e.style.removeProperty('--dxX'); e.style.removeProperty('--dxP'); }); had=false; };
   function run(){ if(!ON()){ if(had) clear(); return; } const pg=document.querySelector('.page.on'); if(!pg||pg.id==='p-home'||pg.classList.contains('fpf')) return;
     const S=st.getBoundingClientRect(), Q=pg.getBoundingClientRect(); if(Math.min(Math.abs(Q.left+Q.right-S.left-S.right)/2,Math.abs(Q.left-S.left))>60) return; if(had) clear();
     const R=S.right, E=R+84, at=r=>r.right>R-4&&r.right<R+130, todo=[], seen=new Set();
+    /* a page gliding to a section is locked for the glide (secSpring sets overflow-y hidden on it): it is still the page that scrolls. Marked as a box that only clips, it stopped scrolling and the swipe fell back to the top (Ethan 2026-12-31) */
+    const scr=(p,s)=>/auto|scroll/.test(s.overflowY)||was.has(p)||p.classList.contains('lpage');
     const put=(e,c,P)=>{ if(seen.has(e)) return; seen.add(e); const r=e.getBoundingClientRect(), k=r.width/e.offsetWidth||1; todo.push([e,c,Math.max(0,(E-r.right)/k+(c==='dxs'?0:10)),e.offsetWidth,P,/absolute|fixed/.test(getComputedStyle(e).position)&&c!=='dxc'?e.offsetLeft:null]); };
     pg.querySelectorAll('img,video,canvas,div,section,i').forEach(e=>{ if(e.offsetHeight<90||e.offsetWidth<200||e.closest(D.classList.contains('shp-duo-in')?'.hgl,.mz-v,.sp3bg,.ocm-phone,.dbm-phone':'.hgl,.sp3bg,.ocm-phone,.dbm-phone')) return; const r=e.getBoundingClientRect(); if(r.height<S.height*.22||r.width<S.width*.25||!at(r)) return;
       const c=getComputedStyle(e), im=/^(IMG|VIDEO)$/.test(e.tagName), pic=im&&c.objectFit==='cover', cut=im&&!pic, bg=!im&&(c.backgroundImage!=='none'||!/rgba\(.*, 0\)|rgb\(0, 0, 0\)/.test(c.backgroundColor))&&parseFloat(c.borderTopRightRadius)<4; if(!pic&&!bg&&!(cut&&r.right>R+4)) return;
       if(!cut) put(e,pic||c.position==='absolute'&&!e.children.length?'dxe':'dxb');
       for(let p=e.parentElement;p&&p!==pg;p=p.parentElement){ const s=getComputedStyle(p), q=p.getBoundingClientRect(), only=pic&&p===e.parentElement&&!p.matches('.lpage,.otab')&&[...p.children].every(x=>/^(IMG|VIDEO|I)$/.test(x.tagName));
-        if(only&&at(q)) put(p,'dxe'); else if((s.overflowX!=='visible'||s.overflowY!=='visible')&&q.right>R-30&&q.right<R+130) /auto|scroll/.test(s.overflowY)?put(p,'dxs',s.paddingRight):put(p,'dxc'); } });
+        if(only&&at(q)) put(p,'dxe'); else if((s.overflowX!=='visible'||s.overflowY!=='visible')&&q.right>R-30&&q.right<R+130) scr(p,s)?put(p,'dxs',s.paddingRight):put(p,'dxc'); } });
     /* rows that scroll sideways run on too (Ethan 2026-12-30, the Facebook layout); their last tile still stops before the strip */
     pg.querySelectorAll('div,ul').forEach(e=>{ if(e.scrollWidth<e.clientWidth+8||e.offsetHeight<60||e.closest('.hgl,.gal')) return; const s=getComputedStyle(e), r=e.getBoundingClientRect(); if(!/auto|scroll/.test(s.overflowX)||r.right<R-60||r.right>R+4||r.width<S.width*.5) return;
-      put(e,'dxs',s.paddingRight); for(let p=e.parentElement;p&&p!==pg;p=p.parentElement){ const t=getComputedStyle(p); if(t.overflowX!=='visible'||t.overflowY!=='visible') /auto|scroll/.test(t.overflowY)?put(p,'dxs',t.paddingRight):put(p,'dxc'); } });
-    todo.forEach(([e,c,w,W,P,L])=>{ if(c!=='dxc'){ if(L!==null){ e.style.setProperty('--dxL',L+'px'); e.classList.add('dxl'); } e.style.setProperty('--dxW',(W+w).toFixed(1)+'px'); e.style.setProperty('--dxX',w.toFixed(1)+'px'); if(P) e.style.setProperty('--dxP',P); } e.classList.add(c); had=true; }); }
+      put(e,'dxs',s.paddingRight); for(let p=e.parentElement;p&&p!==pg;p=p.parentElement){ const t=getComputedStyle(p); if(t.overflowX!=='visible'||t.overflowY!=='visible') scr(p,t)?put(p,'dxs',t.paddingRight):put(p,'dxc'); } });
+    todo.forEach(([e,c,w,W,P,L])=>{ if(c!=='dxc'){ if(L!==null){ e.style.setProperty('--dxL',L+'px'); e.classList.add('dxl'); } e.style.setProperty('--dxW',(W+w).toFixed(1)+'px'); e.style.setProperty('--dxX',w.toFixed(1)+'px'); if(P) e.style.setProperty('--dxP',P); } e.classList.add(c); if(c==='dxs') was.add(e); had=true; }); }
   /* its own marks never wake it again */
   let T=[], last=0; const go=()=>{ last=Date.now(); run(); mo.takeRecords(); }, soon=()=>{ if(!ON()&&!had) return; T.forEach(clearTimeout); T=[Math.max(0,200-(Date.now()-last)),450,1100].map(t=>setTimeout(go,t)); };
   const mo=new MutationObserver(soon); mo.observe(sr,{subtree:true,attributes:true,attributeFilter:['class'],childList:true}); addEventListener('resize',soon); new MutationObserver(soon).observe(D,{attributes:true,attributeFilter:['class']});
