@@ -1220,6 +1220,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.shp-strip.pph :is(#stage, #viewport) { overflow: visible; } html.shp-strip.pph .layer { overflow: visible; clip-path: inset(0 calc(-1 * var(--stx)) 0 0); }
   html.shp-strip.pph .pinbg { width: calc(var(--FW, 1466px) + var(--stx)); }
   html.shp-strip.pph .pinbg .pbsec > [data-name^="Background (stays"], html.shp-strip.pph .pinbg .pbsec > [data-name^="Background (stays"] > .fx-full, html.shp-strip.pph .pinbg .pbsec > [data-name^="Background (stays"] :is(.pbgw, .bgv, .lbg-ov, .lbg-fade) { width: 100% !important; }
+  html.shp-strip.pph .pinbg [data-name="NRG stadium photo"] { width: calc(766px + var(--stx)) !important; right: auto !important; } html.shp-strip.pph .pinbg [data-name="NRG stadium photo"] ~ [data-name="Blend to black"] { width: 100% !important; }
   html.shp-strip.pph .secdn { left: calc((100% - 84px) / 2); }
   html.shp-strip.pph .layer :is(.board, .board > .fx-full) { overflow: visible !important; }
   html.shp-strip.pph .layer[data-fn="Main.dc.html"] .board > .fx-full > :is([data-name^="Photo"], [data-name="Background shade"]) { width: calc(100% + var(--stx)) !important; right: auto !important; }
