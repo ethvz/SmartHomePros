@@ -1788,11 +1788,14 @@ def recruit_sales_rules_clear_of_calculator_switch(page):
     draws over the top of the right edge (84pt). With the side bar shown and hidden, the section's Sales rules and star must
     touch neither the switch nor Guide, and on the Duo they and Guide stay left of that column."""
     w, h = page.viewport_size['width'], page.viewport_size['height']; duo = h < 700 and w > h
+    if duo: page.set_viewport_size({'width': 951, 'height': 669})   # (Ethan's own Duo open sideways, 2026-12-30: when the page runs behind that column iOS reports it as an 84 px margin)
     for rail in ('on', 'off'):
         page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
-        page.goto(sweep.BASE + 'recruit/index.html?art&sim=ipad&safe=' + ('0,0,20,0' if duo else '24,0,20,0')); page.wait_for_timeout(4000)
+        if duo: duo_env(page, 'recruit/index.html?art', 4000, right=84, bottom=34)
+        else: page.goto(sweep.BASE + 'recruit/index.html?art&sim=ipad&safe=24,0,20,0'); page.wait_for_timeout(4000)
         for hs, sec in (('commission-calculator', 'pay-scales'), ('override-calculator', 'override-calculator')):
             page.evaluate("a => { location.hash = '#' + a; }", hs); page.wait_for_timeout(3500)
+            page.evaluate("""async w => { let y = null, n = 0; for (let i = 0; i < 80 && n < 8; i++) { await new Promise(r => setTimeout(r, 200)); const e = [...document.querySelectorAll('#sec-' + w)].pop(), t = e && Math.round(e.getBoundingClientRect().top); n = e && t === y ? n + 1 : 0; y = t; } }""", sec)   # (until the page rests: a slow computer is still gliding)
             msg = page.evaluate("""([duo, where]) => {
               const vis = e => { const q = e.getBoundingClientRect(); return q.width > 0 && q.bottom > 0 && q.top < innerHeight && getComputedStyle(e).visibility !== 'hidden'
                 && (!e.checkVisibility || e.checkVisibility({ opacityProperty: true, visibilityProperty: true })); };
@@ -4805,6 +4808,9 @@ def pitch_page_label_clear_of_the_title(page):
         m = page.evaluate(r"""s => { const g = document.querySelector('#gTitle span:not(.out)').getBoundingClientRect(), e = document.querySelector(s), r = document.createRange(); r.selectNodeContents(e);
           const h = r.getBoundingClientRect(), fs = parseFloat(getComputedStyle(e).fontSize) * (e.getBoundingClientRect().height / e.offsetHeight), cap = h.top + h.height / 2 - fs * .36;
           if (cap - g.bottom < 5) return 'the page label is ' + (cap - g.bottom).toFixed(1) + 'px above the title capitals';
+          // (the open Duo, 2026-12-30: no side bar, so the menu button and Back stand top left and the label follows Back on their row)
+          if (document.documentElement.classList.contains('shp-duo-in')) { const B = [...document.querySelectorAll('body > .shpn-rtg')].map(e => e.getBoundingClientRect()).filter(q => q.width && q.top < 90), x = Math.max(...B.map(q => q.right)), t = B.find(q => q.right === x);
+            return !t ? 'no Back button' : g.left < x + 2 || g.left > x + 24 ? 'the page label stands ' + (g.left - x).toFixed(1) + 'px from Back' : Math.abs((g.top + g.bottom) / 2 - (t.top + t.bottom) / 2) > 6 ? 'the page label is not level with Back' : null; }
           if (Math.abs(g.left - h.left) > 6) return 'the page label starts ' + (g.left - h.left).toFixed(1) + 'px off the title';
           return null; }""", sel)
         if m: return pg + ': ' + m
@@ -7094,13 +7100,13 @@ def pitch_monitor_pages_keep_their_menus_and_products(page):
 
 @guard('duo duo-up iphone iphone-landscape duo-out ipad-portrait')
 def pitch_outdoor_camera_sections_read_on_small_screens(page):
-    """2026-12-29: Specs, Compare, History, Actions, Works With, FAQs and Videos had words of 4 to 10 px on the Duo, iPhones and upright iPads:
+    """2026-12-29: Specs, Compare, History, Works With (its Smart Actions too), FAQs and Videos had words of 4 to 10 px on the Duo, iPhones and upright iPads:
     11 px and up in every section, and in Compare with a brand open."""
     small = """() => { const W = innerWidth, H = innerHeight, zoom = e => { let z = 1; for (let a = e; a && a.nodeType === 1; a = a.parentElement) { const c = getComputedStyle(a); if (c.scale !== 'none') z *= parseFloat(c.scale); if (c.transform !== 'none') { const t = new DOMMatrix(c.transform); z *= Math.hypot(t.a, t.b); } } return z; };
       const w = document.createTreeWalker(document.querySelector('.page.on'), 4); let n; while (n = w.nextNode()) { const t = n.textContent.trim(), e = n.parentElement; if (!t || e.closest('svg,style,script')) continue; const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.right < 1 || r.left > W - 1 || r.bottom < 1 || r.top > H - 1) continue;
         let o = 1; for (let a = e; a; a = a.parentElement) { const c = getComputedStyle(a); if (c.visibility === 'hidden') o = 0; o *= +c.opacity; } const f0 = parseFloat(getComputedStyle(e).fontSize); if (o < .05 || !f0) continue; const f = f0 * zoom(e); if (f < 10.9) return '"' + t.slice(0, 24) + '" is ' + f.toFixed(1) + ' px'; } return null; }"""
     pitch(page, 'ocp', 5000)
-    for i, name in enumerate(('Specs', 'Compare', 'History', 'Actions', 'Works With', 'FAQs', 'Videos'), 2):
+    for i, name in enumerate(('Specs', 'Compare', 'History', 'Works With', 'FAQs', 'Videos'), 2):
         if not page.evaluate(_SEC, i): return f'no {name}'
         page.wait_for_timeout(1900); m = page.evaluate(small)
         if m: return f'{name}: {m}'

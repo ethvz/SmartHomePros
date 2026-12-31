@@ -2391,7 +2391,7 @@ html.shp-duo-up.shp-nrow.shpn-hasrail .hero .brand .srp.srp { margin-left: auto;
   .wov .wb > .wx:has(> .calv) { column-gap: 6px; row-gap: 5px; } .wov .mh { padding: 2px 0; } .wov .wx:has(> .calv) > .calv { min-height: calc(100vh - 2 * max(var(--tlm), 8px) - 136px); }
   .wov .pg:has(> .wk) { grid-template-rows: max-content; grid-auto-rows: auto; align-content: stretch; }   /* (spare height is shared between the weeks) */
 }
-@media (orientation: landscape) and (min-height: 501px) and (max-height: 680px) { .wov .wx:has(> .calv) > .calv { min-height: calc(100vh - 2 * var(--tlm) - 190px); } .wov .dc.dc.dc { min-height: 0; padding: calc(38px + var(--ln) * 25px) 3px 2px; } .wov .dc.dc .n { top: 4px; } }
+@media (orientation: landscape) and (min-height: 501px) and (max-height: 680px) { .wov .wx:has(> .calv) > .calv { min-height: calc(100vh - 2 * var(--tlm) - 190px); } .wov .dc.dc.dc { min-height: 0; padding: calc(38px + var(--ln) * 25px) 3px 2px; } .wov .dc.dc .n { top: 4px; } .wov .calv .pg:has(> .wk) > .wk:last-child { overflow: hidden; overflow: clip; } }   /* (the last week's bars reach for a finger below the month: that unseen part made it scroll 9 px and fade) */
 /* ---- the Light look in the screen rules' colours ---- */
 html.lt.shp-embed, html.lt.shp-embed body { background: transparent !important; }
 html.lt body :is(.annx, .annx .pn) { background: linear-gradient(180deg, #f6f6f8, #ebebef); }

@@ -348,7 +348,8 @@ html.ipp #stage .page.pt-out{--bF:var(--ippFoot,84px);--ipB:var(--ippFoot,84px);
 html.ipp #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){margin-bottom:0!important}
 html.ipp #stage #screen #prScroll .icm #icmPhone{bottom:calc(var(--ipBot) + var(--icO,420px))!important}   /* the same spot as the Outdoor Camera's phone, the camera above it clear of the words */
 html.ipp #stage #screen #prScroll .icm #icmCard{height:calc(var(--H) - var(--ipTop) - var(--ipBot) - var(--icO,420px) - 304px)!important}
-html.sz.shp-duo-in.ipp #stage #screen #prScroll .icm{--icO:422px}
+html.sz.shp-duo-in.ipp #stage #screen #prScroll .icm{--icO:343px}
+@media (max-width:640px){html.sz.shp-duo-in.ipp #stage #screen #prScroll .icm{--icO:372px}}
 html.sz.shp-duo-in.ipp #stage #screen #prScroll .icm .dbm-list{--hlf:max(17px,11.5*var(--g));--hlh:calc(44.5*var(--g));--hli:calc(17*var(--g));--hlig:calc(4*var(--g))}
 html.ipp #stage :is(#ocScroll,#dbScroll) .hg-dots{bottom:calc(var(--bF) + 20px)!important}
 html.ipp #stage .nxa.ov{display:block}   /* (nothing else stands on that row) */

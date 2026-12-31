@@ -3088,7 +3088,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       else if (performance.now() > A.end) { clearInterval(l.__ancT); l.__anc = null; return; }
       if (performance.now() > T0 + 7000) { clearInterval(l.__ancT); l.__anc = null; } };
     put(); l.__ancT = setInterval(put, 90); }
-  { const drop = () => { document.querySelectorAll('.layer').forEach(l => { if (l.__anc) { l.__anc = null; clearInterval(l.__ancT); } }); }; ['pointerdown', 'touchstart', 'wheel', 'keydown', 'hashchange'].forEach(t => addEventListener(t, drop, { capture: true, passive: true })); }
+  { const drop = () => { document.querySelectorAll('.layer').forEach(l => { if (l.__anc) { l.__anc = null; clearInterval(l.__ancT); } }); }; ['pointerdown', 'touchstart', 'wheel', 'keydown', 'click', 'hashchange'].forEach(t => addEventListener(t, drop, { capture: true, passive: true })); }
   // portrait: the section menu starts collapsed to its dots so the bigger content has room (the + still opens it)
   function navFor(l) { const i = l && l._inst; if (i && i.renderVals && i.sections && i.setState) withOwner(null, () => i.setState({ navOpen: (!(upright && H !== 1024) && !plandOn()) || (pstackOn() && !pphOn() && !!l._atTitle) })); }   // (phones, upright or sideways: just the dots)
   // section menu collapsed (landscape): slide each section's content over to the middle of the screen; back when it opens
