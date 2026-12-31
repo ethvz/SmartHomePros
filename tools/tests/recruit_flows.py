@@ -939,7 +939,12 @@ def test_uncheck_playing_flow_on_screen_section(page):
     assert s['flow'] == 'on' and s['section'] == sec_name(A), ('the section stays on screen for now', s)
     page.wait_for_timeout(3300)
     assert page.evaluate(f"{CUR}.querySelector('.board nav a[href=\"#sec-{sid}\"]').classList.contains('fdrop')"), 'it leaves the side menu after 3 seconds'
-    goto(page, A2); idle(page, 900)
+    goto(page, A2)
+    # (the flow is rebuilt once the page has scrolled to the next section. A test browser counts that scroll in drawn frames, so on a slow computer at a sharp
+    # screen's size it takes 3 s or more, about 1 s otherwise: wait for it, up to 12 s, instead of looking after a fixed time)
+    try: page.wait_for_function(f"!{CUR}.querySelector('section[id=\"sec-{sid}\"]')", timeout=12000)
+    except Exception: pass   # (still there: the check below says so)
+    idle(page, 300)
     on_screen = page.evaluate(f"[...{CUR}.querySelectorAll('section[id^=\"sec-\"]')].map(s => s.id.slice(4))")
     assert page.evaluate("FR.get('flow')") == 'on' and sid not in on_screen, ('then it leaves the flow', on_screen)
     assert page.evaluate("FR.flows.playing().favs") == [A2, B]

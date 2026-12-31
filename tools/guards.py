@@ -168,6 +168,59 @@ def pitch_nothing_overlaps_on_small_screens(page):
     return None
 
 
+@guard('ipad')
+def product_pages_swipe_one_section_at_a_time(page):
+    """2026-12-30 (Ethan: "very buggy when I'm trying to scroll between sections on the product page ... not landing on the right place"): on every size but
+    the phone a swipe up went straight to Overview. Each quick swipe lands on the very next section, down and up."""
+    F = """d => { const b = document.querySelector('.page.on .lpage'), t = b.children[0], ev = (k, y, end) => { const e = new Event(k, { bubbles: true, cancelable: true }), p = { clientX: 200, clientY: y, identifier: 1, target: t };
+      e.touches = end ? [] : [p]; e.changedTouches = [p]; t.dispatchEvent(e); };
+      ev('touchstart', 400 + d * 60); ev('touchmove', 400); ev('touchmove', 400 - d * 60); ev('touchend', 400 - d * 60, 1); }"""
+    S = """() => { const b = document.querySelector('.page.on .lpage'), y = Math.round(b.scrollTop), T = [...b.children].filter(c => !c.hidden && c.offsetHeight && c.dataset.t).map(c => [c.dataset.t, Math.max(0, c.offsetTop - (parseFloat(getComputedStyle(c).scrollMarginTop) || 0)), c.offsetHeight]);
+      const e = b.scrollHeight - b.clientHeight; let x = T[0]; T.forEach(t => { if (Math.min(t[1], e) <= y + 3) x = t; }); return { at: x[0], off: Math.round(y - Math.min(x[1], e)), all: T.filter(t => t[1] < e + 3).map(t => t[0]), tall: T.filter(t => t[2] > b.clientHeight + 40 || (t[0] === 'hero' && [...b.querySelectorAll(':scope>.hum')].some(e => !e.hidden && e.offsetHeight))).map(t => t[0]) }; }"""
+    for name, w, h, go in (('open Duo', 951, 669, 'icp'), ('iPad', 1180, 820, 'icp'), ('iPad', 1180, 820, 'dbcp')):
+        page.set_viewport_size({'width': w, 'height': h}); page.goto('about:blank'); page.goto(sweep.BASE + f'pitch/index.html?art&sp3=0#go={go}', timeout=60000); page.wait_for_timeout(4500)
+        r = page.evaluate(S); A, run = [], []   # (a section taller than the screen, or Overview with its scroll animation, scrolls freely: the longest row of sections without one)
+        for k in r['all']: run = [] if k in r['tall'] else run + [k]; A = max(A, run, key=len)
+        if len(A) < 4: return f'{name}, {go}: only {len(A)} sections to swipe through ({r})'
+        page.evaluate("k => { const b = document.querySelector('.page.on .lpage'), c = b.querySelector(`:scope>[data-t=${k}]`); b.scrollTop = c.offsetTop - (parseFloat(getComputedStyle(c).scrollMarginTop) || 0); }", A[0]); page.wait_for_timeout(1200)
+        for d, want in [(1, k) for k in A[1:]] + [(-1, k) for k in A[-2::-1]]:
+            page.evaluate(F, d); page.wait_for_timeout(1500); r = page.evaluate(S)
+            for _ in range(20):   # (a busy computer is still on its way)
+                if r['at'] == want and abs(r['off']) <= 3: break
+                page.wait_for_timeout(400); r = page.evaluate(S)
+            if r['at'] != want or abs(r['off']) > 3: return f'{name}, {go}: a swipe {"up" if d > 0 else "down"} should land on {want}, it stands at {r["at"]} {r["off"]:+d} px'
+
+
+@guard('ipad iphone iphone-landscape')
+def history_and_compatibility_rest_at_their_very_end(page):
+    """2026-12-30 (caught before it went live): with the one-section swipe fix, scrolling to the bottom of History or Compatibility sprang back
+    by the footer's height, so the last line stood dimmed under the footer."""
+    for go, box in (('compat', '.cpS'), ('history', '.hyS')):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(4500)
+        r = page.evaluate("""async s => { const b = [...document.querySelectorAll('.page.on ' + s)].find(x => x.clientHeight > 200), W = t => new Promise(r => setTimeout(r, t)); if (!b) return null;
+          const e = b.scrollHeight - b.clientHeight; b.scrollTop = e - 200; await W(30); b.scrollTop = e; await W(3500); return { left: Math.round(e - b.scrollTop), pad: b.lastElementChild.offsetHeight }; }""", box)
+        if not r: return f'{go}: its page did not open'
+        if r['left'] > 3: return f"{go}: let go at the very end, the page springs back {r['left']}px (its last line sits under the footer)"
+
+
+@guard('iphone iphone-landscape')
+def a_menu_tap_after_a_swipe_stays_where_it_landed(page):
+    """2026-12-30 (caught before it went live): a swipe inside a section taller than the screen remembers that section's end as its stop. A tap on
+    the section menu ends that, or the next small shift of the page threw it back to the section it had left."""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=history', timeout=60000); page.wait_for_timeout(4500)
+    r = page.evaluate("""async () => { const W = t => new Promise(r => setTimeout(r, t)), b = [...document.querySelectorAll('.page.on .hyS')].find(x => x.clientHeight > 200), S = [...b.children].filter(c => c.dataset.t && !c.hidden && c.offsetHeight), Y = c => Math.max(0, c.offsetTop - (parseFloat(getComputedStyle(c).scrollMarginTop) || 0));
+      const tall = S.find((c, i) => c.offsetHeight > b.clientHeight + 40 && i < S.length - 2), M = [...document.querySelectorAll('#barRight [data-hytab]')], last = S.filter(c => M.some(m => m.dataset.hytab === c.dataset.t)).pop(); if (!tall || !last) return null;
+      b.scrollTop = Y(tall); await W(1000);
+      const ev = (k, y, end) => { const e = new Event(k, { bubbles: true, cancelable: true }), p = { clientX: 200, clientY: y, identifier: 1, target: tall }; e.touches = end ? [] : [p]; e.changedTouches = [p]; tall.dispatchEvent(e); };
+      ev('touchstart', 300); ev('touchmove', 260); ev('touchmove', 200); ev('touchend', 200, 1); await W(600);
+      M.find(m => m.dataset.hytab === last.dataset.t).click(); const end = Math.min(Y(last), b.scrollHeight - b.clientHeight);
+      for (let i = 0; i < 80 && Math.abs(b.scrollTop - end) > 4; i++) await W(100);
+      const landed = Math.round(b.scrollTop - end); await W(900); b.scrollTop -= 6; await W(2500); return { landed, off: Math.round(b.scrollTop - end) }; }""")
+    if not r: return 'History has no tall section to try'
+    if abs(r['landed']) > 4: return f"a tap on the section menu stopped {r['landed']}px from its section"
+    if abs(r['off']) > 12: return f"after a tap on the section menu the page was thrown {r['off']}px away from it"
+
+
 @guard('ipad iphone')
 def pitch_choosing_an_option_never_moves_a_menu(page):
     """2026-12-28 (Ethan): choosing an option never moves or resizes the menu's own buttons. On an iPhone every tap on the section menu
