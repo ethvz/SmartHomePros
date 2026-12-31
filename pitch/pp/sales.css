@@ -2,11 +2,11 @@
 /* --salesH = window.SH as a plain number (set by pp/sales.js) so sizes can scale with the screen's height. */
 
 /* each section is a 600-wide upright page, centred whether #screen is 1376 or 600 wide */
-html.pp #p-packages,html.pp #p-comparisons,html.pp #p-buyouts,html.pp #p-reviews,html.pp #p-patents,html.pp #p-moves{
+html.pp #p-packages,html.pp #p-comparisons,html.pp #p-buyouts,html.pp #p-reviews,html.pp #p-moves{
   left:50%!important;right:auto!important;width:600px!important;margin-left:-300px;
   --sF:calc(var(--ppFoot,76px) + 12px);--sT:max(84px,calc(var(--brsat,0px) + 40px))}
 /* the floating page name (#gTitle) repeats these sections' own headings: hide it there */
-html.pp #stage:has(#p-comparisons.on,#p-buyouts.on,#p-reviews.on,#p-patents.on,#p-moves.on,#p-social.on) #gTitle{opacity:0!important}
+html.pp #stage:has(#p-comparisons.on,#p-buyouts.on,#p-reviews.on,#p-moves.on,#p-social.on) #gTitle{opacity:0!important}
 /* the 'coming soon' toast on Social sits centred just above the footer */
 html.pp #stage:has(#p-social.on) #toast{left:50%!important;right:auto!important;bottom:calc(var(--ppFoot,76px) + 10px)!important}
 
@@ -79,23 +79,6 @@ html.pp #p-reviews .rv2-sc .rc .st{font-size:24px!important;color:var(--vg,#05e5
 html.pp #p-reviews .rv2-sc .rc h4{font-size:36px!important;line-height:1.18;margin:auto 0 16px!important}
 html.pp #p-reviews .rv2-sc .rc .top{margin-bottom:20px}
 html.pp #p-reviews .rv2-sc .rc p{font-size:26px!important;line-height:1.4!important;margin-bottom:auto}
-
-/* ===== Patents: four marquee rows of bigger cards fill the height ===== */
-html.pp #p-patents{--pT:calc(var(--sT) + 146px);--pR:calc((var(--H) - var(--pT) - var(--sF) + 10px) / 4)}
-html.pp #p-patents h2{left:28px;top:var(--sT);font-size:68px}
-html.pp #p-patents .sc{top:calc(var(--sT) + 102px);right:0}
-html.pp #p-patents .sc:after{width:120px}
-html.pp #p-patents .prow{height:calc(var(--pR) - 18px);gap:16px}
-html.pp #p-patents .prow:nth-child(1){top:var(--pT)!important}
-html.pp #p-patents .prow:nth-child(2){top:calc(var(--pT) + var(--pR))!important}
-html.pp #p-patents .prow:nth-child(3){top:calc(var(--pT) + var(--pR) * 2)!important}
-html.pp #p-patents .prow:nth-child(4){top:calc(var(--pT) + var(--pR) * 3)!important}
-html.pp #p-patents .pc{width:380px;height:100%;padding:18px 22px;border-radius:20px}
-html.pp #p-patents .pc .no{font-size:13px}
-html.pp #p-patents .pc h4{font-size:20px;line-height:24px;width:250px;max-height:72px;margin-top:8px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-@media (min-aspect-ratio:1/2){html.pp #p-patents .pc h4{-webkit-line-clamp:2;max-height:48px}html.pp #p-patents .pc .seal{width:48px;height:48px;bottom:14px}}
-html.pp #p-patents .pc .seal{left:22px;bottom:20px;width:58px;height:58px}
-html.pp #p-patents .pc .ab{left:94px;right:150px;bottom:22px}
 
 /* ===== Moves: the three options stacked as wide cards (photo left, words right) ===== */
 html.pp #p-moves h2{left:28px;top:var(--sT)!important;font-size:58px!important}

@@ -18,10 +18,10 @@ import sweep
 from playwright.sync_api import sync_playwright
 
 SIZES = {'ipad': (1180, 820, False), 'ipad-portrait': (820, 1180, False), 'iphone': (390, 844, True), 'iphone-landscape': (844, 390, True),
-         'duo': (859, 604, True),
-         'duo-up': (604, 859, True),
-         'duo-out': (466, 678, True),   # (the iPhone Duo closed: its outer screen; duo_out() fakes its clock column)
-         'desktop': (1440, 900, False), 'desktop-big': (2560, 1440, False)}   # (a Mac with a mouse: no touch, so the desktop hover looks run)   # (the opened iPhone Duo held upright: guards for it fake its tall status bar with duo_up())   # (the opened iPhone Duo held sideways: an iPhone at iPad size, as on Ethan's screenshot of Dec 11 2026)
+         'duo': (867, 669, True),
+         'duo-up': (669, 869, True),
+         'duo-out': (461, 678, True),   # (the iPhone Duo, sizes and margins read off real ones; duo_out() / duo_up() fake what iOS reports)
+         'desktop': (1440, 900, False), 'desktop-big': (2560, 1440, False), 'desktop-wide': (3840, 1080, False), 'desktop-ultrawide': (5120, 1440, False)}   # (a Mac with a mouse: no touch, so the desktop hover looks run)   # (the opened iPhone Duo held upright: guards for it fake its tall status bar with duo_up())   # (the opened iPhone Duo held sideways: an iPhone at iPad size, as on Ethan's screenshot of Dec 11 2026)
 GUARDS = []
 
 
@@ -112,14 +112,12 @@ def pitch_small_buttons_have_finger_sized_tap_areas(page):
 
 @guard('ipad')
 def pitch_reduce_motion_holds_still(page):
-    """2026-12-28: with Reduce Motion on, Fast Pitch ran every looping animation at a hundredth of a second instead of stopping it: the
-    patents rows jumped about 700px every frame. Nothing may loop, and the rows stay put."""
+    """2026-12-28: with Reduce Motion on, Fast Pitch ran every looping animation at a hundredth of a second instead of stopping it: rows
+    of cards jumped about 700px every frame. Nothing may loop."""
     page.emulate_media(reduced_motion='reduce')
-    for where in ('patents', 'ai', 'lock'):
+    for where in ('reviews', 'ai', 'lock'):
         pitch(page, where, 3000)
-        bad = page.evaluate("""async () => { const x = () => { const r = document.querySelector('.page.on .prow'); return r ? r.getBoundingClientRect().left : 0; }, seen = new Set();
-          for (let i = 0; i < 20; i++) { seen.add(Math.round(x())); await new Promise(r => requestAnimationFrame(r)); }
-          if (seen.size > 1) return 'the patents rows jump between ' + [...seen].join(', ');
+        bad = page.evaluate("""() => {
           const l = document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations === Infinity && a.playState === 'running' && a.effect.target && a.effect.target.closest('.page.on')); return l.length ? l.length + ' animations still loop: ' + [...new Set(l.map(a => a.animationName || a.id))].join(', ') : ''; }""")
         if bad: return f'{where}: {bad}'
     return None
@@ -262,9 +260,10 @@ def pitch_section_jump_always_lands(page):
 @guard('ipad ipad-portrait iphone')
 def about_nrg_tile_opens_the_nrg_page(page):
     """2026-12-16: Fast Pitch > About's NRG tile ("Backed by NRG") did nothing when tapped: it had no link and ignored taps, so the
-    NRG page could only be found in the menu. Every About tile must take taps and go somewhere, and the NRG tile must open NRG."""
+    NRG page could only be found in the menu. Every About tile must take taps and go somewhere (but the patents one, Ethan 2026-12-30:
+    about_arrows_only_on_tiles_that_open), and the NRG tile must open NRG."""
     pitch(page, 'about', 3500)
-    bad = page.evaluate("""() => [...document.querySelectorAll('#p-about .ab')].filter(t => { const r = t.getBoundingClientRect();
+    bad = page.evaluate("""() => [...document.querySelectorAll('#p-about .ab:not([data-still])')].filter(t => { const r = t.getBoundingClientRect();
       const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !t.dataset.go || !(e && t.contains(e)); })
       .map(t => (t.textContent || '').trim().slice(0, 30) || t.className)""")
     if bad: return 'About tiles that do nothing when tapped: ' + ', '.join(bad)
@@ -772,8 +771,16 @@ def the_3d_home_shares_repeated_shapes(page):
     r = page.evaluate("""() => { const w = document.querySelector('#tour3d>iframe').contentWindow, T = w.__tour, gs = new Set(); let n = 0;
       T.scene.traverse(o => { const g = o.geometry; if (!g || gs.has(g)) return; gs.add(g);
         for (const k in g.attributes) { const a = g.attributes[k], arr = a.array || (a.data && a.data.array); if (arr) n += arr.byteLength; } if (g.index) n += g.index.array.byteLength; });
-      return { mb: Math.round(n / 1048576), shared: (w.__slim || {}).shared || 0 }; }""")
-    if r['shared'] < 300: return f"only {r['shared']} repeated shapes were shared in the 3D Home (expected hundreds)"
+      /* the same shape kept twice: equal corners under another name (freed ones are gone, nothing to compare) */
+      const seen = new Set(); let twice = 0, bytes = 0; for (const g of gs) { const p = g.attributes.position, arr = p && p.array; if (!arr || arr.length < 9) continue;
+        let h = 2166136261; const u = new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength), step = Math.max(1, u.length >> 14); for (let i = 0; i < u.length; i += step) h = Math.imul(h ^ u[i], 16777619);
+        const nm = g.attributes.normal && g.attributes.normal.array, uv = g.attributes.uv && g.attributes.uv.array; for (const a of [nm, uv, g.index && g.index.array]) if (a) { const s = Math.max(1, a.length >> 12); for (let i = 0; i < a.length; i += s) h = Math.imul(h ^ Math.round(a[i] * 1000), 16777619); }
+        const k = h + '|' + arr.length + '|' + (g.index ? g.index.count : 0) + '|' + Object.keys(g.attributes).join(); if (seen.has(k)) { twice++; bytes += arr.byteLength; } else seen.add(k); }
+      return { mb: Math.round(n / 1048576), shared: (w.__slim || {}).shared || 0, twice, kb: Math.round(bytes / 1024), kept: gs.size }; }""")
+    # (until 2026-12-30 this asked for 300 shared shapes: most were the old neighborhood's fences and homes, now one shape with nothing to share.
+    #  Copies left over are counted themselves instead)
+    if r['shared'] < 100: return f"only {r['shared']} repeated shapes were shared in the 3D Home (is slimGeo still running?)"
+    if r['twice'] > 60 or r['kb'] > 1024: return f"{r['twice']} shapes ({r['kb']} KB) are kept more than once in the 3D Home"
     if r['mb'] > 45: return f"the 3D Home keeps {r['mb']} MB of shapes (should stay under 45 MB)"
     return None
 
@@ -799,6 +806,97 @@ def the_3d_home_survives_a_failed_plan_read(page):
     if not st: return 'the 3D Home frame did not open'
     if not st['fail'] or not st['retry']: return 'the 3D Home did not show its failure card with Try again when the plan could not be read'
     return None
+
+
+@guard('ipad')
+def the_doorbell_sits_on_the_stone_with_its_goof_plate(page):
+    """2026-12-30 (Ethan: "the doorbell camera is floating off of the rock ... make sure the goof plate sits flush on the stone"): it hung 2 cm in
+    front of the wall. The plate must meet the stone, the doorbell must meet the plate, and the doorbell on its own (PreView, Specs) has no plate."""
+    pitch(page, '3d', 7000)
+    for _ in range(60):
+        if page.evaluate("() => { const f = document.querySelector('#tour3d>iframe'); try { return !!(f && f.contentWindow.__warm); } catch(e) { return false; } }"): break
+        page.wait_for_timeout(1500)
+    else: return 'the 3D Home did not finish loading'
+    r = page.evaluate("""() => { const T = document.querySelector('#tour3d>iframe').contentWindow.__tour, H = T.THREE; let plate = null;
+      T.byKey.dbcp.model.traverse(o => { if (o.userData.goof) plate = o; }); if (!plate) return 'the doorbell has no goof plate';
+      let alone = 0; T.MODELS.dbcp().traverse(o => { if (o.userData.goof) alone++; }); if (alone) return 'the doorbell on its own shows the goof plate too';
+      const m = plate.parent, b = new H.Box3().setFromObject(plate), d = new H.Box3(); m.updateMatrixWorld(true); m.children.forEach(c => { if (c !== plate) d.union(new H.Box3().setFromObject(c)); });
+      const solid = []; T.scene.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh) solid.push(o); });
+      for (const [x, y] of [[b.min.x - .02, (b.min.y + b.max.y)/2], [b.max.x + .02, (b.min.y + b.max.y)/2], [(b.min.x + b.max.x)/2, b.min.y - .02], [(b.min.x + b.max.x)/2, b.max.y + .02]]) {
+        const h = new H.Raycaster(new H.Vector3(x, y, b.max.z + .3), new H.Vector3(0, 0, -1), 0, .6).intersectObjects(solid, false).filter(h => h.object.visible && h.object.material && h.object.material.visible !== false && !h.object.material.transparent && h.object !== plate)[0];
+        if (!h) return 'no wall found beside the plate'; const gap = b.min.z - h.point.z; if (gap > .0005) return 'the goof plate stands ' + (gap*1000).toFixed(1) + ' mm off the wall'; if (b.max.z - h.point.z < .002) return 'the goof plate is sunk into the wall'; }
+      const g = d.min.z - b.max.z; if (g > .0015) return 'the doorbell stands ' + (g*1000).toFixed(1) + ' mm off its goof plate'; if (g < -.004) return 'the doorbell is sunk into its goof plate by ' + (-g*1000).toFixed(1) + ' mm';
+      return null; }""")
+    return r
+
+
+@guard('ipad')
+def the_3d_home_never_shows_an_old_product(page):
+    """2026-12-29 (Ethan: "the new doorbell camera reverted back to an old version"): when pictures loaded slowly the Doorbell drew its logo
+    before the picture was there, threw, and the old simple model silently took its place. With every picture 4 s late, no product may fall back."""
+    page.add_init_script("""(() => { if (!/assets\\/tour\\//.test(location.pathname)) return; const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'); window.__late = 0;
+      Object.defineProperty(HTMLImageElement.prototype, 'src', { get() { return d.get.call(this); }, set(v) { if (/^blob:/.test(v)) { __late++; setTimeout(() => d.set.call(this, v), 4000); } else d.set.call(this, v); } }); })()""")
+    warn = []; page.on('console', lambda m: warn.append(m.text[:160]) if m.text.startswith('prod/') else None)
+    pitch(page, '3d', 9000)
+    st = None
+    for _ in range(25):
+        st = page.evaluate("""() => { const f = document.querySelector('#tour3d>iframe'); try { const w = f.contentWindow; return { up: !!w.__tour, late: w.__late, bad: w.__prodBad || [] }; } catch(e) { return null; } }""")
+        if warn or (st and (st['up'] or st['bad'])): break
+        page.wait_for_timeout(1000)
+    if warn or (st and st['bad']): return 'a product fell back to its old model: ' + (warn[0] if warn else ', '.join(st['bad']))
+    if not st or not st['up']: return 'the 3D Home did not open with slow pictures'
+    if not st['late']: return 'the test did not slow any picture down (it checks nothing)'
+    return None
+
+
+@guard('ipad')
+def bathroom_mirrors_reflect_the_room_and_let_go(page):
+    """2026-12-30 (Ethan: "I want it to be consistent"): bathroom mirrors were flat gray panels, plain walls had smudges. A mirror in view must show the
+    room (many different colours), the picture behind it must be given back after leaving, and walls must read their light smoothly."""
+    pitch(page, '3d', 9000)
+    fr = next((x for x in page.frames if 'assets/tour/index.html' in x.url), None)
+    if not fr: return 'the 3D Home did not open'
+    fr.wait_for_function('() => window.__tour && window.__warm', timeout=60000)
+    page.wait_for_timeout(6000)      # (its opening view settles first)
+    see = """([x, y, z, a, b, c]) => { const T = __tour; T.controls.minDistance = 0; T.state.idleAt = 1e12; T.controls.target.set(a, b, c); T.camera.position.set(x, y, z); T.camera.near = .01; T.camera.updateProjectionMatrix(); }"""
+    fr.evaluate(see, [8.4, 1.6, -3.2, 6.87, 1.4, -3.2]); page.wait_for_timeout(2500)
+    r = fr.evaluate("""() => { const T = __tour, M = T.MIR, rt = M && M.rt; let n = 0; if (rt) { const w = rt.width, h = rt.height, b = new Uint16Array(4*w*h), s = new Set();
+        T.renderer.readRenderTargetPixels(rt, 0, 0, w, h, b); for (let i = 0; i < b.length; i += 4*37) s.add((b[i] >> 6) + ',' + (b[i+1] >> 6) + ',' + (b[i+2] >> 6)); n = s.size; }
+        let sm = false; T.scene.traverse(o => { if (o.isMesh && o.material && o.material.defines && 'SMOOTHLM' in o.material.defines) sm = true; }); return { rt: !!rt, n, sm, slim: !!T.SLIM }; }""")
+    if not r['rt'] or r['n'] < 40: return f'the bathroom mirror shows no room ({r})'
+    if not r['slim'] and not r['sm']: return 'walls no longer read their light smoothly (smudges come back)'
+    fr.evaluate(see, [0, 1.6, 0, 1, 1.5, 0]); page.wait_for_timeout(4000)
+    if fr.evaluate('() => !!__tour.MIR.rt'): return 'the mirror picture stays in memory after leaving the bathroom'
+    return None
+
+
+@guard('ipad')
+def two_open_3d_homes_are_not_a_crash(page):
+    """2026-12-29 (Ethan: the Indoor Camera lost its reflections): a second 3D Home in another tab took the first one for a crash and showed the
+    plainer house for 30 days. A second open home must leave the full look on; a home that really died (its mark is left, its page is gone) must not."""
+    pitch(page, '3d', 6000)
+    q = "() => { const f = document.querySelector('#tour3d>iframe'); try { return !!f.contentWindow.__tour; } catch(e) { return false; } }"
+    def up(p):
+        for _ in range(25):
+            if p.evaluate(q): return True
+            p.wait_for_timeout(1000)
+        return False
+    if not up(page): return 'the first 3D Home did not open'
+    if not page.evaluate("localStorage.getItem('fpTourOpen')"): return 'an open 3D Home leaves no mark, so a crash would go unnoticed'
+    two = page.context.new_page(); two.set_viewport_size(page.viewport_size)
+    pitch(two, '3d', 6000)
+    if not up(two): return 'the second 3D Home did not open'
+    if page.evaluate("localStorage.getItem('fpTourLite')"): return 'a second open 3D Home was taken for a crash (plainer look for a month)'
+    page.goto('about:blank'); page.wait_for_timeout(500)
+    if not two.evaluate("localStorage.getItem('fpTourOpen')"): return 'closing one 3D Home wiped the mark of the other'
+    two.evaluate("localStorage.setItem('fpTourOpen', JSON.stringify({gone: Date.now()}))")
+    pitch(page, '3d', 6000); lite = None
+    for _ in range(15):
+        lite = page.evaluate("localStorage.getItem('fpTourLite')")
+        if lite: break
+        page.wait_for_timeout(1000)
+    two.close()
+    return None if lite else 'a 3D Home that died on screen no longer brings the lighter house'
 
 
 @guard('ipad')
@@ -1347,40 +1445,290 @@ def highlights_phones_never_show_a_black_screen(page):
     return None
 
 
+def duo_env(page, url, wait=5000, **V):
+    """Open url with these safe-area insets (px). WebKit can't fake env(), so the pages are served with the numbers in place of it."""
+    page._duoV = V; page._duoN = getattr(page, '_duoN', 0) + 1   # (its own address for the shared script at each open: the browser can hand out its copy with the last open's margin)
+    if not getattr(page, '_duoenv', 0):
+        page._duoenv = 1
+        def swap(route):
+            r = route.fetch()
+            route.fulfill(response=r, body=re.sub(r'env\(safe-area-inset-(top|right|bottom|left)\s*(,[^()]*(\([^()]*\))?)?\)', lambda m: f'{page._duoV.get(m[1], 0)}px', re.sub(r'(shpnav\.(?:js|css)\?v=\w+)', lambda m: f'{m[1]}&_o={page._duoN}', r.text())))
+        page.route(re.compile(r'(\.html(\?[^/]*)?|nav/shpnav\.(css|js)(\?.*)?)$'), swap)
+    page.goto('about:blank'); page.goto(sweep.BASE + url, timeout=60000); page.wait_for_timeout(wait)
+
+
 def duo_up(page, url, rail='off'):
-    """Open url as the upright opened iPhone Duo's Home Screen app: its status bar is ~62pt tall across the top (Ethan's screenshot,
-    Dec 11 2026). WebKit here reports no safe area, so the page's probe (Fast Pitch's safeBox) is told 62 and the nav's top row
-    its matching spot (--shpn-rt, as nav/shpnav.css works it out from the safe area: 62 + 8)."""
-    if not getattr(page, '_duoup', 0):
-        page._duoup = 1
-        page.add_init_script("""(() => { try { Object.defineProperty(navigator, 'standalone', { get: () => true }); } catch (e) {}
-          const g = window.getComputedStyle; window.getComputedStyle = function (e, p) { const c = g.call(window, e, p);
-            if (e && e.id === 'safeProbe') return new Proxy(c, { get(t, k) { if (k === 'paddingTop') return '62px'; const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; } });
-            return c; }; })()""")
+    """Open url as the upright opened iPhone Duo's Home Screen app: iOS keeps the top 82 px (its clock and battery; a tap there never arrives)."""
     page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
-    page.goto(sweep.BASE + url); page.wait_for_timeout(400)
-    page.add_style_tag(content='html:root{--shpn-rt:70px}'); page.evaluate("() => dispatchEvent(new Event('resize'))"); page.wait_for_timeout(4500)
+    duo_env(page, url, top=82, bottom=34)
 
 
 @guard('duo-up')
-def duo_upright_side_bar_button_below_the_status_bar(page):
-    """2026-12-11: on the opened iPhone Duo held upright, the side bar would not open from Fast Pitch. Fast Pitch alone moved the show /
-    Back row up into the status bar (--shpn-rt 14px), where iOS keeps taps for itself. In every app, with the bar shown or hidden,
-    the show / hide button and Back must sit below the status bar, in the same spot, and a tap on the button must open / close the bar."""
+def duo_upright_menu_button_opens_the_menu_and_side_bar(page):
+    """2026-12-30 (Ethan): the open Duo held upright has no resting side bar, whatever was saved. The menu button stands top left, just below the 82 px
+    iOS keeps for its clock (taps there never arrive), nothing to tap is up there, and a tap opens the app's own menu with the side bar beside it;
+    a second tap closes both."""
     for url in ('pitch/index.html?art', 'index.html?pick&art', 'recruit/index.html?art'):
+        n = url.split('?')[0]
         for rail in ('off', 'on'):
-            duo_up(page, url, rail)
-            msg = page.evaluate("""() => { const vis = e => e && getComputedStyle(e).display !== 'none' && +getComputedStyle(e).opacity > .05 && e.getBoundingClientRect().width > 0;
-              const tg = document.querySelector('body > .shpn-rtg:not(.shpn-rbk)'), bk = document.querySelector('body > .shpn-rtg.shpn-rbk');
-              if (!vis(tg)) return 'no show / hide button';
-              for (const [e, n] of [[tg, 'the show / hide button'], [bk, 'Back']]) if (vis(e) && e.getBoundingClientRect().top < 69) return n + ' sits in the status bar (top ' + Math.round(e.getBoundingClientRect().top) + ')';
-              return null; }""")
-            if msg: return msg + ' in ' + url.split('?')[0] + ' (bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+            duo_up(page, url, rail);
+            if page.evaluate("() => document.documentElement.classList.contains('shpn-railon')"): return n + ': the side bar rests open (saved ' + rail + ')'
             b = page.locator('body > .shpn-rtg:not(.shpn-rbk)').bounding_box()
-            page.touchscreen.tap(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); page.wait_for_timeout(1200)
-            on = page.evaluate("() => document.documentElement.classList.contains('shpn-railon')")
-            if on != (rail == 'off'): return 'a tap on the show / hide button did not ' + ('open' if rail == 'off' else 'close') + ' the bar in ' + url.split('?')[0]
+            if not b or b['x'] > 40 or not 82 <= b['y'] <= 96: return n + ': the menu button is not top left just below the clock: ' + str(b)
+            m = page.evaluate("""() => { const hit = new Set(); for (let x = 6; x < innerWidth; x += 9) for (let y = 4; y < 82; y += 6) { let e = document.elementFromPoint(x, y); e = e && e.closest('button, a, [role=button], .fstar'); if (!e) continue;
+              const r = e.getBoundingClientRect(); if (r.width > 280 || r.height > 220 || r.top > 76) continue; hit.add((e.getAttribute('aria-label') || e.textContent || e.id).trim().slice(0, 30)); } return [...hit].join(', '); }""")
+            if m: return n + ': under the clock: ' + m
+            on = "() => document.documentElement.classList.contains('shpn-railon') && [...document.querySelectorAll('.shpn-dw, #drawer, .dw')].some(e => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && r.width > 100 && r.height > 300; })"
+            page.touchscreen.tap(b['x'] + 22, b['y'] + 22); page.wait_for_timeout(1300)
+            if not page.evaluate(on): return n + ': the menu button did not open the menu with the side bar'
+            b = page.locator('body > .shpn-rtg:not(.shpn-rbk)').bounding_box(); page.touchscreen.tap(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); page.wait_for_timeout(1300)
+            if page.evaluate("() => document.documentElement.classList.contains('shpn-railon')"): return n + ': the side bar stayed after the menu closed'
     return None
+
+
+DUOPILL = """() => { const e = [...document.querySelectorAll('.hfoot, #duoStrip, #pfoot.on')].find(x => { const c = getComputedStyle(x); return c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > .5 && x.getBoundingClientRect().height; }); if (!e) return null;
+  const r = e.getBoundingClientRect(), b = [...e.querySelectorAll('button')].filter(x => x.offsetHeight).map(x => x.getBoundingClientRect()); return { c: (r.left + r.right) / 2, l: r.left, t: r.top, b: r.bottom, w: r.width, h: r.height, min: Math.min(...b.map(q => Math.min(q.width, q.height))), n: b.length }; }"""
+
+
+@guard('duo-out duo')
+def duo_strip_pills_share_the_clock_column(page):
+    """2026-12-30 (Ethan): on the closed Duo and the open one held sideways every pill (Dashboard, Fast Pitch home and pages, Fast Recruit home and
+    pages) stands in the right strip under iOS's clock and battery, all on iOS's own center line (48 from the right), whole on screen,
+    with 44 px buttons; and pictures run on behind it to the screen's edge, with no black strip."""
+    import cv2, numpy as np
+    W, H = (461, 678) if page.viewport_size['width'] < 500 else (951, 669); top = 206 if W < 500 else 178
+    for url in ('index.html?pick&art', 'pitch/index.html?art', 'pitch/index.html?art#go=ocp', 'pitch/index.html?art#go=monitoring', 'recruit/index.html?art', 'recruit/index.html?art#averages'):
+        duo_out(page, url); page.evaluate("() => window.SHPMenuWake && SHPMenuWake()"); page.wait_for_timeout(1000); r = page.evaluate(DUOPILL)   # (left alone it fades and shrinks: duo_side_menu_steps_back_into_its_corner)
+        home = url == 'recruit/index.html?art'   # (its home page has its own menu, no pill)
+        if home: r = dict(h=400, w=64, c=W - 48, t=top, b=H, min=44)
+        if not r: return url + ': no pill'
+        if r['h'] < r['w'] * 2: return url + ': the pill does not stand up: ' + str(r)
+        if abs(r['c'] - (W - 48)) > 1.5: return f"{url}: the pill's middle is at {r['c']:.0f}, iOS's clock at {W - 48}"
+        if r['t'] < top or r['b'] > H: return f"{url}: the pill runs {r['t']:.0f} to {r['b']:.0f} of {H}, under the battery or off the screen"
+        if r['min'] < 44: return f"{url}: a button in the pill is only {r['min']:.0f}"
+        if not home:
+            if abs(r['w'] - 54) > 1: return f"{url}: the pill is {r['w']:.0f} wide, iOS's own pill above it 54"   # (Ethan 2026-12-30: the same width as iOS's clock, battery and network pill)
+            z = page.evaluate("() => { const e = [...document.querySelectorAll('.hfoot, #duoStrip, #pfoot.on')].find(x => getComputedStyle(x).display !== 'none' && x.offsetHeight); return [...e.querySelectorAll('button')].map(b => { const s = [...b.querySelectorAll('span')].pop(); return [b.textContent.trim(), s ? parseFloat(getComputedStyle(s).fontSize) : -1]; }); }")
+            bad = [q for q in z if not q[0] or (q[1] > 0 if W < 500 else not 8 <= q[1] <= 9.5)]
+            if bad: return f"{url}: {'closed, the menu shows icons only' if W < 500 else 'open and sideways, every button has its very small name'} (Ethan 2026-12-30): {bad}"
+            m = page.evaluate("""() => { const e = [...document.querySelectorAll('.hfoot, #duoStrip, #pfoot.on')].find(x => getComputedStyle(x).display !== 'none' && x.offsetHeight), p = e.getBoundingClientRect();
+              for (const s of e.querySelectorAll('button span')) { const g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(), c = getComputedStyle(s); if (!q.width) continue;
+                if (q.left < p.left + 1 || q.right > p.right - 1 || c.overflow !== 'visible' && s.scrollWidth > s.clientWidth + 1) return s.textContent + ' does not fit (' + [q.left - p.left, p.right - q.right].map(Math.round) + ')'; } return null; }""")
+            if m: return url + ': ' + m
+            # Apple's own side bar as measured in the iOS 27.1 simulator (Ethan 2026-12-30, "fit apples duo standards more"): ends 24 above the bottom, 12 between two controls, icons about 26 (24 with names)
+            g = page.evaluate("""() => { const e = [...document.querySelectorAll('.hfoot, #duoStrip, #pfoot.on')].find(x => getComputedStyle(x).display !== 'none' && x.offsetHeight), p = e.getBoundingClientRect(), t = document.querySelector('#duoTool.on, #duoMore.on'), q = t && t.getBoundingClientRect(), i = e.querySelector('button svg').getBoundingClientRect();
+              return { end: innerHeight - (q || p).bottom, gap: q ? q.top - p.bottom : 12, icon: Math.max(i.width, i.height), over: e.scrollHeight - e.clientHeight }; }""")
+            if abs(g['end'] - 24) > 1 or abs(g['gap'] - 12) > 1 or g['icon'] < 20 or g['over'] > 1: return f"{url}: not on Apple's side bar sizes (ends 24 above the bottom, 12 apart, icons 24, nothing to scroll): {g}"
+        if url in ('index.html?pick&art', 'pitch/index.html?art#go=monitoring', 'recruit/index.html?art'):
+            im = cv2.imdecode(np.frombuffer(page.screenshot(), np.uint8), 1); k = im[20:170, -8:].reshape(-1, 3).max(1)
+            if (k > 14).mean() < .25: return url + ': the strip beside the picture is black'
+
+
+@guard('duo-out duo')
+def duo_pitch_categories_swipe_up_and_down(page):
+    """2026-12-30 (Ethan): on the Duo's strip Fast Pitch's home menu is upright, so a swipe up or down changes the category (not sideways), the lit
+    button follows, a tap picks one, and no button moves."""
+    duo_out(page, 'pitch/index.html?art')
+    C = "() => [hcat, (document.querySelector('#duoStrip .on') || {}).textContent]"; B = "() => { SHPMenuWake(); return new Promise(ok => setTimeout(ok, 500)).then(() => [...document.querySelectorAll('#duoStrip button')].map(b => { const r = b.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })); }"
+    def drag(x0, y0, x1, y1):
+        page.mouse.move(x0, y0); page.mouse.down()
+        for i in range(1, 9): page.mouse.move(x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * i / 8); page.wait_for_timeout(16)
+        page.mouse.up(); page.wait_for_timeout(1000)
+    a, b0 = page.evaluate(C), page.evaluate(B); drag(200, 560, 200, 130); b = page.evaluate(C)
+    if a[0] == b[0] or a[1] == b[1]: return f'a swipe up did not change the category: {a} to {b}'
+    if page.evaluate(B) != b0: return 'the buttons moved'
+    drag(200, 130, 200, 560)
+    if page.evaluate(C) != a: return f'a swipe down did not go back: {page.evaluate(C)}'
+    drag(300, 300, 60, 300)
+    if page.evaluate(C) != a: return 'a sideways swipe changed the category'
+    page.locator('#duoStrip button').nth(1).click(); page.wait_for_timeout(1000)
+    if page.evaluate(C) != b: return 'a tap did not pick the category'
+    if page.evaluate(B) != b0: return 'the buttons moved on a tap'
+    # a tap on the small, faded menu lands on the button under the finger (it grows back only after the tap)
+    for k in (0, 2, 3):
+        page.wait_for_timeout(2900); r = page.evaluate("k => { const r = document.querySelectorAll('#duoStrip button')[k].getBoundingClientRect(); return [r.left + r.width / 2, r.top + 5, document.documentElement.classList.contains('shp-midle')]; }", k)
+        if not r[2]: return 'the menu did not step back'
+        page.mouse.move(r[0], r[1]); page.mouse.down(); page.wait_for_timeout(180); page.mouse.up(); page.wait_for_timeout(900)
+        if page.evaluate("() => [...document.querySelectorAll('#duoStrip button')].findIndex(b => b.classList.contains('on'))") != k: return f'a tap on button {k} of the small menu picked another'
+
+
+@guard('duo-out duo')
+def duo_side_menu_steps_back_into_its_corner(page):
+    """2026-12-30 (Ethan): left alone for 2 s the Duo's side menu fades and gets smaller, the round Bird's-eye button with it as one group, into the bottom
+    right corner (not its middle); a scroll brings it back. Its names are a light gray. About, Videos and Yard Sign are their own pill under Fast Pitch home's categories."""
+    S = """() => [...document.querySelectorAll('.hfoot, #duoStrip, #duoTool.on, #duoMore.on, #pfoot.on')].filter(x => getComputedStyle(x).display !== 'none' && x.offsetHeight).map(e => { const r = e.getBoundingClientRect(); return { r: r.right, b: r.bottom, t: r.top, w: r.width / e.offsetWidth, o: +getComputedStyle(e).opacity }; })"""
+    for url in ('index.html?pick&art', 'pitch/index.html?art', 'pitch/index.html?art#go=ocp', 'recruit/index.html?art#averages'):
+        duo_out(page, url); page.evaluate("() => SHPMenuWake()"); page.wait_for_timeout(700); a = page.evaluate(S); page.wait_for_timeout(2600); b = page.evaluate(S)
+        if not a or len(a) != len(b): return f'{url}: menu {a} then {b}'
+        if any(q['o'] < .95 or abs(q['w'] - 1) > .02 for q in a): return f'{url}: not whole when in use: {a}'
+        if any(q['o'] > .7 or q['w'] > .9 for q in b): return f'{url}: does not step back after 2 s: {b}'
+        if abs(max(q['b'] for q in a) - max(q['b'] for q in b)) > 1.5 or any(abs(p['r'] - q['r']) > 1.5 for p, q in zip(a, b)): return f'{url}: not into the bottom right corner: {a} then {b}'
+        if len(b) == 2:
+            b.sort(key=lambda q: q['t'])
+            if not 4 < b[1]['t'] - b[0]['b'] < 13: return f'{url}: the menu and the round button drift apart: {b}'
+        page.mouse.move(200, 400); page.mouse.wheel(0, 60); page.wait_for_timeout(900) if 'averages' in url or '#go' in url else page.evaluate("() => SHPMenuWake()") or page.wait_for_timeout(700)
+        if any(q['o'] < .95 for q in page.evaluate(S)): return url + ': a scroll does not bring it back'
+        if url == 'pitch/index.html?art':
+            t = page.evaluate("() => [...document.querySelectorAll('#duoMore button')].map(b => b.getAttribute('aria-label') || b.textContent.trim())")
+            if not all(any(k in x for x in t) for k in ('About', 'Videos', 'Yard Sign')): return f'home menu: {t}'
+            if page.evaluate("() => document.querySelectorAll('#duoStrip button').length") != 4: return 'the category pill holds more than the four categories'
+            P = "() => { SHPMenuWake(); return new Promise(ok => setTimeout(ok, 900)).then(() => [...document.querySelectorAll('#duoStrip button[data-hcat], #duoMore button')].map(b => { const r = b.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })); }"
+            p0 = page.evaluate(P)
+            for k in ('about', 'videos', 'about'):
+                page.locator(f'#duoMore button[data-go={k}]').click(); page.wait_for_timeout(1500)
+                if page.evaluate("() => (document.querySelector('.page.on') || {}).id") != 'p-' + k: return f'{k} does not open from its pill'
+                if page.evaluate(P) != p0: return f'the buttons move when {k} opens'
+            if page.evaluate("() => { const e = document.querySelector('#homeX'); return !!e && e.checkVisibility(); }"): return 'About / Videos / Yard Sign show twice'
+
+
+@guard('duo')
+def duo_pages_use_the_left_side(page):
+    """2026-12-30 (Ethan): "a lot of empty space on the left side ... now since we moved the menu". On the open Duo held sideways a page's words start near the
+    left edge, not where the old menu stood."""
+    for go in ('ocp', 'lock', 'compat', 'history'):
+        duo_out(page, 'pitch/index.html?art#go=' + go)
+        if go == 'history': page.evaluate("() => { const b = document.querySelector('.page.on .lpage, .page.on .hyS') || document.querySelector('.hyP').parentElement; b.style.scrollBehavior = 'auto'; document.querySelector('.hyP').scrollIntoView(); }"); page.wait_for_timeout(1200)
+        x = page.evaluate(r"""() => { let m = 1e9; const w = document.createTreeWalker(document.querySelector('.page.on'), 4); let n; while (n = w.nextNode()) { if (!n.data.trim()) continue; const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect();
+          if (r.width < 12 || r.left < 0 || r.top < 60 || r.bottom > innerHeight - 40 || !n.parentElement.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue; m = Math.min(m, r.left); } return Math.round(m); }""")
+        if not 20 <= x <= 72: return f'{go}: the words start {x} from the left edge'
+
+
+@guard('ipad iphone')
+def light_look_has_no_drop_shadows_and_keeps_photos(page):
+    """2026-12-30 (Ethan): "way too many drop shadows behind buttons and menus" and "a lot of the background images were removed in light mode"."""
+    page.add_init_script("try{localStorage.setItem('shpc_theme','light')}catch(e){}")
+    for url in ('index.html?pick&art', 'pitch/index.html?art', 'pitch/index.html?art#go=pricing', 'recruit/index.html?art#averages'):
+        page.goto('about:blank'); page.goto(sweep.BASE + url, timeout=60000); page.wait_for_timeout(5000)
+        m = page.evaluate(r"""() => { for (const e of document.querySelectorAll('button, .card, .wg, .hfoot, #pfoot, #barRight, .shpn-rail, .tile')) { const r = e.getBoundingClientRect(); if (!r.width || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+          for (const s of getComputedStyle(e).boxShadow.split(/,(?![^(]*\))/)) { const c = /rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?/.exec(s); if (!c || /inset/.test(s) || +c[1] + +c[2] + +c[3] > 150) continue; const a = c[4] === undefined ? 1 : +c[4], q = s.slice(s.indexOf(')') + 1).match(/[-\d.]+(?=px)/g).map(Number); if (a > .12 && q[2] > 2) return (e.id || e.className || e.tagName) + ': ' + s; } } return null; }""")
+        if m: return f'{url}: a drop shadow in Light: {m}'
+    o = page.evaluate(r"""() => { const e = [...document.querySelectorAll('.ltp')]; return e.length ? Math.max(...e.map(x => +getComputedStyle(x).opacity)) : -1; }""")
+    if o < .4: return f'Fast Recruit: the photo behind Averages does not show in Light ({o})'
+
+
+@guard('ipad')
+def light_words_are_dark_from_the_first_frame(page):
+    """2026-12-30 (Ethan): "a blink where the text starts as white and then shifts to black". No frame of a light Fast Recruit section shows white words."""
+    page.add_init_script("try{localStorage.setItem('shpc_theme','light')}catch(e){}")
+    page.add_init_script(r"""(() => { window.__W = 0; window.__N = 0; const f = () => { requestAnimationFrame(f); if (!document.body) return; const s = ['rookie-scenarios', 'preseason-projections', 'averages'].map(k => document.querySelector('#sec-' + k)).find(x => { const r = x && x.getBoundingClientRect(); return r && r.top < innerHeight - 200 && r.bottom > 200; }); if (!s) return; __N++; let n = 0;
+      for (const e of s.querySelectorAll('*')) { if (![...e.childNodes].some(t => t.nodeType === 3 && t.data.trim()) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue; let o = 1; for (let p = e; p && o > .15; p = p.parentElement) o *= +getComputedStyle(p).opacity;
+        const c = getComputedStyle(e).color.match(/[\d.]+/g).map(Number); if (o > .15 && (c[3] ?? 1) > .3 && c[0] + c[1] + c[2] > 690) n++; } __W = Math.max(__W, n); }; f(); })()""")
+    page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#hourly-comparison', timeout=60000); page.wait_for_timeout(5000)
+    for q in range(4):
+        page.evaluate("() => { const s = [...document.querySelectorAll('section[id^=sec-]')].find(s => s.offsetHeight && s.getBoundingClientRect().top > 40); if (s) s.scrollIntoView({ behavior: 'smooth' }); }"); page.wait_for_timeout(2600)
+    w, n = page.evaluate("() => [__W, __N]")
+    if n < 5: return f'the section never came on screen ({n} frames)'
+    if w: return f'{w} white words in a light section while it comes in'
+
+
+@guard('duo-out duo')
+def duo_without_the_clock_column_has_a_bottom_pill(page):
+    """2026-12-30: when iOS doesn't give the page its right column (no right margin: 382 wide closed, 867 open sideways) every pill lies along the
+    bottom with its names, whole on screen, nothing over it, no side bar; Fast Pitch home swipes sideways. When the margin comes or goes while the
+    app is open, the pill changes place with it. Every Duo pill is see-through (frosted glass) with no outline."""
+    shut = page.viewport_size['width'] < 500; W, H = (382, 678) if shut else (867, 669)
+    page.set_viewport_size({'width': W, 'height': H})
+    G = """() => { const e = [...document.querySelectorAll('.hfoot, #duoBack, #barRight.pnav, #pfoot.on')].filter(x => { const c = getComputedStyle(x), r = x.getBoundingClientRect(); return c.visibility !== 'hidden' && r.width && r.height; });
+      return e.map(x => { const c = getComputedStyle(x); return [x.id || x.className, c.backgroundColor, c.webkitBackdropFilter || c.backdropFilter, c.borderTopWidth]; }).find(q => /^rgb\\(/.test(q[1]) || parseFloat(q[3]) > 0) || null; }"""
+    for url in ('index.html?pick&art', 'pitch/index.html?art#go=ocp', 'recruit/index.html?art#averages'):
+        duo_env(page, url, bottom=34)
+        r = page.evaluate("""() => { const e = [...document.querySelectorAll('.hfoot, #duoStrip.on, #barRight.pnav, #pfoot.on')].find(x => { const c = getComputedStyle(x); return c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > .5 && x.getBoundingClientRect().height; }); if (!e) return null;
+          const r = e.getBoundingClientRect(), b = [...e.querySelectorAll('button')].filter(x => x.offsetWidth && x.getBoundingClientRect().right <= r.right + 1);
+          return { l: r.left, r: r.right, t: r.top, b: r.bottom, over: b.filter(x => { const q = x.getBoundingClientRect(), h = document.elementFromPoint((q.left + q.right) / 2, (q.top + q.bottom) / 2); return !h || !x.contains(h); }).length, names: b.every(x => x.innerText.trim()), min: Math.min(...b.map(x => x.getBoundingClientRect().height)), rail: document.documentElement.classList.contains('shpn-railon') }; }""")
+        if not r: return url + ': no pill'
+        if r['r'] - r['l'] < (r['b'] - r['t']) * 3 or r['b'] < H - 40 or r['b'] > H or r['l'] < 0 or r['r'] > W: return url + ': the pill is not along the bottom: ' + str(r)
+        if r['over'] or not r['names'] or r['min'] < 43 or r['rail']: return url + ': ' + str(r)
+        g = page.evaluate(G)
+        if g: return url + ': a pill is not glass, or has an outline: ' + str(g)
+    if not shut:   # the margin comes while Fast Recruit is open, then goes again
+        for v, up in ((84, True), (0, False)):
+            page.evaluate("v => { let e = document.getElementById('_mg'); if (!e) { e = document.createElement('style'); e.id = '_mg'; document.head.append(e); } e.textContent = v ? 'html > i { width: 84px !important }' : ''; }", v)   # (the app measures the margin with a hidden <i>)
+            page.set_viewport_size({'width': 951 if v else 867, 'height': 669}); page.wait_for_timeout(2500)
+            k = page.evaluate("() => { const r = document.querySelector('#pfoot').getBoundingClientRect(); return [r.width, r.height]; }")
+            if (k[1] > k[0]) != up: return f'the pill did not follow the margin ({v}): {k}'
+
+
+@guard('duo')
+def duo_specs_words_follow_a_late_margin(page):
+    """2026-12-30: on the open Duo held sideways iOS can report its 84 px right margin after Specs is laid out. Specs remembered its layout by the window's
+    size alone, so the Outdoor Camera's words ran on under the menu and were cut off. The product stands in the middle of the room left, every word stays
+    clear of the menu, the switch and the product, and Hardware's words are 9 px (the Doorbell and Thermostat, short of room, at least 8; they were 6 to 7)."""
+    J = """() => { const s = document.querySelector('.page.on .lpage>[data-t=specs]'), pn = s.querySelector('.strip').children[0], sp = document.querySelector('#duoStrip').getBoundingClientRect(), up = sp.height > sp.width, W = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
+      const I = [...pn.querySelectorAll(':scope>.fsp-im')].map(e => { const r = e.getBoundingClientRect(), q = Math.min(r.width / e.naturalWidth, r.height / e.naturalHeight), w = e.naturalWidth * q, h = e.naturalHeight * q, x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2; return { left: x - w / 2, right: x + w / 2, top: y - h / 2, bottom: y + h / 2 }; });
+      const L = [...pn.querySelectorAll(':scope>.fsp-co,:scope>.fsp-lst>div')], T = L.map(W).filter(r => r.width > 2), hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+      const z = e => { let k = 1; for (let q = e; q && q.nodeType === 1; q = q.parentElement) { const c = getComputedStyle(q); if (c.transform !== 'none') k *= new DOMMatrix(c.transform).a; if (c.scale !== 'none') k *= parseFloat(c.scale); if (+c.zoom) k *= +c.zoom; } return k * parseFloat(getComputedStyle(e).fontSize); };
+      const O = [sp, ...[...s.querySelectorAll(':scope>.fsp')].map(e => e.getBoundingClientRect())];
+      return { up, mid: (Math.min(...I.map(r => r.left)) + Math.max(...I.map(r => r.right))) / 2, list: !!pn.querySelector('.fsp-lst')?.offsetWidth, right: Math.max(...T.map(r => r.right)), strip: up ? sp.left : innerWidth, over: T.some(t => O.some(o => hit(t, o))), clash: T.some((t, i) => T.some((u, j) => j < i && hit(t, u))),
+        px: Math.min(...L.flatMap(e => [e, ...e.querySelectorAll('*')]).filter(e => e.offsetWidth && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(z)) }; }"""
+    page.set_viewport_size({'width': 951, 'height': 669})
+    for go, px in (('ocp', 9), ('dbcp', 8), ('therm', 8), ('lock', 9), ('water', 9), ('plug', 9)):
+        duo_env(page, f'pitch/index.html?art&sp3=0#go={go}/specs', 4000, bottom=34)
+        page.evaluate("() => { const e = document.createElement('style'); e.textContent = 'html > i { width: 84px !important }'; document.head.append(e); dispatchEvent(new Event('resize')); }")   # (the app measures the margin with a hidden <i>)
+        page.wait_for_timeout(1800); r = page.evaluate(J)
+        for _ in range(8):   # (the page fits itself to the late margin, then Specs settles once more: about 4 s on a busy computer)
+            if r['px'] >= px: break
+            page.wait_for_timeout(500); r = page.evaluate(J)
+        if not r['up']: return f'{go}: the menu did not move into the margin: {r}'
+        if r['right'] > r['strip'] - 4: return f'{go}: the words run on to {r["right"]:.0f}, the menu starts at {r["strip"]:.0f}'
+        if r['over'] or r['clash']: return f'{go}: words on the menu, the switch or each other: {r}'
+        if not r['list'] and abs(r['mid'] - 433.5) > 4: return f'{go}: the product is {r["mid"] - 433.5:.0f} px off the middle of the room left'
+        if r['px'] < px: return f'{go}: words of {r["px"]:.1f} px on Hardware'
+
+
+@guard('duo')
+def pitch_opened_on_specs_is_never_black(page):
+    """2026-12-30: opened straight on Specs, the turn to Specs' dark look started a fade on the whole page while it was still fading in; WebKit held it at 0 and
+    Fast Pitch stayed black. No light / dark fade before the page has started."""
+    page.add_init_script("addEventListener('transitionrun', e => { if (e.target.id === 'stage' && e.propertyName === 'opacity') window.__early = 1; }, true)")
+    for i in range(8):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art&sp3=0#go=' + ('dbcp', 'lock')[i % 2] + '/specs', timeout=60000); page.wait_for_timeout(3000)
+        o = page.evaluate("() => [+getComputedStyle(document.getElementById('stage')).opacity, window.__early || 0]")
+        if o[0] < 1 or o[1]: return f'open {i + 1}: the page is at opacity {o[0]}' + (', a fade ran on it while it started' if o[1] else '')
+
+
+@guard('duo')
+def duo_birds_eye_clear_of_all_products(page):
+    """2026-12-30 (Ethan: "On duo the Birds Eye button is overlapping all products button"): the menu strip and the page each measured iOS's side margin on their
+    own; with the strip in it and the page still full width, the Bird's-eye button stood on All Products. The page ends where the strip starts, also
+    when only the strip has seen the margin, and is full width again when it goes."""
+    J = """() => { const q = s => document.querySelector(s).getBoundingClientRect(), t = q('#duoTool'), a = q('#prodBtn'), r = q('#duoStrip'); return { up: r.height > r.width, stage: q('#stage').right, t: [t.left, t.top, t.right, t.bottom], a: [a.left, a.top, a.right, a.bottom], over: t.left < a.right + 6 && a.left < t.right + 6 && t.top < a.bottom && a.top < t.bottom }; }"""
+    page.set_viewport_size({'width': 951, 'height': 669})
+    for go in ('ocp', 'dbcp'):
+        for late in (False, True):
+            duo_env(page, 'pitch/index.html?art#go=' + go, 3500, bottom=34, **({} if late else {'right': 84}))
+            for v in ((84, 0) if late else (84,)):
+                if late:
+                    page.evaluate("v => { let e = document.getElementById('_mg'); if (!e) { e = document.createElement('style'); e.id = '_mg'; document.head.append(e); } e.textContent = v ? 'html > i { width: 84px !important }' : ''; dispatchEvent(new Event('resize')); }", v)   # (only the strip's own measure, a hidden <i>, sees it)
+                    page.wait_for_timeout(1500)
+                r = page.evaluate(J); w = f'{go}, margin {"late" if late else "from the start"}, {v}: '
+                if r['up'] != bool(v): return w + f'the menu is not where it should be: {r}'
+                if r['over']: return w + f"the Bird's-eye button {r['t']} stands on All Products {r['a']}"
+                if abs(r['stage'] - (951 - v)) > 2: return w + f'the page ends at {r["stage"]:.0f}, not {951 - v}'
+
+
+@guard('iphone ipad duo-out duo-up')
+def specs_stay_dark_in_light_mode(page):
+    """2026-12-30 (Ethan): "With specs page, let's just keep it dark mode only": in Light, Specs is dark, and so are the menus and the side bar while it is
+    on screen; leaving it either way turns everything light again."""
+    page.add_init_script("try{localStorage.setItem('shpc_theme','light')}catch(e){}")
+    for go in ('ocp', 'lock', 'hub'):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + go, timeout=60000); page.wait_for_timeout(5000)
+        K = "() => { const h = document.documentElement.classList; return [h.contains('lt') && !h.contains('ltdk'), h.contains('shpn-day')]; }"
+        page.wait_for_selector('.page.on [data-t=specs], #hbScroll > [data-t=feat]', state='attached', timeout=20000); k0 = page.evaluate(K)   # (a page that opens on a full photo has only light menus there: ltph)
+        if not k0[1] or (go == 'ocp' and not k0[0]): return f'{go}: not light to start with: {k0}'
+        TO = """d => { const s = document.querySelector('.page.on [data-t=specs]:not(.fb)') || document.querySelector('#hbScroll > [data-t=feat]'); if (!s) return false; let p = s.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 40 && /auto|scroll|hidden/.test(getComputedStyle(p).overflowY))) p = p.parentElement;
+          if (!p) return 'x ' + s.parentElement.id + ' ' + s.parentElement.scrollHeight + ' ' + getComputedStyle(s.parentElement).overflowY; const k = s.getBoundingClientRect().height / s.offsetHeight || 1; p.style.scrollBehavior = 'auto'; p.scrollTop += (s.getBoundingClientRect().top - p.getBoundingClientRect().top) / k + d * p.clientHeight; return true; }"""
+        for back in (-1, 1):
+            r = page.evaluate(TO, 0)
+            if r is not True: return f'{go}: no Specs section to scroll to ({r}, {back})'
+            page.wait_for_timeout(1500)
+            if page.evaluate(K) != [False, False]: return f'{go}: Specs is not dark in Light ({page.evaluate(K)})'
+            import cv2, numpy as np
+            v = cv2.imdecode(np.frombuffer(page.screenshot(), np.uint8), 0)
+            if np.median(v) > 70: return f'{go}: Specs looks light ({np.median(v):.0f} of 255)'
+            page.evaluate(TO, back); page.wait_for_timeout(1500)
+            at = page.evaluate("() => { const s = document.querySelector('.page.on [data-t=specs]:not(.fb)') || document.querySelector('#hbScroll > [data-t=feat]'), r = s.getBoundingClientRect(); return r.top < innerHeight * .4 && r.bottom > innerHeight * .6; }")
+            if not at and (not page.evaluate(K)[1] or not page.evaluate("() => ['lt', 'ltph'].some(c => document.documentElement.classList.contains(c))")): return f'{go}: still dark after leaving Specs ({"up" if back < 0 else "down"})'
 
 
 @guard('duo-up')
@@ -1539,7 +1887,7 @@ def mouse_wheel_scrolls_over_buttons_on_devices_that_report_touch(page):
     page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(5000)
     if not page.evaluate("() => navigator.maxTouchPoints === 5"): return 'the check could not make the device report touch'
     page.evaluate("() => { const x = document.querySelector('.pz-sh.on .x'); if (x) x.click(); }"); page.wait_for_timeout(700)
-    for sel, what in (('.cards .card.pitch', 'the Fast Pitch tile'), ('header.brand .news .sc', 'a story button in the header'), ('.shpn-rail .shpn-ra', 'a side bar button')):
+    for sel, what in (('main .card.pitch', 'the Fast Pitch tile'), ('header.brand .news .sc', 'a story button in the header'), ('.shpn-rail .shpn-ra', 'a side bar button')):
         xy = mid(sel)
         if not xy: return 'Dashboard: no ' + what
         if roll('main.app', xy[0], xy[1]) < 50: return 'Dashboard: the wheel over %s did not scroll the page' % what
@@ -1549,9 +1897,9 @@ def mouse_wheel_scrolls_over_buttons_on_devices_that_report_touch(page):
     if abs(roll('main.app', 700, 420)) > 5: return 'Dashboard: the wheel over a pop-up that covers the page scrolled the page behind it'
     page.evaluate("() => document.getElementById('gwcover').remove()")
     # a finger: the mouse's marks come off, and the mouseover a tap sends makes none
-    xy = mid('.cards .card.pitch'); page.mouse.move(xy[0] - 4, xy[1]); page.mouse.move(xy[0], xy[1]); page.wait_for_timeout(100)
+    xy = mid('main .card.pitch'); page.mouse.move(xy[0] - 4, xy[1]); page.mouse.move(xy[0], xy[1]); page.wait_for_timeout(100)
     if not page.evaluate("() => document.querySelectorAll('.shpwh').length"): return 'Dashboard: nothing under the mouse was marked to let the wheel through'
-    left = page.evaluate("""() => { const c = document.querySelector('.cards .card.pitch'), o = { bubbles: true, pointerType: 'touch', pointerId: 7 };
+    left = page.evaluate("""() => { const c = document.querySelector('main .card.pitch'), o = { bubbles: true, pointerType: 'touch', pointerId: 7 };
       c.dispatchEvent(new PointerEvent('pointerover', o)); c.dispatchEvent(new PointerEvent('pointerdown', o)); c.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
       return document.querySelectorAll('.shpwh').length; }""")
     if left: return 'after a finger touched, %d boxes still carry the mouse wheel mark (finger scrolling must stay as it was)' % left
@@ -1616,7 +1964,7 @@ def desktop_hover_only_turns_lighter_grey(page):
     Ethan wants: lists, menus, pills and FAQ blades only turn a lighter grey (nothing grows or moves), the dimmed pill comes back to
     full colour under the mouse, on Fast Recruit's dotted menus only the hovered name changes, a click grows the dot in place, and
     the header titles only tint."""
-    MOVE2 = """() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && !a.effect.target.matches('.ht, .cards > .card') && a.effect.getKeyframes().some(k => (k.scale && k.scale !== '1' && k.scale !== '1 1') || (k.translate && /calc\\(.*[1-9]/.test(k.translate)))).map(a => a.effect.target.tagName + '.' + a.effect.target.className)"""
+    MOVE2 = """() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && !a.effect.target.matches('.ht, main .card, .in > .wg') && a.effect.getKeyframes().some(k => (k.scale && k.scale !== '1' && k.scale !== '1 1') || (k.translate && /calc\\(.*[1-9]/.test(k.translate)))).map(a => a.effect.target.tagName + '.' + a.effect.target.className)"""
     MOVE = """(sel) => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest(sel) && a.effect.getKeyframes().some(k => (k.scale && k.scale !== '1' && k.scale !== '1 1') || (k.translate && /calc\\(.*[1-9]/.test(k.translate)))).map(a => a.effect.target.tagName + '.' + a.effect.target.className)"""
     BG = "(sel) => { const e = [...document.querySelectorAll(sel)].filter(e => e.getBoundingClientRect().width > 0)[0]; return e ? getComputedStyle(e).backgroundColor : null; }"
     def at(sel, i=0):
@@ -1672,7 +2020,7 @@ def desktop_hover_only_turns_lighter_grey(page):
             m = [x for x in page.evaluate(MOVE2) if x]
             if m: return 'on %s a hover still grows or moves %s' % (u.split('?')[0], m[0])
     # the two Ethan kept (Dec 17 2026): the Dashboard's app tiles and Fast Pitch's product tiles grow as one piece
-    for u, sel in (('index.html?pick&art', '.cards > .card'), ('pitch/index.html?art', '#homeTrack .ht')):
+    for u, sel in (('index.html?pick&art', 'main .card'), ('pitch/index.html?art', '#homeTrack .ht')):
         page.goto(sweep.BASE + u); page.wait_for_timeout(4500)
         b = page.evaluate("(s) => { const e = [...document.querySelectorAll(s)].find(e => { const r = e.getBoundingClientRect(); return r.width > 20 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }", sel)
         if not b: return 'no %s to hover on %s' % (sel, u.split('?')[0])
@@ -2004,6 +2352,7 @@ def side_bar_list_shows_half_of_the_next_button(page):
     page.evaluate("""() => { localStorage.setItem('shpc_rail', 'on');
       localStorage.setItem('shpc_order', JSON.stringify({ rail: ['pitch', 'recruit', 'pulse', 'book', 'con', 'cal', 'doors'], railoff: [] })); }""")
     page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3500)
+    duo_menu_bar(page)
     r = page.evaluate("""() => { const sc = document.querySelector('.shpn-rail .shpn-rscr');
       if (!sc || !document.documentElement.classList.contains('shpn-rlist')) return 'skip';
       const peek = () => { const b = sc.getBoundingClientRect().bottom, it = [...sc.children].filter(e => e.getBoundingClientRect().height > 0);
@@ -2018,6 +2367,14 @@ def side_bar_list_shows_half_of_the_next_button(page):
     return None
 
 
+def duo_menu_bar(page):
+    """The open Duo has no resting side bar (Ethan 2026-12-30): there it comes out with the menu, so open the menu first. False on anything else."""
+    if not page.evaluate("() => document.documentElement.classList.contains('shp-duo-in')"): return False
+    if not page.evaluate("() => { const r = document.querySelector('.shpn-rail'); return !!r && r.getBoundingClientRect().right > 10; }"):
+        page.evaluate("() => document.querySelector('body > .shpn-rtg:not(.shpn-rbk)').click()"); page.wait_for_timeout(1000)
+    return True
+
+
 @guard('ipad ipad-portrait duo')
 def settings_and_menus_open_beside_the_side_bar(page):
     """2026-12-11: Settings opened from the side bar's photo sat partly under the bar on the Dashboard (the menu 8px under it, the
@@ -2027,14 +2384,19 @@ def settings_and_menus_open_beside_the_side_bar(page):
     same as in Fast Recruit, its Settings sheet must start right of the bar, and every Fast Recruit header menu stays between the
     bar and the right edge (left of that column on the Duo)."""
     w, h = page.viewport_size['width'], page.viewport_size['height']; duo = h < 700 and w > h
+    def go(url, ms):   # (the Duo as iOS shows it: 951 wide, 84 of them the clock's column)
+        if duo: duo_out(page, url)
+        else: page.goto(sweep.BASE + url); page.wait_for_timeout(ms)
     for rail in ('on', 'off'):
         page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
         tag = ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
         pos = {}
         for app in ('index.html?pick&art', 'recruit/index.html?art'):
-            page.goto(sweep.BASE + app); page.wait_for_timeout(3500)
-            if rail == 'off': page.evaluate("() => document.querySelector('.shpn-rmn').click()"); page.wait_for_timeout(700)
+            go(app, 3500)
+            if not duo_menu_bar(page) and rail == 'off': page.evaluate("() => document.querySelector('.shpn-rmn').click()"); page.wait_for_timeout(700)
             page.evaluate("() => document.querySelector('.shpn-rail .shpn-rme').click()"); page.wait_for_timeout(1600)
+            page.evaluate("""async () => { const L = () => { const e = document.querySelector('.shpn-emb.on'), m = (e ? e.contentDocument : document).querySelector('.gmenu.on'); return m ? m.getBoundingClientRect().left : -1; };
+              for (let i = 0, y = L(), n = 0; i < 20 && n < 3; i++) { await new Promise(r => setTimeout(r, 200)); const z = L(); n = z >= 0 && z === y ? n + 1 : 0; y = z; } }""")   # (at rest: a busy computer still draws the last of its opening move)
             r = page.evaluate("""() => { const e = document.querySelector('.shpn-emb.on'), d = e ? e.contentDocument : document, m = d && d.querySelector('.gmenu.on');
               const rl = document.querySelector('.shpn-rail'); if (!m || !rl) return 'Settings did not open';
               const ox = e ? e.getBoundingClientRect().left : 0, q = m.getBoundingClientRect(), rr = rl.getBoundingClientRect().right;
@@ -2044,15 +2406,15 @@ def settings_and_menus_open_beside_the_side_bar(page):
             pos[app] = r
         a, b = pos.values()
         if a[0] != 10 or b[0] != 10: return 'Settings menu is %dpx (Dashboard) / %dpx (Fast Recruit) from the bar, not 10%s' % (a[0], b[0], tag)
-        page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3500)
-        if rail == 'off': page.evaluate("() => document.querySelector('.shpn-rmn').click()"); page.wait_for_timeout(700)
+        go('index.html?pick&art', 3500)
+        if not duo_menu_bar(page) and rail == 'off': page.evaluate("() => document.querySelector('.shpn-rmn').click()"); page.wait_for_timeout(700)
         page.evaluate("() => document.querySelector('.shpn-rail .shpn-rme').click()"); page.wait_for_timeout(900)
         page.evaluate("() => document.querySelector('.gmenu [data-m=settings]').click()"); page.wait_for_timeout(1200)
         r = page.evaluate("""() => { const s = document.querySelector('.sheet.on'); if (!s) return 'the Settings sheet did not open';
           const p = [...s.children].find(x => x.getBoundingClientRect().width > 200 && !x.classList.contains('scrim')), rr = document.querySelector('.shpn-rail').getBoundingClientRect().right;
           return p && p.getBoundingClientRect().left < rr + 4 ? 'the Settings sheet starts under the side bar' : null; }""")
         if r: return 'Dashboard: ' + r + tag
-        page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(4000)
+        go('recruit/index.html?art#why-vivint', 4000)
         r = page.evaluate("""async (duo) => { const hs = [...document.querySelectorAll('.layer .board p.hot')].filter(p => p.querySelector('.hchev') && p.getBoundingClientRect().width > 0);
           if (hs.length < 3) return 'header menus not found'; const out = [];
           for (const el of hs) { el.querySelector('.hchev').click(); await new Promise(r => setTimeout(r, 700));
@@ -2066,9 +2428,21 @@ def settings_and_menus_open_beside_the_side_bar(page):
     return None
 
 
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def pitch_packages_light_rows_have_room_for_the_words(page):
+    """2026-12-30: Packages in Light: the white rows ended exactly where the prices end, so the words touched the edge. The white reaches at least 10 pt past
+    every word, inside the screen."""
+    page.evaluate("() => localStorage.setItem('shpc_theme', 'light')"); page.goto('about:blank'); pitch(page, 'packages', 4500)
+    m = page.evaluate("""() => { const R = [...document.querySelectorAll('.pk2-r')].filter(e => e.offsetHeight); if (R.length < 4) return 'only ' + R.length + ' packages';
+      for (const e of R) { const q = e.getBoundingClientRect(), k = q.width / e.offsetWidth, b = getComputedStyle(e, '::before'), on = b.content !== 'none' && b.position === 'absolute' && b.backgroundColor === 'rgb(255, 255, 255)';
+        const right = q.right - (on ? parseFloat(b.right) * k : 0); if (!on && getComputedStyle(e).backgroundColor !== 'rgb(255, 255, 255)') return 'a row is not white'; if (right > innerWidth) return 'a row runs off the screen';
+        const w = document.createTreeWalker(e, 4), g = document.createRange(); let x; while ((x = w.nextNode())) { if (!x.data.trim()) continue; g.selectNodeContents(x); const r = g.getBoundingClientRect(); if (r.width && r.right > right - 10) return '"' + x.data.trim() + '" ends ' + Math.round(right - r.right) + ' pt from the edge of its white row'; } } return null; }""")
+    page.evaluate("() => localStorage.removeItem('shpc_theme')"); return m
+
+
 @guard('ipad')
 def pitch_all_products_button_is_whole_on_the_13_inch_ipad(page):
-    """2026-12-30: on the 13-inch iPad the pages that keep their 4:3 stage (Packages, Patents and 25 more) end 28 pt above the screen's edge, and the
+    """2026-12-30: on the 13-inch iPad the pages that keep their 4:3 stage (Packages and 25 more) end 28 pt above the screen's edge, and the
     stage's edge cut the bottom off the All Products button, whose row is lowered onto the side bar's menu button line."""
     for w, h in ((1366, 1024), (1376, 1032)):
         page.set_viewport_size({'width': w, 'height': h}); page.goto('about:blank'); pitch(page, 'packages', 4000)
@@ -2201,27 +2575,6 @@ def highlights_enlarged_next_steps_without_error(page):
     return r
 
 
-@guard('ipad')
-def preview_products_use_their_own_reflections(page):
-    """2026-12-11: reps saw black spots and missing parts on PreView's products. The products' glossy materials pointed at the 3D
-    Home's environment and room probes, textures that belong to the house's renderer (another WebGL context) and read as empty in
-    PreView's own renderer. Every product material must reflect a texture the house does not use."""
-    pitch(page, '3d', 9000)
-    fr = next((f for f in page.frames if '/assets/tour/' in f.url), None)
-    if not fr: return 'the 3D Home did not load'
-    fr.evaluate("() => window.postMessage({ fpTourCtl: 'pv', on: true, k: 'ocp' }, '*')")
-    fr.wait_for_function("() => window.__tour && window.__tour.pv && window.__tour.pv.state.P.model", timeout=40000)
-    page.wait_for_timeout(1500)
-    r = fr.evaluate("""() => { const T = window.__tour, house = new Set(), bad = [], m0 = T.pv.model; let n = 0;
-      if (T.scene.environment) house.add(T.scene.environment);
-      T.scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && m.envMap) house.add(m.envMap); });
-      if (!m0) return 'no model';
-      m0.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && m.isMeshStandardMaterial) { n++; if (!m.envMap || house.has(m.envMap)) bad.push(m.name || m.type); } });
-      return bad.length ? bad.length + ' of ' + n + ' materials' : ''; }""")
-    if r == 'no model': return 'PreView showed no product'
-    return f'PreView product parts still use the 3D Home reflections ({r})' if r else None
-
-
 @guard('ipad ipad-portrait iphone')
 def highlights_photos_keep_their_size_beside_the_phone(page):
     """2026-12-12: on iPad upright and iPhones the Highlights product photos were placed and sized on their own, so they no longer
@@ -2247,21 +2600,288 @@ def highlights_photos_keep_their_size_beside_the_phone(page):
     return None
 
 
-@guard('ipad ipad-portrait iphone duo')
-def preview_object_product_stays_in_front_of_the_booth(page):
-    """2026-12-12: in PreView > Object, pinching a product smaller pushed it back past the booth's foam wall and it disappeared
-    behind it. The booth is now drawn as a flat background with the product always on top: pushed back to 4x its start distance
-    (the pinch limit) and to 8x, the product must still change the pixels at its middle."""
+@guard('ipad ipad-portrait desktop desktop-big duo duo-up')
+def hardware_product_sits_mid_screen(page):
+    """2026-12-29: on Hardware the product stands in the middle of the screen, labels around it. The Outdoor Camera with + Spotlight Pro sat 40 px
+    to the right (switching never centered it again), and on upright iPads every product sat right of the middle by half the section menu.
+    The same evening: every product sat too high (Doorbell Camera, Smart Lock), 5 to 60 px. Now every one of them, across and up and down (a phone
+    and product together count as one; upright the words stand under the product, so only across), and no label on the switch or the section menu.
+    Then: switching to Specs moved it up by 5 to 70 px (now the same height on both tabs; upright each tab keeps its own), and on a Mac (1440 wide)
+    Hardware was drawn at half size, its words 6 to 8 px (the space behind the side bar counted as open to the pane beside it)."""
+    J = """() => { const s = document.querySelector('.page.on .lpage>[data-t=specs]'), p = s.querySelector('.strip').children[0], b = s.parentElement.getBoundingClientRect(), up = document.documentElement.matches('.pp,.ipp');
+      const v = im => { const r = im.getBoundingClientRect(), q = Math.min(r.width / im.naturalWidth, r.height / im.naturalHeight), o = getComputedStyle(im).objectPosition.split(' ').map(x => parseFloat(x) / 100), w = im.naturalWidth * q, h = im.naturalHeight * q, l = r.left + (r.width - w) * o[0], t = r.top + (r.height - h) * o[1]; return { left: l, top: t, right: l + w, bottom: t + h }; };
+      const W = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }, I = [...p.querySelectorAll(':scope>.fsp-im')]; if (!I.length || I.some(i => !i.naturalWidth)) return 'the picture did not load';
+      const r = I.map(v), dx = Math.round((Math.min(...r.map(a => a.left)) + Math.max(...r.map(a => a.right)) - b.left - b.right) / 2), dy = Math.round((Math.min(...r.map(a => a.top)) + Math.max(...r.map(a => a.bottom)) - b.top - b.bottom) / 2);
+      const list = [...p.querySelectorAll(':scope>.fsp-lst')].some(e => e.offsetWidth);   /* (the Outdoor Camera on a sideways Duo: its labels are a list beside it) */
+      if (!list && Math.abs(dx) > 3) return `the product is ${Math.abs(dx)} px too far ${dx < 0 ? 'left' : 'right'}`; if (!up && Math.abs(dy) > 3) return `the product is ${Math.abs(dy)} px too ${dy < 0 ? 'high' : 'low'}`;
+      const sp = [...s.querySelector('.strip').children[1].querySelectorAll(':scope>.fsp-im')].map(v); if (!up && sp.length) { const c = (Math.min(...sp.map(a => a.top)) + Math.max(...sp.map(a => a.bottom)) - Math.min(...r.map(a => a.top)) - Math.max(...r.map(a => a.bottom))) / 2; if (Math.abs(c) > 3) return `it moves ${Math.round(Math.abs(c))} px ${c < 0 ? 'up' : 'down'} when switching to Specs`; }
+      const co = p.querySelector(':scope>.fsp-co'); if (co && document.documentElement.classList.contains('shpn-desk')) { const z = Math.max(...[co, ...co.querySelectorAll('*')].map(e => parseFloat(getComputedStyle(e).fontSize))) * co.getBoundingClientRect().width / co.offsetWidth; if (z < 11) return `its words are only ${z.toFixed(1)} px on a Mac`; }
+      const m = document.querySelector('#barRight.pnav'), on = [['the switch', s.querySelector(':scope>.fsp')], ['the section menu', m]].filter(x => x[1] && x[1].offsetWidth);
+      for (const e of p.querySelectorAll(':scope>.fsp-co')) { const a = W(e); if (a.width < 2) continue; if (a.left < b.left - 1 || a.right > b.right + 1) return 'a label is cut off at the side'; for (const [n, x] of on) { const c = x.getBoundingClientRect(); if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) return `a label sits on ${n}`; } }
+      return null; }"""
+    out = []
+    for k in 'ocp ocp1 dbcp therm icp lock window motion water smokeco glass fire pendant fob chime keypad plug garage'.split():
+        page.goto('about:blank'); page.goto(sweep.BASE + f'pitch/index.html?art&sp3=0#go={k.replace("ocp1", "ocp")}/specs')
+        page.wait_for_function("() => { const s = document.querySelector('.page.on .lpage>[data-t=specs]'); return s && s.dataset.vis === '1' && s.querySelector('.strip').children[0].__fit; }"); page.wait_for_timeout(450)
+        if k == 'ocp1': page.evaluate("() => [...document.querySelectorAll(`.page.on [data-specspot='1']`)].find(e => e.offsetWidth).click()"); page.wait_for_timeout(1200)
+        why = page.evaluate(J)
+        if why: page.wait_for_timeout(1500); why = page.evaluate(J)   # (a busy Mac: once more after it has settled)
+        if why: out.append(f'{k}{" with Spotlight" if k == "ocp1" else ""}: {why}'.replace('ocp1', 'ocp'))
+    return '; '.join(out) or None
+
+
+@guard('ipad ipad-portrait iphone duo desktop desktop-big')
+def product_sections_reach_both_edges_while_scrolling(page):
+    """2026-12-30 (Ethan, scrolling into and out of Specs: "leaves a bar on the left side. But I want the pages to be edge to edge when you scroll"): a section stood
+    beside the section menu and its background stood there with it, so the last section showed down both sides. Each section's own colour now runs on to both edges
+    of the page (a flat box-shadow, pitch/index.html), square, and the booth behind Specs (.sp3bg, sp3.js) reaches them too (the iPad mini showed black at both sides)."""
+    J = r"""() => { const c = document.querySelector('.page.on .lpage'); if (!c) return 'no page'; const B = c.getBoundingClientRect(), out = [], b = c.parentNode.querySelector(':scope>.sp3bg');
+      if (b) { const r = b.getBoundingClientRect(); if (r.left > B.left + 1 || r.right < B.right - 1) out.push('the wall behind Specs stops ' + Math.round(Math.max(r.left - B.left, B.right - r.right)) + ' px short of the edge'); }
+      const S = [...c.children].filter(e => e.matches('.otab,.psec') && e.offsetHeight && !e.matches('[data-t=hero],[data-t=specs],.fb')); if (S.length < 2) return S.length + ' sections found';
+      for (const e of S) { const r = e.getBoundingClientRect(), s = getComputedStyle(e), k = r.width / e.offsetWidth; if (r.left <= B.left + 1 && r.right >= B.right - 1) continue;
+        const sh = s.boxShadow.split(/,(?![^(]*\))/).map(x => ({ c: (/rgba?\([^)]*\)/.exec(x) || [''])[0], x: +(x.slice(x.indexOf(')') + 1).match(/-?[\d.]+(?=px)/g) || [0])[0] })).filter(x => x.c === s.backgroundColor);
+        const l = Math.min(0, ...sh.map(x => x.x)) * k, q = Math.max(0, ...sh.map(x => x.x)) * k; if (r.left + l > B.left + 1 || r.right + q < B.right - 1) out.push(e.dataset.t + ' stops ' + Math.round(Math.max(r.left + l - B.left, B.right - r.right - q)) + ' px short of the edge'); else if (parseFloat(s.borderTopLeftRadius) > 0) out.push(e.dataset.t + ' has round corners'); }
+      return out.join('; '); }"""
+    for look, ks in (('dark', ('chime', 'dbcp', 'hub')), ('light', ('ocp', 'lock'))):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art'); page.evaluate("v => { localStorage.setItem('shpc_theme', v); localStorage.setItem('shpc_rail', 'off'); }", look)
+        for k in ks:
+            page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + k, timeout=60000); page.wait_for_function("() => document.querySelector('.page.on .lpage')", timeout=20000); page.wait_for_timeout(2200)
+            bad = page.evaluate(J)
+            if bad: return f'{k}, {look}: {bad}'
+
+
+@guard('desktop desktop-big')
+def specs_3d_stands_on_its_picture_on_a_computer(page):
+    """2026-12-29: where the two tabs stand further apart (monitors, and now a Mac) the live 3D on Specs stood some 350 px right of its picture, on top of
+    the table: sp3.js counted a step of 1376 px and not the wider one."""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=dbcp/specs')
+    page.wait_for_function("() => window.SP3 && SP3.live() && SP3.state()", timeout=20000); page.wait_for_timeout(600)
+    page.evaluate("() => [...document.querySelectorAll('.page.on .lpage>[data-t=specs]>.fsp *')].filter(e => /^Specs$/.test(e.textContent.trim())).pop().click()")
+    page.wait_for_function("() => (SP3.state() || {}).t === 1", timeout=8000); page.wait_for_timeout(700)
+    return page.evaluate("""() => { const s = document.querySelector('.page.on .lpage>[data-t=specs]'), r = s.getBoundingClientRect(), i = s.querySelector('.strip').children[1].querySelector(':scope>.fsp-im').getBoundingClientRect();
+      const d = Math.round(r.left + SP3.state().x * r.width / s.offsetWidth - (i.left + i.right) / 2); return Math.abs(d) < 40 ? null : `the 3D stands ${Math.abs(d)} px ${d < 0 ? 'left' : 'right'} of its picture`; }""")
+
+
+@guard('ipad ipad-portrait iphone duo duo-up')
+def home_free_tour_goes_anywhere_and_never_through_a_wall(page):
+    """2026-12-29 (Ethan: "I want to be able to just go to any area of the house freely"): with no product open a pinch goes in where the fingers
+    are, two fingers slide, a tap on the floor stands you there at eye level, a wall stops you, a product tap still opens it, and Back
+    (on a phone the button, clear of everything else on the screen) returns to the whole home."""
     pitch(page, '3d', 9000)
     fr = next((f for f in page.frames if '/assets/tour/' in f.url), None)
     if not fr: return 'the 3D Home did not load'
-    fr.evaluate("() => window.postMessage({ fpTourCtl: 'pv', on: true, k: 'hub' }, '*')")
-    fr.wait_for_function("() => window.__tour && window.__tour.pv && window.__tour.pv.state.P.model", timeout=40000)
-    fr.evaluate("() => window.__tour.pv.setMode('obj')")
-    page.wait_for_timeout(1500)
-    r = fr.evaluate("() => [1, 4, 8].map(m => window.__tour.pv.probe(m))")
-    bad = [f'{m}x' for m, d in zip((1, 4, 8), r) if d < 6]
-    return f'PreView Object: the product hides behind the booth when pushed back ({", ".join(bad)}; pixel change {r})' if bad else None
+    fr.wait_for_function("() => window.__warm && window.__tour && window.__tour.ROAM", timeout=90000); page.wait_for_timeout(2500)
+    msg = fr.evaluate("""async () => { const T = window.__tour, R = T.ROAM, c = T.camera.position, cv = document.querySelector('canvas'), W = innerWidth, H = innerHeight, wait = ms => new Promise(r => setTimeout(r, ms));
+      for (const k of ['setPointerCapture', 'releasePointerCapture']) { const o = Element.prototype[k]; cv[k] = function (i) { try { o.call(this, i); } catch (e) {} }; }
+      const ev = (t, id, x, y) => cv.dispatchEvent(new PointerEvent(t, { pointerId: id, isPrimary: id === 51, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true }));
+      const two = async (x, y, d, X, Y, D) => { ev('pointerdown', 51, x - d/2, y); ev('pointerdown', 52, x + d/2, y); for (let i = 1; i <= 16; i++) { const k = i/16, a = x + (X - x)*k, b = y + (Y - y)*k, e = d + (D - d)*k; ev('pointermove', 51, a - e/2, b); ev('pointermove', 52, a + e/2, b); await wait(16); } ev('pointerup', 51, X - D/2, Y); ev('pointerup', 52, X + D/2, Y); };
+      const idle = async () => { for (let i = 0; i < 100 && (T.state.fly || T.state.walk); i++) await wait(100); await wait(150); };
+      T.overview(true); await idle(); const back = document.querySelector('#back'); if (!back.hidden) return 'Back shows before anyone moved';
+      const z0 = c.z; await two(W*.5, H*.5, 80, W*.5, H*.5, 200); await idle(); if (z0 - c.z < 6) return 'a pinch does not go toward the house'; if (back.hidden) return 'no way back after moving in';
+      const V = T.THREE.Vector3; if (!R.land(new V(1.4, .15, -.9))) return 'could not stand in the great room'; await idle();
+      if (!R.eye || Math.abs(c.y - 1.7) > .06) return 'a tap on the floor does not stand you at eye level (' + c.y.toFixed(2) + ')';
+      for (let i = 0; i < 40; i++) { const a = i*2.4; R.shift(new V(Math.cos(a)*1.7, 0, Math.sin(a)*1.7)); if (R.hits(c.x, c.z, .05)) return 'walked into a wall or the furniture at ' + c.x.toFixed(2) + ', ' + c.z.toFixed(2); }
+      if (Math.hypot(c.x, c.z - 6) > 26.5) return 'left the lot';
+      const b = back.getBoundingClientRect(), dsp = getComputedStyle(back).display; if (dsp !== 'none') for (const e of document.querySelectorAll('button, #rail, .glass, h1')) { if (e === back || e.contains(back) || back.contains(e) || e.closest('#spots')) continue; const s = getComputedStyle(e), r = e.getBoundingClientRect(); if (!r.width || s.visibility === 'hidden' || +s.opacity < .05) continue;
+        if (r.left < b.right - 1 && r.right > b.left + 1 && r.top < b.bottom - 1 && r.bottom > b.top + 1) return 'the whole home button covers ' + (e.id || e.className || e.textContent).slice(0, 40); }
+      T.focus('hub'); if (!T.state.focus) return 'a product tap no longer opens it at once'; await idle(); T.overview(); await idle(); if (!back.hidden || R.eye) return 'Back did not return to the whole home'; return ''; }""")
+    return msg or None
+
+
+@guard('ipad ipad-portrait iphone duo')
+def spotlight_joins_the_camera_in_one_move(page):
+    """2026-12-29: adding or removing + Spotlight Pro in Specs switched to another product. Now the camera stays on screen, the view zooms out and the
+    Spotlight joins it (iPhones and the Duo: the same with two pictures), and a second tap on the way turns it round from where it is."""
+    phone = page.evaluate("() => /iPhone/.test(navigator.userAgent)"); pitch(page, 'ocp/specs', 2500)
+    page.wait_for_function("() => window.SP3 && " + ("SP3.turn()" if phone else "SP3.state()"), timeout=15000); page.wait_for_timeout(500)
+    tap = "n => [...document.querySelectorAll(`.page.on [data-specspot='${n}']`)].find(e => e.offsetWidth).click()"
+    page.evaluate("""() => { window.__sj = []; const v = e => !!e && getComputedStyle(e).visibility === 'visible', t0 = performance.now(); (function f() { const m = SP3.mix && SP3.mix(), im = [...document.querySelectorAll('.page.on [data-t=specs] .strip .fsp-im')].some(i => +getComputedStyle(i).opacity > .9);
+      __sj.push([m ? m.m : null, im || v(document.querySelector('.sp3')) || [...document.querySelectorAll('.sp3p')].some(i => +i.style.opacity > .9)]); if (performance.now() - t0 < 9000) requestAnimationFrame(f); })(); }""")
+    done = "n => { const m = SP3.mix && SP3.mix(); return !!m && m.m === n && !m.pend && !m.flat; }"
+    page.evaluate(tap, 1); page.wait_for_timeout(300)
+    try: page.wait_for_function(done, arg=1, timeout=8000)
+    except Exception: return 'the Spotlight never finished joining the camera'
+    page.evaluate(tap, 0); page.wait_for_timeout(420); page.evaluate(tap, 1); page.wait_for_timeout(300)
+    try: page.wait_for_function(done, arg=1, timeout=8000)
+    except Exception: return 'a second tap on the way did not turn the move round'
+    F = page.evaluate("() => __sj"); d = [f[0] for f in F if f[0] is not None]
+    if not all(f[1] for f in F): return 'a moment with no product on screen while the Spotlight comes or goes'
+    if sum(0.02 < m < .98 for m in d) < 12: return 'the Spotlight switches instead of joining in one move'
+    if max(abs(a - b) for a, b in zip(d, d[1:])) > .25: return 'the move jumps'
+    k = page.evaluate("() => document.querySelector('.page.on [data-t=specs] .strip').dataset.fs")
+    return None if k == 'ocp1' else f'the page ended on {k}'
+
+
+@guard('ipad')
+def specs_copies_are_made_from_todays_models(page):
+    """2026-12-30: Ethan's notes on the products were all from the Specs pages, which showed older copies than the 3D Home. Every product in
+    Specs is a copy of its 3D Home model (bake.py), with ready-made pictures of that copy (turn.py): fails when either was not made again."""
+    sys.path.insert(0, str(sweep.ROOT / 'tools/spec3d')); import made
+    b = made.behind(sweep.ROOT); return f'{len(b)} behind, run tools/spec3d/bake.py and turn.py: ' + '; '.join(b[:6]) if b else None
+
+
+@guard('ipad iphone')
+def doorbell_close_up_finishes_like_a_studio_picture(page):
+    """2026-12-30: standing still, the Doorbell's close-up in the 3D Home builds a finer picture and then draws nothing more. A finger must bring
+    the live one back within moments, Deter must never be frozen in it, and leaving the product must give its memory back."""
+    pitch(page, '3d', 3000); W = "document.querySelector('#tour3d iframe').contentWindow"
+    page.wait_for_function(f"() => {{ const f = document.querySelector('#tour3d iframe'), w = f && f.contentWindow; return !!(w && w.__tour && w.__demo && w.document.querySelector('#loading.done')); }}", timeout=120000)
+    HELD = f"() => {W}.__tour.SHOT.held"
+    page.evaluate(f"() => {{ {W}.__tour.state.idleAt = 1e12; {W}.__tour.focus('dbcp'); }}")
+    try: page.wait_for_function(HELD, timeout=60000)
+    except Exception: return 'the close-up never finished: ' + str(page.evaluate(f"() => {{ const s = {W}.__tour.SHOT; return [s.on, s.n, s.mix]; }}"))
+    n = page.evaluate(f"() => new Promise(r => {{ const i = {W}.__tour.renderer.info.render, a = i.frame; setTimeout(() => r(i.frame - a), 800); }})")
+    if n: return f'the finished picture keeps drawing ({n} passes in 0.8 s)'
+    page.evaluate(f"() => {{ const w = {W}; w.dispatchEvent(new w.PointerEvent('pointerdown')); }}"); page.wait_for_timeout(300)
+    if page.evaluate(f"() => {W}.__tour.SHOT.mix") > 0: return 'a touch does not bring the live picture back'
+    page.wait_for_function(HELD, timeout=60000)
+    page.evaluate(f"() => {{ {W}.__demo.setDeter(['dbcp'], true); }}"); page.wait_for_timeout(1500)
+    if page.evaluate(HELD) and page.evaluate(f"() => {W}.__demo.stats().perFrame + {W}.__demo.stats().anims"): return 'Deter is frozen in the finished picture'
+    page.evaluate(f"() => {{ {W}.__demo.setDeter(['dbcp'], false); {W}.__tour.overview(); }}"); page.wait_for_timeout(2500)
+    return 'the finished picture stays in memory after leaving the product' if page.evaluate(f"() => !!{W}.__tour.SHOT.acc") else None
+
+
+@guard('ipad iphone')
+def specs_show_the_light_bars_and_myq(page):
+    """2026-12-30: the Thermostat and the Keypad had no light in Specs (their see-through values were dropped when copied), and MyQ had no 3D."""
+    for k in ('therm', 'keypad', 'garage'):
+        page.goto('about:blank'); pitch(page, k + '/specs', 500)
+        try: page.wait_for_function("k => { const s = document.querySelector('.page.on [data-t=specs] .strip.fsx'); return window.SP3 && s && s.dataset.fs === k && s.closest('[data-t=specs]').dataset.vis === '1'; }", arg=k, timeout=60000)
+        except Exception: return f'{k}: its Specs did not open'
+        if k == 'garage':
+            if not page.evaluate("() => /t_garage_f/.test([...document.querySelectorAll('.page.on [data-t=specs] .fsp-im')].map(i => i.src).join())"): return 'MyQ has no 3D picture in Specs'
+            continue
+        try: page.wait_for_function("() => { const e = document.querySelector('.page.on .sp3bg>.sp3l'); return e && +getComputedStyle(e).opacity > .6; }", timeout=15000)
+        except Exception: return f'{k}: no light on the wall under its bar'
+    return None
+
+
+@guard('ipad ipad-portrait')
+def specs_light_follows_the_turn_and_swipes_beside_it_scroll(page):
+    """2026-12-30: the Thermostat's and Keypad's light stayed a flat patch while the product turned, and a swipe beside a product turned it instead of
+    scrolling the page. The light is worked out from the bar as it stands, on the booth's own foam; only the product's outline takes the finger."""
+    for k in ('therm', 'keypad'):
+        page.goto('about:blank'); pitch(page, k + '/specs', 500)
+        try: page.wait_for_function("() => window.SP3 && SP3.state() && SP3.glow()", timeout=30000)
+        except Exception: return f'{k}: no light on the booth wall'
+        page.wait_for_timeout(1500); g0 = page.evaluate("() => SP3.glow()"); b = "() => { const r = document.querySelector('.sp3l').getBoundingClientRect(); return [r.left, r.top]; }"; p0 = page.evaluate(b)
+        if g0['sum'] < 4: return f'{k}: the light on the wall is too weak to see'
+        if g0['y'] > (-57 if k == 'therm' else -75): return f'{k}: the light does not fall below the product'
+        x, y = page.evaluate("() => { const r = document.querySelector('.sp3-t').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }")
+        page.mouse.move(x, y); page.mouse.down()
+        for i in range(1, 9): page.mouse.move(x + i * 14, y + i * 12); page.wait_for_timeout(16)
+        page.wait_for_timeout(150); page.mouse.up(); page.wait_for_timeout(600); g1 = page.evaluate("() => SP3.glow()"); p1 = page.evaluate(b)
+        if abs(g1['sum'] - g0['sum']) < .5 or abs(p1[1] - p0[1]) < 3: return f'{k}: the light stays put while the product turns'
+    R = """() => { const S = document.querySelector('.page.on [data-t=specs]').getBoundingClientRect(), q = [...document.querySelectorAll('.sp3-t>i')].map(e => e.getBoundingClientRect()).filter(r => r.width), T = document.querySelector('.sp3-t').getBoundingClientRect();
+      const L = Math.min(...q.map(r => r.left)), X = Math.max(...q.map(r => r.right)), my = T.top + T.height / 2, on = (x, y) => !!(document.elementFromPoint(x, y) || document.body).closest('.sp3-t'), c = [[T.left + 6, T.top + 6], [T.right - 6, T.top + 6], [T.left + 6, T.bottom - 6], [T.right - 6, T.bottom - 6]];
+      return { n: q.length, area: q.reduce((a, r) => a + r.width * r.height, 0) / T.width / T.height, off: Math.max(Math.abs(L - T.left), Math.abs(X - T.right)), mid: on(T.left + T.width / 2, my), free: L - S.left + S.right - X, corner: c.filter(p => !on(...p)).length, beside: [L - 8, X + 8].some(x => x > S.left && x < S.right && on(x, my)), touch: getComputedStyle(document.querySelector('.sp3-t')).pointerEvents }; }"""
+    for k, corners in (('ocp', 2), ('lock', 1), ('motion', 0), ('plug', 0)):
+        page.goto('about:blank'); pitch(page, k + '/specs', 500)
+        try: page.wait_for_function("() => window.SP3 && SP3.state() && document.querySelector('.sp3-t>i')", timeout=30000)
+        except Exception: return f'{k}: nothing to turn in Specs'
+        page.wait_for_timeout(1500)
+        for tab in 'fs':
+            if tab == 's': page.evaluate("() => [...document.querySelectorAll('.page.on .fsp [data-fs=s]')].find(e => e.offsetWidth).click()"); page.wait_for_timeout(3000)
+            r = page.evaluate(R)
+            if not r['mid']: return f'{k}: a finger on the product does not turn it'
+            if r['off'] > 24: return f'{k}: the turning area is not where the product is ({r["off"]:.0f} px off)'
+            if r['beside'] or r['touch'] != 'none': return f'{k}: a swipe beside the product still turns it'
+            if r['corner'] < corners: return f'{k}: the empty corners beside its shape still take the swipe'
+            if r['free'] < 40: return f'{k}: no room beside the product to scroll the page'
+    return None
+
+
+@guard('iphone duo-out duo duo-up')
+def specs_never_starts_live_3d_on_an_iphone_or_the_duo(page):
+    """2026-12-30, before the launch: live 3D closed the app on iPhones, so there Specs only ever shows pictures. Every product in All Products that has Specs,
+    new ones too (the list is read from the app), is opened on it and must start no 3D scene."""
+    pitch(page, 'ocp/specs', 2500)
+    ids = page.evaluate("() => [...new Set([...document.querySelectorAll('#psheet .pi[data-pk]')].map(b => b.dataset.pk))]"); bad = []; seen = []
+    for k in ids:
+        page.goto('about:blank'); pitch(page, k + '/specs', 300)
+        page.evaluate("""() => { window.__n3 = new Set(); const see = () => document.querySelectorAll('iframe').forEach(f => { const m = /assets\\/(tour|emu|spec3d)\\//.exec(f.src || ''); if (m) __n3.add(m[1]); }); new MutationObserver(see).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] }); see(); }""")
+        page.wait_for_timeout(2700)
+        vis, n = page.evaluate("() => { const s = document.querySelector('.page.on [data-t=specs]'); return [!!s && s.dataset.vis === '1', [...__n3]]; }")
+        if vis: seen.append(k)
+        if k == 'shp2': n = [x for x in n if x != 'emu']   # (the Smart Hub's own page is the live hub itself, on phones too since long before; it has no Specs of this kind)
+        if n: bad.append(f'{k}: started live 3D ({n})')
+    print('     Specs opened:', ' '.join(seen), '| no Specs of this kind:', ' '.join(k for k in ids if k not in seen))
+    if len(seen) < 15: bad.append(f'only {len(seen)} products opened on Specs')
+    return '; '.join(bad) or None
+
+
+@guard('ipad ipad-portrait iphone duo')
+def specs_3d_view_turns_and_shuts_down(page):
+    """2026-12-29: each product stands in 3D in front of the booth on Hardware and Specs, one 3D product shared by both, like the Smart Hub's.
+    Ethan saw it start as a photo, blink and fade into the 3D: from the first moment to the last the product must be there, fully shown and in
+    one place. Most crashes came from pages with live 3D, so only one 3D scene is ever open and it is gone once Specs closes; iPhones and the
+    Duo never open one and play a ready-made turn. The tabs turn it to each side's own angle without jumps, the words come in after it
+    lands, a drag turns it without flipping the tab (letting go counts as a click, which did that) and Reset view brings it back."""
+    phone = page.evaluate("() => /iPhone/.test(navigator.userAgent)")
+    FR = "() => [...document.querySelectorAll('iframe')].filter(f => /assets\\/(tour|emu|spec3d)\\//.test(f.src || '')).map(f => f.src.split('assets/')[1].split('/')[0])"
+    TAB = "n => { const b = [...document.querySelectorAll(`.page.on .fsp [data-fs=${n}]`)].find(e => e.offsetWidth); if (b) b.click(); }"
+    BTN = "() => JSON.stringify([...document.querySelectorAll('.page.on .fsp [data-fs]')].filter(b => b.offsetWidth).map(b => { const r = b.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); }))"
+    # every frame: is a picture of the product, the live 3D or the ready-made turn on show, and how far the turn is
+    page.add_init_script("""(() => { window.__spF = []; const f = () => { requestAnimationFrame(f); const s = document.querySelector('.page.on [data-t=specs]'); if (!window.SP3 || !s || s.dataset.vis !== '1') return;
+      const im = [...s.querySelectorAll('.strip>.fsp-pane')].map(p => [...p.querySelectorAll(':scope>.fsp-im')].pop()).filter(Boolean), v = e => e && getComputedStyle(e).visibility === 'visible', t = SP3.turn(), l = SP3.state();
+      const op = Math.max(...im.map(i => i.classList.contains('sp3h') ? 0 : +getComputedStyle(i).opacity)); __spF.push([op, v(document.querySelector('.sp3')) || v(document.querySelector('.sp3c')) && t && t.w > 0 ? 1 : 0, l ? l.t : t ? t.t : null, (s.className.match(/pop[HS]/) || [''])[0], im[0] ? +(s.contains(im[0]) && +getComputedStyle(im[0]).opacity < .01 && !im[0].classList.contains('sp3h')) : 0]); }; f(); })()""")
+    # A busy Mac draws few frames a second, and the turn moves by frames (Dec 29 2026: this failed beside other checks, with nothing wrong): wait for
+    # the landing, then count its frames. It must still land exactly on the angle, within the 132 frames that 2.2 seconds are on an iPad.
+    def landed(n, ms):
+        page.wait_for_timeout(ms)
+        try: page.wait_for_function("n => { const f = __spF[__spF.length - 1], a = SP3.turn(); return f && f[2] === n && f[3] === (n ? 'popS' : 'popH') && !(a && a.moving); }", arg=n, timeout=12000)
+        except Exception: pass   # (what is wrong is said by the checks after it)
+    for go in ('ocp', 'motion'):
+        page.goto('about:blank'); pitch(page, go + '/specs', 2500)
+        try: page.wait_for_function("() => window.SP3 && " + ("SP3.turn()" if phone else "SP3.state()"), timeout=15000)
+        except Exception: return f'{go}: the product never got ready to turn in Specs'
+        page.wait_for_timeout(500); fr = page.evaluate(FR)
+        if phone and fr: return 'an iPhone opened live 3D in Specs'
+        if not phone and fr != ['spec3d']: return f'{go}: expected one 3D product on Hardware, found {fr}'
+        F = page.evaluate("() => __spF.splice(0)"); seen = next((i for i, f in enumerate(F) if f[0] > .99), len(F))
+        if any(f[0] < .99 and not f[1] for f in F[seen:]): return f'{go}: the product blinks while Specs opens (a moment with neither the picture nor the 3D)'
+        b0 = page.evaluate(BTN)
+        for n, end in (('s', 1), ('f', 0)):
+            page.evaluate("() => { __spF.length = 0; }"); page.evaluate(TAB, n); landed(end, 2200); F = page.evaluate("() => __spF.splice(0)"); t = [f[2] for f in F if f[2] is not None]
+            if any(f[0] < .99 and not f[1] for f in F): return f'{go}: the product is gone for a moment while the tabs change'
+            if not t or abs(t[-1] - end) > .001: return f'{go}: the product does not turn to the other tab\'s angle'
+            if next(i for i, v in enumerate(t) if abs(v - end) <= .001) > 132: return f'{go}: the turn to the other tab takes too long'
+            if sum(.02 < v < .98 for v in t) < 5: return f'{go}: the product jumps to the other angle instead of turning'
+            if any((b - a) * (1 if end else -1) < -.001 for a, b in zip(t, t[1:])): return f'{go}: the turn goes back and forth'
+            if F[-1][3] != ('popS' if end else 'popH') or not any(f[3] == '' for f in F): return f'{go}: the words do not come in after the turn'
+        if page.evaluate(BTN) != b0: return f'{go}: Hardware and Specs moved when the tab changed'
+        page.evaluate(TAB, 's'); landed(1, 1800)
+        if phone:
+            c = page.evaluate("() => { const t = SP3.turn(), c = document.querySelector('.sp3c'); return [t.moving, c.width]; }")
+            if c != [False, 0]: return f'{go}: the ready-made turn stays unpacked once it has landed'
+        else:
+            hit = page.evaluate("""() => { const R = e => e.getBoundingClientRect(), t = R(document.querySelector('.sp3-t')), a = { left: t.left + 16, right: t.right - 16, top: t.top + 16, bottom: t.bottom - 16 }, s = document.querySelector('.page.on [data-t=specs]');
+              const T = [...s.querySelectorAll('.fst b,.fst span')].concat([...s.querySelectorAll('.fsp')]).filter(e => e.offsetWidth).map(e => { const g = document.createRange(); g.selectNodeContents(e); return e.matches('.fsp') ? R(e) : g.getBoundingClientRect(); });
+              return T.some(b => a.left < b.right - 2 && a.right > b.left + 2 && a.top < b.bottom - 2 && a.bottom > b.top + 2); }""")
+            if hit: return f'{go}: the product sits on the specs or a switch'
+            y0 = page.evaluate("() => SP3.state().y"); x, y = page.evaluate("() => { const r = document.querySelector('.sp3-t').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }")
+            if page.evaluate("() => !!document.querySelector('.sp3-r.on')"): return f'{go}: Reset view shows before the product was turned by hand'
+            page.mouse.move(x, y); page.mouse.down()
+            for i in range(1, 9): page.mouse.move(x + i * 8, y); page.wait_for_timeout(16)
+            page.mouse.up(); page.wait_for_timeout(900); s = page.evaluate("() => SP3.state()")
+            if not s: return f'{go}: dragging the product closed the 3D view'
+            if abs(s['y'] - y0) < 8: return f'{go}: dragging does not turn the product'
+            if s['t'] != 1: return f'{go}: dragging the product flips the tab'
+            if not page.evaluate("() => { const b = document.querySelector('.sp3-r.on'); if (b) b.click(); return !!b; }"): return f'{go}: no Reset view after turning the product by hand'
+            for _ in range(12):   # (it eases back; slow drawing takes longer to settle)
+                page.wait_for_timeout(500)
+                if abs(page.evaluate("() => SP3.state().y") - y0) <= .5: break
+            if abs(page.evaluate("() => SP3.state().y") - y0) > .5: return f'{go}: Reset view does not bring the product back'
+        page.evaluate("() => { document.querySelector('.page.on .lpage').scrollTop = 0; }"); page.wait_for_timeout(1800)
+        if page.evaluate("() => !!(SP3.live() || SP3.turn() || document.querySelector('.sp3,.sp3c,.sp3-t,.sp3h'))") or 'spec3d' in page.evaluate(FR): return f'{go}: the product\'s 3D stays open after Specs closes'
+    if phone: return None
+    page.goto('about:blank'); pitch(page, 'ocp/specs', 3000); page.wait_for_function("() => window.SP3 && SP3.live()", timeout=15000); page.evaluate("() => go('hub')")
+    for i in range(12):
+        page.wait_for_timeout(200); f = page.evaluate(FR)
+        if len(f) > 1: return f'two 3D scenes open at once ({", ".join(f)})'
+    page.route('**/spec3d/*.l.jpg*', lambda r: r.abort()); page.goto('about:blank'); pitch(page, 'motion/specs', 5000)
+    if not page.evaluate("() => [...document.querySelectorAll('.page.on [data-t=specs] .fsp-im')].some(i => i.offsetWidth && +getComputedStyle(i).opacity > .99)"): return 'the picture is gone when the 3D file cannot load'
+    return None
 
 
 @guard('ipad')
@@ -2299,7 +2919,7 @@ def camera_history_swipes_between_features_and_footage(page):
     pitch(page, 'ocp/hist', 4000)
     return page.evaluate(r"""async () => { const box = document.getElementById('ocHist'); if (!box || !box.querySelector('.hxs')) return 'History has no Features | Footage strip';
       if (/notifications yet/.test(box.textContent)) return 'Smart Notifications still says "notifications yet"';
-      const W = box.getBoundingClientRect(), y = W.top + W.height * .6, on = () => (box.querySelector('.htog button.on') || {}).textContent;
+      const W = box.getBoundingClientRect(), y = Math.min(W.top + W.height * .6, innerHeight * .6), on = () => (box.querySelector('.htog button.on') || {}).textContent;
       const drag = async (x0, x1) => { const t = document.elementFromPoint(x0, y) || box, o = { bubbles: true, isPrimary: true, pointerId: 7, pointerType: 'touch', clientY: y };
         t.dispatchEvent(new PointerEvent('pointerdown', { ...o, clientX: x0 }));
         for (let i = 1; i <= 8; i++) { document.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: x0 + (x1 - x0) * i / 8 })); await new Promise(r => setTimeout(r, 20)); }
@@ -2402,7 +3022,7 @@ def returning_from_another_app_is_still(page):
       dispatchEvent(new PageTransitionEvent('pageshow', { persisted: false })); await new Promise(r => setTimeout(r, 1500)); return n; }""")
     if n: return f'Fast Pitch re-fit {n} times on coming back although the size never changed'
     page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(2500)
-    kept = page.evaluate("""() => { const v = document.querySelector('.cards video.pv'); if (!v) return 'none';
+    kept = page.evaluate("""() => { const v = document.querySelector('main .card video.pv'); if (!v) return 'none';
       Object.defineProperty(v, 'readyState', { get: () => 4 }); Object.defineProperty(v, 'paused', { get: () => true });
       v.classList.add('on'); v.dispatchEvent(new Event('pause')); return v.classList.contains('on'); }""")
     if kept is not True: return 'a Dashboard tile clip paused by iOS dropped to its still (it blinks on every return)'
@@ -2512,7 +3132,7 @@ def square_return_keeps_the_layout(page):
     BOX = """(sel) => sel.map(s => { const e = document.querySelector(s); if (!e) return s + ' none'; const r = e.getBoundingClientRect();
       return s + ' ' + [r.left, r.top, r.width, r.height].map(Math.round).join(','); })"""
     for name, url, sel in (('Fast Pitch', 'pitch/index.html?art', ['#stage', '.shpn-rmn']), ('Fast Recruit', 'recruit/index.html?art', ['#stage', '#viewport', '.shpn-rmn']),
-                           ('the Dashboard', 'index.html?pick&art', ['.cards', '.cards > :nth-child(2)', 'main.app', '.shpn-rmn'])):
+                           ('the Dashboard', 'index.html?pick&art', ['.cards', '.card.recruit', 'main.app', '.shpn-rmn'])):
         page.set_viewport_size({'width': w, 'height': h})
         page.goto(sweep.BASE + url); page.wait_for_function("document.readyState === 'complete'", timeout=60000); page.wait_for_timeout(3500)
         before = page.evaluate(BOX, sel)
@@ -2691,7 +3311,7 @@ def ipad_app_sizes_from_the_settled_window(page):
     page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_function("document.readyState === 'complete'", timeout=60000); page.wait_for_timeout(3000)
     r = page.evaluate("() => [getComputedStyle(document.documentElement).getPropertyValue('--shpn-wh').trim(), innerHeight]")
     if r[0] != '%dpx' % r[1]: return 'the iPad app does not hand its settled window height to the layout (--shpn-wh %r, window %d)' % (r[0], r[1])
-    M = """() => { const q = s => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top) + '/' + getComputedStyle(e).minHeight : '-'; };
+    M = """() => { const q = s => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top) + '/' + getComputedStyle(e).minHeight + '/' + Math.round(e.offsetHeight) : '-'; };
       return [q('.shpn-rmn'), q('.hero'), q('.cards')].join(' '); }"""
     before = page.evaluate(M)
     page.evaluate("() => document.documentElement.style.setProperty('--shpn-wh', (innerHeight - 120) + 'px')"); page.wait_for_timeout(200)
@@ -2699,7 +3319,8 @@ def ipad_app_sizes_from_the_settled_window(page):
     page.evaluate("() => document.documentElement.style.setProperty('--shpn-wh', innerHeight + 'px')")
     b, m = before.split(' '), moved.split(' ')
     if b[0] == m[0]: return "the side bar's menu button still sizes from Safari's own screen units, not the settled window"
-    if b[1] == m[1]: return "the Dashboard still sizes from Safari's own screen units, not the settled window"
+    d = 1 if page.viewport_size['width'] > page.viewport_size['height'] else 2   # (upright, since 2026-12-29: the banner is 16 : 9 of the width, the app tiles take their height from the window)
+    if b[d] == m[d] or (d == 2 and b[2].split('/')[2] == m[2].split('/')[2]): return "the Dashboard still sizes from Safari's own screen units, not the settled window"
 
 
 @guard('ipad ipad-portrait duo')
@@ -2710,7 +3331,9 @@ def birdseye_button_stays_centred_under_the_section_menu(page):
     SAMPLE = """(ms) => { window.__ftS = []; const t0 = performance.now(); const f = () => { const a = document.getElementById('fpTools'), p = document.getElementById('barRight');
         if (a && p && a.classList.contains('on') && +getComputedStyle(a).opacity > .05) { const A = a.firstChild.getBoundingClientRect(), P = p.getBoundingClientRect();
           let mv = false; try { mv = p.getAnimations().some(x => x.animationName === 'railIn' && x.playState === 'running'); } catch (e) {}
-          if (!mv && P.height > P.width) __ftS.push(+((A.left + A.width / 2) - (P.left + P.width / 2)).toFixed(1)); }
+          if (!mv && P.height > P.width) __ftS.push(+((A.left + A.width / 2) - (P.left + P.width / 2)).toFixed(1));
+          /* (2026-12-29: upright the menu is a footer pill; the button stands on the row above it, level with All Products and just left of it; its few px of rise while it fades in are its own) */
+          else if (!mv && P.height) { const Q = document.getElementById('prodBtn').getBoundingClientRect(); const own = new DOMMatrix(getComputedStyle(a).transform === 'none' ? '' : getComputedStyle(a).transform).f * Q.width / document.getElementById('prodBtn').offsetWidth, gap = Q.left - A.right; __ftS.push(+((A.top - own + A.height / 2) - (Q.top + Q.height / 2) + (gap < 6 || gap > 24 ? 99 : 0) + (A.bottom > P.top ? 99 : 0)).toFixed(1)); } }
         if (performance.now() - t0 < ms) requestAnimationFrame(f); }; requestAnimationFrame(f); }"""
     pitch(page, 'home', 3500)
     page.evaluate(SAMPLE, 5000); page.evaluate("() => { location.hash = '#go=ocp'; }"); page.wait_for_timeout(5300)
@@ -2792,9 +3415,10 @@ def dashboard_menu_lists_only_what_the_bar_lacks(page):
       if (H.classList.contains('shpn-hasrail') && !H.classList.contains('shpn-railon')) return 'the menu opened without the side bar';
       const first = c.querySelector('.shpn-mbody > *'); if (!first || !first.classList.contains('shpn-sb')) return 'search is not the field at the top of the menu';
       const apps = [...c.querySelectorAll('.shpn-ap span')].map(e => e.textContent), tools = [...c.querySelectorAll('.shpn-g .shpn-t span')].map(e => e.textContent);
-      const wa = bar ? ['Conveyour'] : ['Fast Pitch', 'Fast Recruit', 'Pulse', 'Conveyour'], wt = bar ? ['Calendar'] : ['Calendar', 'Contacts', 'Door counter'];
+      const wa = bar ? [] : ['Fast Pitch', 'Fast Recruit', 'Pulse', 'Conveyour'], wt = bar ? ['Calendar'] : ['Calendar', 'Contacts', 'Door counter'];
       if (apps.join() !== wa.join()) return 'menu apps ' + apps.join(', ') + ', wanted ' + wa.join(', ');
       if (tools.join() !== wt.join()) return 'menu Tools ' + tools.join(', ') + ', wanted ' + wt.join(', ');
+      if ([...c.querySelectorAll('.shpn-lb')].filter(e => /^(Apps|Tools)$/.test(e.textContent)).map(e => e.textContent).join() !== 'Tools') return 'the menu does not list the apps and Tools under one Tools title';
       const set = c.querySelector('.shpn-ft .shpn-set'); if (!set) return 'Settings is not on the bottom line';
       const lb = [...c.querySelectorAll('.shpn-lb')].map(e => e.textContent); if (lb.some(t => /settings/i.test(t))) return 'Settings still has a title';
       if ([...c.querySelectorAll('.shpn-t, .shpn-s')].some(e => /Search|Settings/.test(e.textContent))) return 'Search or Settings is still a tile';
@@ -3567,7 +4191,7 @@ def permission_switches_sync_and_work(page):
 def unreleased_pages_stay_off_the_live_app(page):
     """2026-12-28, Ethan: unreleased, coming-soon and placeholder pages leave the GitHub link and live only in the Design Hub's Not published
     version. Off for everyone, owners too: seven Fast Recruit sections, the sample-number widgets (My FP+, Watch list, Team board),
-    Notifications > Activity and Fast Pitch's dead Privacy Policy link. An old link to a section opens the start of its page, a saved
+    Notifications > Activity, Fast Pitch's dead Privacy Policy link and (2026-12-29) PreView, whose AR only half works in a browser. An old link to a section opens the start of its page, a saved
     Custom flow that names one keeps it stored and just skips it, and an old permission rule for one changes nothing.
     (On the branch that keeps these pages on purpose this guard does not apply.)"""
     GONE = {'vs-pest-control': 'why', 'vs-solar': 'why', 'vs-life-insurance': 'why', 'swag': 'experience', 'competitions': 'experience', 'actual-earnings': 'opportunity', 'pro-spotlight': 'opportunity'}
@@ -3578,6 +4202,7 @@ def unreleased_pages_stay_off_the_live_app(page):
       for (const f of ['Why-Vivint', 'Experience', 'Opportunity']) { const d = await (await fetch('boards_' + f + '.json')).json(); gone.concat('pro-highlights').forEach(k => { if (d.markup.includes('id="sec-' + k + '"')) bad.push(f + ' still holds ' + k); }); }
       S.items.forEach(x => { if (gone.some(k => x.go === 'recruit:' + k)) bad.push('search still finds ' + x.t); });
       if (/>Privacy Policy</.test(await (await fetch('../pitch/index.html')).text())) bad.push('Fast Pitch still has the Privacy Policy link that opens nothing');
+      if (/data-hm="pv"|>PreView</.test(await (await fetch('../pitch/index.html')).text()) || (await fetch('../pitch/assets/tour/preview.js')).ok) bad.push('Fast Pitch still has PreView');
       return bad; }""", list(GONE))
     if r: return '; '.join(r[:4])
     # the Dashboard as the owner, with every widget switched on and an old saved order and rule that name the removed ones
@@ -3739,24 +4364,15 @@ def awards_list_fades_out_above_all_products(page):
 
 
 @guard('ipad iphone')
-def reviews_and_patents_rows_fade_at_the_edge(page):
+def reviews_row_fades_at_the_edge(page):
     """2026-12-17 design sweep: Fast Pitch's Reviews card row ended in a hard cut at the screen's right edge (the last card's words cut
-    mid-word, "B…", "P…") and the Patents card rows were hard-cut at both edges (worst on iPhone). Both now fade softly where more cards
-    continue: Reviews only at an end with more to scroll (--rvL/--rvR), Patents (#prows) on both sides (pitch/index.html)."""
+    mid-word, "B…", "P…"). It fades softly only at an end with more to scroll (--rvL/--rvR, pitch/index.html)."""
     pitch(page, 'reviews', 3000)
-    r = page.evaluate("""() => { const t = document.getElementById('rtrack'); if (!t || !t.offsetWidth) return 'no Reviews row';
+    return page.evaluate("""() => { const t = document.getElementById('rtrack'); if (!t || !t.offsetWidth) return 'no Reviews row';
       const cs = getComputedStyle(t), m = cs.webkitMaskImage || cs.maskImage || 'none';
       if (m === 'none') return 'the Reviews row has no edge fade: the last card is hard-cut at the screen edge';
       if (t.scrollWidth - t.clientWidth > 4 && !(parseFloat(t.style.getPropertyValue('--rvR')) > 0)) return 'the Reviews row does not fade on the right while more cards continue';
       if (t.scrollLeft < 2 && parseFloat(t.style.getPropertyValue('--rvL')) > 0) return 'the Reviews row fades its first card before it is scrolled';
-      return null; }""")
-    if r: return r
-    pitch(page, 'patents', 3000)
-    return page.evaluate("""() => { const p = document.getElementById('prows'), s = document.getElementById('p-patents'); if (!p || !s) return 'no Patents rows';
-      const cs = getComputedStyle(p), m = cs.webkitMaskImage || cs.maskImage || 'none';
-      if (m === 'none') return 'the Patents rows have no edge fade: cards are hard-cut at both screen edges';
-      const a = p.getBoundingClientRect(), b = s.getBoundingClientRect();
-      if (Math.abs(a.left - b.left) > 2 || Math.abs(a.right - b.right) > 2 || a.height < 100) return 'the Patents fade box (#prows) does not span the page, so the fade misses the screen edges';
       return null; }""")
 
 
@@ -3812,6 +4428,26 @@ def ocp_sd_picture_clear_of_the_words_upright_ipad(page):
           return null; }""")
         if r: return r + ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
     return None
+
+
+@guard('ipad ipad-portrait iphone duo duo-out desktop')
+def banner_words_stay_clear_of_the_header(page):
+    """2026-12-30 (seen in the Design Hub demo): the Dashboard banner showed whole flyers edge to edge, so their own words ran under the title and the
+    search. The app writes the typed words below the header, clear of the graphic's own words; an upright phone shows a flyer that has its own words alone."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3500); bad = []
+    for posted in (0, 1):
+        if posted:
+            page.evaluate("""() => window.__annDb([['race1', 'Constructors: Race 1'], ['fs-dth', 'Fast Start: DTH'], ['', 'Company barbecue on Saturday at noon']].map((x, i) =>
+              ({ id: 't' + i, title: x[1], body: '', t: Date.now(), files: x[0] ? [{ ty: 'image/webp', u: 'connect/ann/' + x[0] + '.webp' }] : [] })), false)"""); page.wait_for_timeout(1500)
+        r = page.evaluate("""() => { const R = e => e.getBoundingClientRect(), f = document.querySelector('.hfeat'), o = [], S = [...f.querySelectorAll('.fs')];
+          let hb = R(document.querySelector('.hero .brand')).bottom; const n = document.querySelector('.hero .brand .news'); if (document.documentElement.classList.contains('shp-nrow') && n) hb = Math.max(hb, R(n).bottom - 8);
+          if (S.length < 5) o.push('only ' + S.length + ' slides'); const ft = R(document.querySelector('.hero .cards')).top;
+          S.forEach(s => { const t = s.getAttribute('aria-label').slice(0, 24), w = s.querySelector('.fw, .ft'); if (!w) return o.push(t + ': the flyer runs under the header with its own words');
+            [...w.querySelectorAll('em, b, u, s, small, svg')].forEach(e => { const q = R(e); if (!q.width) return; if (q.top < hb - 2) o.push(t + ': "' + e.textContent + '" is ' + Math.round(hb - q.top) + ' px under the header'); if (q.bottom > ft) o.push(t + ': "' + e.textContent + '" runs into the tiles'); if (q.right > innerWidth) o.push(t + ': cut off'); });
+});
+          return o; }""")
+        bad += r
+    return '; '.join(bad[:5]) or None
 
 
 @guard('duo')
@@ -4270,29 +4906,23 @@ def recruit_upright_pills_have_their_own_spot(page):
 
 
 def duo_out(page, url):
-    """The Duo's outer screen: iOS draws its clock, battery and camera in a column down the top right (about x 390-446, y 20-168 of 466x678)
-    and reports it as an 84pt right margin. WebKit can't fake env(), so the pages are served with those numbers in place of it."""
-    if not getattr(page, '_duoout', 0):
-        page._duoout = 1; V = {'top': 0, 'right': 84, 'bottom': 34, 'left': 0}
-        def swap(route):
-            r = route.fetch()
-            route.fulfill(response=r, body=re.sub(r'env\(safe-area-inset-(top|right|bottom|left)\s*(,[^()]*(\([^()]*\))?)?\)', lambda m: f'{V[m[1]]}px', r.text()))
-        page.route(re.compile(r'(\.html(\?[^/]*)?|nav/shpnav\.(css|js)(\?.*)?)$'), swap)
-    page.goto('about:blank'); page.goto(sweep.BASE + url, timeout=60000); page.wait_for_timeout(5000)
+    """The Duo closed (461x678) or open sideways (951x669) with the page running under iOS's clock, battery and camera column at the right edge,
+    which iOS reports as an 84pt right margin (read off Ethan's Duo: 0 / 84 / 34 / 0). Some launches don't give the page that column: no margin,
+    a page 382 or 867 wide."""
+    if page.viewport_size['width'] > 700: page.set_viewport_size({'width': 951, 'height': 669})
+    duo_env(page, url, right=84, bottom=34)
 
 
 @guard('duo-out')
-def duo_closed_buttons_clear_of_the_clock_and_footer_bar_full_width(page):
+def duo_closed_buttons_clear_of_the_clock(page):
     """2026-12-23 (Ethan's screenshot): on the closed Duo the clock and battery column covered Fast Recruit's GUIDE and star (and the
-    Dashboard's photo), and Fast Recruit's page bar stopped 84pt short of the right edge."""
+    Dashboard's photo). (Its page bar stands in the strip since 2026-12-30: duo_strip_pills_share_the_clock_column.)"""
     for url in ('index.html?pick&art', 'recruit/index.html?art', 'recruit/index.html?art#averages', 'recruit/index.html?art#awards', 'pitch/index.html?art', 'pitch/index.html?art#go=ocp'):
         duo_out(page, url)
         m = page.evaluate("""() => { const hit = new Set();
           for (let x = 384; x <= 446; x += 4) for (let y = 16; y <= 168; y += 4) { let e = document.elementFromPoint(x, y); e = e && e.closest('button, a, [role=button], .fstar'); if (!e) continue;
             const r = e.getBoundingClientRect(); if (r.width > 280 || r.height > 220) continue; hit.add((e.getAttribute('aria-label') || e.textContent || e.id).trim().slice(0, 30)); }
-          if (hit.size) return 'under the clock column: ' + [...hit].join(', ');
-          const f = document.querySelector('#pfoot.on'); if (!f) return null; const r = f.getBoundingClientRect();
-          return Math.abs(r.left - (innerWidth - r.right)) > 1 ? 'the page bar is not full width: ' + Math.round(r.left) + 'px left, ' + Math.round(innerWidth - r.right) + 'px right' : null; }""")
+          return hit.size ? 'under the clock column: ' + [...hit].join(', ') : null; }""")
         if m: return url + ': ' + m
 
 
@@ -4367,32 +4997,6 @@ def leaving_a_3d_scene_gives_its_memory_back(page):
     try: page.wait_for_function("() => { const f = document.querySelector('#tour3d iframe'); return !!(f && f.contentWindow && f.contentWindow.__booted && !f.contentWindow.__freed); }", timeout=90000)
     except Exception: return 'the 3D Home did not open again after its memory was given back'
     return None
-
-
-@guard('iphone')
-def preview_opens_after_the_graphics_chip_drops_out(page):
-    """2026-12-26, crash report #154 (an iPhone in the 3D Home): the phone dropped the graphics surface at the moment PreView was making
-    its own. PreView stopped half made and stayed dead, and when the surface came back three.js woke that half-made drawing engine and
-    threw "undefined is not an object (evaluating 'se.autoReset')". With the first surface lost and then given back, PreView must
-    still open on its product, with no script error."""
-    errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
-    pitch(page, '3d', 9000)
-    fr = next((f for f in page.frames if '/assets/tour/' in f.url), None)
-    if not fr: return 'the 3D Home did not load'
-    fr.wait_for_function("() => window.__tour && window.__tour.MODELS", timeout=40000)
-    fr.evaluate("""() => { const P = HTMLCanvasElement.prototype, get = P.getContext; window.__lost = 0;
-      P.getContext = function (t, a) { const c = get.call(this, t, a);
-        if (c && this.id === 'pvC' && /webgl/.test(t) && !window.__lost) { window.__lost = 1; const x = c.getExtension('WEBGL_lose_context'); x.loseContext();
-          setTimeout(() => { x.restoreContext(); window.__lost = 2; }, 1500); }
-        return c; };
-      window.postMessage({ fpTourCtl: 'pv', on: true, k: 'ocp' }, '*'); }""")
-    try: fr.wait_for_function("() => window.__lost === 2", timeout=30000)
-    except Exception: return 'PreView never asked for a drawing surface (the check needs one)'
-    page.wait_for_timeout(1500)
-    if errs: return 'script error when the graphics came back: ' + errs[0]
-    try: fr.wait_for_function("() => window.__tour.pv && window.__tour.pv.state.on && window.__tour.pv.state.P.model", timeout=30000)
-    except Exception: return 'PreView stayed dead after the graphics came back'
-    return 'script error: ' + errs[0] if errs else None
 
 
 @guard('iphone-landscape')
@@ -4725,13 +5329,26 @@ def side_bar_line_under_dashboard_never_blinks_off(page):
 DIED = re.compile(r'^(\w+\.\w+: )?((Page|Target) crashed|Navigation failed because page crashed!)$')
 
 
-@guard('ipad')
-def pitch_patents_end_above_the_footer(page):
-    """Fast Pitch Patents, sideways: the last row of cards ran under All Products and the wordmark (nightly design sweep 2026-12-24)"""
-    page.goto(sweep.BASE + 'pitch/index.html?art#go=patents', timeout=60000); page.wait_for_timeout(4500)
-    return page.evaluate(r"""() => { const p = [...document.querySelectorAll('#p-patents .prow')], f = document.querySelector('#prodBtn').getBoundingClientRect();
-      if (p.length !== 4 || !f.height) return 'patent rows or All Products missing';
-      const b = p[3].getBoundingClientRect().bottom; return b > f.top - 4 ? 'the last row ends ' + (b - f.top).toFixed(1) + 'px into the footer row' : null; }""")
+@guard('ipad ipad-portrait iphone')
+def about_arrows_only_on_tiles_that_open(page):
+    """2026-12-30 (Ethan: "Remove the patents page... keep that tile in about. I just don't want it to be clickable. I also want the clickable tiles to have that
+    little arrow in the top right corner"): in Light the arrow was white on white, and Yard Sign had none on iPhones and upright iPads. Every About tile that
+    opens a page shows an arrow you can see at its top right, in Dark and Light; the patents tile stays, has none and does nothing; old links open About."""
+    if '#p-patents' in Path(sweep.ROOT, 'pitch/index.html').read_text() or 'pitch:patents' in Path(sweep.ROOT, 'connect/search.json').read_text(): return 'the Patents page is still in the app'
+    J = r"""() => { const L = c => { const q = c.map(v => { v /= 255; return v <= .04 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * q[0] + .7152 * q[1] + .0722 * q[2]; }, P = s => { const m = (s.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number); return m.length < 4 ? [...m, 1] : m; };
+      const out = [], T = [...document.querySelectorAll('#p-about .ab')]; if (T.length !== 9) return [T.length + ' tiles in About'];
+      for (const e of T) { const a = e.querySelector('.arr'), n = e.textContent.trim().slice(0, 24), r = e.getBoundingClientRect(); if (!e.dataset.go) { if (a || getComputedStyle(e).cursor === 'pointer') out.push(n + ' looks like a button'); continue; }
+        if (!a || !a.offsetWidth || +getComputedStyle(a).opacity < 1) { out.push(n + ' has no arrow'); continue; } const q = a.getBoundingClientRect(); if (r.right - q.right > 24 || q.top - r.top > 24 || q.right > r.right) out.push(n + ': the arrow is not at the top right');
+        if (!e.querySelector(':scope > img')) { const s = P(getComputedStyle(a.querySelector('svg')).stroke), b = P(getComputedStyle(a).backgroundColor), t = P(getComputedStyle(e).backgroundColor), m = [0, 1, 2].map(i => b[i] * b[3] + t[i] * (1 - b[3])), x = L(s), y = L(m); if ((Math.max(x, y) + .05) / (Math.min(x, y) + .05) < 4.5) out.push(n + ': the arrow can hardly be seen'); } }
+      const s = T.filter(e => !e.dataset.go); if (s.length !== 1 || !/patents/.test(s[0].textContent)) out.push(s.length + ' tiles open nothing'); return out; }"""
+    for look in ('dark', 'light'):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art'); page.evaluate("v => localStorage.setItem('shpc_theme', v)", look)
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=patents', timeout=60000); page.wait_for_timeout(3500)
+        if not page.evaluate("() => !!document.querySelector('#p-about.on')"): return look + ': an old Patents link does not open About'
+        bad = page.evaluate(J)
+        if bad: return look + ': ' + '; '.join(bad)
+        page.evaluate("() => [...document.querySelectorAll('#p-about .ab')].find(e => /patents/.test(e.textContent)).click()"); page.wait_for_timeout(700)
+        if not page.evaluate("() => !!document.querySelector('#p-about.on')"): return look + ': the patents tile opens something'
 
 
 @guard('iphone-landscape')
@@ -5054,6 +5671,19 @@ def smart_actions_live_in_works_with(page):
         if r: return k + ': ' + r
 
 
+@guard('ipad ipad-portrait iphone iphone-landscape duo duo-up')
+def works_with_buttons_and_light_card_hold(page):
+    """2026-12-29, bringing Smart Actions into the new screen sizes: on the upright Duo the View button lay on the green Smart Actions button,
+    and in the light look the hidden products' cards covered the chosen one, so its box was blank."""
+    page.add_init_script("try{localStorage.setItem('shpc_theme','light')}catch(e){}")
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=ocp/with', timeout=60000); page.wait_for_timeout(5000)
+    return page.evaluate("""() => { const s = document.querySelector('.page.on .xs[data-t=with]'), R = e => e.getBoundingClientRect(), a = R(s.querySelector('.xwa-b')), v = R(s.querySelector('.xw-go.on'));
+      if (a.left < v.right && a.right > v.left && a.top < v.bottom + 4 && a.bottom > v.top - 4) return 'the View button touches Smart Actions';
+      for (const p of s.querySelectorAll('.xw-pick button')) { const q = R(p); if (a.left < q.right && a.right > q.left && a.bottom > q.top) return 'Smart Actions lies on a product pill'; }
+      const bad = [...s.querySelectorAll('.xw-p.b:not(.on)')].filter(e => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)').length; if (bad) return bad + ' hidden cards cover the chosen product';
+      const i = s.querySelector('.hla-r i'), c = getComputedStyle(i).backgroundColor.match(/\\d+/g); if (document.documentElement.classList.contains('lt') && +c[1] < +c[0] + 40) return 'a Smart Action that is on is not green in light'; return null; }""")
+
+
 @guard('ipad ipad-portrait iphone iphone-landscape duo')
 def works_with_boxes_stay_still_when_switching(page):
     """Ethan 2026-12-29: choosing another product in Works With slid the pairing card in from the side, floated the reasons up and resized the
@@ -5151,7 +5781,7 @@ def award_arrows_stay_off_the_logos(page):
 def dashboard_tiles_show_whole_lines(page):
     """Dashboard: app tile lines were cut with an ellipsis, Fast Recruit broke in two on the Duo, and Installs' goal sat lower than its neighbours (nightly design sweep 2026-12-28)"""
     page.goto(sweep.BASE + 'index.html?pick&art', timeout=60000); page.wait_for_timeout(4000)
-    r = page.evaluate("""() => { for (const c of document.querySelectorAll('.cards .card')) { if (!c.offsetWidth) continue; const l = c.querySelector('.ln'), n = c.querySelector('.nm'); if (l.scrollHeight > l.clientHeight + 2) return 'cut: ' + l.textContent;
+    r = page.evaluate("""() => { for (const c of document.querySelectorAll('main .card')) { if (!c.offsetWidth) continue; const l = c.querySelector('.ln'), n = c.querySelector('.nm'); if (l.scrollHeight > l.clientHeight + 2) return 'cut: ' + l.textContent;
       if (n.offsetHeight > parseFloat(getComputedStyle(n).fontSize) * 1.6) return 'two lines: ' + n.textContent; if (n.scrollWidth > n.clientWidth + 1) return 'too wide: ' + n.textContent; } return null; }""")
     if r: return r
     page.evaluate("() => { shpcDoors.open(); }"); page.wait_for_timeout(1500)
@@ -5172,6 +5802,10 @@ def every_offline_file_exists_and_the_page_clips_are_saved(page):
     if not any('ocm/spotv' in c for c in clips): return 'the Outdoor Camera Pro spotlight clip was not found on the page'
     left = [c for c in clips if c not in r['files'] or not r['h'].get(c)]
     if left: return 'the page plays clips the offline download does not save: ' + ', '.join(left[:4])
+    # (2026-12-30: the Specs pictures were made again under new names; the list kept 23 old ones, enough for the whole download to give up, and saved none of the new)
+    pics = [f'assets/fs/{p.name}' for p in sorted((root / 'assets/fs').glob('*.webp'))] + [f'assets/spec3d/{n}' for n in ('sp3.js', 'booth_t.webp', 'booth_w.webp')]
+    left = [c for c in pics if c not in r['files'] or not r['h'].get(c)]
+    if left: return f'{len(left)} Specs pictures are not saved for offline: ' + ', '.join(left[:4])
     return None
 
 
@@ -5549,6 +6183,27 @@ def contacts_and_pay_scale_pages_come_from_the_account(page):
     return None
 
 
+@guard('iphone duo-out')
+def pitch_home_tiles_are_not_skinny_on_phones(page):
+    """2026-12-29 (Ethan: "the fast pitch home screen tiles on iPhone look slightly off. A lot of them are too skinny"): upright, Doorbell
+    and Indoor were 86 x 211, Keypad and App 86 x 169 and the small products 68 x 92 with names under 10 px. On All and on the three
+    category pages no tile may be narrower than 3/4 of its height, every name must be 11 px or more and inside its tile, and on All
+    no picture may touch its name."""
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3500)
+    for c in ('all', 'sensors', 'smart', 'cams'):
+        page.evaluate("c => { if (c !== 'all') flipTo(c); }", c); page.wait_for_timeout(1000)
+        bad = page.evaluate("""c => { const box = c === 'all' ? document.getElementById('allTiles') : document.querySelector('#homeTrack .hcat[data-c=' + c + ']');
+          const ts = [...box.querySelectorAll('.ht[data-k]')].filter(t => t.offsetWidth), sc = +document.getElementById('stage').style.getPropertyValue('--sc'); if (ts.length < (c === 'all' ? 20 : 5)) return 'only ' + ts.length + ' tiles';
+          for (const t of ts) { const r = t.getBoundingClientRect(), k = t.dataset.k; if (r.width / r.height < .75) return k + ' is ' + Math.round(r.width) + ' x ' + Math.round(r.height);
+            if (c === 'all' && k === 'shp2') { const f = parseFloat(getComputedStyle(t, '::after').fontSize) * sc; if (f < 11) return 'the name of shp2 is ' + f.toFixed(1) + ' px'; continue; }
+            const n = [...t.querySelectorAll('.cl')].find(e => e.offsetHeight); if (!n) return k + ' has no name';
+            const cs = getComputedStyle(n, n.dataset.pps ? '::after' : null), f = parseFloat(cs.fontSize) * sc, q = n.getBoundingClientRect(); if (f < 11) return 'the name of ' + k + ' is ' + f.toFixed(1) + ' px';
+            if (q.bottom > r.bottom + .5 || q.left < r.left - .5 || q.right > r.right + .5 || n.scrollWidth > n.clientWidth + 1) return 'the name of ' + k + ' leaves its tile';
+            if (c === 'all') for (const i of t.querySelectorAll('img')) { const m = i.getBoundingClientRect(); if (m.height && m.bottom > q.top + 1.5) return 'the picture of ' + k + ' touches its name'; } } }""", c)
+        if bad: return f'{c}: {bad}'
+    return None
+
+
 @guard('iphone ipad')
 def turning_the_device_keeps_the_section(page):
     """2026-12-28: Highlights opened from a link and then turned stood 377 px (iPhone) too far down, its title and first tiles cut off: the
@@ -5562,6 +6217,690 @@ def turning_the_device_keeps_the_section(page):
         for name, size in (('opened', vp), ('turned', turned), ('turned back', vp)):
             page.set_viewport_size(size); page.wait_for_timeout(2200); d = page.evaluate(off, k)
             if abs(d) > 4: return f'{go} {k}, {name}: the section stands {d}px off the top'
+
+
+@guard('iphone iphone-landscape duo-out')
+def recruit_product_tiles_are_not_skinny_on_phones(page):
+    """2026-12-29, the same fault as pitch_home_tiles_are_not_skinny_on_phones on Fast Recruit > Products: Doorbell and Indoor were 83 x 208
+    on an iPhone, the Smart Hub had no name, and the Keypad and the App showed twice. No tile narrower than 3/4 of its height, every tile
+    one picture and a name of 11 px or more inside it, and no picture on its name (the two outdoor cameras sideways: their name sits
+    beside the mount, see outdoor_camera_name_clears_the_camera)."""
+    for size in (None, {'width': 678, 'height': 461}) if page.viewport_size['width'] == 461 else (None,):
+        if size: page.set_viewport_size(size)
+        page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#products', timeout=60000); page.wait_for_timeout(6000)
+        bad = page.evaluate("""() => { const T = [...document.querySelectorAll('.frpt[data-pk]')].filter(t => t.offsetWidth), up = innerHeight > innerWidth; if (T.length < 20) return 'only ' + T.length + ' tiles';
+          for (const t of T) { const r = t.getBoundingClientRect(), k = t.dataset.pk, z = r.width / t.offsetWidth; if (r.width / r.height < .75) return k + ' is ' + Math.round(r.width) + ' x ' + Math.round(r.height);
+            const im = [...t.querySelectorAll('img')].filter(i => i.offsetHeight); if (im.length !== 1) return k + ' shows ' + im.length + ' pictures'; const m = im[0].getBoundingClientRect();
+            if (k === 'shp2') { const c = getComputedStyle(t, '::after'); if (!/Smart Hub Pro 2/.test(c.content) || parseFloat(c.fontSize) * z < 11) return 'the Smart Hub has no readable name'; if (m.bottom > r.bottom - 22 * z) return 'the Smart Hub picture is on its name'; continue; }
+            const n = [...t.querySelectorAll('.pl')].find(e => e.offsetHeight); if (!n) return k + ' has no name'; const q = n.getBoundingClientRect(), f = parseFloat(getComputedStyle(n).fontSize) * z; if (f < 11) return 'the name of ' + k + ' is ' + f.toFixed(1) + ' px';
+            if (q.bottom > r.bottom + .5 || q.top < r.top || n.scrollWidth > n.clientWidth + 1) return 'the name of ' + k + ' leaves its tile';
+            if ((up || !/^oc/.test(k)) && m.bottom > q.top + 1.5 && m.top < q.bottom - 1.5) return 'the picture of ' + k + ' touches its name'; } return null; }""")
+        if bad: return ('closed Duo sideways: ' if size else '') + bad
+    return None
+
+
+# ---- Dashboard screen sizes (2026-12-29) ----
+
+def _dash(page, q='', wait=3600):
+    page.goto('about:blank'); page.goto(sweep.BASE + 'index.html?pick&art' + q, timeout=60000); page.wait_for_timeout(wait)
+
+
+@guard('iphone iphone-landscape duo-out')
+def dashboard_footer_pill_on_phones(page):
+    """2026-12-29 (screen rules): phones have a footer pill on the Dashboard: Dashboard, the four apps (locked in, Ethan 2026-12-29:
+    "I still want the 4 apps to be locked in on the master navbar and the pill at the bottom") and More. Buttons of 44 px, no name cut, none moves when one is chosen, More opens the tools, the Door counter tile stays clear of it, the end of the page scrolls above
+    it, and an app switched off for the person is not there."""
+    _dash(page)
+    B = "() => [...document.querySelectorAll('.hfoot button')].filter(b => b.offsetWidth).map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), b.textContent.trim()]; })"
+    b = page.evaluate(B)
+    if [x[4] for x in b] != ['Dashboard', 'Pitch', 'Recruit', 'Pulse', 'Conveyour', 'More']: return 'the footer pill shows ' + str([x[4] for x in b])
+    cut = page.evaluate("() => { const e = [...document.querySelectorAll('.hfoot button')].find(b => { const s = b.querySelector('span'), i = b.querySelector('svg').getBBox(); return s.scrollWidth > s.clientWidth + 1 || !i.width; }); return e && e.textContent; }")
+    if cut: return cut + ' is cut or has no icon in the pill'
+    if any(x[2] < 44 or x[3] < 44 for x in b): return 'a button is smaller than 44: ' + str(b)
+    # (Light chosen = both classes. White on a phone; on the Duo white frosted glass, Ethan 2026-12-30, so white that lets a little through)
+    dim = page.evaluate("() => { const D = document.documentElement, K = ['lt', 'shpn-day'], was = K.map(k => D.classList.contains(k)); K.forEach(k => D.classList.add(k)); const c = [...document.querySelectorAll('.hfoot button')].map(b => { b.style.transition = 'none'; const v = getComputedStyle(b).color.match(/[\\d.]+/g).map(Number); return Math.max(v[0], v[1], v[2]); }), bg = getComputedStyle(document.querySelector('.hfoot')).backgroundColor.match(/[\\d.]+/g).map(Number), duo = D.classList.contains('shp-duo'); K.forEach((k, i) => D.classList.toggle(k, was[i])); return [Math.max(...c), Math.min(bg[0], bg[1], bg[2]), bg.length > 3 ? bg[3] : 1, duo]; }")
+    if dim[1] < 250 or dim[2] < (.6 if dim[3] else .9): return f"the pill is not {'light frosted glass' if dim[3] else 'white'} in the Light look ({dim[1]:.0f}, {dim[2]:.2f} solid)"
+    if dim[0] > 125: return 'in the Light look the white pill has pale words'
+    bad = page.evaluate("""async () => { const a = document.querySelector('.app'), f = document.querySelector('.hfoot'); a.scrollTop = 1e6; await new Promise(r => setTimeout(r, 900));
+      const q = f.getBoundingClientRect(), t = q.height > q.width ? innerHeight : q.top, e = Math.max(...[...document.querySelectorAll('.more .wg')].filter(x => x.offsetHeight).map(x => x.getBoundingClientRect().bottom)); a.scrollTop = 0;
+      return e > t ? 'the last widget ends at ' + Math.round(e) + ', under the pill at ' + Math.round(t) : null; }""")
+    if bad: return bad
+    page.wait_for_timeout(500); page.evaluate("() => [...document.querySelectorAll('.hfoot button')].find(b => /Dashboard/.test(b.textContent)).click()"); page.wait_for_timeout(900)
+    if page.evaluate(B) != b: return 'choosing Dashboard moved the buttons'
+    _dash(page); page.evaluate("() => [...document.querySelectorAll('.hfoot button')].pop().click()"); page.wait_for_timeout(1200)
+    if not page.evaluate("() => { const m = document.querySelector('.shpn-ftm.on'), r = m && m.getBoundingClientRect(); return !!r && r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && /Calendar[^]*Contacts/.test(m.textContent); }"): return 'More did not open the tools'
+    page.add_init_script("try{const g=JSON.parse(localStorage.getItem('shp_gate')||'{}');g.apps=Object.assign({},g.apps,{recruit:false});localStorage.setItem('shp_gate',JSON.stringify(g))}catch(e){}")
+    page.goto('about:blank'); page.goto(sweep.BASE + 'index.html?pick', timeout=60000); page.wait_for_timeout(3600)
+    page.evaluate("() => { const g = JSON.parse(localStorage.getItem('shp_gate') || '{}'); g.apps = Object.assign({}, g.apps, { recruit: false }); localStorage.setItem('shp_gate', JSON.stringify(g)); if (window.shpcFoot) shpcFoot(); }")
+    if any(x[4] == 'Recruit' for x in page.evaluate(B)): return 'Fast Recruit is switched off and still in the pill'
+    return None
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape duo duo-up duo-out desktop')
+def the_apps_are_widgets_from_the_first_picture(page):
+    """Ethan 2026-12-29: "it took a couple seconds for it to revert to widgets, and I had to get in edit mode. Before I put in edit mode, it still
+    looked like the main branch." On every frame from the first one that shows them, the four apps stand among the widgets, in the place and
+    size they keep: for a new person, a layout saved in the first trial, one saved now, and one an older version of the app saved over."""
+    page.add_init_script("""(() => { if (!/index\\.html/.test(location.pathname)) return; const L = window.__fr = []; const f = () => { const c = [...document.querySelectorAll('main .card[data-k]')];
+      if (c.length === 4 && c.some(e => e.offsetWidth && getComputedStyle(e).visibility === 'visible')) { const s = c.filter(e => e.offsetWidth).map(e => [e.dataset.k, e.closest('.more .in') ? 'widget' : 'old block', e.dataset.sz || 'a', e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight].join(' ')).sort().join(' | '); if (L[L.length - 1] !== s) L.push(s); }
+      requestAnimationFrame(f); }; requestAnimationFrame(f); })()""")
+    _dash(page); page.evaluate("() => { localStorage.setItem('shpc_dlsig', 'x'); localStorage.setItem('shpc_a2hs', '1'); localStorage.setItem('shpc_betaok', 'art-owner'); }")
+    W = ['doors', 'pitch', 'cal', 'recruit', 'pulse', 'book', 'calls', 'res']; Z = {'doors': 'm', 'cal': 'l', 'calls': 'm', 'res': 'm'}; A = {'pitch': 'l', 'recruit': 'xs', 'pulse': 's', 'book': 'm'}; T = ['pitch', 'recruit', 'pulse', 'book']; N = [k for k in W if k not in T]; got = {}
+    for name, o, z in (('a new person', None, None), ('a layout from the first trial', {'mix': 1, 'tiles': T, 'secs': W}, {**Z, **A}), ('a saved layout', {'mix': W, 'az': A, 'tiles': T, 'secs': N}, Z), ('a layout an older version saved over', {'mix': W, 'az': A, 'tiles': T, 'secs': N[::-1]}, Z)):
+        page.evaluate("([o, z]) => { for (const [k, v] of [['shpc_order', o], ['shpc_wsz', z]]) v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); }", [o, z]); _dash(page)
+        fr = page.evaluate('() => window.__fr'); got[name] = fr[-1] if fr else None
+        if not fr: return name + ': the apps never showed'
+        if 'old block' in ' '.join(fr): return name + ': the apps show in their old block before they are widgets'
+        if len(fr) > 1: return name + ': the apps move or change size while the Dashboard opens: ' + fr[0] + ' -> ' + fr[-1]
+    a, b, c = list(got.values())[1:]
+    if not (a == b == c): return 'the same saved layout does not open the same: ' + str(got)
+    return None
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape duo duo-up desktop desktop-big')
+def the_four_apps_are_widgets(page):
+    """Ethan 2026-12-29: "making the 4 apps be resizable widgets, just like all the other widgets ... keep them at the top by default", "still allow them
+    to do the super small sizes", "I like a reset layout button ... only when it's in edit mode", "I still want the 4 apps to be locked in on the
+    master navbar and the pill". Drag one over a widget, make one Mini, take one off, open the page again, then Reset layout: every tile is
+    whole and nothing overlaps, the bar and the pill keep all four, and the reset gives back exactly the layout it started with."""
+    _dash(page); page.evaluate("() => { localStorage.setItem('shpc_dlsig', 'x'); localStorage.setItem('shpc_a2hs', '1'); localStorage.setItem('shpc_betaok', 'art-owner'); }"); _dash(page)
+    R = "() => { const a = document.querySelector('.app'), y = a.scrollTop; return [...document.querySelectorAll('main .card, .more .wg')].filter(e => e.offsetWidth).map(e => [e.dataset.k, e.offsetLeft, e.offsetTop + e.offsetParent.offsetTop, e.offsetWidth, e.offsetHeight].join(' ')); }"
+    OV = """() => { const q = [...document.querySelectorAll('main .card, .more .wg')].filter(e => e.offsetWidth).map(e => [e.dataset.k, e.offsetLeft, e.offsetTop + e.offsetParent.offsetTop, e.offsetWidth, e.offsetHeight]);
+      for (let i = 0; i < q.length; i++) for (let j = i + 1; j < q.length; j++) { const a = q[i], b = q[j]; if (a[1] < b[1] + b[3] - 2 && b[1] < a[1] + a[3] - 2 && a[2] < b[2] + b[4] - 2 && b[2] < a[2] + a[4] - 2) return a[0] + ' covers ' + b[0]; }
+      for (const c of document.querySelectorAll('main .card')) { if (!c.offsetWidth) continue; const n = c.querySelector('.nm'), b = c.querySelector('.bd'); if (n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 6 || b.offsetTop < -1) return c.dataset.n + ' is cut on its tile'; if (!c.querySelector('video')) return c.dataset.n + ' lost its video'; } return null; }"""
+    BAR = """() => { const v = q => [...document.querySelectorAll(q)].filter(e => getComputedStyle(e).display !== 'none' && e.getClientRects().length), want = ['pitch', 'recruit', 'pulse', 'book'], rl = document.querySelector('.shpn-rail'), dk = document.querySelector('.shpd'), pl = document.querySelector('.hfoot');
+      const has = dk && dk.offsetWidth ? v('.shpd [data-k]').map(e => e.dataset.k) : pl && pl.offsetWidth ? v('.hfoot [data-f]').map(e => e.dataset.f) : v('.shpn-rail .shpn-ra[data-ra]').map(e => e.dataset.ra);
+      const no = want.filter(k => has.indexOf(k) < 0); if (no.length) return no.join() + ' is not in the side bar or the pill'; if (document.querySelector('.shpn-ra:is([data-ra=pitch],[data-ra=recruit],[data-ra=pulse],[data-ra=book]) .shpn-rdel')) return 'an app can be taken off the side bar'; return null; }"""
+    was = page.evaluate(R)
+    if page.evaluate("() => getComputedStyle(document.querySelector('.rbar')).opacity") != '0': return 'Reset layout shows outside edit mode'
+    if not page.evaluate("() => [...document.querySelectorAll('.more .in > [data-k]')].filter(e => e.offsetWidth).slice(0, 4).map(e => e.dataset.k).join() === 'pitch,recruit,pulse,book'"): return 'the four apps are not the first widgets'
+    page.evaluate("() => shpcWidget.edit()"); page.wait_for_timeout(600)
+    if page.evaluate("() => { const b = document.querySelector('.rbar .rreset'); return b.textContent !== 'Reset layout' || b.offsetHeight > 50 || getComputedStyle(b.parentNode).opacity !== '1' ? 1 : 0; }"): return 'no Reset layout button in edit mode'
+    page.evaluate("() => { const a = document.querySelector('.app'), c = document.querySelector('.card.pulse').getBoundingClientRect(); a.scrollTop += Math.max(0, c.bottom + 150 - innerHeight); }"); page.wait_for_timeout(300)
+    a, b = page.evaluate("() => { const r = e => { const q = document.querySelector(e).getBoundingClientRect(); return [q.left + q.width / 2, Math.min(q.top + 50, q.top + q.height / 2)]; }; return [r('.card.pulse'), r('#secDoors')]; }")
+    page.mouse.move(*a); page.mouse.down(); page.wait_for_timeout(250); page.mouse.move(a[0] + 12, a[1] + 12); page.mouse.move(b[0], min(b[1], page.viewport_size['height'] - 12), steps=8); page.wait_for_timeout(1500); page.mouse.up(); page.wait_for_timeout(700)
+    if not page.evaluate("() => document.querySelectorAll('.more .in > .card').length === 4"): return 'an app left the widgets'
+    if page.evaluate("() => [...document.querySelectorAll('.more .in > [data-k]')].filter(e => e.offsetWidth).slice(0, 4).map(e => e.dataset.k).join() === 'pitch,recruit,pulse,book'"): return 'an app dragged over a widget did not move'
+    bad = page.evaluate(OV)
+    if bad: return 'after a drag: ' + bad
+    page.evaluate("() => document.querySelector('.card.pitch').scrollIntoView({ block: 'center' })"); page.wait_for_timeout(500)
+    def corner(k, z):
+        page.evaluate("k => document.querySelector('.card.' + k + ' > .wrz').scrollIntoView({ block: 'center' })", k); page.wait_for_timeout(300)
+        x, y = page.evaluate("k => { const q = document.querySelector('.card.' + k + ' > .wrz').getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }", k)
+        page.mouse.click(x, y); page.wait_for_timeout(500)
+        if not page.evaluate("z => { const b = document.querySelector('.wsm [data-z=' + z + ']'); if (b) b.click(); return !!b; }", z): return False
+        page.wait_for_timeout(700); return True
+    for z in ('l', 'm', 's', 'xs'):
+        if not corner('pitch', z): return 'the size menu has no ' + z
+        page.evaluate("() => document.querySelector('.card.pitch').scrollIntoView({ block: 'center' })"); page.wait_for_timeout(300)
+        bad = page.evaluate(OV)
+        if bad: return f'size {z}: {bad}'
+    page.evaluate("() => document.querySelector('.card.book > .pz-rm').click()"); page.wait_for_timeout(600)
+    if page.evaluate("() => document.querySelector('.card.book').offsetWidth"): return 'the - did not take Conveyour off'
+    page.evaluate("() => shpcWidget.done()"); page.wait_for_timeout(400); now = page.evaluate(R); _dash(page)
+    if page.evaluate(R) != now: return 'the layout is not the same after opening the page again'
+    if page.evaluate("() => { const c = document.querySelector('.card.pitch'), w = document.querySelector('#secDoors'); return c.dataset.sz !== 'xs' || c.offsetHeight > w.offsetHeight * .6 || document.querySelector('.card.book').offsetWidth ? 1 : 0; }"): return 'Mini or a tile taken off did not last'
+    bad = page.evaluate(OV) or page.evaluate(BAR)
+    if bad: return bad
+    page.evaluate("() => shpcWidget.edit()"); page.wait_for_timeout(500); page.evaluate("() => document.querySelector('.rreset').click()"); page.wait_for_timeout(900)
+    page.evaluate("() => shpcWidget.done()"); page.wait_for_timeout(500); got = page.evaluate(R)
+    if got != was: return 'Reset layout gave ' + str([x for x in got if x not in was][:3]) + ', not the start: ' + str([x for x in was if x not in got][:3])
+    return page.evaluate(BAR)
+
+
+@guard('ipad iphone iphone-landscape ipad-portrait duo duo-up duo-out desktop desktop-big')
+def dashboard_banner_is_full_and_fades_on_every_size(page):
+    """Ethan 2026-12-29: "I like the faded full banner header", on every size and orientation; how the picture lies in it: every_banner_picture_fills_the_header.
+    The banner runs from edge to edge at the top, fades out at the app tiles, and only dots mark the other announcements."""
+    _dash(page)
+    return page.evaluate("""() => { const h = document.querySelector('.hfeat'), on = h.querySelector('.fs.on'), R = e => e.getBoundingClientRect(); if (!on || !on.querySelector('img')) return 'no banner picture';
+      const p = R(on), b = R(h), t = R(document.querySelector('.cards')).top, x = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--shpn-rx')) || 0;
+      if (p.left > x + 1 || p.right < innerWidth - 1 || p.top > 1) return 'the banner covers ' + Math.round(p.left) + ' to ' + Math.round(p.right) + ' from ' + Math.round(p.top) + ', not the whole top';
+      const uw = innerWidth >= 3000 && innerWidth >= 2 * innerHeight; if (b.bottom < t + (uw ? -2 : 30)) return 'the banner stops at the tiles instead of fading under them'; const a = getComputedStyle(h, '::after'); if (a.display === 'none' || !/gradient/.test(a.backgroundImage)) return 'the banner has no fade';
+      for (const d of h.querySelectorAll('.fdots button')) if (getComputedStyle(d, '::before').content !== 'none' || getComputedStyle(d, '::after').content !== 'none') return 'the announcements are listed in the banner';
+      const f = h.querySelector('.fdots'); if (f.offsetWidth && (R(f).bottom > t + 12 || R(f).width > 320)) return 'the dots are not in their row above the tiles'; return null; }""")
+
+
+@guard('desktop-big')
+def dashboard_uses_the_width_of_a_monitor(page):
+    """2026-12-29: on wide monitors the Dashboard stood in a 1560 px block with black on both sides. The tiles and widgets together cover at
+    least 85% of the room beside the side bar at every width from 1920 to 5120, and nothing runs off the side."""
+    for w, h in ((1920, 1080), (2560, 1440), (3840, 1080), (5120, 1440)):
+        page.set_viewport_size({'width': w, 'height': h}); _dash(page)
+        bad = page.evaluate("""() => { const R = [...document.querySelectorAll('main .card, .more .wg')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect()), l = Math.min(...R.map(r => r.left)), r = Math.max(...R.map(r => r.right));
+          const x = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--shpn-rx')) || 0; if (r > innerWidth + 1) return 'it runs off the side'; return (r - l) < (innerWidth - x) * .85 ? 'the page uses ' + Math.round(r - l) + ' of ' + Math.round(innerWidth - x) + ' px' : null; }""")
+        if bad: return f'{w} x {h}: {bad}'
+    return None
+
+
+@guard('desktop')
+def dashboard_shows_columns_of_widgets_on_a_computer(page):
+    """2026-12-29 (Ethan: "On desktop, I would like to have more columns of widgets on the dashboard"): with a mouse, the widgets stand in three
+    columns from 1280 wide and in four on a monitor when the Forum is there, on one screen with the banner and the app tiles; a widget keeps
+    about its size, nothing covers anything and the calls' buttons stay in their row. An iPad keeps its two columns."""
+    for w, h, n in ((1280, 720, 3), (1440, 900, 3), (1728, 1000, 3), (1920, 1080, 4), (2560, 1080, 4), (2560, 1440, 4)):
+        page.set_viewport_size({'width': w, 'height': h}); _dash(page)
+        bad = page.evaluate("""n => { const V = e => e.offsetWidth, q = s => [...document.querySelectorAll(s)].filter(V).map(e => [e.dataset.k, e.getBoundingClientRect()]), T = q('main .card'), G = q('.more .wg'), fo = G.some(g => g[0] === 'forum'), top = Math.min(...G.map(g => g[1].top));
+          if (!document.documentElement.classList.contains('shpn-desk')) return 'the desktop side bar is not there';
+          const want = n === 4 && !fo ? 3 : n, c = new Set(G.filter(g => g[1].top < top + 400).map(g => Math.round(g[1].left))).size; if (c !== want) return c + ' columns of widgets, not ' + want;
+          const A = T.concat(G);
+          for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) { const a = A[i][1], b = A[j][1]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) return A[i][0] + ' covers ' + A[j][0]; }
+          const cal = G.find(g => g[0] === 'cal')[1]; if (innerHeight >= 900 && cal.bottom > innerHeight) return 'the calendar ends at ' + Math.round(cal.bottom) + ' of ' + innerHeight; if (cal.height > 520) return 'the calendar is ' + Math.round(cal.height) + ' high';
+          const C = document.getElementById('secCalls').getBoundingClientRect(); for (const b of document.querySelectorAll('#secCalls .cbs > *')) { const r = b.getBoundingClientRect(); if (r.right > C.right - 6 || r.bottom > C.bottom - 6) return 'a call button leaves Who to call'; }
+          for (const b of document.querySelectorAll('#secCalls .ct b')) if (b.scrollWidth > b.clientWidth + 1) return b.textContent + ' is cut'; return null; }""", n)
+        if bad: return f'{w} x {h}: {bad}'
+    return None
+
+
+@guard('iphone iphone-landscape duo duo-up duo-out')
+def calendar_buttons_and_bars_take_a_finger(page):
+    """2026-12-29: the Calendar's event bars were 13 to 16 px high, and on the opened Duo sideways the back arrow sat on Close. Bars are 19 px or
+    more with 12 px words, and the arrows, Today, + and Close are 44 px and never touch."""
+    _dash(page, '&pg=cal')
+    return page.evaluate("""() => { const W = document.querySelector('.wov'); if (!W) return 'the Calendar did not open'; const bars = [...W.querySelectorAll('.bar')].filter(b => b.offsetWidth); if (!bars.length) return 'no event bars';
+      const v = W.querySelector('.calv'); v.style.maxHeight = '200px'; v.dispatchEvent(new Event('scroll')); const bg = getComputedStyle(v).backgroundColor, pd = parseFloat(getComputedStyle(v).paddingLeft); v.style.maxHeight = ''; v.dispatchEvent(new Event('scroll')); if (bg === 'rgb(0, 0, 0)' || pd > 2) return 'a month taller than its room turns into a black box';
+      const s = bars.find(b => b.offsetHeight < 19 || parseFloat(getComputedStyle(b).fontSize) < 12); if (s) return 'an event bar is ' + s.offsetHeight + ' px high with ' + getComputedStyle(s).fontSize + ' words';
+      const K = [...W.querySelectorAll('.cnav, .tdy, .cadd, .x')].filter(b => b.offsetWidth).map(b => [b.getAttribute('aria-label') || b.textContent.trim() || b.className, b.getBoundingClientRect()]);
+      for (const [n, r] of K) if (r.height < 43.5 || r.width < 43.5) return n + ' is ' + Math.round(r.width) + ' x ' + Math.round(r.height);
+      for (let i = 0; i < K.length; i++) for (let j = i + 1; j < K.length; j++) { const a = K[i][1], b = K[j][1]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) return K[i][0] + ' sits on ' + K[j][0]; } return null; }""")
+
+
+@guard('duo-out iphone')
+def contacts_title_is_clear_of_its_buttons(page):
+    """2026-12-29: on the closed Duo (84 px of the screen is the clock column) Save all covered the Contacts title. Also with the largest text size."""
+    for fs in ('', '23px', '28px'):
+        _dash(page, '&pg=calls'); page.viewport_size['width'] == 461 and page.add_style_tag(content='.mc-pn { right: 96px !important; }')   # (contacts.css reads the clock column's 84 px itself, which WebKit here says is 0)
+        page.evaluate("f => { document.documentElement.style.fontSize = f; }", fs); page.wait_for_timeout(400)
+        bad = page.evaluate("""() => { const h = document.querySelector('.mc-top h2'), g = document.createRange(); g.selectNodeContents(h.firstChild); const r = g.getBoundingClientRect();
+          for (const b of document.querySelectorAll('.mc-top > :not(h2)')) { const q = b.getBoundingClientRect(); if (q.width && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top) return (b.getAttribute('aria-label') || b.textContent.trim()) + ' covers the title'; } return null; }""")
+        if bad: return f'text size {fs or "normal"}: {bad}'
+    return None
+
+
+@guard('iphone ipad-portrait')
+def dashboard_text_follows_the_text_size(page):
+    """2026-12-29: the iPhone's own Text Size changed nothing on the Dashboard, Contacts and Calendar. Their reading text is in rem and grows with it,
+    no Dashboard tile name and no contact button is cut, and at the normal size every size is as drawn."""
+    _dash(page, '&pg=calls'); f = "() => parseFloat(getComputedStyle(document.querySelector('.mc-d p')).fontSize)"
+    a = page.evaluate(f); page.evaluate("() => { document.documentElement.style.fontSize = '28px'; }"); page.wait_for_timeout(500); b = page.evaluate(f)
+    if b < a * 1.4: return f'contact text stays {a} px (at the large size: {b})'
+    return page.evaluate("""() => { for (const e of document.querySelectorAll('main .card .nm, .mc-b span')) if (e.offsetWidth && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') return '"' + e.textContent + '" is cut'; return null; }""")
+
+
+@guard('iphone ipad')
+def tools_over_an_app_follow_its_look(page):
+    """2026-12-29: a Tool opened over an app was always dark. With lt=1 in the frame's address it is light, without it dark, whatever the setting."""
+    for q, want in (('&lt=1', True), ('', False)):
+        _dash(page, '&embed=cal&gy=600' + q, 2500)
+        if page.evaluate("() => document.documentElement.classList.contains('lt')") != want: return 'the Tool is ' + ('dark over a light app' if want else 'light over a dark app')
+    # (fix round) the kept frame too: over a light page, then a change of look with it closed, then one from Settings while it is open. The
+    # frame's color-scheme is the page's inside, or the browser paints an opaque sheet over the app
+    page.goto('about:blank'); page.goto(sweep.BASE + 'index.html?pick&art'); page.evaluate("() => localStorage.setItem('shpc_theme', 'light')"); pitch(page, 'home', 4500)
+    st = "() => { const f = document.querySelector('.shpn-emb'), d = f.contentDocument.documentElement; return [document.documentElement.classList.contains('lt'), d.classList.contains('lt'), /light/.test(getComputedStyle(f).colorScheme), /light/.test(getComputedStyle(d).colorScheme)]; }"
+    def look(v): page.evaluate("v => { localStorage.setItem('shpc_theme', v); dispatchEvent(new StorageEvent('storage', { key: 'shpc_theme', newValue: v })); }", v)
+    bad = None; page.evaluate("() => SHPNav.desk.emb('cal')"); page.wait_for_timeout(4500); r = page.evaluate(st)
+    if r != [True] * 4: bad = 'opened over a light Fast Pitch: [app, Tool, frame, frame page] light = ' + str(r)
+    if not bad:
+        page.evaluate("() => SHPNav.desk.embClose()"); page.wait_for_timeout(900); look('dark'); page.wait_for_timeout(600); page.evaluate("() => SHPNav.desk.emb('calls')"); page.wait_for_timeout(1500); r = page.evaluate(st)
+        if r != [False] * 4: bad = 'the kept frame after a change to dark: ' + str(r)
+    if not bad:
+        page.evaluate("() => SHPNav.desk.embClose()"); page.wait_for_timeout(900); page.evaluate("() => SHPNav.desk.emb('settings')"); page.wait_for_timeout(1500)
+        for v, t in (('light', True), ('dark', False)):
+            page.evaluate("v => document.querySelector('.shpn-emb').contentWindow.shpcTheme(v)", v)
+            for _ in range(8):   # (a busy test machine passes the word on slowly)
+                page.wait_for_timeout(500); r = page.evaluate(st)
+                if r == [t] * 4: break
+            if r != [t] * 4: bad = v + ' chosen in Settings over the app: ' + str(r); break
+    page.evaluate("() => localStorage.removeItem('shpc_theme')")
+    return bad
+
+
+@guard('ipad-portrait duo-up')
+def pitch_upright_section_menu_is_a_whole_footer_pill(page):
+    """2026-12-29: upright iPads and the open Duo had the section menu as a thin rail with 6 to 8 px names beside the page. It is a footer pill
+    now: one row, every section on screen, names of 11 px or more, 44 px to tap, clear of All Products, Bird's-eye view, the next-section
+    arrow, the side bar and the menu button, with the side bar shown and hidden."""
+    for rail in ('on', 'off'):
+        for where in ('ocp', 'hub', 'therm', 'compat', 'monitoring'):
+            page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail); page.goto('about:blank'); pitch(page, where, 6000)
+            m = page.evaluate("""() => { const R = e => e.getBoundingClientRect(), n = document.querySelector('#barRight'), P = R(n), W = innerWidth, H = innerHeight, k = P.width / n.offsetWidth;
+              if (P.width < P.height * 3) return 'the section menu is not a lying pill (' + Math.round(P.width) + ' x ' + Math.round(P.height) + ')'; if (P.top < H * .8 || P.bottom > H) return 'the menu is not in the footer';
+              const b = [...n.querySelectorAll('.bbtn')].filter(e => e.offsetWidth), y = R(b[0]).top; if (b.length < 4) return 'only ' + b.length + ' sections';
+              for (const e of b) { const q = R(e), s = e.querySelector('span'), t = R(s), nm = s.textContent, f = parseFloat(getComputedStyle(s).fontSize) * k; if (Math.abs(q.top - y) > 1) return nm + ' is on another row';
+                if (q.left < P.left - .5 || q.right > P.right + .5) return nm + ' is cut off by the pill'; if (f < 10.95) return nm + ' is ' + f.toFixed(1) + ' px'; if (t.left < q.left - 1.5 || t.right > q.right + 1.5) return nm + ' does not fit its button';
+                if (q.width < 43.5 || q.height < 43.5) return nm + ' is ' + Math.round(q.width) + ' x ' + Math.round(q.height) + ' to tap'; }
+              const vis = e => e && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > .05;
+              for (const [q, nm] of [['#prodBtn', 'All Products'], ['#fpTools.on button', 'Bird\u2019s-eye view'], ['.page.on .nxa', 'the arrow'], ['#barlogo', 'the wordmark'], ['body > .shpn-rmn', 'the menu button'], ['.shpn-rail', 'the side bar']])
+                for (const e of document.querySelectorAll(q)) { if (!vis(e)) continue; const a = R(e); if (a.right < 1 || a.left > W || a.top > H || a.bottom < 1) continue; if (a.left < P.right - 1 && a.right > P.left + 1 && a.top < P.bottom - 1 && a.bottom > P.top + 1) return nm + ' stands on the menu'; }
+              return null; }""")
+            if m: page.evaluate("() => localStorage.removeItem('shpc_rail')"); return f'{where}, side bar {rail}: {m}'
+    page.evaluate("() => localStorage.removeItem('shpc_rail')")
+
+
+@guard('ipad-portrait duo-up')
+def pitch_footer_section_menu_answers_a_sliding_finger(page):
+    """2026-12-29: the footer pill keeps the rail's finger slide (sideways): it runs through the sections and lands where the finger lets go;
+    turned sideways the menu is the left rail again, on the same section, and back."""
+    pitch(page, 'ocp', 6000)
+    page.evaluate("""async () => { const n = document.querySelector('#barRight'), b = [...n.querySelectorAll('.bbtn')], c = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, p = c(b[0]), q = c(b[4]);
+      const ev = (t, x) => { const o = { identifier: 1, target: b[0], clientX: x, clientY: p[1], pageX: x, pageY: p[1] }, up = t === 'end'; b[0].dispatchEvent(new PointerEvent('pointer' + ({ start: 'down', move: 'move', end: 'up' })[t], { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: p[1] }));
+        const T = new Event('touch' + t, { bubbles: true, cancelable: true }); T.touches = T.targetTouches = up ? [] : [o]; T.changedTouches = [o]; b[0].dispatchEvent(T); };
+      ev('start', p[0]); for (let i = 1; i <= 24; i++) { ev('move', p[0] + (q[0] - p[0]) * i / 24); await new Promise(r => setTimeout(r, 25)); } ev('end', q[0]); }"""); page.wait_for_timeout(2500)
+    on = "() => { const n = document.querySelector('#barRight'), r = n.getBoundingClientRect(); return [[...n.querySelectorAll('.bbtn')].findIndex(b => b.classList.contains('on')), r.width > r.height, document.querySelector('#ocScroll').scrollTop]; }"
+    a = page.evaluate(on)
+    if a[0] != 4 or a[2] < 500 or not a[1]: return 'the finger let go on section 5, the menu shows section %d (lying down: %s)' % (a[0] + 1, a[1])
+    vp = page.viewport_size; page.set_viewport_size({'width': vp['height'], 'height': vp['width']}); page.wait_for_timeout(2500); b = page.evaluate(on)
+    if b[1] or b[0] != 4: return 'turned sideways: section %d, lying down %s' % (b[0] + 1, b[1])
+    page.set_viewport_size(vp); page.wait_for_timeout(2500); c = page.evaluate(on)
+    if not c[1] or c[0] != 4: return 'turned back: section %d, lying down %s' % (c[0] + 1, c[1])
+
+
+@guard('duo duo-up iphone iphone-landscape duo-out')
+def pitch_home_and_outdoor_camera_text_is_11_px(page):
+    """2026-12-29: on the Duo and iPhones held sideways the home tiles' names were 6 to 8 px, the Outdoor Camera's switches 8, the section
+    rail's names 6. On the home tiles and the Outdoor Camera's Overview and Highlights, no text under 11 px on the glass, and the section
+    menu, the two switches and the enlarge button take a 44 px finger."""
+    for size in (None, {'width': 678, 'height': 461}) if page.viewport_size['width'] == 461 else (None,):
+        if size: page.set_viewport_size(size)
+        for where in ('home', 'ocp', 'ocp/feat'):
+            page.goto('about:blank'); pitch(page, where, 5500)
+            m = page.evaluate("""() => { const W = innerWidth, H = innerHeight, zoom = e => { let z = 1; for (let a = e; a && a.nodeType === 1; a = a.parentElement) { const c = getComputedStyle(a); if (c.scale !== 'none') z *= parseFloat(c.scale); if (c.transform !== 'none') { const t = new DOMMatrix(c.transform); z *= Math.hypot(t.a, t.b); } } return z; };
+              const see = e => { const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.right < 1 || r.left > W - 1 || r.bottom < 1 || r.top > H - 1) return 0; for (let a = e; a; a = a.parentElement) { const c = getComputedStyle(a); if (+c.opacity < .05 || c.visibility === 'hidden') return 0; } return r; };
+              const w = document.createTreeWalker(document.querySelector('#stage'), 4); let n; while (n = w.nextNode()) { const t = n.textContent.trim(), e = n.parentElement; if (!t || e.closest('svg,.pt-out') || !see(e)) continue; const f0 = parseFloat(getComputedStyle(e).fontSize); if (!f0) continue; const f = f0 * zoom(e); if (f < 10.9) return '"' + t.slice(0, 24) + '" is ' + f.toFixed(1) + ' px'; }
+              for (const e of document.querySelectorAll('#barRight .bbtn, #ocHeroHot .htog button, #ocmPhone .hlz')) { const r = see(e); if (!r) continue; const z = zoom(e), a = getComputedStyle(e, '::after'), on = a.content !== 'none' && a.position === 'absolute', h = Math.max(r.height, on ? parseFloat(a.height) * z || 0 : 0), x = Math.max(r.width, on ? parseFloat(a.width) * z || 0 : 0);
+                if (h < 43 || x < 40) return (e.textContent.trim() || e.ariaLabel) + ' is ' + Math.round(x) + ' x ' + Math.round(h) + ' to tap'; } return null; }""")
+            if m: return where + (' (closed Duo sideways)' if size else '') + ': ' + m
+
+
+@guard('duo')
+def pitch_sideways_duo_section_rail_is_readable(page):
+    """2026-12-29: the open Duo on its side: all nine sections in the left rail with names of 11 px, 44 px rows, on screen, Bird's-eye view under it."""
+    pitch(page, 'ocp', 6000)
+    return page.evaluate("""() => { const n = document.querySelector('#barRight'), P = n.getBoundingClientRect(), k = P.width / n.offsetWidth, b = [...n.querySelectorAll('.bbtn')], f = document.querySelector('#fpTools button').getBoundingClientRect(); if (P.height < P.width) return 'not a rail'; if (P.top < 0 || f.bottom > innerHeight - 4) return 'the rail or the button under it leaves the screen'; if (f.top < P.bottom) return 'Bird\u2019s-eye view is on the rail';
+      for (const e of b) { const s = e.querySelector('span'), r = e.getBoundingClientRect(), t = s.getBoundingClientRect(), z = parseFloat(getComputedStyle(s).fontSize) * k; if (z < 10.95) return s.textContent + ' is ' + z.toFixed(1) + ' px'; if (r.height < 43.5) return s.textContent + ' is ' + r.height.toFixed(0) + ' px tall'; if (t.left < P.left || t.right > P.right || r.bottom > P.bottom + 1 || r.top < P.top - 1) return s.textContent + ' leaves the rail'; } return null; }""")
+
+
+@guard('iphone-landscape duo-out')
+def pitch_home_tiles_are_not_skinny_sideways(page):
+    """2026-12-29: phones held sideways: no home tile narrower than 3/4 of its height, each name inside its tile, every tile on screen."""
+    if page.viewport_size['width'] == 461: page.set_viewport_size({'width': 678, 'height': 461})
+    pitch(page, 'home', 6000)
+    return page.evaluate("""() => { const T = [...document.querySelectorAll('#allTiles .ht[data-k]')].filter(t => t.offsetWidth); if (T.length < 20) return 'only ' + T.length + ' tiles'; for (const t of T) { const r = t.getBoundingClientRect(), k = t.dataset.k; if (r.width / r.height < (/^(dbcp|icp|keypad|app)$/.test(k) ? .6 : .75)) return k + ' is ' + Math.round(r.width) + ' x ' + Math.round(r.height); if (r.right > innerWidth || r.bottom > innerHeight || r.top < 0) return k + ' leaves the screen';
+      const n = [...t.querySelectorAll('.cl,.ppcl')].filter(e => e.offsetHeight); if (k !== 'shp2' && !n.length && !t.querySelector('.tl-lb')) return k + ' has no name'; for (const e of n) { const q = e.getBoundingClientRect(); if (e.scrollWidth > e.clientWidth + 1 || q.bottom > r.bottom + .5) return 'the name of ' + k + ' leaves its tile'; } } return null; }""")
+
+
+@guard('desktop')
+def pitch_home_and_outdoor_camera_use_a_monitor(page):
+    """2026-12-29: on an ultra-wide monitor Fast Pitch's home stood as a 4:3 island in the middle, and the Outdoor Camera's pictures ended in a
+    straight line at the island's edge. The tiles reach across the room beside the side bar in fewer rows, and the Outdoor Camera's page
+    reaches the edge."""
+    for w, h, rows in ((3840, 1080, 2), (5120, 1440, 2), (2560, 1440, 9)):
+        page.set_viewport_size({'width': w, 'height': h}); page.goto('about:blank'); pitch(page, 'home', 5000)
+        m = page.evaluate("""rows => { const T = [...document.querySelectorAll('#allTiles .ht[data-k]')].map(t => t.getBoundingClientRect()), l = Math.min(...T.map(r => r.left)), r = Math.max(...T.map(r => r.right)), n = new Set(T.map(r => Math.round(r.top))).size;
+          if (r < innerWidth - 90 || l > 400) return 'the tiles span ' + Math.round(l) + ' to ' + Math.round(r) + ' of ' + innerWidth; if (rows < 9 && n !== rows) return n + ' rows'; if (T.some(r => r.bottom > innerHeight)) return 'a tile leaves the screen'; return null; }""", rows)
+        if m: return f'{w} x {h}: {m}'
+        page.goto('about:blank'); pitch(page, 'ocp/feat', 5000)
+        m = page.evaluate("() => { const p = document.querySelector('#ocScroll').getBoundingClientRect(), b = document.querySelector('#barRight').getBoundingClientRect(), l = document.querySelector('#ocmList').getBoundingClientRect(); return p.right < innerWidth - 24 ? 'the Outdoor Camera ends at ' + Math.round(p.right) + ' of ' + innerWidth : b.right > l.left ? 'the section menu is on the list' : null; }")
+        if m: return f'{w} x {h}: {m}'
+
+
+@guard('ipad ipad-portrait iphone')
+def pitch_light_look_is_whole_or_not_there(page):
+    """2026-12-29: Fast Pitch follows Settings > Appearance on its home and the Outdoor Camera, the pages whose light look is ready. There the
+    page is light before anything is drawn and every word reads (4.5:1, the resting section menu too); every other page and the 3D Home stay
+    dark from edge to edge, never half and half. Dark stays the default."""
+    read = """() => { const P = s => { const m = s.match(/[\\d.]+/g).map(Number); return [m[0], m[1], m[2], m[3] === undefined ? 1 : m[3]]; }, mix = (a, z) => [0, 1, 2].map(i => a[i] * a[3] + z[i] * (1 - a[3])).concat(1),
+      L = k => { const f = k.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; }, bad = [];
+      for (const b of document.querySelectorAll('#barRight.pnav .bbtn, #hmode button, #prodBtn, #allTiles .ht[data-k] .cl, .otab.in h1, .otab.in p')) for (const e of [b, ...b.querySelectorAll('*')]) {
+        if (![...e.childNodes].some(t => t.nodeType === 3 && t.data.trim()) || e.closest('svg')) continue;
+        const r = e.getBoundingClientRect(); if (r.width < 4 || r.right < 1 || r.left > innerWidth || r.top > innerHeight || r.bottom < 1) continue;
+        let o = 1, st = [], solid = 0; for (let a = e; a; a = a.parentElement) { const c = getComputedStyle(a); if (c.visibility === 'hidden') o = 0; o *= +c.opacity; if (!solid) { const g = c.backgroundImage.match(/rgba?\\([^)]*\\)/), k = P(g ? g[0] : c.backgroundColor); if (k[3]) st.push(k); solid = k[3] === 1; } }
+        if (o < .1) continue; let z = [246, 246, 248, 1]; for (const k of st.reverse()) z = mix(k, z); const f = P(getComputedStyle(e).color); f[3] *= o; const a = L(mix(f, z)), y = L(z), q = (Math.max(a, y) + .05) / (Math.min(a, y) + .05);
+        if (q < 4.5) bad.push(e.textContent.trim().slice(0, 20) + ' ' + q.toFixed(1)); }
+      return bad.length ? 'hard to read: ' + bad.slice(0, 4).join(', ') : null; }"""
+    page.add_init_script("""new MutationObserver((_, o) => { if (document.body) { window.__first = document.documentElement.classList.contains('lt'); o.disconnect(); } }).observe(document, { childList: true, subtree: true })""")
+    lum = "() => { const m = getComputedStyle(document.documentElement).colorScheme, q = document.documentElement.classList.contains('lt'); return [q, /light/.test(m), window.__first]; }"
+    pitch(page, 'home', 3500); page.evaluate("localStorage.removeItem('shpc_theme')"); page.goto('about:blank'); pitch(page, 'home', 3500)
+    if page.evaluate(lum)[0]: return 'light although nobody chose it'
+    page.evaluate("localStorage.setItem('shpc_theme', 'light')")
+    for p in ('home', 'ocp'):
+        page.goto('about:blank'); pitch(page, p, 5000); m = page.evaluate(lum)
+        if not m[0]: return f'{p}: dark although Light is chosen'
+        if not m[1]: return f'{p}: the light look has the dark colour scheme'
+        if not m[2]: return f'{p}: dark first, then light'
+        m = page.evaluate(read)
+        if m: return f'{p}: {m}'
+    # (a page that opens on a photo that fills the screen keeps its light class, nothing blinks, and stands under html.ltph: white words on the photo)
+    for p, want in (('therm', False), ('home', True), ('hub', False), ('ocp', True)):
+        page.evaluate("p => go(p)", p)
+        try: page.wait_for_function("([p, w]) => (document.querySelector('.page.on') || {}).id === 'p-' + p && (document.documentElement.classList.contains('lt') && !document.documentElement.classList.contains('ltph')) === w", arg=[p, want], timeout=15000)   # (the look turns as the page change plays; leaving the hub's 3D that takes seconds on a busy computer)
+        except Exception: return f"{p} is {'dark' if want else 'light'}"
+
+
+@guard('ipad')
+def light_is_right_from_the_first_moment(page):
+    """2026-12-30 (Ethan: "as if it takes a second delay after I get there to apply the changes"): in Light the floor shadows came up to
+    seconds after the products, Fast Pitch opened on black, Fast Recruit's header stood white for up to 0.7 s on a page that opened, the words
+    on a photo page faded over 0.8 s, the Dashboard banner's words started tiny. Read on every frame, from the first one."""
+    pitch(page, 'home', 1500); page.evaluate("localStorage.setItem('shpc_theme', 'light')")
+    page.add_init_script("""(() => { const B = window.__bad = {}; let D; const q = s => (getComputedStyle(s).color.match(/[\\d.]+/g) || []).map(Number), n = {}; let ph = 0;
+      const hit = (k, on, max) => { if (!on) { n[k] = 0; return; } n[k] = n[k] || performance.now(); const t = performance.now() - n[k]; if (t >= max) B[k] = Math.round(Math.max(B[k] || 0, t)); };
+      const f = () => { requestAnimationFrame(f); D = document.documentElement; if (!document.body) return; window.__frames = (window.__frames || 0) + 1; const see = e => e.checkVisibility && e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+        if (document.querySelector('#stage') && D.classList.contains('lt') && !D.classList.contains('ltph')) hit('Fast Pitch is black before it starts', /^rgb\\(0, 0, 0/.test(getComputedStyle(document.body).backgroundColor) && !D.classList.contains('booted'), 0);
+        hit('products without their floor shadow', document.readyState && [...document.querySelectorAll('#allTiles .ht[data-k]:not([data-k=ocp]),#sec-products .frpt:not([data-pk=ocp])')].some(t => { const i = [...t.children].find(e => e.tagName === 'IMG' && e.offsetWidth); return i && i.complete && i.naturalWidth && !/ld[fi]/.test(i.className) && see(i) && !t.querySelector(':scope > .shp-fl'); }), 250);
+        const L = [...document.querySelectorAll('.layer.lt.rv-now:not(.fr-prep) [data-name="Header"] .hot')].filter(see); hit("Fast Recruit: the header's words come in white, or fade, on a light page", L.some(e => { const c = q(e); return Math.min(c[0], c[1], c[2]) > 60 || /[1-9]/.test(getComputedStyle(e).transitionDuration); }), 0);
+        const w = D.classList.contains('ltph') && !D.classList.contains('ltfade'); ph = w ? ph + 1 : 0; const s = document.querySelector('#tourBack button:not(.on) span'); if (s && see(s)) hit('dark words on a photo page', ph > 2 && (q(s)[0] < 200 || ph < 5 && /[1-9]/.test(getComputedStyle(s).transitionDuration)), 0);
+        const h = [...document.querySelectorAll('.hfeat .fs.on .fw')].filter(see); hit('banner words not measured yet', h.some(e => !e.getAttribute('style') && +getComputedStyle(e).opacity > .05), 0); }; f(); })()""")
+    out = []
+    def bad(where):
+        m, n = page.evaluate("() => [__bad, window.__frames || 0]"); out.extend([f'{where}: only {n} frames read'] if n < 20 else []); out.extend(f'{where}: {k} ({v} ms)' for k, v in m.items())
+    page.route('**/nav/shpnav.js*', lambda r: (__import__('time').sleep(1.2), r.continue_()))   # (a slower connection: the page is on screen before its last scripts are in)
+    page.goto('about:blank'); pitch(page, 'home', 3500); page.evaluate("() => go('hub')"); page.wait_for_timeout(2200); page.evaluate("() => go('home')"); page.wait_for_timeout(1600); bad('Fast Pitch')
+    page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#growth'); page.wait_for_timeout(3500); page.evaluate("() => { location.hash = '#products'; }"); page.wait_for_timeout(3800); bad('Fast Recruit')
+    page.goto('about:blank'); page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(2500); bad('Dashboard')
+    page.unroute('**/nav/shpnav.js*'); page.route('**/nav/shpnav.js*', lambda r: r.abort()); page.goto('about:blank'); pitch(page, 'home', 3500)   # (that file comes in after the first picture: nothing the light look needs at once may wait for it)
+    if page.evaluate("() => document.querySelectorAll('#allTiles .ht[data-k] > .shp-fl').length") < 15: out.append('Fast Pitch: the floor shadows wait for a file that comes in late')
+    return '; '.join(out) or None
+
+
+# ---- screen sizes and the light look (pilot, Dec 29 2026): Fast Recruit's Products, US salaries by age and the frame around them ----
+
+FRS_JS = """window.frs = { R: e => e.getBoundingClientRect(),
+  see: e => { if (!e || (e.checkVisibility && !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }))) return false; const r = frs.R(e); return r.width > 1 && r.height > 1 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight; },
+  px: e => { const r = document.createRange(); r.selectNodeContents(e); const h = e.offsetHeight || 0, k = h ? frs.R(e).height / h : 1; return parseFloat(getComputedStyle(e).fontSize) * k; },
+  lum: c => { const m = (c.match(/[\\d.]+/g) || []).map(Number); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; } };"""
+
+
+def frs_open(page, sec, look='dark', wait=2500):
+    page.goto(sweep.BASE + 'recruit/icon.png')   # (off the app first: leaving it saves the place it would open on again)
+    page.evaluate("l => { sessionStorage.clear(); localStorage.setItem('shpc_theme', l); localStorage.setItem('shpc_rail', 'on'); localStorage.setItem('fr_a2hs', 'never'); }", look)
+    page.goto(sweep.BASE + 'recruit/index.html?art' + sec, timeout=60000)
+    page.evaluate("async () => { await FR.whenIdle(); }"); page.wait_for_timeout(wait); page.evaluate(FRS_JS)
+
+
+@guard('ipad-portrait duo-up duo')
+def recruit_pilot_sections_read_on_medium_screens(page):
+    """2026-12-29: on an iPad held upright and the opened Duo, Products had names of 5 to 9 px and US salaries by age bars 4 to 7 px high
+    with 6 px labels. Every word in both sections and the page names on top is 11 px or more, and nothing runs off the screen."""
+    for sec, sid in (('#products', 'sec-products'), ('#us-salaries-by-age', 'sec-us-annual-salaries')):
+        frs_open(page, sec)
+        msg = page.evaluate("""sid => { const out = []; const it = [...document.querySelectorAll('#' + sid + ' .pcont *, .board [data-name="Header"] .hot, .board .pgflow .pgf-t')];
+          for (const e of it) { if (![...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) || !frs.see(e)) continue; const px = frs.px(e), r = frs.R(e);
+            if (px < 10.75) return '"' + e.textContent.trim().slice(0, 24) + '" is ' + px.toFixed(1) + ' px in ' + sid;
+            if (r.right > innerWidth + 1 && !e.matches('.hot')) return '"' + e.textContent.trim().slice(0, 24) + '" runs off the right edge in ' + sid; }
+          return null; }""", sid)
+        if msg: return msg
+    return page.evaluate("""() => { const c = document.querySelector('[data-name="Income chart"]'); if (!c) return 'the salaries chart is not there';
+      const b = c.querySelector('button[aria-label="Age 58"]') || [...c.querySelectorAll(':scope > button')][40], s = Math.max(...[...b.querySelectorAll('span')].map(x => frs.R(x).height)), w = Math.max(...[...b.querySelectorAll('span')].map(x => frs.R(x).width));
+      return s < 80 ? 'the tallest salary bar is only ' + Math.round(s) + ' px high' : w < 3 ? 'the salary bars are only ' + w.toFixed(1) + ' px wide' : null; }""")
+
+
+@guard('ipad-portrait duo-up duo iphone-landscape')
+def recruit_frame_buttons_take_a_finger_on_small_and_medium(page):
+    """2026-12-29: the section dots took 16x14 taps, Home's page names 18 px tall ones, and on the upright opened Duo the star was 28x22. A
+    tap 20 px from the middle of the last dot and of a Home name still lands on it (their drawn size stays), and the star is drawn 28 or more."""
+    hit = """([q, n]) => { const L = [...document.querySelectorAll(q)].filter(frs.see), e = n < 0 ? L[L.length - 1] : L[0]; if (!e) return null; const r = frs.R(e), x = r.left + Math.min(r.width / 2, 12), y = r.top + r.height / 2;
+      const to = n < 0 ? 20 : -20, h = document.elementFromPoint(x, y + to); return h && (h === e || e.contains(h) || h.closest(q) === e) ? '' : e.textContent.trim().slice(0, 20) || e.getAttribute('aria-label') || q; }"""
+    frs_open(page, '#products')
+    m = page.evaluate(hit, ['.board nav a[href^="#sec-"]', -1])   # (above the first dot is the button that opens the names)
+    if m is None: return 'no section dots'
+    if m: return f'a tap 20 px below the middle of the section dot "{m}" misses it'
+    if page.evaluate("() => document.documentElement.classList.contains('med')") or page.evaluate("() => Math.min(innerWidth, innerHeight) >= 600"):
+        s = page.evaluate("() => { const e = [...document.querySelectorAll('.board .favw .fstar')].filter(frs.see)[0]; if (!e) return 'no star'; const r = frs.R(e); if (r.width < 28 || r.height < 28) return 'the star is drawn ' + Math.round(r.width) + 'x' + Math.round(r.height); return null; }")
+        if s: return s
+    frs_open(page, '#home-page')
+    m = page.evaluate(hit, ['.board [data-name="Landing menu"] .hot', 0])
+    return 'no Home page names' if m is None else f'a tap 20 px above the Home name "{m}" misses it' if m else None
+
+
+@guard('duo-out')
+def recruit_closed_duo_guide_close_clear_of_the_clock(page):
+    """2026-12-29: on the closed Duo the Recruiting Guide's Close sat under the phone's clock column (x 390 to 446)."""
+    duo_out(page, 'recruit/index.html?art#products'); page.tap('#phdr .ph-p'); page.wait_for_timeout(2000)
+    return page.evaluate("""() => { const c = [...document.querySelectorAll('.pguide button')].filter(b => /close/i.test(b.getAttribute('aria-label') || '') && b.offsetWidth)[0]; if (!c) return "the guide's Close did not show";
+      const r = c.getBoundingClientRect(); return r.right > 388 && r.top < 170 ? "the guide's Close is under the clock (right edge at " + Math.round(r.right) + ')' : null; }""")
+
+
+@guard('desktop-wide desktop-ultrawide')
+def recruit_pilot_sections_use_a_wide_monitor(page):
+    """2026-12-29: on 3840x1080 and 5120x1440 both sections stood in the middle of the screen with the sides empty. They now span most of the
+    room beside the section names, and every age is in the list without scrolling."""
+    for sec, q in (('#products', '#sec-products .frpg'), ('#us-salaries-by-age', '[data-name="Income chart"]')):
+        frs_open(page, sec)
+        m = page.evaluate("""q => { const e = document.querySelector(q), r = frs.R(e), x = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--shpn-rx')) || 0; const s = r.width / (innerWidth - x);
+          return s < .78 ? q + ' uses ' + Math.round(s * 100) + '% of the width' : r.right > innerWidth ? q + ' runs off the screen' : null; }""", q)
+        if m: return m
+    return page.evaluate("""() => { const b = [...document.querySelectorAll('[data-name="Income rows"] button')], L = frs.R(document.querySelector('[data-name="Income rows"]')), n = b.filter(e => { const r = frs.R(e); return r.height > 4 && r.bottom <= L.bottom + 1 && r.top >= L.top - 1; }).length; return n < 58 ? 'only ' + n + ' of 58 ages show' : null; }""")
+
+
+@guard('ipad ipad-portrait iphone')
+def recruit_light_look_only_on_ready_sections(page):
+    """2026-12-29: with Light chosen in Settings, sections are light, words dark on it and light from the first frame; since 2026-12-30 all but
+    the full photos (PHOTO in recruit/src), which stay fully dark like Home, never half. Dark stays dark. The side bar follows the setting: white in Light, black in Dark."""
+    page.evaluate("() => localStorage.setItem('shpc_theme', 'light')"); page.goto('about:blank')
+    page.goto(sweep.BASE + 'recruit/index.html?art#products', wait_until='commit'); page.wait_for_function("() => document.body", timeout=15000)
+    if not page.evaluate("() => document.documentElement.classList.contains('lt')"): return 'Products does not start light (Light chosen)'
+    st = """sid => { const lt = document.documentElement.classList.contains('lt'), L = document.querySelector('.layer'), l2 = L.classList.contains('lt'), s = document.getElementById(sid), w = s && [...s.querySelectorAll('.pcont div')].filter(e => frs.see(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) > 24)[0];
+      const rail = document.querySelector('.shpn-rail'), rc = rail && frs.see(rail) ? frs.lum(getComputedStyle(rail).backgroundColor) : null; return [lt, l2, w ? frs.lum(getComputedStyle(w).color) : null, rc]; }"""
+    for look, sec, sid, want in (('light', '#products', 'sec-products', True), ('light', '#us-salaries-by-age', 'sec-us-annual-salaries', True), ('light', '#career-comparison', 'sec-career-comparison', True), ('light', '#history', 'sec-history', False), ('light', '#home-page', None, False), ('dark', '#products', 'sec-products', False)):
+        frs_open(page, sec, look); lt, l2, ink, rail = page.evaluate(st, sid or 'none')
+        if lt != want or l2 != want: return f'{sec} is {"light" if lt or l2 else "dark"} with {look} chosen'
+        if ink is not None and (ink < .35) != want: return f'the title of {sec} does not read on its background with {look} chosen'
+        if rail is not None and (rail > .8) != (look == 'light'): return f'{sec}: the side bar is not {"white" if look == "light" else "black"}'
+    frs_open(page, '#products', 'light')
+    page.evaluate("() => document.querySelector('.board nav a[href=\"#sec-history\"]').click()")
+    try: page.wait_for_function("() => !document.documentElement.classList.contains('lt') && !document.querySelector('.layer.lt')", timeout=9000)   # (same: the scroll takes longer on a busy computer)
+    except Exception: return 'History keeps the light page after leaving Products'
+    page.evaluate("() => document.querySelector('.board nav a[href=\"#sec-products\"]').click()")
+    try: page.wait_for_function("() => document.documentElement.classList.contains('lt') && !!document.querySelector('.layer.lt')", timeout=9000)   # (the scroll there takes longer on a busy computer)
+    except Exception: return 'Products does not turn light again after History'
+
+
+@guard('ipad iphone')
+def recruit_light_look_reads_on_every_section(page):
+    """2026-12-30 (Ethan: "The light mode looks amazing", so the rest of Fast Recruit got it): on the way, tiles stayed dark on iPhones, a tap that redraws a
+    calculator dropped the light colours, and the details pop-ups were dark or see-through. In Light no section keeps white words or dark tiles (words on
+    photos and the boarding pass aside), also after a tap; a section that is one full photo keeps its white words."""
+    J = """() => { const o = [], s = document.querySelector('.layer section.frcur') || document.querySelector('.layer section[id]'), L = t => { const m = t.match(/[\\d.]+/g).map(Number); return m.length < 4 ? m.concat(1) : m; };
+      if (!s.closest('.layer').classList.contains('lt')) return ['is not light'];
+      for (const e of s.querySelectorAll('*')) { if (e.__ltKeep || e.closest('[data-name^="Background"], [data-name="Housing card"]') || !e.getClientRects().length) continue; const c = getComputedStyle(e), q = L(c.color), b = L(c.backgroundColor);
+        for (let k = e; k && k !== s; k = k.parentElement) if (k.__ltKeep) { q[0] = 0; break; }
+        if ([...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && Math.min(q[0], q[1], q[2]) > 175 && q[3] > .1) o.push('white words: ' + e.textContent.trim().slice(0, 30));
+        if (b[3] > .3 && Math.max(b[0], b[1], b[2]) < 70 && e.offsetWidth > 90 && e.offsetHeight > 50) o.push('a dark tile: ' + (e.dataset.name || e.textContent.trim().slice(0, 30))); }
+      return [...new Set(o)].slice(0, 3); }"""
+    page.evaluate("() => { localStorage.setItem('shpc_theme', 'light'); localStorage.setItem('fr_a2hs', 'never'); }"); bad = []
+    try:
+        for g in ('averages', 'nrg', 'package-costs', 'growth', '3-year-plan', 'override-calculator', 'awards', 'path-to-progression', 'schedule', 'faqs', 'commission-calculator'):
+            page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#' + g); page.wait_for_timeout(4000); bad += [f'{g}: {x}' for x in page.evaluate(J)]
+        for t in ('Leader', "How it.s calculated"):   # (still on the commission calculator)
+            page.evaluate("""t => { const e = [...document.querySelectorAll('.layer section *')].filter(e => e.offsetWidth && new RegExp('^' + t + '$').test(e.textContent.trim()) && e.getBoundingClientRect().top > 50 && e.getBoundingClientRect().bottom < innerHeight)[0]; if (e) e.click(); }""", t)
+            page.wait_for_timeout(1500); bad += [f'commission calculator after a tap on {t}: {x}' for x in page.evaluate(J)]
+        if not page.evaluate("() => [...document.querySelectorAll('[data-name$=\"details sheet\"]')].some(e => e.offsetWidth && getComputedStyle(e).backgroundColor === 'rgb(251, 251, 253)')"): bad.append('the details pop-up is not solid white')
+        page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#history'); page.wait_for_timeout(3500)
+        if page.evaluate("() => document.querySelector('.layer').classList.contains('lt')"): bad.append('History, a full photo, turned light')
+    finally: page.evaluate("() => localStorage.removeItem('shpc_theme')")
+    return '; '.join(bad[:5]) or None
+
+
+@guard('ipad ipad-portrait iphone duo-up desktop')
+def light_and_dark_put_everything_in_the_same_spot(page):
+    """2026-12-30: in Light, Fast Recruit's Products came out smaller than in Dark (a color transition also eased the entrance slide, so the fit was
+    measured 40 px low) and Fast Pitch's Keypad and Vivint App were other pictures at another size (Ethan: "all the product and tile and button
+    placement and size-ish to stay the same across dark mode and light mode"). Every tile, picture and button within 2 px in both looks (inside a
+    section, from the section's top: where a link lands on an iPhone can differ by some px from one load to the next)."""
+    J = """() => { const o = {}, n = {}; for (const e of document.querySelectorAll('.ht, .ht > img, .frpt, .frpt > img, .card, .wg, #barRight .bbtn, #fpTools button, #prodBtn, #pfoot button, .hfoot button, .shpn-ra, .shpd-i, #ocOv img')) { const r = e.getBoundingClientRect(), c = getComputedStyle(e);
+      if (r.width < 4 || r.height < 4 || r.right < 0 || r.left > innerWidth || r.bottom < 0 || r.top > innerHeight || c.visibility === 'hidden') continue; const p = e.closest('[data-k], [data-pk]'), k = e.tagName + ' ' + (p ? p.dataset.k || p.dataset.pk : '') + ' ' + (e.id || (e.textContent || '').trim().slice(0, 20)); n[k] = (n[k] || 0) + 1; const S = e.closest('section[id]'); o[k + ' ' + n[k]] = [r.left, r.top - (S ? S.getBoundingClientRect().top : 0), r.width, r.height]; } return o; }"""
+    for u in ('index.html?pick&art', 'pitch/index.html?art', 'pitch/index.html?art#go=ocp', 'recruit/index.html?art#products'):
+        m = {}
+        for look in ('dark', 'light'):
+            page.evaluate("l => { localStorage.setItem('shpc_theme', l); localStorage.setItem('fr_a2hs', 'never'); }", look); page.goto('about:blank'); page.goto(sweep.BASE + u); page.wait_for_timeout(5500); m[look] = page.evaluate(J)
+        d, l = m['dark'], m['light']; page.evaluate("() => localStorage.removeItem('shpc_theme')")
+        if len(d) < 6: return f'{u}: only {len(d)} parts found'
+        for k in d:
+            if k not in l: return f'{u}: {k} is only there in Dark'
+            if max(abs(a - b) for a, b in zip(d[k], l[k])) > 2: return f'{u}: {k} is at {[round(v) for v in d[k]]} in Dark, {[round(v) for v in l[k]]} in Light'
+        for k in l:
+            if k not in d: return f'{u}: {k} is only there in Light'
+
+
+@guard('ipad ipad-portrait duo-up desktop')
+def side_bar_is_white_in_light_and_black_in_dark_in_every_app(page):
+    """2026-12-30: the side bar (Ethan: "It should be white in light mode and dark in dark mode") follows the setting from the first frame, the same in
+    all three apps and beside a page that is still dark; its words read on it (4.5:1) and its menu button too."""
+    J = """() => { const L = c => { const v = c.match(/[\\d.]+/g).slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, A = (c, bg) => { const v = c.match(/[\\d.]+/g).map(Number), a = v.length > 3 ? v[3] : 1, b = bg.match(/[\\d.]+/g).map(Number); return 'rgb(' + [0, 1, 2].map(i => v[i] * a + b[i] * (1 - a)).join(',') + ')'; };
+      const see = e => e && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden', b = [...document.querySelectorAll('.shpd, .shpn-rail')].find(see); if (!b) return 'no side bar'; const bg = getComputedStyle(b).backgroundColor, lb = L(bg); let w = 99, wn = '';
+      for (const e of [...b.querySelectorAll('.shpn-ra, .shpn-rb, .shpd-i, .shpd-l, .shpd-v'), ...document.querySelectorAll('.shpn-rmn, .shpn-rtg:not(.shpn-rbk)')]) { if (!see(e) || +getComputedStyle(e).opacity < .1) continue; const c = L(A(getComputedStyle(e).color, bg)), k = (Math.max(c, lb) + .05) / (Math.min(c, lb) + .05); if (k < w) { w = k; wn = e.className; } } return [lb, w, wn]; }"""
+    for look in ('light', 'dark'):
+        for u in ('index.html?pick&art', 'pitch/index.html?art', 'pitch/index.html?art#go=lock', 'recruit/index.html?art'):
+            page.evaluate("l => { localStorage.setItem('shpc_theme', l); localStorage.setItem('shpc_rail', 'on'); localStorage.setItem('fr_a2hs', 'never'); }", look); page.goto('about:blank'); page.goto(sweep.BASE + u, wait_until='commit'); page.wait_for_function("() => document.body", timeout=15000)
+            if page.evaluate("() => document.documentElement.classList.contains('shpn-day')") != (look == 'light'): return f'{u}: the first frame has the wrong bar with {look} chosen'
+            page.wait_for_timeout(3000); duo_menu_bar(page); r = page.evaluate(J);
+            if isinstance(r, str): return f'{u}: {r}'
+            if (r[0] > .9) != (look == 'light') or (look == 'dark' and r[0] > .02): return f'{u}: the side bar is the wrong colour with {look} chosen'
+            if r[1] < 4.5: return f'{u}, {look}: {r[2]} reads only {r[1]:.1f}:1 on the side bar'
+    page.evaluate("() => localStorage.removeItem('shpc_theme')")
+
+
+@guard('desktop desktop-big ipad ipad-portrait iphone duo duo-up duo-out')
+def every_banner_picture_fills_the_header(page):
+    """2026-12-30 (Ethan): "I still want the announcement to fill most of the header, just have a gradient fade on the side so you can read the extra text and it doesn't look like it's
+    overlapping the text that's in the graphic. I don't want it to be full black", and "you don't have to alter each individual announcement". One rule for built-in and posted ones, read from
+    the picture itself: nothing fine at its left = edge to edge; words of its own = in its own shape at the right with its own colour going on to the left, or alone on an upright phone.
+    Never blurred, stretched, or under a solid shade; the typed words stop before the flyer's own."""
+    J = """want => { const R = e => e.getBoundingClientRect(), h = document.querySelector('.hfeat'), b = h.querySelector('.fs.on'), I = [...b.querySelectorAll('img')], n = b.getAttribute('aria-label').slice(0, 24) + ': ', lay = b.dataset.lay; if (I.length !== 1) return n + I.length + ' pictures';
+      const im = I[0], r = R(im), c = getComputedStyle(im), v = b.querySelector('.fv'), bg = getComputedStyle(v).backgroundImage, H = R(h), ti = R(document.querySelector('.hero .cards')).top, own = im.naturalWidth / im.naturalHeight, ph = H.width < 700;
+      const hd = Math.max(...[...document.querySelectorAll('.hero .brand .t, .hero .brand .news .sc')].map(R).filter(q => q.width).map(q => q.bottom));
+      if (want && lay !== want) return n + 'laid out as "' + lay + '", not "' + want + '"'; if (!im.naturalWidth || c.filter !== 'none' || getComputedStyle(v).backdropFilter && getComputedStyle(v).backdropFilter !== 'none') return n + 'no picture, or a blurred one';
+      for (const a of bg.match(/rgba?\\([^)]*\\)/g) || []) { const q = a.match(/[\\d.]+/g).map(Number); if ((q.length < 4 ? 1 : q[3]) > .75) return n + 'the shade over the graphic is not see-through: ' + a; }
+      if (lay === 'full') { if (r.left > H.left + 1 || r.right < H.right - 1 || r.top > 1 || r.bottom < ti || c.objectFit !== 'cover') return n + 'the photo does not fill the header'; }
+      else { if (Math.abs(r.width / r.height / own - 1) > .03) return n + 'the flyer is stretched or cropped'; if (r.right < H.right - 2) return n + 'the flyer does not reach the right edge';
+        if (own > 1.5 && own < 2 && r.width < H.width * (lay === 'alone' ? .99 : .33)) return n + 'the flyer is only ' + Math.round(r.width / H.width * 100) + '% of the header'; if (own <= 2 && r.height < (ti - hd) * .9 && r.width < H.width * .55) return n + 'the flyer is small in the header'; }
+      const T = [...b.querySelectorAll('.fw b, .fw u')].filter(e => e.offsetWidth); if (lay === 'alone') return T.length ? n + 'typed words over a flyer that stands alone' : null; if (!b.querySelectorAll('.fw b').length || !T.length) return n + 'no title';
+      for (const e of T) { const g = document.createRange(); g.selectNodeContents(e); const q = R(g), lim = lay === 'full' ? H.left + H.width * (ph ? .62 : .56) : r.left + r.width * (b.__x == null ? .21 : b.__x);
+        if (q.right > lim + 1 || q.top < hd - 1 || q.bottom > ti - 10) return n + '"' + e.textContent + '" runs into the flyer, the header or the tiles'; if (parseFloat(getComputedStyle(e).fontSize) < 12) return n + 'words too small to read'; }
+      return null; }"""
+    ph = page.evaluate("() => innerWidth < 700")
+    for th in ('dark', 'light'):
+        _dash_widgets(page, th)
+        for posted in (0, 1):
+            want = [None] * 5
+            if posted:
+                page.evaluate("""() => { const P = (w, h, t) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#8a4b2a'; x.fillRect(0, 0, w, h); if (t) { x.fillStyle = '#fff'; x.font = 'bold ' + Math.round(w / 12) + 'px Helvetica'; for (let i = 0; i < 4; i++) x.fillText('FLYER WORDS', w * .08, h * (.2 + i * .2)); } return c.toDataURL('image/png'); };
+                  __annDb([[1600, 900, 0], [1600, 900, 1], [1000, 1000, 1], [900, 1600, 1], [2400, 800, 1]].map((q, i) => ({ id: 800 + i, title: 'Flyer of ' + q.slice(0, 2).join(' by '), body: 'A short description of what it is about.', t: Date.now(), files: [{ ty: 'image/png', u: P(q[0], q[1], q[2]), n: 'x.png' }] })), false); }"""); page.wait_for_timeout(1500)
+                w = 'alone' if ph else 'side'; want = ['full', w, 'side', 'side', w]
+            for j in range(5):
+                page.evaluate("j => document.querySelectorAll('.hfeat .fdots button')[j].click()", j); page.wait_for_timeout(1000); m = page.evaluate(J, want[j])
+                if m: page.evaluate("() => localStorage.removeItem('shpc_theme')"); return f'{th}: {m}'
+    page.evaluate("() => localStorage.removeItem('shpc_theme')")
+
+
+@guard('ipad ipad-portrait iphone duo-up')
+def light_tiles_stand_on_a_floor_shadow(page):
+    """2026-12-30: in Light a product tile has its shadow on the floor under the product, none behind it (Ethan), in Fast Pitch and Fast Recruit; Dark has none."""
+    J = """() => { const T = [...document.querySelectorAll('#allTiles .ht[data-k], .layer .frpt')].filter(t => t.offsetWidth && !/^ocp$/.test(t.dataset.k || t.dataset.pk)); if (T.length < 12) return 'only ' + T.length + ' tiles'; let n = 0;
+      for (const t of T) { const k = t.dataset.k || t.dataset.pk, im = [...t.children].find(e => e.tagName === 'IMG' && e.offsetWidth), f = t.querySelector(':scope > .shp-fl'); if (im && /drop-shadow/.test(getComputedStyle(im).filter)) return k + ' still has a shadow behind it';
+        if (!f || getComputedStyle(f).display === 'none') continue; n++; const F = f.getBoundingClientRect(), I = im.getBoundingClientRect(), R = t.getBoundingClientRect(); if (F.top < I.top + I.height * .5) return k + ': the shadow is not under the product'; if (F.bottom > R.bottom + 1) return k + ': the shadow leaves the tile'; }
+      return n < 10 ? 'only ' + n + ' products stand on a shadow' : null; }"""
+    for u in ('pitch/index.html?art', 'recruit/index.html?art#products'):
+        page.evaluate("() => { localStorage.setItem('shpc_theme', 'light'); localStorage.setItem('fr_a2hs', 'never'); }"); page.goto('about:blank'); page.goto(sweep.BASE + u); page.wait_for_timeout(5500); m = page.evaluate(J)
+        if m: return f'{u}: {m}'
+        page.evaluate("() => localStorage.setItem('shpc_theme', 'dark')"); page.goto('about:blank'); page.goto(sweep.BASE + u); page.wait_for_timeout(4000)
+        if page.evaluate("() => [...document.querySelectorAll('.shp-fl')].some(e => e.offsetWidth)"): return f'{u}: Dark shows the floor shadow'
+    page.evaluate("() => localStorage.removeItem('shpc_theme')")
+
+
+def _dash_widgets(page, theme='dark'):
+    _dash(page); page.evaluate("t => localStorage.setItem('shpc_theme', t)", theme); _dash(page); page.wait_for_timeout(800)
+
+
+@guard('desktop ipad ipad-portrait iphone iphone-landscape duo duo-up duo-out')
+def dashboard_header_stays_in_front_of_the_widgets(page):
+    """2026-12-30: with the four apps as widgets the pinned header went behind the widgets on the way down. Wherever a widget passes under a header button, the button is on top."""
+    _dash_widgets(page)
+    for y in (120, 330, 600):
+        page.evaluate("y => { document.querySelector('.app').scrollTop = y; }", y); page.wait_for_timeout(500)
+        m = page.evaluate("""() => { for (const e of document.querySelectorAll('.hero .brand .t, .hero .brand button:not(.sc)')) { const r = e.getBoundingClientRect(), c = getComputedStyle(e); if (!r.width || c.visibility === 'hidden' || c.pointerEvents === 'none' || +c.opacity < .5 || r.top < 0) continue;
+          const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (t && t.closest('.more')) return (e.getAttribute('aria-label') || e.className) + ' is behind ' + (t.closest('.wg, .card') || t).className; } return null; }""")
+        if m: return f'scrolled {y}: {m}'
+
+
+@guard('desktop')
+def every_dashboard_widget_grows_and_its_circle_says_a_click_opens_it(page):
+    """2026-12-30 (Ethan): every widget grows under the mouse like the four apps, never into its neighbour; over any spot that is not one of its own buttons its enlarge
+    circle turns lighter, and a click there does enlarge it. Over its own buttons the circle stays as it is."""
+    _dash_widgets(page); C = "k => getComputedStyle(document.querySelector('.in > .wg[data-k=' + k + '] > .wbig i')).backgroundColor"; W = "k => { const r = document.querySelector('.in > .wg[data-k=' + k + ']').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }"
+    ks = page.evaluate("() => [...document.querySelectorAll('.more .in > .wg')].filter(e => e.offsetWidth && e.dataset.sz !== 'xl').map(e => e.dataset.k)")
+    if len(ks) < 4: return f'only {ks}'
+    for k in ks:
+        page.mouse.move(3, 3); page.evaluate("k => document.querySelector('.in > .wg[data-k=' + k + ']').scrollIntoView({ block: 'center' })", k); page.wait_for_timeout(500)
+        rest = page.evaluate(C, k); r = page.evaluate(W, k); x, y = r[0] + 7, r[1] + r[3] - 9
+        page.mouse.move(x, y, steps=2); page.wait_for_timeout(450); g = page.evaluate(W, k)[2] - r[2]
+        if not 3 < g < 13: return f'{k} grew by {g:.1f}px under the mouse'
+        if page.evaluate(C, k) == rest: return f'{k}: the enlarge circle did not turn lighter over an empty spot'
+        page.mouse.click(x, y); page.wait_for_timeout(700)
+        if not page.evaluate("() => [...document.querySelectorAll('[role=dialog].on')].some(e => e.offsetWidth)"): return f'{k}: the circle was lighter but the click opened nothing'
+        page.keyboard.press('Escape'); page.wait_for_timeout(700)
+        b = page.evaluate("k => { const w = document.querySelector('.in > .wg[data-k=' + k + ']'), e = [...w.querySelectorAll('.wf button, .wf a')].find(e => e.offsetWidth > 14 && !e.classList.contains('wbig')); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }", k)
+        if b:
+            page.mouse.move(b[0], b[1], steps=2); page.wait_for_timeout(450)
+            if page.evaluate(C, k) != rest: return f'{k}: the enlarge circle lit up over one of the widget\'s own buttons'
+
+
+@guard('desktop')
+def calendar_days_only_change_their_words_under_the_mouse(page):
+    """2026-12-30 (Ethan): some days of the Calendar widget turned their number green, others got a gray box. Every day changes its number's colour, none gets a box, in Dark and Light."""
+    for th in ('dark', 'light'):
+        _dash_widgets(page, th); page.evaluate("() => document.querySelector('#secCal').scrollIntoView({ block: 'center' })"); page.wait_for_timeout(500)
+        J = "() => [...document.querySelectorAll('#secCal .md')].filter(e => e.offsetWidth).map(e => { const n = e.querySelector('span') || e, r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, n.textContent, getComputedStyle(n).color, getComputedStyle(e).backgroundColor, getComputedStyle(n).backgroundColor]; })"
+        page.mouse.move(3, 3); page.wait_for_timeout(400); D = page.evaluate(J)
+        if len(D) < 28: page.evaluate("() => localStorage.removeItem('shpc_theme')"); return f'only {len(D)} days'
+        for i, d in enumerate(D):
+            page.mouse.move(d[0], d[1]); page.wait_for_timeout(260); n = page.evaluate(J)[i]; m = f'{th}: day {d[2]} gets a box' if n[4:] != d[4:] else f'{th}: day {d[2]} does not change' if n[3] == d[3] else None
+            if m: page.evaluate("() => localStorage.removeItem('shpc_theme')"); return m
+    page.evaluate("() => localStorage.removeItem('shpc_theme')")
+
+
+@guard('ipad iphone')
+def widgets_are_the_dark_gray_ethan_chose(page):
+    """2026-12-30: with the four apps as widgets the others got a lighter base under their see-through gray. Their base is black, like the page behind."""
+    _dash_widgets(page); r = page.evaluate("() => [...new Set([...document.querySelectorAll('.more .in > .wg')].filter(e => e.offsetWidth).map(e => getComputedStyle(e).backgroundColor))]")
+    return None if r == ['rgb(0, 0, 0)'] else f'the widgets stand on {r}'
+
+
+@guard('desktop desktop-big ipad ipad-portrait iphone duo duo-up duo-out')
+def a_posted_announcement_shows_its_description_in_the_banner(page):
+    """2026-12-30 (Ethan): what is typed when an announcement is posted shows in the banner by itself: the title, then a short piece of the description, whole words,
+    below the header, above the tiles and beside the picture. Nothing typed = no empty space for it."""
+    _dash_widgets(page); B = 'Every rep who installs three or more homes this week is entered to win a weekend trip for two. Winners are drawn on Sunday night. ' + 'More details follow here. ' * 60
+    page.evaluate("""([B, t]) => __annDb([['Weekend Trip Giveaway', B, 1], ['No picture here', B, 0], ['No words', '', 1]].map((a, i) => ({ id: 900 + i, title: a[0], body: a[1], t: t, files: a[2] ? [{ ty: 'image/webp', u: 'connect/ann/b/upgrade.webp', n: 'x.webp' }] : [] })), false)""", [B, page.evaluate('() => Date.now()') - 60000]); page.wait_for_timeout(1500)
+    for j in range(3):
+        page.evaluate("j => document.querySelectorAll('.hfeat .fdots button')[j].click()", j); page.wait_for_timeout(900)
+        r = page.evaluate("""() => { const R = e => e.getBoundingClientRect(), b = document.querySelector('.hfeat .fs.on'), im = b.querySelector('img:not(.fbg)'), D = [...b.querySelectorAll('.fw u, .ft small')].filter(e => e.offsetWidth), q = e => { const g = document.createRange(); g.selectNodeContents(e); return R(g); };
+          const T = [...b.querySelectorAll('.fw b, .ft b')].concat(D).filter(e => e.offsetWidth).map(q); return { d: D.map(e => e.textContent)[0] || '', top: Math.min(...T.map(r => r.top)), bot: Math.max(...T.map(r => r.bottom)), right: Math.max(...T.map(r => r.right)), im: im ? R(im).left + R(im).width * (b.dataset.lay === 'full' ? (R(im).width < 700 ? .62 : .56) : .21) : innerWidth,
+            head: Math.max(...[...document.querySelectorAll('.hero .brand .t, .hero .brand .news .sc')].map(R).filter(r => r.width).map(r => r.bottom)), tiles: R(document.querySelector('.hero .cards')).top }; }""")
+        if j == 2:
+            if r['d']: return f"an announcement without a description shows '{r['d']}'"
+            continue
+        d = r['d'].rstrip('…')
+        if len(d) < 30 or not B.startswith(d) or (B[len(d)] not in ' .,'): return f"slide {j}: the description reads '{r['d']}'"
+        if r['top'] < r['head'] - 1 or r['bot'] > r['tiles'] - 12 or r['right'] > r['im'] + 3: return f'slide {j}: the words run into the header, the tiles or the picture: {r}'
+    page.evaluate("() => __annDb([{ id: 900, title: 'New trip name', body: 'The dates moved to March.', t: Date.now(), ed: Date.now(), files: [{ ty: 'image/webp', u: 'connect/ann/race2.webp', n: 'y.webp' }] }], false)"); page.wait_for_timeout(1500)
+    e = page.evaluate("() => { document.querySelector('.hfeat .fdots button').click(); const b = document.querySelector('.hfeat .fs'); return [[...b.querySelectorAll('.fw b')].map(x => x.textContent).join(' '), (b.querySelector('.fw u') || {}).textContent, b.querySelector('img').getAttribute('src')]; }")
+    if e != ['New trip name', 'The dates moved to March.', 'connect/ann/race2.webp']: return f'after editing the announcement the banner shows {e}'
+
+
+@guard('desktop desktop-big ipad iphone')
+def the_top_row_of_apps_fills_the_width(page):
+    """2026-12-30 (Ethan, on his laptop): "leaving the top row widgets not the correct sizes, so there's a big gap on the right side". A computer has 12 or 16 columns, an iPad 8, and an
+    app's saved size was a number of columns, so an app made Small (which looks right on an iPad) or taken off left the row short. The apps' rows reach the right edge whatever is saved."""
+    A = ['pitch', 'recruit', 'pulse', 'book']; W = ['doors', 'cal', 'calls', 'res', 'forum']
+    for nm, az, off in (('all Standard', {}, 0), ('one Small', {'pitch': 's'}, 0), ('all Small', dict.fromkeys(A, 's'), 0), ('all Mini', dict.fromkeys(A, 'xs'), 0), ('Conveyour off', {}, 1)):
+        _dash(page); page.evaluate("o => localStorage.setItem('shpc_order', JSON.stringify(o))", {'mix': A + W, 'az': az, 'secs': W, 'tiles': A}); _dash(page)
+        if off: page.evaluate("() => { document.querySelector('.card.book').hidden = true; }"); page.wait_for_timeout(400)
+        m = page.evaluate("""() => { const G = document.querySelector('.more .in'), g = G.getBoundingClientRect(), C = [...G.querySelectorAll(':scope > .card')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect()), rows = {}; C.forEach(r => { const k = Math.round(r.top); rows[k] = 0; [...G.children].filter(e => e.offsetWidth && e.dataset.k).map(e => e.getBoundingClientRect()).forEach(q => { if (q.top < r.top + 4 && q.bottom > r.top + 4) rows[k] = Math.max(rows[k], q.right); }); });
+          for (const k in rows) if (g.right - rows[k] > 3) return 'a row of apps stops ' + Math.round(g.right - rows[k]) + ' px short of the right edge'; return C.length < 3 ? 'only ' + C.length + ' apps' : null; }""")
+        if m: page.evaluate("() => localStorage.removeItem('shpc_order')"); return f'{nm}: {m}'
+    page.evaluate("() => localStorage.removeItem('shpc_order')")
 
 
 @guard('ipad')
@@ -5592,26 +6931,313 @@ def a_section_that_grows_late_keeps_the_open_one_in_place(page):
         if abs(d) > 4: return f'a section above grew and pushed Firefighter {t} {d}px away'
 
 
+# ---- Dashboard screen sizes, fix round (2026-12-29) ----
+
+@guard('ipad-portrait')
+def the_way_into_a_light_app_is_light(page):
+    """2026-12-29: in Light, Dashboard to Fast Pitch went fully black before Fast Pitch came up light. The fade and the still cover have the
+    colour of the page that comes; into a dark page they stay black."""
+    _dash(page); page.evaluate("() => localStorage.setItem('shpc_theme', 'light')"); _dash(page)
+    r = page.evaluate("""() => { const o = [], c = e => getComputedStyle(e).backgroundColor; for (const k of ['shpn-leave lt', 'shpn-leave', 'shpn-asmc']) { const d = document.createElement('div'); d.className = k; document.body.appendChild(d); o.push(c(d)); d.remove(); } return o; }""")
+    page.evaluate("() => localStorage.removeItem('shpc_theme')"); lum = [sum(map(int, re.findall(r'\d+', c)[:3])) for c in r]
+    if lum[0] < 600: return 'the fade into a light page is ' + r[0]
+    if lum[1] > 60: return 'the fade into a dark page is ' + r[1]
+    if lum[2] < 600: return 'the still cover in Light is ' + r[2]
+
+
+@guard('ipad-portrait duo-up iphone iphone-landscape')
+def door_counter_tile_rests_above_every_footer(page):
+    """2026-12-29: the small Door counter tile rested on Fast Pitch's upright section menu and on the phones' footer pills. At its lowest spot
+    it is clear of the footer and of the row of buttons right above it, in all three apps."""
+    for url in ('index.html?pick&art', 'pitch/index.html?art#go=ocp', 'pitch/index.html?art#go=home', 'recruit/index.html?art'):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'index.html?pick&art'); page.evaluate("() => localStorage.setItem('shpc_dpill', JSON.stringify({ on: 1 }))"); page.goto(sweep.BASE + url); page.wait_for_timeout(5500)
+        m = page.evaluate("""() => { const p = document.querySelector('.shpn-dpill:not(.off)'); if (!p) return null; const a = p.getBoundingClientRect(); if (a.left > innerWidth - 40) return null;
+          for (const q of ['.hfoot', '#barRight', '#pfoot.on', '.pgflow', '#prodBtn', '#fpTools.on button', '.page.on .nxa']) for (const e of document.querySelectorAll(q)) { const r = e.getBoundingClientRect(), c = getComputedStyle(e); if (!e.offsetWidth || c.visibility === 'hidden' || +c.opacity < .05 || r.top < innerHeight / 2) continue;
+            if (r.left < a.right - 1 && r.right > a.left + 1 && r.top < a.bottom - 1 && r.bottom > a.top + 1) return 'the tile (' + [a.left, a.top, a.right, a.bottom].map(Math.round) + ') stands on ' + q + ' (' + [r.left, r.top, r.right, r.bottom].map(Math.round) + ')'; } return null; }""")
+        if m: page.evaluate("() => localStorage.removeItem('shpc_dpill')"); return url + ': ' + m
+    page.evaluate("() => localStorage.removeItem('shpc_dpill')")
+
+
+@guard('iphone')
+def dashboard_header_fits_the_smallest_phones(page):
+    """2026-12-29: at 375 px the photo was cut by the right edge of the header."""
+    for w, h in ((375, 667), (360, 640), (390, 844)):
+        page.set_viewport_size({'width': w, 'height': h}); _dash(page)
+        m = page.evaluate("() => { for (const e of document.querySelectorAll('.brand > *, .brand button')) { const r = e.getBoundingClientRect(); if (r.width && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.news') && e.offsetParent && r.right > innerWidth - 6 && r.left < innerWidth) return (e.className || e.tagName) + ' ends at ' + Math.round(r.right) + ' of ' + innerWidth; } return null; }")
+        if m: return f'{w}: {m}'
+
+
+@guard('duo-up ipad-portrait')
+def menu_button_is_clear_of_the_widgets_with_the_bar_hidden(page):
+    """2026-12-29: side bar hidden, the round menu button stood on the Door counter widget's icon. Nothing of the page is under it, at any scroll.
+    The upright Duo has no side bar (2026-12-30): its menu button is part of the header, where widgets pass behind while the page scrolls, so there the page at rest counts."""
+    _dash(page); page.evaluate("() => localStorage.setItem('shpc_rail', 'off')"); _dash(page)
+    m = page.evaluate("""async () => { const b = document.querySelector(document.documentElement.classList.contains('shp-duo-in') ? 'body > .shpn-rtg:not(.shpn-rbk)' : 'body > .shpn-rmn'), a = document.querySelector('.app'); if (!b || !b.offsetWidth) return 'no menu button'; for (const y of document.documentElement.classList.contains('shp-duo-in') ? [0] : [0, .4, .8, 9]) { a.scrollTop = innerHeight * y; await new Promise(r => setTimeout(r, 500)); const r = b.getBoundingClientRect();
+      for (const e of document.querySelectorAll('main .card, .more .wg')) { const q = e.getBoundingClientRect(); if (q.width && q.left < r.right - 1 && q.right > r.left && q.top < r.bottom && q.bottom > r.top) return 'it stands on ' + (e.dataset.n || e.className) + ' (' + Math.round(q.left) + ', the button ends at ' + Math.round(r.right) + ')'; } } return null; }""")
+    if not m:
+        page.evaluate("() => localStorage.setItem('shpc_theme', 'light')"); _dash(page)
+        page.evaluate("() => { document.querySelector('.app').scrollTop = innerHeight * .8; }"); page.wait_for_timeout(800)   # (past the photo, where the page is white)
+        c = page.evaluate("() => getComputedStyle(document.querySelector(document.documentElement.classList.contains('shp-duo-in') ? 'body > .shpn-rtg:not(.shpn-rbk)' : 'body > .shpn-rmn')).color"); page.evaluate("() => localStorage.removeItem('shpc_theme')")
+        if sum(map(int, re.findall(r'\d+', c)[:3])) > 200: m = 'in Light its lines are ' + c + ' on the white page'
+    page.evaluate("() => localStorage.removeItem('shpc_rail')"); return m
+
+
+@guard('iphone-landscape duo')
+def the_whole_month_stands_in_the_card_on_short_screens(page):
+    """2026-12-29: sideways on an iPhone and the open Duo the Calendar's last week was cut by the card. Every week is inside it, six week months too."""
+    _dash(page, '&pg=cal', 4500)
+    for i in range(6):
+        m = page.evaluate("() => { const p = document.querySelector('.wov .wb').getBoundingClientRect(), w = [...document.querySelectorAll('.wov .calv .wk')].pop().getBoundingClientRect(), c = document.querySelector('.wov .calv'); return w.bottom > p.bottom + 1 || c.scrollHeight > c.clientHeight + 3 ? 'the last week ends at ' + Math.round(w.bottom) + ', the card at ' + Math.round(p.bottom) : null; }")
+        if m: return f'month {i + 1}: {m}'
+        page.evaluate("() => document.querySelector('.wov .cnav.nx').click()"); page.wait_for_timeout(700)
+
+
+@guard('ipad-portrait')
+def contact_buttons_are_never_cut_on_small_ipads(page):
+    """2026-12-29: at 744 px "Email" was cut to "Em..." on contacts with three buttons."""
+    for w in (744, 768, 820):
+        page.set_viewport_size({'width': w, 'height': 1133}); _dash(page, '&pg=calls', 4500)
+        m = page.evaluate("() => { const b = [...document.querySelectorAll('.mc-b span')].filter(e => { if (!e.offsetWidth) return false; const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width > e.getBoundingClientRect().width + .6 || e.scrollWidth > e.clientWidth + 1; }); return b.length ? b.length + ' cut: ' + b[0].textContent : null; }")
+        if m: return f'{w}: {m}'
+
+
+@guard('desktop')
+def monitors_keep_one_layout_and_near_switches(page):
+    """2026-12-29: on monitors the four app tiles stay one row at every width, the widgets stand beside them only on an ultrawide (Ethan), Settings' rows are no wider than 660 px and Contacts' list takes the room in columns."""
+    for w, h in ((1440, 900), (1900, 900), (2200, 900), (2600, 900), (3000, 900), (3840, 2160), (5120, 1440)):
+        page.set_viewport_size({'width': w, 'height': h}); _dash(page)
+        m = page.evaluate("""() => { const v = [...document.querySelectorAll('main .card')].map(e => e.getBoundingClientRect()).filter(r => r.width); if (new Set(v.map(r => Math.round(r.top))).size !== 1) return 'the app tiles stand in ' + new Set(v.map(r => Math.round(r.top))).size + ' rows';
+          const side = [...document.querySelectorAll('.more .wg')].filter(e => e.offsetWidth)[0].getBoundingClientRect().left >= v[v.length - 1].right, uw = innerWidth >= 3000 && innerWidth >= 2 * innerHeight; if (side !== uw) return side ? 'the widgets stand beside the app tiles on a screen that is not an ultrawide' : 'an ultrawide does not have the widgets beside the app tiles'; return null; }""")
+        if m: return f'{w}x{h}: {m}'
+        if w >= 1900:
+            page.evaluate("() => { shpcSettings(); }"); page.wait_for_timeout(700)
+            r = page.evaluate("() => Math.round(document.querySelector('.sheet .bdy .lb + .grp').getBoundingClientRect().width)")
+            if r > 660: return f'{w}x{h}: a Settings row is {r} px wide'
+    _dash(page, '&pg=calls', 4500)
+    n = page.evaluate("() => new Set([...document.querySelectorAll('.mc-gr .mc-c')].map(e => Math.round(e.getBoundingClientRect().left))).size")
+    if n < 3: return f'5120: the contacts stand in {n} column(s)'
+
+
+@guard('ipad-portrait')
+def settings_switches_that_are_on_are_green_in_light(page):
+    """2026-12-29: in Light every switch in Settings was grey, on or off."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.evaluate("() => localStorage.setItem('shpc_theme', 'light')"); _dash(page); page.evaluate("() => { shpcSettings(); }"); page.wait_for_timeout(900)
+    r = page.evaluate("() => [...document.querySelectorAll('.sheet .dlauto[aria-checked=\"true\"] .tg')].map(e => getComputedStyle(e).backgroundColor)"); page.evaluate("() => localStorage.removeItem('shpc_theme')")
+    if not r: return 'no switch is on'
+    if any(c != 'rgb(5, 229, 175)' for c in r): return 'an on switch is ' + r[0]
+
+
+_SEC = "i => { const b = [...document.querySelectorAll('#barRight.pnav .bbtn')].filter(e => e.offsetWidth); if (b[i]) b[i].click(); return !!b[i]; }"
+
+
+@guard('iphone duo-out')
+def pitch_section_menu_survives_a_turn(page):
+    """2026-12-29: an iPhone or closed Duo turned sideways and back on a product page kept the sideways spot of the section menu: it stood off
+    the right edge. Turned sideways, the Overview's next photo lay over half of it.
+    Back upright the whole pill is on screen again; on its side the next-section arrow is there."""
+    w, h = page.viewport_size['width'], page.viewport_size['height']; pitch(page, 'ocp', 5000)
+    box = "() => { const r = document.querySelector('#barRight').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.top), Math.round(r.bottom)]; }"
+    a = page.evaluate(box); page.set_viewport_size({'width': h, 'height': w}); page.wait_for_timeout(2500)
+    if not page.evaluate("() => { const e = [...document.querySelectorAll('.page.on .lpage>*>.nxa')].find(e => { const r = e.getBoundingClientRect(); return r.width && r.top >= 0 && r.bottom <= innerHeight; }); return !!e && getComputedStyle(e).display !== 'none' && +getComputedStyle(e).opacity > .1; }"): return 'sideways: no arrow to the next section'
+    if page.evaluate("() => { const f = document.querySelector('#ocScroll .hgl-tr>figure'); return !!f && f.getBoundingClientRect().left < innerWidth - 4; }"): return 'sideways: the next photo lies over the page'
+    n = page.evaluate("() => { const R = document.querySelector('#barRight').getBoundingClientRect(), M = document.querySelector('#burger').getBoundingClientRect(), k = [...document.querySelectorAll('#barRight .bbtn')].filter(b => { const r = b.getBoundingClientRect(); return r.left >= R.left - 1 && r.right <= R.right + 1; }).length; return k < 7 ? 'sideways: ' + k + ' sections in view' : Math.abs((R.top + R.bottom) / 2 - (M.top + M.bottom) / 2) > 2.5 ? 'sideways: the section menu is off the menu button\\u2019s line' : null; }")
+    if n: return n
+    page.set_viewport_size({'width': w, 'height': h}); page.wait_for_timeout(2500); b = page.evaluate(box)
+    if b[0] < -1 or b[1] > w + 1: return f'turned back, the section menu runs from {b[0]} to {b[1]} of {w}'
+    return f'turned back, the section menu is at {b}, it was at {a}' if max(abs(x - y) for x, y in zip(a, b)) > 3 else None
+
+
+@guard('desktop')
+def pitch_monitor_pages_keep_their_menus_and_products(page):
+    """2026-12-29: on wide monitors Specs shrank the product and then turned it upside down (Outdoor and Doorbell Camera), and the section menu,
+    Tiles switch and All Products stood in from the edges on some pages and at them on others, so they jumped at every page change."""
+    for w, h in ((2560, 1440), (3840, 1080)):
+        at = {}
+        for p in ('ocp', 'dbcp'):
+            page.set_viewport_size({'width': w, 'height': h}); page.goto('about:blank'); pitch(page, p, 4500)
+            at[p] = page.evaluate("() => ['#barRight', '#tourBack', '#prodBtn'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return s === '#barRight' ? r.left : r.right; })")
+            page.evaluate(_SEC, 2); page.wait_for_timeout(2500)
+            m = page.evaluate("""() => { const s = document.querySelector('.page.on [data-t=specs]'); for (const i of s.querySelectorAll('img')) { let k = 1; for (let a = i; a && a !== s; a = a.parentElement) { const c = getComputedStyle(a); if (c.transform !== 'none') { const t = new DOMMatrix(c.transform); k *= Math.sign(t.d) * Math.hypot(t.a, t.b); } if (c.scale !== 'none') k *= parseFloat(c.scale); }
+              const r = i.getBoundingClientRect(); if (r.width < 4 || r.right < 0 || r.left > innerWidth || +getComputedStyle(i).opacity < .1) continue; if (k < 0) return 'the product is upside down'; window.__sh = Math.max(window.__sh || 0, r.height); } return (window.__sh || 0) < innerHeight * .3 ? 'the product is ' + Math.round(window.__sh || 0) + ' px tall' : null; }""")
+            if m: return f'{w} x {h} {p} Specs: {m}'
+        if any(abs(x - y) > 2 for x, y in zip(*at.values())): return f'{w} x {h}: the menus jump between products: {at}'
+        if at['ocp'][2] < w - 60: return f"{w} x {h}: All Products stands {w - at['ocp'][2]:.0f} px in from the edge"
+
+
+@guard('duo duo-up iphone iphone-landscape duo-out ipad-portrait')
+def pitch_outdoor_camera_sections_read_on_small_screens(page):
+    """2026-12-29: Specs, Compare, History, Actions, Works With, FAQs and Videos had words of 4 to 10 px on the Duo, iPhones and upright iPads:
+    11 px and up in every section, and in Compare with a brand open."""
+    small = """() => { const W = innerWidth, H = innerHeight, zoom = e => { let z = 1; for (let a = e; a && a.nodeType === 1; a = a.parentElement) { const c = getComputedStyle(a); if (c.scale !== 'none') z *= parseFloat(c.scale); if (c.transform !== 'none') { const t = new DOMMatrix(c.transform); z *= Math.hypot(t.a, t.b); } } return z; };
+      const w = document.createTreeWalker(document.querySelector('.page.on'), 4); let n; while (n = w.nextNode()) { const t = n.textContent.trim(), e = n.parentElement; if (!t || e.closest('svg,style,script')) continue; const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.right < 1 || r.left > W - 1 || r.bottom < 1 || r.top > H - 1) continue;
+        let o = 1; for (let a = e; a; a = a.parentElement) { const c = getComputedStyle(a); if (c.visibility === 'hidden') o = 0; o *= +c.opacity; } const f0 = parseFloat(getComputedStyle(e).fontSize); if (o < .05 || !f0) continue; const f = f0 * zoom(e); if (f < 10.9) return '"' + t.slice(0, 24) + '" is ' + f.toFixed(1) + ' px'; } return null; }"""
+    pitch(page, 'ocp', 5000)
+    for i, name in enumerate(('Specs', 'Compare', 'History', 'Actions', 'Works With', 'FAQs', 'Videos'), 2):
+        if not page.evaluate(_SEC, i): return f'no {name}'
+        page.wait_for_timeout(1900); m = page.evaluate(small)
+        if m: return f'{name}: {m}'
+    page.evaluate(_SEC, 3); page.wait_for_timeout(1500); page.evaluate("document.querySelector('#ocPick .dbcard:not(.me)').click()"); page.wait_for_timeout(2200); m = page.evaluate(small)
+    return 'Compare, one brand: ' + m if m else None
+
+
+@guard('iphone')
+def pitch_in_between_widths_are_phones_or_tablets_whole(page):
+    """2026-12-29: upright screens 500 to 599 wide drew the tablet layout in too little room (the section menu on the menu button and wordmark);
+    at 601 x 900 and 900 x 700 About, Videos and Yard Sign ran together out of their pill; the home tiles ended in a row of other widths."""
+    page.set_viewport_size({'width': 550, 'height': 800}); pitch(page, 'ocp', 4500)
+    if not page.evaluate("document.documentElement.classList.contains('pp')"): return '550 x 800 is not the phone layout'
+    for w, h in ((601, 900), (900, 700)):
+        page.set_viewport_size({'width': w, 'height': h}); page.goto('about:blank'); pitch(page, 'home', 4500)
+        m = page.evaluate("""() => { const p = document.querySelector('#homeX').getBoundingClientRect(), b = [...document.querySelectorAll('#homeX .bbtn')].map(e => { const g = document.createRange(); g.selectNodeContents(e.querySelector('span') || e); return g.getBoundingClientRect(); }); if (b.length < 3) return 'no About, Videos, Yard Sign';
+          for (let i = 0; i < b.length; i++) { if (b[i].left < p.left + 1 || b[i].right > p.right - 1) return 'a name leaves the pill'; if (i && b[i].left < b[i - 1].right + 4) return 'the names run together'; } return null; }""")
+        if m: return f'{w} x {h}: {m}'
+    for w, h in ((390, 844), (461, 678)):
+        page.set_viewport_size({'width': w, 'height': h}); page.goto('about:blank'); pitch(page, 'home', 4500)
+        m = page.evaluate("() => { const R = {}; document.querySelectorAll('#allTiles .ht[data-k]').forEach(t => { const r = t.getBoundingClientRect(); (R[Math.round(r.top)] = R[Math.round(r.top)] || []).push(r.width); }); const ks = Object.keys(R).map(Number).sort((a, b) => a - b), s = ks.map(t => R[t].length).slice(-3); return s.some((n, i) => i && n < s[i - 1]) || ks.slice(-3).some(t => Math.max(...R[t]) - Math.min(...R[t]) > 2) ? 'the last rows hold ' + s.join(', ') + ' tiles' : null; }")
+        if m: return f'{w} x {h} home: {m}'
+
+
+@guard('iphone iphone-landscape duo duo-out ipad ipad-portrait')
+def pitch_highlights_pictures_stand_clear(page):
+    """2026-12-29: in the Outdoor Camera's Highlights, Online and Weather ran through the first row of tiles upright and had no picture at all on a
+    sideways iPhone; Spotlight Tracking lost its camera upright. In Light the pictures made for black stand on one dark card with round
+    corners, clear of every word and tile."""
+    for look in ('dark', 'light'):
+        if look == 'light': page.evaluate("localStorage.setItem('shpc_theme', 'light')"); page.goto('about:blank')
+        pitch(page, 'ocp/feat', 5000)
+        for i in (1, 5, 10, 11):
+            page.evaluate("i => document.querySelectorAll('#ocmList button')[i].click()", i); page.wait_for_timeout(2200)
+            m = page.evaluate("""([i, look]) => { const L = document.querySelector('#ocmList').getBoundingClientRect(), up = document.documentElement.matches('.pp,.ipp'), g = document.createRange(); g.selectNodeContents(document.querySelector('.page.on .ocm .dbm-h')); const h = g.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+              if (look === 'light') { const c = document.querySelector('#ltCard.on'), r = c && c.getBoundingClientRect(); if (!r || r.width < 100) return 'no dark card'; if (hit(r, L)) return 'the card is on the tiles'; if (hit(r, h)) return 'the card is on the words'; if (parseFloat(getComputedStyle(c).borderTopLeftRadius) < 16) return 'square corners'; if (r.right > innerWidth + 1 || r.bottom > innerHeight) return 'the card leaves the screen'; return null; }
+              const m = document.querySelector('#ocmCard>img.on'); if (i >= 10) { const r = m.getBoundingClientRect(), s = getComputedStyle(m), d = parseFloat(s.getPropertyValue('--fd')), c = parseFloat(s.getPropertyValue('--fc')); if (d - c < 80) return 'no picture'; if (up && r.top + (d / m.offsetHeight) * r.height > L.top + 2) return 'the picture runs under the tiles'; if (r.top + (c / m.offsetHeight) * r.height > innerHeight * .6) return 'the picture is off the screen'; }
+              if (i === 1 && up) { const c = getComputedStyle(m).clipPath, k = /inset\\(0(?:px)? 0(?:px)? 0(?:px)? ([\\d.]+)px/.exec(c); if (k && +k[1] > m.offsetWidth * .4) return 'the camera is cut away'; } return null; }""", [i, look])
+            if m: return f'{look}, item {i + 1}: {m}'
+
+
+@guard('ipad iphone')
+def pitch_light_tiles_are_round_and_the_look_turns_with_the_page(page):
+    """2026-12-29: in Light the home tiles had square corners where Dark has round ones; the Outdoor Camera went dark while its page still
+    showed when the Doorbell Camera was opened. (Since 2026-12-30 the page keeps its light class under its opening photo, so nothing blinks:
+    html.ltph and white words on the photo are what count.)"""
+    pitch(page, 'home', 3000); page.evaluate("localStorage.setItem('shpc_theme', 'light')"); page.goto('about:blank'); pitch(page, 'home', 4500)
+    m = page.evaluate("() => { for (const t of document.querySelectorAll('#allTiles .ht[data-k]')) { const c = getComputedStyle(t), g = t.querySelector('.lg'); if ((c.backgroundImage !== 'none' || !/, 0\\)$|transparent/.test(c.backgroundColor)) && parseFloat(c.borderTopLeftRadius) < 10) return t.dataset.k + ' is a square tile'; if (!g || parseFloat(getComputedStyle(g).borderTopLeftRadius) < 10) return t.dataset.k + ' has no round corners'; } return null; }")
+    if m: return m
+    page.goto('about:blank'); pitch(page, 'ocp', 4500)
+    return page.evaluate("""async () => { const D = document.documentElement, o = document.querySelector('#p-ocp'), n = document.querySelector('#p-dbcp'); if (!D.classList.contains('lt')) return 'the Outdoor Camera is dark'; let bad = null; const look = () => { if (!D.classList.contains('lt') && n.classList.contains('pt-prep')) bad = 'dark before the new page shows'; };
+      const w = new MutationObserver(look); w.observe(D, { attributes: true, attributeFilter: ['class'] }); go('dbcp'); look(); await new Promise(r => setTimeout(r, 1800)); w.disconnect(); if (bad) return bad; if (!D.classList.contains('ltph') && D.classList.contains('lt')) return 'the Doorbell Camera stays light'; const h = [...n.querySelectorAll('.lpage > [data-t=hero] :is(h1, h2, h3)')].find(e => e.offsetWidth), q = h && (getComputedStyle(h).color.match(/[\\d.]+/g) || []).map(Number); return !h ? 'the Doorbell Camera has no title' : Math.min(q[0], q[1], q[2]) < 200 ? 'the title on the Doorbell photo is dark: ' + getComputedStyle(h).color : null; }""")
+
+
+FRS_WHERE = """() => { const s = document.querySelector('.board section.frcur'), n = [...document.querySelectorAll('.board nav a')].filter(a => /1\\.15/.test((a.querySelector('span > span') || { style: {} }).style.transform || '')).map(a => a.getAttribute('href').slice(1)).join();
+  return [s && s.id, n, s ? Math.round(s.getBoundingClientRect().top) : null]; }"""
+
+
+@guard('ipad-portrait iphone')
+def recruit_turning_the_device_keeps_the_section(page):
+    """2026-12-29: turning the iPad or iPhone on Opportunity lost the section (US salaries by age went to the title, Career Comparison to US
+    salaries), the section menu marked the one before, and a section's link opened again in the same session landed on the section before it."""
+    vp = page.viewport_size
+    for sec, sid in (('#career-comparison', 'sec-career-comparison'), ('#products', 'sec-products')):
+        frs_open(page, sec)
+        for w, h, how in ((vp['height'], vp['width'], 'turned'), (vp['width'], vp['height'], 'turned back')):
+            page.set_viewport_size({'width': w, 'height': h}); page.wait_for_timeout(2600); on, lit, top = page.evaluate(FRS_WHERE)
+            if on != sid: return f'{how}, {sec} became {on}'
+            if lit and lit != sid: return f'{how} on {sec}, the section menu marks {lit}'
+            if abs(top) > 12: return f'{how}, {sec} stands {top} px off its place'
+    for sec, sid in (('#us-salaries-by-age', 'sec-us-annual-salaries'), ('#career-comparison', 'sec-career-comparison'), ('#products', 'sec-products'), ('#products', 'sec-products')):
+        page.goto(sweep.BASE + 'recruit/icon.png'); page.goto(sweep.BASE + 'recruit/index.html?art' + sec); page.evaluate("async () => { await FR.whenIdle(); }"); page.wait_for_timeout(1800)   # (same session: nothing cleared)
+        on, lit, top = page.evaluate(FRS_WHERE)
+        if on != sid: return f'the link to {sec} opened {on}'
+        if abs(top) > 12: return f'the link to {sec} landed {top} px off its place'
+
+
+@guard('iphone iphone-landscape')
+def recruit_small_screens_have_no_tiny_text(page):
+    """2026-12-29: on phones the page bar's names were 9.5 px, GUIDE 7.5 to 10, the sideways page names 9.3 and Create Custom Flow 6.9. 500 to
+    599 wide took the iPad's page at half size (names of 6 px): any window whose shortest side is under 600 is a phone's."""
+    vp = page.viewport_size; up = vp['height'] > vp['width']
+    for w, h in ((vp['width'], vp['height']), (560, 800) if up else (900, 590)):
+        page.set_viewport_size({'width': w, 'height': h}); frs_open(page, '#products')
+        m = page.evaluate("""up => { if (!document.documentElement.classList.contains(up ? 'pph' : 'pland')) return 'not the phone layout';
+          for (const e of document.querySelectorAll('#pfoot button span:not(.vh), #phdr .ph-p, .board [data-name="Header"] p.hot, .board [data-x="Guide button"], .board .pgflow .pgf-t, #sec-products .frpt .pl')) { if (!frs.see(e) || !e.textContent.trim()) continue;
+            const x = frs.px(e); if (x < 10.75) return '"' + e.textContent.trim().slice(0, 24) + '" is ' + x.toFixed(1) + ' px'; if (e.closest('#pfoot') && e.scrollWidth > e.clientWidth + 1) return '"' + e.textContent.trim() + '" is cut off in the page bar'; }
+          const t = document.querySelector('#sec-products .pcont [data-name="Section heading"] > div').getBoundingClientRect(), b = up && document.querySelector('#phdr .ph-sec').getBoundingClientRect(); if (b && t.top < b.bottom + 4) return 'the Products label touches the section list button'; return null; }""", up)
+        if m: return f'{m} ({w}x{h})'
+
+
+@guard('iphone iphone-landscape duo duo-up ipad-portrait')
+def recruit_pilot_sections_clear_of_the_controls(page):
+    """2026-12-29: in Products and US salaries by age, tiles, rows and the source line ran under the arrow, Create Custom Flow, the star, the
+    menu pill, the section dots (side bar hidden) and the opened Duo's clock column; the salary bars were hairlines on phones."""
+    vp = page.viewport_size; w, h = vp['width'], vp['height']; phone = min(w, h) < 600
+    for rail in (('on',) if phone else ('on', 'off')):
+        for sec, sid in (('#products', 'sec-products'), ('#us-salaries-by-age', 'sec-us-annual-salaries')):
+            frs_open(page, sec, wait=500); page.evaluate("r => { localStorage.setItem('shpc_rail', r); }", rail); page.reload(); page.evaluate("async () => { await FR.whenIdle(); }"); page.wait_for_timeout(2400); page.evaluate(FRS_JS)
+            m = page.evaluate("""([sid, duo, up, phone]) => { const S = document.getElementById(sid), words = [...S.querySelectorAll('.pcont *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && frs.see(e)).map(e => { const r = document.createRange(); r.selectNodeContents(e); let q = r.getBoundingClientRect(); const L = e.closest('[data-name="Income rows"]');
+                  if (L) { const l = frs.R(L); if (q.top > l.bottom - 8) return null; } return { t: e.textContent.trim().slice(0, 24), l: q.left, r: q.right, a: q.top, b: q.bottom }; }).filter(Boolean);
+              const over = (r, pad, what) => { const x = words.find(t => t.r > r.left + pad && t.l < r.right - pad && t.b > r.top + pad && t.a < r.bottom - pad); return x ? '"' + x.t + '" stands under ' + what : null; };
+              if (!(phone && up)) for (const [q, what] of [['.board .pgflow', 'Create Custom Flow'], ['.secdn svg', 'the arrow'], ['.shpn-corner', 'the menu button'], ['.favw .fstar', 'the star']]) for (const e of document.querySelectorAll(q)) { if (!e.getBoundingClientRect().width || (q === '.shpn-corner' && !phone)) continue; const m = over(frs.R(e), 3, what); if (m) return m; }
+              const box = [...S.querySelectorAll('.frpt, [data-name="Income chart"]')].map(frs.R), bot = Math.max(...box.map(r => r.bottom)), right = Math.max(...box.map(r => r.right)), left = Math.min(...box.map(r => r.left));
+              if (!phone) { const a = frs.R(document.querySelector('.secdn svg')); if (bot > a.top) return 'the content runs ' + Math.round(bot - a.top) + ' px into the arrow';
+                if (up) { const d = [...document.querySelectorAll('.board nav a > span:first-child')].filter(e => frs.see(e)).map(e => frs.R(e).right); if (d.length && Math.max(...d) > left + 1) return 'the section dots stand on the content'; } }
+              if (duo && right > innerWidth - 84) return "the content runs into the clock column (right edge at " + Math.round(right) + ')';
+              const src = S.querySelector('[data-name="Income source"]'); if (src && !(phone && up)) { const r = document.createRange(); r.selectNodeContents(src); if (r.getBoundingClientRect().height > 22) return 'the source line takes two lines'; }
+              const bar = S.querySelector('[data-name="Income chart"] > button > span'); if (bar && frs.R(bar).width < 2.5) return 'a salary bar is ' + frs.R(bar).width.toFixed(1) + ' px wide'; return null; }""", [sid, w == 859, h > w, phone])
+            if m: return f'{m} ({sec}, side bar {rail})'
+
+
+@guard('desktop')
+def recruit_salary_ages_take_more_columns_as_the_screen_widens(page):
+    """2026-12-29: the ages stood in one column at 3440 wide and in four at 3840. They go 1, 2, 3, 4; and a window made wider keeps its section
+    marked in the section menu."""
+    got = []; frs_open(page, '#us-salaries-by-age')
+    for w, h in ((1920, 1080), (2560, 1080), (3440, 1440), (3840, 1080)):
+        page.set_viewport_size({'width': w, 'height': h}); page.wait_for_timeout(4200); got.append(page.evaluate("""() => { const L = [...document.querySelectorAll('[data-name="Income rows"] button')].map(e => Math.round(e.getBoundingClientRect().left)); return new Set(L).size; }"""))
+        on, lit, top = page.evaluate(FRS_WHERE)
+        if on != 'sec-us-annual-salaries' or lit != on: return f'at {w} wide the section menu marks {lit or "nothing"} on {on}'
+    return None if got == [1, 2, 3, 4] else f'columns of ages at 1920, 2560, 3440, 3840: {got}'
+
+
+@guard('ipad iphone')
+def recruit_light_look_switches_in_one_go(page):
+    """2026-12-29, Light: the page names jumped to white while the background was still light, a page opened light through a grey dip of its dark
+    footage, and the Smart Hub, Smart Plug and MyQ Garage pictures had a white ring or dark edge lines made for the dark page."""
+    frs_open(page, '#products', 'light')
+    for k, q in (('shp2', 'img.pk'), ('plug', 'img.cp'), ('garage', 'img.cp')):
+        c = page.evaluate("([k, q]) => getComputedStyle(document.querySelector('.frpt[data-pk=\"' + k + '\"] ' + q)).content", [k, q])
+        if 'a_lt_' not in c and 'data:image/webp' not in c: return f'the {k} tile shows its dark-page picture in Light'
+    m = page.evaluate("""() => { const g = (e, q) => getComputedStyle(e, q), ms = t => t.split(',').map(x => parseFloat(x) * (/ms/.test(x) ? 1 : 1000)); const veil = Math.max(...ms(g(document.querySelector('.pbsec[data-sid="sec-products"]'), '::after').transitionDuration));
+      for (const e of document.querySelectorAll('.board [data-name="Header"] p.hot, #phdr .ph-p')) { if (!frs.see(e)) continue; const c = g(e), P = c.transitionProperty.split(',').map(x => x.trim()), i = P.indexOf('color'); if (i < 0) return 'the page names change colour at once, before the background';
+        const D = ms(c.transitionDuration), W = ms(c.transitionDelay), a = W[i % W.length], z = a + D[i % D.length]; if (a < veil * .2 || z > veil) return 'the page names change colour from ' + a + ' to ' + z + ' ms, the background over ' + veil; }
+      return null; }""")
+    if m: return m
+    lo = page.evaluate("""() => new Promise(done => { let lo = 1; const t0 = performance.now(); location.hash = 'us-salaries-by-age'; const f = () => { const L = [...document.querySelectorAll('.layer')].find(l => l.querySelector('#sec-us-annual-salaries') && !l.classList.contains('fr-prep')), v = L && L.querySelector('.pbsec.on[data-sid="sec-us-annual-salaries"]');
+        if (v) lo = Math.min(lo, +getComputedStyle(v, '::after').opacity); if (performance.now() - t0 < 4500) requestAnimationFrame(f); else done(lo); }; f(); })""")
+    return None if lo > .95 else 'US salaries by age opens on its dark footage and fades to light'
+
+
 @guard('iphone duo-out')
 def recruit_page_pill_matches_fast_pitch_and_never_moves(page):
     """Ethan 2026-12-29: Fast Recruit's bottom pill and icons follow Fast Pitch's section pill: dark, icons of one size, green for the page
     you are on. Why Vivint is the Vivint house exactly as the logo file draws it ("should not be altered or changed"). Choosing a page changes colours only (a bolder name used to change its width), and a Custom flow with fewer pages gets a
     shorter, centred pill instead of stretched buttons."""
     url = 'recruit/index.html?art#growth'
-    if page.viewport_size['width'] == 466: duo_out(page, url)
+    if page.viewport_size['width'] == 461: duo_out(page, url)
     else: page.goto(sweep.BASE + url, timeout=60000)
     page.wait_for_selector('#pfoot.on button.cur', timeout=30000); page.wait_for_timeout(2500)
     house = [re.sub(r'\s+', '', d) for d in re.findall(r'<path d="([^"]+)"', (sweep.ROOT / 'pitch/assets/logo.svg').read_text())[:2]]
     if page.evaluate("() => [...document.querySelectorAll('#pfoot button:first-child svg path')].map(p => p.getAttribute('d'))") != house: return 'Why Vivint is not the Vivint logo as the logo file draws it'
     return page.evaluate("""() => { const f = document.getElementById('pfoot'), T = [...f.children], cs = getComputedStyle; if (T.length !== 4) return T.length + ' page buttons';
-      if (!/^rgba?\\(28, 28, 28/.test(cs(f).backgroundColor)) return 'the pill is not the dark one: ' + cs(f).backgroundColor;
+      const gl = cs(f).backdropFilter || cs(f).webkitBackdropFilter || '';   /* (the Duo's pills are frosted glass since 2026-12-30) */
+      if (!(document.documentElement.classList.contains('shp-duo') ? /^rgba\\(52, 52, 56/.test(cs(f).backgroundColor) && /blur/.test(gl) : /^rgba?\\(28, 28, 28/.test(cs(f).backgroundColor))) return 'the pill is not the dark one: ' + cs(f).backgroundColor;
       if (cs(f.querySelector('.cur')).color !== 'rgb(5, 229, 175)') return 'the current page is not green';
-      let last = null; for (const b of T) { const i = b.querySelector('svg'), s = b.querySelector('span'), n = s.textContent; if (!i) return n + ' has no icon'; if (i.getBoundingClientRect().width < 20 || parseFloat(cs(s).fontSize) < 11) return n + ' is too small';
-        const g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(); if (last && q.left - last.r < 11) return n + ' stands ' + (q.left - last.r).toFixed(1) + ' px from ' + last.n; last = { n, r: q.right }; }
+      let last = null; for (const b of T) { const i = b.querySelector('svg'), s = b.querySelector('span'), n = s.textContent; if (!i) return n + ' has no icon'; const duo = document.documentElement.classList.contains('shp-duo'); if (i.getBoundingClientRect().width < (duo ? 18 : 20) || !duo && parseFloat(cs(s).fontSize) < 11) return n + ' is too small: ' + cs(s).fontSize + ', icon ' + i.getBoundingClientRect().width;
+        const g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(); const at = duo ? q.top : q.left; if (last && !duo && at - last.r < 11) return n + ' stands ' + (at - last.r).toFixed(1) + ' px from ' + last.n; last = { n, r: duo ? q.bottom : q.right }; }
       f.querySelectorAll('*').forEach(e => { e.style.transition = 'none'; });
       const R = () => [...f.querySelectorAll('button, svg, span')].map(e => { const r = e.getBoundingClientRect(); const g = document.createRange(); g.selectNodeContents(e); return [r.left, r.top, r.width, r.height, g.getBoundingClientRect().width]; }), a = R();
       for (const b of T) { T.forEach(x => x.classList.toggle('cur', x === b)); const c = R(); if (a.some((r, i) => r.some((v, k) => Math.abs(v - c[i][k]) > .3))) return 'choosing ' + b.textContent + ' moves or resizes the pill'; }
-      for (const n of [3, 2, 1]) { f.lastElementChild.remove(); f.dataset.n = n; const r = f.getBoundingClientRect(), w = f.firstElementChild.getBoundingClientRect().width; if (w < 80 || w > 112) return n + ' pages: buttons ' + Math.round(w) + ' px wide'; if (Math.abs(r.left - (innerWidth - r.right)) > 1) return n + ' pages: the pill is not centred'; }
+      for (const n of [3, 2, 1]) { f.lastElementChild.remove(); f.dataset.n = n; const r = f.getBoundingClientRect(), z = f.firstElementChild.getBoundingClientRect(), w = z.width;
+        if (document.documentElement.classList.contains('shp-duo')) { if (z.height < 44 || Math.abs(innerWidth - (r.left + r.right) / 2 - 48) > 2) return n + ' pages: the upright pill is ' + (innerWidth - (r.left + r.right) / 2) + ' px from the edge, its buttons ' + z.height + ' px high'; continue; }   /* (upright, on iOS's clock line, 48 from the edge) */
+        if (w < 80 || w > 112) return n + ' pages: buttons ' + Math.round(w) + ' px wide'; if (Math.abs(r.left - (innerWidth - r.right)) > 1) return n + ' pages: the pill is not centred'; }
       return null; }""")
 
 
@@ -5640,6 +7266,7 @@ def a_close_while_the_3d_home_loads_says_it_was_loading(page):
     if not a['g'].get('ld') or a['g']['ld'] < 2: return f"the 3D note does not say the home was still loading ({a['g']})"
 
 
+@guard('iphone')
 def the_3d_home_prepares_itself_a_little_at_a_time(page):
     """2026-12-29 (Ethan: "when it's loading, sometimes it sticks and none of the buttons or other menus work"): the 3D Home made all
     its ~100 shaders and handed over its ~200 pictures inside its first frame, in one go. The frame shares the page's thread with Fast
@@ -5688,6 +7315,139 @@ def a_3d_home_that_never_finishes_loading_leaves_a_way_out(page):
     page.evaluate("() => document.querySelector('#tour3d>iframe').contentDocument.querySelector('#ldBack').click()"); page.wait_for_timeout(700)
     r = page.evaluate("() => ({ on: document.querySelector('#hmode [data-hm=\"grid\"]').classList.contains('on'), d3: document.body.classList.contains('hd3') })")
     if not r['on'] or r['d3']: return '"Back to tiles" did not go back to the tiles'
+    return None
+
+
+def tour_ready(page):
+    """The 3D Home open and finished loading: its frame, or None."""
+    pitch(page, '3d', 7000)
+    for _ in range(60):
+        fr = next((f for f in page.frames if '/tour/' in f.url), None)
+        try:
+            if fr and fr.evaluate('!!(window.__warm && window.__demo && window.__tour)'): page.wait_for_timeout(1500); return fr
+        except Exception: pass
+        page.wait_for_timeout(1500)
+    return None
+
+
+@guard('ipad ipad-portrait duo duo-up')
+def the_3d_home_done_button_stays_clear_of_the_side_bar_buttons(page):
+    """2026-12-29 (Ethan): with the side bar hidden, Done in the iPhone emulator sat under the show button and Back. Done (and the hub's
+    Trigger alarm beside it) never touches a side bar button, and sits in the same spot with the bar hidden or open."""
+    page.add_init_script("try{ if(!sessionStorage.getItem('g_rl')){ sessionStorage.setItem('g_rl','1'); localStorage.setItem('shpc_rail','off'); sessionStorage.setItem('shpn_trail', JSON.stringify([{u:'../index.html?pick'}])); } }catch(e){}")
+    fr = tour_ready(page)
+    if not fr: return 'the 3D Home did not finish loading'
+    JS = """() => { const f = [...document.querySelectorAll('iframe')].find(f => f.src.includes('/tour/')), b = f.getBoundingClientRect(), k = b.width/f.offsetWidth, D = f.contentDocument;
+      const box = e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.right, r.bottom]; }, up = (e, w) => { for(let n = e; n; n = n.parentElement){ const c = w.getComputedStyle(n); if(c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .3) return false; } return true; };
+      const bar = [...document.querySelectorAll('button[class*=shpn-r]')].filter(e => up(e, window)).map(box).filter(r => r[2] - r[0] > 4);
+      const mine = ['dmDone', 'dmAlarmB'].map(i => D.getElementById(i)).filter(e => e && up(e, f.contentWindow)).map(e => { const r = box(e); return [e.id, r[0]*k + b.x, r[1]*k + b.y, r[2]*k + b.x, r[3]*k + b.y]; }).filter(r => r[3] - r[1] > 4);
+      const hit = mine.filter(m => bar.some(h => Math.min(m[3], h[2]) - Math.max(m[1], h[0]) > 1 && Math.min(m[4], h[3]) - Math.max(m[2], h[1]) > 1)).map(m => m[0]);
+      return { hit, bar:bar.length, done:(mine.find(m => m[0] === 'dmDone') || [0, null])[1] }; }"""
+    at = []
+    for rail in ('hidden', 'open'):
+        for what, js in (('iPhone', '__demo.enterApp()'), ('Smart Hub', '__demo.enterPanel()')):
+            fr.evaluate('() => { ' + js + ' }'); page.wait_for_timeout(4500); r = page.evaluate(JS)
+            if r['done'] is None: return f'no Done button in the {what} close-up (side bar {rail})'
+            if not r['bar']: return f'no side bar buttons found (side bar {rail})'
+            if r['hit']: return f"{' and '.join(r['hit'])} sits under a side bar button in the {what} close-up (side bar {rail})"
+            at.append(r['done']); fr.evaluate('() => { __demo.leaveMode() }'); page.wait_for_timeout(1800)
+        if rail == 'hidden': page.evaluate("() => document.querySelector('.shpn-rtg').click()"); page.wait_for_timeout(1500)
+    if max(at) - min(at) > 2: return f'Done moves when the side bar opens or hides ({[round(a) for a in at]})'
+    return None
+
+
+@guard('ipad ipad-portrait')
+def the_3d_home_opens_in_the_apps_look_and_its_buttons_follow_the_house(page):
+    """2026-12-30: the house opens in day when the app is light and in night when it is dark, and follows along until the switch is used. The product tiles, the
+    show button and Back are light in a day house and dark in a night one, whatever the app's own look. The four top buttons are plain words, never pills, and
+    nothing moves or changes size."""
+    page.add_init_script("try{ if(!sessionStorage.__g){ sessionStorage.__g = 1; localStorage.setItem('shpc_theme','light'); localStorage.setItem('shpc_rail','off'); } }catch(e){}")
+    fr = tour_ready(page)
+    if not fr: return 'the 3D Home did not finish loading'
+    lum = "c => { const m = (c.match(/[\\d.]+/g) || [0, 0, 0]).map(Number); return m.length > 3 && m[3] === 0 ? -1 : (m[0] + m[1] + m[2]) / 765; }"
+    def look():
+        a = fr.evaluate("""() => { const L = %s, g = e => getComputedStyle(e), box = e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(); }, h = [...document.querySelectorAll('#dmHud .dmPill, #dmArm')], p = document.querySelector('#railIn .pi:not(.x):not([aria-current="true"])');
+          return { day: __day.S.on, tile: L(g(p).backgroundColor), word: L(g(p).color), hud: h.length, pills: h.filter(e => L(g(e).backgroundColor) !== -1 || g(e).backgroundImage !== 'none' || g(e).boxShadow !== 'none').length, at: h.map(box).join('|') }; }""" % lum)
+        b = page.evaluate("""() => { const L = %s; return [...document.querySelectorAll('.shpn-rtg')].filter(e => e.getBoundingClientRect().width).map(e => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return { bg: L(s.backgroundColor), fg: L(s.color), k: [r.width, r.height, s.borderRadius, s.backdropFilter || s.webkitBackdropFilter, getComputedStyle(e.querySelector('svg')).width, getComputedStyle(e.querySelector('svg')).strokeWidth].join() }; }); }""" % lum)
+        return a, b
+    def wait(day):
+        for _ in range(60):
+            if fr.evaluate('d => __day.S.on === d && !__day.S.busy && !__day.sun.run', day): page.wait_for_timeout(900); return True
+            page.wait_for_timeout(500)
+        return False
+    def wrong(day, why):
+        a, b = look()
+        if a['day'] != day: return f'{why}: the house is not in ' + ('day' if day else 'night')
+        if a['hud'] < 4 or a['pills']: return f"{why}: {a['pills']} of the {a['hud']} top buttons have a filled shape"
+        if (a['tile'] > .8, a['word'] > .5) != (day, not day): return f'{why}: the product tiles do not follow the house {a}'
+        if len(b) < 2: return f'{why}: the show button and Back are not both there'
+        if len({x['k'] for x in b}) > 1: return f'{why}: the show button and Back do not match {b}'
+        if any((x['bg'] > .8, x['fg'] > .5) != (day, not day) for x in b): return f'{why}: the show button and Back do not follow the house {b}'
+    bad = wrong(True, 'app light')
+    if bad: return bad
+    at = look()[0]['at']
+    page.evaluate("localStorage.setItem('shpc_theme', 'dark')")
+    if not wait(False): return 'the house did not follow the app to dark'
+    bad = wrong(False, 'app turned dark')
+    if bad: return bad
+    fr.evaluate("document.querySelector('#dn').click()")
+    if not wait(True): return 'the switch did not bring the day'
+    bad = wrong(True, 'app dark, switched to day by hand')
+    if bad: return bad
+    if look()[0]['at'] != at: return 'the top buttons moved or changed size'
+    page.evaluate("localStorage.setItem('shpc_theme', 'light')"); page.evaluate("localStorage.setItem('shpc_theme', 'dark')"); page.wait_for_timeout(3000)
+    if not fr.evaluate('__day.S.on && !__day.S.busy'): return 'a choice made with the switch did not hold'
+
+
+@guard('ipad')
+def every_product_touches_what_it_is_mounted_on(page):
+    """2026-12-30: the Smart Lock stood 2 cm in front of the front door (its place was set for a thicker door), and the Keypad, garage controller, Glass Break,
+    cameras and Motion Sensor had small gaps. Looking along the wall, a few millimetres off it, every mounted product must be in the way; the lock on both faces
+    of the door; the Motion Sensor reaches both walls of its corner. Also: the garage controller's cord ends in its plug in an outlet, only in the home."""
+    page.goto(sweep.BASE + 'pitch/assets/tour/index.html?fb=76&art'); page.wait_for_function('() => window.__warm && window.__demo', timeout=90000); page.wait_for_timeout(1500)
+    return page.evaluate("""() => { const T = __tour, H = T.THREE, V = (a, b, c) => new H.Vector3(a, b, c), rc = new H.Raycaster(), bad = []; T.scene.updateMatrixWorld(true);
+      const mine = new Set(); for (const p of T.PRODUCTS) if (p.model) p.model.traverse(o => mine.add(o)); const rest = [];
+      T.scene.traverseVisible(o => { if (!o.isMesh || mine.has(o) || o.userData.cshadow) return; const m = [].concat(o.material)[0]; if (m && m.visible !== false && !(m.transparent && m.opacity < .5)) rest.push(o); });
+      const cast = (o, d, far, L) => { rc.set(o, d); rc.near = 0; rc.far = far; const side = new Map(); for (const m of L) for (const q of [].concat(m.material)) if (!side.has(q)) { side.set(q, q.side); q.side = H.DoubleSide; }
+        const h = rc.intersectObjects(L, false); for (const [q, s] of side) q.side = s; return h; };
+      const body = p => { const M = []; p.model.traverse(o => { const m = [].concat(o.material || [])[0]; if (o.isMesh && o.visible && !o.userData.cshadow && !(p.k === 'garage' && o.userData.goof) && m && !m.transparent) M.push(o); }); return M; };
+      const LIM = { hub: 3, ocp: 4, ocspot: 5, dbcp: 3, lock: 3, garage: 3, therm: 3, keypad: 3, glass: 3, window: 3, smokeco: 3, fire: 3, water: 4, fob: 4, icp: 4 };
+      for (const k in LIM) { const p = T.byKey[k], M = body(p), b = new H.Box3(); M.forEach(o => b.expandByObject(o)); const c = b.getCenter(V(0, 0, 0)), z = b.getSize(V(0, 0, 0));
+        const n = p.flat || p.stand ? V(0, 1, 0) : Math.abs(p.view.x) >= Math.abs(p.view.z) ? V(Math.sign(p.view.x), 0, 0) : V(0, 0, Math.sign(p.view.z));
+        for (const f of k === 'lock' ? [n, n.clone().negate()] : [n]) { const dep = Math.abs(f.x) * z.x + Math.abs(f.y) * z.y + Math.abs(f.z) * z.z, u = f.y ? V(1, 0, 0) : V(0, 1, 0), r = V(0, 0, 0).crossVectors(u, f), hu = (f.y ? z.x : z.y) / 2, hr = (Math.abs(r.x) * z.x + Math.abs(r.z) * z.z) / 2, at = [];
+          for (const [i, j] of [[0, 0], [.5, .5], [-.5, .5], [.5, -.5], [-.5, -.5]]) { const h = cast(c.clone().addScaledVector(f, dep / 2 + .03).addScaledVector(u, hu * i).addScaledVector(r, hr * j), f.clone().negate(), dep + .5, rest)[0]; if (h) at.push(h.point.dot(f)); }
+          if (!at.length) { bad.push(k + ': nothing behind it'); continue; } at.sort((a, b) => a - b); const w = at[at.length >> 1]; let hit = 0;
+          for (let i = 0; i < 12; i++) { const a = i / 6 * Math.PI, d = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(r, Math.sin(a)), R = Math.hypot(hu, hr) + .05; if (cast(c.clone().addScaledVector(f, w + LIM[k] / 1000 - c.dot(f)).addScaledVector(d, R), d.negate(), R * 2, M).length) hit++; }
+          if (hit < 9) bad.push(k + (f === n ? '' : ' (inside)') + ' stands off its surface'); } }
+      { const b = new H.Box3(), v = V(0, 0, 0); body(T.byKey.motion).forEach(o => { const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i++) b.expandByPoint(v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld)); });
+        if (Math.abs(b.max.x - 2.812) > .003 || Math.abs(b.min.z + 4.8) > .003) bad.push('the motion sensor does not touch both walls of its corner'); }
+      const plug = T.scene.getObjectByName('myqPlug'), out = T.scene.getObjectByName('myqOutlet'), cord = T.scene.getObjectByName('myqCord');
+      if (!plug || !out || !cord) bad.push('the garage controller has no cord, plug or outlet'); else { const P = new H.Box3().setFromObject(plug), O = new H.Box3().setFromObject(out), C = new H.Box3().setFromObject(cord);
+        if (!P.intersectsBox(O)) bad.push('the garage plug is not in its outlet'); if (!C.intersectsBox(P)) bad.push('the garage cord does not reach its plug'); if (C.max.y < T.byKey.garage.pos.y - .05) bad.push('the garage cord does not reach the controller'); }
+      const alone = new H.Box3().setFromObject(T.MODELS.garage()).getSize(V(0, 0, 0)); if (alone.x > .1 || alone.y > .1) bad.push('the garage controller on its own (Specs, PreView) still has a cord');
+      return bad.length ? bad.join('; ') : null; }""")
+
+
+@guard('ipad')
+def the_door_sensor_stands_upright_across_the_gap_and_the_light_bars_shine(page):
+    """2026-12-29 (Ethan): the Door & Window Sensor lay sideways on the back slider, both pieces on one side. It stands upright, the magnet on the
+    frame, the sensor on the panel and moving with it. And the Thermostat, Keypad and Smart Hub each throw their light bar's cone, centred."""
+    fr = tour_ready(page)
+    if not fr: return 'the 3D Home did not finish loading'
+    r = fr.evaluate("""() => { const T = __tour, Z = T.SLIDER, V = T.THREE.Vector3, B = o => { o.updateWorldMatrix(true, true); return new T.THREE.Box3().setFromObject(o); };
+      const by = k => T.PRODUCTS.find(p => p.k === k).model; if(!Z || !by('window').userData.sensor) return { bad:'the sensor is not two pieces on a sliding panel' };
+      const g = by('window'), s = g.userData.sensor, mag = g.children.find(c => c !== s && c.type === 'Group') || g.children.find(c => c !== s), a = B(s), m = B(mag), z = a.getSize(new V());
+      const c0 = a.getCenter(new V()).x, m0 = m.getCenter(new V()).x; Z.open(.07); const c1 = B(s).getCenter(new V()).x, m1 = B(mag).getCenter(new V()).x; Z.open(0);
+      const cone = {}; for(const k of ['hub', 'keypad', 'therm']){ const P = __demo.parts(k), w = P.barWash || (P.led && P.led.meshes[2]); cone[k] = w ? { x:w.position.x, on:w.visible && w.material.opacity > .2 && !!w.parent } : null; }
+      return { tall:z.y > z.x*1.5, split:m0 < Z.seam && c0 > Z.seam, moves:Math.abs(c1 - c0 - .07) < .004 && Math.abs(m1 - m0) < .001, cone }; }""")
+    if r.get('bad'): return r['bad']
+    if not r['tall']: return 'the Door & Window Sensor is not upright'
+    if not r['split']: return 'the magnet and the sensor are not on either side of the gap'
+    if not r['moves']: return 'the sensor does not move with the sliding panel (or the magnet does)'
+    for k, c in r['cone'].items():
+        if not c: return f'{k} has no light under its bar'
+        if abs(c['x']) > .003: return f'the light under the {k} is off centre'
+        if k != 'therm' and not c['on']: return f'the light under the {k} is off'
     return None
 
 

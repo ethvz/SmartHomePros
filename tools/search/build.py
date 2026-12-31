@@ -17,7 +17,7 @@ NAMES = {   # Fast Pitch pages whose first heading isn't a good name
     'verify': 'Verify', 'military': 'Military policy', 'playback': 'Video playback', 'compat': 'Compatibility', 'buyouts': 'Buyouts',
     'social': 'Social proof', 'psa': 'PSA', 'moves': 'Moves', 'protection': 'Protection plans', 'monitoring': 'Monitoring',
     'nrg': 'NRG', 'about': 'About Vivint', 'gives': 'Vivint Gives', 'map': 'Map', 'awards': 'Awards', 'sign': 'Sign up',
-    'patents': 'Patents', 'packages': 'Packages & pricing', 'comparisons': 'Comparisons', 'reviews': 'Reviews', 'videos': 'Videos',
+    'packages': 'Packages & pricing', 'comparisons': 'Comparisons', 'reviews': 'Reviews', 'videos': 'Videos',
     'ai': 'AI detection', 'ocp': 'Outdoor Camera Pro', 'dbcp': 'Doorbell Camera Pro', 'hub': 'Smart Hub', 'therm': 'Smart Thermostat',
     'history': 'History', 'install': 'Install', '3d': '3D Home'}
 MAXT = 6000

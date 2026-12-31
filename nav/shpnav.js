@@ -130,6 +130,10 @@
   var duoSeen = {};
   if (DUOSA) try { duoSeen = JSON.parse(localStorage.getItem('shp_duoh') || '{}') || {}; localStorage.removeItem('shp_duolog'); } catch (e) { duoSeen = {}; }
   function duoH() { return DUOSA ? Math.max(innerHeight, duoSeen[innerWidth] || 0) : innerHeight; }
+  /* what iOS keeps for itself, read from the page and never guessed from the model or the iOS version (Ethan's Duo reports 84 on the right when it is
+     closed; another way of opening the app gives a narrower page and no margin): right = the column with the clock, top = the band whose taps never arrive */
+  function insets() { var q = document.createElement('i'); q.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;left:0;top:0;width:env(safe-area-inset-right,0px);height:env(safe-area-inset-top,0px)'; H.appendChild(q); var r = q.getBoundingClientRect(), o = { r: r.width, t: r.height }; q.remove(); return o; }
+  var DUOHR = 16; window.SHP_DUOHT = 12;
   function duoIn() { return IPH && Math.min(innerWidth, duoH()) >= 600; }
   /* Duo, Home Screen app: when you leave, iOS resizes the hidden page to its other shapes (closed, upright) for the app
      switcher, and coming back passes through one more before the real size returns. Pages re-fit on every one of those, so
@@ -195,11 +199,28 @@
   if (navigator.standalone) H.classList.add('shp-sa');
   if (DUO) {
     H.classList.add('shp-duo');
+    /* Ethan 2026-12-30: no side bar on the Duo (it comes out with the menu, like the iPhone's). html.shp-strip = iOS gives the page the
+       column down the right edge with its clock, battery and camera (closed, or open and held sideways): the pills stand in it, under the clock.
+       Without that column (html.shp-duo-side when open and sideways) the pill is along the bottom.
+       html.shp-duo-up = open and upright: a pill along the bottom, and the header's row just below the top margin: iOS keeps every tap above it. */
     var duoTag = function () {
-      var i = duoIn(); H.classList.toggle('shp-duo-in', i); H.classList.toggle('shp-duo-out', !i);
+      var i = duoIn(), up = duoH() > innerWidth; H.classList.toggle('shp-duo-in', i); H.classList.toggle('shp-duo-out', !i);
+      var q = insets(), st = q.r >= 40 && !(i && up);
+      H.classList.toggle('shp-strip', st); H.classList.toggle('shp-noname', st && !i);   /* (Ethan 2026-12-30: closed = icons only; open and sideways = small names) */
+      H.classList.toggle('shp-duo-side', i && !up && !st); H.classList.toggle('shp-duo-up', i && up);
+      window.SHP_DUOHT = q.t ? Math.round(q.t) + 2 : 12; H.style.setProperty('--duo-ht', window.SHP_DUOHT + 'px');
     };
+    H.style.setProperty('--duo-hr', DUOHR + 'px');
     duoTag(); addEventListener('resize', duoTag); addEventListener('orientationchange', function () { setTimeout(duoTag, 250); });
+    [300, 1200, 3000].forEach(function (t) { setTimeout(duoTag, t); }); addEventListener('pageshow', duoTag); document.addEventListener('visibilitychange', function () { if (!document.hidden) { duoTag(); setTimeout(duoTag, 400); } });   /* (iOS can report its margins a moment late) */
     if (!document.body) document.addEventListener('DOMContentLoaded', duoTag);
+    /* the menu in the strip steps back after 2 s without a scroll or a touch on it, as the section menu does on an iPad (Ethan 2026-12-30: html.shp-midle, shpnav.css) */
+    var MSEL = '#duoStrip, #duoTool, #duoMore, #pfoot, .hfoot', mt = 0, mdown = false;
+    var menuWake = window.SHPMenuWake = function () { if (!mdown) H.classList.remove('shp-midle'); clearTimeout(mt); mt = setTimeout(function () { if (mdown) menuWake(); else H.classList.add('shp-midle'); }, 2000); };
+    document.addEventListener('scroll', function (e) { if (H.classList.contains('shp-strip')) menuWake(); }, { capture: true, passive: true });
+    document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest(MSEL)) { mdown = true; menuWake(); } }, { capture: true, passive: true });
+    ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function () { if (mdown) setTimeout(function () { mdown = false; menuWake(); }, 60); }, { capture: true, passive: true }); });   /* (a tap on the small menu first lands, then the menu grows back: grown under the finger, the next button would take it) */
+    document.addEventListener('focusin', function (e) { if (e.target.closest && e.target.closest(MSEL)) menuWake(); }); menuWake();
   }
   /* Home Screen app (iOS standalone): after the keyboard closes (sign-in, forms, search) iOS can leave the window short of the
      screen for the rest of the session, a dead black band along the bottom. Remember the tallest window seen for each
@@ -892,15 +913,24 @@
     el.addEventListener('pointerup', off, { passive: true }); el.addEventListener('pointercancel', off, { passive: true }); el.addEventListener('pointerleave', off, { passive: true });
   }
   var leaving = false;
+  /* does the page at this address come up light? Only some pages of an app have a light look: each page notes what it showed (shpc_ltp), so the
+     fade to it has its colour. Never visited in light: the Dashboard and Fast Pitch's home are light, the rest dark */
+  function ltKey(app, hash) { return app + ':' + ((/^#(?:go=)?([\w-]+)/.exec(hash || '') || [])[1] || 'home'); }
+  function ltWant() { var v = 'dark'; try { v = localStorage.getItem('shpc_theme') || 'dark'; } catch (e) {} return v === 'light' || (v === 'auto' && !!(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches)); }
+  function ltMap() { try { return JSON.parse(localStorage.getItem('shpc_ltp') || '{}') || {}; } catch (e) { return {}; } }
+  function goLt(url) { if (!ltWant()) return false; var m = /(?:^|\/)(pitch|recruit)\/(?:index\.html)?(?:\?[^#]*)?(#.*)?$/.exec(url); if (!m) return !/^https?:/.test(url) || url.indexOf(location.origin) === 0;
+    var k = ltKey(m[1], m[2]), v = ltMap()[k]; return v === undefined ? k === 'pitch:home' : !!v; }
+  function ltNote() { if (EMBED || APP === 'home' || window.top !== window || !ltWant()) return; var h = ''; try { h = APP === 'pitch' ? (window.fpHere ? String(fpHere() || '') : '') : location.hash; } catch (e) {} if (h && h.charAt(0) !== '#') h = '#go=' + h.replace(/^go=/, '');
+    var k = ltKey(APP, h), v = H.classList.contains('lt') ? 1 : 0, m = ltMap(); if (m[k] !== v) { m[k] = v; try { localStorage.setItem('shpc_ltp', JSON.stringify(m)); } catch (e) {} } }
   /* cross-document view transitions (Safari 18.2+, the shpvt head snippet in every page): app switches blend from the old screen */
   var VTX = window.top === window && 'CSSViewTransitionRule' in window && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   function leave(url, el) {
-    if (leaving) return; try { noteHere(); } catch (e) {} leaving = true; H.classList.add('shpn-going');
+    if (leaving) return; try { noteHere(); ltNote(); } catch (e) {} leaving = true; H.classList.add('shpn-going');
     if (url.indexOf(PICK) === 0) try { sessionStorage.setItem('shp_arrive', 'leave:' + Date.now()); } catch (e) {}   /* the Dashboard's arrival (index.html head) */
     if (el) el.classList.add('busy');
     try { if (pill) pillCache(); } catch (e) {}   /* (now, not at pagehide: the next page's head can read before this one hides) */
     if (VTX) { if (Date.now() < dcKeepT) dcLeave(); location.href = url; return; }   /* the browser holds this screen until the next is drawn, then blends: no fade to black */
-    var f = document.createElement('div'); f.className = 'shpn-leave'; document.body.appendChild(f);
+    var f = document.createElement('div'); f.className = 'shpn-leave'; if (goLt(url)) f.classList.add('lt'); document.body.appendChild(f);
     requestAnimationFrame(function () { requestAnimationFrame(function () { f.classList.add('on'); }); });
     setTimeout(function () { location.href = url; }, 190);
   }
@@ -925,7 +955,7 @@
 
   /* ---------- the app selector ---------- */
   function selector() {
-    var w = document.createElement('div'); w.className = 'shpn-apps'; w.setAttribute('role', 'navigation'); w.setAttribute('aria-label', 'Apps');
+    var w = document.createElement('div'); w.className = 'shpn-apps'; w.setAttribute('role', 'navigation'); w.setAttribute('aria-label', 'Tools');
     APPS.forEach(function (a) {
       var on = a.k === APP, el;
       if (a.ext) { el = document.createElement('a'); el.href = a.url; el.target = '_blank'; el.rel = 'noopener'; }
@@ -976,7 +1006,7 @@
   }
   /* clip-path start: the card opens out of the hamburger */
   function fromBurger(card) {
-    var bb = H.classList.contains('shpn-hasrail') ? document.querySelector('body > .shpn-rmn')
+    var bb = H.classList.contains('shpn-hasrail') ? document.querySelector(DUO ? 'body > .shpn-rtm' : 'body > .shpn-rmn')
       : APP === 'home' ? document.querySelector('.brand .hbm') : corner && corner.querySelector('.shpn-burger'); if (!bb) return;
     var b = bb.getBoundingClientRect(), r = card.getBoundingClientRect();
     if (!r.width) return;
@@ -1006,8 +1036,8 @@
     var e = document.createElement('div'); e.className = 'shpn-ver'; e.setAttribute('aria-label', 'Version ' + v); e.textContent = 'v' + v; return e;
   }
   function verAdd(after) { if (!after || !after.parentNode || after.parentNode.querySelector(':scope > .shpn-ver')) return; var e = verEl(); if (e) after.after(e); }
-  /* The Dashboard menu (Ethan 2026-12-18): every button looks like what it does. Search is a search field at the top; apps are app
-     icons; Tools (cards over the page) are tiles with an icon chip; the other places are plain rows; Settings sits at the very bottom,
+  /* The Dashboard menu (Ethan 2026-12-18): every button looks like what it does. Search is a search field at the top; the four apps
+     (Tools too since 2026-12-29) are app icons, the Tools that open as a card are tiles with an icon chip, all under Tools; the other places are plain rows; Settings sits at the very bottom,
      beside the version, with no title. Wherever the side bar shows with the menu (iPads, the upright iPhone), the menu lists only the
      apps and Tools that are NOT on the bar (shpc_order.railoff): the bar already has the rest. Phones held sideways have no bar, so
      there it lists them all. Filled fresh on every open, so a change to the bar shows at once. */
@@ -1038,7 +1068,7 @@
     /* apps not on the bar: app icons in their own colour */
     var apps = appOrder().filter(function (a) { return !onBar(a.k) && !toolOff(a.k); });
     if (apps.length) {
-      label('Apps'); var ag = add('div', 'shpn-ag', null);
+      label('Tools'); var ag = add('div', 'shpn-ag', null);
       apps.forEach(function (a) {
         var el = a.ext ? document.createElement('a') : document.createElement('button');
         if (a.ext) { el.href = a.url; el.target = '_blank'; el.rel = 'noopener'; } else el.type = 'button';
@@ -1053,7 +1083,7 @@
     }
     /* Tools not on the bar: tiles with an icon chip (they open as a card over the page) */
     var tools = MTOOLS.filter(function (t) { return !onBar(t.rk) && !toolOff(t.rk); });
-    if (tools.length) { label('Tools'); var tg = add('div', 'shpn-g', null);
+    if (tools.length) { if (!apps.length) label('Tools'); var tg = add('div', 'shpn-g', null);
       tools.forEach(function (t) { btn(tg, 'shpn-t', SEC_IC[t.k] + '<span>' + t.n + '</span>', later(shpGo(t.k))); }); }
     /* the other places: plain rows */
     var more = [
@@ -1257,8 +1287,8 @@
   }
 
   /* ---------- iPad: the master navigation bar down the left edge (html.shpn-hasrail; open = html.shpn-railon) ----------
-     Top to bottom: hamburger (this page's menu), Vivint house (the Dashboard), back | the four apps, in the Dashboard's tile order
-     (shpc_order.apps; drag one up or down to reorder both) | your photo (Settings, with Account settings inside). The hide/show button is a
+     Top to bottom: hamburger (this page's menu), Vivint house (the Dashboard), back | the four apps, always there (Ethan 2026-12-29;
+     shpc_order.rail holds the bar's own order, apart from the Dashboard's tiles) | your photo (Settings, with Account settings inside). The hide/show button is a
      glass bubble just outside the bar's top right; hidden, it and back float at the top left. Phones keep the corner instead.
      The apps make room for it: --shpn-rx is the bar's width while it's open (0 when hidden), and each app fits its screen
      to the right of it (Fast Pitch: its safe-area probe; Fast Recruit: fit() subtracts SHPNav.railW(); SHP page: shpnav.css). */
@@ -1283,13 +1313,13 @@
     { k: 'pulse', n: 'Pulse', full: 'Pulse', ic: IC.pulse, url: 'https://pulse.vivint.com', ext: 1 },
     { k: 'book', n: 'Conveyour', full: 'Conveyour', ic: IC.book, url: 'https://dthvivinttraining.conveyour.com/ui/portal/', ext: 1 }
   ];
-  /* the four apps in the Dashboard's order (shpc_order.apps, shared with the SHP page's tiles) */
+  /* the four apps in the bar's order (shpc_order.apps) */
   function appOrder() { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {}
     var w = o && Array.isArray(o.apps) ? o.apps : [], r = [];
     w.forEach(function (k) { RAPPS.forEach(function (a) { if (a.k === k && r.indexOf(a) < 0) r.push(a); }); });
     RAPPS.forEach(function (a) { if (r.indexOf(a) < 0) r.push(a); }); return r; }
-  /* the bar's middle group (apps, Contacts, Calendar) in one order: shpc_order.rail; the apps keep the Dashboard tiles' order
-     (shpc_order.apps) among the app spots, so moving a tile on the Dashboard moves it in the bar too */
+  /* the bar's middle group (apps, Contacts, Calendar) in one order: shpc_order.rail; the apps keep the bar's own order
+     (shpc_order.apps) among the app spots; moving a tile on the Dashboard never moves the bar (Ethan 2026-12-29) */
   var RFIX = ['con', 'cal', 'doors'];   /* (doors: the Door counter, last on the bar for everyone until they move it) */
   function railKeys() { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {}
     var all = RAPPS.map(function (a) { return a.k; }).concat(RFIX), r = [];
@@ -1303,13 +1333,15 @@
     (Array.isArray(was) ? was : []).forEach(function (k, i) { if (all.indexOf(k) < 0 && r.indexOf(k) < 0) r.splice(Math.min(i, r.length), 0, k); }); return r; }
   function saveOrder(keys) { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {}
     o = o && typeof o === 'object' ? o : {}; if (!Array.isArray(o.railoff)) o.railoff = railOff();   /* (the first edit keeps what was off) */
+    if (!Array.isArray(o.tiles)) o.tiles = appOrder().map(function (a) { return a.k; });   /* (the Dashboard's tiles keep their own order) */
     o.rail = keepK(o.rail, keys); o.apps = keys.filter(function (k) { return RFIX.indexOf(k) < 0; });
     try { localStorage.setItem('shpc_order', JSON.stringify(o)); } catch (e) {}
-    if (APP === 'home' && window.shpcOrder) try { window.shpcOrder(o); } catch (e) {} }   /* (the Dashboard's tiles follow at once) */
+  }
   /* pages taken off the bar (shpc_order.railoff, follows the account): they wait under More, keeping their spot for when they come back */
-  /* never edited (no shpc_order.rail or .railoff yet): only Fast Pitch and Fast Recruit on the bar, the rest under More */
-  var ROFF0 = ['pulse', 'book', 'con', 'cal'];
-  function railOff() { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {} var all = RAPPS.map(function (a) { return a.k; }).concat(RFIX);
+  /* never edited (no shpc_order.rail or .railoff yet): only the four apps and the Counter on the bar, the rest under More */
+  /* the four apps are locked on the bar (Ethan 2026-12-29): no - on them, never under More, whatever an older saved list says */
+  var ROFF0 = ['con', 'cal'];
+  function railOff() { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {} var all = RFIX;
     return (o && Array.isArray(o.railoff) ? o.railoff : o && Array.isArray(o.rail) ? [] : ROFF0).filter(function (k, i, l) { return all.indexOf(k) >= 0 && l.indexOf(k) === i; }); }
   function setOff(list) { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {} o = o && typeof o === 'object' ? o : {}; o.railoff = keepK(o.railoff, list);
     try { localStorage.setItem('shpc_order', JSON.stringify(o)); } catch (e) {} }
@@ -1353,7 +1385,7 @@
       e.onerror = function () { deskBad = true; railKick(); }; document.head.appendChild(e); }   /* (its file missing: the icon bar, as before) */
     try { if (window.SHPDesk) SHPDesk.sync(on); } catch (e) {}
   }
-  function railOpen() { if (railTmp || deskOn()) return true; try { return localStorage.getItem('shpc_rail') !== 'off'; } catch (e) { return true; } }
+  function railOpen() { if (railTmp || deskOn()) return true; if (duoIn()) return false; try { return localStorage.getItem('shpc_rail') !== 'off'; } catch (e) { return true; } }
   function railMe() {
     if (!rail) return;
     var m = null; try { m = JSON.parse(localStorage.getItem('shpc_me') || 'null'); } catch (e) {}
@@ -1464,9 +1496,14 @@
   var emb = null, embReady = false, embQ = null, embK = '';
   function embOn() { return !!(emb && emb.classList.contains('on')); }
   function embGy() { var g = (H.classList.contains('shpn-desk') && document.querySelector('.shpd-me')) || rail && rail.querySelector('.shpn-rme'); return g ? Math.round(g.getBoundingClientRect().bottom) : innerHeight - 20; }
+  /* the frame looks like the page under it (html.lt), also when that changes while the frame is kept or open. Its own color-scheme must be the
+     same as the page's inside: when they differ, the browser paints an opaque sheet behind the frame and the app is gone */
+  function embLt() { return H.classList.contains('lt'); }
+  function embLook() { if (!emb) return; emb.style.colorScheme = embLt() ? 'light only' : 'dark only'; if (embReady) emb.contentWindow.postMessage({ shp: 'embed-look', lt: embLt() }, location.origin); }
+  if (window.MutationObserver) (function () { var was = embLt(); new MutationObserver(function () { if (was !== embLt()) { was = embLt(); embLook(); } }).observe(H, { attributes: true, attributeFilter: ['class'] }); })();
   function embMake(k, gy, t) {
     emb = document.createElement('iframe'); emb.className = 'shpn-emb'; emb.setAttribute('title', 'Smart Home Pros'); emb.setAttribute('aria-hidden', 'true');
-    emb.src = ROOT + 'index.html?pick&embed=' + k + '&gy=' + gy + (t ? '&t=' + t : '') + (/[?&]art\b/.test(location.search) ? '&art' : '');
+    emb.src = ROOT + 'index.html?pick&embed=' + k + '&gy=' + gy + (t ? '&t=' + t : '') + (embLt() ? '&lt=1' : '') + (/[?&]art\b/.test(location.search) ? '&art' : ''); embLook();
     /* (it stays unseen until the Dashboard inside has loaded: until then iPadOS paints a loading frame solid white, and the first
        Door counter, Calendar or Contacts opened over an app blinked the whole screen white, Ethan, Dec 12 2026) */
     var f = emb; f.classList.add('shpn-embld'); f.addEventListener('load', function () { embShow(f); }); document.body.appendChild(f);
@@ -1476,7 +1513,7 @@
     if (toolOff(k)) return;   /* (a Tool turned off for this person) */
     if (embOn()) { var same = embK === k; embClose(); if (same ? k !== 'social' : !(k === 'social' || k === 'cal' || k === 'calls' || k === 'ann' || k === 'doors')) return; }
     embK = k;
-    var msg = { shp: 'embed-open', k: k, gy: embGy(), t: t };
+    var msg = { shp: 'embed-open', k: k, gy: embGy(), t: t, lt: embLt() };
     if (!emb) { embMake(k, msg.gy, t); embQ = null; }
     else if (embReady) emb.contentWindow.postMessage(msg, location.origin); else embQ = msg;
     emb.classList.add('on'); emb.removeAttribute('aria-hidden'); H.classList.add('shpn-embon'); H.setAttribute('data-shpn-emb', k); backSync();
@@ -1494,7 +1531,7 @@
   }
   addEventListener('message', function (e) {
     if (e.origin !== location.origin || !e.data || !emb || e.source !== emb.contentWindow) return;
-    if (e.data.shp === 'embed-ready') { embReady = true; embShow(); if (embQ) { emb.contentWindow.postMessage(embQ, location.origin); embQ = null; } }
+    if (e.data.shp === 'embed-ready') { embReady = true; embLook(); embShow(); if (embQ) { emb.contentWindow.postMessage(embQ, location.origin); embQ = null; } }
     else if (e.data.shp === 'embed-close') { if (!(pillDrag && pillDrag.ext)) embClose(true); }
     else if (e.data.shp === 'embed-go' && typeof e.data.u === 'string' && /^(pitch|recruit)\/index\.html#[\w=\/-]*$|^index\.html\?pick#shp=\w+$/.test(e.data.u)) embGo(e.data.u, e.data.app);
   });
@@ -1723,7 +1760,7 @@
     if (k === 'doors') return fixBtn('shpn-rdoor', 'Counter', 'Counter', RI.doors, k);
     var a = RAPPS.filter(function (x) { return x.k === k; })[0], on = a.k === APP, off = G && G.apps && G.apps[a.k] === false;
     return (a.ext ? '<a class="shpn-ra" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-ra' + (on ? ' shpn-ron' : '') + (off ? ' shpn-roff' : '') + '"' + (on ? ' aria-current="page"' : ''))
-      + ' data-ra="' + a.k + '" aria-label="' + a.full + (a.ext ? ' (opens in Safari)' : on ? ' (open now)' : '') + '"><span class="shpn-ri">' + a.ic + '</span><span class="shpn-rn">' + a.n + '</span>' + RDEL + (a.ext ? '</a>' : '</button>');
+      + ' data-ra="' + a.k + '" aria-label="' + a.full + (a.ext ? ' (opens in Safari)' : on ? ' (open now)' : '') + '"><span class="shpn-ri">' + a.ic + '</span><span class="shpn-rn">' + a.n + '</span>' + (a.ext ? '</a>' : '</button>');
   }
   /* the list again (a page taken off or put back, or the order changed elsewhere) */
   function railFill() { var sc = rail && rail.querySelector('.shpn-rscr'); if (!sc) return; var G = railGate();
@@ -1755,11 +1792,10 @@
       return '<div class="shpn-mr">' + (a.ext ? '<a class="shpn-mi" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-mi"') + ' data-k="' + k + '"><span class="shpn-ri">' + a.ic + '</span><span>' + a.n + '</span>' + (a.ext ? '</a>' : '</button>')
         + '<button type="button" class="shpn-madd" data-k="' + k + '" aria-label="Put ' + a.n + ' back on the bar">' + plus + '</button></div>'; };
     var none = '<p class="shpn-mnone">Hold an icon to take it off the bar</p>';
-    /* the apps, then the Tools (Ethan's names, 2026-12-11), each under its label */
-    var offA = off.filter(function (k) { return RFIX.indexOf(k) < 0; }), offT = off.filter(function (k) { return RFIX.indexOf(k) >= 0; });
+    /* (only Tools that open as a card: the four apps never leave the bar) */
     var sect = function (t, l) { return l.length ? '<div class="shpn-mlb">' + t + '</div>' + l.map(row).join('') : ''; };
     more = document.createElement('div'); more.className = 'shpn-rmp'; more.setAttribute('role', 'dialog'); more.setAttribute('aria-label', 'More');
-    more.innerHTML = '<div class="shpn-ml">' + (off.length ? sect('Apps', offA) + sect('Tools', offT) : none) + '</div><button type="button" class="shpn-medit">Edit bar</button>';
+    more.innerHTML = '<div class="shpn-ml">' + (off.length ? sect('Tools', off) : none) + '</div><button type="button" class="shpn-medit">Edit bar</button>';
     document.body.appendChild(more); [].forEach.call(more.querySelectorAll('button, a'), press);
     var r = b.getBoundingClientRect(), rr = rail.getBoundingClientRect(), h = more.offsetHeight;
     more.style.left = rr.right + 10 + 'px'; more.style.top = Math.max(12, Math.min(innerHeight - h - 12, r.top + r.height / 2 - h / 2)) + 'px';
@@ -1773,6 +1809,22 @@
       if (t.tagName === 'A') { moreClose(); return; }   /* (the link opens it outside the app) */
       e.preventDefault(); moreClose(); railGo(k, null);
     });
+  }
+  /* More in the footer pill (Ethan 2026-12-30): the tools of the whole app, whichever menu the app itself has. Beside the pill when it
+     stands down the right edge (the Duo), above it when it lies along the bottom */
+  function toolsOpen(b) {
+    if (more) return moreClose();
+    var L = MTOOLS.map(function (t) { return { k: t.k, rk: t.rk, n: t.n, go: shpGo(t.k) }; }).concat([
+      { k: 'res', n: 'Resources', go: shpGo('res') }, { k: 'vid', n: 'Video library', go: shpGo('videos') },
+      { k: 'soc', n: 'Shareable content', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } }]).filter(function (t) { return !toolOff(t.rk || t.k); });
+    more = document.createElement('div'); more.className = 'shpn-rmp shpn-ftm'; more.setAttribute('role', 'menu'); more.setAttribute('aria-label', 'Tools');
+    more.innerHTML = '<div class="shpn-mlb">Tools</div>' + L.map(function (t, i) { return '<button type="button" role="menuitem" class="shpn-mi" data-i="' + i + '"><span class="shpn-ri">' + SEC_IC[t.k] + '</span><span>' + t.n + '</span></button>'; }).join('');
+    document.body.appendChild(more); [].forEach.call(more.querySelectorAll('button'), press);
+    var r = b.getBoundingClientRect(), n = b.closest('nav').getBoundingClientRect(), h = more.offsetHeight, side = n.height > n.width;
+    more.style.left = 'auto'; more.style.right = (side ? innerWidth - n.left + 10 : Math.max(12, innerWidth - n.right)) + 'px';
+    more.style.top = Math.max(12, side ? Math.min(innerHeight - h - 12, r.bottom - h) : n.top - h - 10) + 'px';
+    var m = more; requestAnimationFrame(function () { requestAnimationFrame(function () { m.classList.add('on'); }); });
+    m.addEventListener('click', function (e) { var t = e.target.closest('[data-i]'); if (!t) return; e.stopPropagation(); moreClose(); L[+t.dataset.i].go(); });
   }
   /* open a page from the bar or from More */
   /* the Door counter: a card over whatever is open (in the apps through the Dashboard's see-through frame); tap it again, or
@@ -1826,10 +1878,18 @@
     var cs = getComputedStyle(pillSA); return { t: parseFloat(cs.paddingTop) || 0, b: parseFloat(cs.paddingBottom) || 0 };
   }
   /* the open part of the screen: right of the side bar, clear of the status bar and the home indicator (Ethan: closer to the top and bottom) */
+  /* phones, the iPhone Duo and upright iPads have footers: the Dashboard's pill, Fast Pitch's section menu with the row of buttons over it, Fast
+     Recruit's page bar. The tile's lowest spot is above the tallest of them, the same in every app, so it never moves on an app switch
+     (measured: 122 px upright, 101 on a phone held sideways, 86 on the open Duo sideways). tab: the bottom tab, on the edge of the footer itself */
+  function footRoom(tab) {
+    var w = innerWidth, h = innerHeight; if (w > h && h >= 600 && w >= 1000) return 0;
+    if (w > h) return h < 600 ? (tab ? 58 : 109) : (tab ? 0 : 94);
+    return tab ? (w < 600 ? 68 : 76) : 130;
+  }
   function pillBox() {
     var cs = getComputedStyle(H), num = function (v) { var p = parseFloat(v); return isFinite(p) ? p : 0; }, sa = pillSafe();
     var l = Math.max(num(cs.getPropertyValue('--shpn-rx')), (window.SHPNav && SHPNav.railW()) || 0);
-    var t = Math.max(10, sa.t + 6), b = innerHeight - Math.max(10, sa.b + 6);
+    var t = Math.max(10, sa.t + 6), b = innerHeight - Math.max(10, sa.b + 6, footRoom());
     if (H.classList.contains('shp-duo') && innerWidth > innerHeight) t = Math.max(t, 190);   /* (opened Duo sideways: iOS's clock / battery column sits down the top right) */
     return { l: l + 10, r: innerWidth - 10, t: t, b: b };
   }
@@ -1843,7 +1903,7 @@
     var fx = typeof o.fx === 'number' ? o.fx : 1, fy = typeof o.fy === 'number' ? o.fy : 1;   /* (first time: the bottom right corner, out of the way like a video call's tile) */
     var y = bx.t + Math.max(0, bx.b - bx.t - h) * Math.min(1, Math.max(0, fy)), x = bx.l + Math.max(0, bx.r - bx.l - w) * Math.min(1, Math.max(0, fx));
     if (d === 'l') x = bx.l - 10 - w + PILL_TAB; else if (d === 'r') x = innerWidth - PILL_TAB;
-    else if (d === 'b') { y = innerHeight - PILL_TAB; x = pillOffHome(x, w); }
+    else if (d === 'b') { y = innerHeight - footRoom(true) - PILL_TAB;   /* (right on the footer's edge: clear of the names at the foot of the tiles) */ x = pillOffHome(x, w); }
     pill.style.transition = anim ? 'transform .38s cubic-bezier(.2,.9,.3,1.1), opacity .2s' : 'opacity .2s';
     pill.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
   }
@@ -2190,7 +2250,7 @@
   var SHPKEYS = { p: 'pitch', d: 'home', r: 'recruit', b: 'bar' };
   window.__shpKeyGo = function (k) {
     if (k === 'bar' && H.classList.contains('shpn-desk')) { deskToggle(); return; }
-    if (k === 'bar') { if (rail && railTg && railWanted() && !H.classList.contains('shpn-redit')) { close(); railToggle(); } return; }
+    if (k === 'bar') { if (!DUO && rail && railTg && railWanted() && !H.classList.contains('shpn-redit')) { close(); railToggle(); } return; }
     if (k === 'home') { if (NODASH) return; if (APP === 'home') { embClose(true); railHome(); return; } embClose(true); close(); noteHere(); leave(PICK); return; }
     if (rail) { railGo(k, rail.querySelector('[data-ra="' + k + '"]')); return; }
     var a = rInfo(k); if (!a) return; if (k === APP) { appHome(); return; }
@@ -2269,6 +2329,7 @@
     /* the hide/show button lives outside the bar so it stays put when the bar slides away */
     railTg = document.createElement('button'); railTg.type = 'button'; railTg.className = 'shpn-rtg';
     railTg.setAttribute('aria-expanded', String(railOpen())); railTg.setAttribute('aria-label', railOpen() ? 'Hide the side bar' : 'Show the side bar'); railTg.innerHTML = RI.side;
+    if (DUO) { railTg.classList.add('shpn-rtm'); railTg.innerHTML = MN; railTg.removeAttribute('aria-expanded'); railTg.setAttribute('aria-label', 'Menu'); }   /* (the Duo: the menu button stands there) */
     document.body.appendChild(railTg);
     /* with the bar hidden, back stays on the page right under the show button */
     var rbk = document.createElement('button'); rbk.type = 'button'; rbk.className = 'shpn-rtg shpn-rbk'; rbk.innerHTML = RI.back + '<span>Back</span>';
@@ -2280,7 +2341,7 @@
     var rmn = document.createElement('button'); rmn.type = 'button'; rmn.className = 'shpn-rmenu shpn-rmn'; rmn.setAttribute('aria-label', 'Menu'); rmn.innerHTML = MN;
     document.body.appendChild(rmn); press(rmn); rmn.addEventListener('click', function (e) { e.stopPropagation(); railMenu(); });
     [].forEach.call(rail.querySelectorAll('button, a'), press); press(railTg);
-    railTg.addEventListener('click', function (e) { e.stopPropagation(); close(); railToggle(); });
+    railTg.addEventListener('click', function (e) { e.stopPropagation(); if (DUO) { railMenu(); return; } close(); railToggle(); });
     rail.addEventListener('click', function (e) {
       var t = e.target.closest('button, a'); if (!t) return; e.stopPropagation();
       if (e.target.closest('.shpn-rdel')) { e.preventDefault(); railHide(t.dataset.ra, t); return; }
@@ -2493,7 +2554,7 @@
     /* a tap anywhere but an icon ends editing (and does nothing else); a tap outside More folds it away */
     var eat = 0;
     document.addEventListener('pointerdown', function (e) { var tg = e.target && e.target.closest ? e.target : null;
-      if (more && !(tg && (more.contains(tg) || tg.closest('.shpn-rmore')))) moreClose();
+      if (more && !(tg && (more.contains(tg) || tg.closest('.shpn-rmore, .hfoot [data-f="more"]')))) moreClose();
       if (!H.classList.contains('shpn-redit') || (tg && tg.closest('.shpn-rscr .shpn-ra'))) return;
       railEdit(false); eat = Date.now(); }, true);
     document.addEventListener('click', function (e) { if (Date.now() - eat < 600) { eat = 0; e.preventDefault(); e.stopPropagation(); } }, true);
@@ -2986,6 +3047,7 @@
       go: function (k) { dcMark(k); close(); if (k === 'home') { railDash(); return; } var a = rInfo(k); if (a && a.ext) { open(a.url, '_blank', 'noopener'); return; } railGo(k, null); },
       link: embGo, emb: embOpen, embClose: embClose, embKey: function () { return embOn() ? embK : ''; }, back: railBack, canBack: canBack, settings: railGear, menu: railMenu, menuOn: menuOn, close: close, toggle: deskToggle, min: deskMin,
       homeNow: homeNow, homePg: homePg, cur: curKey, feedback: feedback, fb: fbSync, social: social, press: press, live: function () { return !leaving; } }, doorsHold: doorsHold, doorsDock: doorsDock, doorsGrow: doorsGrow, doors: function () { doorsGo(); }, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); }, dlMsg: function (d) { if (dlMsg) dlMsg(d); },
+    tools: toolsOpen,
     open: function () { if (!menuOn()) railTmpOn(); if (APP === 'home') shpOpen(); else if (APP === 'recruit') frMenu(); else if (typeof window.openMenu === 'function') window.openMenu(); } };
   /* Feedback on any spot (nav/editmode.js, Dec 15 2026): managers and up, plus reps an owner switches Feedback on for (FEATS 'comments'),
      signed in to the real server (not the artifact, ?art or the Pulse backend: comments have nowhere to go there). cm: may comment; adm: an admin or
@@ -3096,6 +3158,7 @@
     st.textContent = 'html .shp-sht:not(#_):not(#_){transition:background-color .2s ease,color .2s ease!important}html .shp-sh:not(#_):not(#_){background-color:var(--shp-shc,rgba(255,255,255,.08))!important}html .shp-tn:not(#_):not(#_){color:var(--shp-tc)!important}';
     function tintOf(el) {   // words with no tile behind them: dim text turns white, white text takes a light mint (the header titles' tint)
       var c = rgba(getComputedStyle(el).color), a = c[3], l = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255 * a;
+      if (l < 0.3 && Math.max(c[0], c[1], c[2]) < 90 && document.documentElement.classList.contains('lt')) return 'rgb(0,112,79)';   // (dark words on the Light look: the green for words, never white on white)
       return l < 0.8 ? '#ffffff' : mix([5, 229, 175], 255, 0.55); }
     (document.head || document.documentElement).appendChild(st);
     function shadeOn(el, tint) { var t = el.__shps; if (t) { clearTimeout(t.__to); t.classList.add('shp-sht', t.__cls); return; }
@@ -3127,11 +3190,12 @@
       if (Math.min(r.width, r.height) >= 110 && surface(el, r)) return 'lift';   // (a picture card: it catches a little more light, nothing moves)
       return 'tint';   // (words or an icon with nothing behind them: their colour changes)
     }
+    function piece(el) { return getComputedStyle(el).getPropertyValue('--shp-hover').trim() === 'piece'; }
     function ok(el) {
       if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true' || el.closest('[data-nohover]')) return false;
       if (el.__shph || el.__shps) return true;
       var r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false;
-      if (r.width > innerWidth * 0.7 || r.width * r.height > innerWidth * innerHeight * 0.35) return false;   // (a whole-page tap area or a backdrop)
+      if (!piece(el) && (r.width > innerWidth * 0.7 || r.width * r.height > innerWidth * innerHeight * 0.35)) return false;   // (a whole-page tap area or a backdrop; a Dashboard widget may be that big)
       var cs = getComputedStyle(el);
       if (cs.visibility === 'hidden' || +cs.opacity === 0) return false;
       try { if (el.getAnimations().some(function (a) { return a.playState === 'running'; })) return false; } catch (e) {}   // (already moving on its own: a pulse, a slide)
@@ -3174,6 +3238,7 @@
         var dx = S[0] * (1 - sd) * (ox - cx), dy = S[1] * (1 - sd) * (oy - cy);
         return { d: 180, f: [{ scale: S[0] + ' ' + S[1], translate: tr(0, 0) }, { scale: (S[0] * sd).toFixed(4) + ' ' + (S[1] * sd).toFixed(4), translate: tr(dx.toFixed(2), dy.toFixed(2)) }] }; }
       var s = Math.min(1.08, Math.max(1.025, 1 + 7 / Math.max(r.width, r.height)));
+      if (k === 'piece') s = Math.min(s, 1 + 12 / Math.max(r.width, r.height));   // (a wide widget grows by the same few pixels: it never reaches its neighbours)
       return { d: 180, f: [{ scale: S[0] + ' ' + S[1] }, { scale: (S[0] * s).toFixed(4) + ' ' + (S[1] * s).toFixed(4) }] };
     }
     function grow(el) {
@@ -3289,3 +3354,6 @@
     addEventListener('pagehide', function () { cur = null; hide(); });
   } catch (e) {}
 })();
+
+/* (the Light look's floor shadows, SHPFloor: script #shpfloor in the head of pitch/index.html and recruit/src/index.src.html, the same text in both: this file comes in
+   after the first picture of the page, so the shadows arrived up to a few seconds after the products) */

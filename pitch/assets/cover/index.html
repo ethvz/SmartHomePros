@@ -28,18 +28,18 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 @font-face{font-family:"Vivint Sans";src:url(../fonts/VivintSans-Regular.woff) format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:"Vivint Sans";src:url(../fonts/VivintSans-Medium.woff) format("woff");font-weight:500 600;font-display:swap}
 @font-face{font-family:"Vivint Sans";src:url(../fonts/VivintSans-Bold.woff) format("woff");font-weight:700 900;font-display:swap}
-:root{color-scheme:dark only;--mint:rgb(5,229,175);--lime:rgb(223,255,26);--fb:0px;--ft:92px;--ease:cubic-bezier(.2,.8,.2,1);--glass:rgba(18,22,23,.86)}
+:root{color-scheme:dark only;--mint:rgb(5,229,175);--lime:rgb(223,255,26);--fb:0px;--sr:0px;--ft:92px;--ease:cubic-bezier(.2,.8,.2,1);--glass:rgba(18,22,23,.86)}
 html,body{margin:0;height:100%;background:#0b0f0f;color:#fff;font-family:"Vivint Sans",Helvetica,Arial,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 #map{position:absolute;inset:0;background:#0b0f0f}
 .leaflet-container{font-family:inherit;background:#0b0f0f}
-.leaflet-control-attribution{background:rgba(0,0,0,.45)!important;color:rgba(255,255,255,.6)!important;font-size:9.5px!important;padding:1px 6px!important;border-radius:6px 0 0 0;margin-bottom:var(--fb)!important}
+.leaflet-control-attribution{background:rgba(0,0,0,.45)!important;color:rgba(255,255,255,.6)!important;font-size:9.5px!important;padding:1px 6px!important;border-radius:6px 0 0 0;margin-bottom:var(--fb)!important;margin-right:var(--sr)!important}
 .leaflet-control-attribution a{color:rgba(255,255,255,.75)!important}
 .leaflet-control-zoom{display:none}
 #mask{position:absolute;inset:0;z-index:420;pointer-events:none;opacity:0;transition:opacity .3s}
 body.blind #mask{opacity:1}
 /* top: address search (left), Blind spots and Plans (right), all on one line just under Fast Pitch's page title */
-#top{position:absolute;left:18px;right:18px;top:var(--ft);z-index:600;display:flex;gap:10px;align-items:flex-start;pointer-events:none}
+#top{position:absolute;left:18px;right:calc(18px + var(--sr));top:var(--ft);z-index:600;display:flex;gap:10px;align-items:flex-start;pointer-events:none}
 #top > *{pointer-events:auto}
 #find{position:relative;flex:0 1 420px;min-width:0}
 #find form{display:flex;align-items:center;height:48px;border-radius:24px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
@@ -66,7 +66,7 @@ body.blind #mask{opacity:1}
 .sp{flex:1 1 0}
 #blind.on{background:var(--mint);color:#062a20}
 /* bottom: the cameras to add, and the chosen one's card */
-#tray{position:absolute;left:50%;bottom:calc(var(--fb) + 16px);transform:translateX(-50%);z-index:600;display:flex;gap:8px;padding:8px;border-radius:30px;
+#tray{position:absolute;left:calc(50% - var(--sr)/2);bottom:calc(var(--fb) + 16px);transform:translateX(-50%);z-index:600;display:flex;gap:8px;padding:8px;border-radius:30px;
   background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 14px 34px rgba(0,0,0,.4);transition:opacity .25s,transform .35s var(--ease)}
 #tray button{display:flex;align-items:center;gap:8px;height:52px;padding:0 16px 0 6px;border-radius:26px;background:rgba(255,255,255,.07);font-size:14.5px;font-weight:700;white-space:nowrap;transition:transform 120ms var(--ease),background 160ms}
 #tray button:active{transform:scale(.95);background:rgba(5,229,175,.22)}
@@ -74,7 +74,7 @@ body.blind #mask{opacity:1}
 #tray .pl{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:#062a20;margin-left:-2px}
 #tray .pl svg{width:12px;height:12px}
 body.sel #tray{opacity:0;pointer-events:none;transform:translate(-50%,16px)}
-#card{position:absolute;left:50%;bottom:calc(var(--fb) + 16px);transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:610;display:flex;align-items:center;gap:12px;
+#card{position:absolute;left:calc(50% - var(--sr)/2);bottom:calc(var(--fb) + 16px);transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:610;display:flex;align-items:center;gap:12px;
   padding:8px 8px 8px 8px;border-radius:30px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 14px 34px rgba(0,0,0,.4);transition:opacity .25s,transform .35s var(--ease)}
 body.sel #card{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 #card img{width:44px;height:44px;object-fit:contain;margin-left:4px}
@@ -86,7 +86,7 @@ body.sel #card{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 #card #cDel{color:#ff6b6b}
 #card #cDone{background:var(--mint);color:#062a20}
 /* the hint on an empty map */
-#hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:500;pointer-events:none;text-align:center;padding:16px 22px;border-radius:20px;background:rgba(0,0,0,.55);
+#hint{position:absolute;left:calc(50% - var(--sr)/2);top:50%;transform:translate(-50%,-50%);z-index:500;pointer-events:none;text-align:center;padding:16px 22px;border-radius:20px;background:rgba(0,0,0,.55);
   font-size:16px;font-weight:500;line-height:1.35;max-width:min(420px,80vw);transition:opacity .3s}
 #hint b{display:block;font-size:19px;font-weight:700;margin-bottom:4px}
 #hint.gone{opacity:0}
@@ -105,7 +105,7 @@ body.sel #card{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 .leaflet-marker-icon.hereM.off{opacity:0}
 .dist{background:#101415;color:#fff;font:700 13px/1 "Vivint Sans",sans-serif;padding:6px 9px;border-radius:12px;white-space:nowrap;transform:translate(-50%,-150%);display:inline-block}
 /* Plans sheet */
-#plans{position:absolute;right:18px;top:calc(var(--ft) + 58px);z-index:700;width:min(340px,calc(100vw - 36px));max-height:calc(100% - var(--ft) - var(--fb) - 90px);overflow-y:auto;
+#plans{position:absolute;right:calc(18px + var(--sr));top:calc(var(--ft) + 58px);z-index:700;width:min(340px,calc(100vw - 36px - var(--sr)));max-height:calc(100% - var(--ft) - var(--fb) - 90px);overflow-y:auto;
   border-radius:22px;background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 20px 50px rgba(0,0,0,.5);
   opacity:0;transform:translateY(-8px) scale(.98);transform-origin:top right;pointer-events:none;transition:opacity .2s,transform .3s var(--ease)}
 #plans.on{opacity:1;transform:none;pointer-events:auto}
@@ -120,12 +120,13 @@ body.sel #card{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 .pi .d svg{width:18px;height:18px}
 .pi .d:active{color:#ff6b6b}
 #plans .none{padding:6px 18px 18px;font-size:14px;color:rgba(255,255,255,.55)}
-#toast{position:absolute;left:50%;top:calc(var(--ft) + 64px);transform:translate(-50%,-10px);opacity:0;pointer-events:none;z-index:800;padding:12px 18px;border-radius:16px;
+#toast{position:absolute;left:calc(50% - var(--sr)/2);top:calc(var(--ft) + 64px);transform:translate(-50%,-10px);opacity:0;pointer-events:none;z-index:800;padding:12px 18px;border-radius:16px;
   background:#262c2d;font-size:14.5px;font-weight:600;transition:opacity .25s,transform .35s var(--ease);white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 /* phones and narrow frames: labels give way to icons, the tray shows pictures only */
 @media (max-width:700px){ #blind span,#plansB span{display:none} #blind,#plansB{width:48px;padding:0;justify-content:center} #tray button{padding:0 8px 0 6px} #tray button span{display:none} }
 @media (max-width:420px){ #top{left:10px;right:10px;gap:6px} #find{flex-basis:auto} }
+html.narrow #top{left:10px;right:calc(10px + var(--sr));gap:6px} html.narrow #find{flex-basis:auto}
 @media (prefers-reduced-motion:reduce){ .here::before{animation:none;opacity:.35;transform:scale(1.8)} #tray,#card,#plans,#toast,#mask,#hint{transition:none} }
 </style></head><body>
 <div id="map"></div>

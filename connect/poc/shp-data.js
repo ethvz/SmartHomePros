@@ -55,7 +55,7 @@
     { g: 'Dashboard', k: 'res', n: 'Resources' },
     /* inside an app or a Tool (in: its key): rows at the top of its drop-down (Ethan 2026-12-12). PreView and Bird's-eye view were one
        switch, fpx: until their own rule is set, each follows fpx's (INH), so nothing changed for anyone when they were split */
-    { in: 'pitch', k: 'fp3d', n: '3D Home' }, { in: 'pitch', k: 'fppv', n: 'PreView' }, { in: 'pitch', k: 'fpbe', n: 'Bird’s-eye view' },
+    { in: 'pitch', k: 'fp3d', n: '3D Home' }, { in: 'pitch', k: 'fpbe', n: 'Bird’s-eye view' },
     { in: 'pitch', k: 'fpsoc', n: 'Shareable content', d: 'Selling posts' },
     { in: 'recruit', k: 'frsoc', n: 'Shareable content', d: 'Recruiting posts' },
     { in: 'res', k: 'res_apps', n: 'App Downloads' }, { in: 'res', k: 'res_docs', n: 'Documents' }, { in: 'res', k: 'res_comp', n: 'Compliance' },
@@ -101,7 +101,7 @@
     ['nrg', 'NRG'], ['reviews', 'Reviews'], ['compat', 'Compatibility'], ['buyouts', 'Buyouts'], ['military', 'Military'], ['moves', 'Moves'], ['social', 'Social'], ['psa', 'PSA'], ['ai', 'AI Technologies']];
   function pageKey(app, id) { return ((app === 'pitch' ? 'fp_' : 'fr_') + String(id).toLowerCase().replace(/[^a-z0-9]+/g, '_')).slice(0, 24); }
   function featDef(f, s) { var x = FEATS.filter(function (y) { return y.k === f; })[0]; return !(x && x.off && x.off.indexOf(s) >= 0); }
-  var INH = { fppv: 'fpx', fpbe: 'fpx' };   /* (a split switch: its old one's rules until it has its own) */
+  var INH = { fpbe: 'fpx' };   /* (a split switch: its old one's rules until it has its own) */
   /* Fast Recruit's coming-soon sections (recruit/proto.json `ph`; guard permission_switches_sync_and_work keeps this list in step). Each
      has its own switch; "All coming-soon sections" (frsoon) is all of them at once (Ethan 2026-12-17: the two did not follow each
      other). For a rank or a division a section follows frsoon until it has a rule of its own; frsoon shows on only when every one is
@@ -111,6 +111,7 @@
      the "All coming-soon sections" row goes too. GONE = the sections taken out: their rules stay in perm_rules, this build only skips them
      (refreshPerms). To bring a section back: move it from GONE to SOON. */
   var GONE = ['vs-pest-control', 'vs-solar', 'vs-life-insurance', 'swag', 'competitions', 'actual-earnings', 'pro-highlights'].map(function (x) { return pageKey('recruit', x); });
+  GONE.push('fppv');   /* PreView (Ethan 2026-12-29): only in the Not published version */
   if (!SOON.length) { FEATS = FEATS.filter(function (x) { return x.k !== 'frsoon'; }); GONE.push('frsoon'); }
   GONE.push('forum', 'fmpost', 'fmdel');   /* (the Forum left the live app Dec 29 2026, Ethan; its switches and rules stay stored. Its data functions below stay too, for the Dev Branch and the Snowflake port) */
   function isSoon(k) { return SOON.indexOf(k) >= 0; }
@@ -850,13 +851,13 @@
     isOwner: function () { return !!me && me.role === 'owner'; },
     /* a Tool this person may use (signed out, or a key that is not a Tool: true) */
     toolOn: function (k) { return !(me && TOOLS[k] && me.access.apps[k] === false); },
-    /* any switch on Admin > Permissions (an app, a Tool, a feature like fppv, a page like fp_awards): false only when it is off for this person */
+    /* any switch on Admin > Permissions (an app, a Tool, a feature like fp3d, a page like fp_awards): false only when it is off for this person */
     can: function (k) { return !(me && me.access && me.access.apps[k] === false); },
     /* a link inside the app ('pitch:3d', 'recruit:history', 'shp:social', ...): does it lead to something switched off for this person?
        (What's New and search leave those out, so nobody sees what they don't have) */
     goOff: function (go) {
       if (!me || !go) return false; var A = me.access.apps, no = function (k) { return A[k] === false; }, m = /^(pitch|recruit|shp):([\w-]+)/.exec(go); if (!m) return false;
-      if (m[1] === 'pitch') { if (no('pitch')) return true; if (m[2] === '3d') return no('fp3d'); if (m[2] === 'preview') return no('fppv'); if (m[2] === 'birdseye') return no('fpbe'); return no(pageKey('pitch', m[2])); }
+      if (m[1] === 'pitch') { if (no('pitch')) return true; if (m[2] === '3d') return no('fp3d'); if (m[2] === 'preview') return no('fp3d'); if (m[2] === 'birdseye') return no('fpbe'); return no(pageKey('pitch', m[2])); }
       if (m[1] === 'recruit') return no('recruit') || no(pageKey('recruit', m[2]));
       var t = m[2]; if (t === 'social') return no('fpsoc') && no('frsoc'); if (t === 'custvids') return no('pitch') || no('fpsoc') || no(pageKey('pitch', 'videos')); if (t === 'newann') return no('ann') || (no('annpost') && no('annall'));
       if (t === 'res') { var rs = /^shp:res\/(\w+)/.exec(go); return no('res') || (!!rs && no('res_' + rs[1])); }
