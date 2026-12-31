@@ -288,9 +288,15 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   What shipped, what is waiting, what changed since the hand-over and what is missing are worked out at each build: never type them in.
   - **Ideas** (Ethan 2026-12-29, was the wish list): its own page, rows `own-*` in the db's `hub` (`t`, `s`, `st` idea | plan | prog | done, `on` = planned date). New ideas he moves to later go there. When one is built, its
     point in `launch.json` gets `"idea": "<row id>"`: it leaves Ideas and is tracked in the Dev Branch list only.
-  - **The demo's side panel** (Ethan 2026-12-30): one panel on the right, a slim bar when closed, with five blades: This page (descriptions from `pages.json` `say`, each point lights up its part; the Ready
-    check `answers/ready-<app>-<page>`), Comments (rows `flag-*`), What's new, Tracker and About. **Every visible change that enters the Dev Branch or goes live gets a point in `launch.json` with `pics`**:
+  - **The demo's side panel** (Ethan 2026-12-30): one panel on the right, a slim bar when closed, with five blades: Page description (descriptions from `pages.json` `say`, each point lights up its part; the Ready
+    check `answers/ready-<app>-<page>`), What's new, Tracker, About and Comments (rows `flag-*`). **Every visible change that enters the Dev Branch or goes live gets a point in `launch.json` with `pics`**:
     a hub update is not finished without them. **Tracker**: rows `tr-<id>` in the db's `hub`: `{tr:1, t, s, step: ask|build|try|live, need, p: <point id>, v, go, who, d}`; a point without a row shows by itself.
+  - **What's new in the demo** (Ethan 2026-12-30): everything shows, nothing opens; This page / All pages, `thumbs*.webp` in the list, `shots*.webp` only in the large view (`view()`: arrows in one place, on to the next change).
+    A comment on a change = a `flag-*` row with `wn`, `item`, `ph` (spot on a picture); its state is `hub/st-<comment id>` `{cs, of, st: build | done}`. Show in the demo (`showIt`) never leaves side by side; `pro side` counts as no size.
+    **Push to main**: `answers/push-<point id>` (only the owner writes it), its state `answers/status-<point id>` `{st: checks | held | live, c, v, why}`. `need` in launch.json = the points it is built on, `no` = why it cannot go yet: set them on every new point.
+    `noteIt` / `comeBack`: a new version opens where the last one was.
+    Page description: `say` in pages.json with `how` (steps) and `key` (`[term, meaning, color]`); About: `sug` = Claude suggestions (`hub/sg-<id>` `{off}` = removed; take settled ones out of the file).
+    View as = the nine roles against `perms.json` in shp-hub-private (role and division rules from `perm_rules`, never a person's; read them again before an update). Show only.
   - **Menu** (Ethan 2026-12-30): six places, `GROUPS` in index.html; the other pages sit in a row inside their place (`#sub`). **Build guide** = `pages.json` `start` + `guide` (per piece of the match list in `team.json`).
   - **Two What's new lists** (Ethan 2026-12-29): the hub's own, top right in the header (`#hn`), and the app's, in the demo under Lists (On the Main Branch | On the Dev Branch, before and after pictures from
     `launch.json` `pics`, a button to the spot). A badge on a menu item means news about the app on that page; news about the hub badges only `#hn`.

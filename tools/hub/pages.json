@@ -63,6 +63,26 @@
      "s": "Finds a page, a contact or an answer from one box.",
      "f": "button.srp"
     }
+   ],
+   "how": [
+    "Tap an app tile to open it.",
+    "Tap the announcement at the top to see it large, or its dots for the next one.",
+    "Hold a widget until they wiggle, then drag it or take it off."
+   ],
+   "key": [
+    [
+     "Widget",
+     "A tile that shows something right on the Dashboard."
+    ],
+    [
+     "Tools",
+     "Calendar, Contacts and Door counter. They open over whatever you are in."
+    ],
+    [
+     "Bright circle",
+     "An announcement you have not opened yet.",
+     "#05e5af"
+    ]
    ]
   },
   "pitch:": {
@@ -88,6 +108,21 @@
      "s": "The other apps and tools stay in the same place on every page.",
      "f": ".shpn-rhome"
     }
+   ],
+   "how": [
+    "Tap a product to open its page.",
+    "Switch to 3D Home or PreView at the top.",
+    "Use the filters at the bottom to show fewer products."
+   ],
+   "key": [
+    [
+     "3D Home",
+     "A house with every product in its place."
+    ],
+    [
+     "PreView",
+     "The product at its real size through the iPad’s camera."
+    ]
    ]
   },
   "pitch:3d": {
@@ -103,6 +138,28 @@
      "s": "The same product filters work here as on the tiles.",
      "f": "#barRight"
     }
+   ],
+   "how": [
+    "Tap a product to fly to it.",
+    "Drag to look around, and pinch to move closer.",
+    "Tap Done to go back to the whole home."
+   ],
+   "key": [
+    [
+     "Green",
+     "The system is off and ready to turn on.",
+     "#05e5af"
+    ],
+    [
+     "Orange",
+     "The system is armed.",
+     "#ff8a1f"
+    ],
+    [
+     "Gray",
+     "Not ready yet: a door or window is open.",
+     "#9aa0a6"
+    ]
    ]
   },
   "pitch:ocp": {
@@ -133,6 +190,26 @@
      "s": "Goes straight to this product in the house or on the wall.",
      "f": "#tourBack"
     }
+   ],
+   "how": [
+    "Swipe up to go to the next section, or tap one in the menu.",
+    "Turn Deter on to show what it does.",
+    "Open Compare to put another brand beside it."
+   ],
+   "key": [
+    [
+     "Deter",
+     "The camera notices a person who lingers, and warns them with light and sound."
+    ],
+    [
+     "Spotlight Pro",
+     "A light that is added to the camera. It is not a camera itself."
+    ],
+    [
+     "Red ring",
+     "Deter is on and warning someone.",
+     "#ff3b30"
+    ]
    ]
   },
   "pitch:dbcp": {
@@ -158,6 +235,17 @@
      "s": "Back to the full list from anywhere on the page.",
      "f": "#prodBtn"
     }
+   ],
+   "how": [
+    "Swipe up to go to the next section, or tap one in the menu.",
+    "Open Compare to put another brand beside it.",
+    "Tap Bird’s-eye view to plan it on the customer’s own home."
+   ],
+   "key": [
+    [
+     "Bird’s-eye view",
+     "A map of the home from above, to place cameras on."
+    ]
    ]
   },
   "pitch:hub": {
@@ -178,6 +266,27 @@
      "s": "Goes straight to the hub in the house or on the wall.",
      "f": "#tourBack"
     }
+   ],
+   "how": [
+    "Swipe up to go to the next section, or tap one in the menu.",
+    "Open Modes to show what the screen looks like when armed."
+   ],
+   "key": [
+    [
+     "Green",
+     "The system is off and ready to turn on.",
+     "#05e5af"
+    ],
+    [
+     "Orange",
+     "The system is armed.",
+     "#ff8a1f"
+    ],
+    [
+     "Gray",
+     "Not ready yet: a door or window is open.",
+     "#9aa0a6"
+    ]
    ]
   },
   "pitch:compat": {
@@ -198,6 +307,23 @@
      "s": "Google, Hue, Z-Wave, Nest and more have their own tab instead of one long page.",
      "f": "#barRight"
     }
+   ],
+   "how": [
+    "Pick By panel or By sensor.",
+    "Tap the picture that matches what is on the wall.",
+    "Read which sensors can stay."
+   ],
+   "key": [
+    [
+     "Compatible",
+     "It works with the Smart Hub. The page still says to test each one first.",
+     "#05e5af"
+    ],
+    [
+     "Not compatible",
+     "It has to be replaced.",
+     "#ff3b30"
+    ]
    ]
   },
   "pitch:packages": {
@@ -213,7 +339,12 @@
      "s": "Shows any product in a package without losing the way back.",
      "f": "#prodBtn"
     }
-   ]
+   ],
+   "how": [
+    "Compare the packages side by side.",
+    "Tap All Products to show one of them, then go back."
+   ],
+   "key": []
   },
   "pitch:about": {
    "s": "Why the customer can trust Vivint.",
@@ -233,6 +364,15 @@
      "s": "Answers who comes to the home before the customer asks.",
      "f": ".ab[data-go=install]"
     }
+   ],
+   "how": [
+    "Tap a tile with an arrow to open its story."
+   ],
+   "key": [
+    [
+     "Arrow",
+     "The tile opens something."
+    ]
    ]
   },
   "recruit:": {
@@ -253,6 +393,16 @@
      "s": "The other apps and tools stay in the same place as in Fast Pitch.",
      "f": ".shpn-rhome"
     }
+   ],
+   "how": [
+    "Start with Why Vivint and go on from there.",
+    "Tap Guide if it is your first time."
+   ],
+   "key": [
+    [
+     "Custom flow",
+     "Your own order of sections, saved under a name."
+    ]
    ]
   },
   "recruit:why-vivint": {
@@ -273,6 +423,17 @@
      "s": "Experience, Opportunity and FAQs are one tap away.",
      "f": "~Opportunity"
     }
+   ],
+   "how": [
+    "Swipe up for the next section.",
+    "Fold the section menu away while you talk.",
+    "Tap a video to play it in the app."
+   ],
+   "key": [
+    [
+     "Star",
+     "Adds the section to your Custom flow."
+    ]
    ]
   }
  },
@@ -378,5 +539,42 @@
    "w": "Each manager recruits in their own way.",
    "b": "section 5, settings"
   }
- }
+ },
+ "sug": [
+  {
+   "id": "flyer-words",
+   "k": "home:",
+   "t": "Keep a flyer’s own words clear of the header",
+   "s": "In the new banner, the first words of some flyers run behind the round pictures and the search field.",
+   "p": "On the Dev Branch’s Dashboard, look at the banner with Upgrade Discount, The Drop and Drug Screening on a computer, an iPad and an iPhone. The first words of these flyers run behind the round announcement pictures and the search field. Move the graphic down or make it a little smaller so its own words start below the header. Keep the graphic as large as possible, with no black and no blur, and keep one rule for every announcement."
+  },
+  {
+   "id": "contact-date",
+   "k": "home:calls",
+   "t": "Show when a contact was last checked",
+   "s": "Reps can see that a number is still right, and corporate staff see which team is due.",
+   "p": "In Contacts, Corporate, show a small “Checked” date on each team’s page. Saving a team updates it. People who can edit contacts also get a button that says it is still right, without changing anything."
+  },
+  {
+   "id": "captions",
+   "k": "pitch:videos",
+   "t": "Captions on the videos",
+   "s": "A customer can follow a video on a loud street, or with the sound off.",
+   "p": "Add captions to the videos in Fast Pitch, with a button in the player to turn them on and off. Start with the videos on the Videos page. Show me the text of each one before it is added."
+  },
+  {
+   "id": "offline-3d",
+   "k": "pitch:3d",
+   "t": "Try the new 3D Home without signal",
+   "s": "The new house has more pictures to load, so it is worth a test in airplane mode before it goes live.",
+   "p": "Before the new 3D Home goes live, check that a saved copy of Fast Pitch opens it without signal on an iPad: day, night, a product close-up and PreView. Tell me what is missing, and how much larger the download is than today."
+  },
+  {
+   "id": "real-ipad",
+   "k": "",
+   "t": "One round on a real iPad before the light look goes live",
+   "s": "The light look touches every page, and glare outside cannot be tested on a computer.",
+   "p": "Make a short list of ten pages to check on a real iPad in the light look, outside and inside. Put them in the task list in the order I should open them, with a button to each page in the Dev Branch."
+  }
+ ]
 }

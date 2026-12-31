@@ -1,6 +1,18 @@
 {
  "about": "What changed in the hub itself, newest first: d, p = the page it is on, t, s. The build stops if the hub's page changed and nothing was added here. What changed in the app is added by the build (news.json).",
  "log": [
+  {"p": "demo", "d": "2026-12-30", "t": "Push to main on every change", "s": "In What’s new, Dev Branch. It first shows what goes live and what has to go along. Then the change shows where it stands: Requested, In checks, Held or Live. Push several sends more than one at once.", "at": "lists=new;el=.wn .ps"},
+  {"p": "demo", "d": "2026-12-30", "t": "Large pictures in What’s new", "s": "A click opens a picture large. The arrows below it stay in one place and go through every picture, then on to the next change. The arrow keys and a swipe work too. X, Escape or a click beside it closes it.", "at": "lists=new;el=.wn .th2"},
+  {"p": "demo", "d": "2026-12-30", "t": "A comment on each change", "s": "The speech bubble opens a box right there. In a large picture, a click pins the comment to that spot. It shows Sent, Being built or Done, and it is in the Comments list too.", "at": "lists=new;el=.wn [data-co]"},
+  {"p": "demo", "d": "2026-12-30", "t": "What’s new for this page or all pages", "s": "Sort by date or by page, or show only what is unread. Every description and picture shows right away, with nothing to open.", "at": "lists=new;el=.bd.on .sg2"},
+  {"p": "demo", "d": "2026-12-30", "t": "Show in the demo keeps your view", "s": "Side by side stays on, and every open screen goes to the change. A size changes only when none of the open ones fits.", "at": "lists=new;el=.wn [data-gn]"},
+  {"p": "demo", "d": "2026-12-30", "t": "An update keeps your place", "s": "A new version of the hub opens on the same page, screens, panel and scroll position. A comment you are typing is kept."},
+  {"p": "demo", "d": "2026-12-30", "t": "A slimmer side panel", "s": "It reaches the top, and a click on the top of an open part closes it. Comments stands right above the box to write one.", "at": "el=#lists"},
+  {"p": "tasks", "d": "2026-12-30", "t": "Dots in the menu", "s": "The menu on top shows a small dot when a place has something new. Buttons inside keep their numbers.", "at": "el=#nav"},
+  {"p": "demo", "d": "2026-12-30", "t": "How to use each page", "s": "Page description now has short steps and a key for the terms and colors.", "at": "lists=pg;el=#lists .how"},
+  {"p": "demo", "d": "2026-12-30", "t": "View as a role", "s": "Pick one of the app’s nine roles. A page shows green for all, yellow for some and red for none, from the app’s own rules. About has the whole list. Changing who sees what stays in the app.", "at": "lists=ab;el=#lists [data-va]"},
+  {"p": "demo", "d": "2026-12-30", "t": "Claude suggestions", "s": "Under About, for this page or all pages. Copy the prompt, or remove one, with Undo.", "at": "lists=ab;el=#lists .sug"},
+  {"p": "demo", "d": "2026-12-30", "t": "Go through the ready pages", "s": "Once a page is marked Ready, two arrows in Page description step through only those pages.", "at": "lists=pg;el=#lists"},
   {
    "p": "tasks",
    "d": "2026-12-30",

@@ -37,6 +37,7 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(1500)   # errs
             else: raise SystemExit('shoot: the 3D Home did not finish loading: %s' % errs)
         if j.get('do'): pg.evaluate(j['do'])
+        if j.get('hov'): pg.mouse.move(*j['hov']); pg.wait_for_timeout(900)   # errs (the mouse on that spot; only a picture that asks for it)
         pg.wait_for_timeout(j.get('wait') or 1200)
         if app != 'shp' and PAGE[app] not in pg.url: raise SystemExit('shoot: %s went to %s instead' % (j['go'], pg.url[len(H):]))
         if errs: raise SystemExit('shoot: the %s page has an error: %s' % (j['v'], errs[0]))

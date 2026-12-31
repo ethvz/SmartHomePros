@@ -2,6 +2,136 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "978b5b807c38",
+   "d": "2026-12-30",
+   "p": "package",
+   "t": "1 more change to send",
+   "s": "Fast Pitch: a swipe lands on the next section, up and down."
+  },
+  {
+   "k": "21f0b5c5fea6",
+   "d": "2026-12-30",
+   "p": "changes",
+   "t": "1 change published, now v12.30.3",
+   "s": "Fast Pitch: a swipe lands on the next section, up and down."
+  },
+  {
+   "k": "97a7df64d79f",
+   "d": "2026-12-30",
+   "p": "changes",
+   "t": "6 changes done, not on the Main Branch yet",
+   "s": "Compatibility: a mouse wheel turn never springs back to Sensors; Dashboard: widgets that grow and open on a click; Dashboard: the announcement fills the header; 3D Home: buttons and tiles follow day and night; and 2 more."
+  },
+  {
+   "k": "af6f3b2663bb",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "6 changes added to the Dev Branch",
+   "s": "Compatibility: a mouse wheel turn never springs back to Sensors; Dashboard: widgets that grow and open on a click; Dashboard: the announcement fills the header; 3D Home: buttons and tiles follow day and night; and 2 more."
+  },
+  {
+   "k": "3bd19c858a2b",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "The Main Branch is now v12.30.3",
+   "s": "The version here moved with it."
+  },
+  {
+   "k": "ea81b3279aa2",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "Push to main on every change",
+   "s": "In What’s new, Dev Branch. It first shows what goes live and what has to go along. Then the change shows where it stands: Requested, In checks, Held or Live. Push several sends more than one at once.",
+   "at": "lists=new;el=.wn .ps"
+  },
+  {
+   "k": "d3a90cbc9c8e",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "Large pictures in What’s new",
+   "s": "A click opens a picture large. The arrows below it stay in one place and go through every picture, then on to the next change. The arrow keys and a swipe work too. X, Escape or a click beside it closes it.",
+   "at": "lists=new;el=.wn .th2"
+  },
+  {
+   "k": "fcf97ac5930d",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "A comment on each change",
+   "s": "The speech bubble opens a box right there. In a large picture, a click pins the comment to that spot. It shows Sent, Being built or Done, and it is in the Comments list too.",
+   "at": "lists=new;el=.wn [data-co]"
+  },
+  {
+   "k": "42e57f91387c",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "What’s new for this page or all pages",
+   "s": "Sort by date or by page, or show only what is unread. Every description and picture shows right away, with nothing to open.",
+   "at": "lists=new;el=.bd.on .sg2"
+  },
+  {
+   "k": "947146e4bb7e",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "Show in the demo keeps your view",
+   "s": "Side by side stays on, and every open screen goes to the change. A size changes only when none of the open ones fits.",
+   "at": "lists=new;el=.wn [data-gn]"
+  },
+  {
+   "k": "5a42323d430b",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "An update keeps your place",
+   "s": "A new version of the hub opens on the same page, screens, panel and scroll position. A comment you are typing is kept."
+  },
+  {
+   "k": "07b8941e5c8b",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "A slimmer side panel",
+   "s": "It reaches the top, and a click on the top of an open part closes it. Comments stands right above the box to write one.",
+   "at": "el=#lists"
+  },
+  {
+   "k": "b59eda0dddb2",
+   "d": "2026-12-30",
+   "p": "tasks",
+   "t": "Dots in the menu",
+   "s": "The menu on top shows a small dot when a place has something new. Buttons inside keep their numbers.",
+   "at": "el=#nav"
+  },
+  {
+   "k": "2569f73207f3",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "How to use each page",
+   "s": "Page description now has short steps and a key for the terms and colors.",
+   "at": "lists=pg;el=#lists .how"
+  },
+  {
+   "k": "899148c6e071",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "View as a role",
+   "s": "Pick one of the app’s nine roles. A page shows green for all, yellow for some and red for none, from the app’s own rules. About has the whole list. Changing who sees what stays in the app.",
+   "at": "lists=ab;el=#lists [data-va]"
+  },
+  {
+   "k": "b261f0070756",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "Claude suggestions",
+   "s": "Under About, for this page or all pages. Copy the prompt, or remove one, with Undo.",
+   "at": "lists=ab;el=#lists .sug"
+  },
+  {
+   "k": "cd650b747aba",
+   "d": "2026-12-30",
+   "p": "demo",
+   "t": "Go through the ready pages",
+   "s": "Once a page is marked Ready, two arrows in Page description step through only those pages.",
+   "at": "lists=pg;el=#lists"
+  },
+  {
    "k": "99038403af35",
    "d": "2026-12-30",
    "p": "changes",
@@ -246,24 +376,10 @@
    "s": "iPhone Duo: the side menu has larger icons and Apple’s spacing; Full-width Fast Pitch photos reach both edges on the 11-inch iPad."
   },
   {
-   "k": "4927c006c223",
-   "d": "2026-12-30",
-   "p": "demo",
-   "t": "2 changes added to the Dev Branch",
-   "s": "iPhone Duo: the side menu has larger icons and Apple’s spacing; Full-width Fast Pitch photos reach both edges on the 11-inch iPad."
-  },
-  {
    "k": "42f8c7b44298",
    "d": "2026-12-30",
    "p": "changes",
    "t": "5 changes done, not on the Main Branch yet",
-   "s": "Packages in Light: the rows reach past the words; Three small fixes; 3D Home: the house rebuilt inside and out; 3D Home: move freely around the house; and 1 more."
-  },
-  {
-   "k": "a74a47ba48b9",
-   "d": "2026-12-30",
-   "p": "demo",
-   "t": "5 changes added to the Dev Branch",
    "s": "Packages in Light: the rows reach past the words; Three small fixes; 3D Home: the house rebuilt inside and out; 3D Home: move freely around the house; and 1 more."
   },
   {
@@ -272,21 +388,6 @@
    "p": "changes",
    "t": "1 change done, not on the Main Branch yet",
    "s": "The light look on every page."
-  },
-  {
-   "k": "abba2aaff9d6",
-   "d": "2026-12-30",
-   "p": "demo",
-   "t": "1 change added to the Dev Branch",
-   "s": "The light look on every page."
-  },
-  {
-   "k": "6b7fe0854fe9",
-   "d": "2026-12-30",
-   "p": "demo",
-   "t": "The Light switch works on every page",
-   "s": "On the Dev Branch, every page of Fast Pitch and Fast Recruit has a light look. Specs stays dark, and sections that are one full photo keep it with white words.",
-   "at": "el=#lt"
   },
   {
    "k": "64074b574c09",
@@ -310,48 +411,11 @@
    "s": "Hardware and Specs: every product in the middle; iPhone Duo: menus down the right side, or along the bottom; iPhone Duo: Hardware words are bigger and stay clear of the menu; The four apps are widgets right away."
   },
   {
-   "k": "9672f9353f06",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "4 changes added to the Dev Branch",
-   "s": "Hardware and Specs: every product in the middle; iPhone Duo: menus down the right side, or along the bottom; iPhone Duo: Hardware words are bigger and stay clear of the menu; The four apps are widgets right away."
-  },
-  {
-   "k": "031a6cc213fb",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "The Main Branch is now v12.29.7",
-   "s": "The version here moved with it."
-  },
-  {
-   "k": "60db1c2b779a",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "The open iPhone Duo at its real screen size",
-   "s": "951 by 669, with the clock where iOS draws it.",
-   "at": "el=#fr"
-  },
-  {
    "k": "adfe97ee1be4",
    "d": "2026-12-29",
    "p": "changes",
    "t": "1 change done, not on the Main Branch yet",
    "s": "iPhone Duo: menus down the right side, or along the bottom."
-  },
-  {
-   "k": "c9e07f031c68",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "1 change added to the Dev Branch",
-   "s": "iPhone Duo: menus down the right side, or along the bottom."
-  },
-  {
-   "k": "9317c4c740b7",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "Lists can open a change on the iPhone Duo",
-   "s": "The button in What’s new opens the demo on the Duo, closed or open, when that is where the change is.",
-   "at": "el=#lists"
   },
   {
    "k": "0d312c798cd1",
@@ -361,41 +425,11 @@
    "s": "The four Dashboard apps are widgets."
   },
   {
-   "k": "21abbe1b0927",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "1 change added to the Dev Branch",
-   "s": "The four Dashboard apps are widgets."
-  },
-  {
    "k": "a5964e744da6",
    "d": "2026-12-29",
    "p": "changes",
    "t": "1 change done, not on the Main Branch yet",
    "s": "New layouts for every screen size, and a light look."
-  },
-  {
-   "k": "a11ed582b8a0",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "1 change added to the Dev Branch",
-   "s": "New layouts for every screen size, and a light look."
-  },
-  {
-   "k": "0a918af511dd",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "The Light switch works in more of the app",
-   "s": "On the Dev Branch, some pages of Fast Pitch and Fast Recruit have a light look too. The switch says which.",
-   "at": "el=#lt"
-  },
-  {
-   "k": "7e299baefe63",
-   "d": "2026-12-29",
-   "p": "demo",
-   "t": "Red dots stay until you open an item",
-   "s": "In What’s new in the app and the Dev Branch list, a new item keeps its red dot through every update until you open it. The filter icon shows only unread ones.",
-   "at": "el=#lists"
   },
   {
    "k": "d87c67c5022c",
@@ -502,20 +536,6 @@
    "p": "changes",
    "t": "1 change done, not published",
    "s": "3D Home: six products shaped like the real ones."
-  },
-  {
-   "k": "348799ccea13",
-   "d": "2026-12-29",
-   "p": "changes",
-   "t": "2 changes done, not published",
-   "s": "Works With: Smart Actions on every product, behind its own green button; Specs: turn each product in 3D."
-  },
-  {
-   "k": "2deb57648c32",
-   "d": "2026-12-29",
-   "p": "changes",
-   "t": "2 changes done, not published",
-   "s": "3D Home: the cameras always keep their new look; Overview icon is the product itself."
   },
   {
    "k": "502ef9eda457",
@@ -796,7 +816,7 @@
  ],
  "state": {
   "sent": 6,
-  "live": "12.30.2",
+  "live": "12.30.3",
   "given": "95299c31",
   "shown": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -827,6 +847,7 @@
    "001e4197": "Fast Pitch home on iPhone: no more skinny tiles",
    "35639dcc": "Fast Recruit Products on iPhone: no more skinny tiles, the Smart Hub has its name",
    "46264336": "Hardware and Specs: each product turns in 3D",
+   "511": "Compatibility: a mouse wheel turn never springs back to Sensors",
    "139faf77": "New layouts for every screen size, and a light look",
    "5bb54f7c": "The four Dashboard apps are widgets",
    "065fe98a": "Hardware and Specs: every product in the middle",
@@ -840,20 +861,23 @@
    "dd320b11": "iPhone Duo: the side menu has larger icons and Apple’s spacing",
    "ebb46449": "Packages in Light: the rows reach past the words",
    "6bf7aba1": "iPhone Duo: no names on the closed screen, very small ones on the open one",
-   "8fa7c3c7": "Product pages: scrolling stops at every section",
    "b0d3d7d2": "About: no Patents page, and arrows only where a tile opens",
    "c9752992": "3D Home: soft shadows, the doorbell’s back plate and a new neighborhood",
    "258b54a4": "Light look: no blink, photos back, no shadows behind buttons",
    "3fe37013": "iPhone Duo: the side menu steps back into its corner",
    "d7ca1bc7": "3D Home and Specs: seven products corrected, and myQ in 3D",
-   "4ee789c7": "Product pages: two more scrolling fixes",
    "f8cacfee": "Light look: right from the first moment",
    "ffc2418c": "iPhone Duo: About, Videos and Yard Sign in their own pill",
    "b5d6bc7a": "3D Home and Specs: four products corrected again",
    "de043b9b": "3D Home: the Doorbell Camera like its marketing picture",
    "916260f7": "Specs: the Thermostat’s and Keypad’s light falls on the wall",
    "60a1ba3d": "3D Home: mirrors, garage, car and smooth walls",
-   "62f0d362": "3D Home and Specs: a new Smoke & CO"
+   "62f0d362": "3D Home and Specs: a new Smoke & CO",
+   "a53d57b7": "Dashboard: widgets that grow and open on a click",
+   "67d4d303": "Dashboard: the announcement fills the header",
+   "19a23dd2": "3D Home: buttons and tiles follow day and night",
+   "26fa641c": "3D Home: the Smart Lock sits flat, and myQ has its cord",
+   "5d1dcd75": "Product pages scroll edge to edge"
   },
   "waiting": {
    "f230a1a7": "3D Home: Doorbell Camera Pro and great room rebuilt to match the real thing, less memory",
@@ -889,6 +913,7 @@
    "296": "Side bar: half of the next button peeks out when the app list scrolls",
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
    "480": "SHP Design Hub: build tools and artifact sync",
+   "511": "Compatibility: a mouse wheel turn never springs back to Sensors",
    "139faf77": "New layouts for every screen size, and a light look",
    "5bb54f7c": "The four Dashboard apps are widgets",
    "065fe98a": "Hardware and Specs: every product in the middle",
@@ -902,22 +927,26 @@
    "dd320b11": "iPhone Duo: the side menu has larger icons and Apple’s spacing",
    "ebb46449": "Packages in Light: the rows reach past the words",
    "6bf7aba1": "iPhone Duo: no names on the closed screen, very small ones on the open one",
-   "8fa7c3c7": "Product pages: scrolling stops at every section",
    "b0d3d7d2": "About: no Patents page, and arrows only where a tile opens",
    "c9752992": "3D Home: soft shadows, the doorbell’s back plate and a new neighborhood",
    "258b54a4": "Light look: no blink, photos back, no shadows behind buttons",
    "3fe37013": "iPhone Duo: the side menu steps back into its corner",
    "d7ca1bc7": "3D Home and Specs: seven products corrected, and myQ in 3D",
-   "4ee789c7": "Product pages: two more scrolling fixes",
    "f8cacfee": "Light look: right from the first moment",
    "ffc2418c": "iPhone Duo: About, Videos and Yard Sign in their own pill",
    "b5d6bc7a": "3D Home and Specs: four products corrected again",
    "de043b9b": "3D Home: the Doorbell Camera like its marketing picture",
    "916260f7": "Specs: the Thermostat’s and Keypad’s light falls on the wall",
    "60a1ba3d": "3D Home: mirrors, garage, car and smooth walls",
-   "62f0d362": "3D Home and Specs: a new Smoke & CO"
+   "62f0d362": "3D Home and Specs: a new Smoke & CO",
+   "a53d57b7": "Dashboard: widgets that grow and open on a click",
+   "67d4d303": "Dashboard: the announcement fills the header",
+   "19a23dd2": "3D Home: buttons and tiles follow day and night",
+   "26fa641c": "3D Home: the Smart Lock sits flat, and myQ has its cord",
+   "5d1dcd75": "Product pages scroll edge to edge"
   },
   "since": [
+   "8da85294",
    "42d903be",
    "3356448b",
    "1128083d",
@@ -1135,8 +1164,20 @@
    "Other files",
    "Page feedback"
   ],
-  "page": "45bced8c05f1",
+  "page": "964c1f1981e5",
   "log": [
+   "ea81b3279aa2",
+   "d3a90cbc9c8e",
+   "fcf97ac5930d",
+   "42e57f91387c",
+   "947146e4bb7e",
+   "5a42323d430b",
+   "07b8941e5c8b",
+   "b59eda0dddb2",
+   "2569f73207f3",
+   "899148c6e071",
+   "b261f0070756",
+   "cd650b747aba",
    "c771342d599c",
    "6d6d1f202723",
    "947557eb04d3",
