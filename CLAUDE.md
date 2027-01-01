@@ -149,13 +149,14 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   side bar beside it. The layout follows what iOS reports, live (`duoTag` in nav/shpnav.js), never the model or iOS version: some launches give the page the column
   at the right edge with iOS's clock and battery (right margin 84: 461 to 469 wide closed, 951x669 sideways; pages draw and take taps there), some don't (382 wide, 867x669).
   With it (`html.shp-strip`) every pill (Dashboard `.hfoot`, Fast Pitch `#duoStrip`, Fast Recruit `#pfoot`) stands in that strip under the battery, on the clock's
-  center line (`--st-c`, 48 px from the right edge); a long list scrolls inside it, and Fast Pitch's home categories swipe up and down. Pictures, backgrounds and
+  center line (`--st-c`, 48 px from the right edge); a long list scrolls inside it. Fast Pitch home's categories lie along the bottom on every Duo, words only, and swipe sideways (Ethan 2027-01-01; `#barRight`, guard `duo_pitch_categories_lie_along_the_bottom`). Pictures, backgrounds and
   sideways rows run on behind the strip, no fade; words, buttons and tiles stop before it. Without it the pill is along the bottom (`html.shp-duo-side` when open).
   Open and upright (`html.shp-duo-up`, 669x869): a pill along the bottom, the header just below the 82 px iOS keeps for its clock (taps there never arrive; `DUOHR`).
-  Every Duo pill is frosted glass (`--dg*` in nav/shpnav.css). The upright one is as wide as iOS's own clock and battery pill above it (54, Ethan 2026-12-30): closed it shows icons only
-  (`html.shp-noname`), open and sideways 9 px names under them. The pills along the bottom keep their names. More in the Dashboard's pill = tools of the whole app (`SHPNav.tools`).
-  Left alone 2 s the upright one fades and shrinks into its bottom right corner with the Bird's-eye button (`html.shp-midle`, `SHPMenuWake`; a tap lands first, then it grows back);
-  its names are light gray (`--dgn`); Fast Pitch home's About / Videos / Yard Sign stand in their own pill below it (`#duoMore`). No space is kept at the left for the old section menu (`setVars` in pitch/index.html).
+  Every Duo pill is frosted glass (`--dg*` in nav/shpnav.css). The upright one is as wide as iOS's own clock and battery pill above it (54, Ethan 2026-12-30) and shows icons only, closed and
+  open sideways (`html.shp-noname`, Ethan 2027-01-01, Apple's rule; a name for VoiceOver stays), 12 px between pills, the last one ending 24 px above the bottom. The pills along the bottom keep their names. More in the Dashboard's pill = tools of the whole app (`SHPNav.tools`).
+  Back (the shared one, `.shpn-rbk`) stands at the top of that strip just under the battery (`--st-k`), closed and open sideways (Ethan 2027-01-01, Apple's rule; guard `duo_back_stands_at_the_top_of_the_strip`); menus start below its
+  place (`--st-t`), also when it isn't there. Left alone 2 s the upright one fades and shrinks toward its foot on the clock's center line (never to the corner, Ethan 2027-01-01) with the Bird's-eye button (`html.shp-midle`, `SHPMenuWake`; a tap lands first, then it grows back);
+  Fast Pitch home, About, Videos and Yard Sign share one pill there (`#duoMore`: Products, About, Videos, Yard Sign). No space is kept at the left for the old section menu (`setVars` in pitch/index.html).
   Specs is always dark, in Light too, and turns the menus dark while it is on screen (`__fpDark`). Guards `duo_*`, `specs_stay_dark_in_light_mode`.
 - Light look (Settings > Light; Ethan 2026-12-30: every page). Fast Pitch: `READY` in pitch/index.html's head (1 = light, 2 / 3 = one full photo: words stay
   white, `html.ltph` turns only the menus white). Fast Recruit: every section but the full photos (`PHOTO` in recruit/src's head script); `ltPaint` reads a
@@ -352,6 +353,12 @@ touches with what is live, on 3 sizes (report with before | after | difference i
 pictures are cached per commit in `~/.shp-shots/`). Both run inside `tools/ship.sh`.
 No sound (Ethan 2026-12-30: he works on the Mac the checks run on): every Python tool that opens a browser has `import silent` (`tools/silent.py`, through
 sweep.py or directly); a new one gets it too. `~/.shp-sweep/bin/python tools/silent.py` proves it. Simulator: turn its own volume to 0 before opening anything. Never touch the Mac's volume.
+Finger swipes (Ethan 2026-12-31, after two swipe faults reached his Duo and iPhones with every other check green): `~/.shp-sweep/bin/python tools/swipecheck.py`
+(`--quick`: iPad, iPhone, closed Duo, four product pages; `--sizes`, `--pages`) sends real touch events in Chromium (WebKit cannot be sent a finger) with
+iOS's margins written into the pages, the Duo's clock column included, through every Fast Pitch product page down and back up. Run it before any launch
+that touches pitch/index.html, pitch/rb, pitch/pp, pitch/ipp, pitch/lp or nav/, on a quiet computer: "NOT CHECKED" (a swipe too slow to be a flick) is
+never a pass. Not part of ship.sh yet. Rules it protects: a box that reads `overflow` on a `.lpage` must expect it locked (`hidden`) while the page
+glides to a section, and a section taller than the screen hands a finger's scroll on to the page (`sctall`).
 Demo sweep: `~/.shp-sweep/bin/python tools/sweep/sweep.py` (`--quick`, `--only dash|pitch|recruit`) opens every Dashboard,
 Fast Pitch page/tab, 3D Home product and Fast Recruit section on 5 iPad/iPhone sizes in WebKit (+ Chromium memory) and reports
 crashes, errors, missing files, broken images, blank screens, safe mode and listeners left behind (report in `tools/sweep/last/`).

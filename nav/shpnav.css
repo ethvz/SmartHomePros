@@ -1343,19 +1343,25 @@ html.shp-duo-in.shpn-hasrail body > .shpn-rtg.shpn-rtg:not(.shpn-rbk) svg, html.
 html.shp-duo-in.shpn-hasrail .shpn-rtg.shpn-rbk { zoom: 1; left: 74px; }
 html.shp-duo-in.shpn-hasrail:is(.shpn-open, :has(body.menu)) body > .shpn-rtg.shpn-rtg:not(.shpn-rbk) { pointer-events: auto !important; clip-path: none !important; }   /* (it is the X while the menu is open) */
 .shpn-rmp.shpn-ftm { transform: translateY(8px) scale(.96); transform-origin: 90% 100%; } .shpn-rmp.shpn-ftm.on { transform: none; } .shpn-ftm .shpn-mi { width: 100%; text-align: left; }
-/* the strip down the right edge (html.shp-strip): iOS's column there is 84 wide; the pills are 64 and stand in its middle, under the clock */
-/* Ethan 2026-12-30: the upright pill is slim, as wide as the round buttons (48), not 64; the names are the largest that fit on one line: --st-n 9 px, a little less where a longer name
-   stands in it (Smart Home, Opportunity) */
-html.shp-strip { --st-in: max(84px, env(safe-area-inset-right, 0px)); --st-w: 54px; --st-n: 9px; --st-i: 24px; --st-h: 47px; --st-g: 12px; --st-c: 48px; --st-r: calc(var(--st-c) - var(--st-w) / 2); --st-t: 182px; --st-b: 24px; }
-/* Ethan 2026-12-30: as wide as iOS's own pill above it with the clock, battery and network: 54, measured on his Duo's screenshot (closed; its middle 48 from the edge).
-   Apple publishes no sizes for the side column; the rest is its own bar as developers measured it in the iOS 27.1 simulator: 48 from the
-   screen's edge to its middle, 12 between two controls, ends 24 above the bottom, icons about 26. Closed: icons only, like Apple's; open and sideways: 24 with very small names.
-   Every page menu still fits without scrolling under the clock (eight and Bird's-eye view on the closed Duo). */
+/* the strip down the right edge (html.shp-strip): iOS's column there is 84 wide; the pills stand in it, under the clock */
+html.shp-strip { --st-in: max(84px, env(safe-area-inset-right, 0px)); --st-w: 54px; --st-n: 9px; --st-i: 24px; --st-h: 52px; --st-g: 12px; --st-c: 48px; --st-r: calc(var(--st-c) - var(--st-w) / 2); --st-k: 157px; --st-t: calc(157px + 54px + 12px); --st-b: 24px; }
+/* Ethan 2027-01-01: "more like apples duo design guide recommendation" (HIG, Designing for iPhone Duo, and its Mail picture): symbols only, closed and open alike,
+   in a capsule whose middle is 48 from the edge, 12 between two capsules, the last one ending 24 above the bottom, 52 from one symbol to the next (less where a long
+   menu would not fit under the clock: duoStripJs, never under 44), symbols nearly white, the chosen one in our green on a lighter glass. This replaces the small names of Dec 30.
+   Width: 54, as wide as iOS's clock, battery and network pill above it (his choice of Dec 30). Apple names no width; its own bars measure 48 (--st-w). */
 /* the Vivint wordmark stands beside the menu button on the open Duo, as on an iPhone */
-html.shp-duo-in.shpn-recruit.shpn-hasrail:not(.shpn-railon) body > .shpn-rlg { zoom: 1; display: grid !important; place-items: center; top: var(--shpn-rt); bottom: auto; left: 74px; height: 44px; translate: none; } html.shp-duo-in.shpn-recruit.shpn-hasrail:not(.shpn-railon):not(.shpn-noback) body > .shpn-rlg { left: 126px; }
+html.shp-duo-in.shpn-recruit.shpn-hasrail:not(.shpn-railon) body > .shpn-rlg { zoom: 1; display: grid !important; place-items: center; top: var(--shpn-rt); bottom: auto; left: 74px; height: 44px; translate: none; } html.shp-duo-in:not(.shp-strip).shpn-recruit.shpn-hasrail:not(.shpn-railon):not(.shpn-noback) body > .shpn-rlg { left: 126px; }
 /* one center line with iOS's camera, clock and battery (Ethan 2026-12-30): 48 from the right edge, measured on the closed Duo in his own recordings
    (x 418 of 466; the battery ends at y 202 while the location arrow shows). The open one held sideways has not been measured on a real Duo yet: same line. */
-html.shp-strip.shp-duo-out { --st-t: 210px; }
+html.shp-strip.shp-duo-out { --st-k: 210px; --st-t: calc(210px + 54px + 12px); }
+/* Ethan 2027-01-01: "Move the back button to the top of the right strip with apples design recommendations" (HIG: the top of the side is for Back or Close). --st-k: its top,
+   just under iOS's battery (open: Apple's own first control is 50 higher there than closed); --st-t: where a menu may start, always below Back's place, so no menu changes size
+   when Back comes or goes. One Back for both: the shared one (nav/shpnav.js railBack); the pages' own are off. It doesn't fade with the menu. */
+html.shp-strip:not(#_):not(#_b) body > .shpn-rtg.shpn-rbk { display: flex !important; align-items: center; justify-content: center; position: fixed; zoom: 1; left: auto; right: var(--st-r); top: var(--st-k); bottom: auto; width: var(--st-w) !important; height: var(--st-w) !important; margin: 0; padding: 0 !important; border: 0; border-radius: 50% !important;
+  translate: none; scale: 1; background: var(--dg) !important; -webkit-backdrop-filter: var(--dgf); backdrop-filter: var(--dgf); box-shadow: var(--dgs) !important; color: var(--dgi) !important; transition: opacity .2s ease, transform .2s ease !important; }
+html.shp-strip:not(#_):not(#_b) body > .shpn-rtg.shpn-rbk svg { width: var(--st-i) !important; height: var(--st-i) !important; margin: 0 !important; color: inherit; } html.shp-strip:not(#_):not(#_b) body > .shpn-rtg.shpn-rbk > span { position: absolute; width: 1px; height: 1px; overflow: hidden; display: block; clip-path: inset(50%); }
+html.shp-strip:not(#_):not(#_b) body > .shpn-rtg.shpn-rbk:active { transform: scale(.94); }
+html.shp-strip:is(.shpn-noback, .shpn-open, .shpn-embon, .shp-duo-out.shpn-home, :has(body.menu), .shpn-home:has(.fm.on)):not(#_):not(#_b) body > .shpn-rtg.shpn-rbk { opacity: 0 !important; pointer-events: none !important; visibility: hidden; }
 /* the Duo's pills are frosted glass (Ethan 2026-12-30), every one, dark and light: no outline, the picture shows through blurred. The backdrop is
    dimmed (dark) or lifted (light) as well as blurred, so the small names stay readable over a bright sky or a night photo. */
 html.shp-duo { --dg: rgba(52,52,56,.54); --dgf: blur(22px) saturate(1.7) brightness(.46); --dgs: 0 6px 20px rgba(0,0,0,.28); --dgi: #EDEDF0; --dgc: rgb(5,229,175); --dgcb: rgba(5,229,175,.2); }
@@ -1365,12 +1371,13 @@ html.shp-duo.shpn-day { --dg: rgba(255,255,255,.64); --dgf: blur(22px) saturate(
 html.shp-duo { --dgn: rgba(235,235,240,.6); } html.shp-duo.shpn-day { --dgn: #6C6C75; }
 /* left alone for 2 s the side menu fades and shrinks as one group into its bottom right corner, Bird's-eye view with it; a scroll or a touch brings it back (Ethan 2026-12-30;
    .shp-midle: shpnav.js). --st-o: the group's corner, seen from the pill that stands above the round button */
-html.shp-strip :is(#duoStrip, #duoBack, #duoTool, #duoMore, #pfoot, .hfoot) { transform-origin: 100% 100% !important; }
-html.shp-strip :is(#duoStrip, #duoBack).tool { transform-origin: 100% calc(100% + var(--st-w) + var(--st-g)) !important; }
-html.shp-strip :is(#duoStrip, #duoBack).two { transform-origin: 100% calc(100% + var(--dm) + var(--st-g)) !important; }
+/* (it shrinks on iOS's own center line, toward its foot: Ethan 2027-01-01, "stay centered with the iOS menu icons, even when it shrinks") */
+html.shp-strip :is(#duoStrip, #duoBack, #duoTool, #duoMore, #pfoot, .hfoot) { transform-origin: 50% 100% !important; }
+html.shp-strip :is(#duoStrip, #duoBack).tool { transform-origin: 50% calc(100% + var(--st-w) + var(--st-g)) !important; }
+html.shp-strip :is(#duoStrip, #duoBack).two { transform-origin: 50% calc(100% + var(--dm) + var(--st-g)) !important; }
 html.shp-strip :is(#duoStrip, #duoBack, #duoTool, #duoMore) { transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1) !important; }
 html.shp-strip:not(#_):not(#_b) :is(#pfoot, .hfoot) { transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1); transform: none; opacity: 1; }
 html.shp-strip.shp-midle:not(#_):not(#_b) :is(#duoStrip:not(.scrub), #duoBack, #duoTool, #duoMore, #pfoot, .hfoot) { opacity: .5; transform: scale(.82); }
 html.shp-strip:not(.shp-midle):not(#_) :is(#duoStrip, #duoBack, #duoTool, #duoMore, #pfoot, .hfoot) { transition-duration: .22s !important; }
 @media (hover: hover) and (pointer: fine) { html.shp-strip.shp-midle:not(#_):not(#_b):has(:is(#duoStrip, #duoTool, #duoMore, #pfoot, .hfoot):hover) :is(#duoStrip, #duoBack, #duoTool, #duoMore, #pfoot, .hfoot) { opacity: 1; transform: none; } }
-html.shp-strip.shp-noname { --st-i: 26px; --st-h: 46px; }   /* closed: icons only (shpnav.js); the names stay in the page for VoiceOver */
+html.shp-strip { --dgi: #F5F5F7; --dgcb: rgba(255,255,255,.15); } html.shp-strip.shpn-day { --dgi: #1C1C1F; --dgcb: rgba(0,0,0,.08); }   /* (the names stay in the page for VoiceOver) */

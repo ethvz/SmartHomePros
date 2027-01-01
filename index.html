@@ -2331,7 +2331,7 @@ html.shp-ft.shp-strip.shp-strip .hfoot button { flex-direction: column; gap: 3px
 html.shp-duo.shp-ft body .hfoot.hfoot:not(#_):not(#_b) { background: var(--dg) !important; -webkit-backdrop-filter: var(--dgf); backdrop-filter: var(--dgf); box-shadow: var(--dgs); } html.shp-duo body .hfoot:not(#_) button { color: var(--dgi); } html.shp-duo body .hfoot:not(#_) button.cur { color: var(--dgc); background: var(--dgcb); }
 /* open and upright: the header row level with iOS's clock, ending left of it (--duo-ht / --duo-hr, nav/shpnav.js) */
 html.shpn-home.shp-duo-in.shpn-hasrail.shpn-hasrail:not(.shpn-railon):not(.shp-embed) :is(.hero, .more) { padding-left: calc(var(--sal) + var(--pad)); }
-html.shpn-home.shp-duo-in.shpn-hasrail.shpn-float:not(.shpn-railon) .hero .brand { padding-left: 78px !important; } html.shpn-home.shp-duo-in.shpn-hasrail.shpn-float:not(.shpn-railon):not(.shpn-noback) .hero .brand { padding-left: 128px !important; }
+html.shpn-home.shp-duo-in.shpn-hasrail.shpn-float:not(.shpn-railon) .hero .brand { padding-left: 78px !important; } html.shpn-home.shp-duo-in:not(.shp-strip).shpn-hasrail.shpn-float:not(.shpn-railon):not(.shpn-noback) .hero .brand { padding-left: 128px !important; }
 html.shpn-home.shp-duo-up.shpn-float .hero .brand { padding-top: calc(var(--duo-ht) - 1px); padding-right: var(--duo-hr); }
 html.shp-duo-in.shp-strip.shpn-float .hero .brand { padding-top: 11px; }
 html.shp-duo-up.shp-nrow.shpn-hasrail .hero .brand .srp.srp { margin-left: auto; }
@@ -2445,7 +2445,7 @@ html.shp-mix body.wedit .in > .card[data-sz="s"] .bd { padding-right: 34px; } ht
 html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: #06120e; filter: none; }
 .card[data-sz="m"], .card[data-sz="a"] { --ja: .55deg; } .card[data-sz="l"] { --ja: .38deg; }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=1867d17f">
+<link rel="stylesheet" href="nav/shpnav.css?v=0c8af3c0">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=46">
 </head>
 <body>
@@ -4129,7 +4129,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
 <script src="connect/resources.js?v=8" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=1867d17f" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=0c8af3c0" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

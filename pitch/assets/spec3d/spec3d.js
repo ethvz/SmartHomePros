@@ -112,14 +112,30 @@ window.SP3I = { reset, fit,
     return R.filter(r => r[3] > r[2]); },
   /* where the camera alone stands in the picture with the Spotlight, at one angle: across, down, how big (tools/spec3d/turn.py) */
   where: (y, p) => part(0, y * RAD, p * RAD, 0),
-  state: () => ({ m: M, y: ((B ? B.y : 0) + S.y) / RAD, p: ((B ? B.p : 0) + S.p) / RAD, turned: isMoved, tris: R ? R.info.render.triangles : 0, geo: R ? R.info.memory.geometries : 0, tex: R ? R.info.memory.textures : 0, w: R ? R.domElement.width : 0, h: R ? R.domElement.height : 0, freed }) };
+  state: () => ({ m: M, y: ((B ? B.y : 0) + S.y) / RAD, p: ((B ? B.p : 0) + S.p) / RAD, turned: isMoved, tris: R ? R.info.render.triangles : 0, geo: R ? R.info.memory.geometries : 0, tex: R ? R.info.memory.textures : 0, progs: R && R.info.programs ? R.info.programs.length : 0, warm: window.__warm || null, w: R ? R.domElement.width : 0, h: R ? R.domElement.height : 0, freed }) };
 document.addEventListener('visibilitychange', kick); addEventListener('resize', fit);
 
+/* The shaders and pictures are made one at a time, with a pause between, before the product shows. This frame shares its thread with Fast
+   Pitch, and Safari waits for a shader on that thread whatever it is told (WebKit bug 251514): made all at once on the first frame, they
+   left the page deaf to every tap and turn for a moment each time Specs opened (Ethan, 2027-01-01, iPad). The still photo stands until
+   then, as before. ?nowarm = the old way, for comparison. __warm = how it went. */
+const pause = () => new Promise(r => setTimeout(r, 0));
+async function warm() { const st = window.__warm = { n: 0, tex: 0, steps: 0, max: 0, done: false }; if (Q.get('nowarm') !== null) return; look(); cam.updateProjectionMatrix();
+  const seen = new Set(), list = [], all = [], tex = new Set(), progs = R.info.programs || []; let at = progs.length, t = performance.now();
+  const rest = async () => { const d = performance.now() - t; if (d > st.max) st.max = Math.round(d); st.steps++; await pause(); t = performance.now(); };
+  const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };   /* (what is hidden now, the Spotlight, is made when it comes, as before) */
+  scene.traverse(o => { if (!o.isMesh || !o.material || !o.geometry) return; all.push([o, o.visible]); if (!shown(o)) return; const k = o.material.uuid + '|' + Object.keys(o.geometry.attributes).sort(); if (!seen.has(k)) { seen.add(k); list.push(o); } });
+  /* each surface is really drawn once, alone, into a single dot: a graphics chip finishes a shader only when something is drawn with it */
+  R.setPixelRatio(1); R.setSize(1, 1, false); all.forEach(([o]) => { o.visible = false; });
+  try { for (const o of list) { if (freed) return; for (const k in o.material) { const x = o.material[k]; if (!x || !x.isTexture || tex.has(x)) continue; tex.add(x); try { R.initTexture(x); } catch (e) {} st.tex++; await rest(); if (freed) return; }
+      o.visible = true; try { R.render(scene, cam); } catch (e) {} o.visible = false; for (; at < progs.length; at++) { try { progs[at].getUniforms(); } catch (e) {} st.n++; } await rest(); } }
+  finally { all.forEach(([o, v]) => { o.visible = v; }); }
+  st.p = progs.length; st.done = true; }
 (async () => { try {
   R = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'default', failIfMajorPerformanceCaveat: false }); document.body.appendChild(R.domElement);
   R.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!freed) fail('context lost'); });
   R.setClearColor(0, 0); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.outputColorSpace = THREE.SRGBColorSpace; R.debug.checkShaderErrors = false;
-  const pm = new THREE.PMREMGenerator(R), room = STUDIO ? studio() : new RoomEnvironment(); scene.environment = pm.fromScene(room, .04).texture; pm.dispose(); room.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); scene.environmentIntensity = STUDIO ? 1 : .5;
+  const pm = new THREE.PMREMGenerator(R), room = STUDIO ? studio() : new RoomEnvironment(); await pause(); if (freed) return; scene.environment = pm.fromScene(room, .04).texture; pm.dispose(); await pause(); if (freed) return; room.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); scene.environmentIntensity = STUDIO ? 1 : .5;
   scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3f44, .35)); const key = new THREE.DirectionalLight(0xffffff, 1.7); key.position.set(-1, 1.4, 1.2); const fill = new THREE.DirectionalLight(0xdfe8ff, .3); fill.position.set(1.2, .2, .8); scene.add(key, fill);
-  const J = await load(); if (freed || !J) return; size = J.size; if (STUDIO) { ENDS = [J.cam, J]; stage(key, fill); mix(M); } fit(); tell('ready');
+  await pause(); const J = await load(); if (freed || !J) return; size = J.size; if (STUDIO) { ENDS = [J.cam, J]; stage(key, fill); mix(M); } await warm(); if (freed) return; fit(); tell('ready');
 } catch (e) { fail(e); } })();
