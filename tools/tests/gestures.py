@@ -471,9 +471,9 @@ def pieces(s):
     rail = {'side bar': '.shpn-rail', 'show / hide the bar': 'body > .shpn-rtg:not(.shpn-rbk)', 'menu button': '.shpn-rmn'}
     d = {'app tiles': 'main.app .card', 'banner': '.hfeat .fs'}
     d.update({**rail, 'Settings photo': '.shpn-rme', 'More': '.shpn-rmore'} if bar else {'menu button': '.hbm', 'Settings photo': '.meb', 'Notifications bell': '.annb'})
-    h = {'Tiles | 3D Home': '#hmode', 'category pill': '#barRight', 'product tiles': '#p-home .ht'}
+    h = {'Tiles | 3D Home | PreView': '#hmode', 'category pill': '#barRight', 'product tiles': '#p-home .ht'}
     h.update({**rail, 'About | Videos | Yard Sign': '#homeX'} if bar else {'menu button': '#burger', 'Vivint logo': '#barlogo'})
-    p = {'section menu': '#barRight .bbtn', 'photo dots': '.hg-dots', 'Tiles | 3D Home': '#tourBack', "Bird's-eye view": '#fpTools'}
+    p = {'section menu': '#barRight .bbtn', 'photo dots': '.hg-dots', 'Tiles | 3D Home | PreView': '#tourBack', "Bird's-eye view": '#fpTools'}
     p.update({**rail, 'All Products': '#prodBtn', 'next-section arrow': '.nxa'} if bar else {'menu button': '#burger'})
     if s == 'iphone-landscape': p['next-section arrow'] = '.nxa'
     r = {'Guide': '.board [aria-label="Open the recruiting guide"], .ph-p', 'next-section arrow': '.secdn'}

@@ -54,17 +54,18 @@ Called "SHP page" in code, **always "Dashboard"** to users. The home screen afte
 - Rep background photo, a "BETA" pill, a **stories row** (incentive / announcement circles that open a story viewer).
 - **App tiles:** Fast Pitch, Fast Recruit, Pulse (link out to pulse.vivint.com), The Playbook (coming soon).
 - **Widgets** (hold to rearrange, + to add back): Door counter (first, for everyone), Who to call, season Calendar,
-  Resources shortcuts. (My FP+, Watch list and Team board, sample numbers until Pulse data exists, left the live app Dec 28 2026.)
+  Resources shortcuts; admin-only widgets (My FP+, Watch list, Team board; sample numbers until Pulse data exists).
 - **Notifications** (the bell): one page with pills: Announcements (grid, + to post, archive), What's new (feature log,
-  admins swipe to hide an entry), Feedback (admins).
+  admins swipe to hide an entry), Forum activity, Feedback (admins), Activity (admins; placeholder "Coming with Pulse").
 - **Settings** (your photo): open on launch (last app / Dashboard / an app), offline downloads, theme (Dark default, Match
   system, Light), notification switches, share my city, feedback. Settings follow the account to every device.
 - **Account settings:** photo, name, badge ID, division. Founding owner can "View as" any role; admins/owners can preview
   any division (device only).
 - **Admin page** (managers and up): People (cards with photo, last seen, usage, permissions, "View as this rep"),
-  Insights (usage, device mix, Door counter totals, CSV export), Map (dots at reps' shared cities), Permissions (grid of every feature by role or division; owners edit).
+  Insights (usage, device mix, Door counter totals, CSV export), Map (dots at reps' shared cities), Reports (Forum
+  reports), Permissions (grid of every feature by role or division; owners edit).
 - **Tools** (cards that open over whatever is open, never full pages): **Calendar**, **Contacts** (Corporate list + each
-  rep's own Customers / Prospects / Recruits), **Door counter**
+  rep's own Customers / Prospects / Recruits), **Forum** (Reddit-style: posts, comments, votes, reports), **Door counter**
   (knocks, doors, installs, upgrades, typed in by hand; can shrink to a small floating tile).
 - **Resources** page (Dashboard menu): App downloads, Documents, Compliance, Health & Safety, HR; admins edit in place.
 - **Shareable content** library (was "Social media"): Recruiting | Selling posts to share/save/copy caption.
@@ -96,7 +97,7 @@ Edit `pitch/` in place; it is its own source of truth.
 - **Source:** `recruit/src/index.src.html`. **Never edit `recruit/index.html`**: run `python3 tools/build.py`, which
   writes it (plus `recruit/sw.js`, section lists in `recruit/proto.json`) and applies the Smart Home Pros patches.
 - Pages: **Why Vivint** (History "27 years of success", Awards, NRG, Marketing with in-app commercials, Products, Package
-  costs, Sales tools), **Experience** (Housing etc.), **Opportunity**
+  costs, Sales tools, Vs Pest Control, Vs Solar, Vs Life Insurance), **Experience** (Housing etc.), **Opportunity**
   (income streams, pay scales, override calculators, 3 Year Plan, positions / path to progression). FAQs pop-over.
 - **Custom flows:** a manager's saved order of sections (several named flows, synced). "Complete flow" = all sections.
 - Products section = Fast Pitch's tile look with a pop-up built from `recruit/frprod.json` (made by
@@ -214,8 +215,8 @@ iPad 1180x820 and 820x1180, iPhone 390x844, Duo 604x859 / 859x604.
   `pitch/assets/ar/`.
 - **Maps:** Esri imagery/tiles + Leaflet (Bird's-eye, Admin Map); city matching on device from `connect/cities.json`
   (GeoNames); address lookup in Contacts uses OpenStreetMap Nominatim (company-wide needs a Vivint geocoder).
-- **Placeholder data** that real Vivint data will replace: Door counter installs/upgrades, org chart ("Reports to" picker is beta-only). Unreleased pages (FP+ widgets, Watch
-  list, Team board, Activity notifications, seven Fast Recruit sections) are only in the Design Hub's Not published version.
+- **Placeholder data** that real Vivint data will replace: FP+ and stats widgets, Door counter installs/upgrades, Watch
+  list, Team board, org chart ("Reports to" picker is beta-only), Activity notifications.
 
 ---
 
@@ -275,8 +276,8 @@ iPad 1180x820 and 820x1180, iPhone 390x844, Duo 604x859 / 859x604.
 
 All live as of v12.21.4: the three apps and the shared side bar; email-code sign-in; roles, rank + power, org/downline;
 Permissions grid with per-page switches and per-person overrides; Admin People / Insights / Map / Reports / View as this
-rep; Announcements with photos; Calendar with a live subscribe feed (`shp-ics`); (the Forum left the live app on Dec 29 2026 and
-lives on the Dev Branch; its data stays in Supabase); What's New with a 7 AM morning push; feedback pushes to the owner; Feedback on any spot (managers+) with "Send to
+rep; Announcements with photos; Calendar with a live subscribe feed (`shp-ics`); Forum with votes, reports and lock-screen
+push; What's New with a 7 AM morning push; feedback pushes to the owner; Feedback on any spot (managers+) with "Send to
 Claude" (an admin turns a comment into a request that auto-starts a Claude task); Recently deleted with 30-day restore;
 Contacts (corporate list admins edit; reps' own contacts synced); Door counter with floating tile; Resources page with real
 content (stored in the database, sign-in only, because the repo is public); Shareable content; offline downloads with

@@ -13,9 +13,9 @@
   function setGeo() {
     if (!PP()) { if (geo) { ['--ppB', '--ppFoot', '--ppHomeFoot'].forEach(k => st.style.removeProperty(k)); geo = ''; } return; }
     const sc = (st.getBoundingClientRect().width / st.offsetWidth) || 1, sab = probe.offsetHeight / sc;
-    const B = Math.round(Math.max(8, 4 + sab * 0.42)), S = document.documentElement.classList.contains('shp-strip'), sig = B + (S ? 's' : '');   /* (S: the closed Duo's menu stands in the strip at the right, so the foot is free) */   /* just clear of the home indicator (owner: no black bar below the tabs) */
+    const B = Math.round(Math.max(8, 4 + sab * 0.42)), S = document.documentElement.classList.contains('shp-strip'), sig = B + (S ? 's' : '');   /* (S: the closed Duo's section menu stands in the strip at the right, so a page's foot is free) */   /* just clear of the home indicator (owner: no black bar below the tabs) */
     if (sig === geo) return; geo = sig;
-    st.style.setProperty('--ppB', B + 'px'); st.style.setProperty('--ppFoot', (B + (S ? 12 : 84)) + 'px');   /* the 76px section pill + 8 */  st.style.setProperty('--ppHomeFoot', (B + (S ? 6 : 76)) + 'px');   /* Home footer: one row now */
+    st.style.setProperty('--ppB', B + 'px'); st.style.setProperty('--ppFoot', (B + (S ? 12 : 84)) + 'px');   /* the 76px section pill + 8 */  st.style.setProperty('--ppHomeFoot', (B + 76) + 'px');   /* Home footer: one row now, on the Duo too (its categories lie along the bottom, Ethan 2027-01-01) */
     tourInset();
   }
 

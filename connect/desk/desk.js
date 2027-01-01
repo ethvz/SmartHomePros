@@ -25,6 +25,7 @@
   var TOOLS = [
     { k: 'cal', n: 'Calendar', ic: K.ic.cal, emb: 'cal', x: 'Trainings, competitions and blitzes' },
     { k: 'calls', n: 'Contacts', ic: K.ic.con, emb: 'calls', x: 'Who to call' },
+    { k: 'forum', n: 'Forum', ic: K.ic.forum, emb: 'forum', x: 'Questions and tips' },
     { k: 'doors', n: 'Counter', ic: K.ic.doors, emb: 'doors', x: 'Doors knocked and installs' },
     { k: 'ann', n: 'Notifications', ic: K.ic.ann, emb: 'ann', x: 'Announcements and what\u2019s new' },
     { k: 'res', n: 'Resources', ic: K.sec.res, go: 'shp:res', x: 'Apps, links and files' },
@@ -37,7 +38,7 @@
   function toolOk(t) { if (t.k === 'admin') { var r = gate().role; return !!r && r !== 'rep'; } if (t.k === 'ann') return K.can('ann'); return !K.off(t.k); }
   function tools() { return TOOLS.filter(toolOk); }
   function tool(k) { return TOOLS.filter(function (t) { return t.k === k; })[0]; }
-  function pins() { var p = get('shpc_deskpin', null); return Array.isArray(p) ? p : ['cal', 'calls', 'doors']; }
+  function pins() { var p = get('shpc_deskpin', null); return Array.isArray(p) ? p : ['cal', 'calls', 'forum', 'doors']; }
   function pin(k, on) { var p = pins().filter(function (x) { return x !== k; }); if (on) p.push(k); put('shpc_deskpin', p); draw(); }
   function mains() { return (K.nodash ? [] : ['home']).concat(K.order().filter(function (k) { return !K.off(k); })); }
   function mainInfo(k) { return k === 'home' ? { n: 'Dashboard', ic: K.ic.dash } : (function (a) { return { n: a.full, ic: a.ic, ext: a.ext }; })(K.info(k)); }
@@ -59,7 +60,7 @@
 
   /* ---------- where you are ---------- */
   function here() {
-    var t = { con: 'calls', cal: 'cal', doors: 'doors' }[K.cur()] || K.embKey(), s = '';
+    var t = { con: 'calls', cal: 'cal', forum: 'forum', doors: 'doors' }[K.cur()] || K.embKey(), s = '';
     if (!t && K.app === 'home' && K.homeNow() === 'ann') t = 'ann';
     if (K.app === 'pitch') { try { s = String(window.fpHere() || '').split('/')[0]; } catch (e) {} if (s === 'shp2') s = 'hub'; if (s === 'home') s = ''; }
     if (K.app === 'recruit') { try { s = decodeURIComponent(location.hash.slice(1)); } catch (e) {} if (s === 'recruiting-home') s = ''; }
@@ -73,7 +74,7 @@
     if (m[1] === 'recruit' && K.app !== 'recruit') try { sessionStorage.removeItem('fr_pos'); } catch (e) {}   /* (or it opens where you last were on that page instead of this section) */
     if (m[1] === 'recruit') return K.link('recruit/index.html#' + m[2], 'recruit');
     if (K.app === 'home') { K.close(); if (window.shpcGo) shpcGo(go); return; }
-    var e = { cal: 'cal', calls: 'calls', doors: 'doors', ann: 'ann', wn: 'ann', social: 'social', account: 'account', settings: 'appset' }[m[2]];
+    var e = { cal: 'cal', calls: 'calls', forum: 'forum', doors: 'doors', ann: 'ann', wn: 'ann', social: 'social', account: 'account', settings: 'appset' }[m[2]];
     if (e) { K.close(); K.emb(e); } else K.link('index.html?pick#shp=' + m[2], 'home');
   }
   function openTool(k) { var t = tool(k); if (!t || !toolOk(t)) return; hidePv(true); closeAll();

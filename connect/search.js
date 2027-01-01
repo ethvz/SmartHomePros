@@ -59,6 +59,7 @@
     [['Calendar', 'shp:cal', 'Calendar of events, trainings, competitions, blitzes and holidays. Coming up: ' + D.cal],
      ['Who to call', 'shp:calls', 'Phone numbers and texts for Vivint support teams.'],
      ['Door counter', 'shp:doors', 'Count doors knocked, installs and your own counters; goals and past days.'],
+     ['Forum', 'shp:forum', 'Ask the team, answer each other: posts, comments and votes.'],
      ['Resources', 'shp:res', 'Links to the apps, documents and HR pages reps use.'],
      ['Video library', 'shp:videos', 'Every video in Fast Pitch and Fast Recruit in one place.'],
      ['Notifications', 'shp:ann', 'Announcements, What\u2019s new and every post.'],

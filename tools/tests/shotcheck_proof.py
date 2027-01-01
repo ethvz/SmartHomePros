@@ -4,7 +4,7 @@
   ~/.shp-sweep/bin/python tools/tests/shotcheck_proof.py              plant, check on iPad landscape, iPad portrait, iPhone
   ... --keep                                                           leave the planted copy (prints where) to look at it
 
-Makes a clean copy of this commit, plants one word on three screens (Fast Recruit's Growth and History, Fast Pitch's map),
+Makes a clean copy of this commit, plants one word on three screens (Fast Recruit's Competitions and History, Fast Pitch's map),
 runs that copy's shotcheck against this commit and passes only when exactly those three screens are flagged on every size:
 a screen missing is a miss, any other screen is a false alarm. Uses this copy's tools/shotcheck.py, committed or not.
 Exits 1 on a miss or a false alarm. The live pictures are cached, so a second run is quicker.
@@ -15,11 +15,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 WORD = 'Proof'
 PLANT = [  # file, exact text, replacement; each text must appear exactly once
-    ('recruit/boards_Experience.json', '>Growth</div>', f'>Growth {WORD}</div>'),
+    ('recruit/boards_Experience.json', '>Competitions</div>', f'>Competitions {WORD}</div>'),
     ('recruit/boards_Why-Vivint.json', '>History</div>', f'>History {WORD}</div>'),
     ('pitch/index.html', '<span>Families</span>', f'<span>Families {WORD}</span>'),
 ]
-SCREENS = ['recruit-growth', 'recruit-history', 'pitch-map']
+SCREENS = ['recruit-competitions', 'recruit-history', 'pitch-map']
 SIZES = ['ipad', 'ipad-portrait', 'iphone']
 
 

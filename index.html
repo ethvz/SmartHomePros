@@ -77,6 +77,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 <link rel="icon" type="image/png" href="favicon-32.png?v=4">
 <link rel="stylesheet" href="connect/contacts.css?v=14">
 <link rel="stylesheet" href="connect/resources.css?v=7">
+<link rel="stylesheet" href="connect/forum.css?v=11">
 <link rel="stylesheet" href="connect/doors.css?v=13">
 <script>
 /* launch: the SHP page unless Settings says otherwise; "?pick" (the in-app Switch app button) shows the picker */
@@ -338,7 +339,7 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .ongo { display: flex; gap: 8px; overflow-x: auto; margin: 0 calc(-1 * var(--pad)) 12px; padding: 0 var(--pad); scrollbar-width: none; }
 .ongo::-webkit-scrollbar { display: none; } .ongo:empty { display: none; }
 /* the running-now chips scroll sideways: the row fades out softly at an end that has more chips (and at the start once scrolled), never a
-   hard cut mid-word at the card's edge (design sweep 2026-12-16). --ogFL / --ogFR come from ogFade below */
+   hard cut mid-word at the card's edge (design sweep 2026-12-16; like the Forum's topic row). --ogFL / --ogFR come from ogFade below */
 @property --ogFL { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --ogFR { syntax: '<length>'; inherits: false; initial-value: 0px; }
 .ongo { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--ogFL), #000 calc(100% - var(--ogFR)), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 var(--ogFL), #000 calc(100% - var(--ogFR)), transparent 100%); transition: --ogFL .25s ease, --ogFR .25s ease; }
@@ -573,14 +574,17 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .annx .seg .pc { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: inline-grid; place-items: center; font-size: 11px; font-weight: 700; font-style: normal; line-height: 1; background: rgb(var(--g)); color: #04241e; transition: background-color .3s, color .3s; }
 .annx .seg .pc:empty { display: none; }
 .annx .seg button[aria-selected="true"] .pc { background: #000; color: rgb(var(--g)); }
-.annx :is(.wnp, .cmp) { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; padding: 4px calc(var(--sar) + var(--pad)) calc(var(--sab) + 30px) calc(var(--sal) + var(--pad)); }
-.annx :is(.wnp, .cmp)::-webkit-scrollbar { display: none; }
+.annx :is(.wnp, .acp, .fmp, .cmp) { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; padding: 4px calc(var(--sar) + var(--pad)) calc(var(--sab) + 30px) calc(var(--sal) + var(--pad)); }
+.annx :is(.wnp, .acp, .fmp, .cmp)::-webkit-scrollbar { display: none; }
 .annx [role=tabpanel] { touch-action: pan-y; }
 .annx [role=tabpanel].swl { animation: axin .42s var(--ease); }
 .annx [role=tabpanel].swr { animation: axinr .42s var(--ease); }
 @keyframes axin { from { transform: translateX(48px); opacity: 0; } }
 @keyframes axinr { from { transform: translateX(-48px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .annx [role=tabpanel].swl, .annx [role=tabpanel].swr { animation: none; } }
+.annx .acp { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding-bottom: calc(var(--sab) + 12vh); }
+.annx .acp .aci { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 8px; background: rgba(var(--g), .14); }
+.annx .acp .aci svg { width: 30px; height: 30px; fill: none; stroke: rgb(var(--g)); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .annx .wnp .grp { max-width: 760px; border-radius: 18px; background: rgba(255,255,255,.06); overflow: hidden; }
 .annx .wnp .grp + .grp { margin-top: 12px; }   /* (one card per day: connect/poc/shp-poc.js paintWn) */
 /* Feedback (admins and owners, nav/comments.js): newest first, a green dot on the ones you haven't opened; a tap goes to the spot */
@@ -598,6 +602,8 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .annx .cme { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12vh 20px; text-align: center; }
 .annx .cme b { font-size: 20px; font-weight: 700; }
 .annx .cme small { max-width: 300px; font-size: 15px; line-height: 1.35; color: rgba(255,255,255,.55); }
+.annx .acp b { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+.annx .acp small { max-width: 300px; font-size: 15px; line-height: 1.35; color: rgba(255,255,255,.55); }
 @media (max-width: 600px) { .annx .seg button { min-width: 0; padding: 0 10px; font-size: 14px; gap: 5px; } .annx .axs { padding-bottom: 12px; } }
 .annx .gr { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 24vw, 250px), 1fr)); gap: clamp(14px, 2.2vmin, 22px) clamp(12px, 1.8vmin, 18px); align-content: start; align-items: start;
   padding: 4px calc(var(--sar) + var(--pad)) calc(var(--sab) + 30px) calc(var(--sal) + var(--pad)); }
@@ -775,9 +781,6 @@ html:not(.pz-wset) .more .in > :not(.card) { visibility: hidden; }   /* until th
   background: linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.035)); box-shadow: 0 14px 34px -16px rgba(0,0,0,.7); }
 .wg[data-sz="m"] { grid-column: span 4; }
 .wg[data-sz="l"] { grid-column: span 4; grid-row: span 4; }
-/* the usual set (Door counter, Calendar, Who to call, Resources): Resources is alone on the last row, so it fills it (Dec 29 2026, when the
-   Forum beside it left the live app). Any other set, order or size: its own size as before */
-.more .in:not(:has(> [data-k="ann"]:not([hidden]))) > #secDoors[data-sz="m"]:not([hidden]) ~ #secCal[data-sz="l"]:not([hidden]) ~ #secCalls[data-sz="m"]:not([hidden]) ~ #secRes[data-sz="m"] { grid-column: 1 / -1; }
 /* full: the whole section right in the tile (what the enlarge button shows), full width, as tall as it needs (--rows, set by the engine) */
 .wg[data-sz="xl"] { grid-column: 1 / -1; grid-row: span var(--rows, 4); }
 .wg[data-sz="xl"] > .wf, .wg[data-sz="xl"]:not([data-k="cal"]) > .wbig { display: none; }   /* (the full-size Calendar keeps its expand: it opens the Calendar page) */
@@ -1064,7 +1067,6 @@ html.shpn-home.shpn-float.shpn-scrolled body .hero .brand { background-color: tr
   .brand .news { margin-right: 2px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 40px), transparent); padding-right: 30px; }
   /* Who to call beside the calendar: as tall as it, with its group labels, More contacts and bigger buttons */
   .more .in:has(> #secCal[data-sz="l"]) > #secCalls[data-sz="m"] { grid-row: span 4; }
-  .more .in:not(:has(> [data-k="ann"]:not([hidden]))) > #secDoors[data-sz="m"]:not([hidden]) ~ #secCal[data-sz="l"]:not([hidden]) ~ #secCalls[data-sz="m"]:not([hidden]) ~ #secRes[data-sz="m"] { grid-column: span 4; }   /* (it fits under the calendar here) */
   #secCalls .cc .cbs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } #secCalls .cc .cb { width: auto; height: 52px; border-radius: 26px; }   /* call | text as two 52 px pills: two circles that big do not fit the column */
   #secCalls .cc b { -webkit-line-clamp: 2; font-size: min(clamp(.9375rem, 4.8cqw, 1.25rem), 25px); } #secCalls .cc { padding: 10px 8px; }   /* "Account Creation" fits on two lines at 667 */
   .cc span, .cc small { font-size: min(.75rem, 15px); }
@@ -1287,7 +1289,7 @@ html.shpn-railon .srch { padding-left: var(--shpn-rx, 0px); }
 .brand .annp { display: none !important; }
 .brand .hbm, html.hc-shp .brand .hbm { background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .brand .hbm svg { filter: drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
-/* ---- Tools (Calendar here; Contacts and the Door counter in their own files): a card over the open page, smaller than the
+/* ---- Tools (Calendar here; Contacts, Forum and the Door counter in their own files): a card over the open page, smaller than the
    screen so the page or app shows around it (--tlm), the X top right, a tap on the dimmed edge closes it ---- */
 :root { --tlm: clamp(10px, 3.6vmin, 40px); }
 .wov.tool { padding: max(var(--tlm), calc(var(--sat) + 8px)) calc(var(--sar) + var(--tlm)) max(var(--tlm), calc(var(--sab) + 8px)) calc(var(--sal) + var(--tlm)); }
@@ -1590,6 +1592,7 @@ html.lt .annx .pn { background: rgba(255,255,255,.9); }
 html.lt .annx .x { background: rgba(14,18,22,.084); }
 html.lt .annx .x:active { background: rgba(14,18,22,.1); }
 html.lt .annx .x svg { stroke: rgb(14,18,22); fill: none; }
+html.lt .annx .acp small { color: rgba(14,18,22,.55); }
 html.lt .annx .wnp .grp { background: rgba(14,18,22,.042); }
 html.lt .ac { background: none; color: rgb(14,18,22); }
 html.lt .ac .im { background: rgba(14,18,22,.053) center / cover no-repeat; box-shadow: none; }
@@ -2328,7 +2331,7 @@ html.shp-ft.shp-strip.shp-strip .hfoot button { flex-direction: column; gap: 3px
 html.shp-duo.shp-ft body .hfoot.hfoot:not(#_):not(#_b) { background: var(--dg) !important; -webkit-backdrop-filter: var(--dgf); backdrop-filter: var(--dgf); box-shadow: var(--dgs); } html.shp-duo body .hfoot:not(#_) button { color: var(--dgi); } html.shp-duo body .hfoot:not(#_) button.cur { color: var(--dgc); background: var(--dgcb); }
 /* open and upright: the header row level with iOS's clock, ending left of it (--duo-ht / --duo-hr, nav/shpnav.js) */
 html.shpn-home.shp-duo-in.shpn-hasrail.shpn-hasrail:not(.shpn-railon):not(.shp-embed) :is(.hero, .more) { padding-left: calc(var(--sal) + var(--pad)); }
-html.shpn-home.shp-duo-in.shpn-hasrail.shpn-float:not(.shpn-railon) .hero .brand { padding-left: 78px !important; } html.shpn-home.shp-duo-in.shpn-hasrail.shpn-float:not(.shpn-railon):not(.shpn-noback) .hero .brand { padding-left: 128px !important; }
+html.shpn-home.shp-duo-in.shpn-hasrail.shpn-float:not(.shpn-railon) .hero .brand { padding-left: 78px !important; } html.shpn-home.shp-duo-in:not(.shp-strip).shpn-hasrail.shpn-float:not(.shpn-railon):not(.shpn-noback) .hero .brand { padding-left: 128px !important; }
 html.shpn-home.shp-duo-up.shpn-float .hero .brand { padding-top: calc(var(--duo-ht) - 1px); padding-right: var(--duo-hr); }
 html.shp-duo-in.shp-strip.shpn-float .hero .brand { padding-top: 11px; }
 html.shp-duo-up.shp-nrow.shpn-hasrail .hero .brand .srp.srp { margin-left: auto; }
@@ -2442,7 +2445,7 @@ html.shp-mix body.wedit .in > .card[data-sz="s"] .bd { padding-right: 34px; } ht
 html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: #06120e; filter: none; }
 .card[data-sz="m"], .card[data-sz="a"] { --ja: .55deg; } .card[data-sz="l"] { --ja: .38deg; }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=83f417b9">
+<link rel="stylesheet" href="nav/shpnav.css?v=0c8af3c0">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=46">
 </head>
 <body>
@@ -2580,10 +2583,10 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     /* the grid starts where the apps' room starts in the banner; its rows are as high as a column is wide */
     window.shpcMixFit = function () { var v = Math.round(document.querySelector('.hero').getBoundingClientRect().bottom - C.getBoundingClientRect().top) + 'px'; if (A.style.getPropertyValue('--mixh') !== v) A.style.setProperty('--mixh', v); };
     var o = ls('shpc_order') || {}; shpcOrder(o); shpcSizes(o);
-    /* apps taken off or switched off for this person are gone from the first frame; a widget shp-poc.js adds later (Announcements) keeps its room when an app stands after it */
+    /* apps taken off or switched off for this person are gone from the first frame; a widget shp-poc.js adds later (Forum, Announcements) keeps its room when an app stands after it */
     var g = ls('shp_gate') || {}, off = ls('shpc_whide2' + (g.u ? '_' + g.u : '')), ks = shpcKeys(o), z = ls('shpc_wsz') || {}, last = Math.max.apply(null, AP.map(function (k) { return ks.indexOf(k); }));
     its().filter(app).forEach(function (c) { if (off && off.indexOf(c.dataset.k) >= 0) c.hidden = true; if (g.apps && g.apps[c.dataset.k] === false) c.classList.add('pz-lock'); });
-    ks.forEach(function (k, i) { var d = { ann: 'm' }[k]; if (!d || i > last || (off ? off.indexOf(k) >= 0 : k === 'ann') || (g.apps && g.apps[k] === false) || (k === 'ann' && !/^(admin|owner)$/.test(g.role || ''))) return;
+    ks.forEach(function (k, i) { var d = { forum: 'l', ann: 'm' }[k]; if (!d || i > last || (off ? off.indexOf(k) >= 0 : k === 'ann') || (g.apps && g.apps[k] === false) || (k === 'ann' && !/^(admin|owner)$/.test(g.role || ''))) return;
       var nx = null; for (var j = i + 1; j < ks.length && !nx; j++) nx = I.querySelector(':scope > [data-k="' + ks[j] + '"]'); var p = document.createElement('div'); p.className = 'wph'; p.dataset.sz = /^(s|m|l)$/.test(z[k]) ? z[k] : d; I.insertBefore(p, nx); });
     (function () { var cs = getComputedStyle(I), n = cs.gridTemplateColumns.split(' ').length || 8, gp = parseFloat(cs.columnGap) || 12; I.style.setProperty('--u', Math.max(40, (I.clientWidth - gp * (n - 1)) / n).toFixed(2) + 'px'); })();
     shpcMixFit(); shpcFill();
@@ -2672,10 +2675,12 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
 <div class="annx" role="dialog" aria-modal="true" aria-labelledby="axT">
   <div class="pn">
     <div class="hd"><h2 id="axT">Notifications</h2><button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="axs"><div class="seg" role="tablist" aria-label="Notifications"><span class="th" aria-hidden="true"></span><button type="button" role="tab" data-t="ann" aria-selected="true">Announcements<i class="pc"></i></button><button type="button" role="tab" data-t="wn" aria-selected="false" tabindex="-1">What’s new<i class="pc"></i></button><button type="button" role="tab" data-t="cm" aria-selected="false" tabindex="-1" hidden>Feedback<i class="pc"></i></button></div></div>
+    <div class="axs"><div class="seg" role="tablist" aria-label="Notifications"><span class="th" aria-hidden="true"></span><button type="button" role="tab" data-t="ann" aria-selected="true">Announcements<i class="pc"></i></button><button type="button" role="tab" data-t="wn" aria-selected="false" tabindex="-1">What’s new<i class="pc"></i></button><button type="button" role="tab" data-t="fm" aria-selected="false" tabindex="-1">Forum<i class="pc"></i></button><button type="button" role="tab" data-t="cm" aria-selected="false" tabindex="-1" hidden>Feedback<i class="pc"></i></button><button type="button" role="tab" data-t="act" aria-selected="false" tabindex="-1" hidden>Activity</button></div></div>
     <div class="gr" role="tabpanel"></div>
     <div class="wnp" role="tabpanel" hidden></div>
+    <div class="fmp" role="tabpanel" hidden></div>
     <div class="cmp" role="tabpanel" hidden></div>
+    <div class="acp" role="tabpanel" hidden><span class="aci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></span><b>Coming with Pulse</b><small>Get notified about your watch list’s production and more.</small></div>
   </div>
 </div>
 <div class="story" role="dialog" aria-modal="true" aria-label="Announcement">
@@ -2741,8 +2746,8 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     <div class="grp" id="stFbp"></div>
     </div>
     <div hidden>
-    <div class="lb">Notifications</div>
-    <div class="grp" id="stPn"></div>
+    <div class="lb">Forum notifications</div>
+    <div class="grp" id="stFm"></div>
     </div>
     </div>
 
@@ -3015,15 +3020,15 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
   buildCircles();
   var allBtn = document.createElement('button'); allBtn.className = 'annb'; allBtn.setAttribute('aria-haspopup', 'dialog');
   allBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.8 6.3 2.6 7H3.4c.8-.7 2.6-2.4 2.6-7z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg><span class="t">Notifications</span><i></i>';
-  function unread() { if (!allBtn) return; var n = POSTS.filter(function (p) { return !seen[p.id]; }).length, w = window.__wnNew ? __wnNew() : 0, cm = window.__cmNew ? __cmNew() : 0;
-    window.__annNew = n; $('.annx .seg [data-t="ann"] .pc').textContent = n || ''; $('.annx .seg [data-t="wn"] .pc').textContent = w || ''; $('.annx .seg [data-t="cm"] .pc').textContent = cm ? (cm > 99 ? '99+' : cm) : '';
-    if (window.__axThumb) __axThumb(); n += w + cm; $('i', allBtn).textContent = n ? n : ''; allBtn.setAttribute('aria-label', 'Notifications' + (n ? ', ' + n + ' new' : ''));
+  function unread() { if (!allBtn) return; var n = POSTS.filter(function (p) { return !seen[p.id]; }).length, w = window.__wnNew ? __wnNew() : 0, f = window.shpcForum && shpcForum.notif ? shpcForum.notif.count() : 0, cm = window.__cmNew ? __cmNew() : 0;
+    window.__annNew = n; window.__fmNew = f; $('.annx .seg [data-t="ann"] .pc').textContent = n || ''; $('.annx .seg [data-t="wn"] .pc').textContent = w || ''; $('.annx .seg [data-t="fm"] .pc').textContent = f ? (f > 99 ? '99+' : f) : ''; $('.annx .seg [data-t="cm"] .pc').textContent = cm ? (cm > 99 ? '99+' : cm) : '';
+    if (window.__axThumb) __axThumb(); n += w + f + cm; $('i', allBtn).textContent = n ? n : ''; allBtn.setAttribute('aria-label', 'Notifications' + (n ? ', ' + n + ' new' : ''));
     { try { if (localStorage.getItem('shpc_annn') !== String(n)) localStorage.setItem('shpc_annn', String(n)); } catch (e) {} if (window.SHPNav && SHPNav.ann) SHPNav.ann(); } }   /* (the side bar's bell shows the count) */
   unread(); window.__annUnread = unread;
   /* the bell opens on Announcements, or on What's new when only it has something new */
-  function notifTab() { return window.__annNew ? 'ann' : window.__wnNew && __wnNew() ? 'wn' : 'ann'; }   /* (the first pill with something new) */
+  function notifTab() { return window.__annNew ? 'ann' : window.__fmNew ? 'fm' : window.__wnNew && __wnNew() ? 'wn' : 'ann'; }   /* (the first pill with something new) */
   allBtn.addEventListener('click', function () { openGrid(allBtn, notifTab()); });
-  /* Notifications on a pill ('ann' | 'wn' | 'cm'); the side bar's bell, and in the apps through the embed frame */
+  /* Notifications on a pill ('ann' | 'wn' | 'act'); the side bar's bell, and in the apps through the embed frame */
   window.shpcNotif = function (t, from) { openGrid(from || document.querySelector('.shpn-rail .shpn-rann') || null, t); };
   window.shpcAnn = function () { shpcNotif(notifTab()); };
   $('.gear').parentNode.insertBefore(allBtn, $('.gear'));
@@ -3240,7 +3245,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
   var AGO = function (t) { var m = Math.round((Date.now() - t) / 6e4); return m < 60 ? Math.max(1, m) + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : MO[new Date(t).getMonth()] + ' ' + new Date(t).getDate(); };
   window.__annDb = function (list, admin) {
     ANNADM = !!admin;
-    axThumb();
+    $('[data-t="act"]', axSeg).hidden = !ANNADM; if (!ANNADM && axTab === 'act') axShow('ann'); else axThumb();   /* Activity: admins and up only, for now */
     var dbp = (list || []).map(function (a) {
       var ph = (a.files || []).filter(function (f) { return /^image\//.test(f.ty || '') || /\.(jpe?g|png|webp|gif)$/i.test(f.u || ''); });
       return { id: 'db' + a.id, db: a, t: a.title, l: a.title.length > 12 ? a.title.slice(0, 11) + '…' : a.title, img: ph[0] ? ph[0].u : '', ic: ph[0] ? null : 'mega', photos: ph,
@@ -3264,13 +3269,13 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
   function origin(el, from) { if (!from) return; var r = from.getBoundingClientRect(); el.style.setProperty('--ox', (r.left + r.width / 2) + 'px'); el.style.setProperty('--oy', (r.top + r.height / 2) + 'px'); }
   function openGrid(from, t) { axOpener = from || null; origin($('.pn', ax), from); axShow(t || 'ann'); ax.classList.add('on'); setTimeout(function () { $('.x', ax).focus({ preventScroll: true }); }, 60); }
   /* the pills: one panel at a time; the green thumb slides under the chosen one (as the calendar's Day / Week / Month) */
-  function axPanel(t) { return t === 'wn' ? $('.wnp', ax) : t === 'cm' ? $('.cmp', ax) : axGr; }
+  function axPanel(t) { return t === 'wn' ? $('.wnp', ax) : t === 'fm' ? $('.fmp', ax) : t === 'cm' ? $('.cmp', ax) : t === 'act' ? $('.acp', ax) : axGr; }
   function axThumb() { var b = $('[data-t="' + axTab + '"]', axSeg), th = $('.th', axSeg); if (!b || !b.offsetWidth) return; th.style.width = b.offsetWidth + 'px'; th.style.transform = 'translateX(' + b.offsetLeft + 'px)'; }
   function axShow(t) {
     var b = $('[data-t="' + t + '"]', axSeg); if (!b || b.hidden) { var f0 = $$('button[data-t]', axSeg).filter(function (x) { return !x.hidden; })[0]; t = f0 ? f0.dataset.t : 'ann'; }
     if (axTab !== t) jig(false); axTab = t; ax.dataset.tab = t;
     $$('button', axSeg).forEach(function (x) { var on = x.dataset.t === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
-    ['ann', 'wn', 'cm'].forEach(function (k) { axPanel(k).hidden = k !== t; });
+    ['ann', 'wn', 'fm', 'cm', 'act'].forEach(function (k) { axPanel(k).hidden = k !== t; });
     axPanel(t).scrollTop = 0; axThumb();
     ax.dispatchEvent(new CustomEvent('axtab', { detail: t }));   /* (shp-poc.js: opening What's new counts as seen) */
   }
@@ -3694,7 +3699,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     var l = $$('a[href], button, input, select, textarea, [tabindex="0"]', d).filter(function (x) { return !x.disabled && x.type !== 'hidden' && x.tabIndex >= 0 && x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden'; });
     if (!l.length) return;
     var a = document.activeElement, i = l.indexOf(a), last = l.length - 1, to = -1;
-    if (!d.contains(a) || a.matches('.pn')) to = e.shiftKey ? last : 0; else if (e.shiftKey && i === 0) to = last; else if (!e.shiftKey && i === last) to = 0;
+    if (!d.contains(a) || a.matches('.pn, .fm-pn')) to = e.shiftKey ? last : 0; else if (e.shiftKey && i === 0) to = last; else if (!e.shiftKey && i === last) to = 0;
     if (to >= 0) { e.preventDefault(); l[to].focus(); }
   });
   calRender(0);
@@ -3778,6 +3783,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
     if (!a) { if (e.target.closest('a')) return; if (W) W.open(w.dataset.k); return; }
     var v = a.dataset.wa.split(':'), n = +v[1];
     if (v[0] === 'ev') openEv(n, a);
+    else if (v[0] === 'fp') { if (window.shpcForum) shpcForum.open(n); }
     else if (v[0] === 'day') { calGo(n, 'day'); if (W) W.open('cal'); }
     else if (v[0] === 'fb') { if (window.shpcFeedback) shpcFeedback(); }
     else if (v[0] === 'mc') { var mb = $('#secCalls .mcb'); if (mb) mb.click(); }
@@ -4010,8 +4016,9 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
   function openOv(k) {
     if (edit || cur) return;
     wp.style.translate = ''; wp.style.scale = ''; wp.style.width = ''; wp.style.height = '';   /* (the Door counter's own spot and size, if moved or resized: connect/doors.js puts them back) */
-    if ((k === 'cal' || k === 'calls' || k === 'doors') && window.shpcToolOff && shpcToolOff(k)) return;   /* (a Tool turned off for this person) */
+    if ((k === 'cal' || k === 'calls' || k === 'forum' || k === 'doors') && window.shpcToolOff && shpcToolOff(k)) return;   /* (a Tool turned off for this person) */
     if (k === 'calls' && window.shpcContacts) { shpcContacts.open(document.activeElement); return; }
+    if (k === 'forum') { if (window.shpcForum) shpcForum.open(); return; }   /* the Forum widget is a window onto the Forum page (connect/forum.js) */
     var el = grid.querySelector(':scope > [data-k="' + k + '"]'); if (!el) return;
     wov.classList.toggle('tool', !!PAGES[k]);
     if (!PAGES[k] && el.dataset.sz === 'xl' && !/[?&]embed=/.test(location.search)) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }   /* already full size: just go to it */
@@ -4048,7 +4055,7 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
   grid.addEventListener('click', function (e) { var b = e.target.closest('.wbig'); if (b && !edit) { e.stopPropagation(); openOv(b.parentNode.dataset.k); } });
   window.shpcWidget = { open: openOv, close: closeOv, edit: enter, done: done };
   /* full pages: from the menu, the search and What's New (shp:cal / calls / doors / videos) */
-  window.shpcPage = { has: function (k) { return k === 'cal' || k === 'doors' || k === 'calls' || k === 'videos' || /^res(\/\w+)?$/.test(k); },
+  window.shpcPage = { has: function (k) { return k === 'cal' || k === 'doors' || k === 'calls' || k === 'videos' || k === 'forum' || /^res(\/\w+)?$/.test(k); },
     open: function (k) { if (k === 'videos') { if (window.shpcVideos) shpcVideos.open(); return; }
       if (/^res(\/|$)/.test(k)) { if (cur) closeOv(true); if (window.shpcRes) shpcRes.open(k.split('/')[1]); return; }   /* Resources (connect/resources.js), res/<section> jumps to it */ if (cur) closeOv(true); if (k === 'doors' && window.shpcDoors) shpcDoors.open(); else openOv(k); } };
   var toast = window.shpcToast;
@@ -4111,17 +4118,18 @@ html.shp-mix .in > .card:is([data-sz="xs"], [data-sz="s"]) > .wrz svg { stroke: 
 </script>
 <script src="connect/hero/hero.js?v=12" defer></script>
 <script src="connect/contacts.js?v=12" defer></script>
-<script src="connect/search.js?v=13" defer></script>
+<script src="connect/search.js?v=12" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
 <script src="connect/whatsnew.js?v=88" defer></script>
 <script src="connect/poc/shp-data.js?v=65" defer></script>
 <script src="connect/poc/shp-poc.js?v=85" defer></script>
+<script src="connect/forum.js?v=12" defer></script>
 <script src="connect/push.js?v=4" defer></script>
 <script src="connect/doors.js?v=18" defer></script>
 <script src="connect/resources.js?v=8" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=83f417b9" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=0c8af3c0" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

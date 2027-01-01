@@ -13,7 +13,7 @@ pass or fail, with a screenshot for every fail.
 - [ ] At each of the three sizes it matches `reference/`: side bar, tiles, widgets, stories, background photo.
 - [ ] Long-pressing text selects nothing; dragging an image does nothing; pinch does not zoom the browser.
 - [ ] Double-tap on empty space zooms 2× and a Zoom out pill appears; tapping it zooms back.
-- [ ] Notifications, Settings, Contacts and Calendar each open and close. Inside them, the iframe panels load:
+- [ ] Notifications, Settings, Contacts, Calendar and Forum each open and close. Inside them, the iframe panels load:
   no blank panel, and no "refused to connect".
 - [ ] A setting changed in Settings (for example Dashboard look: Light) is still set after a reload.
 
@@ -52,7 +52,7 @@ pass or fail, with a screenshot for every fail.
 - [ ] **Feedback.**
   - [ ] Sending feedback from the menu creates a `feedback` row stamped with your name and division.
   - [ ] An admin sees it in Settings > Feedback.
-- [ ] **Forum.** (Only when porting the Dev Branch; the live app has no Forum since Dec 29 2026.)
+- [ ] **Forum.**
   - [ ] Post, comment, reply (a reply to a reply hangs under the same comment), vote up and down. Score and comment
     counts are right after a reload.
   - [ ] A rep deletes their own post but cannot delete someone else's; a manager cannot either; an admin can.

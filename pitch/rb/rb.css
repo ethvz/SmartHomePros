@@ -369,7 +369,7 @@ html:not(.pp):not(.ipp) #stage.lnav:not(.phl) #barRight.pnav.idle:not(.scrub) .b
 
 /* ===== 3. floors on every screen that is not the reference (html.sz): text 11 px on the glass, 44 px to tap: the home tiles, the Outdoor Camera's
    Overview and Highlights, the menus around them ===== */
-/* Tiles | 3D Home */
+/* Tiles | 3D Home | PreView */
 html.sz:not(.shp-duo-in):not(.pp) #stage #bar :is(#hmode,#tourBack.fm) button span{font-size:max(12px,11.5*var(--g))!important;line-height:1!important}
 html.sz.shp-duo-in:not(.pp) #stage:not(.phl) #bar :is(#hmode,#tourBack.fm) button span{font-size:calc(11.5*var(--g)/1.4)!important;line-height:1!important}
 html.sz #stage.phl #bar :is(#hmode,#tourBack.fm) button span{font-size:max(18px,11.2*var(--g))!important}
@@ -433,7 +433,7 @@ html.sz.pp #stage:not(:has(#p-compat.on)) #bar:not(.home) #barRight.pnav.pph .bb
 #stage.phl :is(.nxa,.nxa.sm){bottom:var(--phA)!important}
 #stage.phl .nxa::after{content:"";position:absolute;inset:auto 0 0;height:calc(40*var(--g))}
 #stage.phl .hg-dots{bottom:calc(var(--phA) + 62px)!important}
-/* a squarer phone on its side (the closed Duo): Tiles | 3D Home in words alone, so the section menu has the room */
+/* a squarer phone on its side (the closed Duo): Tiles | 3D Home | PreView in words alone, so the section menu has the room */
 @media (max-aspect-ratio:8/5){
 #stage.phl{--phB:40.6;--phG:1.6}
 #stage.phl #bar :is(#hmode,#tourBack.fm) button svg{display:none!important}
@@ -994,7 +994,7 @@ html.lt #stage#stage #p-packages img[src]:not(.ltkd,.ltkd *){filter:drop-shadow(
 html.lt #stage#stage #p-buyouts .gcard:not(.ltkd,.ltkd *){box-shadow:0 26px 34px -14px rgba(16,18,24,.22)!important}
 html.lt #stage#stage .lpage>*:not(.ltkd)::after{filter:none!important}
 html.lt #stage#stage #psheet .pan:not(.ltkd,.ltkd *){box-shadow:none!important}
-/* on a photo and on Specs the Tiles | 3D Home row has the dark look's colours (it copied them once, from the light page before) */
+/* on a photo and on Specs the Tiles | 3D Home | PreView row has the dark look's colours (it copied them once, from the light page before) */
 html:is(.ltph,.ltdk) #stage #tourBack#tourBack.fm button{color:rgba(255,255,255,.72)!important;text-shadow:0 1px 8px rgba(0,0,0,.75)!important}
 html:is(.ltph,.ltdk) #stage #tourBack#tourBack.fm button.on,html:is(.ltph,.ltdk) #stage #tourBack#tourBack.fm button.on span{color:#05E5AF!important}
 html:is(.ltph,.ltdk) #stage #tourBack#tourBack.fm button:not(.on) span{color:inherit!important}

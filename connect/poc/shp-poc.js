@@ -82,12 +82,16 @@
   /* ---------- widgets everyone has (Door tracker, Calendar, Who to call) and the ones signed-in people add ---------- */
   var ME = null;
   var WDEF = [
-    { k: 'ann', n: 'Announcements', sz: 'm', i: 'mega', d: 'From your leadership' }
+    { k: 'me', n: 'My FP+', sz: 'm', i: 'bolt', d: 'Today, week, month and year' },
+    { k: 'watch', n: 'Watch list', sz: 'm', i: 'eye', d: 'Reps you follow' },
+    { k: 'ann', n: 'Announcements', sz: 'm', i: 'mega', d: 'From your leadership' },
+    { k: 'team', n: 'Team board', sz: 'm', i: 'trophy', d: 'Your org, ranked', min: 1 },
+    { k: 'forum', n: 'Forum', sz: 'l', i: 'chat', d: 'Ask the team, answer each other' }
   ];
   var OLD = { pitch: ['bolt', 'Win the door'], recruit: ['users', 'Show them the opportunity'], pulse: ['chart', 'Your numbers'], book: ['play', 'Training videos'], doors: ['door', 'Knocks, goals and past days'], cal: ['cal', 'Season dates'], calls: ['users', 'Support numbers'], res: ['doc', 'Apps, documents and HR'] };
   var HIDE_K = function () { return 'shpc_whide2' + (ME ? '_' + ME.id : ''); };
   /* everyone gets Calendar and Who to call; the other widgets are for admins and up, off the screen until they add them (+) */
-  var EVERY = ['doors', 'cal', 'calls', 'res'];   /* (res: the Resources widget, connect/resources.js, for everyone who has Resources) */
+  var EVERY = ['doors', 'cal', 'calls', 'forum', 'res'];   /* (the Forum widget is for everyone too; res: the Resources widget, connect/resources.js, for everyone who has Resources) */
   function extraKeys() { var a = $$(':scope > .wg', grid).map(function (el) { return el.dataset.k; }).concat(WDEF.map(function (w) { return w.k; }));
     return a.filter(function (k, i) { return EVERY.indexOf(k) < 0 && a.indexOf(k) === i; }); }
   /* a Tool an owner turned off for this person (Admin > People > Tools): its widget is never on the screen or in the + list */
@@ -167,7 +171,7 @@
   }
   window.shpcSheetAsk = { typing: typing, typed: typed, close: askClose };   /* (connect/resources.js's editor is a sheet of its own) */
   function closeSheet(s) { var a = document.activeElement; s.classList.remove('on'); if (s._from && s._from.isConnected && (!a || a === body || s.contains(a))) s._from.focus({ preventScroll: true }); try { window.SHPNav && SHPNav.sheet && SHPNav.sheet(false); } catch (e) {} setTimeout(function () { s.remove(); }, 420); }
-  addEventListener('keydown', function (e) { if (e.key === 'Escape') {
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (window.shpcForum && shpcForum.isOpen()) return;   /* (a reported post open over the Admin page) */
     var v = $('.soc-v.on'); if (v) { $('.x', v).click(); return; }   /* (an open post is over the library) */
     var s = $$('.pz-sh.on').pop(); if (s && !s.classList.contains('pz-must')) askClose(s); } });
 
@@ -249,17 +253,40 @@
   }
 
   /* ---------- state ---------- */
-  var S = { ann: [] };
+  var S = { stats: null, watch: [], ann: [], team: [], forum: [] };
   function lv() { return D.ROLES[ME.access.role].lv; }
   function load() {
-    return D.announcements().then(function (r) {
-      S.ann = r; try { if (window.__annDb) window.__annDb(S.ann, D.annAll()); } catch (x) {} annTrashLoad();
+    return Promise.all([D.stats(ME.id), D.watchlist(), D.announcements(), lv() >= 1 ? D.people() : Promise.resolve([]), D.forum().then(null, function () { return []; })]).then(function (r) {
+      S.forum = r[4] || []; if (window.shpcForumNotif) shpcForumNotif(); S.stats = r[0]; S.ann = r[2]; try { if (window.__annDb) window.__annDb(S.ann, D.annAll()); } catch (x) {} annTrashLoad();
+      return Promise.all(r[1].map(function (id) { return Promise.all([D.person(id), D.stats(id)]); })).then(function (w) {
+        S.watch = w.map(function (x) { return { p: x[0], s: x[1] }; }).filter(function (x) { return x.p; });
+        var reps = r[3].filter(function (p) { return p.role === 'rep'; });
+        return Promise.all(reps.map(function (p) { return D.stats(p.id).then(function (s) { return { p: p, s: s }; }); })).then(function (t) { S.team = t; });
+      });
     });
   }
 
   /* ---------- widget faces (sizes s / m / l; full and enlarged use .wx) ---------- */
+  function num(v, l, ex) { return '<div class="pz-st"><b>' + (v == null ? '–' : v) + '</b><small>' + l + '</small>' + (ex || '') + '</div>'; }
+  function delta(a, b) { if (b == null) return ''; var d = a - b; return '<i class="pz-dl ' + (d >= 0 ? 'up' : 'dn') + '">' + ic(d >= 0 ? 'up' : 'down') + Math.abs(d) + '</i>'; }
+  function bars(days, n) { var d = days.slice(-n), mx = Math.max(1, Math.max.apply(null, d.map(function (x) { return x.v; })));
+    return '<div class="pz-bars" aria-hidden="true">' + d.map(function (x) { return '<i class="' + (x.d === D.TODAY ? 'td' : '') + '" style="--v:' + (x.v / mx).toFixed(3) + '"></i>'; }).join('') + '</div>'; }
   function spark(a) { var mx = Math.max(1, Math.max.apply(null, a)); return '<span class="pz-sp" aria-hidden="true">' + a.map(function (v) { return '<i style="--v:' + (v / mx).toFixed(3) + '"></i>'; }).join('') + '</span>'; }
   var FACE = {
+    me: function (sz) {
+      var s = S.stats; if (!s) return wt('bolt', 'My FP+');
+      if (sz === 's') return wt('bolt', 'My FP+') + '<div class="pz-big"><b>' + s.today + '</b><small>Today</small></div><div class="pz-sub">MTD <b>' + s.mtd + '</b></div>';
+      var g = '<div class="pz-sts">' + num(s.today, 'Today') + num(s.wtd, 'WTD', delta(s.wtd, s.lastWtd)) + num(s.mtd, 'MTD') + num(s.ytd, 'YTD') + '</div>';
+      return wt('bolt', 'My FP+') + g + (sz === 'l' ? '<div class="pz-chl">Last 14 days</div>' + bars(s.days, 14) : '');
+    },
+    watch: function (sz) {
+      var w = S.watch.slice().sort(function (a, b) { return b.s.today - a.s.today || b.s.wtd - a.s.wtd; });
+      if (!w.length) return wt('eye', 'Watch list') + '<div class="pz-empty">' + ic('plus') + '<span>Add reps to follow</span></div>';
+      var n = sz === 's' ? 2 : sz === 'm' ? 3 : 7;
+      return wt('eye', 'Watch list') + '<div class="pz-wl' + (sz === 's' ? ' sm' : '') + '"><div class="pz-wh"><span></span><span></span><small>Today</small>' + (sz !== 's' ? '<small>WTD</small>' : '') + '</div>' + w.slice(0, n).map(function (x) {
+        return '<div class="pz-wr">' + av(x.p) + '<span class="nm">' + esc(sz === 's' ? first(x.p.n) : x.p.n) + '</span><b>' + x.s.today + '</b>' + (sz !== 's' ? '<b class="dim">' + x.s.wtd + '</b>' : '') + '</div>';
+      }).join('') + '</div>';
+    },
     ann: function (sz) {
       var a = S.ann, un = a.filter(function (x) { return !x.read; }).length;
       if (sz === 's') return wt('mega', 'Announcements') + '<div class="pz-big"><b>' + un + '</b><small>' + 'New' + '</small></div>' + (a[0] ? '<div class="pz-sub ell">' + esc(a[0].fromName) + '</div>' : '');
@@ -267,12 +294,42 @@
       return wt('mega', 'Announcements') + '<div class="pz-al">' + a.slice(0, sz === 'm' ? 2 : 4).map(function (x) {
         return '<div class="pz-ar' + (x.read ? '' : ' un') + (x.urgent ? ' ur' : '') + '"><i></i><span><b>' + esc(x.title) + '</b><small>' + esc(x.fromName) + ' · ' + ago(x.t) + '</small></span></div>';
       }).join('') + '</div>';
+    },
+    forum: function (sz) {
+      /* the hottest posts (connect/forum.js opens the page; a row opens its post) */
+      var l = S.forum.slice().sort(function (a, b) { return (b.score - a.score) + (b.t - a.t) / 432e5; }), n = sz === 's' ? 1 : sz === 'm' ? 3 : 7, wt = function (i, t) { return '<div class="wt">' + ic(i) + '<span>' + esc(t) + '</span></div>'; };   /* (real posts: no Sample tag) */
+      if (sz === 's') return wt('chat', 'Forum') + '<div class="pz-big"><b>' + S.forum.length + '</b><small>' + (S.forum.length === 1 ? 'Post' : 'Posts') + '</small></div>' + (l[0] ? '<div class="pz-sub ell">' + esc(l[0].title) + '</div>' : '');
+      if (!l.length) return wt('chat', 'Forum') + '<div class="pz-empty">' + ic('plus') + '<span>Ask the first question</span></div>';
+      return wt('chat', 'Forum') + '<div class="pz-fml">' + l.slice(0, n).map(function (x) {
+        return '<div class="pz-fmr" data-wa="fp:' + x.id + '"><b class="' + (x.score < 0 ? 'neg' : '') + '">' + x.score + '</b><span><b>' + esc(x.title) + '</b><small>' + esc(first(x.by.n)) + ' · ' + x.n + (x.n === 1 ? ' comment' : ' comments') + ' · ' + ago(x.t) + '</small></span></div>';
+      }).join('') + '</div>';
+    },
+    team: function (sz) {
+      var t = S.team.slice().sort(function (a, b) { return b.s.mtd - a.s.mtd; }), mx = t[0] ? Math.max(1, t[0].s.mtd) : 1, n = sz === 's' ? 3 : sz === 'm' ? 4 : 9;
+      return wt('trophy', 'Team board · MTD') + '<div class="pz-tb' + (sz === 's' ? ' sm' : '') + '">' + t.slice(0, n).map(function (x, i) {
+        return '<div class="pz-tr"><em>' + (i + 1) + '</em><span class="nm">' + esc(sz === 's' ? first(x.p.n) : x.p.n) + '</span>' + (sz !== 's' ? '<span class="br"><i style="--v:' + (x.s.mtd / mx).toFixed(3) + '"></i></span>' : '') + '<b>' + x.s.mtd + '</b></div>';
+      }).join('') + '</div>';
     }
   };
 
   /* full views (enlarged panel, or the Full size in the grid) */
-  var compose = false;
+  var watchEdit = false, sortBy = 'mtd', compose = false;
+  function table(rows, withTeam) {
+    var cols = ['today', 'wtd', 'mtd', 'ytd'], L = { today: 'Today', wtd: 'WTD', mtd: 'MTD', ytd: 'YTD' };
+    rows = rows.slice().sort(function (a, b) { return b.s[sortBy] - a.s[sortBy]; });
+    return '<div class="pz-tbl"><div class="pz-th"><span>Rep</span>' + cols.map(function (c) { return '<button type="button" data-pz="sort:' + c + '" class="' + (c === sortBy ? 'on' : '') + '">' + L[c] + '</button>'; }).join('') + '</div>' +
+      rows.map(function (x) { return '<div class="pz-trw">' + av(x.p) + '<span class="nm"><b>' + esc(x.p.n) + '</b>' + (withTeam && x.p.teamName ? '<small>' + esc(x.p.teamName) + '</small>' : '') + '</span>' + cols.map(function (c) { return '<b class="' + (c === sortBy ? 'on' : '') + '">' + x.s[c] + '</b>'; }).join('') + '</div>'; }).join('') + '</div>';
+  }
   var FULL = {
+    me: function () {
+      var s = S.stats; return '<h2>My FP+ ' + demoTag() + '</h2><div class="pz-sts big">' + num(s.today, 'Today') + num(s.wtd, 'Week to date', delta(s.wtd, s.lastWtd)) + num(s.mtd, 'Month to date') + num(s.ytd, 'Year to date') + '</div>' +
+        '<div class="pz-chl">Last 30 days</div>' + bars(s.days, 30) + '<p class="pz-note">' + (D.isDemo() ? 'Sample numbers. These become your real FP+ from Pulse once it is connected.' : 'Live from Pulse.') + '</p>';
+    },
+    watch: function () {
+      var h = '<h2>Watch list ' + demoTag() + '<button type="button" class="pz-hb" data-pz="wedit">' + (watchEdit ? ic('check') + 'Done' : ic('plus') + 'Edit') + '</button></h2>';
+      if (watchEdit) return h + '<div class="pz-pick" data-pz-pick></div>';
+      return h + (S.watch.length ? table(S.watch, true) : '<div class="pz-empty big">' + ic('eye') + '<span>Tap Edit to follow reps</span></div>');
+    },
     ann: function () {
       var aud = D.audiences(), h = '<h2>Announcements' + (aud.length ? '<button type="button" class="pz-hb" data-pz="compose">' + (compose ? ic('x') + 'Cancel' : ic('plus') + 'New') + '</button>' : '') + '</h2>';
       if (compose) h += '<form class="pz-cmp" data-pz-form><input name="title" maxlength="80" placeholder="Title" required autocomplete="off"><textarea name="body" rows="4" maxlength="1000" placeholder="Message" required></textarea>' +
@@ -281,8 +338,13 @@
       return h + '<div class="pz-feed">' + (S.ann.length ? S.ann.map(function (x) {
         return '<article class="pz-msg' + (x.read ? '' : ' un') + (x.urgent ? ' ur' : '') + '" data-id="' + x.id + '"><header>' + av({ id: x.from, n: x.fromName }) + '<span><b>' + esc(x.fromName) + '</b><small>' + (x.fromRole ? esc(x.fromRole) + ' → ' : '') + esc(x.audName) + ' · ' + ago(x.t) + '</small></span>' + (x.urgent ? '<em>Urgent</em>' : '') + '</header><h3>' + esc(x.title) + '</h3><p>' + esc(x.body) + '</p>' + files(x.files) + '</article>';
       }).join('') : '<div class="pz-empty big"><span>No announcements yet</span></div>') + '</div>';
-    }
+    },
+    team: function () { return '<h2>Team board ' + demoTag() + '</h2>' + table(S.team, lv() >= 2); },
+    forum: function () { return ''; }   /* (never enlarged: the widget opens the Forum page, index.html openOv) */
   };
+  /* the Forum page loaded or changed its posts (connect/forum.js): the widget follows */
+  window.shpcForumNotif = function () { if (window.shpcForum && shpcForum.notif) shpcForum.notif.start(); };
+  window.shpcForumChanged = function (l) { S.forum = l || []; if (window.SHPW) $$('.pzw[data-k="forum"]', grid).forEach(window.SHPW.render); };
 
   /* attachments on a post: photos as thumbnails, other files as chips; each opens in a new tab */
   function safeUrl(u) { return /^(https:\/\/|data:(image|video|application|text)\/)/.test(u || '') ? u : ''; }
@@ -510,6 +572,15 @@
     if (lv() === 1 && !D.annAll()) D.orgReady().then(function () { var f = on(); if (!!f !== !!window.shpcNewAnn) { window.shpcNewAnn = f; if (window.__annRe) window.__annRe(); } });   /* (Permissions > Announcements > Post announcements: every rank but Rep to start) */
     if (window.__annRe) window.__annRe();   /* the grid may already be up from the saved copy: add or drop the + tile now */
   }
+  function pickRender(box) {
+    D.candidates().then(function (ps) {
+      var on = {}, byT = {}; S.watch.forEach(function (x) { on[x.p.id] = 1; });
+      ps.forEach(function (p) { (byT[p.teamName || 'Other'] = byT[p.teamName || 'Other'] || []).push(p); });
+      box.innerHTML = Object.keys(byT).map(function (t) { return '<div class="pz-pg"><div class="pz-pgh">' + esc(t) + '</div><div class="pz-pgl">' + byT[t].map(function (p) {
+        return '<button type="button" role="checkbox" aria-checked="' + !!on[p.id] + '" data-pz="watch:' + p.id + '">' + av(p) + '<span>' + esc(p.n) + '</span><i>' + ic('check') + '</i></button>'; }).join('') + '</div></div>'; }).join('');
+    });
+  }
+
   /* ---------- widgets on the home grid ---------- */
   var tmpl = $('#secCalls');
   function allowed(w) { return !w.min || lv() >= w.min; }
@@ -522,8 +593,8 @@
   }
   var cur = null;   /* key of the widget showing in the enlarged panel */
   function refresh() {
-    $$('.pzw', grid).forEach(function (el) { window.SHPW.render(el); var wx = el.querySelector(':scope > .wx'); if (wx) { wx.innerHTML = FULL[el.dataset.k](); } });
-    if (FULL[cur]) { var wx = $('.wov .wb > .wx'); if (wx) wx.innerHTML = FULL[cur](); }
+    $$('.pzw', grid).forEach(function (el) { window.SHPW.render(el); var wx = el.querySelector(':scope > .wx'); if (wx) { wx.innerHTML = FULL[el.dataset.k](); var p = $('[data-pz-pick]', wx); if (p) pickRender(p); } });
+    if (FULL[cur]) { var wx = $('.wov .wb > .wx'); if (wx) { wx.innerHTML = FULL[cur](); var p = $('[data-pz-pick]', wx); if (p) pickRender(p); } }
   }
   function reload() { return load().then(refresh); }
 
@@ -531,8 +602,8 @@
     var faces = window.SHPW && window.SHPW.faces; if (!faces) return;
     Object.keys(FACE).forEach(function (k) { faces[k] = FACE[k]; });
     var first = grid.firstElementChild;
-    WDEF.forEach(function (w) { if (!allowed(w)) return; grid.insertBefore(mk(w), first); });
-    if (window.SHPC_DEF) { var d0 = SHPC_DEF.secs, wk = WDEF.map(function (w) { return w.k; }); SHPC_DEF.secs = wk.filter(function (k) { return d0.indexOf(k) < 0; }).concat(d0); }   /* (Reset layout puts these back where they start too) */
+    WDEF.forEach(function (w) { if (!allowed(w)) return; if (w.k === 'forum') grid.appendChild(mk(w)); else grid.insertBefore(mk(w), first); });
+    if (window.SHPC_DEF) { var d0 = SHPC_DEF.secs, wk = WDEF.map(function (w) { return w.k; }); SHPC_DEF.secs = wk.filter(function (k) { return k !== 'forum' && d0.indexOf(k) < 0; }).concat(d0, d0.indexOf('forum') < 0 ? ['forum'] : []); }   /* (Reset layout puts these back where they start too) */
     var o = null; try { o = JSON.parse(ls('shpc_order') || 'null'); } catch (e) {} if (window.shpcOrder) shpcOrder(o || {});   /* (nothing saved: the apps on top, then these) */
     var h = hidden(); $$(':scope > .wg', grid).forEach(function (el) { el.hidden = h.indexOf(el.dataset.k) >= 0; }); $$(':scope > .wph', grid).forEach(function (x) { x.remove(); });   /* (the room index.html kept for them) */
     refresh(); if (window.shpcFit) window.shpcFit();
@@ -540,7 +611,7 @@
     var wov = $('.wov'); if (wov && !wov._pz) { wov._pz = 1; new MutationObserver(function () {
       var on = wov.classList.contains('on');
       if (on && !cur) { var el = $$(':scope > .wg', grid).filter(function (x) { return !x.querySelector(':scope > .wx'); })[0]; cur = el ? el.dataset.k : '-'; D.track('w:' + cur); if (cur === 'ann') setTimeout(readAll, 900); }
-      else if (!on && cur) { cur = null; if (compose) { compose = false; setTimeout(refresh, 450); } }
+      else if (!on && cur) { cur = null; if (watchEdit || compose) { watchEdit = compose = false; setTimeout(refresh, 450); } }
     }).observe(wov, { attributes: true, attributeFilter: ['class'] }); }
   }
   function readAll() { var u = S.ann.filter(function (a) { return !a.read; }); if (!u.length) return; Promise.all(u.map(function (a) { return D.markRead(a.id); })).then(function () { return D.announcements(); }).then(function (a) { S.ann = a; $$('.pzw[data-k="ann"]', grid).forEach(window.SHPW.render); }); }
@@ -548,7 +619,13 @@
   /* actions inside our widgets (they work in the enlarged panel too, which lives outside the grid) */
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-pz]'); if (!b) return; var v = b.dataset.pz.split(':');
-    if (v[0] === 'compose') { compose = !compose; refresh(); if (compose) setTimeout(function () { var i = $('.pz-cmp input'); if (i) i.focus(); }, 60); }
+    if (v[0] === 'sort') { sortBy = v[1]; refresh(); }
+    else if (v[0] === 'wedit') { watchEdit = !watchEdit; refresh(); }
+    else if (v[0] === 'compose') { compose = !compose; refresh(); if (compose) setTimeout(function () { var i = $('.pz-cmp input'); if (i) i.focus(); }, 60); }
+    else if (v[0] === 'watch') {
+      var on = b.getAttribute('aria-checked') === 'true'; b.setAttribute('aria-checked', String(!on));
+      D.watchlist().then(function (ids) { ids = ids.filter(function (x) { return x !== v[1]; }); if (!on) ids.push(v[1]); return D.setWatchlist(ids); }).then(load).then(function () { $$('.pzw[data-k="watch"]', grid).forEach(window.SHPW.render); });
+    }
   });
   document.addEventListener('click', function (e) {
     var a = e.target.closest('.pz-seg [data-aud]'); if (a) { $$('[data-aud]', a.parentNode).forEach(function (x) { x.setAttribute('aria-checked', String(x === a)); }); return; }
@@ -623,7 +700,7 @@
      recruit/proto.json (the same way recruit's FR.snapshot and favName name them), or this copy if that can't load */
   var FP_PAGES = ['Home', '3D Home', 'Outdoor Camera Pro', 'Doorbell Camera Pro', 'Smart Hub', 'Smart Thermostat', 'Indoor Camera Pro', 'Motion Sensor', 'Glass Break Detector', 'Door & Window Sensor', 'Water Sensor',
     'Smoke & CO Detector', 'Firefighter', 'Emergency Pendant', 'Key Fob', 'Chime Extender', 'Keypad', 'App', 'Smart Lock', 'Smart Plug', 'Smart Garage Door Controller', 'About Vivint', 'AI detection', 'Awards',
-    'Bird’s-eye view', 'Buyouts', 'Comparisons', 'Compatibility', 'Vivint Gives', 'History', 'Install', 'Map', 'Military', 'Monitoring', 'Moves', 'NRG', 'Packages', 'Playback',
+    'Bird’s-eye view', 'Buyouts', 'Comparisons', 'Compatibility', 'Vivint Gives', 'History', 'Install', 'Map', 'Military', 'Monitoring', 'Moves', 'NRG', 'Packages', 'Playback', 'PreView',
     'Protection', 'PSA', 'Reviews', 'Yard sign', 'Social', 'Verify', 'Videos', 'What’s New'];
   var FR_MENU = { 'Main.dc.html': 'Home', 'Why-Vivint.dc.html': 'Why Vivint', 'Experience.dc.html': 'Experience', 'Opportunity.dc.html': 'Opportunity', 'FAQs.dc.html': 'FAQs' };
   var FR_COPY = [['Main.dc.html', 'Recruiting Home'], ['Recruiting-Guide.dc.html', 'Recruiting Guide'], ['Snoop-Dogg-Video.dc.html', 'Snoop Dogg Video'], ['GotG-Video.dc.html', 'GotG Video'], ['Welcome-Video.dc.html', 'Welcome Video'],
@@ -1234,14 +1311,15 @@
   }
   function adminPage(openId) {
     var st = { q: '', div: '', f: 'all', open: openId || null, rows: [], sort: CMP[ls('shpc_asort')] ? ls('shpc_asort') : 'active' }, OWN = D.isOwner(), ALL = lv() >= 2;
-    var s = sheet(ALL ? 'Admin dashboard' : 'Admin dashboard · ' + (D.DIVS[ME.team] || 'My division'), '<div class="pz-adm' + (OWN ? '' : ' ro') + '"><div class="pz-seg pz-atab" role="radiogroup" aria-label="View"><button type="button" role="radio" data-atab="people" aria-checked="true">' + ic('users') + 'People</button><button type="button" role="radio" data-atab="ins" aria-checked="false">' + ic('chart') + 'Insights</button><button type="button" role="radio" data-atab="map" aria-checked="false">' + ic('pin') + 'Map</button>' + (ALL ? '<button type="button" role="radio" data-atab="perm" aria-checked="false">' + ic('key') + 'Permissions</button>' : '') + '</div><div class="pz-apeo"><div class="pz-kp pz-akp"></div><div class="pz-atb"><label class="pz-srch">' + ic('search') + '<input type="search" aria-label="Search people" placeholder="' + (ALL ? 'Search name, email or phone' : 'Search by name') + '" autocomplete="off" autocorrect="off" spellcheck="false"></label>' +
+    var s = sheet(ALL ? 'Admin dashboard' : 'Admin dashboard · ' + (D.DIVS[ME.team] || 'My division'), '<div class="pz-adm' + (OWN ? '' : ' ro') + '"><div class="pz-seg pz-atab" role="radiogroup" aria-label="View"><button type="button" role="radio" data-atab="people" aria-checked="true">' + ic('users') + 'People</button><button type="button" role="radio" data-atab="ins" aria-checked="false">' + ic('chart') + 'Insights</button><button type="button" role="radio" data-atab="rep" aria-checked="false">' + ic('flag') + 'Reports</button><button type="button" role="radio" data-atab="map" aria-checked="false">' + ic('pin') + 'Map</button>' + (ALL ? '<button type="button" role="radio" data-atab="perm" aria-checked="false">' + ic('key') + 'Permissions</button>' : '') + '</div><div class="pz-apeo"><div class="pz-kp pz-akp"></div><div class="pz-atb"><label class="pz-srch">' + ic('search') + '<input type="search" aria-label="Search people" placeholder="' + (ALL ? 'Search name, email or phone' : 'Search by name') + '" autocomplete="off" autocorrect="off" spellcheck="false"></label>' +
       '<div class="pz-sortw"><button type="button" class="pz-sortb" aria-haspopup="menu" aria-expanded="false">' + ic('sort') + '<span>' + SORTS.map(function (o) { return '<i data-l="' + o[0] + '">' + o[1] + '</i>'; }).join('') + '</span>' + ic('down') + '</button><div class="pz-sortm" role="menu" aria-label="Sort by">' +
       SORTS.map(function (o) { return '<button type="button" role="menuitemradio" data-sort="' + o[0] + '">' + o[1] + ic('check') + '</button>'; }).join('') + '</div></div>' +
       (ALL ? '<div class="pz-seg pz-adiv" role="radiogroup" aria-label="Division"><button type="button" role="radio" aria-checked="true" data-dv="">All</button>' + D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="false" data-dv="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
-      '<div class="pz-acl pz-alist"><div class="pz-load"></div></div>' + (D.server() ? '' : '<p class="pz-note">Preview: this list shows accounts made on this device. Once the team server is connected it shows everyone.</p>') + '</div><div class="pz-ains" hidden></div><div class="pz-amap" hidden></div><div class="pz-aperm" hidden></div></div>', 'wide adm');
-    var ins = $('.pz-ains', s), peo = $('.pz-apeo', s), mp = $('.pz-amap', s), pm = $('.pz-aperm', s), insOn = false, mv = null, pv = null;
-    function tab(k) { if (k === 'perm' && !ALL) k = 'people'; $$('[data-atab]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.atab === k)); }); peo.hidden = k !== 'people'; ins.hidden = k !== 'ins'; mp.hidden = k !== 'map'; pm.hidden = k !== 'perm'; ls('shpc_atab', k);
+      '<div class="pz-acl pz-alist"><div class="pz-load"></div></div>' + (D.server() ? '' : '<p class="pz-note">Preview: this list shows accounts made on this device. Once the team server is connected it shows everyone.</p>') + '</div><div class="pz-ains" hidden></div><div class="pz-arep" hidden></div><div class="pz-amap" hidden></div><div class="pz-aperm" hidden></div></div>', 'wide adm');
+    var ins = $('.pz-ains', s), peo = $('.pz-apeo', s), rep = $('.pz-arep', s), mp = $('.pz-amap', s), pm = $('.pz-aperm', s), insOn = false, mv = null, pv = null;
+    function tab(k) { if (k === 'perm' && !ALL) k = 'people'; $$('[data-atab]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.atab === k)); }); peo.hidden = k !== 'people'; ins.hidden = k !== 'ins'; rep.hidden = k !== 'rep'; mp.hidden = k !== 'map'; pm.hidden = k !== 'perm'; ls('shpc_atab', k);
       if (k === 'perm') { if (!pv) pv = permView(pm, st); else pv.draw(); }
+      if (k === 'rep' && window.shpcForum) shpcForum.reports(rep);
       /* Map: tapping a person there opens them on People */
       if (k === 'map') { if (!mv) mv = mapView(mp, st, ALL, function (u) { st.open = u; st.f = 'all'; st.q = ''; var si = $('.pz-srch input', s); if (si) si.value = ''; tab('people'); draw();
         var c = $('.pz-ac[data-u="' + u + '"]', list); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, function () { $$('[data-dv]', s).forEach(function (x) { x.setAttribute('aria-checked', String(x.dataset.dv === st.div)); }); draw(); }); else mv.show(); }
@@ -1351,7 +1429,7 @@
         /* Rank (the sales ladder) and App power (Admin, Owner) are set apart: an owner can also be an Area Director (Ethan, 2026-12-12) */
         rankSeg +
         '<div class="pz-lb">App power</div><div class="pz-seg pz-seg5" role="radiogroup" aria-label="App power">' + [['', 'None'], ['admin', 'Admin'], ['owner', 'Owner']].map(function (k) { return '<button type="button" role="radio" data-power="' + k[0] + '" aria-checked="' + (k[0] === p.power) + '"' + (p.disabled ? ' disabled' : '') + '>' + k[1] + '</button>'; }).join('') + '</div>' +
-        '<p class="pz-note pz-rn">' + { owner: 'Owners see everyone on the Admin page and control access for everyone.', rep: 'Reps see their own apps, Tools and announcements.', manager: 'Managers and every leader above them see their whole organization (everyone under them, at every level) on the Admin page, and turn apps and tools on or off for them. Until someone reports to them they see their division. They post announcements to their division.', director: 'Area Directors are the group leaders who run the office. For now they see and post like a manager.', srmanager: 'Sr Managers lead managers and area directors. For now they see and post like a manager.', regional: 'Regionals lead managers and sr managers. For now they see and post like a manager.', srregional: 'Sr Regionals lead regionals. For now they see and post like a manager.', partner: 'Partners lead regionals and sr regionals. For now they see and post like a manager.', admin: 'Admins also see everyone on the Admin page and team board, and post announcements to any division or everyone.' }[a.role] + (p.power ? ' Their rank, ' + esc(D.ROLES[p.rank].n) + ', places them in the organization.' : '') + '</p>' + (window.SHPBackend ? '' : bossPick(p)) +
+        '<p class="pz-note pz-rn">' + { owner: 'Owners see everyone on the Admin page and control access for everyone.', rep: 'Reps see their own numbers, their watch list and announcements.', manager: 'Managers and every leader above them see their whole organization (everyone under them, at every level) on the Admin page and team board, and turn apps and tools on or off for them. Until someone reports to them they see their division. They post announcements to their division.', director: 'Area Directors are the group leaders who run the office. For now they see and post like a manager.', srmanager: 'Sr Managers lead managers and area directors. For now they see and post like a manager.', regional: 'Regionals lead managers and sr managers. For now they see and post like a manager.', srregional: 'Sr Regionals lead regionals. For now they see and post like a manager.', partner: 'Partners lead regionals and sr regionals. For now they see and post like a manager.', admin: 'Admins also see everyone on the Admin page and team board, and post announcements to any division or everyone.' }[a.role] + (p.power ? ' Their rank, ' + esc(D.ROLES[p.rank].n) + ', places them in the organization.' : '') + '</p>' + (window.SHPBackend ? '' : bossPick(p)) +
         swAT + '<button type="button" class="pz-kill' + (p.disabled ? ' undo' : '') + '" data-kill>' + (p.disabled ? ic('check') + 'Give access back' : ic('lock') + 'Remove access') + '</button>') + '</div>';
     }
     /* Reports to (owners only, BETA ONLY: in the Snowflake app reports_to comes from Vivint's org chart, so this is hidden there): who this person reports to. Their downline is everyone under them at every level.
@@ -1435,7 +1513,9 @@
     kp.innerHTML = ['People', 'Active now', 'Active this week', 'Time in apps this week', 'Not active 7+ days', 'Access removed'].map(function (t, i) {
       return '<button type="button" disabled class="' + (i === 1 ? 'live zero' : '') + '"><b>' + (i === 1 ? '<i class="pz-live"></i>' : '') + '–</b><small>' + t + '</small></button>'; }).join('');
     sortName();
-    load(); if (openId) tab('people'); else if (ls('shpc_atab') === 'ins') tab('ins'); else if (ls('shpc_atab') === 'map') tab('map'); else if (ls('shpc_atab') === 'perm' && ALL) tab('perm');
+    load(); if (openId) tab('people'); else if (ls('shpc_atab') === 'ins') tab('ins'); else if (ls('shpc_atab') === 'rep') tab('rep'); else if (ls('shpc_atab') === 'map') tab('map'); else if (ls('shpc_atab') === 'perm' && ALL) tab('perm');
+    /* open forum reports: a count on the Reports tab */
+    if (window.shpcForum) shpcForum.openCount().then(function (n) { var tb = $('[data-atab="rep"]', s); if (tb && n) tb.dataset.n = n > 99 ? '99+' : n; });
     var live = setInterval(function () { if (!s.isConnected) { clearInterval(live); return; } if (!document.hidden && (!peo.hidden || !mp.hidden)) load(); }, 60e3);
   }
 
@@ -1667,14 +1747,14 @@
   }
 
   /* ---------- push notifications: offered once per device in the Home Screen app (iOS only asks for permission after a tap).
-     "Not now", the X or a tap outside: never offered again on this device; Settings > Notifications keeps the switch
+     "Not now", the X or a tap outside: never offered again on this device; Settings > Forum notifications keeps the switch
      (and Settings > What's new the morning summary's). ---------- */
   function pushOffer() {
     var P = window.SHPPush; ls('shpc_pushask', '1');
-    var ben = [['bell', 'What’s new, at 7 AM', 'One morning summary when the app gets something new.']];
+    var ben = [['chat', 'Answers to your questions', 'The moment someone comments on your post.'], ['up', 'Replies and upvotes', 'When someone replies to you or upvotes what you wrote.'], ['bell', 'What’s new, at 7 AM', 'One morning summary when the app gets something new.']];
     var s = sheet('Turn on notifications', '<div class="pz-a2"><div class="pz-a2i"><img src="icon-192.png" alt="" draggable="false"></div>' +
       '<div class="pz-a2b">' + ben.map(function (b) { return '<div><span class="gi">' + hi(b[0]) + '</span><span><b>' + b[1] + '</b><small>' + b[2] + '</small></span></div>'; }).join('') + '</div>' +
-      '<p class="pz-note">Even when the app is closed. Turn it off any time in Settings.</p>' +
+      '<p class="pz-note">Even when the app is closed. Pick which ones in Settings.</p>' +
       '<button type="button" class="pz-go2" data-pn="go">Turn on</button><button type="button" class="pz-lnk" data-pn="later">Not now</button></div>', 'sm a2hs');
     s.addEventListener('click', function (e) {
       var b = e.target.closest('[data-pn]'); if (!b) return; D.track('pushask:' + b.dataset.pn); closeSheet(s);
@@ -2101,6 +2181,7 @@
     wnSync();   /* (first time on this device: the account's copy, else nothing is "new" yet) */
     ls('shpc_wnnew', null); document.documentElement.classList.remove('shp-wnnew');
     window.__wnNew = wnNew;
+    var act = $('.annx .seg [data-t="act"]'); if (act && lv() >= 2) act.hidden = false;   /* Activity: admins and up (inside the apps too) */
     paintWn(); wnCount(); wnHidLoad(true);
     if (box._wired) return; box._wired = 1;
     box.addEventListener('click', function (e) {
@@ -2172,13 +2253,13 @@
   }
   /* the 7 AM push: one lock-screen summary each morning when there are What's new entries this person hasn't seen (sent by
      supabase/functions/shp-push, scheduled in supabase.sql). On unless turned off here (shpc_wnpush '0', follows the account);
-     it reaches the devices where Push notifications are on (Settings > Notifications, connect/push.js). */
+     it reaches the devices where Push notifications are on (Settings > Forum notifications, connect/push.js). */
   function wnPushRow() {
     return '<button type="button" class="dlrow dlauto fm-sw" role="switch" aria-checked="' + (ls('shpc_wnpush') !== '0') + '" data-wnpush><span class="ot"><b>Morning summary</b><span class="st">A notification at 7 AM when there’s something new</span></span><span class="tg" aria-hidden="true"></span></button>';
   }
   /* Settings > Feedback (Ethan 2026-12-18): the push when someone sends the Feedback form or leaves a page comment. Shown only to
      admins and owners with Admin > Permissions "Feedback push" on (owners only to start); on unless turned off here (shpc_fbpush '0',
-     follows the account). It reaches the devices where Push notifications are on (Settings > Notifications, connect/push.js).
+     follows the account). It reaches the devices where Push notifications are on (Settings > Forum notifications, connect/push.js).
      Sent by supabase/functions/shp-push from supabase/feedback-push.sql. Painted on every Settings open, so a switch change shows. */
   function fbpPaint() {
     var w = $('#stFbW'), box = $('#stFbp'); if (!w || !box) return;
@@ -2196,7 +2277,7 @@
     var m = /^(pitch|recruit|shp):([\w\/-]*)$/.exec(g || ''); if (!m) return;
     var post = function (u) { try { parent.postMessage({ shp: 'embed-go', u: u, app: m[1] }, location.origin); } catch (e) {} };
     if (m[1] !== 'shp') { var u = m[1] === 'pitch' ? 'pitch/index.html#go=' + m[2] : 'recruit/index.html#' + m[2]; if (EMB) post(u); else location.href = u; return; }
-    var p = m[2], inPlace = { social: 1, custvids: 1, account: 1, admin: 1, insights: 1, map: 1, newann: 1, settings: 1, cal: 1, calls: 1, doors: 1 };   /* (the Tools open right over the app too) */
+    var p = m[2], inPlace = { social: 1, custvids: 1, account: 1, admin: 1, insights: 1, map: 1, newann: 1, settings: 1, cal: 1, calls: 1, forum: 1, doors: 1 };   /* (the Tools open right over the app too) */
     if (p === 'ann' || p === 'wn') { if (window.shpcNotif) shpcNotif(p); return; }   /* (already in Notifications: just the pill. wn: the What's new pill, from the morning push) */
     if (p === 'cm') {   /* Notifications > Feedback, from the owner's feedback push: its pill shows once nav/comments.js has loaded (a few seconds on a cold start) */
       var t0 = Date.now(), tryCm = function () { var b = $('.annx .seg [data-t="cm"]'); if ((!b || b.hidden) && Date.now() - t0 < 8000) return setTimeout(tryCm, 250); if (window.shpcNotif) shpcNotif(b && !b.hidden ? 'cm' : 'ann'); };
@@ -2216,6 +2297,7 @@
     if (p === 'account') return accountPage();
     if (p === 'admin') return lv() >= 1 && adminPage();
     if (p === 'insights') { if (lv() < 1) return; ls('shpc_atab', 'ins'); return adminPage(); }
+    if (p === 'reports') { if (lv() < 1) return; ls('shpc_atab', 'rep'); return adminPage(); }
     if (p === 'map') { if (lv() < 1) return; ls('shpc_atab', 'map'); return adminPage(); }
     if (p === 'feedback') return lv() >= 2 ? feedbackPage() : feedbackSheet();
     if (p === 'sendfb') return feedbackSheet();
@@ -2232,7 +2314,7 @@
   var EMB = /[?&]embed=/.test(location.search);
   function embed() {
     var seen = false, idle = 0, post = function (m) { try { parent.postMessage(m, location.origin); } catch (e) {} };
-    var anyOn = function () { return !!$('.gmenu.on, .pz-sh.on, .sheet.on, .drawer.on, .soc-v, .wov.on, .mc.on, .evp.on, .annx.on, .story.on'); };
+    var anyOn = function () { return !!$('.gmenu.on, .pz-sh.on, .sheet.on, .drawer.on, .soc-v, .wov.on, .mc.on, .fm.on, .evp.on, .annx.on, .story.on'); };
     function open(k, gy, t) {
       if (gy) window.shpcEmbGy = gy;
       if (k === 'account') { if (!$('.pz-sh.on.acct')) { if ($('.gmenu.on')) window.shpcGear(); accountPage(); } }
@@ -2243,6 +2325,9 @@
       else if (k === 'cal' || k === 'calls') {   /* the nav bar's Calendar and Contacts: Tools, a card over the app; a tap outside closes it */
         if ($('.gmenu.on')) window.shpcGear();
         var tries = 0, go = function () { if (window.shpcPage && (k !== 'calls' || window.shpcContacts)) shpcPage.open(k); else if (++tries < 40) setTimeout(go, 75); }; go(); }
+      else if (k === 'forum') {   /* the nav bar's Forum: a Tool card over the app */
+        if ($('.gmenu.on')) window.shpcGear();
+        var tf = 0, gf = function () { if (window.shpcForum) shpcForum.open(); else if (++tf < 40) setTimeout(gf, 75); }; gf(); }
       else if (k === 'doors') {   /* the nav bar's Door tracker: the tracker card over the app; a tap outside closes it */
         if ($('.gmenu.on')) window.shpcGear();
         var td = 0, gd = function () { if (window.shpcDoors) { if (!$('.wov.on')) shpcDoors.open(); } else if (++td < 40) setTimeout(gd, 75); }; gd(); }
@@ -2254,7 +2339,7 @@
     function hideAll() {
       if ($('.gmenu.on')) window.shpcGear();
       [].forEach.call(document.querySelectorAll('.pz-sh.on .x, .sheet.on .x, .sheet.on [data-close], .drawer.on .x, .evp.on .scrim, .story.on .x, .annx.on .x'), function (x) { x.click(); });
-      try { if (window.shpcWidget) shpcWidget.close(true); if (window.shpcContacts) shpcContacts.close(); } catch (e) {}
+      try { if (window.shpcWidget) shpcWidget.close(true); if (window.shpcContacts) shpcContacts.close(); if (window.shpcForum) shpcForum.close(); } catch (e) {}
     }
     setInterval(function () {
       if (anyOn()) { seen = true; idle = 0; return; }
@@ -2362,8 +2447,9 @@
     document.documentElement.classList.add('pz-wset');
     locks(); menu(); cacheMe();
     /* Admin > Permissions: fetch the latest rules; if they changed, tiles, menus and the side bar follow (shp-data.js applyPerms) */
-    D.refreshPerms().then(function (ch) { if (!ch) return; locks(); menu(); });
-    wnSetup(); fbpPaint(); if (window.SHPPush) SHPPush.settings();
+    D.refreshPerms().then(function (ch) { if (!ch) return; locks(); menu(); try { var f1 = $('.annx .seg [data-t="fm"]'); if (f1) f1.hidden = !D.toolOn('forum'); } catch (e) {} });
+    try { var fmp = $('.annx .seg [data-t="fm"]'); if (fmp) fmp.hidden = !D.toolOn('forum'); } catch (e) {}   /* (Forum off for this person: no Forum pill in Notifications) */
+    wnSetup(); fbpPaint();
     /* opened from inside an app (Calendar, Notifications through the side bar): the same posting rights, posted announcements
        and calendar events as the Dashboard (this copy used to show only its saved announcements, no + and no added events) */
     if (EMB) { annPlus(); calSetup(); D.announcements().then(function (a) { S.ann = a || []; if (window.__annDb) window.__annDb(S.ann, D.annAll()); annTrashLoad(); }, function () {}); embed(); return; }

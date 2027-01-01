@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en">
 <head><script id="fpadm">/* Admin > Permissions (shp_gate.apps from connect/poc/shp-data.js), each on unless turned off for this person:
-   Bird's-eye view html.fpbe (.fpbeo), 3D Home html.fp3d (.fp3do). Off, it is not there at all.
-   (A gate from before the split has only fpx.) PreView left this build Dec 29 2026: it lives in the Design Hub's Not published version. */
-try{var fg=JSON.parse(localStorage.getItem('shp_gate')||'null'),fx=(fg&&fg.apps)||{},fh=document.documentElement,fon=function(k,o){return fx[k]!==false&&!(o&&!(k in fx)&&fx[o]===false)};if(fon('fpbe','fpx'))fh.classList.add('fpbe');if(fon('fp3d'))fh.classList.add('fp3d')}catch(e){document.documentElement.classList.add('fpbe','fp3d')}
+   PreView html.fpadm (.fpadmo), Bird's-eye view html.fpbe (.fpbeo), 3D Home html.fp3d (.fp3do). Off, it is not there at all.
+   (A gate from before the split has only fpx, which was PreView and Bird's-eye view together.) */
+try{var fg=JSON.parse(localStorage.getItem('shp_gate')||'null'),fx=(fg&&fg.apps)||{},fh=document.documentElement,fon=function(k,o){return fx[k]!==false&&!(o&&!(k in fx)&&fx[o]===false)};if(fon('fppv','fpx'))fh.classList.add('fpadm');if(fon('fpbe','fpx'))fh.classList.add('fpbe');if(fon('fp3d'))fh.classList.add('fp3d')}catch(e){document.documentElement.classList.add('fpadm','fpbe','fp3d')}
 /* pages Admin > Permissions turned off for this person (fp_<page> false): their buttons and tiles leave, and go() refuses them */
-window.__fpOff={};try{var fa=(fg&&fg.apps)||{},fo=[];for(var fk in fa)if(/^fp_/.test(fk)&&fa[fk]===false){window.__fpOff[fk.slice(3)]=1;fo.push('[data-go="'+fk.slice(3)+'"]')}if(fo.length){var fs=document.createElement('style');fs.id='fpOff';fs.textContent=fo.join(',')+'{display:none!important}';document.head.appendChild(fs)}}catch(e){}</script><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad / iPhone Duo: the side bar from the first frame (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u){var i=document.createElement('i');i.style.cssText='position:fixed;visibility:hidden;width:env(safe-area-inset-right,0px);height:env(safe-area-inset-top,0px)';h.appendChild(i);var ir=i.offsetWidth,it=i.offsetHeight;i.remove();h.classList.add('shp-duo','shp-duo-in',innerHeight>innerWidth?'shp-duo-up':ir>=40?'shp-strip':'shp-duo-side');h.style.setProperty('--duo-ht',(it?it+2:12)+'px')}var bk=0;try{var s=sessionStorage,t=JSON.parse(s.getItem('shpn_trail')||'[]'),L=JSON.parse(s.getItem('shpn_last')||'null');bk=(t&&t.length)||(!s.getItem('shpn_viaback')&&L&&L.u&&L.a!==a&&Date.now()-(L.t||0)<12e4)}catch(e){}h.classList.add('shpn-'+a,'shpn-hasrail');if(!bk)h.classList.add('shpn-noback');if(!u&&!navigator.maxTouchPoints&&innerWidth>=1000&&matchMedia('(hover: hover) and (pointer: fine)').matches){/* a computer: the bar with words (connect/desk/desk.js) */var mn=localStorage.getItem('shpc_deskmin')==='1',w=(mn?72:innerWidth>=1680?264:232)+'px';h.classList.add('shpn-railon','shpn-desk');if(mn)h.classList.add('shpn-deskmin');h.style.setProperty('--shpn-rw',w);h.style.setProperty('--shpn-rx',w);var dc=localStorage.getItem('shpc_deskc');if(dc){var n=document.createElement('nav');n.className='shpd shpd-pre'+(bk?'':' noback');n.setAttribute('aria-hidden','true');n.innerHTML=dc;var q=n.querySelector('[data-k="'+a+'"]');if(q)q.classList.add('shpd-on');h.appendChild(n);var md=n.querySelector('.shpd-mid'),sy=0,k=0,fx=function(){if(!md||!n.parentNode)return;if(getComputedStyle(n).position!=='fixed'){if(++k<60)requestAnimationFrame(fx);return}try{sy=+sessionStorage.getItem('shpc_desksc')||0}catch(e){}md.scrollTop=sy;md.classList.toggle('up',md.scrollTop>1);md.classList.toggle('dn',md.scrollTop<md.scrollHeight-md.clientHeight-1)};requestAnimationFrame(fx)}return}var z=null;try{var m=JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{},bd=121;for(var k in m){var dd=Math.abs(k-innerWidth);if(dd<bd){bd=dd;z=m[k]}}}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(!u&&localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;var q=sc.querySelector('.shpn-ron');if(q)sc.scrollTop=Math.max(0,q.offsetTop-(sc.clientHeight-q.offsetHeight)/2)};requestAnimationFrame(f)}})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><style id="shpvt">@view-transition{navigation:auto}::view-transition-group(root){animation-duration:.24s;animation-timing-function:ease-out}</style><script id="shpvtj">/* app switches (Ethan, Dec 13 2026: "the whole app stutters"): the old screen stays on until this one is drawn, then blends across (cross-document view transitions, Safari 18.2+) */try{addEventListener('pagereveal',function(e){if(e.viewTransition){var h=document.documentElement;h.classList.add('shpn-vt')}})}catch(e){}</script><script id="shpdp">/* switching apps: the Door counter dim backdrop (full counter open) and the minimized counter (tile or edge tab) from the first frame, a copy of the last page's (sessionStorage shpc_dpillc), so it stays put through the blend; nav/shpnav.js swaps in the live one */try{(function(){if(window.top!==window||/[?&](embed|peek)\b/.test(location.search))return;var t=+sessionStorage.getItem('shpn_dcopen')||0;if(t&&Date.now()-t<6e3){var m=document.createElement('div');m.className='shpn-dcdim';document.documentElement.appendChild(m)}var o=JSON.parse(localStorage.getItem('shpc_dpill')||'null'),c=JSON.parse(sessionStorage.getItem('shpc_dpillc')||'null');if(!o||!o.on||!c||c.w!==innerWidth||c.h!==innerHeight||Date.now()-c.t>6e4)return;var d=document.createElement('div');d.className=c.c+' shpn-dpre';d.setAttribute('aria-hidden','true');d.style.cssText=c.s;d.innerHTML=c.x;document.documentElement.appendChild(d)})()}catch(e){}</script><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=83f417b9"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
+window.__fpOff={};try{var fa=(fg&&fg.apps)||{},fo=[];for(var fk in fa)if(/^fp_/.test(fk)&&fa[fk]===false){window.__fpOff[fk.slice(3)]=1;fo.push('[data-go="'+fk.slice(3)+'"]')}if(fo.length){var fs=document.createElement('style');fs.id='fpOff';fs.textContent=fo.join(',')+'{display:none!important}';document.head.appendChild(fs)}}catch(e){}</script><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad / iPhone Duo: the side bar from the first frame (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u){var i=document.createElement('i');i.style.cssText='position:fixed;visibility:hidden;width:env(safe-area-inset-right,0px);height:env(safe-area-inset-top,0px)';h.appendChild(i);var ir=i.offsetWidth,it=i.offsetHeight;i.remove();h.classList.add('shp-duo','shp-duo-in',innerHeight>innerWidth?'shp-duo-up':ir>=40?'shp-strip':'shp-duo-side');h.style.setProperty('--duo-ht',(it?it+2:12)+'px')}var bk=0;try{var s=sessionStorage,t=JSON.parse(s.getItem('shpn_trail')||'[]'),L=JSON.parse(s.getItem('shpn_last')||'null');bk=(t&&t.length)||(!s.getItem('shpn_viaback')&&L&&L.u&&L.a!==a&&Date.now()-(L.t||0)<12e4)}catch(e){}h.classList.add('shpn-'+a,'shpn-hasrail');if(!bk)h.classList.add('shpn-noback');if(!u&&!navigator.maxTouchPoints&&innerWidth>=1000&&matchMedia('(hover: hover) and (pointer: fine)').matches){/* a computer: the bar with words (connect/desk/desk.js) */var mn=localStorage.getItem('shpc_deskmin')==='1',w=(mn?72:innerWidth>=1680?264:232)+'px';h.classList.add('shpn-railon','shpn-desk');if(mn)h.classList.add('shpn-deskmin');h.style.setProperty('--shpn-rw',w);h.style.setProperty('--shpn-rx',w);var dc=localStorage.getItem('shpc_deskc');if(dc){var n=document.createElement('nav');n.className='shpd shpd-pre'+(bk?'':' noback');n.setAttribute('aria-hidden','true');n.innerHTML=dc;var q=n.querySelector('[data-k="'+a+'"]');if(q)q.classList.add('shpd-on');h.appendChild(n);var md=n.querySelector('.shpd-mid'),sy=0,k=0,fx=function(){if(!md||!n.parentNode)return;if(getComputedStyle(n).position!=='fixed'){if(++k<60)requestAnimationFrame(fx);return}try{sy=+sessionStorage.getItem('shpc_desksc')||0}catch(e){}md.scrollTop=sy;md.classList.toggle('up',md.scrollTop>1);md.classList.toggle('dn',md.scrollTop<md.scrollHeight-md.clientHeight-1)};requestAnimationFrame(fx)}return}var z=null;try{var m=JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{},bd=121;for(var k in m){var dd=Math.abs(k-innerWidth);if(dd<bd){bd=dd;z=m[k]}}}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(!u&&localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;var q=sc.querySelector('.shpn-ron');if(q)sc.scrollTop=Math.max(0,q.offsetTop-(sc.clientHeight-q.offsetHeight)/2)};requestAnimationFrame(f)}})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><style id="shpvt">@view-transition{navigation:auto}::view-transition-group(root){animation-duration:.24s;animation-timing-function:ease-out}</style><script id="shpvtj">/* app switches (Ethan, Dec 13 2026: "the whole app stutters"): the old screen stays on until this one is drawn, then blends across (cross-document view transitions, Safari 18.2+) */try{addEventListener('pagereveal',function(e){if(e.viewTransition){var h=document.documentElement;h.classList.add('shpn-vt')}})}catch(e){}</script><script id="shpdp">/* switching apps: the Door counter dim backdrop (full counter open) and the minimized counter (tile or edge tab) from the first frame, a copy of the last page's (sessionStorage shpc_dpillc), so it stays put through the blend; nav/shpnav.js swaps in the live one */try{(function(){if(window.top!==window||/[?&](embed|peek)\b/.test(location.search))return;var t=+sessionStorage.getItem('shpn_dcopen')||0;if(t&&Date.now()-t<6e3){var m=document.createElement('div');m.className='shpn-dcdim';document.documentElement.appendChild(m)}var o=JSON.parse(localStorage.getItem('shpc_dpill')||'null'),c=JSON.parse(sessionStorage.getItem('shpc_dpillc')||'null');if(!o||!o.on||!c||c.w!==innerWidth||c.h!==innerHeight||Date.now()-c.t>6e4)return;var d=document.createElement('div');d.className=c.c+' shpn-dpre';d.setAttribute('aria-hidden','true');d.style.cssText=c.s;d.innerHTML=c.x;document.documentElement.appendChild(d)})()}catch(e){}</script><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=0c8af3c0"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style id="appLock">/* app, not a website: no text selection, callouts, image dragging, browser zoom or rubber banding */
@@ -2143,7 +2143,7 @@ html #stage #screen>#p-home:is(.pbg,.pbg-go){transition:opacity .32s ease!import
 /* side nav rail: dims to 50% after 2s without scrolling */
 #bar:not(.home) #barRight.pnav{transition:opacity .6s ease}
 #bar:not(.home) #barRight.pnav.idle{opacity:.5}
-#hmode button,#barRight.pnav .bbtn{--shp-hover:shade}   /* (Tiles | 3D Home: a lighter grey oval on a mouse hover, nothing grows; Ethan 2026-12-17) */
+#hmode button,#barRight.pnav .bbtn{--shp-hover:shade}   /* (Tiles | 3D Home | PreView: a lighter grey oval on a mouse hover, nothing grows; Ethan 2026-12-17) */
 @media (hover:hover) and (pointer:fine){#bar:not(.home) #barRight.pnav.idle:hover,#fpTools.idle:hover,body:has(#bar:not(.home) #barRight.pnav.idle:hover) #fpTools.idle{opacity:1;transition-duration:.2s}}   /* (a mouse over the dimmed section pill brings it back to full colour; Ethan 2026-12-17) */
 
 /* Smart Home page: hub tile zoomed so the screen fills the tile */
@@ -2692,8 +2692,9 @@ html.phn .dbm-card,html.phn .ocm-col,html.phn .dbm-phone .dch{transform:none!imp
 .icm .ocm-card img.rnd.pt{object-position:20% 50%}
 .icm .ocm-card:has(img.rnd.on){-webkit-mask-image:none;mask-image:none}
 /* Home: Grid | 3D Home pill; the 3D home tour runs in its own page (assets/tour) inside a frame, loaded on first use */
+html:not(.fpadm) .fpadmo{display:none!important}
 html:not(.fpbe) .fpbeo,html:not(.fp3d) .fp3do{display:none!important}
-html:not(.fp3d) body #hmode,html:not(.fp3d) body #bar #hmode,html:not(.fp3d) body #tourBack,html:not(.fp3d) body #bar #tourBack{display:none!important}   /* (only Tiles left: no switch at all) */
+html:not(.fp3d):not(.fpadm) body #hmode,html:not(.fp3d):not(.fpadm) body #bar #hmode,html:not(.fp3d):not(.fpadm) body #tourBack,html:not(.fp3d):not(.fpadm) body #bar #tourBack{display:none!important}   /* (only Tiles left: no switch at all) */
 /* round buttons under a product page's section menu: PreView (all products in the 3D Home), Bird's-eye view (cameras) */
 #fpTools{position:absolute;z-index:32;display:none;flex-direction:column;align-items:center;gap:12px;pointer-events:none}
 #fpTools.on{display:flex}
@@ -2742,6 +2743,10 @@ body.psopen #bar #tourBack{opacity:0;pointer-events:none}
 #bar #tourBack.fm:not(.tbTop) button{font-size:16px;padding:0 15px} #bar #tourBack.fm:not(.tbTop) button svg{width:19px;height:19px}
 #tour3d{position:absolute;left:0;right:0;top:0;bottom:76px;z-index:30;opacity:0;pointer-events:none;transition:opacity .5s ease;background:#0b0f0f;border-radius:0 0 28px 28px;overflow:hidden}
 #tour3d iframe{width:100%;height:100%;border:0;display:block}
+/* (--k: the stage is drawn scaled to fit, so sizes here are real screen sizes) */
+#tourMiss{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(10px*var(--k,1));padding:0 calc(24px*var(--k,1));text-align:center;color:#fff;background:radial-gradient(120% 80% at 50% 42%,#0b1312 0,#050708 70%)}
+#tourMiss svg{width:calc(64px*var(--k,1));height:calc(64px*var(--k,1));color:#05E5AF;margin-bottom:calc(6px*var(--k,1))}#tourMiss b{font-size:calc(22px*var(--k,1));line-height:1.2}#tourMiss p{margin:0 0 calc(10px*var(--k,1));max-width:calc(340px*var(--k,1));font-size:calc(16px*var(--k,1));line-height:1.4;color:rgba(255,255,255,.72)}
+#tourMiss button{min-width:calc(168px*var(--k,1));height:calc(48px*var(--k,1));padding:0 calc(24px*var(--k,1));border:0;border-radius:calc(24px*var(--k,1));background:none;color:rgba(255,255,255,.8);font:inherit;font-size:calc(16px*var(--k,1));font-weight:700;cursor:pointer}#tourMiss button.go{background:#05E5AF;color:#06110e}#tourMiss button:active{opacity:.7}
 /* PreView / Bird's-eye view: the frame covers the stage itself (fixed = the scaled stage's own box, the same on every layout, even where a
    page is the wide canvas), at the screen's own pixel size: sized up by the stage's scale, then scaled back down (fpfFit) */
 .page.fpf{background:#0b0f0f}.page.fpf iframe{position:fixed;left:0;top:0;width:100%;height:100%;border:0;display:block;transform-origin:0 0}
@@ -3082,6 +3087,7 @@ body.hd3 #gTitle{opacity:0!important}
     <!-- GENERIC PRODUCT PAGES -->
     <section class="page" id="p-prod"><div class="lpage" id="prScroll"></div><div class="ptitle" id="prTitle"></div></section>
     <!-- not captured yet -->
+    <section class="page" id="p-preview"><div class="ph"><div><h2>PreView</h2><p>Not in the screen recording yet. Send screenshots and I’ll rebuild it.</p></div></div></section>
   </div>
 
   <!-- BOTTOM BAR -->
@@ -3089,7 +3095,7 @@ body.hd3 #gTitle{opacity:0!important}
     <button id="burger" aria-label="Menu"><svg width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="#141a1a" stroke-width="2.4" stroke-linecap="round"><path d="M2 3h26M2 12h18M2 21h26"/></svg></button>
     <button id="back" aria-label="Back"><svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="var(--mint)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3l-8 8 8 8"/></svg></button>
     <img id="barlogo" src="assets/logo.svg?v=95" alt="Vivint" aria-label="Dashboard" role="button" data-home="1" style="cursor:pointer">
-    <div id="hmode" role="group" aria-label="Home view"><i></i><button data-hm="grid" class="on" aria-label="Tiles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg><span>Tiles</span></button><button data-hm="3d" class="fp3do" aria-label="3D Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 20.5 7.5v9L12 21.2 3.5 16.5v-9z"/><path d="M3.8 7.6 12 12.2l8.2-4.6M12 12.2v8.8"/></svg><span>3D Home</span></button></div>
+    <div id="hmode" role="group" aria-label="Home view"><i></i><button data-hm="grid" class="on" aria-label="Tiles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg><span>Tiles</span></button><button data-hm="3d" class="fp3do" aria-label="3D Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 20.5 7.5v9L12 21.2 3.5 16.5v-9z"/><path d="M3.8 7.6 12 12.2l8.2-4.6M12 12.2v8.8"/></svg><span>3D Home</span></button><button data-hm="pv" class="fpadmo" aria-label="PreView: see it on the house with the camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M12 7.5l4 2.3v4.4l-4 2.3-4-2.3V9.8z"/><path d="M8 9.8l4 2.3 4-2.3M12 12.1v4.4"/></svg><span>PreView</span></button></div>
     <div id="homeSeg"><i class="sind"></i><button class="on" data-hcat="all">All Products</button><button data-hcat="sensors">Sensors</button><button data-hcat="smart">Smart Home</button><button data-hcat="cams">Cameras</button></div>
     <div id="barRight"></div>
   </div>
@@ -3120,7 +3126,7 @@ body.hd3 #gTitle{opacity:0!important}
     <div class="dsub">Fast Pitch <b>2026</b></div>
     <button class="wn" data-go="whatsnew">What’s New</button>
     <div id="mitems"></div>
-    <div class="dfoot"><button class="x" id="dclose" aria-label="Close menu"><svg width="28" height="28" viewBox="0 0 28 28" stroke="#141a1a" stroke-width="2.6"><path d="M2 2l24 24M26 2L2 26"/></svg></button><a data-fb="1" role="button">Feedback</a></div>
+    <div class="dfoot"><button class="x" id="dclose" aria-label="Close menu"><svg width="28" height="28" viewBox="0 0 28 28" stroke="#141a1a" stroke-width="2.6"><path d="M2 2l24 24M26 2L2 26"/></svg></button><a data-fb="1" role="button">Feedback</a><a data-toast="Privacy Policy">Privacy Policy</a></div>
   </nav>
   <div id="toast"></div>
 </div>
@@ -3331,7 +3337,7 @@ const MENU=[
  ['social','Social',71,584],['psa','PSA',71,664],['moves','Moves',71,745],['protection','Protection',71,825],['monitoring','Monitoring',71,906],
  ['about','About',328,185],['packages','Packages',328,265],['comparisons','Comparison',328,346],['reviews','Reviews',328,427],['awards','Awards',328,505],
  ['videos','Videos',328,586],['sign','Vivint Sign',328,667],['ai','AI Technologies',328,747]];
-const ICON={verify:'verify',military:'military',playback:'playback',compat:'compat',buyouts:'buyouts',social:'social',psa:'psa',moves:'moves',protection:'protection',monitoring:'monitoring',about:'about',packages:'packages',comparisons:'comparisons',reviews:'reviews',awards:'awards',videos:'videos',sign:'sign',ai:'ai',birdseye:'birdseye'};
+const ICON={verify:'verify',military:'military',playback:'playback',compat:'compat',buyouts:'buyouts',social:'social',psa:'psa',moves:'moves',protection:'protection',monitoring:'monitoring',about:'about',packages:'packages',comparisons:'comparisons',reviews:'reviews',awards:'awards',videos:'videos',sign:'sign',ai:'ai',preview:'preview',birdseye:'birdseye'};
 const VW='https://apps.apple.com/app/id6744562302';
 $('#mitems').innerHTML=MENU.map(([id,l,x,y])=>(id==='preview'||id==='birdseye')
  ? `<a class="mi" href="${VW}" target="_blank" rel="noopener" data-vw="1" style="left:${x-22}px;top:${y-25}px"><img src="assets/icons/m_${ICON[id]}.png" alt="">${l}</a>`
@@ -3360,7 +3366,7 @@ function barFor(p){
 }
 /* where you are, for the Admin page's usage insights (nav/shpnav.js SHPTrack): "Doorbell Camera Pro › Compare" */
 window.__fpWhere=()=>{ if(cur==='home') return document.body.classList.contains('hd3')?'3D Home':'Home';
-  const PN={ocp:'Outdoor Camera Pro',dbcp:'Doorbell Camera Pro',hub:'Smart Hub',therm:'Smart Thermostat',about:'About Vivint',ai:'AI detection',awards:'Awards',birdseye:'Bird’s-eye view',buyouts:'Buyouts',comparisons:'Comparisons',compat:'Compatibility',gives:'Vivint Gives',history:'History',install:'Install',map:'Map',military:'Military',monitoring:'Monitoring',moves:'Moves',nrg:'NRG',packages:'Packages',playback:'Playback',protection:'Protection',psa:'PSA',reviews:'Reviews',sign:'Yard sign',social:'Social',verify:'Verify',videos:'Videos',whatsnew:'What’s New'};
+  const PN={ocp:'Outdoor Camera Pro',dbcp:'Doorbell Camera Pro',hub:'Smart Hub',therm:'Smart Thermostat',about:'About Vivint',ai:'AI detection',awards:'Awards',birdseye:'Bird’s-eye view',buyouts:'Buyouts',comparisons:'Comparisons',compat:'Compatibility',gives:'Vivint Gives',history:'History',install:'Install',map:'Map',military:'Military',monitoring:'Monitoring',moves:'Moves',nrg:'NRG',packages:'Packages',playback:'Playback',preview:'PreView',protection:'Protection',psa:'PSA',reviews:'Reviews',sign:'Yard sign',social:'Social',verify:'Verify',videos:'Videos',whatsnew:'What’s New'};
   const nm=cur==='prod'?String(PTITLE[PR.id]||PR.id).replace(/^Vivint /,''):PN[cur]||cur, b=document.querySelector('#barRight .bbtn.on'), t=b&&(b.dataset.prtab||b.dataset.octab||b.dataset.hbtab||b.dataset.dbtab||(b.dataset.hytab&&b.textContent));
   return nm+(t?' › '+(NLAB[t]||t):''); };
 function fpfFit(){ const st=$('#stage'), X=document.documentElement.classList.contains('shp-strip')?84:0; if(!st||!st.offsetWidth) return;   /* X: the map runs on behind the Duo's strip, its buttons don't (--sr) */ const r=st.getBoundingClientRect(), k=r.width/st.offsetWidth||1;
@@ -3371,7 +3377,7 @@ function show(p){ document.body.classList.toggle('ishome',p==='home'); try{ if(p
   $$('.page').forEach(e=>e.classList.remove('on'));
   const el=$('#p-'+p); if(!el) return;
   $$('video[data-lsrc]',el).forEach(v=>{ v.src=v.dataset.lsrc; delete v.dataset.lsrc; });   // (videos on pages not yet opened load only when their page opens: a light, quick launch)
-  if(el.classList.contains('fpf')){ if(!el.firstChild){ const f=document.createElement('iframe'); f.src=el.dataset.src; f.title=p; f.setAttribute('allow','geolocation; fullscreen'); f.addEventListener('load',fpfFit); el.appendChild(f); } requestAnimationFrame(fpfFit); }   /* Bird’s-eye view: a page of their own (assets/ar, assets/cover) */
+  if(el.classList.contains('fpf')){ if(!el.firstChild){ const f=document.createElement('iframe'); f.src=el.dataset.src; f.title=p; f.setAttribute('allow','geolocation; fullscreen'); f.addEventListener('load',fpfFit); el.appendChild(f); } requestAnimationFrame(fpfFit); }   /* PreView (AR) and Bird’s-eye view: pages of their own (assets/ar, assets/cover) */
   /* ...and let go of their frame a few seconds after you leave (memory on iPads); Bird's-eye view opens on your last plan again */
   $$('.page.fpf').forEach(g=>{ if(g===el){ clearTimeout(g.__free); g.__free=0; return; } if(g.firstChild&&!g.__free) g.__free=setTimeout(()=>{ g.__free=0; if(!g.classList.contains('on')&&g.firstChild) g.firstChild.remove(); },4000); });
   el.classList.add('on'); cur=p; if(window.__ptPrep) window.__ptLook=p; else window.fpLook&&fpLook(p); barFor(p);   /* (a page change turns light / dark as the new page comes in, go2) */
@@ -3393,7 +3399,6 @@ function deepGo(){ const m=/^#go=([\w-]+)(?:\/([\w-]+))?$/.exec(location.hash); 
   closeMenu(); closeModals();
   const sa=m[2]==='act'; if(sa) m[2]='with';   /* (Smart Actions: a button in Works With) */
   const tabGo=()=>{ const f=()=>{ if(sa) xwaOpen(); const b=[...document.querySelectorAll('#barRight button')].find(b=>Object.keys(b.dataset).some(k=>/tab$/i.test(k)&&b.dataset[k]===(m[1]==='garage'&&m[2]==='gphone'?'garage':m[2]))); if(b) b.click(); }; if(document.documentElement.classList.contains('booting')) f(); else setTimeout(f,650); };   /* (at launch, still hidden: at once) */
-  if(m[1]==='preview') m[1]='3d';   /* (an old PreView link: the 3D Home it was part of) */
   if(m[1]==='home'||m[1]==='3d'){ if(cur!=='home'){ stack.length=0; stack.push('home'); show('home'); } if(window.HOMEVIEW) HOMEVIEW(m[1]==='3d'?'3d':'grid'); return; }
   { const pi=document.querySelector('#psheet .pi[data-pk="'+m[1]+'"]'); if(pi&&!document.getElementById('p-'+m[1])){ pi.click(); if(m[2]) tabGo(); return; } }   /* a product (Smart Lock, Keypad...): as if picked in All Products */
   go(m[1]); if(m[1]==='compat'){ setTimeout(()=>{ cm(m[2]==='s'?'s':'p'); if(m[2]&&m[2]!=='s') cpGo(m[2]); },0); return; } if(m[2]) tabGo(); }
@@ -3980,12 +3985,12 @@ const paneOf=c=>c==='all'?$('#homeAll'):$(`.hpane[data-c="${c}"]`);
 $$('.hpane.hcat').forEach(box=>{ const c=box.dataset.c, rw=HCAT[c].map((r,i)=>[r.filter(k=>!tileOff(k)),HROW[c][i]]).filter(x=>x[0].length), rows=rw.map(x=>x[0]), w=rw.map(x=>x[1]);
   box.innerHTML=`<div class="hhead"><div class="eb">${HHEAD[c][0]}</div><h2>${HHEAD[c][1]}</h2></div>`+rows.map((r,ri)=>`<div class="hrow" style="flex:${w[ri]} 1 0">`+r.map(k=>`<div class="ht" data-k="${k}" ${TACT[k]} style="flex-grow:${TILE[k][0]}"><div class="lg"></div><img class="cp hcp" src="assets/cat/${k==='shp2'?HUBC[c]:k}.webp?v=176" alt=""><div class="cl hcl">${CNAME[k]}</div></div>`).join('')+'</div>').join(''); });
 const TEASE='cubic-bezier(.22,.9,.2,1)';
-/* iPhone Duo, closed or open and held sideways (html.shp-strip): the category menu stands in the strip down the right edge, so the panes are stacked and a
-   swipe up / down goes from one to the next (Ethan 2026-12-30). Every other screen: side by side, a swipe left / right. */
-const HV=()=>document.documentElement.classList.contains('shp-strip'), HP=()=>window.SH||1032;
+/* The categories lie side by side on every screen, the Duo too: a swipe left / right, their menu along the bottom, words only (Ethan 2027-01-01) */
+/* HS: from one to the next. On the Duo with iOS's column down the right (html.shp-strip) the next one waits beyond it, so nothing of it shows under the clock at rest */
+const HS=()=>HW+(document.documentElement.classList.contains('shp-strip')?84/(+$('#stage').style.getPropertyValue('--sc')||1):0);
 /* p = fractional pane index (0..3); moves track + pill indicator together */
 function trackSet(p,anim){ const tr=$('#homeTrack'), ind=$('#homeSeg .sind'), bs=$$('#homeSeg button');
-  const t=anim?`transform .45s ${TEASE}`:'none'; tr.style.transition=t; tr.style.transform=HV()?`translate3d(0,${-HP()*p}px,0)`:`translate3d(${-HW*p}px,0,0)`;
+  const t=anim?`transform .45s ${TEASE}`:'none'; tr.style.transition=t; tr.style.transform=`translate3d(${(-HS()*p).toFixed(2)}px,0,0)`;
   const i=Math.max(0,Math.min(bs.length-1,Math.floor(p))), j=Math.min(bs.length-1,i+1), f=Math.max(0,Math.min(1,p-i));
   const L=bs[i].offsetLeft+(bs[j].offsetLeft-bs[i].offsetLeft)*f, W=bs[i].offsetWidth+(bs[j].offsetWidth-bs[i].offsetWidth)*f;
   ind.style.transition=anim?`transform .45s ${TEASE},width .45s ${TEASE}`:'none'; ind.style.width=W+'px'; ind.style.transform=`translateX(${L-4}px)`; ind.style.left='4px';
@@ -4046,7 +4051,7 @@ function szGrid(Wt,lp){ const st=$('#stage'), phl=st.classList.contains('phl'), 
   return W/H>2.9?cut([...big,['keypad',1],['app',1]],sm.filter(k=>k!=='keypad'&&k!=='app'),13,1.35)[1]:cut(big,sm,8,1.25)[1]; }
 window.homeLayout=function(){ const P=allGrid(HW-41.2,window.HLP||0);
   $$('#allTiles .ht[data-k]').forEach(el=>{ const r=P[el.dataset.k]; if(!r) return; const [x,y,w,h]=r; Object.assign(el.style,{left:x.toFixed(1)+'px',top:y.toFixed(1)+'px',width:w.toFixed(1)+'px',height:h.toFixed(1)+'px'}); });
-  $$('#homeTrack .hcat').forEach(pn=>{ const i=HORD.indexOf(pn.dataset.c), v=HV(); pn.style.left=(v?0:HW*i)+'px'; v?pn.style.setProperty('top',HP()*i+'px','important'):pn.style.removeProperty('top'); });
+  $$('#homeTrack .hcat').forEach(pn=>{ pn.style.left=(HS()*HORD.indexOf(pn.dataset.c)).toFixed(2)+'px'; });
   if(typeof hcat!=='undefined') trackSet(HORD.indexOf(hcat),false); };
 homeLayout();
 function tileRects(view){ const o=$('#p-home').getBoundingClientRect(), sc=o.width/HW, m={};
@@ -4075,9 +4080,9 @@ let sw=null, swiped=0; const ph=$('#p-home'); const hv=()=>paneOf(hcat);
 ph.addEventListener('pointerdown',e=>{ if(e.target.closest('#homeSeg')) return; sw={x:e.clientX,y:e.clientY,t:Date.now(),axis:null,id:e.pointerId,p0:HORD.indexOf(hcat),sc:ph.getBoundingClientRect().width/HW}; },{passive:true});
 ph.addEventListener('pointermove',e=>{ if(!sw||e.pointerId!==sw.id) return; const dx=e.clientX-sw.x, dy=e.clientY-sw.y;
   if(!sw.axis){ if(Math.abs(dx)<8&&Math.abs(dy)<8) return; sw.axis=Math.abs(dx)>Math.abs(dy)?'x':'y'; }
-  if(sw.axis!==(HV()?'y':'x')) return; let p=HV()?sw.p0-dy/sw.sc/HP():sw.p0-dx/sw.sc/HW; if(p<0) p*=.3; if(p>3) p=3+(p-3)*.3; sw.p=p; trackSet(p,false); },{passive:true});
-function swEnd(e){ if(!sw) return; const s0=sw; sw=null; const V=HV(); if(V&&s0.axis) swiped=Date.now();   /* (a drag across is never a tap on the tile under it) */ if(s0.axis!==(V?'y':'x')) return; swiped=Date.now();
-  const dx=e?(V?e.clientY-s0.y:e.clientX-s0.x):0, v=dx/Math.max(Date.now()-s0.t,1), p=s0.p??s0.p0;
+  if(sw.axis!=='x') return; let p=sw.p0-dx/sw.sc/HS(); if(p<0) p*=.3; if(p>3) p=3+(p-3)*.3; sw.p=p; trackSet(p,false); },{passive:true});
+function swEnd(e){ if(!sw) return; const s0=sw; sw=null; if(s0.axis!=='x') return; swiped=Date.now();
+  const dx=e?e.clientX-s0.x:0, v=dx/Math.max(Date.now()-s0.t,1), p=s0.p??s0.p0;
   let tgt=Math.abs(v)>.45?s0.p0+(v<0?1:-1):Math.round(p); tgt=Math.max(0,Math.min(3,tgt)); setHcat(HORD[tgt],true); }
 ph.addEventListener('pointerup',swEnd,{passive:true});
 ph.addEventListener('pointercancel',()=>swEnd(null));
@@ -5465,7 +5470,7 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
    <div class="m2-g">${P.map(([g,l,i])=>`<button class="m2-t${g==='birdseye'?' fpbeo':''}" data-go="${g}">${ic(i)}<span>${l}</span></button>`).join('')}</div>
    <div class="m2-l">More</div>
    <div class="m2-sg">${S.map(([g,l,i])=>`<button class="m2-s" data-go="${g}">${ic(i||g)}<span>${l}</span></button>`).join('')}</div>
-   <div class="m2-f"><button class="m2-dl" id="dlBtn"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span id="dlTxt">Download for Offline</span><i id="dlBar"></i></button><button class="m2-dl m2-app" data-shpc-switch><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Switch app</span></button><button class="m2-dl m2-soc" data-shp-social="sell"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9"/></svg><span>Shareable content</span></button><button class="m2-dl m2-app" data-shpc-switch><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Switch app</span></button><a data-fb="1" role="button">Feedback</a></div>`;
+   <div class="m2-f"><button class="m2-dl" id="dlBtn"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span id="dlTxt">Download for Offline</span><i id="dlBar"></i></button><button class="m2-dl m2-app" data-shpc-switch><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Switch app</span></button><button class="m2-dl m2-soc" data-shp-social="sell"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9"/></svg><span>Shareable content</span></button><button class="m2-dl m2-app" data-shpc-switch><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Switch app</span></button><a data-fb="1" role="button">Feedback</a><a data-toast="Privacy Policy">Privacy Policy</a></div>`;
   /* close X must close even though it's a child: make the svg pass clicks to the button */
   d.querySelector('#dclose svg').style.pointerEvents='none';
   const fromBurger=()=>{ const st=$('#stage'), z=st.getBoundingClientRect().width/st.offsetWidth, b=$('#burger').getBoundingClientRect(), r=d.getBoundingClientRect();
@@ -5881,7 +5886,7 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
   scr.addEventListener('wheel',e=>{ if(!e.ctrlKey) return; e.preventDefault(); if(NOZ()) return; pg=$('#p-'+cur)||pg; const m=loc(e.clientX,e.clientY); zoomAt(Z*Math.exp(-e.deltaY*0.01),m[0],m[1],false); if(Z<=1.01) reset(false); },{passive:false}); }
 
 /* ===== Global pinned page title ===== */
-{ const NAMES={verify:'Verify a Rep',military:'Military',playback:'Video Plans',compat:'Compatibility',buyouts:'Buyouts',social:'Social',gives:'Vivint Gives Back',psa:'Service Agreement',moves:'Moves',protection:'Protection Plans',monitoring:'Monitoring',about:'About Vivint',nrg:'Vivint, an NRG Company',awards:'Awards',sign:'Yard Sign',packages:'Packages',pricing:'Pricing Options',comparisons:'Comparison',reviews:'Reviews',videos:'Video Library',ai:'AI Technologies',whatsnew:'What’s New',history:'History',install:'Installation',birdseye:'Bird’s-eye View'};
+{ const NAMES={verify:'Verify a Rep',military:'Military',playback:'Video Plans',compat:'Compatibility',buyouts:'Buyouts',social:'Social',gives:'Vivint Gives Back',psa:'Service Agreement',moves:'Moves',protection:'Protection Plans',monitoring:'Monitoring',about:'About Vivint',nrg:'Vivint, an NRG Company',awards:'Awards',sign:'Yard Sign',packages:'Packages',pricing:'Pricing Options',comparisons:'Comparison',reviews:'Reviews',videos:'Video Library',ai:'AI Technologies',whatsnew:'What’s New',history:'History',install:'Installation',preview:'PreView',birdseye:'Bird’s-eye View'};
   const SKIP=['home','map'];
   $('#screen').insertAdjacentHTML('beforeend','<div id="gTitle"><span></span></div>');
   const g=$('#gTitle'); let shown='';
@@ -6394,8 +6399,8 @@ document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="p
     return k+(tk?'/'+on.dataset[tk]:''); };
   /* iPads (the shared Back button is there): the pages' own back buttons go — the Back pill on pages opened from another page,
      "Compare others", and the 3D Home's "Back to the whole home" (inside its frame) */
-  const st=document.createElement('style'); st.textContent='html.shpn-hasrail #bkPill,html.shpn-hasrail .cmx-hd .dbback{display:none!important}'; document.head.appendChild(st);
-  const tourCss=()=>{ const w=tw(); if(!w) return; const d=w.document, on=document.documentElement.classList.contains('shpn-hasrail'); let x=d.getElementById('shpnNoBack');
+  const st=document.createElement('style'); st.textContent='html:is(.shpn-hasrail,.shp-strip) #bkPill,html:is(.shpn-hasrail,.shp-strip) .cmx-hd .dbback{display:none!important}'; document.head.appendChild(st);
+  const tourCss=()=>{ const w=tw(); if(!w) return; const d=w.document, on=/\b(shpn-hasrail|shp-strip)\b/.test(document.documentElement.className); let x=d.getElementById('shpnNoBack');
     if(on&&!x){ x=d.createElement('style'); x.id='shpnNoBack'; x.textContent='#back{display:none!important}'; const hd=d.head||d.documentElement; if(hd) hd.appendChild(x); } else if(!on&&x) x.remove(); };
   new MutationObserver(tourCss).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   { const box=$('#tour3d'); if(box) new MutationObserver(()=>{ const f=box.querySelector('iframe'); if(f&&!f.__nb){ f.__nb=1; f.addEventListener('load',tourCss); } tourCss(); }).observe(box,{childList:true}); } }
@@ -6450,7 +6455,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .usm-t span{display:block;font-size:54px;font-weight:700;letter-spacing:3px;text-transform:uppercase}
 
 /* light lock hero: dark text, no dark scrim */
-html:not(.pp) .lhero:has(img:is([src*="garage2"],[src*="lock3"],[src*="therm2"])) .lh-scrim::after{content:"";position:absolute;right:0;top:0;width:700px;height:230px;background:radial-gradient(100% 100% at 88% 0,rgba(0,0,0,.6),rgba(0,0,0,.34) 45%,rgba(0,0,0,0) 100%)}   /* pale photos: Tiles | 3D Home reads on a soft shade in its corner */
+html:not(.pp) .lhero:has(img:is([src*="garage2"],[src*="lock3"],[src*="therm2"])) .lh-scrim::after{content:"";position:absolute;right:0;top:0;width:700px;height:230px;background:radial-gradient(100% 100% at 88% 0,rgba(0,0,0,.6),rgba(0,0,0,.34) 45%,rgba(0,0,0,0) 100%)}   /* pale photos: Tiles | 3D Home | PreView reads on a soft shade in its corner */
 .lhero:has(img[src*="lock3"]) .lh-scrim{background:linear-gradient(180deg,rgba(0,0,0,.42) 0,rgba(0,0,0,.24) 9%,rgba(0,0,0,0) 22%),linear-gradient(90deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 45%)}
 .lhero:has(img[src*="lock3"]) .lh-txt{bottom:190px}
 .lhero:has(img[src*="plug3"]) .lh-txt{bottom:96px}
@@ -6459,7 +6464,7 @@ html:not(.pp) .lhero:has(img:is([src*="garage2"],[src*="lock3"],[src*="therm2"])
 .lhero:has(img[src*="lock3"]) .nxa{filter:invert(1)}
 #p-prod:has(img[src*="lock3"]) .ptitle{text-shadow:none}
 
-.lhero:has(img[src*="chime3"]) .lh-scrim{background:linear-gradient(180deg,rgba(0,0,0,.56) 0,rgba(0,0,0,.4) 14%,rgba(0,0,0,.24) 26%,rgba(0,0,0,0) 46%)}   /* (cream photo: the page name, Tiles | 3D Home and the headline sit on a soft top shade, like the upright iPad) */
+.lhero:has(img[src*="chime3"]) .lh-scrim{background:linear-gradient(180deg,rgba(0,0,0,.56) 0,rgba(0,0,0,.4) 14%,rgba(0,0,0,.24) 26%,rgba(0,0,0,0) 46%)}   /* (cream photo: the page name, Tiles | 3D Home | PreView and the headline sit on a soft top shade, like the upright iPad) */
 .lhero:has(img[src*="chime3"]) .lh-txt{left:690px!important;top:170px;bottom:auto;width:600px}
 
 .lhero:has(img[src*="chime3"]) .nxa,.psec:has(.dws) .nxa{filter:invert(1)}
@@ -7172,11 +7177,36 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
      declaration: Safari ran a hoisted copy of that outside this block, where pill does not exist - crash report #14) */
   const uline=()=>{ if(!pill) return; const on=pill.querySelector('button.on'); if(!on||!on.offsetWidth) return; const w=Math.round(on.offsetWidth*.42);
     pill.style.setProperty('--hmi-w',w+'px'); pill.style.setProperty('--hmi-x',(on.offsetLeft+(on.offsetWidth-w)/2).toFixed(1)+'px'); };
-  const set=m=>{ const HC=document.documentElement.classList; if(m==='3d'&&!HC.contains('fp3d')) m='grid';   /* (switched off: Tiles) */ const d3=m==='3d'; pg.classList.toggle('d3',d3); pill.classList.toggle('d3',d3); document.body.classList.toggle('hd3',d3);
+  const set=m=>{ const HC=document.documentElement.classList; if(m==='pv'&&!HC.contains('fpadm')) m='3d'; if(m==='3d'&&!HC.contains('fp3d')) m='grid';   /* (switched off: Tiles) */ const d3=m==='3d'||m==='pv'; pg.classList.toggle('d3',d3); pill.classList.toggle('d3',d3); document.body.classList.toggle('hd3',d3); document.body.classList.toggle('hpv',m==='pv');
     pill.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.hm===m)); uline();
-    if(d3) mk(); };
-  const mk=()=>{ if(box.firstChild) return; if(window.SP3) SP3.drop(); if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=142&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); tourRdy=false; box.appendChild(f); fpHeavy(); };
-  pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); set(b.dataset.hm); } });
+    if(d3) mk(m==='pv'); pvSend(m==='pv'); };
+  /* PreView (the house's camera mode, assets/tour/preview.js): told on every switch once used; the frame loads it the first time */
+  let pvOn=false, pvUsed=false; window.__pvK=null;
+  const pvSend=on=>{ pvOn=on; if(!on&&!pvUsed) return; pvUsed=true; const f=box.firstChild; if(f&&f.contentWindow) f.contentWindow.postMessage({fpTourCtl:'pv',on,k:window.__pvK},'*'); };
+  addEventListener('message',e=>{ if(e.data&&e.data.fpTour==='ready'&&pvOn) pvSend(true); });
+  const mk=pv=>{ if(box.firstChild) return; if(window.SP3) SP3.drop(); if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=143&fb=76'+(pv?'&pv=1':'');   /* (pv: opened for PreView, its own loading screen) */   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); tourRdy=false; box.appendChild(f); tourWatch(f); fpHeavy(); };
+  /* the 3D Home's own page never came (no signal and not saved on this device): its frame stayed empty, a blank white page on an iPad. The frame is unseen
+     until its page is there (its own loading screen takes over from then on), and a page that does not come leaves a short message with a way back. Without
+     signal the saved files decide at once; else 8 s. The message goes again by itself when the page does come, and signal coming back tries again */
+  const tourSaved=async src=>{ if(!window.caches) return null; try{ return !!(await caches.match(new URL(src.split('?')[0],location.href).href,{ignoreSearch:true})); }catch(e){ return null; } };
+  const tourMsg=(f,saved)=>{ let m=document.getElementById('tourMiss'); if(m||!f.isConnected) return; const off=!navigator.onLine&&saved!==true; m=document.createElement('div'); m.id='tourMiss'; m.setAttribute('role','alert');
+    m.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2M6 9.6V20h12V9.6"/><path d="M4 21 20 3.6"/></svg><b>${off?'No signal':'The 3D Home did not open'}</b><p>${off?'The 3D Home isn’t saved on this device yet. Open it once with internet.':'Check your internet, then try again.'}</p><button type="button" class="go">Try again</button><button type="button">Back to tiles</button>`;
+    const [again,back]=m.querySelectorAll('button'); again.addEventListener('click',e=>{ e.stopPropagation(); tourAgain(); }); back.addEventListener('click',e=>{ e.stopPropagation(); set('grid'); }); box.appendChild(m); tourFit(); };
+  const tourFit=()=>{ const m=document.getElementById('tourMiss'); if(m) m.style.setProperty('--k',(box.offsetWidth/(box.getBoundingClientRect().width||1)).toFixed(3)); };
+  addEventListener('resize',()=>{ tourFit(); setTimeout(tourFit,400); });
+  const tourAgain=()=>{ const g=box.querySelector('iframe'); if(g) g.remove(); const m=document.getElementById('tourMiss'); if(m) m.remove(); mk(document.body.classList.contains('hpv')); };
+  addEventListener('online',()=>{ if(document.getElementById('tourMiss')&&pg.classList.contains('d3')) tourAgain(); });
+  const tourWatch=f=>{ let gone=0, saved; f.style.opacity='0'; if(!navigator.onLine) tourSaved(f.src).then(v=>saved=v);
+    const look=()=>{ if(!f.isConnected){ clearInterval(iv); const m=document.getElementById('tourMiss'); if(m&&!box.querySelector('iframe')) m.remove(); return; }
+      let here=false; try{ here=!!f.contentDocument.getElementById('loading'); }catch(e){}
+      if(here||tourRdy){ gone=0; f.style.opacity=''; const m=document.getElementById('tourMiss'); if(m) m.remove(); if(tourRdy) clearInterval(iv); return; }
+      f.style.opacity='0'; if(document.hidden){ gone=0; return; } gone=gone||Date.now(); if(Date.now()-gone>(!navigator.onLine&&saved===false?400:8000)) tourMsg(f,saved); };
+    const iv=setInterval(look,100); f.addEventListener('load',look); };
+  pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); if(b.dataset.hm==='pv') fpMotionAsk(); set(b.dataset.hm); } });
+  /* PreView's AR follows the iPad's motion sensors; iOS asks for them only during a tap, so the taps that open PreView ask */
+  window.fpMotionAsk=()=>{ try{ const D=window.DeviceOrientationEvent; if(D&&typeof D.requestPermission==='function'&&!fpMotionAsk.done){ fpMotionAsk.done=1; D.requestPermission().catch(()=>{ fpMotionAsk.done=0; }); } }catch(_){} };
+  /* the 3D Home's "See it here" opens PreView on that product */
+  addEventListener('message',e=>{ const d=e.data; if(!d||d.fpTour!=='pv'||!d.k) return; window.__pvK=d.k; set('pv'); });
   /* a house that could not load offers Back to tiles; and one still loading is let go the moment you leave it (below), so leaving stops the load */
   let tourRdy=false; addEventListener('message',e=>{ const d=e.data; if(!d) return; if(d.fpTour==='tiles') set('grid'); else if(d.fpTour==='ready'&&box.firstChild&&e.source===box.firstChild.contentWindow) tourRdy=true; });
   window.HOMEVIEW=set;
@@ -7220,14 +7250,19 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   const FREE=navigator.maxTouchPoints>1; let freeT=0;
   window.__tourDrop=()=>{ clearTimeout(freeT); const g=box.firstChild; if(g&&!(pg.classList.contains('on')&&pg.classList.contains('d3'))){ fpFree3d(g); try{ g.src='about:blank'; }catch(_){} g.remove(); } fpHeavy(); };
   const ctl=()=>{ const here=pg.classList.contains('on'), d3=pg.classList.contains('d3');
-    if(FREE){ clearTimeout(freeT); if(here&&d3) mk(); else if(box.firstChild) freeT=setTimeout(__tourDrop,tourRdy?4000:0); }
-    else if(here&&d3) mk(); else if(box.firstChild&&!tourRdy) __tourDrop();   /* (a computer keeps a finished house, but a load you walked away from stops there too) */   /* (another page, or Tiles) */
+    if(FREE){ clearTimeout(freeT); if(here&&d3) mk(document.body.classList.contains('hpv')); else if(box.firstChild) freeT=setTimeout(__tourDrop,tourRdy?4000:0); }
+    else if(here&&d3) mk(document.body.classList.contains('hpv')); else if(box.firstChild&&!tourRdy) __tourDrop();   /* (a computer keeps a finished house, but a load you walked away from stops there too) */   /* (another page, or Tiles) */
     fpHeavy();
     const f=box.firstChild; if(!f||!f.contentWindow) return; const on=d3&&here&&!document.hidden; f.contentWindow.postMessage({fpTourCtl:on?'resume':'pause'},'*'); };
   new MutationObserver(ctl).observe(pg,{attributes:true,attributeFilter:['class']}); document.addEventListener('visibilitychange',ctl);
   /* upright phone: Fast Pitch's Tiles | 3D Home menu sits in the house's top-right corner, so the house's own top buttons (arm state,
      Smart Hub, App, Scenes) and its Scenes list start just below it (the tour reads --ft: the menu's bottom, in the frame's pixels) */
   const ftSync=()=>{ const f=box.firstChild, H=$('#hmode'); let d; try{ d=f&&f.contentDocument&&f.contentDocument.documentElement; }catch(_){ d=null; } { const t=!!d&&d.classList.contains('tday'), o=!!d&&f.contentDocument.body.classList.contains('focus'); document.body.classList.toggle('hday',t&&!o); document.body.classList.toggle('hlit',t); document.body.classList.toggle('hdim',o); } if(!d) return;   /* (daylight behind the menus: they turn dark on white) */
+    /* the day / night switch stands in the bottom right corner, on the line of the category names (Ethan 2026-12-31); with the Duo's column, where those stand in the side
+       menu, on the wordmark's line (open) or on the line the names have on every upright phone (closed). --dny: that line, in the frame's pixels */
+    { const C=document.documentElement.classList, L=$(C.contains('shp-strip')&&!C.contains('pp')?'#barlogo':'#barRight'), q=L&&L.getBoundingClientRect(), fr=f.getBoundingClientRect(), k=fr.width/(f.offsetWidth||1)||1;
+      d.classList.toggle('dnl',C.contains('shp-strip')&&C.contains('pp')); d.classList.toggle('dns',C.contains('shp-strip'));   /* (the house ends before the column: no second margin for it) */
+      if(q&&q.height&&q.top>innerHeight/2){ const v=((q.top+q.bottom)/2-fr.top)/k; if(Math.abs((parseFloat(d.style.getPropertyValue('--dny'))||0)-v)>.4){ d.style.setProperty('--dny',v.toFixed(1)+'px'); try{ f.contentWindow.__dnPlace(); }catch(_){} } } }
     const pp=document.documentElement.classList.contains('pp'), tab=!pp&&!$('#stage.phl'), r=H&&pp?H.getBoundingClientRect():null;
     if(r&&r.height){ const fr=f.getBoundingClientRect(), k=fr.width/(f.offsetWidth||fr.width||1), v=Math.round((r.bottom-fr.top)/k+6)+'px';   /* (the stage is scaled to fit: back to the frame's own pixels) */ if(d.style.getPropertyValue('--ft')!==v) d.style.setProperty('--ft',v); }
     else if(d.style.getPropertyValue('--ft')) d.style.removeProperty('--ft'); if(!tab) d.style.removeProperty('--dl');
@@ -7236,11 +7271,11 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
     d.classList.toggle('hudc',tab); if(tab){ const hr=H&&H.getBoundingClientRect(), fr=f.getBoundingClientRect(), k=fr.width/(f.offsetWidth||fr.width||1);
       if(hr&&hr.height){ const v=Math.round(((hr.top+hr.bottom)/2-fr.top)/k)+'px'; if(d.style.getPropertyValue('--hy')!==v) d.style.setProperty('--hy',v); }
       /* side bar hidden: the product carousel down the left edge starts below the show button, or the round Back button when it shows (--rt) */
-      { const C=document.documentElement.classList, off=C.contains('shpn-hasrail')&&!C.contains('shpn-railon'), e=off&&document.querySelector(C.contains('shpn-noback')?'body > .shpn-rtg:not(.shpn-rbk)':'body > .shpn-rbk'), eb=e&&e.getBoundingClientRect();
+      { const C=document.documentElement.classList, off=C.contains('shpn-hasrail')&&!C.contains('shpn-railon'), e=off&&document.querySelector(C.contains('shpn-noback')||C.contains('shp-strip')?'body > .shpn-rtg:not(.shpn-rbk)':'body > .shpn-rbk'), eb=e&&e.getBoundingClientRect();
         const v=eb&&eb.height?Math.max(84,Math.round((eb.bottom-fr.top)/k+8))+'px':''; if(d.style.getPropertyValue('--rt')!==v){ if(v) d.style.setProperty('--rt',v); else d.style.removeProperty('--rt'); } d.classList.toggle('hudr',!!v); }
       /* a close-up's Done sits just right of the show and Back buttons the hidden side bar leaves in the corner (they end at 114), at the
          same place on the screen with the bar open or hidden (--dl, in the frame's pixels); a computer's bar leaves no buttons there */
-      { const C=document.documentElement.classList, v=C.contains('shpn-hasrail')&&!C.contains('shpn-desk')?Math.max(18,Math.round((126-fr.left)/k))+'px':''; if(d.style.getPropertyValue('--dl')!==v){ if(v) d.style.setProperty('--dl',v); else d.style.removeProperty('--dl'); } }
+      { const C=document.documentElement.classList, v=C.contains('shpn-hasrail')&&!C.contains('shpn-desk')?Math.max(18,Math.round(((C.contains('shp-strip')?74:126)-fr.left)/k))+'px':''; if(d.style.getPropertyValue('--dl')!==v){ if(v) d.style.setProperty('--dl',v); else d.style.removeProperty('--dl'); } }
       const doc=f.contentDocument; if(doc&&doc.head&&!doc.getElementById('fpHudC')){ const s=doc.createElement('style'); s.id='fpHudC';
         s.textContent='.emb.hudc #dmHud{left:50%!important;right:auto!important;top:var(--hy,36px)!important;translate:-50% -50%;white-space:nowrap}.emb.hudc #dmScenes{left:50%!important;right:auto!important;translate:-50% 0;top:calc(var(--hy,36px) + 32px)!important}.emb.hudc.hudr.rl #rail{top:var(--rt,92px)!important}'; doc.head.appendChild(s); } } };
   addEventListener('resize',()=>setTimeout(ftSync,80)); new MutationObserver(()=>setTimeout(ftSync,0)).observe(pg,{attributes:true,attributeFilter:['class']});
@@ -7252,7 +7287,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   /* on a product page it is the same Tiles | 3D Home format menu as on the landing page (Tiles chosen: you are in the tiles);
      picking 3D Home opens the house on this product */
   const tb=document.createElement('div'); tb.id='tourBack'; tb.className='fm'; tb.setAttribute('role','group'); tb.setAttribute('aria-label','View');
-  tb.innerHTML='<i></i><button type="button" data-v="grid" class="on" aria-label="Tiles" aria-pressed="true">'+$('#hmode [data-hm="grid"] svg').outerHTML+'<span>Tiles</span></button><button type="button" data-v="3d" class="fp3do" aria-label="See this product in the 3D Home" aria-pressed="false">'+$('#hmode [data-hm="3d"] svg').outerHTML+'<span>3D Home</span></button>';
+  tb.innerHTML='<i></i><button type="button" data-v="grid" class="on" aria-label="Tiles" aria-pressed="true">'+$('#hmode [data-hm="grid"] svg').outerHTML+'<span>Tiles</span></button><button type="button" data-v="3d" class="fp3do" aria-label="See this product in the 3D Home" aria-pressed="false">'+$('#hmode [data-hm="3d"] svg').outerHTML+'<span>3D Home</span></button>'+(($('#hmode [data-hm="pv"]')||{}).outerHTML?'<button type="button" data-v="pv" class="fpadmo" aria-label="See this product with PreView" aria-pressed="false">'+$('#hmode [data-hm="pv"] svg').outerHTML+'<span>PreView</span></button>':'');
   const tbLine=()=>{ const on=tb.querySelector('button.on'); if(!on||!on.offsetWidth) return; const w=Math.round(on.offsetWidth*.42); tb.style.setProperty('--uw',w+'px'); tb.style.setProperty('--ux',(on.offsetLeft+(on.offsetWidth-w)/2).toFixed(1)+'px'); };
   const tbPick=v=>tb.querySelectorAll('button').forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
   /* it sits in the footer, just left of All Products, the same height and look (measured from that pill, so it holds at every size) */
@@ -7285,10 +7320,12 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   /* it is on every full product page, however the rep got there: it opens the house on that same product */
   const TK={dbcp:'dbcp',ocp:'ocp',hub:'hub',therm:'therm'}, tkey=()=>cur==='prod'?(MAP[PR.id]?PR.id:null):(TK[cur]||null);
   let pend=null; const focusTour=k=>{ const f=box.firstChild; if(f&&f.contentWindow) f.contentWindow.postMessage({fpTourCtl:'focus',k},'*'); };
-  const tbSync=()=>{ const HC=document.documentElement.classList, k=HC.contains('fp3d')?tkey():null; if(k&&!tb.classList.contains('on')) tbPick('grid'); tb.classList.toggle('on',!!k); tb.dataset.p=cur; document.body.classList.toggle('tb3',!!k); if(!k) document.body.classList.remove('tb3top','tb3pad'); tbPlace(); };
+  const tbSync=()=>{ const HC=document.documentElement.classList, k=HC.contains('fp3d')||HC.contains('fpadm')?tkey():null; if(k&&!tb.classList.contains('on')) tbPick('grid'); tb.classList.toggle('on',!!k); tb.dataset.p=cur; document.body.classList.toggle('tb3',!!k); if(!k) document.body.classList.remove('tb3top','tb3pad'); tbPlace(); };
   tb.addEventListener('click',e=>{ e.stopPropagation(); const b=e.target.closest('button[data-v]'); if(!b||b.dataset.v==='grid'||tb.__go) return;
-    /* the underline glides to 3D Home first, then the house opens */
-    tbPick(b.dataset.v); tbLine(); tb.__go=1; setTimeout(()=>{ tb.__go=0; tbGo(); },matchMedia('(prefers-reduced-motion: reduce)').matches?0:230); });
+    /* the underline glides to 3D Home / PreView first, then the house (or PreView on this product) opens */
+    const v=b.dataset.v; if(v==='pv'){ window.fpMotionAsk&&fpMotionAsk(); window.__pvK=tkey(); }
+    tbPick(v); tbLine(); tb.__go=1; setTimeout(()=>{ tb.__go=0; if(v==='pv') pvGo(); else tbGo(); },matchMedia('(prefers-reduced-motion: reduce)').matches?0:230); });
+  const pvGo=()=>{ tb.classList.remove('on'); document.body.classList.remove('tb3'); try{closeMenu();closeModals();}catch(_){} stack=['home']; show('home'); set('pv'); };
   const tbGo=()=>{ const k=tkey(); tb.classList.remove('on'); document.body.classList.remove('tb3'); try{closeMenu();closeModals();}catch(_){} stack=['home']; show('home'); set('3d');
     if(k){ pend=k; focusTour(k); setTimeout(()=>{ if(pend===k) focusTour(k); },700); } };
   addEventListener('message',e=>{ if(e.data&&e.data.fpTour==='ready'&&pend){ focusTour(pend); } });
@@ -8322,7 +8359,7 @@ html:not(.pp):not(.ipp) #p-install .lh-txt.pv.d1,html:not(.pp):not(.ipp) #p-veri
 html:not(.pp):not(.ipp) #vrBg img{transform:scale(1.05);transform-origin:0 20%}
 </style>
 <!-- shared navigation (app selector in the menu): same in all three apps -->
-<script src="../nav/ver.js" defer></script><link rel="stylesheet" href="../nav/shpnav.css?v=83f417b9"><script src="../nav/shpnav.js?v=83f417b9" defer></script>
+<script src="../nav/ver.js" defer></script><link rel="stylesheet" href="../nav/shpnav.css?v=0c8af3c0"><script src="../nav/shpnav.js?v=0c8af3c0" defer></script>
 <style id="fpAlign">
 /* alignment pass: things close to centred are centred, edges that nearly line up are lined up. Landscape-only rules carry html:not(.pp):not(.ipp). */
 /* About: every stat label holds two lines, so the numbers above them share one top line */
@@ -8577,6 +8614,7 @@ html.pp #bar #hmode button{height:58px!important;padding:0 12px!important;border
 html.pp #bar #hmode button svg{width:18px!important;height:18px!important}
 html.pp #bar #hmode button span{font-size:13px!important}
 html.pp #bar.home #barRight.pnav{left:auto!important;right:16px!important;width:calc(100% - 32px - 10px - var(--hmw,214px))!important}
+html.pp:root:root body.hd3 #bar.home #barRight.pnav{right:114px!important;width:calc(100% - 130px)!important}   /* upright phones: the 3D Home's day / night switch (88) stands right of the names */
 html.pp #bar.home #barRight.pnav .bbtn span{font-size:13px!important}
 /* Category pages: every tile is the whole product, as big as the tile allows (same margin on every side), with its name
    centred on one line along the bottom, clear of the product. .hcp / .hcl are only on category tiles (and their copies in the
@@ -8865,7 +8903,7 @@ function hlFade(){ document.querySelectorAll(FADE).forEach(function(im){ if(im.c
   var P=im.parentElement; var fol=P&&document.querySelector('html.pp,html.ipp,#stage.phl'), fph=fol&&!(fol.id==='stage'&&P.closest('.solo,.bleed'))&&(P.closest('.psec')||P.parentElement).querySelector('#ocmPhone,#dbmPhone,#icmPhone');
   if(fph&&fph.offsetWidth&&!P.closest('.solo')){ var r2=im.getBoundingClientRect(), k2=r2.height/h||1; y1=Math.min(y1,(fph.getBoundingClientRect().bottom-r2.top)/k2-4); }   /* other screens: photos end behind the phone (hlFolJs) */
   if(document.documentElement.classList.contains('lt')&&!fol&&im.parentElement.id==='ocmCard'&&!P.closest('.solo,.bleed')){ var lp=document.getElementById('ocmPhone').getBoundingClientRect(), ll=document.getElementById('ocmList').getBoundingClientRect(), r4=im.getBoundingClientRect(), k4=r4.height/h||1; if(lp.width){ y1=Math.min(y1,(lp.bottom-r4.top)/k4-4); x0=Math.max(x0,(ll.right+4-r4.left)/k4); } }   /* (light: nothing shows under the phone or over the tiles) */
-  /* iPad landscape: the tilted microSD camera fills the top right corner, so it fades in below the Tiles | 3D Home row too
+  /* iPad landscape: the tilted microSD camera fills the top right corner, so it fades in below the Tiles | 3D Home | PreView row too
      (white under the labels made them unreadable, nightly sweep 2026-12-15) */
   var lt=document.documentElement.classList.contains('lt')&&!fol&&im.matches('#ocmCard>img'); if(fph||lt||(!fol&&im.matches('#ocmCard>img[data-im="ocm/sd2"]'))){ var hm=document.getElementById('hmode'), hr=hm&&hm.getBoundingClientRect(); if(lt&&!(hr&&hr.height)){ hm=document.getElementById('tourBack'); hr=hm&&hm.getBoundingClientRect(); } if(hr&&hr.height){ var r3=im.getBoundingClientRect(), k3=r3.height/h||1; var yh=(hr.bottom-r3.top)/k3; y0=Math.max(y0,Math.min(y1-40,yh)); if(fph&&yh>y1-40) y0=y1; } }   /* and fade in below the Tiles | 3D Home row */   /* (iPhone on its side: that row is at the bottom, below the phone, so nothing is left to show: no 40px strip of photo with a hard edge, design sweep 2026-12-18) */
   else if(P&&getComputedStyle(P).getPropertyValue('--hlfl').trim()==='1'){ var r=im.getBoundingClientRect(), k=r.height/h||1; y1=Math.min(y1,(P.getBoundingClientRect().bottom-r.top)/k); }   /* fade out at the card's bottom */
@@ -8898,7 +8936,7 @@ var bar=document.getElementById('bar'), rail=document.getElementById('barRight')
 var bk=document.createElement('div'); bk.id='pnBack'; bk.setAttribute('aria-hidden','true'); rail.parentNode.insertBefore(bk,rail);   /* (just before the row: painted under it) */
 var R=document.documentElement, st=document.getElementById('stage'), lastOn=null, sP=null, FW=44;
 var safeR=function(){ if(!sP){ sP=document.createElement('div'); sP.style.cssText='position:fixed;right:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-right:env(safe-area-inset-right)'; document.body.appendChild(sP); } return sP.offsetWidth||0; };
-/* a tab cut part-way by an end (the left end sits right beside Tiles | 3D Home) fades out across all of its visible part,
+/* a tab cut part-way by an end (the left end sits right beside Tiles | 3D Home | PreView) fades out across all of its visible part,
    so no half word ("iew" of Overview) shows there in full strength (design sweep 2026-12-20) */
 function cutW(left){ var rr=rail.getBoundingClientRect(), k=rr.width/rail.offsetWidth||1, w=FW, bs=rail.querySelectorAll('.bbtn');
   for(var i=0;i<bs.length;i++){ var b=bs[i]; if(!b.offsetWidth) continue; var br=b.getBoundingClientRect();
@@ -8914,7 +8952,7 @@ function run(){
   var sc=false;
   if(pp&&ovOn) clear();
   if(pp) sc=rail.classList.contains('pph')&&rail.classList.contains('ico');   /* (pp/shell.js lays the upright row out and keeps its tab in view) */
-  else { /* iPhone on its side: the pill starts where it always does (centred, or just right of Tiles | 3D Home, as tbPlace puts it);
+  else { /* iPhone on its side: the pill starts where it always does (centred, or just right of Tiles | 3D Home | PreView, as tbPlace puts it);
        when it would run past the screen's right edge it stops 10 px inside it and scrolls */
     var o0=(rail.offsetParent||bar), ob=o0.getBoundingClientRect(), ok=ob.width/o0.offsetWidth||1, lim=innerWidth-10-safeR(),
       W=rail.classList.contains('fpsc')?rail.scrollWidth:rail.offsetWidth, L=o0.clientWidth/2-96-W/2, hm=document.getElementById('hmode');   /* (measured without touching the row, so its scroll stays put) */
@@ -8961,7 +8999,7 @@ function run(){ var css=''; if(!on()) R={}; else SEC.forEach(function(q){ var L=
       var x=pr.left+e[1]*pr.width; if(e.length>5&&!sq){ var sr=document.getElementById('stage').getBoundingClientRect(); x=Math.max(x,sr.right+e[5]*pr.width-e[3]*pr.width); }   /* photos that reach the right edge there still reach it */
       var y=pr.top+e[2]*pr.width, w=e[3]*pr.width, h=e[4]*pr.width;
       /* upright iPhone (Ethan 2026-12-13): a sideways phone fills the width, so a photo standing above it at the iPad's size ran over the
-         headline, the subtitle and the 10 days / 30 days caption (and under Tiles | 3D Home). Too tall for the room under the
+         headline, the subtitle and the 10 days / 30 days caption (and under Tiles | 3D Home | PreView). Too tall for the room under the
          words, it shrinks about its own foot and the middle of its visible part, so it starts just below them, as the Doorbell's does. */
       /* upright iPad, the microSD X-ray only (nightly sweep 2026-12-16): at 820x1180 it ran under the 30 days* caption and its
          *45 days footnote, so it shrinks the same way to start below them (the other photos keep their iPad spots there).
@@ -9236,8 +9274,7 @@ html.shp-strip :is(#duoStrip,#duoMore) button:not(.on):not(.near)>span{color:var
 html.shp-strip :is(#duoStrip,#duoMore) button{width:calc(var(--st-w) - 4px);height:var(--st-h);font-size:var(--st-n);gap:3px} html.shp-strip :is(#duoStrip,#duoMore) button .ic{width:var(--st-i);height:var(--st-i)}
 #duoStrip button.near{color:#fff}
 html.shp-strip.shp-noname :is(#duoStrip,#duoMore) button{font-size:0;gap:0} html.shp-strip.shp-noname :is(#duoStrip,#duoMore) button>span{font-size:0}
-html.shp-strip #duoStrip button.sep{margin-top:9px} #duoStrip button.sep::before{content:"";position:absolute;left:12px;right:12px;top:-5px;height:1px;background:currentColor;opacity:.22;pointer-events:none} html:not(.shp-strip) #duoStrip button.sep::before{display:none}
-/* About / Videos / Yard Sign: their own pill under the categories, 12 px below, as Bird's-eye view is under a section menu (Ethan 2026-12-30). --dm: its height */
+/* About / Videos / Yard Sign: their own pill at the foot of the strip (Ethan 2026-12-30). --dm: its height */
 html.shp-strip #duoMore.on{display:flex;flex-direction:column;position:fixed;z-index:30;right:var(--st-r);bottom:var(--st-b);width:var(--st-w);box-sizing:border-box;padding:2px;border-radius:calc(var(--st-w)/2);background:var(--dg);-webkit-backdrop-filter:var(--dgf);backdrop-filter:var(--dgf);box-shadow:var(--dgs);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html.shp-strip #duoStrip.two,#duoBack.two{bottom:calc(var(--st-b) + var(--dm) + var(--st-g))} html.shp-strip #duoStrip.two{max-height:calc(100% - var(--st-t) - var(--st-b) - var(--dm) - var(--st-g))}
 html.shp-strip #stage#stage #bar#bar #homeX{display:none!important}   /* About / Videos / Yard Sign stand in the strip (#duoMore) */
@@ -9250,20 +9287,13 @@ body.menu :is(#duoStrip,#duoBack,#duoTool,#duoMore){opacity:0!important;pointer-
 html.shp-duo #stage#stage#stage #bar:not(.home) :is(#prodBtn,#xBtn),html.shp-duo-up #stage#stage#stage #bar:not(.home) :is(#barRight.pnav:not(.fpsc):not(.scrub),#pnBack,#fpTools button){background:var(--dg)!important;-webkit-backdrop-filter:var(--dgf)!important;backdrop-filter:var(--dgf)!important;box-shadow:var(--dgs)!important}
 html.shp-duo-up #stage#stage#stage #bar:not(.home) #barRight.pnav:not(.scrub) .bbtn:not(.on),html.shp-duo #stage#stage#stage #bar:not(.home) :is(#prodBtn,#xBtn),html.shp-duo-up #stage#stage#stage #bar:not(.home) #fpTools button{color:var(--dgi)!important}
 html.shp-duo-up #stage#stage#stage #bar:not(.home) #barRight.pnav:not(.scrub) .bbtn.on{color:var(--dgc)!important;background:var(--dgcb)!important}
-html.shp-strip #stage #bar #barRight.pnav,html.shp-strip #stage #bar #barRight.pnav *,html.shp-strip #stage #bar #fpTools,html.shp-strip #stage #bar #fpTools *{visibility:hidden!important;pointer-events:none!important}
-html.shp-strip #stage #bar #barRight.pnav{opacity:0!important}
+html.shp-strip #stage #bar:not(.home) #barRight.pnav,html.shp-strip #stage #bar:not(.home) #barRight.pnav *,html.shp-strip #stage #bar #fpTools,html.shp-strip #stage #bar #fpTools *{visibility:hidden!important;pointer-events:none!important}
+html.shp-strip #stage #bar:not(.home) #barRight.pnav{opacity:0!important}
 html.shp-strip #stage #bar #pnBack{display:none!important}
-html.shp-strip #p-home{touch-action:none}
 </style>
 <script id="duoStripJs">
 (function(){ const D=document.documentElement, rail=document.getElementById('barRight'), bar=document.getElementById('bar'), st=document.getElementById('stage'), tools=document.getElementById('fpTools'); if(!rail||!bar) return;
-  /* the category icons (Fast Pitch home): one stroke set, as the section menus' */
-  const I=(b)=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+b+'</svg>';
-  const HI={ all:I('<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'),
-    sensors:I('<circle cx="12" cy="12" r="2.2"/><path d="M8 16a5.7 5.7 0 0 1 0-8M16 8a5.7 5.7 0 0 1 0 8M5 19a9.9 9.9 0 0 1 0-14M19 5a9.9 9.9 0 0 1 0 14"/>'),
-    smart:I('<path d="M3.5 11 12 3.8 20.5 11"/><path d="M5.7 9.4V18a2.3 2.3 0 0 0 2.3 2.3h8a2.3 2.3 0 0 0 2.3-2.3V9.4"/><path d="M9.3 13.4a4 4 0 0 1 5.4 0"/><circle cx="12" cy="16.4" r=".9" fill="currentColor" stroke="none"/>'),
-    cams:I('<rect x="3.2" y="5" width="13.4" height="10.4" rx="3.4"/><circle cx="9.9" cy="10.2" r="2.5"/><path d="M16.6 10.2h2.2M18.8 6.6v7.2M9.9 15.4v3.8M6.6 19.2h6.6"/>') };
-  const box=document.createElement('nav'); box.id='duoStrip'; box.setAttribute('aria-label','Sections'); const mo=document.createElement('nav'); mo.id='duoMore'; mo.setAttribute('aria-label','About, Videos and Yard Sign'); const bk=document.createElement('div'); bk.id='duoBack'; bk.setAttribute('aria-hidden','true'); document.body.append(bk,box,mo);
+  const box=document.createElement('nav'); box.id='duoStrip'; box.setAttribute('aria-label','Sections'); const mo=document.createElement('nav'); mo.id='duoMore'; mo.setAttribute('aria-label','Products, About, Videos and Yard Sign'); const bk=document.createElement('div'); bk.id='duoBack'; bk.setAttribute('aria-hidden','true'); document.body.append(bk,box,mo);
   const glass=()=>{ ['on','tool','two','scrub'].forEach(k=>bk.classList.toggle(k,box.classList.contains(k))); const h=box.offsetHeight+'px'; if(!box.offsetHeight||box.classList.contains('scrub')) return; if(bk.style.height!==h) bk.style.height=h;
     const L=D.classList.contains('shp-strip')?null:box.getBoundingClientRect(), l=L?L.left+'px':'', w=L?L.width+'px':''; if(bk.style.left!==l) bk.style.left=l; if(bk.style.width!==w) bk.style.width=w; if(L) tb.style.left=L.right+8+'px'; else tb.style.left=''; };
   const tb=document.createElement('button'); tb.id='duoTool'; tb.type='button'; document.body.appendChild(tb);
@@ -9273,13 +9303,14 @@ html.shp-strip #p-home{touch-action:none}
   function fitN(V){ box.style.removeProperty('--st-n'); if(!V) return; let m=0; const g=document.createRange(); box.querySelectorAll('button>span').forEach(e=>{ g.selectNodeContents(e); m=Math.max(m,g.getBoundingClientRect().width); });
     const w=box.getBoundingClientRect().width-3, n=parseFloat(getComputedStyle(box).getPropertyValue('--st-n')); if(m>w&&w>0&&n) box.style.setProperty('--st-n',(n*w/m).toFixed(2)+'px'); }
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>fitN(D.classList.contains('shp-strip')));
-  /* in the strip, Fast Pitch home and About / Videos / Yard Sign have the same two pills (Ethan 2026-12-30): the four categories, and the three pages in their own pill (#duoMore) below; they stay put while
-     you go between them. Yard Sign's own Sign / In yard stand above it. Each button: what it shows, whether it is lit, what a tap does. */
+  /* in the strip, Fast Pitch home and About / Videos / Yard Sign have the same pill (#duoMore), so it stays put while you go between them; the home's categories lie along the
+     bottom (Ethan 2027-01-01). Yard Sign's own Sign / In yard stand above it. Each button: what it shows, whether it is lit, what a tap does. */
   const HXP=['about','videos','sign'], at=()=>{ try{ return cur; }catch(e){ return ''; } }, real=b=>({ html:b.innerHTML, data:b.dataset, on:()=>b.classList.contains('on'), tap:()=>b.click() });
   let hxo=null;
-  function items(V,home,rb){ const L=rb.map(b=>{ const o=real(b); if(home) o.html=(HI[b.dataset.hcat]||'')+o.html; return o; }), hx=document.getElementById('homeX'), own=HXP.includes(at()); L.more=[]; if(!V||!hx||!(home||own)) return L;
+  function items(V,home,rb){ const L=home?[]:rb.map(real), hx=document.getElementById('homeX'), own=HXP.includes(at()); L.more=[]; if(!V||!hx||!(home||own)) return L;
     if(hxo!==hx){ hxo=hx; new MutationObserver(soon).observe(hx,{childList:true,subtree:true,attributes:true,attributeFilter:['class']}); }
-    if(!home) [['all','All'],['sensors','Sensors'],['smart','Smart Home'],['cams','Cameras']].forEach(([k,l],i)=>L.push({ html:HI[k]+'<span>'+l+'</span>', data:{hcat:k}, sep:!i&&L.length>0, on:()=>false, tap:()=>{ setHcat(k,false); stack=['home']; show('home'); } }));
+    /* All products first, lit on the home: the way back from the three pages, and the pill is the same on all four */
+    L.more.push({ html:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Products</span>', data:{}, on:()=>bar.classList.contains('home'), tap:()=>{ if(bar.classList.contains('home')){ const a=rail.querySelector('[data-hcat=all]'); return a?a.click():setHcat('all',true); } setHcat('all',false); stack=['home']; show('home'); } });
     [...hx.querySelectorAll('[data-go]')].filter(b=>!(window.__fpOff||{})[b.dataset.go]).forEach(b=>L.more.push(real(b))); L.mix=1; return L; }
   const msrc=new Map(); let msig='';
   function more(M,on){ mo.classList.toggle('on',on); box.classList.toggle('two',on); if(!on) return; const k=(D.classList.contains('shp-noname')?'n':'')+M.map(b=>b.html).join('|');
@@ -9289,13 +9320,16 @@ html.shp-strip #p-home{touch-action:none}
   function sync(){ raf=0; const V=D.classList.contains('shp-strip'), home=bar.classList.contains('home'), S=V||(D.classList.contains('shp-duo-side')&&!home), rb=[...rail.children].filter(e=>e.matches('.bbtn')&&!e.hidden), rn=rail.classList.contains('pnav')&&rb.length>0&&getComputedStyle(rail).display!=='none', its=items(V,home,rn?rb:[]);
     const on=S&&its.length>0&&(rn||!!its.mix&&!document.body.classList.contains('hd3')), tl=S&&!home&&tools&&tools.classList.contains('on')&&[...tools.querySelectorAll('button')].find(b=>!b.hidden);
     tb.classList.toggle('on',!!tl); if(tl){ if(tb.__s!==tl.innerHTML){ tb.__s=tl.innerHTML; tb.innerHTML=(tl.querySelector('svg')||{outerHTML:''}).outerHTML; } tb.setAttribute('aria-label',tl.getAttribute('aria-label')||tl.textContent.trim()); }
-    box.classList.toggle('on',on); box.classList.toggle('mix',!!its.mix); box.classList.toggle('tool',!!tl); more(its.more||[],on&&!!(its.more||[]).length); glass(); if(!on||box.classList.contains('scrub')||box.classList.contains('sfs')) return;
-    const k=(V?'v':'')+(D.classList.contains('shp-noname')?'n':'')+(home?'h':'')+its.map(b=>b.html+(b.sep?'-':'')).join('|');
-    if(k!==sig){ sig=k; last=null; src.clear(); box.innerHTML=''; its.forEach(b=>{ const c=document.createElement('button'); c.type='button'; for(const x in b.data) c.dataset[x]=b.data[x]; if(b.sep) c.classList.add('sep'); c.innerHTML=b.html; c.querySelectorAll('[style]').forEach(e=>e.removeAttribute('style')); box.appendChild(c); }); fitN(V); mo.style.setProperty('--st-n',box.style.getPropertyValue('--st-n')||''); }
+    box.classList.toggle('on',on); box.classList.toggle('mix',!!its.mix); box.classList.toggle('tool',!!tl); more(its.more||[],S&&!!(its.more||[]).length&&(rn||!document.body.classList.contains('hd3'))); if(on&&V) rowH(its.length,!!tl); else box.style.removeProperty('--st-h'); glass(); if(!on||box.classList.contains('scrub')||box.classList.contains('sfs')) return;
+    const k=(V?'v':'')+(D.classList.contains('shp-noname')?'n':'')+(home?'h':'')+its.map(b=>b.html).join('|');
+    if(k!==sig){ sig=k; last=null; src.clear(); box.innerHTML=''; its.forEach(b=>{ const c=document.createElement('button'); c.type='button'; for(const x in b.data) c.dataset[x]=b.data[x]; c.innerHTML=b.html; c.querySelectorAll('[style]').forEach(e=>e.removeAttribute('style')); box.appendChild(c); }); fitN(V); mo.style.setProperty('--st-n',box.style.getPropertyValue('--st-n')||''); }
     [...box.querySelectorAll('button')].forEach((c,i)=>src.set(c,its[i])); let cur=null; src.forEach((b,c)=>{ const o=b.on(); if(c.classList.contains('on')!==o) c.classList.toggle('on',o); if(o) cur=c; });
-    if(cur&&cur!==last){ const f=!last; last=cur; const w=Math.max(0,cur.offsetTop+cur.offsetHeight/2-box.clientHeight/2); if(box.scrollHeight>box.clientHeight+2) box.scrollTo({top:w,behavior:f?'auto':'smooth'}); }
+    if(cur&&cur!==last){ const f=!last; last=cur; const H=box.clientHeight, t=cur.offsetTop, h=cur.offsetHeight, y=box.scrollTop, w=t-2<y?Math.max(0,t-h/2):t+h+2>y+H?t+h*1.5-H:y;   /* (a button in view never moves when chosen; one that is cut off comes in with half of the next) */ if(w!==y&&box.scrollHeight>H+2) box.scrollTo({top:w,behavior:f?'auto':'smooth'}); }
     { const t=!V&&document.querySelector('#bar #tourBack.on:not(.tbTop)'), r=t&&t.getBoundingClientRect(), m=parseFloat(box.style.marginLeft)||0, o=r&&r.width&&r.top>innerHeight/2?Math.min(0,Math.floor(r.left-12-(box.getBoundingClientRect().right-m))):0; if(o!==m) box.style.marginLeft=o?o+'px':''; }   /* lying along the bottom: clear of the Monitoring / Smart Hub button beside All Products */
     glass(); ends(); }
+  /* 52 from one symbol to the next, as in Apple's bars; a long menu stands closer so it fits under the clock, never under 44 (then it scrolls) */
+  function rowH(n,tool){ const c=getComputedStyle(D), v=k=>parseFloat(c.getPropertyValue(k))||0, top=v('--st-k')+v('--st-w')+v('--st-g'), below=tool?v('--st-w')+v('--st-g'):mo.classList.contains('on')?mo.offsetHeight+v('--st-g'):0, room=innerHeight-top-v('--st-b')-below-4, f=Math.floor(room/n);
+    const h=(f>=44?Math.min(v('--st-h'),f):Math.floor(room/(Math.floor(room/44)-.5)))+'px';   /* (too long even at 44: the last one in view is cut in half, so it shows that the menu scrolls) */ if(box.style.getPropertyValue('--st-h')!==h) box.style.setProperty('--st-h',h); }
   const soon=()=>{ if(!raf) raf=requestAnimationFrame(sync); };
   /* a tap goes to the real button; the copies never reach the page's own click handlers */
   box.addEventListener('click',e=>{ const c=e.target.closest('button'); e.stopPropagation(); if(!c||!src.has(c)) return; src.get(c).tap(); soon(); });

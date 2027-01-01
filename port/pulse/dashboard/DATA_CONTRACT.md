@@ -274,8 +274,6 @@ takes it as `?k=` and then also lists the `org` events of every leader above tha
 
 ## 6. Forum
 
-(Not in the live app since Dec 29 2026; it lives on the Dev Branch. Nothing calls these methods in the live app, so a port of the live app can skip them.)
-
 Tables: `forum_posts`, `forum_comments`, `forum_votes`, `forum_reports`. Everyone signed in reads, posts, comments, votes
 and reports.
 
@@ -347,7 +345,7 @@ Only admins and up may see who voted.
 
 ### 6a. Forum push notifications (optional): `pushKey`, `pushSave`, `pushDrop`, `pushTest`
 
-The beta sends notifications to the lock screen (the Forum's, on the Dev Branch, and the morning What's new summary) with Web Push (`connect/push.js`, `sw.js`, Supabase function
+The beta sends Forum notifications to the lock screen with Web Push (`connect/push.js`, `sw.js`, Supabase function
 `supabase/functions/shp-push`, tables `push_subs` / `push_sent` / `push_keys` in `connect/poc/supabase.sql`). A backend that
 leaves these four methods out simply has no push: the Settings switch and the one-time "Turn on notifications" offer stay hidden.
 

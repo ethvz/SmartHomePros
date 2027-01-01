@@ -228,7 +228,7 @@ html.ipp #thScroll .thc .thm[data-k=save] img.thm-estar{display:block!important;
 /* heroes whose product sits low in the photo: the copy moves to the top left on a soft top shade (as on Indoor Camera / Door & Window) */
 html.ipp #prScroll .lhero:has(img[src*="ph/lock3"],img[src*="ph/chime3"],img[src*="ph/fob."]) .lh-txt{top:calc(var(--ipTop) + 50px)!important;bottom:auto!important}
 html.ipp #prScroll .lhero:has(img[src*="ph/lock3"],img[src*="ph/chime3"],img[src*="ph/fob."]) .lh-scrim{background:linear-gradient(180deg,rgba(0,0,0,.46) 0,rgba(0,0,0,.22) 20%,rgba(0,0,0,0) 40%,rgba(0,0,0,0) 82%,rgba(0,0,0,.28) 100%)!important}
-/* the Chime's cream wall is the palest: a deeper top, or Tiles | 3D Home can't be read (nightly design sweep 2026-12-29) */
+/* the Chime's cream wall is the palest: a deeper top, or Tiles | 3D Home | PreView can't be read (nightly design sweep 2026-12-29) */
 html.ipp #prScroll .lhero:has(img[src*="ph/chime3"]) .lh-scrim{background:linear-gradient(180deg,rgba(0,0,0,.74) 0,rgba(0,0,0,.6) 5%,rgba(0,0,0,.3) 16%,rgba(0,0,0,0) 40%,rgba(0,0,0,0) 82%,rgba(0,0,0,.28) 100%)!important}
 /* Hub tables: larger, readable type */
 html.ipp #p-hub #hbScroll :is(#hbX,#hbCmp) .hbt{row-gap:8px!important}

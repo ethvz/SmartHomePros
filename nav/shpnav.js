@@ -206,7 +206,7 @@
     var duoTag = function () {
       var i = duoIn(), up = duoH() > innerWidth; H.classList.toggle('shp-duo-in', i); H.classList.toggle('shp-duo-out', !i);
       var q = insets(), st = q.r >= 40 && !(i && up);
-      H.classList.toggle('shp-strip', st); H.classList.toggle('shp-noname', st && !i);   /* (Ethan 2026-12-30: closed = icons only; open and sideways = small names) */
+      H.classList.toggle('shp-strip', st); H.classList.toggle('shp-noname', st);   /* (Ethan 2027-01-01, like Apple's own bars: symbols only, closed and open) */
       H.classList.toggle('shp-duo-side', i && !up && !st); H.classList.toggle('shp-duo-up', i && up);
       window.SHP_DUOHT = q.t ? Math.round(q.t) + 2 : 12; H.style.setProperty('--duo-ht', window.SHP_DUOHT + 'px');
     };
@@ -553,7 +553,7 @@
     };
     src = WHERE[APP] || null;
     /* a Tool open over an app (the Dashboard's see-through frame) counts as that Tool on the Dashboard, as it did when it was a page */
-    var TOOLN = { cal: 'Calendar', calls: 'Contacts', doors: 'Door counter' }, curT = '';
+    var TOOLN = { cal: 'Calendar', calls: 'Contacts', forum: 'Forum', doors: 'Door counter' }, curT = '';
     function tool() { var h = document.documentElement; return APP !== 'home' && h.classList.contains('shpn-embon') ? TOOLN[h.getAttribute('data-shpn-emb')] || '' : ''; }
     function look() { var w = cur; try { w = src ? String(src() || '') : cur; } catch (e) {} if (w !== cur) { cur = w; if (w && !curT) add('sec', w, 0, 1); }
       var t = tool(); if (t !== curT) { curT = t; if (t) add('sec', t, 0, 1, 'home'); } }
@@ -1020,6 +1020,7 @@
     doors: '<svg viewBox="0 0 24 24"><path d="M4.5 20.5h15M6.5 20.5V5a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 17.5 5v15.5"/><path d="M14 12.3v.4"/></svg>',
     calls: '<svg viewBox="0 0 24 24"><path d="M5 4h3.5l1.8 4.6-2.3 1.4a11 11 0 0 0 6 6l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/></svg>',
     cal: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+    forum: '<svg viewBox="0 0 24 24"><path d="M20.5 11.2a7.4 7.4 0 0 1-10.7 6.6L4.2 19.2l1.5-4.6a7.4 7.4 0 1 1 14.8-3.4z"/><path d="M9 10h7M9 13.2h4.4"/></svg>',
     fb: '<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/></svg>',
     set: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1z"/></svg>',   /* (the Dashboard header's gear) */
     soc: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9"/></svg>',
@@ -1042,7 +1043,7 @@
      apps and Tools that are NOT on the bar (shpc_order.railoff): the bar already has the rest. Phones held sideways have no bar, so
      there it lists them all. Filled fresh on every open, so a change to the bar shows at once. */
   var APC = { pitch: '5, 229, 175', recruit: '223, 255, 26', pulse: '255, 102, 204', book: '255, 135, 54' };   /* (the Dashboard tiles' colours) */
-  var MTOOLS = [{ rk: 'cal', k: 'cal', n: 'Calendar' }, { rk: 'con', k: 'calls', n: 'Contacts' }, { rk: 'doors', k: 'doors', n: 'Door counter' }];
+  var MTOOLS = [{ rk: 'cal', k: 'cal', n: 'Calendar' }, { rk: 'con', k: 'calls', n: 'Contacts' }, { rk: 'forum', k: 'forum', n: 'Forum' }, { rk: 'doors', k: 'doors', n: 'Door counter' }];
   function menuBar() { return H.classList.contains('shpn-hasrail') || !!(window.matchMedia && matchMedia('(max-aspect-ratio: 999/1000) and (max-width: 599px)').matches); }
   function shpGo(p) { return function () { if (window.shpcGo) window.shpcGo('shp:' + p); }; }
   function shpBuild() {
@@ -1304,6 +1305,7 @@
     dl: '<svg class="shpn-rda" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v11M7.5 11.5L12 16l4.5-4.5M7 19.5h10"/></svg>',
     ann: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.8 6.3 2.6 7H3.4c.8-.7 2.6-2.4 2.6-7z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>',
     con: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.8h3.2l1.6 4.1-2.1 1.3a10 10 0 0 0 5.6 5.6l1.3-2.1 4.1 1.6v3.2a2 2 0 0 1-2 2A15.6 15.6 0 0 1 4.5 5.8a2 2 0 0 1 2-2z"/></svg>',
+    forum: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.2a7.4 7.4 0 0 1-10.7 6.6L4.2 19.2l1.5-4.6a7.4 7.4 0 1 1 14.8-3.4z"/><path d="M9 10h7M9 13.2h4.4"/></svg>',
     doors: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 12h6.2M15.2 12h6.2M18.3 8.9v6.2M13.4 6.6l-2.8 10.8"/></svg>',
     house: '<svg class="shpn-rh" viewBox="1296 36 312 352" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/></svg>'
   };
@@ -1320,30 +1322,26 @@
     RAPPS.forEach(function (a) { if (r.indexOf(a) < 0) r.push(a); }); return r; }
   /* the bar's middle group (apps, Contacts, Calendar) in one order: shpc_order.rail; the apps keep the bar's own order
      (shpc_order.apps) among the app spots; moving a tile on the Dashboard never moves the bar (Ethan 2026-12-29) */
-  var RFIX = ['con', 'cal', 'doors'];   /* (doors: the Door counter, last on the bar for everyone until they move it) */
+  var RFIX = ['con', 'cal', 'forum', 'doors'];   /* (doors: the Door counter, last on the bar for everyone until they move it) */
   function railKeys() { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {}
     var all = RAPPS.map(function (a) { return a.k; }).concat(RFIX), r = [];
     (o && Array.isArray(o.rail) ? o.rail : []).forEach(function (k) { if (all.indexOf(k) >= 0 && r.indexOf(k) < 0) r.push(k); });
     all.forEach(function (k) { if (r.indexOf(k) < 0) r.push(k); });
     var ap = appOrder().map(function (a) { return a.k; }), i = 0;
     return r.map(function (k) { return RFIX.indexOf(k) >= 0 ? k : ap[i++]; }); }
-  /* keys in a saved bar that this build doesn't have (the Forum, taken off the live app Dec 29 2026) stay stored in their spot, so nothing a person
-     arranged is lost if one comes back */
-  function keepK(was, now) { var all = RAPPS.map(function (a) { return a.k; }).concat(RFIX), r = now.slice();
-    (Array.isArray(was) ? was : []).forEach(function (k, i) { if (all.indexOf(k) < 0 && r.indexOf(k) < 0) r.splice(Math.min(i, r.length), 0, k); }); return r; }
   function saveOrder(keys) { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {}
     o = o && typeof o === 'object' ? o : {}; if (!Array.isArray(o.railoff)) o.railoff = railOff();   /* (the first edit keeps what was off) */
     if (!Array.isArray(o.tiles)) o.tiles = appOrder().map(function (a) { return a.k; });   /* (the Dashboard's tiles keep their own order) */
-    o.rail = keepK(o.rail, keys); o.apps = keys.filter(function (k) { return RFIX.indexOf(k) < 0; });
+    o.rail = keys; o.apps = keys.filter(function (k) { return RFIX.indexOf(k) < 0; });
     try { localStorage.setItem('shpc_order', JSON.stringify(o)); } catch (e) {}
   }
   /* pages taken off the bar (shpc_order.railoff, follows the account): they wait under More, keeping their spot for when they come back */
   /* never edited (no shpc_order.rail or .railoff yet): only the four apps and the Counter on the bar, the rest under More */
   /* the four apps are locked on the bar (Ethan 2026-12-29): no - on them, never under More, whatever an older saved list says */
-  var ROFF0 = ['con', 'cal'];
+  var ROFF0 = ['con', 'cal', 'forum'];
   function railOff() { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {} var all = RFIX;
     return (o && Array.isArray(o.railoff) ? o.railoff : o && Array.isArray(o.rail) ? [] : ROFF0).filter(function (k, i, l) { return all.indexOf(k) >= 0 && l.indexOf(k) === i; }); }
-  function setOff(list) { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {} o = o && typeof o === 'object' ? o : {}; o.railoff = keepK(o.railoff, list);
+  function setOff(list) { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {} o = o && typeof o === 'object' ? o : {}; o.railoff = list;
     try { localStorage.setItem('shpc_order', JSON.stringify(o)); } catch (e) {} }
   /* a Tool an owner turned off for this person (Admin > People > Tools, kept in shp_gate.apps like the apps): it leaves the bar, More
      and the menu, and nothing opens it. Bar key 'con' is the Contacts Tool ('calls') */
@@ -1351,14 +1349,14 @@
      Shareable content, gone when both its libraries are off) */
   function gOff(t) { var G = null; try { G = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return !!(G && G.u && G.apps && G.apps[t] === false); }
   function toolOff(k) { var t = k === 'con' ? 'calls' : k; if (t === 'soc') return gOff('fpsoc') && gOff('frsoc');
-    if (!/^(cal|calls|doors|rec|res|pitch|recruit|pulse|book)$/.test(t)) return false; return gOff(t); }
+    if (!/^(cal|calls|forum|doors|rec|res|pitch|recruit|pulse|book)$/.test(t)) return false; return gOff(t); }
   /* each app's own Shareable content link goes with its library's switch (fpsoc: Fast Pitch's Selling, frsoc: Fast Recruit's Recruiting) */
   try { H.classList.toggle('shpn-nofpsoc', gOff('fpsoc')); H.classList.toggle('shpn-nofrsoc', gOff('frsoc')); } catch (e) {}
   function railVis() { var off = railOff(); return railKeys().filter(function (k) { return off.indexOf(k) < 0 && !toolOff(k); }); }
   function saveVis(vis) { var off = railOff(), i = 0; saveOrder(railKeys().map(function (k) { return off.indexOf(k) >= 0 || toolOff(k) ? k : vis[i++]; })); }
-  var RDK = { con: 'calls', cal: 'cal' };
+  var RDK = { con: 'calls', cal: 'cal', forum: 'forum' };
   function rInfo(k) { if (k === 'con') return { n: 'Contacts', full: 'Who to call', ic: RI.con }; if (k === 'cal') return { n: 'Calendar', full: 'Calendar', ic: RI.cal };
-    if (k === 'doors') return { n: 'Counter', full: 'Counter', ic: RI.doors }; return RAPPS.filter(function (a) { return a.k === k; })[0]; }
+    if (k === 'forum') return { n: 'Forum', full: 'Forum', ic: RI.forum }; if (k === 'doors') return { n: 'Counter', full: 'Counter', ic: RI.doors }; return RAPPS.filter(function (a) { return a.k === k; })[0]; }
   /* iPads; on the Dashboard only once signed in (signed out, the public site and the sign-in form cover it) */
   function railWanted() { return Math.min(innerWidth, innerHeight) >= 600 && scrMin() >= 600 &&(APP !== 'home' || !!(document.body && document.body.classList.contains('pz-in-ok')) || homeSoon()); }
   /* the Dashboard: while the sign-in is still being checked, someone signed in on this device keeps the bar (no blink off and on
@@ -1511,7 +1509,7 @@
   function embShow(f) { f = f || emb; if (f && f.classList.contains('shpn-embld')) requestAnimationFrame(function () { f.classList.remove('shpn-embld'); }); }
   function embOpen(k, t) {
     if (toolOff(k)) return;   /* (a Tool turned off for this person) */
-    if (embOn()) { var same = embK === k; embClose(); if (same ? k !== 'social' : !(k === 'social' || k === 'cal' || k === 'calls' || k === 'ann' || k === 'doors')) return; }
+    if (embOn()) { var same = embK === k; embClose(); if (same ? k !== 'social' : !(k === 'social' || k === 'cal' || k === 'calls' || k === 'forum' || k === 'ann' || k === 'doors')) return; }
     embK = k;
     var msg = { shp: 'embed-open', k: k, gy: embGy(), t: t, lt: embLt() };
     if (!emb) { embMake(k, msg.gy, t); embQ = null; }
@@ -1565,7 +1563,7 @@
      fpCanBack / fpBack; Fast Recruit's pages, sections and overlays: FRNAV), then across apps. Every app notes its exact place
      (shpn_last) as you leave it; arriving somewhere new adds that to a trail (this tab's session), and Back with nothing left
      inside the app returns to the last place on the trail. It shows only when there is somewhere to go back to. */
-  var PGK = APP === 'home' ? ((location.search.match(/[?&]pg=(calls|cal)\b/) || [])[1] || '') : '';
+  var PGK = APP === 'home' ? ((location.search.match(/[?&]pg=(calls|cal|forum)\b/) || [])[1] || '') : '';
   var TOPWIN = (function () { try { return window.top === window; } catch (e) { return false; } })() && !EMBED && !/[?&]peek\b/.test(location.search);
   function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
   function ssSet(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
@@ -1757,6 +1755,7 @@
   function railItem(k, G) {
     if (k === 'con') return fixBtn('shpn-rcon', 'Contacts', 'Who to call', RI.con, k);
     if (k === 'cal') return fixBtn('shpn-rcal', 'Calendar', 'Calendar', RI.cal, k);
+    if (k === 'forum') return fixBtn('shpn-rfm', 'Forum', 'Forum', RI.forum, k);
     if (k === 'doors') return fixBtn('shpn-rdoor', 'Counter', 'Counter', RI.doors, k);
     var a = RAPPS.filter(function (x) { return x.k === k; })[0], on = a.k === APP, off = G && G.apps && G.apps[a.k] === false;
     return (a.ext ? '<a class="shpn-ra" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-ra' + (on ? ' shpn-ron' : '') + (off ? ' shpn-roff' : '') + '"' + (on ? ' aria-current="page"' : ''))
@@ -2230,7 +2229,7 @@
     if (toolOff(k)) { toast(rInfo(k).full + ' is off for you. Ask your manager.'); return; }
     /* a tap on the lit Counter while the small tile is out puts it away, as a tap does for the full counter (Ethan, Dec 17 2026) */
     if (k === 'doors') { if (pill && !pill.classList.contains('off')) { pillOff(true); return; } doorsGo(); return; }
-    /* Contacts / Calendar: Tools, a card over whatever is open (in the apps through the Dashboard's see-through frame, like the
+    /* Contacts / Calendar / Forum: Tools, a card over whatever is open (in the apps through the Dashboard's see-through frame, like the
        Door counter); tap the button again, the card's X or anywhere outside it to close it */
     if (RDK[k]) { if (APP === 'home') { homePg(RDK[k]); return; } close(); embOpen(RDK[k]); return; }
     var a = rInfo(k); if (!a) return; embClose();
@@ -2501,11 +2500,12 @@
     var now = [].map.call(sc.querySelectorAll('[data-ra]'), function (x) { return x.dataset.ra; }).join(), want = railVis().join();
     if (now !== want) railFill(); }
   /* the Dashboard itself: Contacts, Calendar and Announcements open its own pages right here (tap again to close) */
-  function homeNow() { return document.querySelector('.annx.on') ? 'ann' : document.querySelector('.mc.on') ? 'calls' : document.querySelector('.wov.on[data-k="cal"]') ? 'cal' : ''; }
+  function homeNow() { return document.querySelector('.annx.on') ? 'ann' : document.querySelector('.fm.on') ? 'forum' : document.querySelector('.mc.on') ? 'calls' : document.querySelector('.wov.on[data-k="cal"]') ? 'cal' : ''; }
   function homePg(k) {
     var now = homeNow(); shpClose();
     if (now === 'ann') { var x = document.querySelector('.annx.on .x'); if (x) x.click(); }
     else if (now === 'calls') { if (window.shpcContacts) shpcContacts.close(); }
+    else if (now === 'forum') { if (window.shpcForum) shpcForum.close(); }
     else if (now === 'cal') { if (window.shpcWidget) shpcWidget.close(); }
     if (now === k) return;
     setTimeout(function () { if (k === 'ann') { if (window.shpcAnn) shpcAnn(); } else if (window.shpcPage) shpcPage.open(k); }, now ? 380 : 0);
@@ -2513,10 +2513,10 @@
   /* the Dashboard stays lit under a Tool, and the Tool's own button lights too (as over an app) */
   function homeLit() { if (!rail || APP !== 'home') return; var k = homeNow();
     var hm = rail.querySelector('.shpn-rhome'); if (hm && !hm.classList.contains('shpn-ron')) hm.classList.add('shpn-ron');
-    [['cal', '.shpn-rcal'], ['calls', '.shpn-rcon']].forEach(function (p) { var b = rail.querySelector(p[1]); if (b && b.classList.contains('shpn-rlit') !== (k === p[0])) { b.classList.toggle('shpn-rlit', k === p[0]); if (k === p[0]) litInView(b); } });
+    [['cal', '.shpn-rcal'], ['calls', '.shpn-rcon'], ['forum', '.shpn-rfm']].forEach(function (p) { var b = rail.querySelector(p[1]); if (b && b.classList.contains('shpn-rlit') !== (k === p[0])) { b.classList.toggle('shpn-rlit', k === p[0]); if (k === p[0]) litInView(b); } });
     var db = rail.querySelector('.shpn-rdoor'), dOn = !!document.querySelector('.wov.on[data-k="doors"]'); if (db && db.classList.contains('shpn-rlit') !== dOn) db.classList.toggle('shpn-rlit', dOn); }
-  /* the page that is open, as a bar key (an app, or Contacts / Calendar / the Counter over it) */
-  function curKey() { var e = H.classList.contains('shpn-embon') ? H.getAttribute('data-shpn-emb') : '', m = { calls: 'con', cal: 'cal', doors: 'doors' };
+  /* the page that is open, as a bar key (an app, or Contacts / Calendar / Forum / the Counter over it) */
+  function curKey() { var e = H.classList.contains('shpn-embon') ? H.getAttribute('data-shpn-emb') : '', m = { calls: 'con', cal: 'cal', forum: 'forum', doors: 'doors' };
     if (m[e]) return m[e];
     if (APP === 'home') { if (document.querySelector('.wov.on[data-k="doors"]')) return 'doors'; return m[homeNow()] || ''; }
     return APP === 'pitch' || APP === 'recruit' ? APP : ''; }
@@ -2587,16 +2587,15 @@
     box.addEventListener('click', function (e) { if (Date.now() - ate < 400) { e.preventDefault(); e.stopPropagation(); } }, true);
     box.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   }
-  /* an older link to one of the Tools as a page of its own (?pg=calls|cal: saved trails, What's New, bookmarks): the Dashboard
+  /* an older link to one of the Tools as a page of its own (?pg=calls|cal|forum: saved trails, What's New, bookmarks): the Dashboard
      with that Tool open over it. The address loses its ?pg= so a reload or Back doesn't open it again */
   function pgArrive() {
-    if (!TOPWIN || (!PGK && !(APP === 'home' && /[?&]pg=/.test(location.search)))) return; var t0 = Date.now();
+    if (!PGK || !TOPWIN) return; var t0 = Date.now();
     try { var u = new URL(location.href); u.searchParams.delete('pg'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(&|$)/g, '$1') + u.hash); } catch (e) {}
-    if (!PGK) return;   /* (a page this build doesn't have: just the Dashboard) */
     var tick = function () {
       if (homeNow() === PGK || Date.now() - t0 > 8000) return;
-      var ready = window.shpcPage && (PGK !== 'calls' || window.shpcContacts) && document.body.classList.contains('pz-in-ok');
-      if (ready && !homeNow()) try { shpcPage.open(PGK); } catch (e) {}
+      var ready = window.shpcPage && (PGK !== 'calls' || window.shpcContacts) && (PGK !== 'forum' || window.shpcForum) && document.body.classList.contains('pz-in-ok');
+      if (ready && !homeNow()) try { if (PGK === 'forum') shpcForum.open(); else shpcPage.open(PGK); } catch (e) {}
       setTimeout(tick, 120);
     };
     tick();
@@ -2878,12 +2877,12 @@
     addEventListener('pageshow', function (e) { if (e.persisted) { g = null; leaving = false; H.classList.remove('shpn-going'); clear(); } });
   })();
 
-  /* Pinch in on the Dashboard's Contacts or Calendar page: the page shrinks under your fingers with the Dashboard behind it;
+  /* Pinch in on the Dashboard's Contacts, Calendar or Forum page: the page shrinks under your fingers with the Dashboard behind it;
      letting go once it is small enough (or after a quick pinch) closes it onto the Dashboard, otherwise it springs back */
   (function pagePinch() {
     if (APP !== 'home' || EMBED || /[?&]peek\b/.test(location.search) || !window.TouchEvent) return;
-    var pg = function () { var k = homeNow(); if (k !== 'calls' && k !== 'cal') return null;
-      return document.querySelector(k === 'calls' ? '.mc.on' : '.wov.on[data-k="cal"]'); };
+    var pg = function () { var k = homeNow(); if (k !== 'calls' && k !== 'cal' && k !== 'forum') return null;
+      return document.querySelector(k === 'calls' ? '.mc.on' : k === 'forum' ? '.fm.on' : '.wov.on[data-k="cal"]'); };
     var g = null, mid = function (t) { return [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2]; },
       gap = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1; };
     var put = function (c, anim) {

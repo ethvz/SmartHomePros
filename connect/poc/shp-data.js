@@ -34,10 +34,10 @@
   var DIVS = { evolution: 'Evolution', puma: 'Puma', coalition: 'Coalition', triumph: 'Triumph', corporate: 'Corporate' };   // Corporate: corporate employees, no sales division
   var TEAMS = Object.keys(DIVS).map(function (k) { return { id: k, n: DIVS[k] }; });
   var APPS = { home: 'Dashboard', pitch: 'Fast Pitch', recruit: 'Fast Recruit', pulse: 'Pulse', book: 'Conveyour' };   /* home off: the person goes straight to their app (index.html, nav/shpnav.js) */
-  /* Tools (Calendar, Contacts, Door counter: cards over the open app): each one on or off per person, set by an owner in
+  /* Tools (Calendar, Contacts, Forum, Door counter: cards over the open app): each one on or off per person, set by an owner in
      Admin > People. Kept in the same profiles.apps list as the apps (no database change; a missing key means on) */
-  var TOOLS = { cal: 'Calendar', calls: 'Contacts', doors: 'Door counter' };
-  var ALL_APPS = { home: true, pitch: true, recruit: true, pulse: true, book: true, cal: true, calls: true, doors: true };
+  var TOOLS = { cal: 'Calendar', calls: 'Contacts', forum: 'Forum', doors: 'Door counter' };
+  var ALL_APPS = { home: true, pitch: true, recruit: true, pulse: true, book: true, cal: true, calls: true, forum: true, doors: true };
   /* Permissions (Admin > Permissions, Ethan 2026-12-12): what each role and each division sees, switched by owners in the app.
      A rule is feature + scope ('role:<role>' or 'div:<division>') + on/off (table perm_rules, supabase.sql). No rule = the feature's
      default: on, unless its scope is listed in off (a division-only feature lists the other divisions). A person sees a feature only
@@ -50,12 +50,12 @@
     /* (Dashboard: on People's Apps switches from the start; on this list too since Dec 17 2026, so the two show the same apps. Off: the
        person goes straight to their app) */
     { g: 'Apps', k: 'home', n: 'Dashboard' }, { g: 'Apps', k: 'pitch', n: 'Fast Pitch' }, { g: 'Apps', k: 'recruit', n: 'Fast Recruit' }, { g: 'Apps', k: 'pulse', n: 'Pulse' }, { g: 'Apps', k: 'book', n: 'Conveyour' },
-    { g: 'Tools', k: 'cal', n: 'Calendar' }, { g: 'Tools', k: 'calls', n: 'Contacts' }, { g: 'Tools', k: 'doors', n: 'Door counter' },
+    { g: 'Tools', k: 'cal', n: 'Calendar' }, { g: 'Tools', k: 'calls', n: 'Contacts' }, { g: 'Tools', k: 'forum', n: 'Forum' }, { g: 'Tools', k: 'doors', n: 'Door counter' },
     { g: 'Dashboard', k: 'ann', n: 'Announcements' },
     { g: 'Dashboard', k: 'res', n: 'Resources' },
     /* inside an app or a Tool (in: its key): rows at the top of its drop-down (Ethan 2026-12-12). PreView and Bird's-eye view were one
        switch, fpx: until their own rule is set, each follows fpx's (INH), so nothing changed for anyone when they were split */
-    { in: 'pitch', k: 'fp3d', n: '3D Home' }, { in: 'pitch', k: 'fpbe', n: 'Bird’s-eye view' },
+    { in: 'pitch', k: 'fp3d', n: '3D Home' }, { in: 'pitch', k: 'fppv', n: 'PreView' }, { in: 'pitch', k: 'fpbe', n: 'Bird’s-eye view' },
     { in: 'pitch', k: 'fpsoc', n: 'Shareable content', d: 'Selling posts' },
     { in: 'recruit', k: 'frsoc', n: 'Shareable content', d: 'Recruiting posts' },
     { in: 'res', k: 'res_apps', n: 'App Downloads' }, { in: 'res', k: 'res_docs', n: 'Documents' }, { in: 'res', k: 'res_comp', n: 'Compliance' },
@@ -86,6 +86,8 @@
     { in: 'calls', k: 'ccedit', n: 'Edit corporate contacts', d: 'Admins and owners to start', off: RANKS.map(function (r) { return 'role:' + r; }) },
     { in: 'ann', k: 'annpost', n: 'Post announcements', off: ['role:rep'] },
     { in: 'ann', k: 'annall', n: 'Manage all announcements', d: 'Post to everyone, edit, hide and delete any. Admins and owners to start', off: RANKS.map(function (r) { return 'role:' + r; }) },
+    { in: 'forum', k: 'fmpost', n: 'Post and comment' },
+    { in: 'forum', k: 'fmdel', n: 'Delete other people’s posts and comments', d: 'Everyone can delete their own', off: ['role:rep'] },
     /* made for one division or role (Admin > Permissions lists these under "Made for a division or role" so they can be tracked):
        for = who it was made for; off = where it starts off. Add every new personalization here. */
     { g: 'Made for a division or role', k: 'rcalc', n: 'Recruiter override calculator', app: 'recruit', for: 'Evolution', off: ['div:puma', 'div:coalition', 'div:triumph', 'div:corporate'], wip: 1 },
@@ -101,19 +103,12 @@
     ['nrg', 'NRG'], ['reviews', 'Reviews'], ['compat', 'Compatibility'], ['buyouts', 'Buyouts'], ['military', 'Military'], ['moves', 'Moves'], ['social', 'Social'], ['psa', 'PSA'], ['ai', 'AI Technologies']];
   function pageKey(app, id) { return ((app === 'pitch' ? 'fp_' : 'fr_') + String(id).toLowerCase().replace(/[^a-z0-9]+/g, '_')).slice(0, 24); }
   function featDef(f, s) { var x = FEATS.filter(function (y) { return y.k === f; })[0]; return !(x && x.off && x.off.indexOf(s) >= 0); }
-  var INH = { fpbe: 'fpx' };   /* (a split switch: its old one's rules until it has its own) */
+  var INH = { fppv: 'fpx', fpbe: 'fpx' };   /* (a split switch: its old one's rules until it has its own) */
   /* Fast Recruit's coming-soon sections (recruit/proto.json `ph`; guard permission_switches_sync_and_work keeps this list in step). Each
      has its own switch; "All coming-soon sections" (frsoon) is all of them at once (Ethan 2026-12-17: the two did not follow each
      other). For a rank or a division a section follows frsoon until it has a rule of its own; frsoon shows on only when every one is
      on; a tap on frsoon sets them all (setPerm). A coming-soon section added later starts wherever frsoon is. */
-  var SOON = [].map(function (x) { return pageKey('recruit', x); });
-  /* None in this build since Dec 28 2026 (Ethan: unreleased pages live only in the Design Hub's Not published version). With nothing to switch
-     the "All coming-soon sections" row goes too. GONE = the sections taken out: their rules stay in perm_rules, this build only skips them
-     (refreshPerms). To bring a section back: move it from GONE to SOON. */
-  var GONE = ['vs-pest-control', 'vs-solar', 'vs-life-insurance', 'swag', 'competitions', 'actual-earnings', 'pro-highlights'].map(function (x) { return pageKey('recruit', x); });
-  GONE.push('fppv');   /* PreView (Ethan 2026-12-29): only in the Not published version */
-  if (!SOON.length) { FEATS = FEATS.filter(function (x) { return x.k !== 'frsoon'; }); GONE.push('frsoon'); }
-  GONE.push('forum', 'fmpost', 'fmdel');   /* (the Forum left the live app Dec 29 2026, Ethan; its switches and rules stay stored. Its data functions below stay too, for the Dev Branch and the Snowflake port) */
+  var SOON = ['vs-pest-control', 'vs-solar', 'vs-life-insurance', 'swag', 'competitions', 'actual-earnings', 'pro-highlights'].map(function (x) { return pageKey('recruit', x); });
   function isSoon(k) { return SOON.indexOf(k) >= 0; }
   /* the switch this one sits inside: turned off, everything inside it is off too (an app's pages, a Tool's own switches) */
   function parentOf(k) { var x = FEATS.filter(function (y) { return y.k === k; })[0]; return x ? x.in || x.need || null : /^fp_/.test(k) ? 'pitch' : /^fr_/.test(k) ? 'recruit' : null; }
@@ -851,18 +846,17 @@
     isOwner: function () { return !!me && me.role === 'owner'; },
     /* a Tool this person may use (signed out, or a key that is not a Tool: true) */
     toolOn: function (k) { return !(me && TOOLS[k] && me.access.apps[k] === false); },
-    /* any switch on Admin > Permissions (an app, a Tool, a feature like fp3d, a page like fp_awards): false only when it is off for this person */
+    /* any switch on Admin > Permissions (an app, a Tool, a feature like fppv, a page like fp_awards): false only when it is off for this person */
     can: function (k) { return !(me && me.access && me.access.apps[k] === false); },
     /* a link inside the app ('pitch:3d', 'recruit:history', 'shp:social', ...): does it lead to something switched off for this person?
        (What's New and search leave those out, so nobody sees what they don't have) */
     goOff: function (go) {
       if (!me || !go) return false; var A = me.access.apps, no = function (k) { return A[k] === false; }, m = /^(pitch|recruit|shp):([\w-]+)/.exec(go); if (!m) return false;
-      if (m[1] === 'pitch') { if (no('pitch')) return true; if (m[2] === '3d') return no('fp3d'); if (m[2] === 'preview') return no('fp3d'); if (m[2] === 'birdseye') return no('fpbe'); return no(pageKey('pitch', m[2])); }
+      if (m[1] === 'pitch') { if (no('pitch')) return true; if (m[2] === '3d') return no('fp3d'); if (m[2] === 'preview') return no('fppv'); if (m[2] === 'birdseye') return no('fpbe'); return no(pageKey('pitch', m[2])); }
       if (m[1] === 'recruit') return no('recruit') || no(pageKey('recruit', m[2]));
       var t = m[2]; if (t === 'social') return no('fpsoc') && no('frsoc'); if (t === 'custvids') return no('pitch') || no('fpsoc') || no(pageKey('pitch', 'videos')); if (t === 'newann') return no('ann') || (no('annpost') && no('annall'));
       if (t === 'res') { var rs = /^shp:res\/(\w+)/.exec(go); return no('res') || (!!rs && no('res_' + rs[1])); }
-      if (t === 'forum' || t === 'reports') return true;   /* (not in the live app) */
-      return /^(cal|calls|doors)$/.test(t) && no(t);
+      return /^(cal|calls|forum|doors)$/.test(t) && no(t);
     },
     /* permissions (Admin > Permissions): the catalog, the rules as { 'feature|scope': on }, and owners' switches */
     FEATS: FEATS, FP_PAGES: FP_PAGES, pageKey: pageKey, RANKS: RANKS, permOn: permOn, featDef: featDef, INH: INH,
@@ -890,7 +884,7 @@
     refreshPerms: function () {
       var b = B(); if (!b.perms) return Promise.resolve(false);
       return b.perms().then(function (l) { if (!l) return false; var R = {}, who = {};
-        l.forEach(function (x) { if (x && x.feature && x.scope && GONE.indexOf(x.feature) < 0) { R[x.feature + '|' + x.scope] = !!x.allowed; who[x.feature + '|' + x.scope] = { at: x.updated_at || null, by: x.updated_by || null }; } });
+        l.forEach(function (x) { if (x && x.feature && x.scope) { R[x.feature + '|' + x.scope] = !!x.allowed; who[x.feature + '|' + x.scope] = { at: x.updated_at || null, by: x.updated_by || null }; } });
         put('permwho', who); var ch = JSON.stringify(R) !== JSON.stringify(get('perms', null) || {}); put('perms', R);
         if (ch && me) { applyPerms(me); gate(); } return ch; }, function () { return false; });
     },

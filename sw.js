@@ -8,7 +8,7 @@ const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png?v=4', '
  'smokeco', 'water', 'smartlock', 'appfeat', 'homeview', 'deter', 'comfort'].forEach(id => FILES.push('connect/ann/' + id + '.webp', 'connect/ann/c/' + id + '.webp'));
 const ROOT = new URL('./', self.location).href;
 /* SHP page extras: hero animation, More contacts (its teams come from the account and stay on the device, see connect/contacts.js) */
-FILES.push('connect/social/videos.json', 'connect/shp-mark.png?v=3', 'connect/hero/hero.js?v=12', 'connect/contacts.js?v=12', 'connect/contacts.css?v=14', 'connect/push.js?v=4', 'connect/doors.js?v=18', 'connect/doors.css?v=13', 'connect/resources.js?v=8', 'connect/resources.css?v=7', 'connect/res/apps/amigo_cov.webp', 'connect/res/apps/amigo_ic.webp', 'connect/res/apps/clerkchat_cov.webp', 'connect/res/apps/clerkchat_ic.webp', 'connect/res/apps/nfs_cov.webp', 'connect/res/apps/nfs_ic.webp', 'connect/res/apps/outlook_cov.webp', 'connect/res/apps/outlook_ic.webp', 'connect/res/apps/pipeline_cov.webp', 'connect/res/apps/pipeline_ic.webp', 'connect/res/apps/streetgenie_cov.webp', 'connect/res/apps/streetgenie_ic.webp', 'connect/res/apps/successfactors_cov.webp', 'connect/res/apps/successfactors_ic.webp', 'connect/res/apps/teams_cov.webp', 'connect/res/apps/teams_ic.webp', 'connect/res/apps/tiled_cov.webp', 'connect/res/apps/tiled_ic.webp', 'connect/res/apps/vivintapp_cov.webp', 'connect/res/apps/vivintapp_ic.webp', 'connect/search.js?v=13', 'connect/search.json?v=3', 'dock.js', 'connect/whatsnew.js?v=88', 'connect/poc/shp-data.js?v=65', 'connect/poc/shp-poc.js?v=85', 'connect/poc/shp-poc.css?v=46');
+FILES.push('connect/social/videos.json', 'connect/shp-mark.png?v=3', 'connect/hero/hero.js?v=12', 'connect/contacts.js?v=12', 'connect/contacts.css?v=14', 'connect/forum.js?v=12', 'connect/forum.css?v=11', 'connect/push.js?v=4', 'connect/doors.js?v=18', 'connect/doors.css?v=13', 'connect/resources.js?v=8', 'connect/resources.css?v=7', 'connect/res/apps/amigo_cov.webp', 'connect/res/apps/amigo_ic.webp', 'connect/res/apps/clerkchat_cov.webp', 'connect/res/apps/clerkchat_ic.webp', 'connect/res/apps/nfs_cov.webp', 'connect/res/apps/nfs_ic.webp', 'connect/res/apps/outlook_cov.webp', 'connect/res/apps/outlook_ic.webp', 'connect/res/apps/pipeline_cov.webp', 'connect/res/apps/pipeline_ic.webp', 'connect/res/apps/streetgenie_cov.webp', 'connect/res/apps/streetgenie_ic.webp', 'connect/res/apps/successfactors_cov.webp', 'connect/res/apps/successfactors_ic.webp', 'connect/res/apps/teams_cov.webp', 'connect/res/apps/teams_ic.webp', 'connect/res/apps/tiled_cov.webp', 'connect/res/apps/tiled_ic.webp', 'connect/res/apps/vivintapp_cov.webp', 'connect/res/apps/vivintapp_ic.webp', 'connect/search.js?v=13', 'connect/search.json?v=3', 'dock.js', 'connect/whatsnew.js?v=88', 'connect/poc/shp-data.js?v=65', 'connect/poc/shp-poc.js?v=85', 'connect/poc/shp-poc.css?v=46');
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('shpc-') && k !== CACHE) await caches.delete(k);   // only its own: the apps keep theirs
@@ -40,9 +40,9 @@ self.addEventListener('fetch', e => {
     catch (err) { return (await c.match(u.href, { ignoreSearch: true })) || (await c.match(ROOT)) || Response.error(); }
   })());
 });
-/* push notifications (connect/push.js, sent by supabase/functions/shp-push): show it, and a tap opens what it is about
+/* push notifications (connect/push.js, sent by supabase/functions/shp-push): show it, and a tap opens the Forum post it is about
    (the 7 AM What's new summary: its entry's place, or Notifications > What's new; new feedback, owners: Settings > Feedback for the
-   form, Notifications > Feedback for a page comment; anything else, like an older Forum one: the Dashboard).
+   form, Notifications > Feedback for a page comment).
    iOS needs every push to show a notification, so one always shows. */
 self.addEventListener('push', e => {
   let m = {}; try { m = e.data ? e.data.json() : {}; } catch (x) { m = { body: e.data ? e.data.text() : '' }; }
@@ -50,14 +50,14 @@ self.addEventListener('push', e => {
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const d = e.notification.data || {}, q = d.kind === 'wn' || d.kind === 'fb' ? '&wngo=' + encodeURIComponent(d.go || (d.kind === 'fb' ? 'shp:feedback' : 'shp:wn')) : '';
+  const d = e.notification.data || {}, q = d.kind === 'wn' || d.kind === 'fb' ? '&wngo=' + encodeURIComponent(d.go || (d.kind === 'fb' ? 'shp:feedback' : 'shp:wn')) : d.kind === 'report' ? '&fgo=reports' : d.post ? '&fpost=' + d.post : d.kind === 'test' ? '' : '&pg=forum';
   const url = new URL('index.html?pick' + q, ROOT).href;
   e.waitUntil((async () => {
     const ws = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter(w => w.frameType !== 'nested' && w.url.startsWith(ROOT));
-    /* the Dashboard already open: bring it up and open it there */
+    /* the Dashboard already open: bring it up and open the post there */
     const rp = new URL(ROOT).pathname, home = ws.find(w => { const u = new URL(w.url); return (u.pathname === rp || u.pathname === rp + 'index.html') && !/[?&](embed|peek)\b/.test(u.search); });
     if (home) { try { await home.focus(); } catch (x) {} home.postMessage({ shp: 'push', post: d.post || 0, kind: d.kind || '', go: d.go || '' }); return; }
-    /* an app open (Fast Pitch, Fast Recruit): over to the Dashboard with it open */
+    /* an app open (Fast Pitch, Fast Recruit): over to the Dashboard with the post open */
     for (const w of ws) { try { const f = await w.focus(); if (f && f.navigate && await f.navigate(url)) return; } catch (x) {} }
     if (self.clients.openWindow) await self.clients.openWindow(url);
   })());
