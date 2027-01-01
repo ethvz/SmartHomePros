@@ -1512,10 +1512,39 @@ def duo_strip_pills_share_the_clock_column(page):
             g = page.evaluate("""() => { const e = [...document.querySelectorAll('.hfoot, #duoStrip, #duoMore, #pfoot.on')].find(x => getComputedStyle(x).display !== 'none' && x.offsetHeight), p = e.getBoundingClientRect(), t = [...document.querySelectorAll('#duoTool.on, #duoMore.on')].find(x => x !== e), q = t && t.getBoundingClientRect(), i = e.querySelector('button svg').getBoundingClientRect();
               return { names: [...e.querySelectorAll('button')].filter(b => !b.textContent.trim() || [...b.querySelectorAll('span')].some(s => parseFloat(getComputedStyle(s).fontSize) > 0)).length, end: innerHeight - (q || p).bottom, gap: q ? q.top - p.bottom : 12, icon: Math.max(i.width, i.height), over: e.scrollHeight - e.clientHeight }; }""")
             if g['names']: return f"{url}: {g['names']} buttons show a name (or have none for VoiceOver)"
-            if abs(g['end'] - 24) > 1 or abs(g['gap'] - 12) > 1 or g['icon'] < 20 or g['over'] > 1: return f"{url}: not on Apple's side bar sizes (ends 24 above the bottom, 12 apart, icons 24, nothing to scroll): {g}"
+            if abs(g['end'] - 24) > 1 or abs(g['gap'] - 12) > 1 or g['icon'] < 20 or (g['over'] > 1 and not (W < 500 and 'ocp' in url)): return f"{url}: not on Apple's side bar sizes (ends 24 above the bottom, 12 apart, icons 24, nothing to scroll): {g}"
         if url in ('index.html?pick&art', 'pitch/index.html?art#go=monitoring', 'recruit/index.html?art'):
             im = cv2.imdecode(np.frombuffer(page.screenshot(), np.uint8), 1); k = im[20:170, -8:].reshape(-1, 3).max(1)
             if (k > 14).mean() < .25: return url + ': the strip beside the picture is black'
+
+
+@guard('duo-out duo')
+def duo_back_stands_at_the_top_of_the_strip(page):
+    """2027-01-01 (Ethan): "Move the back button to the top of the right strip with apples design recommendations": round, just under iOS's battery, on its center line, above every
+    menu and clear of it; only one Back; a tap goes back; gone where there is nowhere to go and while the menu is open."""
+    W = 461 if page.viewport_size['width'] < 500 else 951; top = 206 if W < 500 else 152
+    B = """() => { const q = s => [...document.querySelectorAll(s)].filter(e => e.checkVisibility({opacityProperty: true, visibilityProperty: true}) && e.offsetWidth), b = q('body > .shpn-rbk')[0]; if (!b) return null; const r = b.getBoundingClientRect(), m = Math.min(...q('#duoStrip, #duoMore, #duoTool, #pfoot').map(e => e.getBoundingClientRect().top), 9999), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, t: r.top, w: r.width, h: r.height, gap: m - r.bottom, hit: b.contains(h), other: q('#bkPill, .dbback').filter(e => e.getBoundingClientRect().width && document.body.classList.contains('hasbk')).length }; }"""
+    def look(where):
+        r = page.evaluate(B)
+        if not r: return where + ': no Back'
+        if abs(r['x'] - (W - 48)) > 1 or abs(r['w'] - 54) > 1 or abs(r['h'] - 54) > 1 or r['t'] < top or r['t'] > top + 12: return f'{where}: Back is not under the battery on its center line: {r}'
+        if r['gap'] < 11 or not r['hit'] or r['other']: return f'{where}: Back touches a menu, lies under something, or shows twice: {r}'
+    duo_out(page, 'pitch/index.html?art')
+    for k in ('ocp', 'about'):
+        page.evaluate("k => go(k)", k); page.wait_for_timeout(1600); e = look('Fast Pitch ' + k)
+        if e: return e
+        if k == 'ocp':   # (choosing a section that is in view never moves the menu's buttons, also where the long menu scrolls: closed, eight sections)
+            Y = "() => [...document.querySelectorAll('#duoStrip button')].map(b => Math.round(b.getBoundingClientRect().top))"; page.evaluate("() => SHPMenuWake()"); page.wait_for_timeout(500); y0 = page.evaluate(Y)
+            for i in (3, 1):
+                page.locator('#duoStrip button').nth(i).click(); page.wait_for_timeout(1300); page.evaluate("() => SHPMenuWake()"); page.wait_for_timeout(500)
+                if page.evaluate(Y) != y0: return f'the section menu moves when section {i} is chosen: {y0} to {page.evaluate(Y)}'
+        r = page.evaluate(B); page.touchscreen.tap(r['x'], r['y']); page.wait_for_timeout(1300)
+        if page.evaluate("() => cur") != 'home': return f'a tap on Back in {k} does not go back'
+    duo_out(page, 'recruit/index.html?art'); page.evaluate("() => { location.hash = 'averages'; }"); page.wait_for_timeout(2500)
+    if page.evaluate("() => FRNAV.can()"):
+        e = look('Fast Recruit')
+        if e: return e
 
 
 @guard('duo-out duo')
@@ -1557,15 +1586,17 @@ def duo_pitch_categories_lie_along_the_bottom(page):
 
 @guard('duo-out duo')
 def duo_side_menu_steps_back_into_its_corner(page):
-    """2026-12-30 (Ethan): left alone for 2 s the Duo's side menu fades and gets smaller, the round Bird's-eye button with it as one group, into the bottom
-    right corner (not its middle); a scroll brings it back. Fast Pitch home's side pill is Products, About, Videos, Yard Sign, and stays put between them."""
-    S = """() => [...document.querySelectorAll('.hfoot, #duoStrip, #duoTool.on, #duoMore.on, #pfoot.on')].filter(x => getComputedStyle(x).display !== 'none' && x.offsetHeight).map(e => { const r = e.getBoundingClientRect(); return { r: r.right, b: r.bottom, t: r.top, w: r.width / e.offsetWidth, o: +getComputedStyle(e).opacity }; })"""
+    """2026-12-30 (Ethan): left alone for 2 s the Duo's side menu fades and gets smaller, the round Bird's-eye button with it as one group, toward its
+    foot; a scroll brings it back. 2027-01-01 (Ethan): "stay centered with the iOS menu icons, even when it shrinks": it keeps the clock's center line. Fast Pitch home's side pill is Products, About, Videos, Yard Sign, and stays put between them."""
+    S = """() => [...document.querySelectorAll('.hfoot, #duoStrip, #duoTool.on, #duoMore.on, #pfoot.on')].filter(x => getComputedStyle(x).display !== 'none' && x.offsetHeight).map(e => { const r = e.getBoundingClientRect(); return { c: innerWidth - (r.left + r.right) / 2, b: r.bottom, t: r.top, w: r.width / e.offsetWidth, o: +getComputedStyle(e).opacity }; })"""
     for url in ('index.html?pick&art', 'pitch/index.html?art', 'pitch/index.html?art#go=ocp', 'recruit/index.html?art#averages'):
-        duo_out(page, url); page.evaluate("() => SHPMenuWake()"); page.wait_for_timeout(700); a = page.evaluate(S); page.wait_for_timeout(2600); b = page.evaluate(S)
+        duo_out(page, url); page.evaluate("() => SHPMenuWake()"); page.wait_for_timeout(700); a = page.evaluate(S)
+        m = page.evaluate("() => new Promise(ok => { const t0 = performance.now(); let w = 0; const f = () => { for (const e of document.querySelectorAll('.hfoot, #duoStrip, #duoTool.on, #duoMore.on, #pfoot.on')) { const r = e.getBoundingClientRect(); if (r.width) w = Math.max(w, Math.abs(innerWidth - (r.left + r.right) / 2 - 48)); } performance.now() - t0 < 2600 ? requestAnimationFrame(f) : ok(w); }; f(); })"); b = page.evaluate(S)
+        if m > 1: return f"{url}: {m:.1f} px off the clock's center line while it shrinks"
         if not a or len(a) != len(b): return f'{url}: menu {a} then {b}'
         if any(q['o'] < .95 or abs(q['w'] - 1) > .02 for q in a): return f'{url}: not whole when in use: {a}'
         if any(q['o'] > .7 or q['w'] > .9 for q in b): return f'{url}: does not step back after 2 s: {b}'
-        if abs(max(q['b'] for q in a) - max(q['b'] for q in b)) > 1.5 or any(abs(p['r'] - q['r']) > 1.5 for p, q in zip(a, b)): return f'{url}: not into the bottom right corner: {a} then {b}'
+        if abs(max(q['b'] for q in a) - max(q['b'] for q in b)) > 1.5 or any(abs(q['c'] - 48) > 1 for q in a + b): return f"{url}: not toward its foot on the center line of iOS's clock (48 from the right edge): {a} then {b}"
         if len(b) == 2:
             b.sort(key=lambda q: q['t'])
             if not 4 < b[1]['t'] - b[0]['b'] < 13: return f'{url}: the menu and the round button drift apart: {b}'

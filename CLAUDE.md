@@ -154,7 +154,8 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Open and upright (`html.shp-duo-up`, 669x869): a pill along the bottom, the header just below the 82 px iOS keeps for its clock (taps there never arrive; `DUOHR`).
   Every Duo pill is frosted glass (`--dg*` in nav/shpnav.css). The upright one is as wide as iOS's own clock and battery pill above it (54, Ethan 2026-12-30) and shows icons only, closed and
   open sideways (`html.shp-noname`, Ethan 2027-01-01, Apple's rule; a name for VoiceOver stays), 12 px between pills, the last one ending 24 px above the bottom. The pills along the bottom keep their names. More in the Dashboard's pill = tools of the whole app (`SHPNav.tools`).
-  Left alone 2 s the upright one fades and shrinks into its bottom right corner with the Bird's-eye button (`html.shp-midle`, `SHPMenuWake`; a tap lands first, then it grows back);
+  Back (the shared one, `.shpn-rbk`) stands at the top of that strip just under the battery (`--st-k`), closed and open sideways (Ethan 2027-01-01, Apple's rule; guard `duo_back_stands_at_the_top_of_the_strip`); menus start below its
+  place (`--st-t`), also when it isn't there. Left alone 2 s the upright one fades and shrinks toward its foot on the clock's center line (never to the corner, Ethan 2027-01-01) with the Bird's-eye button (`html.shp-midle`, `SHPMenuWake`; a tap lands first, then it grows back);
   Fast Pitch home, About, Videos and Yard Sign share one pill there (`#duoMore`: Products, About, Videos, Yard Sign). No space is kept at the left for the old section menu (`setVars` in pitch/index.html).
   Specs is always dark, in Light too, and turns the menus dark while it is on screen (`__fpDark`). Guards `duo_*`, `specs_stay_dark_in_light_mode`.
 - Light look (Settings > Light; Ethan 2026-12-30: every page). Fast Pitch: `READY` in pitch/index.html's head (1 = light, 2 / 3 = one full photo: words stay
