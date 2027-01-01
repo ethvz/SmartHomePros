@@ -2,6 +2,20 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "edbdb40aa485",
+   "d": "2027-01-01",
+   "p": "changes",
+   "t": "2 changes done, not on the Main Branch yet",
+   "s": "Fast Pitch: Specs no longer freezes on arriving, smoother swipes; finger-swipe check; iPhone Duo: icon menus, and the categories along the bottom."
+  },
+  {
+   "k": "bd5023987f37",
+   "d": "2027-01-01",
+   "p": "demo",
+   "t": "2 changes added to the Dev Branch",
+   "s": "Fast Pitch: Specs no longer freezes on arriving, smoother swipes; finger-swipe check; iPhone Duo: icon menus, and the categories along the bottom."
+  },
+  {
    "k": "60b08b17f3eb",
    "d": "2026-12-31",
    "p": "package",
@@ -381,13 +395,6 @@
    "s": "Light look: no blink, photos back, no shadows behind buttons; iPhone Duo: the side menu steps back into its corner; 3D Home and Specs: seven products corrected, and myQ in 3D."
   },
   {
-   "k": "01f4f1eb729e",
-   "d": "2026-12-30",
-   "p": "demo",
-   "t": "3 changes added to the Dev Branch",
-   "s": "Light look: no blink, photos back, no shadows behind buttons; iPhone Duo: the side menu steps back into its corner; 3D Home and Specs: seven products corrected, and myQ in 3D."
-  },
-  {
    "k": "2c21babf3f4b",
    "d": "2026-12-30",
    "p": "changes",
@@ -547,13 +554,6 @@
    "d": "2026-12-29",
    "p": "package",
    "t": "1 more change to send",
-   "s": "Each product's Overview icon is the product itself."
-  },
-  {
-   "k": "c7ba3b30cbfc",
-   "d": "2026-12-29",
-   "p": "changes",
-   "t": "1 change published, now v12.29.4",
    "s": "Each product's Overview icon is the product itself."
   },
   {
@@ -846,8 +846,10 @@
   "given": "95299c31",
   "shown": {
    "24fbceb7": "PreView: products open upright and turn freely",
+   "514": "Fast Pitch: Specs no longer freezes on arriving, smoother swipes; finger-swipe check",
    "25ced4be": "3D Home: a message when there is no signal",
-   "973bec08": "3D Home: the day and night switch in the bottom right corner"
+   "973bec08": "3D Home: the day and night switch in the bottom right corner",
+   "4938281d": "iPhone Duo: icon menus, and the categories along the bottom"
   },
   "waiting": {
    "24fbceb7": "PreView: products open upright and turn freely",
@@ -856,8 +858,10 @@
    "296": "Side bar: half of the next button peeks out when the app list scrolls",
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
    "480": "SHP Design Hub: build tools and artifact sync",
+   "514": "Fast Pitch: Specs no longer freezes on arriving, smoother swipes; finger-swipe check",
    "25ced4be": "3D Home: a message when there is no signal",
-   "973bec08": "3D Home: the day and night switch in the bottom right corner"
+   "973bec08": "3D Home: the day and night switch in the bottom right corner",
+   "4938281d": "iPhone Duo: icon menus, and the categories along the bottom"
   },
   "since": [
    "034457b1",

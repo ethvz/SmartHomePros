@@ -40,7 +40,7 @@ OWNER = WORK / 'owner'   # plans, decisions and their news: never a file of the 
 OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
 BRANCHES = ()   # shown in the demo before they are live: (branch, name)
-SAY = {'973bec08': 'The switch stands on the same line as the names along the bottom, on every screen size.', '25ced4be': 'Opened without signal and not saved on the device, the 3D Home says so, with Try again and Back to tiles. Before, the page stayed blank. Once it is saved, it opens as always.'}
+SAY = {'4938281d': 'Closed, and open held sideways, the menu at the right shows icons only, spaced the way Apple does it. On Fast Pitch home the categories lie along the bottom and swipe sideways, and the side menu is Products, About, Videos and Yard Sign. Back stands at the top right, under the clock.', '973bec08': 'The switch stands on the same line as the names along the bottom, on every screen size.', '25ced4be': 'Opened without signal and not saved on the device, the 3D Home says so, with Try again and Back to tiles. Before, the page stayed blank. Once it is saved, it opens as always.'}
 PIN = {}
 # a branch that is only on this Mac so far, and the commit of another shown branch it stands on (its own work is what comes after that)
 LOCAL = {}
@@ -51,14 +51,14 @@ BOTH = {}
 # single commits taken from further up a pinned branch, without what lies between
 PICK = {}
 # work that stands on an earlier copy of the Dev Branch or on other work shown here: only what it adds to that goes on top of everything else, last and in this order. (branch, its commit, the commit it stands on, name)
-ONTOP = [('home-offline-fit', '25ced4be', '819f0395', '3D Home'), ('home-toggle-fit', '973bec08', '25ced4be', '3D Home')]   # (branch, commit, the commit it stands on, name)
+ONTOP = [('home-offline-fit', '25ced4be', '819f0395', '3D Home'), ('home-toggle-fit', '973bec08', '25ced4be', '3D Home'), ('claude/project-thread-hmed8m', '4938281d', '5dd52541', 'Screen sizes')]   # (branch, commit, the commit it stands on, name)
 # clearer words for a change whose own title is out of date ('' = not listed: another entry says it)
-TITLE = {'973bec08': '3D Home: the day and night switch in the bottom right corner', '25ced4be': '3D Home: a message when there is no signal'}
-GOES = {'973bec08': 'pitch:3d', '25ced4be': 'pitch:3d'}
+TITLE = {'4938281d': 'iPhone Duo: icon menus, and the categories along the bottom', '973bec08': '3D Home: the day and night switch in the bottom right corner', '25ced4be': '3D Home: a message when there is no signal'}
+GOES = {'4938281d': 'pitch:home', '973bec08': 'pitch:3d', '25ced4be': 'pitch:3d'}
 # open pull requests the demo leaves out, and why
 LEAVE_OUT = {}
 # open pull requests that are in the demo already, as a commit in ONTOP or inside a launch: the pull request's commit it stands for (509 = 8fa7c3c7)
-FITTED = {506: 'f08b4549', 491: 'f8cacfee'}   # (both went live inside the launch, v12.31.1)
+FITTED = {506: 'f08b4549', 491: '4938281d'}   # (506 went live inside the launch, v12.31.1; 491 is the Duo menus in ONTOP)
 # a second thing in the same pull request that gets a line of its own on the list
 ALSO = {}
 # the same for one commit in ONTOP that brings several things: each gets its own line, under the commit that made it
@@ -81,7 +81,7 @@ BUILT = {'nav/ver.js', 'pitch/offline.json', 'recruit/index.html', 'recruit/sw.j
 # checks the Dev Branch's own work replaced or took out (the Duo's new menus, no Patents page, the Forum and unreleased pages kept here)
 PARTS = [{'c': '24fbceb7', 'b': 'PreView', 't': 'PreView: products open upright and turn freely', 's': '', 'd': '2026-12-29', 'a': ['Fast Pitch'], 'go': 'pitch:3d', 'shown': True}]   # changes inside BACK's commit that keep a line of their own on the list
 WORKED = ('139faf77',)   # work whose Hub-Task lines still count after it went live inside one big launch commit
-GONE_CHECKS = {   # (banner_words_are_whole...: its place was taken by every_banner_picture_fills_the_header, the banner Ethan approved 2026-12-30)
+GONE_CHECKS = {'duo_pitch_categories_swipe_up_and_down',    # (banner_words_are_whole...: its place was taken by every_banner_picture_fills_the_header, the banner Ethan approved 2026-12-30)
                'banner_words_are_whole_and_clear_of_the_header', 'duo_closed_buttons_clear_of_the_clock_and_footer_bar_full_width', 'duo_upright_side_bar_button_below_the_status_bar', 'pitch_patents_end_above_the_footer',
                'reviews_and_patents_rows_fade_at_the_edge', 'the_forum_stays_off_the_live_app', 'unreleased_pages_stay_off_the_live_app'}
 SERVED = re.compile(r'^(index\.html|dock\.js|sw\.js|manifest\.webmanifest|nav/|connect/|pitch/|recruit/|tools/(build|navstamp)\.py|tools/applock)')
