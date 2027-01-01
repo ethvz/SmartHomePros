@@ -206,7 +206,7 @@
     var duoTag = function () {
       var i = duoIn(), up = duoH() > innerWidth; H.classList.toggle('shp-duo-in', i); H.classList.toggle('shp-duo-out', !i);
       var q = insets(), st = q.r >= 40 && !(i && up);
-      H.classList.toggle('shp-strip', st); H.classList.toggle('shp-noname', st && !i);   /* (Ethan 2026-12-30: closed = icons only; open and sideways = small names) */
+      H.classList.toggle('shp-strip', st); H.classList.toggle('shp-noname', st);   /* (Ethan 2027-01-01, like Apple's own bars: symbols only, closed and open) */
       H.classList.toggle('shp-duo-side', i && !up && !st); H.classList.toggle('shp-duo-up', i && up);
       window.SHP_DUOHT = q.t ? Math.round(q.t) + 2 : 12; H.style.setProperty('--duo-ht', window.SHP_DUOHT + 'px');
     };

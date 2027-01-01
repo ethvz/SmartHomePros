@@ -1486,7 +1486,7 @@ def duo_upright_menu_button_opens_the_menu_and_side_bar(page):
     return None
 
 
-DUOPILL = """() => { const e = [...document.querySelectorAll('.hfoot, #duoStrip, #pfoot.on')].find(x => { const c = getComputedStyle(x); return c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > .5 && x.getBoundingClientRect().height; }); if (!e) return null;
+DUOPILL = """() => { const e = [...document.querySelectorAll('.hfoot, #duoStrip, #duoMore, #pfoot.on')].find(x => { const c = getComputedStyle(x); return c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > .5 && x.getBoundingClientRect().height; }); if (!e) return null;
   const r = e.getBoundingClientRect(), b = [...e.querySelectorAll('button')].filter(x => x.offsetHeight).map(x => x.getBoundingClientRect()); return { c: (r.left + r.right) / 2, l: r.left, t: r.top, b: r.bottom, w: r.width, h: r.height, min: Math.min(...b.map(q => Math.min(q.width, q.height))), n: b.length }; }"""
 
 
@@ -1507,17 +1507,11 @@ def duo_strip_pills_share_the_clock_column(page):
         if r['t'] < top or r['b'] > H: return f"{url}: the pill runs {r['t']:.0f} to {r['b']:.0f} of {H}, under the battery or off the screen"
         if r['min'] < 44: return f"{url}: a button in the pill is only {r['min']:.0f}"
         if not home:
-            if abs(r['w'] - 54) > 1: return f"{url}: the pill is {r['w']:.0f} wide, iOS's own pill above it 54"   # (Ethan 2026-12-30: the same width as iOS's clock, battery and network pill)
-            z = page.evaluate("() => { const e = [...document.querySelectorAll('.hfoot, #duoStrip, #pfoot.on')].find(x => getComputedStyle(x).display !== 'none' && x.offsetHeight); return [...e.querySelectorAll('button')].map(b => { const s = [...b.querySelectorAll('span')].pop(); return [b.textContent.trim(), s ? parseFloat(getComputedStyle(s).fontSize) : -1]; }); }")
-            bad = [q for q in z if not q[0] or (q[1] > 0 if W < 500 else not 8 <= q[1] <= 9.5)]
-            if bad: return f"{url}: {'closed, the menu shows icons only' if W < 500 else 'open and sideways, every button has its very small name'} (Ethan 2026-12-30): {bad}"
-            m = page.evaluate("""() => { const e = [...document.querySelectorAll('.hfoot, #duoStrip, #pfoot.on')].find(x => getComputedStyle(x).display !== 'none' && x.offsetHeight), p = e.getBoundingClientRect();
-              for (const s of e.querySelectorAll('button span')) { const g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(), c = getComputedStyle(s); if (!q.width) continue;
-                if (q.left < p.left + 1 || q.right > p.right - 1 || c.overflow !== 'visible' && s.scrollWidth > s.clientWidth + 1) return s.textContent + ' does not fit (' + [q.left - p.left, p.right - q.right].map(Math.round) + ')'; } return null; }""")
-            if m: return url + ': ' + m
-            # Apple's own side bar as measured in the iOS 27.1 simulator (Ethan 2026-12-30, "fit apples duo standards more"): ends 24 above the bottom, 12 between two controls, icons about 26 (24 with names)
-            g = page.evaluate("""() => { const e = [...document.querySelectorAll('.hfoot, #duoStrip, #pfoot.on')].find(x => getComputedStyle(x).display !== 'none' && x.offsetHeight), p = e.getBoundingClientRect(), t = document.querySelector('#duoTool.on, #duoMore.on'), q = t && t.getBoundingClientRect(), i = e.querySelector('button svg').getBoundingClientRect();
-              return { end: innerHeight - (q || p).bottom, gap: q ? q.top - p.bottom : 12, icon: Math.max(i.width, i.height), over: e.scrollHeight - e.clientHeight }; }""")
+            # Ethan 2027-01-01: "more like apples duo design guide recommendation", "keep it on the right with no labels". Apple's own bars: symbols only, closed and open alike, 24 from the bottom, 12 apart
+            if abs(r['w'] - 54) > 1: return f"{url}: the pill is {r['w']:.0f} wide, iOS's own pill above it 54"   # (his choice, Dec 30)
+            g = page.evaluate("""() => { const e = [...document.querySelectorAll('.hfoot, #duoStrip, #duoMore, #pfoot.on')].find(x => getComputedStyle(x).display !== 'none' && x.offsetHeight), p = e.getBoundingClientRect(), t = [...document.querySelectorAll('#duoTool.on, #duoMore.on')].find(x => x !== e), q = t && t.getBoundingClientRect(), i = e.querySelector('button svg').getBoundingClientRect();
+              return { names: [...e.querySelectorAll('button')].filter(b => !b.textContent.trim() || [...b.querySelectorAll('span')].some(s => parseFloat(getComputedStyle(s).fontSize) > 0)).length, end: innerHeight - (q || p).bottom, gap: q ? q.top - p.bottom : 12, icon: Math.max(i.width, i.height), over: e.scrollHeight - e.clientHeight }; }""")
+            if g['names']: return f"{url}: {g['names']} buttons show a name (or have none for VoiceOver)"
             if abs(g['end'] - 24) > 1 or abs(g['gap'] - 12) > 1 or g['icon'] < 20 or g['over'] > 1: return f"{url}: not on Apple's side bar sizes (ends 24 above the bottom, 12 apart, icons 24, nothing to scroll): {g}"
         if url in ('index.html?pick&art', 'pitch/index.html?art#go=monitoring', 'recruit/index.html?art'):
             im = cv2.imdecode(np.frombuffer(page.screenshot(), np.uint8), 1); k = im[20:170, -8:].reshape(-1, 3).max(1)
@@ -1525,37 +1519,46 @@ def duo_strip_pills_share_the_clock_column(page):
 
 
 @guard('duo-out duo')
-def duo_pitch_categories_swipe_up_and_down(page):
-    """2026-12-30 (Ethan): on the Duo's strip Fast Pitch's home menu is upright, so a swipe up or down changes the category (not sideways), the lit
-    button follows, a tap picks one, and no button moves."""
+def duo_pitch_categories_lie_along_the_bottom(page):
+    """2027-01-01 (Ethan): "On duo, the category menus should be back on the bottom again with no icons, and bring back horizontal swipe for categories instead
+    of vertical". Words only, clear of the tiles and of the side pill; a sideways swipe changes the category, up / down doesn't; no button moves; nothing of the next category shows at rest."""
     duo_out(page, 'pitch/index.html?art')
-    C = "() => [hcat, (document.querySelector('#duoStrip .on') || {}).textContent]"; B = "() => { SHPMenuWake(); return new Promise(ok => setTimeout(ok, 500)).then(() => [...document.querySelectorAll('#duoStrip button')].map(b => { const r = b.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })); }"
+    C = "() => [hcat, (document.querySelector('#barRight .bbtn.on') || {}).textContent]"; B = "() => [...document.querySelectorAll('#barRight .bbtn')].map(b => { const r = b.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })"
+    REST = """() => { const W = innerWidth - 84, bs = [...document.querySelectorAll('#barRight .bbtn')].map(b => b.getBoundingClientRect()), top = Math.min(...bs.map(r => r.top + r.height / 2 - 9));
+      if (bs.length !== 4) return bs.length + ' categories'; if (bs.some(r => r.right > W + 1 || r.bottom > innerHeight)) return 'the categories run off the page';
+      if ([...document.querySelectorAll('#barRight .bbtn svg')].some(e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().width > 1)) return 'a category shows an icon';
+      for (const t of document.querySelectorAll('#homeTrack .ht')) { const r = t.getBoundingClientRect(); if (!r.width || r.right < 1 || r.left >= innerWidth) continue; if (r.left > W - 40) return 'a tile of the next category shows at the edge: ' + t.dataset.k; if (r.bottom > top) return t.dataset.k + ' tile stands under the category menu'; } return null; }"""
     def drag(x0, y0, x1, y1):
         page.mouse.move(x0, y0); page.mouse.down()
         for i in range(1, 9): page.mouse.move(x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * i / 8); page.wait_for_timeout(16)
         page.mouse.up(); page.wait_for_timeout(1000)
-    a, b0 = page.evaluate(C), page.evaluate(B); drag(200, 560, 200, 130); b = page.evaluate(C)
-    if a[0] == b[0] or a[1] == b[1]: return f'a swipe up did not change the category: {a} to {b}'
+    a, b0 = page.evaluate(C), page.evaluate(B); m = page.evaluate(REST)
+    if m: return m
+    W = page.viewport_size['width'] - 84; drag(W * .8, 300, W * .15, 300); b = page.evaluate(C)
+    if a[0] == b[0] or a[1] == b[1]: return f'a sideways swipe did not change the category: {a} to {b}'
+    m = page.evaluate(REST)
+    if m: return f'{b[0]}: {m}'
     if page.evaluate(B) != b0: return 'the buttons moved'
-    drag(200, 130, 200, 560)
-    if page.evaluate(C) != a: return f'a swipe down did not go back: {page.evaluate(C)}'
-    drag(300, 300, 60, 300)
-    if page.evaluate(C) != a: return 'a sideways swipe changed the category'
-    page.locator('#duoStrip button').nth(1).click(); page.wait_for_timeout(1000)
+    drag(200, 560, 200, 130)
+    if page.evaluate(C) != b: return 'a swipe up changed the category'
+    drag(W * .15, 300, W * .8, 300)
+    if page.evaluate(C) != a: return f'a swipe back did not go back: {page.evaluate(C)}'
+    page.locator('#barRight .bbtn').nth(1).click(); page.wait_for_timeout(1000)
     if page.evaluate(C) != b: return 'a tap did not pick the category'
     if page.evaluate(B) != b0: return 'the buttons moved on a tap'
-    # a tap on the small, faded menu lands on the button under the finger (it grows back only after the tap)
-    for k in (0, 2, 3):
-        page.wait_for_timeout(2900); r = page.evaluate("k => { const r = document.querySelectorAll('#duoStrip button')[k].getBoundingClientRect(); return [r.left + r.width / 2, r.top + 5, document.documentElement.classList.contains('shp-midle')]; }", k)
+    # a tap on the small, faded side pill lands on the button under the finger (it grows back only after the tap); Products goes back to the tiles
+    for k, pg in ((1, 'p-about'), (3, 'p-sign'), (0, 'p-home')):
+        page.wait_for_timeout(2900); r = page.evaluate("k => { const r = document.querySelectorAll('#duoMore button')[k].getBoundingClientRect(); return [r.left + r.width / 2, r.top + 5, document.documentElement.classList.contains('shp-midle')]; }", k)
         if not r[2]: return 'the menu did not step back'
-        page.mouse.move(r[0], r[1]); page.mouse.down(); page.wait_for_timeout(180); page.mouse.up(); page.wait_for_timeout(900)
-        if page.evaluate("() => [...document.querySelectorAll('#duoStrip button')].findIndex(b => b.classList.contains('on'))") != k: return f'a tap on button {k} of the small menu picked another'
+        page.mouse.move(r[0], r[1]); page.mouse.down(); page.wait_for_timeout(180); page.mouse.up(); page.wait_for_timeout(1400)
+        at = page.evaluate("() => [(document.querySelector('.page.on') || {}).id, [...document.querySelectorAll('#duoMore button')].findIndex(b => b.classList.contains('on'))]")
+        if at != [pg, k]: return f'a tap on button {k} of the small side pill: {at}'
 
 
 @guard('duo-out duo')
 def duo_side_menu_steps_back_into_its_corner(page):
     """2026-12-30 (Ethan): left alone for 2 s the Duo's side menu fades and gets smaller, the round Bird's-eye button with it as one group, into the bottom
-    right corner (not its middle); a scroll brings it back. Its names are a light gray. About, Videos and Yard Sign are their own pill under Fast Pitch home's categories."""
+    right corner (not its middle); a scroll brings it back. Fast Pitch home's side pill is Products, About, Videos, Yard Sign, and stays put between them."""
     S = """() => [...document.querySelectorAll('.hfoot, #duoStrip, #duoTool.on, #duoMore.on, #pfoot.on')].filter(x => getComputedStyle(x).display !== 'none' && x.offsetHeight).map(e => { const r = e.getBoundingClientRect(); return { r: r.right, b: r.bottom, t: r.top, w: r.width / e.offsetWidth, o: +getComputedStyle(e).opacity }; })"""
     for url in ('index.html?pick&art', 'pitch/index.html?art', 'pitch/index.html?art#go=ocp', 'recruit/index.html?art#averages'):
         duo_out(page, url); page.evaluate("() => SHPMenuWake()"); page.wait_for_timeout(700); a = page.evaluate(S); page.wait_for_timeout(2600); b = page.evaluate(S)
@@ -1571,8 +1574,7 @@ def duo_side_menu_steps_back_into_its_corner(page):
         if url == 'pitch/index.html?art':
             t = page.evaluate("() => [...document.querySelectorAll('#duoMore button')].map(b => b.getAttribute('aria-label') || b.textContent.trim())")
             if not all(any(k in x for x in t) for k in ('About', 'Videos', 'Yard Sign')): return f'home menu: {t}'
-            if page.evaluate("() => document.querySelectorAll('#duoStrip button').length") != 4: return 'the category pill holds more than the four categories'
-            P = "() => { SHPMenuWake(); return new Promise(ok => setTimeout(ok, 900)).then(() => [...document.querySelectorAll('#duoStrip button[data-hcat], #duoMore button')].map(b => { const r = b.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })); }"
+            P = "() => { SHPMenuWake(); return new Promise(ok => setTimeout(ok, 900)).then(() => [...document.querySelectorAll('#duoMore button')].map(b => { const r = b.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })); }"
             p0 = page.evaluate(P)
             for k in ('about', 'videos', 'about'):
                 page.locator(f'#duoMore button[data-go={k}]').click(); page.wait_for_timeout(1500)

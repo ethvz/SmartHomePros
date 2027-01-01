@@ -1229,8 +1229,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pph #pfoot.on, html.shp-duo-in #pfoot.on { display: grid; }
   /* iPhone Duo, closed or open and held sideways: they stand in the strip down the right edge, under iOS's clock (Ethan 2026-12-30) */
   html.shp-strip.shp-strip.shpn-recruit #pfoot { left: auto !important; right: var(--st-r) !important; bottom: var(--st-b); width: var(--st-w); max-width: none; margin: 0; max-height: calc(100% - var(--st-t) - var(--st-b)); border-radius: calc(var(--st-w) / 2); padding: 2px;
-    grid-auto-flow: row; grid-auto-rows: calc(var(--st-h) + 2px); grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; transform-origin: 100% 60%; }
-  html.shp-strip.shp-strip #pfoot button { height: calc(var(--st-h) + 2px); border-radius: 28px; padding: 0; gap: 3px; letter-spacing: -.03em; } html.shp-strip.shp-strip #pfoot button :is(svg, .ic) { width: var(--st-i); height: var(--st-i); } html.shp-strip.shp-strip.shp-strip #pfoot button span { max-width: none; overflow: visible; font-size: var(--st-n); }
+    grid-auto-flow: row; grid-auto-rows: var(--st-h); grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; transform-origin: 100% 60%; }
+  html.shp-strip.shp-strip #pfoot button { height: var(--st-h); border-radius: 28px; padding: 0; gap: 3px; letter-spacing: -.03em; } html.shp-strip.shp-strip #pfoot button :is(svg, .ic) { width: var(--st-i); height: var(--st-i); } html.shp-strip.shp-strip.shp-strip #pfoot button span { max-width: none; overflow: visible; font-size: var(--st-n); }
   html.shp-strip.shp-strip #pfoot button:not(.cur) span { color: var(--dgn); }
   html.shp-strip.shp-strip.shp-noname #pfoot button { gap: 0; } html.shp-strip.shp-strip.shp-noname #pfoot button span { font-size: 0; }
   /* frosted glass, as every pill on the Duo (--dg, nav/shpnav.css) */
@@ -2498,8 +2498,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   @media (prefers-reduced-motion: reduce) { html.ltw .pbsec::after, html.ltw .layer.pinon section[id^="sec-"] > :is(.pcont, .favpin) { transition-duration: .2s; } }
 </style>
 <script src="../nav/ver.js" defer></script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=1867d17f">
-<script src="../nav/shpnav.js?v=1867d17f" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=bb6e469f">
+<script src="../nav/shpnav.js?v=bb6e469f" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>

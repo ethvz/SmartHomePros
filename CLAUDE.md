@@ -149,13 +149,13 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   side bar beside it. The layout follows what iOS reports, live (`duoTag` in nav/shpnav.js), never the model or iOS version: some launches give the page the column
   at the right edge with iOS's clock and battery (right margin 84: 461 to 469 wide closed, 951x669 sideways; pages draw and take taps there), some don't (382 wide, 867x669).
   With it (`html.shp-strip`) every pill (Dashboard `.hfoot`, Fast Pitch `#duoStrip`, Fast Recruit `#pfoot`) stands in that strip under the battery, on the clock's
-  center line (`--st-c`, 48 px from the right edge); a long list scrolls inside it, and Fast Pitch's home categories swipe up and down. Pictures, backgrounds and
+  center line (`--st-c`, 48 px from the right edge); a long list scrolls inside it. Fast Pitch home's categories lie along the bottom on every Duo, words only, and swipe sideways (Ethan 2027-01-01; `#barRight`, guard `duo_pitch_categories_lie_along_the_bottom`). Pictures, backgrounds and
   sideways rows run on behind the strip, no fade; words, buttons and tiles stop before it. Without it the pill is along the bottom (`html.shp-duo-side` when open).
   Open and upright (`html.shp-duo-up`, 669x869): a pill along the bottom, the header just below the 82 px iOS keeps for its clock (taps there never arrive; `DUOHR`).
-  Every Duo pill is frosted glass (`--dg*` in nav/shpnav.css). The upright one is as wide as iOS's own clock and battery pill above it (54, Ethan 2026-12-30): closed it shows icons only
-  (`html.shp-noname`), open and sideways 9 px names under them. The pills along the bottom keep their names. More in the Dashboard's pill = tools of the whole app (`SHPNav.tools`).
+  Every Duo pill is frosted glass (`--dg*` in nav/shpnav.css). The upright one is as wide as iOS's own clock and battery pill above it (54, Ethan 2026-12-30) and shows icons only, closed and
+  open sideways (`html.shp-noname`, Ethan 2027-01-01, Apple's rule; a name for VoiceOver stays), 12 px between pills, the last one ending 24 px above the bottom. The pills along the bottom keep their names. More in the Dashboard's pill = tools of the whole app (`SHPNav.tools`).
   Left alone 2 s the upright one fades and shrinks into its bottom right corner with the Bird's-eye button (`html.shp-midle`, `SHPMenuWake`; a tap lands first, then it grows back);
-  its names are light gray (`--dgn`); Fast Pitch home's About / Videos / Yard Sign stand in their own pill below it (`#duoMore`). No space is kept at the left for the old section menu (`setVars` in pitch/index.html).
+  Fast Pitch home, About, Videos and Yard Sign share one pill there (`#duoMore`: Products, About, Videos, Yard Sign). No space is kept at the left for the old section menu (`setVars` in pitch/index.html).
   Specs is always dark, in Light too, and turns the menus dark while it is on screen (`__fpDark`). Guards `duo_*`, `specs_stay_dark_in_light_mode`.
 - Light look (Settings > Light; Ethan 2026-12-30: every page). Fast Pitch: `READY` in pitch/index.html's head (1 = light, 2 / 3 = one full photo: words stay
   white, `html.ltph` turns only the menus white). Fast Recruit: every section but the full photos (`PHOTO` in recruit/src's head script); `ltPaint` reads a
