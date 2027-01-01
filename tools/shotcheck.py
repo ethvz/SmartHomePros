@@ -31,13 +31,16 @@ PIX = 28          # a pixel counts as changed when a colour channel moves more t
 SHIFT = 2         # content that moved by up to this many pixels is not a change (layout rounding between runs)
 MASK = 'video, canvas, iframe, .hfeat .fsl, .hfeat .fdots'   # moving pictures, and the Dashboard's featured slider that turns on a timer: made
 # invisible (not painted over: a full-screen frame sits behind the apps on iPads, and a cover would hide everything in front of it)
-CAPV = 'v4'       # how pictures are taken: a new value retakes the cached live pictures
+CAPV = 'v5'       # how pictures are taken: a new value retakes the cached live pictures
 MINPX = 100       # a screen counts as changed when more than this many pixels changed on an iPad-sized screen (1180x820), scaled
                   # by screen area (a word is smaller on an iPhone: ~55 there, ~120 on an iPad); see minpx()
 FREEZE = """(() => { let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const css = '*,*::before,*::after{animation-duration:1ms!important;animation-delay:-1ms!important;animation-iteration-count:1!important;'
     + 'transition-duration:1ms!important;transition-delay:0s!important;caret-color:transparent!important;scroll-behavior:auto!important}'
     + '%MASK%{visibility:hidden!important}';   // (and everything inside: a child can make itself visible again)
+  // Fast Pitch's section menu (and the Bird's-eye button with it) steps back 2 s after the last touch, about when a picture is taken: in the
+  // pictures it always stays as it looks in use. The stepping back has its own check (guards: the_section_menu_steps_back_*)
+  const ta = DOMTokenList.prototype.add; DOMTokenList.prototype.add = function (...c) { const r = document.getElementById('barRight'); if (c.includes('idle') && r && this === r.classList) c = c.filter(x => x !== 'idle'); return ta.apply(this, c); };
   const add = () => { if (document.getElementById('__shotfreeze')) return; const st = document.createElement('style'); st.id = '__shotfreeze'; st.textContent = css; (document.head || document.documentElement).appendChild(st); };
   document.addEventListener('DOMContentLoaded', add); add(); })();""".replace('%MASK%', ', '.join(m.strip() + x for m in MASK.split(',') for x in ('', ' *')))
 

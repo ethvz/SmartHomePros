@@ -7736,6 +7736,25 @@ def main():
     sys.exit(1 if fails else 0)
 
 
+@guard('ipad ipad-portrait iphone')
+def the_section_menu_steps_back_when_left_alone_and_wakes_on_a_touch(page):
+    """2027-01-01: the screenshot check takes Fast Pitch's section menu (and the Bird's-eye button that goes with it) as it looks in use, because a
+    picture was taken just about when it steps back. This is the check of the stepping back itself: 2 s after the last touch its icons are at half
+    strength on an iPad on its side and .72 on an upright one (iPhones keep the menu along the bottom at full strength), and a touch brings it back."""
+    w = page.viewport_size['width']; want = {1180: .5, 820: .72, 390: 1}[w]
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=dbcp/feat', timeout=60000); page.wait_for_timeout(5500)
+    OP = """() => { const S = (e, top) => { let o = 1; for (; e && e !== top; e = e.parentElement) o *= +getComputedStyle(e).opacity; return +o.toFixed(2); }, r = document.querySelector('#barRight.pnav'), t = document.querySelector('#fpTools.on');
+      const i = r && [...r.querySelectorAll('.bbtn:not(.on) .ic, .bbtn:not(.on) svg, .bbtn:not(.on) img')].find(e => e.getBoundingClientRect().width); return i ? [S(i, r.parentElement), t ? S(t, t.parentElement) : null, r.classList.contains('idle')] : null; }"""
+    a = page.evaluate(OP)
+    if not a: return 'the section menu is not on screen (test setup)'
+    page.evaluate("() => document.querySelector('#barRight').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))"); page.wait_for_timeout(1000); b = page.evaluate(OP)
+    page.wait_for_timeout(2400); c = page.evaluate(OP)
+    for when, x in (('left alone', a), ('2 s after a touch', c)):
+        if not x[2] or abs(x[0] - want) > .02: return f'the section menu {when} has its icons at {x[0]}, not {want}'
+        if w > 500 and x[1] is not None and x[1] >= b[1]: return f"the Bird's-eye button does not step back with the menu {when}: {x[1]}"
+    if b[2] or b[0] < .99: return f'a touch on the section menu does not bring it back to full strength: {b[0]}'
+
+
 if __name__ == '__main__':
     main()
 
