@@ -2813,6 +2813,39 @@ def specs_never_starts_live_3d_on_an_iphone_or_the_duo(page):
     return '; '.join(bad) or None
 
 
+@guard('ipad ipad-portrait')
+def specs_3d_gets_ready_in_small_steps_and_never_in_a_swipe(page):
+    """2027-01-01 (Ethan, iPad): "the specs pages also freeze for a brief second not letting you press buttons or rotate", and "a very subtle
+    stutter when you swipe" to other sections. The 3D product's frame shares the page's thread, and it made every shader and handed over every
+    picture in one go on its first frame; it also started, and was taken away, in the middle of the glide, and a once-a-second size check laid
+    the whole page out again whenever its second came up, swipe or not. Now: the frame makes one surface at a time with a pause between
+    (nothing is left to make once it shows), it starts and goes only when the page is still, and the size check waits for the finger."""
+    page.goto('about:blank'); pitch(page, 'ocp', 6000)   # (the page measures itself a few times while it opens: wait those out)
+    if not page.evaluate("() => typeof window.__fpBusy === 'function'"): return 'the page cannot tell that a finger is down or a swipe is on its way'
+    DOWN = "n => { const e = new Event(n, { bubbles: true }); Object.defineProperty(e, 'touches', { value: n === 'touchstart' ? [1] : [] }); window.dispatchEvent(e); }"   # (test WebKit has no TouchEvent to make)
+    # a finger down: the size check leaves the page alone (it took its measuring box out and put it back every second)
+    page.evaluate("() => { const p = document.getElementById('safeProbe'); if (p) p.__mine = 1; }"); page.evaluate(DOWN, 'touchstart'); page.wait_for_timeout(2300)
+    if not page.evaluate("() => { const p = document.getElementById('safeProbe'); return !p || p.__mine === 1; }"): return 'the once-a-second size check laid the page out again while a finger was on the screen'
+    # ... and the 3D product does not start under that finger
+    page.evaluate("() => jump(document.querySelector('.page.on .lpage'), 'specs')"); page.wait_for_timeout(1300)
+    if page.evaluate("() => SP3.live()"): return 'the 3D product started loading while a finger was still on the screen'
+    page.evaluate(DOWN, 'touchend')
+    try: page.wait_for_function("() => window.SP3 && SP3.state()", timeout=20000)
+    except Exception: return 'the 3D product never showed once the finger was up'
+    st = page.evaluate("() => SP3.state()"); w = st.get('warm')
+    if not w or not w.get('done') or w.get('steps', 0) < 3: return f'the 3D product was not made ready in small steps before it showed ({w})'
+    page.wait_for_timeout(1200); st = page.evaluate("() => SP3.state()")
+    if st['progs'] != w['p']: return f"{st['progs'] - w['p']} shaders were still made after the 3D product showed (the freeze)"
+    # the size check still works once the finger is up
+    page.evaluate("() => { const p = document.getElementById('safeProbe'); if (p) p.__mine = 2; }"); page.wait_for_timeout(2600)
+    if page.evaluate("() => { const p = document.getElementById('safeProbe'); return !!p && p.__mine === 2; }"): return 'the size check never ran again after the finger was up'
+    # leaving Specs with a finger down: the 3D stays until the page is still (2.5 s at most), then goes
+    page.evaluate(DOWN, 'touchstart'); page.evaluate("() => jump(document.querySelector('.page.on .lpage'), 'feat')"); page.wait_for_timeout(1500)
+    if not page.evaluate("() => SP3.live()"): return 'the 3D product was taken away in the middle of the swipe to the next section'
+    page.evaluate(DOWN, 'touchend'); page.wait_for_timeout(3200)
+    if page.evaluate("() => SP3.live()"): return 'the 3D product stayed open after Specs had closed'
+
+
 @guard('ipad ipad-portrait iphone duo')
 def specs_3d_view_turns_and_shuts_down(page):
     """2026-12-29: each product stands in 3D in front of the booth on Hardware and Specs, one 3D product shared by both, like the Smart Hub's.
