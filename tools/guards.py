@@ -3787,6 +3787,7 @@ def calendar_event_chips_fade_where_they_have_more(page):
     """2026-12-16 (design sweep): on an upright iPhone the Calendar Tool's running-now chips ("Fast Start: DTH to Dec 31",
     "Fast Start: G...") were cut mid-word at the card's right edge with a hard line. The row must fade out softly at an end that
     has more chips (right at first, left once scrolled to the end) and not where it has none."""
+    page.clock.set_fixed_time('2026-12-16T12:00:00-07:00')   # (the month this was seen in: its running events overflow the row. In January they fit, and there was nothing to check)
     page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4000)
     page.evaluate("() => shpcGo('shp:cal')"); page.wait_for_timeout(2500)
     q = """() => { const t = document.querySelector('.wov .ongo'); if (!t || !t.offsetWidth) return null;
