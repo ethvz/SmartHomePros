@@ -121,6 +121,9 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 #dn svg{position:absolute;top:12px;width:20px;height:20px;transition:color .3s}#dn .m{left:14px;color:#06231b}#dn .s{right:14px;color:#fff}
 #dn[aria-checked=true] i{transform:translateX(40px)}#dn[aria-checked=true] .m{color:#fff}#dn[aria-checked=true] .s{color:#06231b}
 html.rl #dn{bottom:calc(var(--fb, 0px) + env(safe-area-inset-bottom,0px) + 18px)}
+#dn::after{content:"";position:absolute;inset:-8px 0 -18px}   /* (drawn at .6 on phones: a finger's height to tap) */
+html.dns #dn{right:18px}
+html.dnl :is(#rail,#hint,#credits){translate:0 -76px}
 #dn.off{opacity:0;pointer-events:none}
 #dn.wait i{animation:dnw .9s ease-in-out infinite alternate}@keyframes dnw{to{opacity:.35}}
 #dnV{position:fixed;inset:0;z-index:3;background:#05070b;opacity:0;pointer-events:none;transition:opacity .28s}#dnV.on{opacity:1}
@@ -3852,10 +3855,10 @@ async function setDay(on, quiet, tmp){ if(SSET.run && quiet) SSET.skip(); if(qui
   b.classList.remove('wait'); DAY.busy = false; requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.remove('on'))); }
 const isIn = (o, g) => { while(o){ if(o === g) return true; o = o.parent; } return false; }, DAY_GRADE = {int:1, ext:.8, gnd:.8};
 $('#dn').addEventListener('click', () => { DAY.hand = true; if(SSET.run) SSET.turn(); else setDay(!DAY.on); });
-/* the switch sits just above the product row where that runs along the bottom (upright screens), measured, so it never covers a tile */
-const dnPlace = () => { const b = $('#dn'), r = $('#railIn'); if(!b || !r) return; const t = r.getBoundingClientRect(); b.style.bottom = !document.documentElement.classList.contains('rl') && t.height ? Math.round(innerHeight - t.top + 10) + 'px' : '';
+/* in Fast Pitch the switch stands in the bottom right corner on the line of the names along the bottom (--dny, ftSync there). On its own: just above the product row where that runs along the bottom, measured, so it never covers a tile */
+const dnPlace = () => { const b = $('#dn'), r = $('#railIn'); if(!b || !r) return; const t = r.getBoundingClientRect(), y = parseFloat(document.documentElement.style.getPropertyValue('--dny')); b.style.bottom = y ? (innerHeight - y - b.offsetHeight / 2).toFixed(1) + 'px' : !document.documentElement.classList.contains('rl') && t.height ? Math.round(innerHeight - t.top + 10) + 'px' : '';
   const h = $('#hint'); if(h){ h.style.marginBottom = ''; const a = h.getBoundingClientRect(), d = b.getBoundingClientRect(); if(a.width && a.right > d.left - 8 && a.left < d.right && a.bottom > d.top - 8 && a.top < d.bottom) h.style.marginBottom = Math.round(a.bottom - d.top + 10) + 'px'; } };      // (the tip sits above the switch where a narrow screen would put one on the other)
-addEventListener('resize', () => requestAnimationFrame(dnPlace)); new ResizeObserver(dnPlace).observe($('#railIn')); dnPlace();
+window.__dnPlace = dnPlace; const dnSync = () => { try { if(parent !== window && parent.__ftSync) parent.__ftSync(); } catch(e){} dnPlace(); }; addEventListener('resize', () => { requestAnimationFrame(dnSync); setTimeout(dnSync, 500); }); dnSync(); new ResizeObserver(dnPlace).observe($('#railIn')); dnPlace();
 /* with a product open the house behind it is dimmed, day or night: Fast Pitch's menus go back to their light words */
 let dimWas = false; new MutationObserver(() => { const f = document.body.classList.contains('focus'); if(f !== dimWas){ dimWas = f; try { parent !== window && parent.__ftSync && parent.__ftSync(); } catch(e){} } }).observe(document.body, {attributes:true, attributeFilter:['class']});
 window.__day = { set:setDay, S:DAY, G:DAY_GRADE, sun:SSET };

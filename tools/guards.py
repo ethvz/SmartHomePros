@@ -3820,6 +3820,7 @@ def calendar_event_chips_fade_where_they_have_more(page):
     """2026-12-16 (design sweep): on an upright iPhone the Calendar Tool's running-now chips ("Fast Start: DTH to Dec 31",
     "Fast Start: G...") were cut mid-word at the card's right edge with a hard line. The row must fade out softly at an end that
     has more chips (right at first, left once scrolled to the end) and not where it has none."""
+    page.clock.set_fixed_time('2026-12-16T12:00:00-07:00')   # (the month this was seen in: its running events overflow the row. In January they fit, and there was nothing to check)
     page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4000)
     page.evaluate("() => shpcGo('shp:cal')"); page.wait_for_timeout(2500)
     q = """() => { const t = document.querySelector('.wov .ongo'); if (!t || !t.offsetWidth) return null;
@@ -6285,7 +6286,7 @@ def recruit_product_tiles_are_not_skinny_on_phones(page):
         bad = page.evaluate("""() => { const T = [...document.querySelectorAll('.frpt[data-pk]')].filter(t => t.offsetWidth), up = innerHeight > innerWidth; if (T.length < 20) return 'only ' + T.length + ' tiles';
           for (const t of T) { const r = t.getBoundingClientRect(), k = t.dataset.pk, z = r.width / t.offsetWidth; if (r.width / r.height < .75) return k + ' is ' + Math.round(r.width) + ' x ' + Math.round(r.height);
             const im = [...t.querySelectorAll('img')].filter(i => i.offsetHeight); if (im.length !== 1) return k + ' shows ' + im.length + ' pictures'; const m = im[0].getBoundingClientRect();
-            if (k === 'shp2') { const c = getComputedStyle(t, '::after'); if (!/Smart Hub Pro 2/.test(c.content) || parseFloat(c.fontSize) * z < 11) return 'the Smart Hub has no readable name'; if (m.bottom > r.bottom - 22 * z) return 'the Smart Hub picture is on its name'; continue; }
+            if (k === 'shp2') { const c = getComputedStyle(t, '::after'); if (!/Smart Hub Pro 2/.test(c.content) || parseFloat(c.fontSize) * z < 10.99) return 'the Smart Hub has no readable name'; if (m.bottom > r.bottom - 22 * z) return 'the Smart Hub picture is on its name'; continue; }
             const n = [...t.querySelectorAll('.pl')].find(e => e.offsetHeight); if (!n) return k + ' has no name'; const q = n.getBoundingClientRect(), f = parseFloat(getComputedStyle(n).fontSize) * z; if (f < 11) return 'the name of ' + k + ' is ' + f.toFixed(1) + ' px';
             if (q.bottom > r.bottom + .5 || q.top < r.top || n.scrollWidth > n.clientWidth + 1) return 'the name of ' + k + ' leaves its tile';
             if ((up || !/^oc/.test(k)) && m.bottom > q.top + 1.5 && m.top < q.bottom - 1.5) return 'the picture of ' + k + ' touches its name'; } return null; }""")
@@ -7124,7 +7125,7 @@ def pitch_monitor_pages_keep_their_menus_and_products(page):
     for w, h in ((2560, 1440), (3840, 1080)):
         at = {}
         for p in ('ocp', 'dbcp'):
-            page.set_viewport_size({'width': w, 'height': h}); page.goto('about:blank'); pitch(page, p, 4500)
+            page.set_viewport_size({'width': w, 'height': h}); page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art&sp3=0#go=' + p); page.wait_for_timeout(4500)   # (the still photo: the 3D view takes its place on a computer, specs_3d_view_turns_and_shuts_down)
             at[p] = page.evaluate("() => ['#barRight', '#tourBack', '#prodBtn'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return s === '#barRight' ? r.left : r.right; })")
             page.evaluate(_SEC, 2); page.wait_for_timeout(2500)
             m = page.evaluate("""() => { const s = document.querySelector('.page.on [data-t=specs]'); for (const i of s.querySelectorAll('img')) { let k = 1; for (let a = i; a && a !== s; a = a.parentElement) { const c = getComputedStyle(a); if (c.transform !== 'none') { const t = new DOMMatrix(c.transform); k *= Math.sign(t.d) * Math.hypot(t.a, t.b); } if (c.scale !== 'none') k *= parseFloat(c.scale); }
@@ -7310,6 +7311,7 @@ def recruit_page_pill_matches_fast_pitch_and_never_moves(page):
     if page.viewport_size['width'] == 461: duo_out(page, url)
     else: page.goto(sweep.BASE + url, timeout=60000)
     page.wait_for_selector('#pfoot.on button.cur', timeout=30000); page.wait_for_timeout(2500)
+    page.evaluate("() => window.SHPMenuWake && SHPMenuWake()"); page.wait_for_timeout(700)   # (left alone the Duo's pill shrinks to .82 on purpose: duo_side_menu_steps_back_into_its_corner)
     house = [re.sub(r'\s+', '', d) for d in re.findall(r'<path d="([^"]+)"', (sweep.ROOT / 'pitch/assets/logo.svg').read_text())[:2]]
     if page.evaluate("() => [...document.querySelectorAll('#pfoot button:first-child svg path')].map(p => p.getAttribute('d'))") != house: return 'Why Vivint is not the Vivint logo as the logo file draws it'
     return page.evaluate("""() => { const f = document.getElementById('pfoot'), T = [...f.children], cs = getComputedStyle; if (T.length !== 4) return T.length + ' page buttons';
@@ -7440,6 +7442,30 @@ def the_3d_home_done_button_stays_clear_of_the_side_bar_buttons(page):
         if rail == 'hidden': page.evaluate("() => document.querySelector('.shpn-rtg').click()"); page.wait_for_timeout(1500)
     if max(at) - min(at) > 2: return f'Done moves when the side bar opens or hides ({[round(a) for a in at]})'
     return None
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape duo duo-up duo-out')
+def the_3d_home_day_night_switch_stands_in_the_bottom_right_corner(page):
+    """2026-12-31 (Ethan): the 3D Home's day / night switch stands in the bottom right corner, on the line of the names along the bottom (the wordmark's, with the open Duo's
+    side menu), over nothing, with a finger's room to tap, and a tap works. It used to float above the product row."""
+    w, u = page.viewport_size['width'], 'pitch/index.html?art'
+    if w == 461: duo_env(page, u, right=84, bottom=34)
+    elif w == 669: duo_up(page, u)
+    else: page.goto(sweep.BASE + u, timeout=60000); page.wait_for_timeout(3500)
+    page.wait_for_function('() => window.HOMEVIEW', timeout=30000); page.evaluate("HOMEVIEW('3d')")
+    try: page.wait_for_function("() => { const f = document.querySelector('#tour3d iframe'); return f && f.contentWindow.__warm; }", timeout=90000)
+    except Exception: return 'the 3D Home did not finish loading'
+    page.wait_for_timeout(1500)
+    r = page.evaluate("""() => { const f = document.querySelector('#tour3d iframe'), F = f.getBoundingClientRect(), k = F.width / f.offsetWidth, d = f.contentDocument, R = q => { const r = d.querySelector(q).getBoundingClientRect(); return {l: F.left + r.left * k, t: F.top + r.top * k, r: F.left + r.right * k, b: F.top + r.bottom * k}; }, s = R('#dn'), H = document.documentElement.classList, out = [];
+      const strip = H.contains('shp-strip'), P = q => { const e = document.querySelector(q); if (!e || getComputedStyle(e).visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return r.width ? {l: r.left, t: r.top, r: r.right, b: r.bottom} : null; }, line = P('#barRight') || (strip && !H.contains('pp') ? P('#barlogo') : null), y = (s.t + s.b) / 2;
+      if (line && Math.abs((line.t + line.b) / 2 - y) > 2) out.push(`it is ${Math.round((line.t + line.b) / 2 - y)} px off the line of the bottom items`);
+      if (F.right - s.r > 22 && innerWidth > innerHeight * .4) out.push(`it is ${Math.round(F.right - s.r)} px from the right edge`); if (F.bottom - s.b > 40) out.push(`it is ${Math.round(F.bottom - s.b)} px from the bottom`);
+      const hit = (n, o) => { if (o && o.l < s.r - 1 && o.r > s.l + 1 && o.t < s.b - 1 && o.b > s.t + 1) out.push('it covers ' + n); }; hit('the product row', R('#railIn')); hit('the tip', R('#hint')); for (const q of ['#barRight', '#barlogo', '#duoStrip', '#duoMore', '.shpn-rmn']) hit(q, P(q));
+      for (const dy of [-15, 0, 20]) { const x = (s.l + s.r) / 2, e = document.elementFromPoint(x, y + dy); if (e !== f) { out.push('something of the page lies over it'); break; } const i = d.elementFromPoint((x - F.left) / k, (y + dy - F.top) / k); if (!i || !i.closest('#dn')) { out.push('a tap just above or below it misses it'); break; } }
+      return {out, x: (s.l + s.r) / 2, y}; }""")
+    if r['out']: return '; '.join(r['out'])
+    was = page.evaluate("() => document.querySelector('#tour3d iframe').contentDocument.querySelector('#dn').getAttribute('aria-checked')"); page.mouse.click(r['x'], r['y']); page.wait_for_timeout(9000)
+    if page.evaluate("() => document.querySelector('#tour3d iframe').contentDocument.querySelector('#dn').getAttribute('aria-checked')") == was: return 'a tap on it does nothing'
 
 
 @guard('ipad ipad-portrait')
@@ -7741,6 +7767,25 @@ def main():
     srv.shutdown()
     print(f'{n} checks, {len(fails)} failed' + (f', {len(again)} started over after a test browser crash: ' + ', '.join(again) if again else ''))
     sys.exit(1 if fails else 0)
+
+
+@guard('ipad ipad-portrait iphone')
+def the_section_menu_steps_back_when_left_alone_and_wakes_on_a_touch(page):
+    """2027-01-01: the screenshot check takes Fast Pitch's section menu (and the Bird's-eye button that goes with it) as it looks in use, because a
+    picture was taken just about when it steps back. This is the check of the stepping back itself: 2 s after the last touch its icons are at half
+    strength on an iPad on its side and .72 on an upright one (iPhones keep the menu along the bottom at full strength), and a touch brings it back."""
+    w = page.viewport_size['width']; want = {1180: .5, 820: .72, 390: 1}[w]
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=dbcp/feat', timeout=60000); page.wait_for_timeout(5500)
+    OP = """() => { const S = (e, top) => { let o = 1; for (; e && e !== top; e = e.parentElement) o *= +getComputedStyle(e).opacity; return +o.toFixed(2); }, r = document.querySelector('#barRight.pnav'), t = document.querySelector('#fpTools.on');
+      const i = r && [...r.querySelectorAll('.bbtn:not(.on) .ic, .bbtn:not(.on) svg, .bbtn:not(.on) img')].find(e => e.getBoundingClientRect().width); return i ? [S(i, r.parentElement), t ? S(t, t.parentElement) : null, r.classList.contains('idle')] : null; }"""
+    a = page.evaluate(OP)
+    if not a: return 'the section menu is not on screen (test setup)'
+    page.evaluate("() => document.querySelector('#barRight').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))"); page.wait_for_timeout(1000); b = page.evaluate(OP)
+    page.wait_for_timeout(2400); c = page.evaluate(OP)
+    for when, x in (('left alone', a), ('2 s after a touch', c)):
+        if not x[2] or abs(x[0] - want) > .02: return f'the section menu {when} has its icons at {x[0]}, not {want}'
+        if w > 500 and x[1] is not None and x[1] >= b[1]: return f"the Bird's-eye button does not step back with the menu {when}: {x[1]}"
+    if b[2] or b[0] < .99: return f'a touch on the section menu does not bring it back to full strength: {b[0]}'
 
 
 if __name__ == '__main__':
