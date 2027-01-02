@@ -40,7 +40,7 @@ OWNER = WORK / 'owner'   # plans, decisions and their news: never a file of the 
 OWNP = ('decide', 'plans')
 REPO = 'ethvz/SmartHomePros'
 BRANCHES = ()   # shown in the demo before they are live: (branch, name)
-SAY = {'4938281d': 'Closed, and open held sideways, the menu at the right shows icons only, spaced the way Apple does it. On Fast Pitch home the categories lie along the bottom and swipe sideways, and the side menu is Products, About, Videos and Yard Sign. Back stands at the top right, under the clock.', '973bec08': 'The switch stands on the same line as the names along the bottom, on every screen size.', '25ced4be': 'Opened without signal and not saved on the device, the 3D Home says so, with Try again and Back to tiles. Before, the page stayed blank. Once it is saved, it opens as always.'}
+SAY = {'4938281d': 'Closed, and open held sideways, the menu at the right shows icons only, spaced the way Apple does it. On Fast Pitch home the categories lie along the bottom and swipe sideways, and the side menu is Products, About, Videos and Yard Sign. Back stands at the top right, under the clock.', '1c0e2bbe': 'Opened without signal and not saved on the device, the 3D Home says so, with Try again and Back to tiles. Before, the page stayed blank. Once it is saved, it opens as always.'}
 PIN = {}
 # a branch that is only on this Mac so far, and the commit of another shown branch it stands on (its own work is what comes after that)
 LOCAL = {}
@@ -51,10 +51,10 @@ BOTH = {}
 # single commits taken from further up a pinned branch, without what lies between
 PICK = {}
 # work that stands on an earlier copy of the Dev Branch or on other work shown here: only what it adds to that goes on top of everything else, last and in this order. (branch, its commit, the commit it stands on, name)
-ONTOP = [('home-offline-fit', '25ced4be', '819f0395', '3D Home'), ('home-toggle-fit', '973bec08', '25ced4be', '3D Home'), ('claude/project-thread-hmed8m', '4938281d', '5dd52541', 'Screen sizes')]   # (branch, commit, the commit it stands on, name)
+ONTOP = [('home-offline-fit-4', '1c0e2bbe', '7aa69993', '3D Home'), ('claude/project-thread-hmed8m', '4938281d', '5dd52541', 'Screen sizes')]   # (branch, commit, the commit it stands on, name)
 # clearer words for a change whose own title is out of date ('' = not listed: another entry says it)
-TITLE = {'4938281d': 'iPhone Duo: icon menus, and the categories along the bottom', '973bec08': '3D Home: the day and night switch in the bottom right corner', '25ced4be': '3D Home: a message when there is no signal'}
-GOES = {'4938281d': 'pitch:home', '973bec08': 'pitch:3d', '25ced4be': 'pitch:3d'}
+TITLE = {'4938281d': 'iPhone Duo: icon menus, and the categories along the bottom', '1c0e2bbe': '3D Home: a message when there is no signal'}
+GOES = {'4938281d': 'pitch:home', '1c0e2bbe': 'pitch:3d'}
 # open pull requests the demo leaves out, and why
 LEAVE_OUT = {}
 # open pull requests that are in the demo already, as a commit in ONTOP or inside a launch: the pull request's commit it stands for (509 = 8fa7c3c7)
@@ -72,7 +72,7 @@ KEPT = {'dbaae825': [('Dashboard: Forum', 'shp:forum')]
            ('Swag', 'swag'), ('Competitions', 'competitions'), ('Actual Earnings', 'actual-earnings'), ('Pro Spotlight', 'pro-spotlight'))]
         + [('Dashboard: %s widget (hold a widget, then +)' % n, 'shp:') for n in ('My FP+', 'Watch list', 'Team board')] + [('Notifications: Activity tab', 'shp:ann'), ('Fast Pitch: Privacy Policy link in the menu', 'pitch:home'), ('Fast Pitch: PreView', 'pitch:3d')]}   # (dbaae825 = the launch of the whole Dev Branch, v12.31.1)
 # a removal that came with other things that stay (504 also brought the customer videos): this commit puts only that part back (a branch only on this Mac)
-BACK = {'dbaae825': ('dev-only', '819f0395')}   # (one commit with everything only the Dev Branch has, made on v12.31.1. When main changes the same lines, make it again: git merge-tree, with the main it was made on as the base)
+BACK = {'dbaae825': ('dev-only-4', '7aa69993')}   # (one commit with everything only the Dev Branch has, made on v12.31.4. When main changes the same lines, make it again: git merge-tree, with the main it was made on as the base)
 LIVE_URL = 'https://ethvz.github.io/SmartHomePros/'
 TEXT = ('.html', '.js', '.css', '.json', '.webmanifest')
 PAGES = ('index.html', 'pitch/index.html', 'recruit/index.html')

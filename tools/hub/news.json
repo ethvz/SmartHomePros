@@ -2,6 +2,41 @@
  "about": "Written by tools/hub.py: what is new on each page of the hub, and how the hub was at the last build. Never edit it; commit it with the manifest.",
  "news": [
   {
+   "k": "693edb35719c",
+   "d": "2027-01-01",
+   "p": "package",
+   "t": "3 more changes to send",
+   "s": "Bring in v12.31.3 (the scrolling fix); Bring in v12.31.2 (the Duo swipe fix); 3D Home: the day / night switch stands in the bottom right corner, on the line of the names along the bottom, on every screen size."
+  },
+  {
+   "k": "e19b1f06ae71",
+   "d": "2027-01-01",
+   "p": "changes",
+   "t": "3 changes published, now v12.31.4",
+   "s": "Bring in v12.31.3 (the scrolling fix); Bring in v12.31.2 (the Duo swipe fix); 3D Home: the day / night switch stands in the bottom right corner, on the line of the names along the bottom, on every screen size."
+  },
+  {
+   "k": "0e911df8a2e0",
+   "d": "2027-01-01",
+   "p": "changes",
+   "t": "1 change done, not on the Main Branch yet",
+   "s": "3D Home: a message when there is no signal."
+  },
+  {
+   "k": "43c2e3c897a0",
+   "d": "2027-01-01",
+   "p": "demo",
+   "t": "1 change added to the Dev Branch",
+   "s": "3D Home: a message when there is no signal."
+  },
+  {
+   "k": "1214d36dc0b3",
+   "d": "2027-01-01",
+   "p": "demo",
+   "t": "The Main Branch is now v12.31.4",
+   "s": "The version here moved with it."
+  },
+  {
    "k": "edbdb40aa485",
    "d": "2027-01-01",
    "p": "changes",
@@ -372,22 +407,6 @@
    "at": "lists=pg;el=#lists [data-rd]"
   },
   {
-   "k": "0a24f9bcbe56",
-   "d": "2026-12-30",
-   "p": "demo",
-   "t": "A tracker for every request",
-   "s": "Asked, Being built, Ready to try, Live. What needs you is always on top.",
-   "at": "lists=tr;el=#lists [data-b1=tr]"
-  },
-  {
-   "k": "8e137bf4cb21",
-   "d": "2026-12-30",
-   "p": "demo",
-   "t": "What’s new has every change since December 28",
-   "s": "Each one has its own line, pictures and a button to the spot. Opening one no longer moves the list.",
-   "at": "lists=new;el=#lists [data-b1=new]"
-  },
-  {
    "k": "94b2c5cc5422",
    "d": "2026-12-30",
    "p": "changes",
@@ -534,20 +553,6 @@
    "p": "changes",
    "t": "Not published is now called Dev Branch",
    "s": "The same version under a new name, here and in the demo. GitHub has a branch with the same files, called dev-branch."
-  },
-  {
-   "k": "381e04540214",
-   "d": "2026-12-29",
-   "p": "changes",
-   "t": "5 changes done, not published",
-   "s": "3D Home: sunset and sunrise with a moving sun; 3D Home: the Outdoor Camera’s light ring matches its frame; 3D Home: the phone and the Door Sensor corrected; 3D Home: the light bars glow like the real ones; and 1 more."
-  },
-  {
-   "k": "1e6cb339d62b",
-   "d": "2026-12-29",
-   "p": "changes",
-   "t": "See it before you push it",
-   "s": "Each change that is ready shows the same screen on GitHub now and ready to push. Tap a picture to see it larger. Try it opens the change in the demo, with a way back."
   },
   {
    "k": "01ec146d4632",
@@ -842,13 +847,12 @@
  ],
  "state": {
   "sent": 6,
-  "live": "12.31.3",
+  "live": "12.31.4",
   "given": "95299c31",
   "shown": {
    "24fbceb7": "PreView: products open upright and turn freely",
    "514": "Fast Pitch: Specs no longer freezes on arriving, smoother swipes; finger-swipe check",
-   "25ced4be": "3D Home: a message when there is no signal",
-   "973bec08": "3D Home: the day and night switch in the bottom right corner",
+   "1c0e2bbe": "3D Home: a message when there is no signal",
    "4938281d": "iPhone Duo: icon menus, and the categories along the bottom"
   },
   "waiting": {
@@ -859,13 +863,13 @@
    "420": "Phone polish: Fast Pitch top row, Fast Recruit money pages readable",
    "480": "SHP Design Hub: build tools and artifact sync",
    "514": "Fast Pitch: Specs no longer freezes on arriving, smoother swipes; finger-swipe check",
-   "25ced4be": "3D Home: a message when there is no signal",
-   "973bec08": "3D Home: the day and night switch in the bottom right corner",
+   "1c0e2bbe": "3D Home: a message when there is no signal",
    "4938281d": "iPhone Duo: icon menus, and the categories along the bottom"
   },
   "since": [
-   "034457b1",
-   "26227dae",
+   "1aca9063",
+   "b023ba4f",
+   "1dae4ad9",
    "dbaae825",
    "8da85294",
    "42d903be",
