@@ -342,6 +342,12 @@ touches with what is live, on 3 sizes (report with before | after | difference i
 pictures are cached per commit in `~/.shp-shots/`). Both run inside `tools/ship.sh`.
 No sound (Ethan 2026-12-30: he works on the Mac the checks run on): every Python tool that opens a browser has `import silent` (`tools/silent.py`, through
 sweep.py or directly); a new one gets it too. `~/.shp-sweep/bin/python tools/silent.py` proves it. Simulator: turn its own volume to 0 before opening anything. Never touch the Mac's volume.
+Finger swipes (Ethan 2026-12-31, after two swipe faults reached his Duo and iPhones with every other check green): `~/.shp-sweep/bin/python tools/swipecheck.py`
+(`--quick`: iPad, iPhone, closed Duo, four product pages; `--sizes`, `--pages`) sends real touch events in Chromium (WebKit cannot be sent a finger) with
+iOS's margins written into the pages, the Duo's clock column included, through every Fast Pitch product page down and back up. Run it before any launch
+that touches pitch/index.html, pitch/rb, pitch/pp, pitch/ipp, pitch/lp or nav/, on a quiet computer: "NOT CHECKED" (a swipe too slow to be a flick) is
+never a pass. Not part of ship.sh yet. Rules it protects: a box that reads `overflow` on a `.lpage` must expect it locked (`hidden`) while the page
+glides to a section, and a section taller than the screen hands a finger's scroll on to the page (`sctall`).
 Demo sweep: `~/.shp-sweep/bin/python tools/sweep/sweep.py` (`--quick`, `--only dash|pitch|recruit`) opens every Dashboard,
 Fast Pitch page/tab, 3D Home product and Fast Recruit section on 5 iPad/iPhone sizes in WebKit (+ Chromium memory) and reports
 crashes, errors, missing files, broken images, blank screens, safe mode and listeners left behind (report in `tools/sweep/last/`).

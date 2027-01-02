@@ -3296,7 +3296,13 @@ addEventListener('hashchange',()=>{ setTimeout(gtPlace,80); setTimeout(gtPlace,7
      pageshow), in the very first frame and often with iPadOS's stale snapshot size: the page jumped and stuttered on every
      return. Now one burst per return, a frame later, and it only re-fits when the size really changed; on an iPad Home Screen
      app it also waits out the side bar's size gate, window.__shpBack, nav/shpnav.js) */
-  let bt=[], bAt=0; const chk=()=>{ if(!document.hidden&&!window.__shpBack) refit(false); };
+  /* (a finger on the screen, or a page still gliding: the once-a-second look waits. It lays the whole page out again, and in the middle
+     of a swipe that was a dropped frame or two on iPads: Ethan 2027-01-01, "a very subtle stutter". __fpBusy is read by assets/spec3d/sp3.js too) */
+  { let dn=0, mv=0; const T=()=>performance.now(); addEventListener('touchstart',()=>{ dn=1; mv=T(); },{capture:true,passive:true});
+    for(const n of ['touchend','touchcancel']) addEventListener(n,e=>{ if(!e.touches||!e.touches.length) dn=0; mv=T(); },{capture:true,passive:true});
+    document.addEventListener('scroll',()=>{ mv=T(); },{capture:true,passive:true}); addEventListener('wheel',()=>{ mv=T(); },{capture:true,passive:true});
+    window.__fpBusy=()=>{ const t=T()-mv; return t<250||(dn&&t<4000); }; }
+  let bt=[], bAt=0, held=0; const chk=()=>{ if(document.hidden||window.__shpBack) return; if(__fpBusy()&&held<8){ held++; return; } held=0; refit(false); };
   const burst=()=>{ const n=Date.now(); if(n-bAt<400) return; bAt=n; bt.forEach(clearTimeout); requestAnimationFrame(chk); bt=[120,350,550,800,1600,3000].map(d=>setTimeout(chk,d)); };
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) burst(); });
   addEventListener('focus',burst); addEventListener('pageshow',burst); addEventListener('orientationchange',()=>{ bAt=0; burst(); });
@@ -9128,7 +9134,7 @@ addEventListener('keydown',function(k){ if(k.key==='Tab'){ tag(); return; }
 })();
 </script>
 <style>[data-kb]:focus-visible{outline:2px solid #fff!important;outline-offset:2px}:is(.ht,.vl2-c,.xv-card,.ab)[data-kb]:focus-visible{outline-offset:-3px}</style>
-<script src="assets/spec3d/sp3.js?v=10"></script>
+<script src="assets/spec3d/sp3.js?v=11"></script>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
 <link rel="stylesheet" href="lp/lp.css?v=22">
 <link rel="stylesheet" href="rb/rb.css?v=9">
