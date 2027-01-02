@@ -32,7 +32,8 @@ SHIFT = 2         # content that moved by up to this many pixels is not a change
 MASK = 'video, canvas, iframe, .hfeat .fsl, .hfeat .fdots'   # moving pictures, and the Dashboard's featured slider that turns on a timer: made
 # invisible (not painted over: a full-screen frame sits behind the apps on iPads, and a cover would hide everything in front of it)
 CAPV = 'v5'       # how pictures are taken: a new value retakes the cached live pictures
-MINPX = 100       # a screen counts as changed when more than this many pixels changed on an iPad-sized screen (1180x820), scaled
+MINPX = 60        # a screen counts as changed when more than this many pixels changed on an iPad-sized screen (1180x820), scaled
+                  # (was 100 until 2027-01-01: one missing menu icon is 97 there; unchanged screens come out at 0 to 3)
                   # by screen area (a word is smaller on an iPhone: ~55 there, ~120 on an iPad); see minpx()
 FREEZE = """(() => { let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const css = '*,*::before,*::after{animation-duration:1ms!important;animation-delay:-1ms!important;animation-iteration-count:1!important;'
