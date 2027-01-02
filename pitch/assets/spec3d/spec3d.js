@@ -125,11 +125,11 @@ async function warm() { const st = window.__warm = { n: 0, tex: 0, steps: 0, max
   const rest = async () => { const d = performance.now() - t; if (d > st.max) st.max = Math.round(d); st.steps++; await pause(); t = performance.now(); };
   const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };   /* (what is hidden now, the Spotlight, is made when it comes, as before) */
   scene.traverse(o => { if (!o.isMesh || !o.material || !o.geometry) return; all.push([o, o.visible]); if (!shown(o)) return; const k = o.material.uuid + '|' + Object.keys(o.geometry.attributes).sort(); if (!seen.has(k)) { seen.add(k); list.push(o); } });
-  /* each surface is really drawn once, alone, into a single dot: a graphics chip finishes a shader only when something is drawn with it */
-  R.setPixelRatio(1); R.setSize(1, 1, false); all.forEach(([o]) => { o.visible = false; });
+  /* each surface is really drawn once, alone, onto a single dot of the picture: a graphics chip finishes a shader only when something is drawn with it */
+  fit(); R.setScissor(0, 0, 1, 1); R.setScissorTest(true); all.forEach(([o]) => { o.visible = false; });   /* (the picture keeps its real size: what a see-through surface is drawn through is made once, at the size of that moment, and at one dot the Chime Extender then drew nothing) */
   try { for (const o of list) { if (freed) return; for (const k in o.material) { const x = o.material[k]; if (!x || !x.isTexture || tex.has(x)) continue; tex.add(x); try { R.initTexture(x); } catch (e) {} st.tex++; await rest(); if (freed) return; }
       o.visible = true; try { R.render(scene, cam); } catch (e) {} o.visible = false; for (; at < progs.length; at++) { try { progs[at].getUniforms(); } catch (e) {} st.n++; } await rest(); } }
-  finally { all.forEach(([o, v]) => { o.visible = v; }); }
+  finally { all.forEach(([o, v]) => { o.visible = v; }); if (R) { R.setScissorTest(false); R.clear(); } }
   st.p = progs.length; st.done = true; }
 (async () => { try {
   R = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'default', failIfMajorPerformanceCaveat: false }); document.body.appendChild(R.domElement);
